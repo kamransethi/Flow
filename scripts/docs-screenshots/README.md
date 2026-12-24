@@ -3,7 +3,9 @@
 Captures the `docs/site/` images and short looping videos from the
 [flow-feature-tour](https://github.com/kamransethi/flow-feature-tour) workspace
 in a real VS Code window. Nothing in the feature-tour checkout is modified:
-every session copies it to a temporary folder first.
+every session copies it to a temporary folder first. Captures use VS Code's
+`Default Dark Modern` theme with Flow's dark `cupertino-crisp` preset so the
+media matches the dark docs site.
 
 ## Prerequisites
 

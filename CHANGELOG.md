@@ -6,7 +6,7 @@
 
 ### Changed
 
-- Docs site rewritten for an open-source audience with a Tolaria-inspired landing page, new documentation pages, fresh screenshots and short demo videos captured from the `flow-feature-tour` workspace; obsolete payments and leadership-deck content and images were removed.
+- Docs site rewritten for an open-source audience with a dark Cupertino/Apple-style theme, a new landing page, new documentation pages, fresh screenshots and short demo videos captured from the `flow-feature-tour` workspace in Flow's dark Cupertino Crisp preset; obsolete payments and leadership-deck content and images were removed.
 
 ---
 

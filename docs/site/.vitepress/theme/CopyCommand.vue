@@ -55,15 +55,15 @@ async function copy(command: string): Promise<void> {
   width: 100%;
   padding: 10px 10px 10px 16px;
   border-radius: 14px;
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
+  background: #0f0f11;
+  border: 1px solid rgba(255, 255, 255, 0.1);
 }
 .cc-prompt {
   flex: none;
   font-family: var(--vp-font-family-mono);
   font-size: 13px;
   font-weight: 700;
-  color: #155dff;
+  color: #64d2ff;
 }
 .cc-code {
   flex: 1;
@@ -73,7 +73,7 @@ async function copy(command: string): Promise<void> {
   font-family: var(--vp-font-family-mono);
   font-size: 12.5px;
   line-height: 1.55;
-  color: #0f172a;
+  color: #f5f5f7;
   background: transparent;
   padding: 0;
 }
@@ -81,24 +81,24 @@ async function copy(command: string): Promise<void> {
   flex: none;
   font: inherit;
   font-size: 12.5px;
-  font-weight: 700;
+  font-weight: 600;
   padding: 7px 14px;
   border: 0;
   border-radius: 10px;
-  background: #155dff;
+  background: #0a84ff;
   color: #ffffff;
   cursor: pointer;
   transition: background 0.15s;
 }
 .cc-copy:hover {
-  background: #0a4de1;
+  background: #2997ff;
 }
 .cc-copy.done {
-  background: #15803d;
+  background: #248a3d;
   color: #ffffff;
 }
 .cc-copy:focus-visible {
-  outline: 2px solid #155dff;
+  outline: 2px solid #64d2ff;
   outline-offset: 2px;
 }
 .cc-sr {

@@ -26,7 +26,8 @@ export default defineConfig({
   base: BASE,
   head: [
     ['link', { rel: 'icon', type: 'image/svg+xml', href: `${BASE}favicon.svg` }],
-    ['meta', { name: 'theme-color', content: '#155dff' }],
+    ['meta', { name: 'theme-color', content: '#161617' }],
+    ['meta', { name: 'color-scheme', content: 'dark' }],
     ['meta', { name: 'description', content: SITE_DESCRIPTION }],
     [
       'meta',
@@ -47,6 +48,9 @@ export default defineConfig({
     ['meta', { name: 'twitter:description', content: SITE_DESCRIPTION }],
     ['meta', { name: 'twitter:image', content: SITE_IMAGE }],
   ],
+  transformHtml(code) {
+    return code.replace(/<html([^>]*)>/, '<html$1 class="dark">')
+  },
   transformHead({ pageData }) {
     const title = pageData.title ? `${pageData.title} | Flow` : SITE_TITLE
     const description =
