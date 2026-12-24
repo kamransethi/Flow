@@ -4,7 +4,10 @@
 
 ## [Unreleased](https://github.com/kamransethi/Flow/compare/v2026.12.2301...HEAD)
 
-_Nothing yet._
+### Changed
+
+- Flow is now licensed under the GNU Affero General Public License v3.0 (AGPL-3.0) instead of MIT. Releases before this change remain available under MIT.
+- The README now describes only features that are enabled by default or on the marketplace listing; Flow Home and the GitHub auto-updater are behind feature flags and are no longer advertised.
 
 ---
 

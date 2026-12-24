@@ -1,7 +1,7 @@
 /**
  * Author: Flux Software
  *
- * Licensed under the MIT License. See LICENSE file in the project root for details.
+ * Licensed under the GNU Affero General Public License v3.0 (AGPL-3.0). See LICENSE file in the project root for details.
  */
 
 // Import CSS files (esbuild will bundle these). editor.vendor.css comes first:
