@@ -238,6 +238,10 @@ describe("shared vault operations", () => {
     expect(() =>
       linkNote(ws, graph, { source: "data.json", target: "notes" }),
     ).toThrow("must be a Markdown note");
+    fs.writeFileSync(path.join(ws, "Makefile"), "all:\n");
+    expect(() =>
+      linkNote(ws, graph, { source: "Makefile", target: "notes" }),
+    ).toThrow("must be a Markdown note");
   });
 
   it("rejects wikilink syntax in aliases and headings", () => {

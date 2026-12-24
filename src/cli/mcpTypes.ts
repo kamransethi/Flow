@@ -134,17 +134,19 @@ export function defaultActiveVaults(
   const vaults: ActiveVaults = new Map();
   const envPath = ctx.env.FLOW_WORKSPACE_PATH?.trim();
   const resolved = path.resolve(ctx.cwd, envPath || ".");
-  let real: string;
+  let real: string | null = null;
   try {
-    real = fs.realpathSync(resolved);
-    if (!fs.statSync(real).isDirectory()) return vaults;
+    const candidate = fs.realpathSync(resolved);
+    if (fs.statSync(candidate).isDirectory()) real = candidate;
   } catch {
+    // Missing default vault is reported below for explicit paths.
+  }
+  if (!real) {
+    if (envPath) warn?.(`Workspace not found: ${resolved}`);
     return vaults;
   }
-  if (!envPath) {
-    const settings = readWorkspaceSettings(real, warn);
-    if (!isLikelyVaultRoot(real, settings)) return vaults;
-  }
+  const settings = readWorkspaceSettings(real, warn);
+  if (!envPath && !isLikelyVaultRoot(real, settings)) return vaults;
   vaults.set(real, vaultLabel(real));
   return vaults;
 }
