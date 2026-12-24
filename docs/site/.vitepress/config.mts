@@ -11,45 +11,44 @@ const ASSETS_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '.
 const BASE = '/Flow/'
 
 const SITE_URL = 'https://kamransethi.github.io/Flow/'
+const SITE_TITLE = 'Flow — Visual Markdown Editor for VS Code'
 const SITE_DESCRIPTION =
-  'Flow is a visual WYSIWYG Markdown editor for VS Code with live tables, Mermaid, D2, Graphviz, BPMN and DMN diagrams, Word/PDF viewers, spreadsheets, a local knowledge graph and optional AI agent tools.'
+  'Flow is a free, open-source visual Markdown editor for VS Code with live tables, Mermaid, BPMN, DMN, Excalidraw, D2 and Graphviz diagrams, Word, PowerPoint, PDF and spreadsheet viewers, live forms, HTML outlines, a local knowledge graph and optional AI agent tools.'
 const SITE_IMAGE =
-  'https://raw.githubusercontent.com/kamransethi/Flow/develop/media/readme/hero.png'
+  'https://raw.githubusercontent.com/kamransethi/Flow/develop/docs/site/public/landing/hero.webp'
 
 export default defineConfig({
   title: 'Flow',
   titleTemplate: ':title | Flow',
   description: SITE_DESCRIPTION,
   lastUpdated: true,
-  appearance: 'force-dark',
+  appearance: false,
   base: BASE,
   head: [
     ['link', { rel: 'icon', type: 'image/svg+xml', href: `${BASE}favicon.svg` }],
-    ['meta', { name: 'theme-color', content: '#000000' }],
+    ['meta', { name: 'theme-color', content: '#155dff' }],
     ['meta', { name: 'description', content: SITE_DESCRIPTION }],
     [
       'meta',
       {
         name: 'keywords',
         content:
-          'Markdown editor, VS Code extension, WYSIWYG Markdown, Mermaid diagrams, D2, Graphviz, BPMN, DMN, knowledge graph, Markdown to PDF, Markdown to Word, AI agents',
+          'Markdown editor, VS Code extension, WYSIWYG Markdown, open source Markdown editor, Mermaid diagrams, BPMN, DMN, Excalidraw, OpenFlowKit, D2, Graphviz, knowledge graph, Markdown to PDF, Markdown to Word, forms, HTML outline, AI agents',
       },
     ],
     ['meta', { property: 'og:type', content: 'website' }],
     ['meta', { property: 'og:site_name', content: 'Flow' }],
-    ['meta', { property: 'og:title', content: 'Flow — Visual Markdown Editor for VS Code' }],
+    ['meta', { property: 'og:title', content: SITE_TITLE }],
     ['meta', { property: 'og:description', content: SITE_DESCRIPTION }],
     ['meta', { property: 'og:url', content: SITE_URL }],
     ['meta', { property: 'og:image', content: SITE_IMAGE }],
     ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
-    ['meta', { name: 'twitter:title', content: 'Flow — Visual Markdown Editor for VS Code' }],
+    ['meta', { name: 'twitter:title', content: SITE_TITLE }],
     ['meta', { name: 'twitter:description', content: SITE_DESCRIPTION }],
     ['meta', { name: 'twitter:image', content: SITE_IMAGE }],
   ],
   transformHead({ pageData }) {
-    const title = pageData.title
-      ? `${pageData.title} | Flow`
-      : 'Flow — Visual Markdown Editor for VS Code'
+    const title = pageData.title ? `${pageData.title} | Flow` : SITE_TITLE
     const description =
       (pageData.frontmatter.description as string | undefined) ?? SITE_DESCRIPTION
     const url = `${SITE_URL}${pageData.relativePath
@@ -70,9 +69,11 @@ export default defineConfig({
   ignoreDeadLinks: [/^\/downloads\//],
   rewrites: {
     '01.start/01.get-started.md': 'docs/start/get-started.md',
+    '01.start/02.feature-tour.md': 'docs/start/feature-tour.md',
     '02.writing/01.writing.md': 'docs/writing/writing.md',
     '03.diagrams/01.diagrams.md': 'docs/diagrams/diagrams.md',
-    '03.diagrams/02.office-files.md': 'docs/diagrams/office-files.md',
+    '03.diagrams/02.office-files.md': 'docs/documents/office-files.md',
+    '03.diagrams/03.forms-and-outlines.md': 'docs/documents/forms-and-outlines.md',
     '04.ai/01.ai.md': 'docs/ai/ai.md',
     '04.ai/02.agent-tools-and-cli.md': 'docs/ai/agent-tools-and-cli.md',
     '05.knowledge/01.knowledge-and-views.md': 'docs/knowledge/knowledge-and-views.md',
@@ -82,54 +83,69 @@ export default defineConfig({
     '10.releases/:page': 'releases/:page',
   },
   themeConfig: {
+    logo: '/favicon.svg',
+    siteTitle: 'Flow',
     nav: [
       { text: 'Features', link: '/#features' },
       { text: 'Docs', link: '/docs/' },
       { text: 'Releases', link: '/releases/' },
-      { text: 'Install', link: '/docs/start/get-started#install' },
+      { text: 'Install', link: '/#download' },
     ],
-    sidebar: [
-      {
-        text: 'Start',
-        items: [{ text: 'Get started', link: '/docs/start/get-started' }],
-      },
-      {
-        text: 'Write',
-        items: [
-          { text: 'Writing', link: '/docs/writing/writing' },
-          { text: 'Diagrams', link: '/docs/diagrams/diagrams' },
-          { text: 'Office files & HTML', link: '/docs/diagrams/office-files' },
-        ],
-      },
-      {
-        text: 'AI & agents',
-        items: [
-          { text: 'AI', link: '/docs/ai/ai' },
-          { text: 'Agent tools & CLI', link: '/docs/ai/agent-tools-and-cli' },
-        ],
-      },
-      {
-        text: 'Knowledge',
-        items: [
-          { text: 'Knowledge & views', link: '/docs/knowledge/knowledge-and-views' },
-          { text: 'Git, import & export', link: '/docs/integrations/git-and-export' },
-        ],
-      },
-      {
-        text: 'Reference',
-        items: [
-          { text: 'Settings & privacy', link: '/docs/reference/settings-and-privacy' },
-          { text: 'Keyboard shortcuts', link: '/docs/reference/keyboard-shortcuts' },
-          { text: 'Releases', link: '/releases/' },
-        ],
-      },
-    ],
+    sidebar: {
+      '/docs/': [
+        {
+          text: 'Start',
+          items: [
+            { text: 'Get started', link: '/docs/start/get-started' },
+            { text: 'Feature tour', link: '/docs/start/feature-tour' },
+          ],
+        },
+        {
+          text: 'Write',
+          items: [{ text: 'Writing', link: '/docs/writing/writing' }],
+        },
+        {
+          text: 'Diagrams & documents',
+          items: [
+            { text: 'Diagrams', link: '/docs/diagrams/diagrams' },
+            { text: 'Office files & spreadsheets', link: '/docs/documents/office-files' },
+            { text: 'Forms & HTML outlines', link: '/docs/documents/forms-and-outlines' },
+          ],
+        },
+        {
+          text: 'AI & agents',
+          items: [
+            { text: 'AI', link: '/docs/ai/ai' },
+            { text: 'Agent tools & CLI', link: '/docs/ai/agent-tools-and-cli' },
+          ],
+        },
+        {
+          text: 'Knowledge',
+          items: [
+            { text: 'Knowledge & views', link: '/docs/knowledge/knowledge-and-views' },
+            { text: 'Git, import & export', link: '/docs/integrations/git-and-export' },
+          ],
+        },
+        {
+          text: 'Reference',
+          items: [
+            { text: 'Settings & privacy', link: '/docs/reference/settings-and-privacy' },
+            { text: 'Keyboard shortcuts', link: '/docs/reference/keyboard-shortcuts' },
+            { text: 'Releases', link: '/releases/' },
+          ],
+        },
+      ],
+    },
     socialLinks: [
       { icon: 'github', link: 'https://github.com/kamransethi/Flow' },
     ],
     search: { provider: 'local' },
     outline: { level: [2, 3], label: 'On this page' },
     lastUpdated: { text: 'Updated' },
-    footer: { message: 'Flow is an open-source Markdown editor for VS Code.' },
+    footer: {
+      message:
+        'Flow is free and open source under AGPL-3.0. A community-maintained fork of Markdown For Humans.',
+      copyright: 'Built in the open on GitHub',
+    },
   },
 })
