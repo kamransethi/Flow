@@ -1,0 +1,10 @@
+# Docs site rewritten for open-source audience (spec 216)
+
+Replaced the RBC-era docs site with a Tolaria-style open-source marketing site and documentation, using fresh media captured from `flow-feature-tour`.
+
+- Landing (`docs/site/.vitepress/theme/FlowHome.vue`, `InstallCommand.vue`, `CopyCommand.vue`): blue hero band, overlapping VS Code feature-tour screenshot, feature cards using 3 MP4 demo loops (`writing`, `diagrams`, `office`) and fresh static shots (`graph-3d`, `agent-review`, `forms`/`outline`), feature-tour section, principles, tabbed install options, open-source story, docs cards, CTA and footer. `custom.css` is now a light blue/white theme (`appearance: false`).
+- Docs home (`DocsHome.vue`) and all documentation pages rewritten for an open-source audience; added `Feature tour` (`/docs/start/feature-tour`) and `Forms & HTML outlines` (`/docs/documents/forms-and-outlines`) and moved Office docs to `/docs/documents/office-files`. Config rewrites/sidebar/nav/SEO updated; old PNG shots and payment landing media deleted.
+- Media tooling replaced: `scripts/docs-screenshots/{lib.js,capture.js,README.md}` copies `flow-feature-tour` to a temp workspace, drives VS Code via Playwright Electron, writes WebP screenshots, and records MP4 videos with `ffmpeg gdigrab` (Windows). Run via `npm run docs:screenshots [-- shots|videos] [group]`; requires `npm run build:debug`, VS Code, `ffmpeg`, and sibling `flow-feature-tour` or `FLOW_FEATURE_TOUR_ROOT`.
+- Spec, plan, tasks, checklist and cost row: `specs/216-docs-site-open-source/`. Docs build, preview at 1440px, lint:all and full `npm run gate` passed (stamped HEAD); merged into `develop` (`7d8dc83` + cost commit `0b527c2`).
+- **Push failed after merge:** `git push origin develop` returned HTTP 401; local `develop` is ahead by 2 commits. Run `git push origin develop` when GitHub credentials are available. Worktree `docs-site-open-source` is clean/merged but still registered until its cwd lock releases (`npm run session:start` or `node harness/bin/clean-worktrees.js --apply`).
+- Unrelated pre-existing untracked `docs/analysis/` left untouched on main checkout.
