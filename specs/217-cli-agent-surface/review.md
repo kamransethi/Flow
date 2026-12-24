@@ -22,9 +22,26 @@
 
 ## Tests run
 
-- `npm test -- src/__tests__/core/graph/noteContent.test.ts src/__tests__/services/cliInstall.test.ts src/__tests__/services/mcpClientConfig.test.ts src/__tests__/cli/mcp.test.ts src/__tests__/features/cliCommands.test.ts src/__tests__/cli/cli.test.ts src/__tests__/cli/reviewCommentsCli.test.ts src/__tests__/extension.activatorOrder.test.ts src/__tests__/architecture/commandContributions.test.ts src/__tests__/architecture/packageNls.test.ts` — passed before the fix additions (10 suites / 55 tests); focused re-run after fixes passed 7 suites / 42 tests (noteContent, cliInstall, mcpClientConfig, mcp, cliCommands, cli, reviewCommentsCli).
-- `npm run typecheck`, `npm run lint`, `npm run lint:all` (as applicable), `npm run build:debug` — passed before fixes; re-run by the gate.
+- `npm test -- src/__tests__/core/graph/noteContent.test.ts src/__tests__/services/cliInstall.test.ts src/__tests__/services/mcpClientConfig.test.ts src/__tests__/cli/mcp.test.ts src/__tests__/features/cliCommands.test.ts src/__tests__/cli/cli.test.ts src/__tests__/cli/reviewCommentsCli.test.ts src/__tests__/extension.activatorOrder.test.ts src/__tests__/architecture/commandContributions.test.ts src/__tests__/architecture/packageNls.test.ts` — passed before the fix additions (10 suites / 55 tests); focused re-run after the Tolaria-compatibility follow-up passed 7 suites / 46 tests (noteContent, cliInstall, mcpClientConfig, mcp, cliCommands, cli, reviewCommentsCli).
+- `npm run typecheck`, `npm run lint`, `npm run lint:all` — passed before and after the follow-up (`lint:all` re-run green).
 - Full gate: see `tasks.md` T010 and the final gate stamp.
+
+## Follow-up after merge conflict (owner request)
+
+- After the initial review, the owner asked for the MCP surface to match Tolaria's tool names and contracts as the primary interface, with Flow's features added on top. Added `src/cli/mcpTypes.ts`, `src/cli/mcpTolaria.ts`, `createNoteWithContent` in `src/core/graph/noteContent.ts`, and `new-note --content/--from-file/--stdin/--type`; replaced Flow's create/update/append MCP tools with Tolaria's `search_notes`, `get_vault_context`, `list_vaults`, `attach_vault`, `get_note`, `create_note`, `update_note`, `append_to_note` while keeping Flow's graph/linking tools.
+
+### Follow-up review findings
+
+| Severity | Finding | Resolution |
+| --- | --- | --- |
+| medium | `vaultPath` bypassed the `attach_vault` guard and accepted filesystem roots. | Fixed: explicit `vaultPath`/`workspace` must be the cwd, `FLOW_WORKSPACE_PATH` or an attached vault (realpath compare); `attach_vault` rejects filesystem roots and non-directories. Tests cover inactive and nested vaults. |
+| medium | `get_vault_context` scanned the filesystem itself, ignoring Flow exclusions and counting `AGENTS.md` as a note. | Fixed: uses the shared CLI index (`ensureIndexed` + `readVaultState`), filters `.md`/`.markdown` notes while excluding `AGENTS.md`/`CLAUDE.md`, and derives types/folders/recent notes from indexed documents. |
+| low | Workspace not validated; missing path silently returned empty context. | Fixed: `resolveWorkspace` validates directory existence with `realpath` and throws clearly. |
+| low | `defaultActiveVaults` did not realpath, so symlinked/case-different paths could attach twice. | Fixed: `defaultActiveVaults` and `attach_vault` normalize with `realpathSync`. |
+| low | `create_note` path validation, error reporting and duplication. | Fixed: rejects trailing separators/non-Markdown extensions, reports real write errors except `EEXIST`, and the MCP handler now delegates default title/type content to `new-note --type` (no duplicated template). Tests cover traversal and CLI `--content`/`--type`/dry-run. |
+| low | Update/append schema omitted `dry_run`/`expectedMtime`; `isInside` used a naive `..` check. | Fixed: schemas expose `dry_run` and `expectedMtime` on both writes; `isInside` checks path segments. |
+| low | `get_note` trims body (not byte-exact around leading/trailing whitespace) and BOM frontmatter falls back to whole content. | Deferred: matches Tolaria's trimmed `content` contract; `update_note` accepts full replacement content and `mtimeMs` guard still protects stale writes. |
+| low | `str`/`requiredString` duplication and schema-shape pinning against upstream Tolaria. | Deferred: small helpers stay local to the CLI tool mapper; Tolaria contracts are covered by `mcp.test.ts` fixtures for the fields Flow commits to. |
 
 ## Fix verification
 

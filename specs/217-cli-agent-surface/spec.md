@@ -52,9 +52,9 @@ Flow's headless CLI is a developer build that is never installed on `PATH`, cann
 - **FR-003**: Provide `Flow: Install flow CLI` to install/repair and report the launcher/bin/PATH status, and register a Doctor check for CLI installation.
 - **FR-004**: `flow doc <note>` includes the note's raw `content` and `mtimeMs` when found.
 - **FR-005**: The CLI index always stores search bodies so `flow search` works without editing `.vscode/settings.json`; `doc` can return content on a fresh vault.
-- **FR-006**: `flow update-note <note>` and `flow append-note <note>` accept content from `--content`, `--from-file` or `--stdin`, support `--dry-run` and `--expected-mtime <ms>`, write atomically inside the workspace, and refresh the cache after writing.
+- **FR-006**: `flow update-note <note>`, `flow append-note <note>` and `flow new-note <path>` accept content from `--content`, `--from-file` or `--stdin` (update/append; `new-note` also `--type` for default frontmatter), support `--dry-run` and (update/append) `--expected-mtime <ms>`, write atomically inside the workspace, and refresh the cache after writing.
 - **FR-007**: Missing or ambiguous notes for `doc`, `comments`, `neighbourhood`, `blast` and `suggest` exit with code 1 (still printing the JSON result), and errors keep a non-zero exit code.
-- **FR-008**: `flow mcp` runs a stdio MCP server exposing Flow's CLI read/write operations as tools with optional `workspace`; CLI help documents it.
+- **FR-008**: `flow mcp` runs a stdio MCP server exposing Tolaria-compatible primary tools (`search_notes`, `get_vault_context`, `list_vaults`, `attach_vault`, `get_note`, `create_note`, `update_note`, `append_to_note`) plus Flow's graph/linking extras, with optional `workspace`/`vaultPath`; CLI help documents it.
 - **FR-009**: `Flow: Connect agents (MCP)` lets the user pick Claude Code, Cursor, OpenCode and/or generic `mcpServers` configs after confirmation, writes only Flow's entry, and preserves existing JSONC/comments.
 - **FR-010**: Update the docs site CLI page, README, CLI help, ADR 0023/0016 and add ADR 0037; add `assessment.md`.
 
@@ -69,7 +69,7 @@ Flow's headless CLI is a developer build that is never installed on `PATH`, cann
 - **AC-003** (FR-004, FR-005): CLI Jest test asserts `doc` returns file content/mtime and `search` returns results with default settings.
 - **AC-004** (FR-006): CLI Jest test covers `update-note`/`append-note` success, dry-run, `--from-file`/`--stdin`, path refusal, and `expectedMtime` refusal leaving the file untouched.
 - **AC-005** (FR-007): CLI Jest test asserts exit code 1 for missing and ambiguous notes while JSON output remains available.
-- **AC-006** (FR-008, FR-009): MCP handler tests cover `initialize`, `tools/list` and `tools/call` read/write, and config tests cover entry shape, JSONC preservation and invalid-config refusal.
+- **AC-006** (FR-008, FR-009): MCP handler tests cover `initialize`, `tools/list` (Tolaria + Flow tool names), `tools/call` read/write including Tolaria contracts and vault session tools, and config tests cover entry shape, JSONC preservation and invalid-config refusal.
 - **AC-007** (FR-010): `lint:docs`, `lint:specs`, `lint:adr-catalog`, focused Jest, `flow-review`, and `npm run gate` pass.
 
 ## Out of scope
@@ -88,5 +88,5 @@ Flow's headless CLI is a developer build that is never installed on `PATH`, cann
 
 | File | Role |
 | --- | --- |
-| `specs/217-cli-agent-surface/assessment.md` | Flow CLI vs Tolaria comparison and verdict |
 | `specs/217-cli-agent-surface/{spec,plan,tasks,checklist}.md` | Feature documentation |
+| `specs/217-cli-agent-surface/assessment.md` | Flow CLI vs Tolaria comparison and verdict (included above) |

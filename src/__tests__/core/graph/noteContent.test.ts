@@ -5,6 +5,7 @@ import * as os from "os";
 import * as path from "path";
 import {
   appendNoteContent,
+  createNoteWithContent,
   updateNoteContent,
 } from "../../../core/graph/noteContent";
 
@@ -89,5 +90,29 @@ describe("shared note content writes", () => {
     fs.chmodSync(file, 0o600);
     updateNoteContent(ws, { file: "note.md", content: "changed\n" });
     expect(fs.statSync(file).mode & 0o777).toBe(0o600);
+  });
+
+  it("creates a note with content or title/type defaults and never overwrites", () => {
+    const { ws } = fixture();
+    const created = createNoteWithContent(ws, {
+      path: "ideas/new.md",
+      title: "New Idea",
+      type: "Project",
+    });
+    expect(created).toMatchObject({ file: "ideas/new.md", changed: true });
+    const text = fs.readFileSync(created.absolutePath, "utf8");
+    expect(text).toContain('type: "Project"');
+    expect(text).toContain("# New Idea");
+    expect(() =>
+      createNoteWithContent(ws, { path: "ideas/new.md", content: "x" }),
+    ).toThrow(/already exists/);
+    const custom = createNoteWithContent(ws, {
+      path: "custom",
+      content: "---\n---\nBody\n",
+    });
+    expect(custom.file).toBe("custom.md");
+    expect(fs.readFileSync(custom.absolutePath, "utf8")).toBe(
+      "---\n---\nBody\n",
+    );
   });
 });

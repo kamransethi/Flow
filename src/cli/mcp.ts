@@ -6,7 +6,17 @@
  * drift from the CLI commands; no MCP SDK dependency is needed.
  */
 
-import { runCli } from "./program";
+import * as fs from "fs";
+import * as path from "path";
+import {
+  runCliCapture,
+  pickString,
+  textResult,
+  type McpCallContext,
+  type McpProp,
+  type McpToolSpec,
+} from "./mcpTypes";
+import { TOLARIA_TOOLS } from "./mcpTolaria";
 
 export interface McpServerIo {
   stdin: NodeJS.ReadableStream & {
@@ -17,26 +27,12 @@ export interface McpServerIo {
   cwd: string;
   env: NodeJS.ProcessEnv;
   storageRoot?: string;
+  activeVaults?: Set<string>;
 }
 
-interface Prop {
-  type: "string" | "number" | "boolean";
-  description: string;
-}
-
-interface ToolSpec {
-  name: string;
-  description: string;
-  properties: Record<string, Prop>;
-  required: string[];
-  command: string;
-  /** Map the JSON argument object to trailing CLI argv after the command. */
-  toArgs: (args: Record<string, unknown>) => string[];
-}
-
-const WORKSPACE: Prop = {
+const WORKSPACE: McpProp = {
   type: "string",
-  description: "Vault root (optional; defaults to FLOW_WORKSPACE_PATH or cwd).",
+  description: "Vault root (Tolaria's vaultPath is accepted as an alias).",
 };
 
 function str(args: Record<string, unknown>, key: string): string | undefined {
@@ -77,26 +73,26 @@ function tool(
   name: string,
   description: string,
   command: string,
-  properties: Record<string, Prop>,
+  properties: Record<string, McpProp>,
   required: string[],
   toArgs: (args: Record<string, unknown>) => string[],
-): ToolSpec {
+): McpToolSpec {
   return {
     name,
     description,
     command,
-    properties: { ...properties, workspace: WORKSPACE },
+    properties: { ...properties, workspace: WORKSPACE, vaultPath: WORKSPACE },
     required,
     toArgs,
   };
 }
 
-const PAGING: Record<string, Prop> = {
+const PAGING: Record<string, McpProp> = {
   limit: { type: "number", description: "Maximum results to return." },
   offset: { type: "number", description: "Results to skip." },
 };
 
-const TOOLS: ToolSpec[] = [
+const TOOLS: McpToolSpec[] = [
   tool(
     "flow_overview",
     "Vault statistics: documents, links, tags, properties, orphans, broken links.",
@@ -318,60 +314,6 @@ const TOOLS: ToolSpec[] = [
     ],
   ),
   tool(
-    "flow_create_note",
-    "Create a new Markdown note; never overwrites an existing note.",
-    "new-note",
-    {
-      path: { type: "string", description: "Vault-relative path." },
-      title: { type: "string", description: "Title for the H1 / {{title}}." },
-      template: { type: "string", description: "Template note path." },
-      dry_run: { type: "boolean", description: "Preview without writing." },
-    },
-    ["path"],
-    (a) => [
-      requiredString(a, "path"),
-      ...valueFlag(a, "title", "--title"),
-      ...valueFlag(a, "template", "--template"),
-      ...boolFlag(a, "dry_run", "--dry-run"),
-    ],
-  ),
-  tool(
-    "flow_update_note",
-    "Replace a note's full content atomically; optional expected_mtime refuses stale writes.",
-    "update-note",
-    {
-      note: { type: "string", description: "Path, basename or title." },
-      content: { type: "string", description: "Full new Markdown content." },
-      expected_mtime: { type: "number", description: "mtimeMs from flow_doc." },
-      dry_run: { type: "boolean", description: "Preview without writing." },
-    },
-    ["note", "content"],
-    (a) => [
-      requiredString(a, "note"),
-      ...valueFlag(a, "content", "--content"),
-      ...valueFlag(a, "expected_mtime", "--expected-mtime"),
-      ...boolFlag(a, "dry_run", "--dry-run"),
-    ],
-  ),
-  tool(
-    "flow_append_note",
-    "Append Markdown verbatim to a note atomically; optional expected_mtime refuses stale writes.",
-    "append-note",
-    {
-      note: { type: "string", description: "Path, basename or title." },
-      content: { type: "string", description: "Markdown to append." },
-      expected_mtime: { type: "number", description: "mtimeMs from flow_doc." },
-      dry_run: { type: "boolean", description: "Preview without writing." },
-    },
-    ["note", "content"],
-    (a) => [
-      requiredString(a, "note"),
-      ...valueFlag(a, "content", "--content"),
-      ...valueFlag(a, "expected_mtime", "--expected-mtime"),
-      ...boolFlag(a, "dry_run", "--dry-run"),
-    ],
-  ),
-  tool(
     "flow_link",
     "Add a wikilink under ## Related in a note; idempotent.",
     "link",
@@ -393,7 +335,8 @@ const TOOLS: ToolSpec[] = [
   ),
 ];
 
-const TOOL_BY_NAME = new Map(TOOLS.map((t) => [t.name, t]));
+const ALL_TOOLS: McpToolSpec[] = [...TOLARIA_TOOLS, ...TOOLS];
+const TOOL_BY_NAME = new Map(ALL_TOOLS.map((t) => [t.name, t]));
 
 /** Positional argv count per CLI command (toArgs puts positionals before flags). */
 const POSITIONAL_ARGS: Record<string, number> = {
@@ -417,7 +360,7 @@ const POSITIONAL_ARGS: Record<string, number> = {
   link: 2,
 };
 
-export const MCP_TOOL_NAMES = TOOLS.map((t) => t.name);
+export const MCP_TOOL_NAMES = ALL_TOOLS.map((t) => t.name);
 
 export function toolsListPayload(): {
   tools: Array<{
@@ -427,7 +370,7 @@ export function toolsListPayload(): {
   }>;
 } {
   return {
-    tools: TOOLS.map((t) => ({
+    tools: ALL_TOOLS.map((t) => ({
       name: t.name,
       description: t.description,
       inputSchema: {
@@ -459,9 +402,25 @@ function errorResponse(
   return { jsonrpc: "2.0", id, error: { code, message } };
 }
 
+function defaultActiveVaults(
+  ctx: Pick<McpServerIo, "cwd" | "env">,
+): Set<string> {
+  const vaults = new Set<string>();
+  const envPath = ctx.env.FLOW_WORKSPACE_PATH?.trim();
+  if (envPath) {
+    const resolved = path.resolve(ctx.cwd, envPath);
+    try {
+      vaults.add(fs.realpathSync(resolved));
+    } catch {
+      vaults.add(resolved);
+    }
+  }
+  return vaults;
+}
+
 async function callTool(
   request: RpcRequest,
-  io: Pick<McpServerIo, "cwd" | "env" | "storageRoot">,
+  io: Pick<McpServerIo, "cwd" | "env" | "storageRoot" | "activeVaults">,
 ): Promise<RpcResponse> {
   const id =
     typeof request.id === "string" || typeof request.id === "number"
@@ -481,60 +440,57 @@ async function callTool(
     rawArgs && typeof rawArgs === "object" && !Array.isArray(rawArgs)
       ? (rawArgs as Record<string, unknown>)
       : {};
+  const ctx: McpCallContext = {
+    cwd: io.cwd,
+    env: io.env,
+    storageRoot: io.storageRoot,
+    activeVaults: io.activeVaults ?? defaultActiveVaults(io),
+  };
+  if (spec.run) {
+    try {
+      return response(id, await spec.run(args, ctx));
+    } catch (err) {
+      return response(
+        id,
+        textResult(err instanceof Error ? err.message : String(err), true),
+      );
+    }
+  }
   let argv: string[];
   try {
-    argv = spec.toArgs(args);
+    argv = (spec.toArgs ?? (() => []))(args);
   } catch (err) {
-    return response(id, {
-      content: [
-        {
-          type: "text",
-          text: err instanceof Error ? err.message : String(err),
-        },
-      ],
-      isError: true,
-    });
+    return response(
+      id,
+      textResult(err instanceof Error ? err.message : String(err), true),
+    );
   }
-  const positionalCount = POSITIONAL_ARGS[spec.command] ?? 0;
+  const positionalCount =
+    spec.positionalCount ?? POSITIONAL_ARGS[spec.command ?? ""] ?? 0;
   const positionals = argv.slice(0, positionalCount);
   const flags = argv.slice(positionalCount);
-  const workspace = str(args, "workspace");
+  const workspace = pickString(args, "workspace", "vaultPath");
   const workspaceFlag =
     workspace === undefined ? [] : [`--workspace=${workspace}`];
   // `--` keeps positional values that start with `--` (queries, note names)
   // from being parsed as flags.
   const cliArgs = [
-    spec.command,
+    spec.command ?? "",
     ...flags,
     ...workspaceFlag,
     "--json",
     "--",
     ...positionals,
   ];
-  let out = "";
-  let err = "";
-  const code = await runCli(cliArgs, {
-    stdout: (text) => {
-      out += text;
-    },
-    stderr: (text) => {
-      err += text;
-    },
-    cwd: io.cwd,
-    env: io.env,
-    storageRoot: io.storageRoot,
-  });
+  const { code, out, err } = await runCliCapture(cliArgs, ctx);
   const text = out.trim() || err.trim() || "Command failed";
-  return response(id, {
-    content: [{ type: "text", text }],
-    ...(code === 0 ? {} : { isError: true }),
-  });
+  return response(id, textResult(text, code !== 0));
 }
 
 /** Handle one JSON-RPC message; returns the response line or null for notifications. */
 export async function handleMcpMessage(
   raw: string,
-  io: Pick<McpServerIo, "cwd" | "env" | "storageRoot">,
+  io: Pick<McpServerIo, "cwd" | "env" | "storageRoot" | "activeVaults">,
 ): Promise<string | null> {
   let parsed: unknown;
   try {
@@ -581,9 +537,13 @@ export function runMcpServer(io: McpServerIo): Promise<number> {
     let buffer = "";
     let chain: Promise<void> = Promise.resolve();
     let ended = false;
+    const serverIo = {
+      ...io,
+      activeVaults: io.activeVaults ?? defaultActiveVaults(io),
+    };
     const enqueue = (line: string) => {
       chain = chain.then(async () => {
-        const reply = await handleMcpMessage(line, io);
+        const reply = await handleMcpMessage(line, serverIo);
         if (reply !== null) io.stdout(`${reply}\n`);
       });
     };
