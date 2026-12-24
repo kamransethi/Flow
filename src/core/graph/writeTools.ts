@@ -609,7 +609,6 @@ function insertRelatedLink(content: string, bullet: string): string {
   const trimmed = content.replace(/\s+$/, "");
   return `${trimmed}${eol}${eol}## Related${eol}${eol}${bullet}${eol}`;
 }
-
 export interface LinkNoteResult extends WriteToolResult {
   changed: boolean;
 }
@@ -675,7 +674,8 @@ export function linkNote(
         if (err.message.includes("outside the workspace")) throw err;
         if (
           err.message.includes("must be a Markdown note") &&
-          path.extname(sourceArg)
+          (path.extname(sourceArg) ||
+            fs.existsSync(path.resolve(workspacePath, sourceArg)))
         ) {
           throw err;
         }
