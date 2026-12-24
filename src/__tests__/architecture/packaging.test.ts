@@ -185,10 +185,10 @@ describe("packaging scripts", () => {
 
   it("uses shared vsce flags that rewrite relative README links to the repository", () => {
     expect(lib.BASE_CONTENT_URL).toBe(
-      "https://github.com/kamransethi/Flow/blob/main",
+      "https://github.com/kamransethi/Flow/blob/develop",
     );
     expect(lib.BASE_IMAGES_URL).toBe(
-      "https://github.com/kamransethi/Flow/raw/main",
+      "https://raw.githubusercontent.com/kamransethi/Flow/develop",
     );
     expect(lib.VSCE_PACKAGE_FLAGS).toContain(
       `--baseContentUrl ${lib.BASE_CONTENT_URL}`,

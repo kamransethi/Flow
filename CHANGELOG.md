@@ -9,6 +9,10 @@
 - Flow is now licensed under the GNU Affero General Public License v3.0 (AGPL-3.0) instead of MIT. Releases before this change remain available under MIT.
 - The README now describes only features that are enabled by default or on the marketplace listing; Flow Home and the GitHub auto-updater are behind feature flags and are no longer advertised.
 
+### Fixed
+
+- README screenshots and diagrams now load on the VS Code Marketplace and Open VSX listings again (image links point at the `develop` release branch instead of a missing `main` branch).
+
 ---
 
 ## [2026.12.2301](https://github.com/kamransethi/Flow/compare/v2026.11.1502...v2026.12.2301) — 2026-12-23

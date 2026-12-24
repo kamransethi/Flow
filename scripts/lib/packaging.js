@@ -14,8 +14,9 @@
 
 /** Shared repository link bases for vsce package. */
 const REPO_URL = "https://github.com/kamransethi/Flow";
-const BASE_CONTENT_URL = `${REPO_URL}/blob/main`;
-const BASE_IMAGES_URL = `${REPO_URL}/raw/main`;
+// Releases are cut from develop, which is the repository's only/default branch.
+const BASE_CONTENT_URL = `${REPO_URL}/blob/develop`;
+const BASE_IMAGES_URL = `https://raw.githubusercontent.com/kamransethi/Flow/develop`;
 const VSCE_PACKAGE_FLAGS = `--no-dependencies --allow-missing-repository --baseContentUrl ${BASE_CONTENT_URL} --baseImagesUrl ${BASE_IMAGES_URL}`;
 
 /** Paths (relative to the extension root, `/`-separated) that must not ship. */
