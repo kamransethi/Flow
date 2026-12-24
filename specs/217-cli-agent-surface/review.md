@@ -52,3 +52,27 @@
 - Windows PATH registry write and `WM_SETTINGCHANGE` broadcast are covered by pure logic tests but not by a live registry test in this environment; manual verification on Windows is still the proof for the persisted Path value.
 - MCP config registration targets the documented paths for Claude Code, Cursor, OpenCode and generic `mcpServers`; client-specific schema changes upstream can break a client until the registry is updated.
 - The note mtime guard is check-then-rename, not an OS-level lock; a write landing in the narrow window between the final check and rename can still be overwritten.
+
+## Usability review follow-up (2026-12-24)
+
+A fresh bounded review subagent exercised every CLI command and all 23 MCP tools in an isolated sandbox
+(`C:\Users\DK\AppData\Local\Temp\opencode\cli-review`, isolated `LOCALAPPDATA` cache). Full evidence is kept in
+[cli-usability-review.txt](cli-usability-review.txt).
+
+| Severity | Finding | Resolution |
+| --- | --- | --- |
+| high | BOM-prefixed notes: `add-tag`/`set-property` prepended a second frontmatter block; MCP `get_note` returned empty frontmatter. | Fixed in `frontmatterLines.ts` (BOM split/join keeps the BOM at file start) and `parseNote` (`mcpTolaria.ts`); core and CLI tests cover BOM notes with existing frontmatter. |
+| high | MCP active-vault guard applied to Tolaria tools only; `flow_*` tools read/wrote any path and disagreed on `vaultPath` vs `workspace`. | Fixed with one shared `resolveWorkspace` in `mcpTypes.ts` for both tool families: explicit vault must be active, `vaultPath` wins, and all CLI-mapped tools pass the resolved workspace. Tests cover outside paths on read/write tools and both-keys precedence. |
+| medium | `list --property` case-sensitive despite help; missing paging fields on `unlinked`. | Fixed in `listDocs` (case-insensitive key match returning the matched value) and `findUnlinkedDocs` (`limit`/`offset`). |
+| medium | MCP `attach_vault` accepted a folder nested inside the cwd vault; `list_vaults` dropped the cwd vault and labels. | Fixed: default active vaults include the default cwd/`FLOW_WORKSPACE_PATH` vault, attach labels are stored in the active vault map, and nesting checks include the default vault. |
+| medium | Implicit-cwd guard accepted a container with root `.md` files and indexed nested vaults. | Fixed: `isLikelyVaultRoot` rejects a folder whose child directory carries vault markers (`.git`/`.vscode`/`.flow`). |
+| medium | `flow mcp` silently ignored arguments. | Fixed: `parseMcpArgs` supports `--workspace`/`--workspace=` and `--help`, rejects unknown args and missing/non-directory workspaces with exit 1; documented in help/docs. |
+| medium | Missing write targets reported "must be a Markdown note"; template basenames failed. | Fixed: `resolveNoteDocumentPath`/`linkNote` report "not found" while preserving outside-workspace errors; `new-note --template` resolves note basenames and rejects mixing template with content flags. |
+| low | Fresh `index` claimed to reindex; malformed settings silently ignored; raw EPERM; extra positionals ignored; dash-value hint missing; `--from-file` cwd-relative; undocumented flags/aliases; MCP types not validated; path `.`/`..` produced odd errors. | Fixed: `reindexed` result and honest message, stderr warning for malformed settings, friendly read-only write error, positional limits, parser hint plus help note, workspace-relative `--from-file`, documented `--include`/`--query`/`--kind`/`neighbors`, MCP schema type checks, and `.`/`..` file validation. |
+
+Follow-up independent review verdict and verification are recorded below once the flow-review pass on this change completes.
+
+## Usability fixes verification
+
+- Focused Jest: `src/__tests__/cli/{mcp,usability,cli}.test.ts`, `src/__tests__/core/graph/{noteContent,writeToolsAddTag,writeToolsSafety,vaultOps}.test.ts` plus CLI install/config/commands/review-comment suites — 11 suites / 74 tests passed before the follow-up review.
+- Added `src/core/graph/frontmatterLines.ts` (BOM-safe split/join and YAML scalar helper) to keep `writeTools.ts` within the 800-line limit.

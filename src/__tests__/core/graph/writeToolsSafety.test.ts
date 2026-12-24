@@ -20,7 +20,7 @@ function workspace(): string {
 }
 
 function frontmatter(file: string): Record<string, unknown> {
-  const text = fs.readFileSync(file, "utf8");
+  const text = fs.readFileSync(file, "utf8").replace(/^\uFEFF/, "");
   const m = /^---\r?\n([\s\S]*?)\r?\n---/.exec(text);
   if (!m) throw new Error("no frontmatter");
   return yaml.load(m[1]) as Record<string, unknown>;
@@ -83,5 +83,31 @@ describe("write tool safety", () => {
       quote: 'say "hi" now',
       when: "2026-12-20",
     });
+  });
+
+  it("edits BOM frontmatter in place and reports read-only writes clearly", () => {
+    const ws = workspace();
+    const file = path.join(ws, "bom.md");
+    fs.writeFileSync(file, "\uFEFF---\ntitle: BOM\ntags: [orig]\n---\nBody\n");
+    setProperty(ws, { file: "bom.md", key: "status", value: "active" });
+    const text = fs.readFileSync(file, "utf8");
+    expect(text.startsWith("\uFEFF---\n")).toBe(true);
+    expect(text.split("\uFEFF")).toHaveLength(2);
+    expect(frontmatter(file)).toMatchObject({
+      title: "BOM",
+      tags: ["orig"],
+      status: "active",
+    });
+
+    const ro = path.join(ws, "readonly.md");
+    fs.writeFileSync(ro, "# Read only\n");
+    fs.chmodSync(ro, 0o444);
+    try {
+      expect(() =>
+        setProperty(ws, { file: "readonly.md", key: "k", value: "v" }),
+      ).toThrow(/read-only, locked or permission denied/);
+    } finally {
+      fs.chmodSync(ro, 0o666);
+    }
   });
 });

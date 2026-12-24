@@ -87,8 +87,8 @@ export async function ensureIndexed(
   settings: CliSettings,
   storageRoot: string,
   options: { force?: boolean; log?: VaultEngineLog } = {},
-): Promise<void> {
-  if (!options.force && isFresh(workspace, settings, storageRoot)) return;
+): Promise<boolean> {
+  if (!options.force && isFresh(workspace, settings, storageRoot)) return false;
   const engineOptions = engineOptionsFor(settings, storageRoot, options.log);
   const db = new GraphDatabase(engineOptions);
   await db.open(workspace);
@@ -108,6 +108,7 @@ export async function ensureIndexed(
   } finally {
     db.close();
   }
+  return true;
 }
 
 export function readVaultState(

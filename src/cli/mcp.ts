@@ -6,12 +6,12 @@
  * drift from the CLI commands; no MCP SDK dependency is needed.
  */
 
-import * as fs from "fs";
-import * as path from "path";
 import {
+  defaultActiveVaults,
   runCliCapture,
-  pickString,
+  resolveWorkspace,
   textResult,
+  type ActiveVaults,
   type McpCallContext,
   type McpProp,
   type McpToolSpec,
@@ -27,7 +27,7 @@ export interface McpServerIo {
   cwd: string;
   env: NodeJS.ProcessEnv;
   storageRoot?: string;
-  activeVaults?: Set<string>;
+  activeVaults?: ActiveVaults;
 }
 
 const WORKSPACE: McpProp = {
@@ -40,6 +40,26 @@ function str(args: Record<string, unknown>, key: string): string | undefined {
   if (typeof value === "string") return value;
   if (typeof value === "number") return String(value);
   return undefined;
+}
+
+function validateArgs(spec: McpToolSpec, args: Record<string, unknown>): void {
+  for (const [key, value] of Object.entries(args)) {
+    if (value === undefined || value === null) continue;
+    const prop = spec.properties[key];
+    if (!prop) continue;
+    if (
+      prop.type === "number" &&
+      (typeof value !== "number" || !Number.isFinite(value))
+    ) {
+      throw new Error(`${key} must be a number`);
+    }
+    if (prop.type === "boolean" && typeof value !== "boolean") {
+      throw new Error(`${key} must be a boolean`);
+    }
+    if (prop.type === "string" && typeof value !== "string") {
+      throw new Error(`${key} must be a string`);
+    }
+  }
 }
 
 function valueFlag(
@@ -58,7 +78,12 @@ function boolFlag(
   key: string,
   flag: string,
 ): string[] {
-  return args[key] === true ? [flag] : [];
+  const value = args[key];
+  if (value === undefined) return [];
+  if (typeof value !== "boolean") {
+    throw new Error(`${key} must be a boolean`);
+  }
+  return value ? [flag] : [];
 }
 
 function requiredString(args: Record<string, unknown>, key: string): string {
@@ -402,22 +427,6 @@ function errorResponse(
   return { jsonrpc: "2.0", id, error: { code, message } };
 }
 
-function defaultActiveVaults(
-  ctx: Pick<McpServerIo, "cwd" | "env">,
-): Set<string> {
-  const vaults = new Set<string>();
-  const envPath = ctx.env.FLOW_WORKSPACE_PATH?.trim();
-  if (envPath) {
-    const resolved = path.resolve(ctx.cwd, envPath);
-    try {
-      vaults.add(fs.realpathSync(resolved));
-    } catch {
-      vaults.add(resolved);
-    }
-  }
-  return vaults;
-}
-
 async function callTool(
   request: RpcRequest,
   io: Pick<McpServerIo, "cwd" | "env" | "storageRoot" | "activeVaults">,
@@ -440,12 +449,24 @@ async function callTool(
     rawArgs && typeof rawArgs === "object" && !Array.isArray(rawArgs)
       ? (rawArgs as Record<string, unknown>)
       : {};
+  const activeVaults =
+    io.activeVaults && io.activeVaults.size > 0
+      ? io.activeVaults
+      : defaultActiveVaults(io);
   const ctx: McpCallContext = {
     cwd: io.cwd,
     env: io.env,
     storageRoot: io.storageRoot,
-    activeVaults: io.activeVaults ?? defaultActiveVaults(io),
+    activeVaults,
   };
+  try {
+    validateArgs(spec, args);
+  } catch (err) {
+    return response(
+      id,
+      textResult(err instanceof Error ? err.message : String(err), true),
+    );
+  }
   if (spec.run) {
     try {
       return response(id, await spec.run(args, ctx));
@@ -457,8 +478,10 @@ async function callTool(
     }
   }
   let argv: string[];
+  let workspace: string;
   try {
     argv = (spec.toArgs ?? (() => []))(args);
+    workspace = resolveWorkspace(args, ctx);
   } catch (err) {
     return response(
       id,
@@ -469,15 +492,12 @@ async function callTool(
     spec.positionalCount ?? POSITIONAL_ARGS[spec.command ?? ""] ?? 0;
   const positionals = argv.slice(0, positionalCount);
   const flags = argv.slice(positionalCount);
-  const workspace = pickString(args, "workspace", "vaultPath");
-  const workspaceFlag =
-    workspace === undefined ? [] : [`--workspace=${workspace}`];
   // `--` keeps positional values that start with `--` (queries, note names)
   // from being parsed as flags.
   const cliArgs = [
     spec.command ?? "",
     ...flags,
-    ...workspaceFlag,
+    `--workspace=${workspace}`,
     "--json",
     "--",
     ...positionals,
@@ -485,6 +505,40 @@ async function callTool(
   const { code, out, err } = await runCliCapture(cliArgs, ctx);
   const text = out.trim() || err.trim() || "Command failed";
   return response(id, textResult(text, code !== 0));
+}
+
+/** Parse arguments after `flow mcp` (help, --workspace; reject the rest). */
+export function parseMcpArgs(argv: string[]): {
+  help: boolean;
+  workspace?: string;
+  error?: string;
+} {
+  let help = false;
+  let workspace: string | undefined;
+  for (let i = 0; i < argv.length; i++) {
+    const arg = argv[i];
+    if (arg === "--help" || arg === "-h") {
+      help = true;
+      continue;
+    }
+    if (arg === "--workspace") {
+      const next = argv[i + 1];
+      if (next === undefined || next === "" || next.startsWith("--")) {
+        return { help, error: "--workspace needs a value." };
+      }
+      workspace = next;
+      i++;
+      continue;
+    }
+    if (arg.startsWith("--workspace=")) {
+      const value = arg.slice("--workspace=".length);
+      if (!value) return { help, error: "--workspace needs a value." };
+      workspace = value;
+      continue;
+    }
+    return { help, error: `Unknown argument "${arg}". Run flow help mcp.` };
+  }
+  return { help, workspace };
 }
 
 /** Handle one JSON-RPC message; returns the response line or null for notifications. */
@@ -539,7 +593,10 @@ export function runMcpServer(io: McpServerIo): Promise<number> {
     let ended = false;
     const serverIo = {
       ...io,
-      activeVaults: io.activeVaults ?? defaultActiveVaults(io),
+      activeVaults:
+        io.activeVaults && io.activeVaults.size > 0
+          ? io.activeVaults
+          : defaultActiveVaults(io),
     };
     const enqueue = (line: string) => {
       chain = chain.then(async () => {

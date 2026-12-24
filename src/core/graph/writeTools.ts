@@ -13,6 +13,11 @@ import * as fs from "fs";
 import * as path from "path";
 import * as yaml from "js-yaml";
 import {
+  joinFrontmatter,
+  splitFrontmatter,
+  yamlScalar,
+} from "./frontmatterLines";
+import {
   maskMarkdownCode,
   rewriteOutsideCode,
 } from "../../shared/markdownCode";
@@ -143,7 +148,9 @@ export function resolveNoteDocumentPath(
       `${name} "${raw}" is ambiguous: ${resolved.matches.join(", ")}`,
     );
   }
-  return raw;
+  throw new WriteToolError(
+    `${name} "${raw}" was not found in the indexed vault.`,
+  );
 }
 
 /**
@@ -187,40 +194,30 @@ function readNote(abs: string, shown: string): string {
   }
 }
 
+function writeNoteFile(
+  abs: string,
+  content: string,
+  rel: string,
+  flag?: "wx",
+): void {
+  try {
+    fs.writeFileSync(abs, content, flag ? { flag } : {});
+  } catch (err) {
+    const code = (err as NodeJS.ErrnoException).code;
+    if (code === "EEXIST")
+      throw new WriteToolError(
+        `${rel} already exists; it was not overwritten.`,
+      );
+    if (code === "EPERM" || code === "EACCES" || code === "EROFS")
+      throw new WriteToolError(
+        `Cannot write ${rel}: it is read-only, locked or permission denied.`,
+      );
+    const detail = err instanceof Error ? err.message : String(err);
+    throw new WriteToolError(`Could not write ${rel}: ${detail}`);
+  }
+}
+
 // ── Frontmatter (line based, so untouched keys keep their formatting) ───────
-
-interface Split {
-  /** Frontmatter lines without the fences; null when the note has none. */
-  fm: string[] | null;
-  eol: string;
-  body: string;
-}
-
-function splitFrontmatter(source: string): Split {
-  const eol = source.includes("\r\n") ? "\r\n" : "\n";
-  const m = /^---\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/.exec(source);
-  if (!m) return { fm: null, eol, body: source };
-  return {
-    fm: m[1].length ? m[1].split(/\r?\n/) : [],
-    eol,
-    body: source.slice(m[0].length),
-  };
-}
-
-function joinFrontmatter(fm: string[], eol: string, body: string): string {
-  return `---${eol}${fm.join(eol)}${eol}---${eol}${body}`;
-}
-
-function yamlScalar(value: string): string {
-  const dumped = yaml.dump(value, { lineWidth: -1 }).replace(/\r?\n$/, "");
-  if (/\r?\n/.test(dumped)) return JSON.stringify(value);
-  // js-yaml decides scalar ambiguity; plain scalars are not safe verbatim in
-  // flow lists/tags when they contain flow indicators or start oddly.
-  if (/^["']/.test(dumped)) return dumped;
-  if (/^[A-Za-z_][\w .\-/]*$/.test(dumped)) return dumped;
-  return JSON.stringify(value);
-}
-
 function rejectChars(
   value: string,
   name: string,
@@ -414,7 +411,7 @@ export function fixBrokenLink(
       preview: next,
     };
   }
-  fs.writeFileSync(abs, next);
+  writeNoteFile(abs, next, rel);
   return {
     file: rel,
     summary: `Replaced ${count} link(s) to "${target}" with "${replacement}" in ${rel}.`,
@@ -435,7 +432,7 @@ export function addTag(
   }
   const rel = relativeTo(workspacePath, abs);
   const source = readNote(abs, rel);
-  const { fm, eol, body } = splitFrontmatter(source);
+  const { fm, eol, body, bom } = splitFrontmatter(source);
   const inlineTags = maskMarkdownCode(body, {
     htmlComments: true,
     obsidianComments: true,
@@ -448,7 +445,7 @@ export function addTag(
     return { file: rel, summary: `${rel} already has tag "${tag}".` };
   }
   if (!fm) {
-    const next = joinFrontmatter([formatTagsLine([tag], "")], eol, source);
+    const next = joinFrontmatter([formatTagsLine([tag], "")], eol, body, bom);
     if (options.dryRun) {
       return {
         file: rel,
@@ -457,7 +454,7 @@ export function addTag(
         preview: next,
       };
     }
-    fs.writeFileSync(abs, next);
+    writeNoteFile(abs, next, rel);
     return { file: rel, summary: `Added tag "${tag}" to ${rel}.` };
   }
   const at = findKey(fm, "tags");
@@ -491,7 +488,7 @@ export function addTag(
     tags.push(tag);
     fm.splice(at, end - at, formatTagsLine(tags, comment));
   }
-  const next = joinFrontmatter(fm, eol, body);
+  const next = joinFrontmatter(fm, eol, body, bom);
   if (options.dryRun) {
     return {
       file: rel,
@@ -500,7 +497,7 @@ export function addTag(
       preview: next,
     };
   }
-  fs.writeFileSync(abs, next);
+  writeNoteFile(abs, next, rel);
   return { file: rel, summary: `Added tag "${tag}" to ${rel}.` };
 }
 
@@ -524,15 +521,15 @@ export function setProperty(
   const line = `${key}: ${yamlScalar(input.value.trim())}`;
   const rel = relativeTo(workspacePath, abs);
   const source = readNote(abs, rel);
-  const { fm, eol, body } = splitFrontmatter(source);
+  const { fm, eol, body, bom } = splitFrontmatter(source);
   let next: string;
   if (!fm) {
-    next = joinFrontmatter([line], eol, source);
+    next = joinFrontmatter([line], eol, body, bom);
   } else {
     const at = findKey(fm, key);
     if (at < 0) fm.push(line);
     else fm.splice(at, keyEnd(fm, at) - at, line);
-    next = joinFrontmatter(fm, eol, body);
+    next = joinFrontmatter(fm, eol, body, bom);
   }
   if (options.dryRun) {
     return {
@@ -542,7 +539,7 @@ export function setProperty(
       preview: next,
     };
   }
-  fs.writeFileSync(abs, next);
+  writeNoteFile(abs, next, rel);
   return { file: rel, summary: `Set ${key} in ${rel}.` };
 }
 
@@ -583,12 +580,8 @@ export function createNoteFromTemplate(
     };
   }
   fs.mkdirSync(path.dirname(abs), { recursive: true });
-  try {
-    // `wx`: fail instead of overwriting if the note appeared in the meantime.
-    fs.writeFileSync(abs, content, { flag: "wx" });
-  } catch {
-    throw new WriteToolError(`${rel} already exists; it was not overwritten.`);
-  }
+  // `wx`: fail instead of overwriting if the note appeared in the meantime.
+  writeNoteFile(abs, content, rel, "wx");
   return { file: rel, summary: `Created ${rel}.` };
 }
 
@@ -670,7 +663,26 @@ export function linkNote(
     sourceRel = sourceResolved.path;
     sourceAbs = resolveNoteInsideWorkspace(workspacePath, sourceRel, "source");
   } else {
-    sourceAbs = resolveNoteInsideWorkspace(workspacePath, sourceArg, "source");
+    const missing = () =>
+      new WriteToolError(
+        `source "${sourceArg}" was not found in the indexed vault.`,
+      );
+    try {
+      sourceAbs = resolveNoteInsideWorkspace(
+        workspacePath,
+        sourceArg,
+        "source",
+      );
+    } catch (err) {
+      if (
+        err instanceof WriteToolError &&
+        err.message.includes("outside the workspace")
+      ) {
+        throw err;
+      }
+      throw missing();
+    }
+    if (!fs.existsSync(sourceAbs)) throw missing();
     sourceRel = relativeTo(workspacePath, sourceAbs);
   }
   const targetResolved = resolveDoc(
@@ -714,7 +726,7 @@ export function linkNote(
       changed: true,
     };
   }
-  fs.writeFileSync(sourceAbs, next);
+  writeNoteFile(sourceAbs, next, sourceRel);
   return {
     file: sourceRel,
     summary: `Linked ${sourceRel} to [[${ident}]].`,

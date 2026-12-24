@@ -114,5 +114,8 @@ describe("shared note content writes", () => {
     expect(fs.readFileSync(custom.absolutePath, "utf8")).toBe(
       "---\n---\nBody\n",
     );
+    expect(() => createNoteWithContent(ws, { path: "." })).toThrow(
+      /not a folder/,
+    );
   });
 });

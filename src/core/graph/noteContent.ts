@@ -71,7 +71,7 @@ export function createNoteWithContent(
 ): CreateNoteContentResult {
   const raw = typeof input.path === "string" ? input.path.trim() : "";
   if (!raw) throw new WriteToolError("path must be a non-empty string.");
-  if (/[\\/]$/.test(raw)) {
+  if (raw === "." || raw === ".." || /[\\/]$/.test(raw)) {
     throw new WriteToolError("path must name a file, not a folder.");
   }
   const ext = path.extname(raw);

@@ -97,6 +97,29 @@ const COMMAND_FLAGS: Record<string, CommandFlags> = {
   link: { values: ["alias", "heading"], booleans: ["dry-run"] },
 };
 
+const MAX_ARGS_AFTER_COMMAND: Record<string, number> = {
+  index: 0,
+  overview: 0,
+  list: 0,
+  search: 1,
+  doc: 1,
+  comments: 1,
+  neighbourhood: 1,
+  neighbors: 1,
+  blast: 1,
+  issues: 1,
+  orphans: 0,
+  unlinked: 0,
+  suggest: 1,
+  "fix-link": 3,
+  "add-tag": 2,
+  "set-property": 3,
+  "new-note": 1,
+  "update-note": 1,
+  "append-note": 1,
+  link: 2,
+};
+
 function validateCommandFlags(parsed: ParsedArgs, command: string): void {
   const spec = COMMAND_FLAGS[command];
   if (!spec) {
@@ -184,6 +207,7 @@ function attachDocContent(workspace: string, result: unknown): unknown {
 async function readWriteContent(
   parsed: ParsedArgs,
   io: CliIo,
+  workspace: string,
 ): Promise<string> {
   const contentFlag = flagString(parsed, "content");
   const fromFile = flagString(parsed, "from-file");
@@ -201,7 +225,7 @@ async function readWriteContent(
   if (contentFlag !== undefined) return contentFlag;
   if (fromFile !== undefined) {
     try {
-      return fs.readFileSync(path.resolve(io.cwd, fromFile), "utf8");
+      return fs.readFileSync(path.resolve(workspace, fromFile), "utf8");
     } catch (err) {
       throw new Error(
         `cannot read --from-file ${fromFile}: ${err instanceof Error ? err.message : String(err)}`,
@@ -235,12 +259,18 @@ async function runCommand(
   storageRoot: string,
 ): Promise<number> {
   const command = parsed.pos[0] ?? "help";
+  const maxArgs = MAX_ARGS_AFTER_COMMAND[command];
+  if (maxArgs !== undefined && parsed.pos.length - 1 > maxArgs) {
+    throw new Error(
+      `Too many arguments for "${command}". Run flow help ${command}.`,
+    );
+  }
   const refresh = () => ensureIndexed(workspace, settings, storageRoot);
   const load = () => readVaultState(workspace, storageRoot);
   const dryRun = parsed.flags["dry-run"] === true;
 
   if (command === "index") {
-    await ensureIndexed(workspace, settings, storageRoot, {
+    const reindexed = await ensureIndexed(workspace, settings, storageRoot, {
       force: parsed.flags.force === true,
     });
     const { graph } = load();
@@ -251,12 +281,15 @@ async function runCommand(
       brokenLinks: graph.meta.brokenLinkCount,
       orphans: graph.meta.orphanCount,
       generated: graph.meta.generated,
+      reindexed,
     };
     printResult(
       parsed,
       io,
       result,
-      `Indexed ${result.documents} documents (${result.links} links, ${result.brokenLinks} broken, ${result.orphans} orphans).`,
+      reindexed
+        ? `Indexed ${result.documents} documents (${result.links} links, ${result.brokenLinks} broken, ${result.orphans} orphans).`
+        : `Index up to date: ${result.documents} documents (${result.links} links, ${result.brokenLinks} broken, ${result.orphans} orphans).`,
     );
     return 0;
   }
@@ -479,17 +512,25 @@ async function runCommand(
   if (command === "new-note") {
     const p = parsed.pos[1];
     if (!p) throw new Error("new-note needs <path>");
+    const templateFlag = flagString(parsed, "template");
     const hasContent =
       parsed.flags.content !== undefined ||
       parsed.flags["from-file"] !== undefined ||
       parsed.flags.stdin === true ||
       parsed.flags.type !== undefined;
+    if (templateFlag !== undefined && hasContent) {
+      throw new Error(
+        "pass either --template or --content/--from-file/--stdin/--type, not both.",
+      );
+    }
     if (hasContent) {
       const hasBody =
         parsed.flags.content !== undefined ||
         parsed.flags["from-file"] !== undefined ||
         parsed.flags.stdin === true;
-      const content = hasBody ? await readWriteContent(parsed, io) : undefined;
+      const content = hasBody
+        ? await readWriteContent(parsed, io, workspace)
+        : undefined;
       const result = createNoteWithContent(
         workspace,
         {
@@ -504,17 +545,27 @@ async function runCommand(
       printResult(parsed, io, result, result.summary);
       return 0;
     }
+    let template = templateFlag;
+    if (template !== undefined) {
+      const { graph } = load();
+      template = resolveNoteDocumentPath(
+        graph,
+        workspace,
+        template,
+        "template",
+      );
+    }
     return runWrite("flow_create_note_from_template", {
       path: p,
       title: flagString(parsed, "title"),
-      template: flagString(parsed, "template"),
+      template,
     });
   }
 
   if (command === "update-note" || command === "append-note") {
     const note = parsed.pos[1];
     if (!note) throw new Error(`${command} needs <note>`);
-    const content = await readWriteContent(parsed, io);
+    const content = await readWriteContent(parsed, io, workspace);
     const expectedRaw = flagString(parsed, "expected-mtime");
     let expectedMtime: number | undefined;
     if (expectedRaw !== undefined) {
@@ -572,7 +623,9 @@ export async function runCli(argv: string[], io: CliIo): Promise<number> {
       return 0;
     }
     const resolved = resolveWorkspace(parsed.flags.workspace, io.cwd, io.env);
-    const settings = readWorkspaceSettings(resolved.path);
+    const settings = readWorkspaceSettings(resolved.path, (message) =>
+      io.stderr(`Warning: ${message}\n`),
+    );
     if (resolved.implicit && !isLikelyVaultRoot(resolved.path, settings)) {
       throw new Error(
         `Not a Flow vault: no indexed files, .vscode, .flow or .git in ${resolved.path}. Pass --workspace <path> or run from a vault root.`,

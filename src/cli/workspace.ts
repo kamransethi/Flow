@@ -6,7 +6,11 @@
 
 import * as fs from "fs";
 import * as path from "path";
-import { parse as parseJsonc, type ParseError } from "jsonc-parser";
+import {
+  parse as parseJsonc,
+  printParseErrorCode,
+  type ParseError,
+} from "jsonc-parser";
 import type { VaultEngineConfig } from "../core/graph/engineOptions";
 import {
   DEFAULT_INDEXED_FILE_TYPES,
@@ -50,6 +54,8 @@ export function resolveWorkspace(
  * Guard for an implicit cwd workspace: refuse to recursively index a directory
  * with no indexed files and no common workspace marker at its root.
  */
+const VAULT_MARKERS = [".git", ".vscode", ".flow"];
+
 export function isLikelyVaultRoot(
   workspace: string,
   settings: Pick<CliSettings, "indexedFileTypes">,
@@ -60,19 +66,23 @@ export function isLikelyVaultRoot(
   } catch {
     return false;
   }
+  if (entries.some((entry) => VAULT_MARKERS.includes(entry.name))) return true;
   const exts = settings.indexedFileTypes.map((e) => e.toLowerCase());
-  return entries.some((entry) => {
-    if (
-      entry.name === ".git" ||
-      entry.name === ".vscode" ||
-      entry.name === ".flow"
-    ) {
-      return true;
-    }
+  const hasRootFile = entries.some((entry) => {
     if (!entry.isFile()) return false;
     const lower = entry.name.toLowerCase();
     return exts.some((ext) => lower.endsWith(ext));
   });
+  if (!hasRootFile) return false;
+  // A folder that directly contains other vault roots is a container (repo or
+  // parent folder), not one vault; refuse the implicit cwd guess.
+  return !entries.some(
+    (entry) =>
+      entry.isDirectory() &&
+      VAULT_MARKERS.some((marker) =>
+        fs.existsSync(path.join(workspace, entry.name, marker)),
+      ),
+  );
 }
 
 function settingValue(
@@ -84,7 +94,10 @@ function settingValue(
   return value === undefined ? fallback : value;
 }
 
-export function readWorkspaceSettings(workspace: string): CliSettings {
+export function readWorkspaceSettings(
+  workspace: string,
+  warn?: (message: string) => void,
+): CliSettings {
   let settings: Record<string, unknown> = {};
   const settingsPath = path.join(workspace, ".vscode", "settings.json");
   if (fs.existsSync(settingsPath)) {
@@ -94,11 +107,30 @@ export function readWorkspaceSettings(workspace: string): CliSettings {
         allowTrailingComma: true,
         disallowComments: false,
       });
-      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+      if (errors.length > 0) {
+        warn?.(
+          `Ignoring malformed workspace settings ${settingsPath}: ${errors
+            .map((e) => printParseErrorCode(e.error))
+            .join(", ")}. Using defaults.`,
+        );
+      } else if (
+        parsed &&
+        typeof parsed === "object" &&
+        !Array.isArray(parsed)
+      ) {
         settings = parsed as Record<string, unknown>;
+      } else {
+        warn?.(
+          `Ignoring workspace settings ${settingsPath}: expected a JSON object. Using defaults.`,
+        );
       }
-    } catch {
+    } catch (err) {
       // Unreadable workspace settings fall back to defaults, like a missing file.
+      warn?.(
+        `Ignoring unreadable workspace settings ${settingsPath}: ${
+          err instanceof Error ? err.message : String(err)
+        }. Using defaults.`,
+      );
     }
   }
   const indexedFileTypesRaw = String(

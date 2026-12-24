@@ -84,7 +84,9 @@ export function parseArgv(argv: string[]): ParsedArgs {
     } else {
       const next = argv[i + 1];
       if (next === undefined || next === "--" || next.startsWith("--")) {
-        throw new Error(`--${key} needs a value.`);
+        throw new Error(
+          `--${key} needs a value (use --${key}=<value> for a value that starts with --).`,
+        );
       }
       flags[key] = next;
       i++;
