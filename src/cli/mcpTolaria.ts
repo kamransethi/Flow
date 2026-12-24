@@ -76,7 +76,7 @@ async function vaultContext(
   workspace: string,
   ctx: McpCallContext,
 ): Promise<Record<string, unknown>> {
-  const settings = readWorkspaceSettings(workspace);
+  const settings = readWorkspaceSettings(workspace, ctx.warn);
   const storageRoot = ctx.storageRoot ?? getCliStorageRoot();
   await ensureIndexed(workspace, settings, storageRoot);
   const { graph } = readVaultState(workspace, storageRoot);
@@ -239,7 +239,7 @@ export const TOLARIA_TOOLS: McpToolSpec[] = [
         ? (body.results as Array<Record<string, unknown>>)
         : [];
       if (rows.length === 0) return textResult("No matching notes found.");
-      const label = path.basename(workspace) || workspace;
+      const label = ctx.activeVaults.get(workspace) ?? path.basename(workspace);
       const text = rows
         .map((row) => {
           const p = typeof row.path === "string" ? row.path : "";

@@ -39,12 +39,14 @@ async function rpc(
   storageRoot: string,
   activeVaults?: Map<string, string>,
   env: NodeJS.ProcessEnv = {},
+  stderr?: (text: string) => void,
 ): Promise<Record<string, unknown> | null> {
   const raw = await handleMcpMessage(JSON.stringify(message), {
     cwd: ws,
     env,
     storageRoot,
     activeVaults,
+    stderr,
   });
   return raw === null ? null : (JSON.parse(raw) as Record<string, unknown>);
 }
@@ -364,6 +366,21 @@ describe("flow mcp adapter", () => {
         }),
       ],
     });
+    const searched = await rpc(
+      {
+        jsonrpc: "2.0",
+        id: 412,
+        method: "tools/call",
+        params: {
+          name: "search_notes",
+          arguments: { query: "Other", vaultPath: other },
+        },
+      },
+      ws,
+      storageRoot,
+      activeVaults,
+    );
+    expect(toolText(searched).text).toContain("(Other / note.md)");
     const nested = await rpc(
       {
         jsonrpc: "2.0",
@@ -482,6 +499,15 @@ describe("flow mcp adapter", () => {
         arguments: { file: "secret", tag: "x", workspace: outside },
       },
       { name: "search_notes", arguments: { query: "x", vaultPath: outside } },
+      { name: "create_note", arguments: { path: "x.md", vaultPath: outside } },
+      {
+        name: "update_note",
+        arguments: { path: "secret.md", content: "x", workspace: outside },
+      },
+      {
+        name: "append_to_note",
+        arguments: { path: "secret.md", content: "x", vaultPath: outside },
+      },
     ]) {
       const res = await rpc(
         { jsonrpc: "2.0", id: 60, method: "tools/call", params: call },
@@ -569,6 +595,98 @@ describe("flow mcp adapter", () => {
       vaultPath: fs.realpathSync(other),
       noteCount: 1,
     });
+  });
+
+  it("starts without a default vault in a container cwd and allows attach", async () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "flow-mcp-container-"));
+    roots.push(root);
+    fs.writeFileSync(path.join(root, "body.md"), "# Body\n");
+    const child = path.join(root, "vault");
+    fs.mkdirSync(path.join(child, ".vscode"), { recursive: true });
+    fs.writeFileSync(path.join(child, ".vscode", "settings.json"), "{}");
+    fs.writeFileSync(path.join(child, "note.md"), "# Note\n");
+    const storageRoot = path.join(root, "store");
+    const activeVaults = new Map<string, string>();
+
+    const refused = await rpc(
+      {
+        jsonrpc: "2.0",
+        id: 90,
+        method: "tools/call",
+        params: { name: "flow_overview", arguments: {} },
+      },
+      root,
+      storageRoot,
+      activeVaults,
+    );
+    expect(toolText(refused).isError).toBe(true);
+    expect(toolText(refused).text).toContain("No active vault");
+    const listed = await rpc(
+      {
+        jsonrpc: "2.0",
+        id: 91,
+        method: "tools/call",
+        params: { name: "list_vaults", arguments: {} },
+      },
+      root,
+      storageRoot,
+      activeVaults,
+    );
+    expect(JSON.parse(toolText(listed).text)).toEqual({ vaults: [] });
+    const attached = await rpc(
+      {
+        jsonrpc: "2.0",
+        id: 92,
+        method: "tools/call",
+        params: { name: "attach_vault", arguments: { path: child } },
+      },
+      root,
+      storageRoot,
+      activeVaults,
+    );
+    expect(toolText(attached).isError).toBeUndefined();
+    const context = await rpc(
+      {
+        jsonrpc: "2.0",
+        id: 93,
+        method: "tools/call",
+        params: { name: "get_vault_context", arguments: {} },
+      },
+      root,
+      storageRoot,
+      activeVaults,
+    );
+    expect(JSON.parse(toolText(context).text)).toMatchObject({
+      vaultPath: fs.realpathSync(child),
+      noteCount: 1,
+    });
+  });
+
+  it("warns about malformed workspace settings on stderr in MCP", async () => {
+    const { ws, storageRoot } = fixture();
+    fs.mkdirSync(path.join(ws, ".vscode"), { recursive: true });
+    fs.writeFileSync(
+      path.join(ws, ".vscode", "settings.json"),
+      '{ "flow.indexer.indexedFileTypes": [ broken',
+    );
+    let warnings = "";
+    const context = await rpc(
+      {
+        jsonrpc: "2.0",
+        id: 95,
+        method: "tools/call",
+        params: { name: "get_vault_context", arguments: {} },
+      },
+      ws,
+      storageRoot,
+      undefined,
+      {},
+      (text) => {
+        warnings += text;
+      },
+    );
+    expect(toolText(context).isError).toBeUndefined();
+    expect(warnings).toContain("malformed workspace settings");
   });
 
   it("parses mcp arguments and rejects unknown ones", () => {

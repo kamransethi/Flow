@@ -122,6 +122,14 @@ describe("CLI usability fixes", () => {
       storageRoot,
     );
     expect(unlinked.body).toMatchObject({ limit: 1, offset: 0 });
+    const inherited = await run(
+      ["list", "--property", "constructor", "--value", "x"],
+      ws,
+      ws,
+      storageRoot,
+    );
+    expect(inherited.code).toBe(0);
+    expect(inherited.body).toMatchObject({ total: 0, results: [] });
   });
 
   it("reports missing write targets clearly and resolves template basenames", async () => {

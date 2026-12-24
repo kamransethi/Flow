@@ -185,7 +185,6 @@ function relativeTo(workspacePath: string, abs: string): string {
   const root = realOrSelf(path.resolve(workspacePath));
   return path.relative(root, abs).split(path.sep).join("/");
 }
-
 function readNote(abs: string, shown: string): string {
   try {
     return fs.readFileSync(abs, "utf8");
@@ -193,7 +192,6 @@ function readNote(abs: string, shown: string): string {
     throw new WriteToolError(`${shown} does not exist or cannot be read.`);
   }
 }
-
 function writeNoteFile(
   abs: string,
   content: string,
@@ -216,7 +214,6 @@ function writeNoteFile(
     throw new WriteToolError(`Could not write ${rel}: ${detail}`);
   }
 }
-
 // ── Frontmatter (line based, so untouched keys keep their formatting) ───────
 function rejectChars(
   value: string,
@@ -674,11 +671,14 @@ export function linkNote(
         "source",
       );
     } catch (err) {
-      if (
-        err instanceof WriteToolError &&
-        err.message.includes("outside the workspace")
-      ) {
-        throw err;
+      if (err instanceof WriteToolError) {
+        if (err.message.includes("outside the workspace")) throw err;
+        if (
+          err.message.includes("must be a Markdown note") &&
+          path.extname(sourceArg)
+        ) {
+          throw err;
+        }
       }
       throw missing();
     }

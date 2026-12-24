@@ -429,7 +429,10 @@ function errorResponse(
 
 async function callTool(
   request: RpcRequest,
-  io: Pick<McpServerIo, "cwd" | "env" | "storageRoot" | "activeVaults">,
+  io: Pick<
+    McpServerIo,
+    "cwd" | "env" | "storageRoot" | "activeVaults" | "stderr"
+  >,
 ): Promise<RpcResponse> {
   const id =
     typeof request.id === "string" || typeof request.id === "number"
@@ -449,15 +452,14 @@ async function callTool(
     rawArgs && typeof rawArgs === "object" && !Array.isArray(rawArgs)
       ? (rawArgs as Record<string, unknown>)
       : {};
-  const activeVaults =
-    io.activeVaults && io.activeVaults.size > 0
-      ? io.activeVaults
-      : defaultActiveVaults(io);
+  const warn = (message: string) => io.stderr?.(`Warning: ${message}\n`);
+  const activeVaults = io.activeVaults ?? defaultActiveVaults(io, warn);
   const ctx: McpCallContext = {
     cwd: io.cwd,
     env: io.env,
     storageRoot: io.storageRoot,
     activeVaults,
+    warn,
   };
   try {
     validateArgs(spec, args);
@@ -544,7 +546,10 @@ export function parseMcpArgs(argv: string[]): {
 /** Handle one JSON-RPC message; returns the response line or null for notifications. */
 export async function handleMcpMessage(
   raw: string,
-  io: Pick<McpServerIo, "cwd" | "env" | "storageRoot" | "activeVaults">,
+  io: Pick<
+    McpServerIo,
+    "cwd" | "env" | "storageRoot" | "activeVaults" | "stderr"
+  >,
 ): Promise<string | null> {
   let parsed: unknown;
   try {
@@ -594,9 +599,10 @@ export function runMcpServer(io: McpServerIo): Promise<number> {
     const serverIo = {
       ...io,
       activeVaults:
-        io.activeVaults && io.activeVaults.size > 0
-          ? io.activeVaults
-          : defaultActiveVaults(io),
+        io.activeVaults ??
+        defaultActiveVaults(io, (message) =>
+          io.stderr?.(`Warning: ${message}\n`),
+        ),
     };
     const enqueue = (line: string) => {
       chain = chain.then(async () => {

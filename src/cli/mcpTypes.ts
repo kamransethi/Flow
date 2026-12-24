@@ -3,6 +3,7 @@
 import * as fs from "fs";
 import * as path from "path";
 import { runCli } from "./program";
+import { isLikelyVaultRoot, readWorkspaceSettings } from "./workspace";
 
 /** Active vaults in this MCP session: real path -> display label. */
 export type ActiveVaults = Map<string, string>;
@@ -22,6 +23,7 @@ export interface McpCallContext {
   env: NodeJS.ProcessEnv;
   storageRoot?: string;
   activeVaults: ActiveVaults;
+  warn?: (message: string) => void;
 }
 
 export interface McpToolSpec {
@@ -121,19 +123,27 @@ function vaultLabel(vault: string): string {
   return path.basename(vault) || vault;
 }
 
-/** Vaults a session starts with: FLOW_WORKSPACE_PATH's vault, else cwd. */
-export function defaultActiveVaults(ctx: {
-  cwd: string;
-  env: NodeJS.ProcessEnv;
-}): ActiveVaults {
+/**
+ * Vaults a session starts with: FLOW_WORKSPACE_PATH's vault, else cwd only
+ * when cwd passes the CLI's implicit vault-root plausibility guard.
+ */
+export function defaultActiveVaults(
+  ctx: { cwd: string; env: NodeJS.ProcessEnv },
+  warn?: (message: string) => void,
+): ActiveVaults {
   const vaults: ActiveVaults = new Map();
   const envPath = ctx.env.FLOW_WORKSPACE_PATH?.trim();
   const resolved = path.resolve(ctx.cwd, envPath || ".");
-  let real = resolved;
+  let real: string;
   try {
     real = fs.realpathSync(resolved);
+    if (!fs.statSync(real).isDirectory()) return vaults;
   } catch {
-    // Missing default workspace is reported by the CLI when a command runs.
+    return vaults;
+  }
+  if (!envPath) {
+    const settings = readWorkspaceSettings(real, warn);
+    if (!isLikelyVaultRoot(real, settings)) return vaults;
   }
   vaults.set(real, vaultLabel(real));
   return vaults;
@@ -164,6 +174,7 @@ export function resolveWorkspace(
       "Multiple vaults are attached; pass vaultPath (or workspace).",
     );
   }
-  const envPath = ctx.env.FLOW_WORKSPACE_PATH?.trim();
-  return realDir(path.resolve(ctx.cwd, envPath || "."));
+  throw new Error(
+    "No active vault in this MCP session. Call attach_vault with a vault folder or pass vaultPath.",
+  );
 }
