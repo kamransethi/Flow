@@ -1,123 +1,303 @@
 <script setup lang="ts">
+import { onMounted, onUnmounted, ref } from 'vue'
 import { withBase } from 'vitepress'
 import InstallCommand from './InstallCommand.vue'
+import CopyCommand from './CopyCommand.vue'
 
 const img = (name: string): string => withBase(`/landing/${name}`)
 const page = (path: string): string => withBase(path)
 
+const LINKS = {
+  github: 'https://github.com/kamransethi/Flow',
+  tour: 'https://github.com/kamransethi/flow-feature-tour',
+  marketplace:
+    'https://marketplace.visualstudio.com/items?itemName=kamransethi.gpt-ai-markdown-editor',
+  openVsx: 'https://open-vsx.org/extension/kamransethi/gpt-ai-markdown-editor',
+  license: 'https://github.com/kamransethi/Flow/blob/develop/LICENSE.md',
+  contributing: 'https://github.com/kamransethi/Flow/blob/develop/CONTRIBUTING.md',
+  security: 'https://github.com/kamransethi/Flow/blob/develop/SECURITY.md',
+  discussions: 'https://github.com/kamransethi/Flow/discussions',
+}
+
+const reducedMotion = ref(false)
+let motionQuery: MediaQueryList | null = null
+const syncMotion = (): void => {
+  reducedMotion.value = Boolean(motionQuery?.matches)
+}
+onMounted(() => {
+  motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
+  syncMotion()
+  motionQuery.addEventListener('change', syncMotion)
+})
+onUnmounted(() => motionQuery?.removeEventListener('change', syncMotion))
+
+const iconPaths: Record<string, string> = {
+  download: 'M12 3v12m0 0 4-4m-4 4-4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2',
+  book: 'M4 5a2 2 0 0 1 2-2h6v18H6a2 2 0 0 1-2-2V5Zm8-2h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6',
+  store: 'M4 9h16M5 9l1.5 10h11L19 9M8 9V6a4 4 0 0 1 8 0v3',
+  terminal: 'M5 7l5 5-5 5m7 0h7',
+  file: 'M7 3h7l5 5v13H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm7 0v5h5',
+  folder: 'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z',
+  diagram: 'M5 4h5v5H5zM14 4h5v5h-5zM9 15h6v5H9zM7.5 9v2.5h9V9M12 11.5V15',
+  document: 'M7 3h7l5 5v13H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm2 8h6M9 15h6',
+  graph: 'M12 4a2 2 0 1 0 0 4 2 2 0 0 0 0-4Zm-6 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4Zm12 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4ZM10.5 9.5 7.8 13m5.7-3.5L15 13',
+  sparkle:
+    'M12 3l1.8 4.8L18.5 9.5l-4.7 1.7L12 16l-1.8-4.8L5.5 9.5l4.7-1.7L12 3ZM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15Z',
+  forms: 'M6 4h12v16H6zM9 8h6M9 12h6M9 16h4',
+  outline: 'M4 5h16v14H4zM8 5v14M11 9h6M11 13h5',
+  shield: 'M12 3l7 3v5c0 4.5-2.9 8.2-7 10-4.1-1.8-7-5.5-7-10V6l7-3Zm-2.5 9 1.8 1.8 3.4-3.6',
+  save: 'M7 3h7l5 5v13H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm2 10 2 2 4-4',
+  heart: 'M12 20s-7-4.3-7-9.5A4 4 0 0 1 12 7a4 4 0 0 1 7 3.5C19 15.7 12 20 12 20Z',
+  window: 'M4 5h16v14H4zM4 9h16',
+  git: 'M6 4a2 2 0 1 0 0 4 2 2 0 0 0 0-4Zm0 12a2 2 0 1 0 0 4 2 2 0 0 0 0-4Zm12-8a2 2 0 1 0 0 4 2 2 0 0 0 0-4ZM6 8v8m0-5c0-2 1-3 3-3h5c2 0 2 1 2 3',
+  github:
+    'M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.9c-2.8.6-3.4-1.2-3.4-1.2-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.2-.3-4.6-1.1-4.6-5a3.9 3.9 0 0 1 1-2.7c-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.7 1a9.4 9.4 0 0 1 5 0c1.9-1.3 2.7-1 2.7-1 .5 1.4.2 2.4.1 2.7a3.9 3.9 0 0 1 1 2.7c0 3.9-2.4 4.7-4.6 5 .4.3.7.9.7 1.9v2.8c0 .3.2.6.7.5A10 10 0 0 0 12 2Z',
+}
+
 const facts = [
-  { title: 'AI off by default', text: 'Nothing runs until you choose a connection.' },
-  { title: 'Local and private', text: 'No telemetry. Your graph never leaves your machine.' },
-  { title: 'Plain Markdown', text: 'Untouched blocks save exactly as loaded.' },
-  { title: 'One command', text: 'Install or update on macOS, Windows or Linux.' },
+  { title: 'Plain Markdown', text: 'Open every note in any editor, any time.' },
+  { title: 'Local & private', text: 'No telemetry, no account, no cloud service.' },
+  { title: 'Open source', text: 'AGPL-3.0, developed in public on GitHub.' },
+  { title: 'AI off by default', text: 'Nothing leaves your machine until you opt in.' },
 ]
 
 const features = [
   {
-    tag: 'Write',
-    title: 'Rich WYSIWYG editing',
-    text: 'Headings, tables, images, code, alerts and wikilinks. Type / for anything. Saving never rewrites what you did not edit.',
-    img: 'slash-zoom.webp',
-    pos: 'left bottom',
-    alt: 'Slash menu with headings, quotes and callouts',
+    id: 'editor',
+    tag: 'Editor',
+    title: 'Writes like a document, saves as Markdown',
+    text: 'Headings, tables, alerts, code blocks, images and slash commands in a visual editor. Untouched blocks save exactly as they were, so Git diffs stay small.',
+    media: {
+      kind: 'video',
+      video: 'writing.mp4',
+      poster: 'writing-poster.webp',
+      alt: 'Typing in a Flow note, opening the slash menu and editing a table cell',
+    },
     link: '/docs/writing/writing',
+    linkLabel: 'Read the writing guide',
+    wide: false,
   },
   {
-    tag: 'Diagram',
-    title: 'Drawings that live in the file',
-    text: 'Mermaid, BPMN, OpenFlowKit and Excalidraw, embedded in the note or linked as files and edited in place.',
-    img: 'drawing-zoom.webp',
-    pos: '0 30%',
-    alt: 'Excalidraw drawing embedded in a note',
+    id: 'office',
+    tag: 'Documents',
+    title: 'Word, PDF and spreadsheets, inside VS Code',
+    text: 'Read Word and PowerPoint in the Office viewer, annotate PDFs, edit Excel workbooks with formulas and mount CSV or XLSX sheets next to your notes.',
+    media: {
+      kind: 'video',
+      video: 'office.mp4',
+      poster: 'office-poster.webp',
+      alt: 'Switching between the Word viewer, PowerPoint deck, PDF brochure and spreadsheet editor in Flow',
+    },
+    link: '/docs/documents/office-files',
+    linkLabel: 'Explore office files',
+    wide: false,
+  },
+  {
+    id: 'diagrams',
+    tag: 'Diagrams',
+    title: 'Diagrams that live in the file',
+    text: 'Mermaid, BPMN, DMN, Excalidraw, OpenFlowKit, D2, Graphviz and Draw.io render inline. Edit the text or the visual model, then zoom and pan in a full-size viewer. Every diagram stays source files in Git.',
+    media: {
+      kind: 'video',
+      video: 'diagrams.mp4',
+      poster: 'diagrams-poster.webp',
+      alt: 'Opening a Mermaid diagram in Flow and zooming into the full-size diagram viewer',
+    },
     link: '/docs/diagrams/diagrams',
+    linkLabel: 'See all diagram formats',
+    wide: true,
+    flip: false,
   },
   {
-    tag: 'Calculate',
-    title: 'Formula-aware spreadsheets',
-    text: 'The estimate sits next to the narrative that explains it, with formulas, styles and multiple sheets.',
-    img: 'sheet-zoom.webp',
-    pos: '0 26%',
-    alt: 'Spreadsheet embedded next to the narrative',
-    link: '/docs/diagrams/office-files',
-  },
-  {
-    tag: 'Link',
-    title: 'Wikilinks that stay healthy',
-    text: 'Link notes by name. Broken links are flagged before anyone follows them, and renames repair references for you.',
-    img: 'links-zoom.webp',
-    pos: 'left 40%',
-    alt: 'A note with wikilinks, including one to a note that does not exist yet',
-    link: '/docs/writing/writing#links-and-wiki-links',
-  },
-  {
-    tag: 'Connect',
-    title: 'A local knowledge graph',
-    text: 'Every note, link and tag becomes a graph your AI agent can query through the editor’s own tools.',
-    img: 'graph.webp',
-    pos: 'center',
-    alt: 'Knowledge graph of notes and tags with a missing-note node',
+    id: 'knowledge',
+    tag: 'Connection',
+    title: 'Notes that know how they connect',
+    text: 'Wikilinks, backlinks, tags and a 2D or 3D knowledge graph. Link Guardian repairs links when files move and flags broken links before you share.',
+    media: {
+      kind: 'image',
+      src: 'graph-3d.webp',
+      fallback: 'graph.webp',
+      alt: 'The Flow knowledge graph showing connected notes and tags',
+    },
     link: '/docs/knowledge/knowledge-and-views',
+    linkLabel: 'Explore the graph and links',
+    wide: false,
   },
   {
-    tag: 'Publish',
-    title: 'Git, export and presenting',
-    text: 'Commit and push from the toolbar, export to Word and PDF, and present straight from any note.',
-    img: 'present-zoom.webp',
-    pos: 'center top',
-    alt: 'A note presented as slides',
-    link: '/docs/knowledge/knowledge-and-views',
+    id: 'ai',
+    tag: 'AI & agents',
+    title: 'Your agent gets context. You keep the pen.',
+    text: 'AI is off by default. Connect VS Code agents or a local Ollama model, give them Flow’s graph tools and review every external change block by block before accepting it.',
+    media: {
+      kind: 'image',
+      src: 'agent-review.webp',
+      alt: 'A Flow note with agent changes highlighted and a review bar offering Keep, Revert, Open diff, Keep all and Revert all',
+    },
+    link: '/docs/ai/ai',
+    linkLabel: 'How AI works in Flow',
+    wide: false,
+  },
+  {
+    id: 'forms',
+    tag: 'Forms & outlines',
+    title: 'Live forms and editable HTML decks',
+    text: 'Embed interactive forms stored as JSON, and open HTML pages or slide decks in Flow Outline to edit wording without touching markup. Preview renders the real page beside your edits.',
+    media: {
+      kind: 'images',
+      images: [
+        { src: 'forms.webp', alt: 'An incident intake form embedded live inside a Flow note' },
+        {
+          src: 'outline.webp',
+          alt: 'A quarterly business review HTML deck open in Flow Outline with fields and a live preview',
+        },
+      ],
+    },
+    link: '/docs/documents/forms-and-outlines',
+    linkLabel: 'Forms and HTML outlines',
+    wide: true,
+    flip: true,
   },
 ]
 
-const steps = [
+const principles = [
   {
-    title: 'Write the intent',
-    text: 'The problem, goals and requirements in plain Markdown, with tables and diagrams where they help.',
+    icon: 'file',
+    tone: 'blue',
+    title: 'Files-first',
+    text: 'Every note is ordinary Markdown in your workspace. Portable, readable by any editor, no export step.',
   },
   {
-    title: 'Give agents context',
-    text: 'Links, tags and properties turn your notes into a graph agents query instead of guessing.',
+    icon: 'git',
+    tone: 'orange',
+    title: 'Git-first',
+    text: 'Diagrams, drawings, forms and spreadsheets are text or JSON files that diff and version beside your notes.',
   },
   {
-    title: 'Let your agent work',
-    text: 'Flow hands off to Copilot or OpenCode, the agent your editor already has. It does not run a competing one.',
+    icon: 'save',
+    tone: 'green',
+    title: 'Save fidelity',
+    text: 'Flow rewrites only the blocks you edit. Untouched fences, lists, HTML and line endings survive every save.',
   },
   {
-    title: 'Approve what changed',
-    text: 'Changed blocks are marked in the document. Accept or revert each one. Nothing is final until you do.',
+    icon: 'shield',
+    tone: 'purple',
+    title: 'Local-first, private',
+    text: 'The graph index stays on your machine. No telemetry, no account, no cloud dependency, and AI stays off until you choose a connection.',
+  },
+  {
+    icon: 'heart',
+    tone: 'red',
+    title: 'Open source',
+    text: 'Free and open source under AGPL-3.0. Read the code, fork it, report an issue or send a pull request.',
+  },
+  {
+    icon: 'window',
+    tone: 'blue',
+    title: 'In your editor',
+    text: 'Lives inside VS Code next to your code and terminal, and hands off to the agent you already use.',
   },
 ]
+
+const tourChapters = [
+  { n: '01', name: 'Writing', text: 'Blocks, tables, links, backlinks and attachments' },
+  { n: '02', name: 'Diagrams', text: 'Mermaid, OpenFlowKit, BPMN, DMN, Excalidraw, D2, Graphviz, Draw.io' },
+  { n: '03', name: 'Office', text: 'Real Word, PowerPoint, PDF and Excel files' },
+  { n: '04', name: 'Forms', text: 'A live incident intake form and designer' },
+  { n: '05', name: 'Outlines', text: 'HTML decks and pages in Flow Outline' },
+]
+
+const installTabs = [
+  {
+    id: 'marketplace',
+    label: 'VS Code Marketplace',
+    icon: 'store',
+    title: 'Flow Markdown Editor',
+    note: 'VS Code 1.95+ · macOS, Windows and Linux',
+    badge: 'Recommended',
+    primary: { label: 'Open in Marketplace', href: LINKS.marketplace, external: true },
+    detail: 'code --install-extension kamransethi.gpt-ai-markdown-editor',
+    prompt: '>',
+    detailNote:
+      'Updates arrive automatically through VS Code. You can also search for Flow Markdown Editor in the Extensions view.',
+  },
+  {
+    id: 'openvsx',
+    label: 'Open VSX',
+    icon: 'download',
+    title: 'Flow on Open VSX',
+    note: 'VS Code-compatible editors that use the Open VSX registry',
+    primary: { label: 'Open on Open VSX', href: LINKS.openVsx, external: true },
+    detail: 'code --install-extension kamransethi.gpt-ai-markdown-editor',
+    prompt: '>',
+    detailNote:
+      'Works in VS Code and other compatible editors such as VSCodium or Cursor when they use Open VSX.',
+  },
+  {
+    id: 'script',
+    label: 'Install script',
+    icon: 'terminal',
+    title: 'One command, any desktop',
+    note: 'macOS, Windows and Linux · downloads the latest release',
+    script: true,
+  },
+  {
+    id: 'vsix',
+    label: 'Manual .vsix',
+    icon: 'file',
+    title: 'Install from a file',
+    note: 'Offline machines or a pinned version',
+    primary: { label: 'Download latest .vsix', href: page('/downloads/latest.vsix'), download: true },
+    detailNote:
+      'Then run Extensions: Install from VSIX in VS Code. Older versions are on the Releases page.',
+  },
+]
+
+const activeTab = ref(installTabs[0].id)
+const activeInstall = (): (typeof installTabs)[number] =>
+  installTabs.find((t) => t.id === activeTab.value) ?? installTabs[0]
 
 const docs = [
   {
     title: 'Start here',
-    text: 'What Flow is, how to install it and your first Markdown file.',
+    text: 'Install Flow, open your first note and try the feature tour.',
     link: '/docs/start/get-started',
+    icon: 'book',
+    tone: 'blue',
   },
   {
     title: 'Writing',
-    text: 'Toolbar, slash menu, tables, images, links, properties and save fidelity.',
+    text: 'Toolbar, slash menu, tables, images, links, front matter and save fidelity.',
     link: '/docs/writing/writing',
+    icon: 'document',
+    tone: 'green',
   },
   {
-    title: 'Diagrams & visuals',
-    text: 'Mermaid, BPMN, OpenFlowKit, drawings, Draw.io and spreadsheets.',
+    title: 'Diagrams & documents',
+    text: 'Diagrams, Office viewers, spreadsheets, forms and HTML outlines.',
     link: '/docs/diagrams/diagrams',
+    icon: 'diagram',
+    tone: 'orange',
   },
   {
     title: 'AI & agents',
-    text: 'Connections, writing actions, reviewing agent changes and skills.',
+    text: 'Connections, writing actions, change review, skills, agent tools and the CLI.',
     link: '/docs/ai/ai',
+    icon: 'sparkle',
+    tone: 'purple',
   },
   {
-    title: 'Views & knowledge',
-    text: 'Sidebar, properties, presentation mode, the graph and link health.',
+    title: 'Knowledge & views',
+    text: 'The 2D/3D graph, Link Guardian, search, presentation, themes and Flow Home.',
     link: '/docs/knowledge/knowledge-and-views',
+    icon: 'graph',
+    tone: 'blue',
   },
   {
-    title: 'Integrations & reference',
-    text: 'Git, export, import, Language Model tools, settings and privacy.',
-    link: '/docs/integrations/git-and-export',
+    title: 'Reference',
+    text: 'Settings, privacy, keyboard shortcuts, Git, import and export.',
+    link: '/docs/reference/settings-and-privacy',
+    icon: 'folder',
+    tone: 'red',
   },
 ]
 </script>
@@ -126,35 +306,58 @@ const docs = [
   <div class="fx">
     <section class="fx-hero">
       <div class="fx-hero-in">
-        <div class="fx-hero-copy">
-          <div class="fx-badge">Open source · Visual Markdown for VS Code</div>
-          <h1>Write in Markdown.<br><em>Think in graphs.</em></h1>
-          <p class="fx-lede">
-            Flow is a visual Markdown workspace for VS Code. Write with tables, diagrams and
-            spreadsheets, turn your notes into a local knowledge graph, and let your AI agent work
-            from it — while you approve every change.
-          </p>
-          <InstallCommand />
-          <div class="fx-hero-links">
-            <a class="fx-btn fx-btn-light" :href="page('/docs/')">Read the docs</a>
-            <a class="fx-btn fx-btn-ghost" href="#features">See what’s inside</a>
-          </div>
+        <a class="fx-badge" :href="LINKS.tour" target="_blank" rel="noreferrer">
+          <span>New</span>
+          <span class="fx-badge-text">Feature tour: five chapters, one real workspace</span>
+          <span aria-hidden="true">→</span>
+        </a>
+        <h1>
+          <span class="fx-h1-line">Markdown, made visual.</span>
+          <span class="fx-h1-line">Free and open source.</span>
+        </h1>
+        <p class="fx-lede">
+          Flow is a WYSIWYG Markdown editor for VS Code. Write rich notes with tables, diagrams,
+          documents and spreadsheets, connect them with a local knowledge graph, and give your
+          agent context it can use — every file stays plain Markdown in Git.
+        </p>
+        <div class="fx-hero-actions">
+          <a class="fx-btn fx-btn-primary" href="#download">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path :d="iconPaths.download" /></svg>
+            Install Flow
+          </a>
+          <a class="fx-btn fx-btn-soft" :href="page('/docs/')">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path :d="iconPaths.book" /></svg>
+            Read the docs
+          </a>
+          <a class="fx-btn fx-btn-ghost" :href="LINKS.github" target="_blank" rel="noreferrer">
+            <svg viewBox="0 0 24 24" aria-hidden="true" class="fx-filled">
+              <path :d="iconPaths.github" />
+            </svg>
+            GitHub
+          </a>
         </div>
-        <div class="fx-hero-shot">
-          <div class="fx-window">
-            <div class="fx-window-bar">
-              <span class="fx-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-              <span class="fx-window-title">Requirements.md — Flow</span>
-            </div>
-            <img
-              :src="img('hero.webp')"
-              width="2000"
-              height="1197"
-              alt="The Flow editor in VS Code: a requirements note with an alert, colour cards, a flow diagram and a scope table, next to the file explorer and outline"
-            />
-          </div>
-        </div>
+        <p class="fx-hero-note">
+          Also on Open VSX. Open source under AGPL-3.0, no account required.
+        </p>
       </div>
+    </section>
+
+    <section class="fx-hero-stage" aria-label="Flow running the feature tour workspace in VS Code">
+      <div class="fx-window">
+        <div class="fx-window-bar">
+          <span class="fx-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="fx-window-title">flow-feature-tour — Flow in VS Code</span>
+        </div>
+        <img
+          :src="img('hero.webp')"
+          width="2000"
+          height="1210"
+          alt="Flow in VS Code showing the Welcome to Flow feature tour note, its tour map, and the Properties outline panel"
+        />
+      </div>
+    </section>
+
+    <section class="fx-facts-wrap" aria-label="Flow at a glance">
       <ul class="fx-facts">
         <li v-for="f in facts" :key="f.title">
           <b>{{ f.title }}</b>
@@ -165,110 +368,304 @@ const docs = [
 
     <section id="features" class="fx-section">
       <div class="fx-section-head">
-        <div class="fx-kicker">What you get</div>
-        <h2>One workspace for the whole document, <em>not just the text.</em></h2>
+        <p class="fx-kicker">What you get</p>
+        <h2>One editor for the whole document, not just the text.</h2>
         <p>
-          Real editing, real files and real diagrams, all inside the editor you already use. Your
+          Real writing, real diagrams and real files, all inside the editor you already use. Your
           documents stay plain Markdown in your repository.
         </p>
       </div>
       <div class="fx-features">
-        <a v-for="f in features" :key="f.title" class="fx-feature" :href="page(f.link)">
-          <div class="fx-feature-img">
-            <img :src="img(f.img)" :alt="f.alt" :style="{ objectPosition: f.pos }" loading="lazy" />
+        <article
+          v-for="f in features"
+          :key="f.id"
+          class="fx-feature"
+          :class="{ 'is-wide': f.wide, 'is-flip': f.flip }"
+        >
+          <div class="fx-media">
+            <template v-if="f.media.kind === 'video'">
+              <img v-if="reducedMotion" :src="img(f.media.poster)" :alt="f.media.alt" />
+              <video
+                v-else
+                autoplay
+                loop
+                muted
+                playsinline
+                preload="metadata"
+                :poster="img(f.media.poster)"
+                :aria-label="f.media.alt"
+              >
+                <source :src="img(f.media.video)" type="video/mp4" />
+                <img :src="img(f.media.poster)" :alt="f.media.alt" />
+              </video>
+            </template>
+            <template v-else-if="f.media.kind === 'images'">
+              <div class="fx-media-pair">
+                <img v-for="m in f.media.images" :key="m.src" :src="img(m.src)" :alt="m.alt" />
+              </div>
+            </template>
+            <template v-else>
+              <img :src="img(f.media.src)" :alt="f.media.alt" />
+            </template>
           </div>
           <div class="fx-feature-copy">
-            <div class="fx-tag">{{ f.tag }}</div>
+            <p class="fx-tag">{{ f.tag }}</p>
             <h3>{{ f.title }}</h3>
             <p>{{ f.text }}</p>
+            <a class="fx-card-link" :href="page(f.link)">
+              {{ f.linkLabel }} <span aria-hidden="true">→</span>
+            </a>
           </div>
-        </a>
+        </article>
       </div>
     </section>
 
-    <section class="fx-section fx-how">
-      <div class="fx-how-in">
-        <div class="fx-how-shot">
-          <div class="fx-window">
-            <div class="fx-window-bar">
-              <span class="fx-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-              <span class="fx-window-title">An agent edited this note</span>
+    <section class="fx-section fx-tour">
+      <div class="fx-tour-card">
+        <div class="fx-tour-copy">
+          <p class="fx-kicker">Try it yourself</p>
+          <h2>See it in a real workspace.</h2>
+          <p>
+            Flow comes with a guided feature tour: five chapters of real notes, real diagrams and
+            real documents. Run <b>Flow: Open feature tour</b> from the Command Palette in VS Code,
+            or clone the tour repository and open it as a workspace.
+          </p>
+          <div class="fx-tour-actions">
+            <a class="fx-btn fx-btn-dark" :href="LINKS.tour" target="_blank" rel="noreferrer">
+              Open the tour repository
+              <span aria-hidden="true">→</span>
+            </a>
+            <a class="fx-inline-link" :href="page('/docs/start/feature-tour')">
+              How the feature tour works
+            </a>
+          </div>
+        </div>
+        <ol class="fx-chapters">
+          <li v-for="c in tourChapters" :key="c.n">
+            <span class="fx-chapter-n">{{ c.n }}</span>
+            <div>
+              <b>{{ c.name }}</b>
+              <span>{{ c.text }}</span>
             </div>
-            <img
-              :src="img('review-zoom.webp')"
-              width="1872"
-              height="1260"
-              loading="lazy"
-              alt="An agent rewrote a paragraph and added a section; changed blocks are highlighted with Open diff, Revert all and Accept all buttons"
-            />
-          </div>
-        </div>
-        <div class="fx-how-copy">
-          <div class="fx-kicker">How Flow fits your work</div>
-          <h2>From a rough idea to an approved change, <em>with a person at every gate.</em></h2>
-          <ol class="fx-steps">
-            <li v-for="(s, i) in steps" :key="s.title" :class="{ hi: i === 3 }">
-              <span class="fx-step-num">{{ i + 1 }}</span>
-              <div>
-                <h3>{{ s.title }}</h3>
-                <p>{{ s.text }}</p>
-              </div>
-            </li>
-          </ol>
-        </div>
+          </li>
+        </ol>
       </div>
     </section>
 
-    <section class="fx-section">
+    <section id="principles" class="fx-section">
       <div class="fx-section-head">
-        <div class="fx-kicker">Documentation</div>
-        <h2>Learn Flow, <em>one Markdown file at a time.</em></h2>
+        <p class="fx-kicker">Principles</p>
+        <h2>Your files belong to you, not to an app.</h2>
+      </div>
+      <ul class="fx-principles">
+        <li v-for="p in principles" :key="p.title">
+          <span class="fx-principle-icon" :class="`tone-${p.tone}`">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path :d="iconPaths[p.icon]" /></svg>
+          </span>
+          <h3>{{ p.title }}</h3>
+          <p>{{ p.text }}</p>
+        </li>
+      </ul>
+    </section>
+
+    <section id="download" class="fx-section">
+      <div class="fx-section-head">
+        <p class="fx-kicker">Get started</p>
+        <h2>Install Flow in your editor.</h2>
+        <p>Pick the install route that suits you. All of them deliver the same extension.</p>
+      </div>
+      <div class="fx-dl">
+        <div class="fx-dl-tabs" role="tablist" aria-label="Install options">
+          <button
+            v-for="t in installTabs"
+            :key="t.id"
+            type="button"
+            role="tab"
+            :aria-selected="activeTab === t.id"
+            :class="{ on: activeTab === t.id }"
+            @click="activeTab = t.id"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path :d="iconPaths[t.icon]" /></svg>
+            <span>{{ t.label }}</span>
+          </button>
+        </div>
+        <div class="fx-dl-panel">
+          <div class="fx-dl-head">
+            <div class="fx-dl-title">
+              <span class="fx-dl-icon">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path :d="iconPaths[activeInstall().icon]" />
+                </svg>
+              </span>
+              <div>
+                <div class="fx-dl-title-row">
+                  <h3>{{ activeInstall().title }}</h3>
+                  <span v-if="activeInstall().badge" class="fx-pill">
+                    {{ activeInstall().badge }}
+                  </span>
+                </div>
+                <p>{{ activeInstall().note }}</p>
+              </div>
+            </div>
+            <div class="fx-dl-actions">
+              <a
+                v-if="activeInstall().primary"
+                class="fx-btn fx-btn-blue"
+                :href="activeInstall().primary.href"
+                :target="activeInstall().primary.external ? '_blank' : undefined"
+                :rel="activeInstall().primary.external ? 'noreferrer' : undefined"
+                :download="activeInstall().primary.download || undefined"
+              >
+                {{ activeInstall().primary.label }}
+              </a>
+            </div>
+          </div>
+          <div class="fx-dl-detail">
+            <InstallCommand v-if="activeInstall().script" />
+            <template v-else>
+              <CopyCommand
+                v-if="activeInstall().detail"
+                :command="activeInstall().detail"
+                :prompt="activeInstall().prompt || '$'"
+              />
+              <p v-if="activeInstall().detailNote" class="fx-dl-note">
+                {{ activeInstall().detailNote }}
+              </p>
+            </template>
+          </div>
+        </div>
+      </div>
+      <p class="fx-dl-foot">
+        <a :href="page('/releases/')">All releases</a>
+        <span aria-hidden="true">·</span>
+        <a :href="page('/docs/start/get-started#install')">Installation guide</a>
+        <span aria-hidden="true">·</span>
+        <a :href="page('/docs/start/feature-tour')">Open the feature tour</a>
+      </p>
+    </section>
+
+    <section class="fx-section fx-open">
+      <div class="fx-open-card">
+        <div class="fx-open-copy">
+          <p class="fx-kicker">Open source</p>
+          <h2>Built in the open, for people who live in Markdown.</h2>
+          <p>
+            Flow is AGPL-3.0 and developed in public on GitHub. The feature tour is its own
+            repository, so the examples on this site are the same notes you get with
+            <b>Flow: Open feature tour</b>.
+          </p>
+          <p>
+            A community-maintained fork of the Markdown For Humans extension, Flow adds visual
+            editing, Office viewers, spreadsheets, diagram workflows, graph tooling and agent
+            integration — and stays local-first, open and free to use.
+          </p>
+          <div class="fx-open-actions">
+            <a class="fx-btn fx-btn-blue" :href="LINKS.github" target="_blank" rel="noreferrer">
+              View on GitHub
+            </a>
+            <a
+              class="fx-btn fx-btn-outline"
+              :href="LINKS.contributing"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Contributing
+            </a>
+            <a
+              class="fx-btn fx-btn-outline"
+              :href="LINKS.discussions"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Discussions
+            </a>
+          </div>
+        </div>
+        <dl class="fx-stats">
+          <div>
+            <dt>AGPL-3.0</dt>
+            <dd>free and open source</dd>
+          </div>
+          <div>
+            <dt>19</dt>
+            <dd>flow_* agent tools</dd>
+          </div>
+          <div>
+            <dt>8</dt>
+            <dd>diagram formats</dd>
+          </div>
+          <div>
+            <dt>0</dt>
+            <dd>telemetry, accounts or cloud lock-in</dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    <section id="docs" class="fx-section">
+      <div class="fx-section-head">
+        <p class="fx-kicker">Documentation</p>
+        <h2>Learn Flow, one Markdown file at a time.</h2>
         <p>
-          Install the app, write with the editor, then connect the graph, your agent and your
-          repository.
+          Install the extension, write with the visual editor, then connect diagrams, documents, Git
+          and your agent.
         </p>
       </div>
       <div class="fx-docs-grid">
         <a v-for="d in docs" :key="d.title" class="fx-doc-card" :href="page(d.link)">
+          <span class="fx-principle-icon" :class="`tone-${d.tone}`">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path :d="iconPaths[d.icon]" /></svg>
+          </span>
           <b>{{ d.title }}</b>
           <span>{{ d.text }}</span>
+          <i aria-hidden="true">↗</i>
         </a>
       </div>
-      <p class="fx-docs-all"><a :href="page('/docs/')">Browse all documentation →</a></p>
+      <p class="fx-docs-all">
+        <a :href="page('/docs/')">Browse all documentation <span aria-hidden="true">→</span></a>
+      </p>
     </section>
 
-    <section id="download" class="fx-download">
-      <div class="fx-download-in">
-        <div class="fx-download-copy">
-          <div class="fx-kicker light">Get started</div>
-          <h2>Install Flow in one command.</h2>
-          <p>
-            Then open any Markdown file. It opens in Flow, with tables, diagrams, properties and
-            the graph ready to go.
-          </p>
+    <section class="fx-section fx-cta-wrap">
+      <div class="fx-cta">
+        <span class="fx-cta-icon">
+          <img :src="page('/favicon.svg')" alt="" width="32" height="32" />
+        </span>
+        <h2>
+          Free and open source.<br />
+          Markdown-first, Git-first, local.
+        </h2>
+        <div class="fx-cta-actions">
+          <a class="fx-btn fx-btn-primary" href="#download">Install Flow</a>
+          <a class="fx-btn fx-btn-cta-ghost" :href="page('/docs/')">Read the docs</a>
         </div>
-        <InstallCommand />
-      </div>
-      <div class="fx-download-alt">
-        <a :href="page('/downloads/latest.vsix')" download>Download the .vsix</a>
-        <span aria-hidden="true">·</span>
-        <a :href="page('/docs/start/get-started#install')">Installation guide</a>
-        <span aria-hidden="true">·</span>
-        <a :href="page('/releases/')">What’s new</a>
+        <p>
+          Explore the code on
+          <a :href="LINKS.github" target="_blank" rel="noreferrer">GitHub</a>, try the
+          <a :href="LINKS.tour" target="_blank" rel="noreferrer">feature tour</a> or report an issue
+          in <a :href="LINKS.discussions" target="_blank" rel="noreferrer">Discussions</a>.
+        </p>
       </div>
     </section>
 
     <footer class="fx-footer">
-      <div class="fx-footer-in">
-        <div>
-          <b>Flow</b>
-          <span>A visual Markdown workspace for VS Code.</span>
+      <div class="fx-footer-card">
+        <div class="fx-footer-brand">
+          <img :src="page('/favicon.svg')" alt="" width="26" height="26" />
+          <span>
+            Flow is free and open source under
+            <a :href="LINKS.license" target="_blank" rel="noreferrer">AGPL-3.0</a>. A
+            community-maintained fork of Markdown For Humans.
+          </span>
         </div>
         <nav aria-label="Footer">
+          <a :href="LINKS.github" target="_blank" rel="noreferrer">GitHub</a>
           <a :href="page('/docs/')">Docs</a>
-          <a :href="page('/docs/start/get-started#install')">Install</a>
           <a :href="page('/releases/')">Releases</a>
-          <a href="https://github.com/kamransethi/Flow" target="_blank" rel="noreferrer">GitHub</a>
+          <a :href="LINKS.tour" target="_blank" rel="noreferrer">Feature tour</a>
+          <a :href="LINKS.license" target="_blank" rel="noreferrer">License</a>
+          <a :href="LINKS.contributing" target="_blank" rel="noreferrer">Contributing</a>
+          <a :href="LINKS.security" target="_blank" rel="noreferrer">Security</a>
         </nav>
       </div>
     </footer>
@@ -277,17 +674,18 @@ const docs = [
 
 <style scoped>
 .fx {
-  --fx-blue: #2997ff;
-  --fx-blue-deep: #0071e3;
-  --fx-ink: #f5f5f7;
-  --fx-body: #a1a1a6;
-  --fx-mute: #86868b;
-  --fx-line: rgba(255, 255, 255, 0.12);
-  --fx-soft: #1d1d1f;
-  --fx-elev: #2c2c2e;
-  color: var(--fx-body);
+  --blue: #155dff;
+  --blue-deep: #0a4de1;
+  --blue-soft: #f0f5ff;
+  --blue-light: #dde9ff;
+  --ink: #0f172a;
+  --body: #334155;
+  --muted: #64748b;
+  --line: #e2e8f0;
+  color: var(--body);
+  overflow-x: clip;
 }
-:where(.fx) :where(h1, h2, h3, p, ol, ul) {
+:where(.fx) :where(h1, h2, h3, p, ol, ul, dl, dd) {
   margin: 0;
   padding: 0;
   border: 0;
@@ -295,26 +693,39 @@ const docs = [
 :where(.fx) :where(a) {
   text-decoration: none;
 }
+.fx svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+.fx svg.fx-filled {
+  fill: currentColor;
+  stroke: none;
+}
 
 /* Hero */
 .fx-hero {
   position: relative;
   overflow: hidden;
-  margin-top: calc(var(--vp-nav-height) * -1);
-  padding: calc(var(--vp-nav-height) + 84px) 24px 0;
+  padding: 88px 24px 210px;
   background:
-    radial-gradient(900px 480px at 85% 0%, rgba(41, 151, 255, 0.22), transparent 60%),
-    radial-gradient(700px 420px at 0% 30%, rgba(0, 113, 227, 0.18), transparent 65%),
-    #000;
-  color: #f5f5f7;
+    radial-gradient(900px 520px at 88% -10%, rgba(125, 211, 252, 0.32), transparent 62%),
+    radial-gradient(760px 480px at 0% 100%, rgba(10, 77, 225, 0.55), transparent 65%),
+    linear-gradient(135deg, #155dff 0%, #0f56f2 48%, #0a4de1 100%);
+  color: #ffffff;
 }
 .fx-hero::before {
   content: '';
   position: absolute;
   inset: 0;
-  background-image: radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px);
+  background-image: radial-gradient(rgba(255, 255, 255, 0.22) 1px, transparent 1px);
   background-size: 22px 22px;
-  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.8), transparent 78%);
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.75), transparent 82%);
   pointer-events: none;
 }
 .fx-hero-in {
@@ -322,112 +733,158 @@ const docs = [
   z-index: 1;
   max-width: 1180px;
   margin: 0 auto;
-  display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-  gap: 56px;
-  align-items: center;
-  padding-bottom: 72px;
 }
 .fx-badge {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 7px 14px;
+  padding: 5px 14px 5px 6px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.22);
   font-size: 13px;
   font-weight: 600;
-  color: #f5f5f7;
+  color: #ffffff;
+  backdrop-filter: blur(8px);
+  transition: background 0.2s;
 }
-.fx-badge::before {
-  content: '';
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #30d158;
+.fx-badge:hover {
+  background: rgba(255, 255, 255, 0.22);
+}
+.fx-badge span:first-child {
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #0a4de1;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
 }
 .fx-hero h1 {
   margin-top: 22px;
-  font-size: 62px;
+  max-width: 900px;
+  font-size: clamp(42px, 6vw, 76px);
   line-height: 1.02;
-  font-weight: 700;
-  letter-spacing: -0.04em;
-  color: #f5f5f7;
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  color: #ffffff;
+  text-wrap: balance;
 }
-.fx-hero h1 em {
-  font-style: normal;
-  color: #2997ff;
+.fx-h1-line {
+  display: block;
+  animation: fx-rise 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.fx-h1-line + .fx-h1-line {
+  animation-delay: 0.1s;
+}
+@keyframes fx-rise {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 .fx-lede {
   margin-top: 20px;
-  margin-bottom: 28px;
-  max-width: 560px;
-  font-size: 18px;
+  max-width: 680px;
+  font-size: clamp(17px, 1.5vw, 20px);
   line-height: 1.6;
-  color: #a1a1a6;
+  color: rgba(255, 255, 255, 0.9);
+  text-wrap: pretty;
 }
-.fx-hero-links {
+.fx-hero-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
-  margin-top: 22px;
+  margin-top: 28px;
 }
 .fx-btn {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  padding: 10px 18px;
-  border-radius: 999px;
-  font-size: 14px;
+  gap: 8px;
+  padding: 12px 20px;
+  border-radius: 14px;
+  font-size: 15px;
   font-weight: 700;
-  transition: background 0.15s, transform 0.15s;
+  line-height: 1.2;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s, border-color 0.2s;
 }
 .fx-btn:hover {
-  transform: translateY(-1px);
+  transform: translateY(-2px);
 }
-.fx-btn-light {
-  background: var(--fx-blue-deep);
-  color: #fff;
+.fx-btn:focus-visible,
+.fx-card-link:focus-visible,
+.fx-doc-card:focus-visible,
+.fx-dl-tabs button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+  border-radius: 10px;
 }
-.fx-btn-light:hover {
-  background: #147ce5;
+.fx-btn-primary {
+  background: #ffffff;
+  color: #0a4de1;
+}
+.fx-btn-primary:hover {
+  background: #f0f5ff;
+}
+.fx-btn-soft {
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(8px);
+}
+.fx-btn-soft:hover {
+  background: rgba(255, 255, 255, 0.28);
 }
 .fx-btn-ghost {
-  background: rgba(255, 255, 255, 0.06);
-  color: #f5f5f7;
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  padding-inline: 14px;
+  color: #ffffff;
 }
 .fx-btn-ghost:hover {
-  background: rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.16);
+}
+.fx-hero-note {
+  margin-top: 18px;
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.78);
 }
 
-/* Hero screenshot */
-.fx-hero-shot {
-  min-width: 0;
+/* Hero screenshot overlapping the blue band */
+.fx-hero-stage {
+  position: relative;
+  z-index: 2;
+  max-width: 1180px;
+  margin: -158px auto 0;
+  padding: 0 24px;
 }
 .fx-window {
   overflow: hidden;
-  border-radius: 16px;
-  background: #1d1d1f;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  box-shadow: 0 34px 80px -26px rgba(0, 0, 0, 0.85), 0 6px 18px rgba(0, 0, 0, 0.4);
+  border-radius: 20px;
+  background: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  box-shadow:
+    0 36px 80px -30px rgba(15, 23, 42, 0.45),
+    0 12px 30px -14px rgba(15, 23, 42, 0.22);
 }
 .fx-window-bar {
   position: relative;
-  height: 30px;
+  height: 34px;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 0 12px;
-  background: linear-gradient(#2c2c2e, #242426);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-  font-size: 11px;
-  color: #a1a1a6;
+  padding: 0 14px;
+  background: #f8fafc;
+  border-bottom: 1px solid var(--line);
+  font-size: 12px;
+  font-weight: 600;
+  color: #64748b;
 }
 .fx-dots {
   position: absolute;
-  left: 12px;
+  left: 14px;
   display: flex;
   gap: 6px;
 }
@@ -444,7 +901,7 @@ const docs = [
   background: #28c840;
 }
 .fx-window-title {
-  max-width: 78%;
+  max-width: 75%;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -455,18 +912,19 @@ const docs = [
   height: auto;
 }
 
-/* Facts strip */
-.fx-facts {
-  position: relative;
-  z-index: 1;
+/* Facts */
+.fx-facts-wrap {
   max-width: 1180px;
   margin: 0 auto;
-  padding: 26px 0 30px;
+  padding: 42px 24px 0;
+}
+.fx-facts {
   list-style: none;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 24px;
-  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+  padding: 22px 0 0;
+  border-top: 1px solid var(--line);
 }
 .fx-facts li {
   display: flex;
@@ -475,12 +933,13 @@ const docs = [
 }
 .fx-facts b {
   font-size: 15px;
-  color: #f5f5f7;
+  font-weight: 700;
+  color: var(--ink);
 }
 .fx-facts span {
   font-size: 13.5px;
   line-height: 1.5;
-  color: #a1a1a6;
+  color: var(--muted);
 }
 
 /* Sections */
@@ -489,355 +948,777 @@ const docs = [
   margin: 0 auto;
   padding: 96px 24px 0;
 }
+.fx-section-head {
+  max-width: 720px;
+  margin: 0 auto;
+  text-align: center;
+}
 .fx-kicker {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--blue-soft);
+  color: var(--blue-deep);
   font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
+  font-weight: 800;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--fx-blue);
-}
-.fx-kicker::before {
-  content: '';
-  width: 20px;
-  height: 2px;
-  border-radius: 2px;
-  background: currentColor;
-}
-.fx-kicker.light {
-  color: #2997ff;
 }
 .fx-section-head h2,
-.fx-how h2,
-.fx-download h2 {
-  margin-top: 12px;
-  max-width: 760px;
-  font-size: 38px;
-  line-height: 1.12;
-  font-weight: 700;
-  letter-spacing: -0.03em;
-  color: var(--fx-ink);
-}
-.fx-section-head h2 em,
-.fx-how h2 em {
-  font-style: normal;
-  color: var(--fx-blue);
-}
-.fx-section-head p {
+.fx-tour h2,
+.fx-open h2,
+.fx-cta h2 {
   margin-top: 14px;
-  max-width: 620px;
-  font-size: 16.5px;
+  font-size: clamp(30px, 4vw, 44px);
+  line-height: 1.08;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  color: var(--ink);
+  text-wrap: balance;
+}
+.fx-section-head > p:last-child {
+  margin-top: 14px;
+  font-size: 17px;
   line-height: 1.6;
-  color: var(--fx-body);
+  color: var(--muted);
+}
+.fx-section-head .fx-kicker + h2 {
+  margin-top: 14px;
 }
 
-/* Feature grid */
+/* Feature cards */
 .fx-features {
-  margin-top: 38px;
+  margin-top: 52px;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 20px;
 }
 .fx-feature {
   display: flex;
   flex-direction: column;
-  overflow: hidden;
-  border-radius: 18px;
-  background: var(--fx-soft);
-  border: 1px solid var(--fx-line);
-  transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s;
+  padding: 8px;
+  border-radius: 28px;
+  background: var(--flow-card);
+  border: 1px solid var(--line);
+  box-shadow: 0 14px 34px -26px rgba(15, 23, 42, 0.3);
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s, box-shadow 0.2s;
 }
 .fx-feature:hover {
-  border-color: rgba(41, 151, 255, 0.55);
-  box-shadow: 0 22px 44px -22px rgba(0, 0, 0, 0.9);
-  transform: translateY(-2px);
+  transform: translateY(-4px);
+  border-color: rgba(21, 93, 255, 0.4);
+  box-shadow: 0 26px 48px -28px rgba(15, 23, 42, 0.35);
 }
-.fx-feature-img {
-  height: 190px;
+.fx-feature.is-wide {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+  gap: 8px;
+  align-items: center;
+}
+.fx-feature.is-wide.is-flip .fx-media {
+  order: 2;
+}
+.fx-media {
   overflow: hidden;
-  background: #000;
-  border-bottom: 1px solid var(--fx-line);
+  border-radius: 21px;
+  background: #f8fafc;
+  border: 1px solid #eef2f7;
+  aspect-ratio: 16 / 10;
 }
-.fx-feature-img img {
+.fx-media img,
+.fx-media video {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.35s;
+  object-position: top left;
 }
-.fx-feature:hover .fx-feature-img img {
-  transform: scale(1.03);
+.fx-media video {
+  background: #f8fafc;
+}
+.fx-media-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  height: 100%;
+  background: #e2e8f0;
+}
+.fx-media-pair img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top left;
 }
 .fx-feature-copy {
-  padding: 18px 20px 20px;
+  padding: 24px 24px 26px;
+}
+.fx-feature.is-wide .fx-feature-copy {
+  padding: 34px 36px;
 }
 .fx-tag {
-  margin-bottom: 4px;
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--fx-blue);
+  color: var(--blue-deep);
 }
-.fx-feature h3,
-.fx-steps h3 {
+.fx-feature h3 {
+  margin-top: 8px;
+  font-size: 25px;
+  line-height: 1.15;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+  text-wrap: balance;
+}
+.fx-feature.is-wide h3 {
+  font-size: clamp(26px, 3vw, 34px);
+}
+.fx-feature p:not(.fx-tag) {
+  margin-top: 10px;
+  font-size: 15.5px;
+  line-height: 1.62;
+  color: var(--muted);
+}
+.fx-feature.is-wide p:not(.fx-tag) {
   font-size: 17px;
-  font-weight: 700;
-  line-height: 1.3;
-  color: var(--fx-ink);
 }
-.fx-feature p,
-.fx-steps p {
-  margin-top: 6px;
-  font-size: 14px;
-  line-height: 1.55;
-  color: var(--fx-body);
+.fx-card-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 18px;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--blue);
+}
+.fx-card-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
-/* How it works */
-.fx-how {
-  padding-top: 104px;
+/* Feature tour */
+.fx-tour {
+  padding-top: 96px;
 }
-.fx-how-in {
+.fx-tour-card {
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-  gap: 48px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  gap: 44px;
   align-items: center;
-  padding: 44px;
-  border-radius: 24px;
-  background: var(--fx-soft);
-  border: 1px solid var(--fx-line);
+  padding: 48px;
+  border-radius: 30px;
+  background:
+    radial-gradient(620px 300px at 100% 0%, rgba(21, 93, 255, 0.12), transparent 70%),
+    #f8faff;
+  border: 1px solid #dbe7ff;
 }
-.fx-how h2 {
-  font-size: 31px;
+.fx-tour .fx-kicker {
+  background: #ffffff;
 }
-.fx-steps {
+.fx-tour h2 {
+  font-size: clamp(28px, 3.4vw, 38px);
+}
+.fx-tour-copy > p:not(.fx-kicker) {
+  margin-top: 14px;
+  font-size: 16.5px;
+  line-height: 1.65;
+  color: var(--body);
+}
+.fx-tour-copy b {
+  color: var(--ink);
+}
+.fx-tour-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 20px;
   margin-top: 24px;
+}
+.fx-btn-dark {
+  background: var(--ink);
+  color: #ffffff;
+}
+.fx-btn-dark:hover {
+  background: #1e293b;
+}
+.fx-inline-link {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--blue);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.fx-chapters {
   list-style: none;
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
-.fx-steps li {
+.fx-chapters li {
   display: flex;
+  align-items: flex-start;
   gap: 14px;
   padding: 14px 16px;
-  border-radius: 14px;
-  background: var(--fx-elev);
-  border: 1px solid var(--fx-line);
+  border-radius: 16px;
+  background: #ffffff;
+  border: 1px solid var(--line);
+  box-shadow: 0 8px 22px -20px rgba(15, 23, 42, 0.3);
 }
-.fx-steps li.hi {
-  border-color: rgba(41, 151, 255, 0.6);
-  box-shadow: 0 0 0 3px rgba(41, 151, 255, 0.16);
-}
-.fx-step-num {
+.fx-chapter-n {
   flex: none;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  display: flex;
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 13px;
+  border-radius: 10px;
+  background: var(--blue-soft);
+  color: var(--blue-deep);
+  font-size: 12.5px;
   font-weight: 800;
-  background: var(--fx-blue);
-  color: #fff;
+}
+.fx-chapters b {
+  display: block;
+  font-size: 15px;
+  color: var(--ink);
+}
+.fx-chapters span {
+  display: block;
+  margin-top: 2px;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--muted);
 }
 
-/* Docs cards */
-.fx-docs-grid {
-  margin-top: 34px;
+/* Principles */
+.fx-principles {
+  margin-top: 48px;
+  list-style: none;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
 }
-.fx-doc-card {
-  display: block;
-  padding: 20px 22px;
-  border-radius: 16px;
-  background: var(--fx-soft);
-  border: 1px solid var(--fx-line);
-  transition: border-color 0.2s, box-shadow 0.2s;
+.fx-principles li {
+  padding: 26px;
+  border-radius: 22px;
+  border: 1px solid var(--line);
+  background: var(--flow-card);
+  box-shadow: 0 10px 26px -24px rgba(15, 23, 42, 0.25);
 }
-.fx-doc-card:hover {
-  border-color: rgba(41, 151, 255, 0.55);
-  box-shadow: 0 16px 34px -22px rgba(0, 0, 0, 0.9);
+.fx-principle-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
 }
-.fx-doc-card b {
-  display: block;
-  font-size: 16px;
-  color: var(--fx-ink);
+.fx-principle-icon svg {
+  width: 22px;
+  height: 22px;
 }
-.fx-doc-card span {
-  display: block;
-  margin-top: 5px;
-  font-size: 14px;
-  line-height: 1.5;
-  color: var(--fx-body);
+.tone-blue {
+  background: #eaf1ff;
+  color: #155dff;
 }
-.fx-docs-all {
-  margin-top: 22px;
+.tone-green {
+  background: #e8f7ef;
+  color: #16805a;
+}
+.tone-orange {
+  background: #fff3e6;
+  color: #c2410c;
+}
+.tone-purple {
+  background: #f3ecff;
+  color: #7c3aed;
+}
+.tone-red {
+  background: #feecec;
+  color: #dc2626;
+}
+.fx-principles h3 {
+  margin-top: 16px;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+}
+.fx-principles p {
+  margin-top: 7px;
   font-size: 14.5px;
-  font-weight: 600;
-}
-.fx-docs-all a {
-  color: var(--fx-blue);
-}
-.fx-docs-all a:hover {
-  text-decoration: underline;
+  line-height: 1.6;
+  color: var(--muted);
+  text-wrap: pretty;
 }
 
 /* Download */
-.fx-download {
-  margin: 102px 24px 0;
-  padding: 48px 52px;
-  border-radius: 26px;
-  background:
-    radial-gradient(620px 320px at 92% 0%, rgba(41, 151, 255, 0.22), transparent 65%),
-    linear-gradient(135deg, #1d1d1f 0%, #111113 100%);
-  border: 1px solid var(--fx-line);
-  box-shadow: 0 34px 70px -34px rgba(0, 0, 0, 0.85);
+.fx-dl {
+  margin-top: 48px;
+  padding: 8px;
+  border-radius: 30px;
+  background: #ffffff;
+  border: 1px solid var(--line);
+  box-shadow: 0 22px 55px -34px rgba(15, 23, 42, 0.35);
 }
-.fx-download-in {
-  max-width: 1080px;
-  margin: 0 auto;
+.fx-dl-tabs {
   display: grid;
-  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-  gap: 44px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  border-radius: 22px;
+  background: #f1f5f9;
+}
+.fx-dl-tabs button {
+  display: inline-flex;
   align-items: center;
-}
-.fx-download h2 {
-  color: #f5f5f7;
-  font-size: 34px;
-}
-.fx-download-copy p {
-  margin-top: 12px;
-  max-width: 440px;
-  font-size: 16px;
-  line-height: 1.6;
-  color: #a1a1a6;
-}
-.fx-download-alt {
-  max-width: 1080px;
-  margin: 26px auto 0;
-  padding-top: 20px;
-  border-top: 1px solid rgba(255, 255, 255, 0.12);
-  display: flex;
-  flex-wrap: wrap;
+  justify-content: center;
   gap: 8px;
-  font-size: 13.5px;
-  color: #86868b;
+  min-height: 46px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 16px;
+  background: transparent;
+  color: #64748b;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s, box-shadow 0.2s;
 }
-.fx-download-alt a {
-  color: #f5f5f7;
-  font-weight: 600;
+.fx-dl-tabs button:hover {
+  color: var(--ink);
 }
-.fx-download-alt a:hover {
-  text-decoration: underline;
+.fx-dl-tabs button.on {
+  background: #ffffff;
+  color: var(--blue-deep);
+  box-shadow: 0 6px 16px -10px rgba(15, 23, 42, 0.35);
 }
-
-/* Footer */
-.fx-footer {
-  margin-top: 88px;
-  padding: 34px 24px 40px;
-  border-top: 1px solid var(--fx-line);
+.fx-dl-tabs svg {
+  width: 17px;
+  height: 17px;
 }
-.fx-footer-in {
-  max-width: 1180px;
-  margin: 0 auto;
+.fx-dl-panel {
+  padding: 28px 28px 26px;
+}
+.fx-dl-head {
   display: flex;
   flex-wrap: wrap;
   gap: 20px;
   align-items: center;
   justify-content: space-between;
-  font-size: 14px;
-  color: var(--fx-mute);
 }
-.fx-footer-in > div {
+.fx-dl-title {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+}
+.fx-dl-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  flex: none;
+  border-radius: 16px;
+  background: var(--blue-soft);
+  color: var(--blue);
+}
+.fx-dl-icon svg {
+  width: 25px;
+  height: 25px;
+}
+.fx-dl-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.fx-dl-head h3 {
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+.fx-dl-title p {
+  margin-top: 3px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.fx-pill {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--blue-soft);
+  color: var(--blue-deep);
+  font-size: 11.5px;
+  font-weight: 800;
+}
+.fx-btn-blue {
+  background: var(--blue);
+  color: #ffffff;
+}
+.fx-btn-blue:hover {
+  background: var(--blue-deep);
+}
+.fx-btn-outline {
+  background: #ffffff;
+  color: var(--ink);
+  border: 1px solid var(--line);
+}
+.fx-btn-outline:hover {
+  border-color: rgba(21, 93, 255, 0.45);
+  color: var(--blue-deep);
+}
+.fx-dl-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
-  align-items: baseline;
 }
-.fx-footer-in b {
+.fx-dl-detail {
+  margin-top: 22px;
+  padding: 18px 20px;
+  border-radius: 20px;
+  background: #f8fafc;
+  border: 1px solid #eef2f7;
+}
+.fx-dl-detail :deep(.cc) {
+  background: #ffffff;
+}
+.fx-dl-note {
+  margin-top: 10px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+.fx-dl-detail > .fx-dl-note:first-child {
+  margin-top: 0;
+}
+.fx-dl-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 22px;
+  font-size: 13.5px;
+  color: var(--muted);
+}
+.fx-dl-foot a {
+  font-weight: 700;
+  color: var(--blue-deep);
+}
+.fx-dl-foot a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Open source */
+.fx-open-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: 40px;
+  align-items: center;
+  padding: 48px;
+  border-radius: 30px;
+  border: 1px solid var(--line);
+  background: #ffffff;
+  box-shadow: 0 18px 48px -34px rgba(15, 23, 42, 0.3);
+}
+.fx-open h2 {
+  font-size: clamp(28px, 3.4vw, 38px);
+}
+.fx-open-copy > p:not(.fx-kicker) {
+  margin-top: 14px;
   font-size: 16px;
-  color: var(--fx-ink);
+  line-height: 1.68;
+  color: var(--body);
+}
+.fx-open-copy b {
+  color: var(--ink);
+}
+.fx-open-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 24px;
+}
+.fx-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.fx-stats > div {
+  padding: 20px;
+  border-radius: 18px;
+  background: var(--blue-soft);
+  border: 1px solid #e0eaff;
+}
+.fx-stats dt {
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--blue-deep);
+}
+.fx-stats dd {
+  margin-top: 4px;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+/* Docs cards */
+.fx-docs-grid {
+  margin-top: 48px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.fx-doc-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 24px;
+  border-radius: 22px;
+  border: 1px solid var(--line);
+  background: #ffffff;
+  box-shadow: 0 10px 26px -24px rgba(15, 23, 42, 0.25);
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s, box-shadow 0.2s;
+}
+.fx-doc-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(21, 93, 255, 0.4);
+  box-shadow: 0 22px 42px -28px rgba(15, 23, 42, 0.35);
+}
+.fx-doc-card b {
+  margin-top: 16px;
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--ink);
+}
+.fx-doc-card > span:not(.fx-principle-icon) {
+  margin-top: 6px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+.fx-doc-card i {
+  position: absolute;
+  top: 22px;
+  right: 22px;
+  font-style: normal;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--blue);
+}
+.fx-docs-all {
+  margin-top: 26px;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 700;
+}
+.fx-docs-all a {
+  color: var(--blue);
+}
+.fx-docs-all a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* CTA */
+.fx-cta-wrap {
+  padding-top: 104px;
+}
+.fx-cta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 64px 28px;
+  border-radius: 32px;
+  text-align: center;
+  color: #ffffff;
+  background:
+    radial-gradient(620px 320px at 88% 0%, rgba(125, 211, 252, 0.35), transparent 65%),
+    linear-gradient(135deg, #155dff 0%, #0a4de1 100%);
+  box-shadow: 0 30px 70px -34px rgba(21, 93, 255, 0.65);
+}
+.fx-cta-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  background: #ffffff;
+}
+.fx-cta h2 {
+  margin-top: 22px;
+  max-width: 720px;
+  color: #ffffff;
+}
+.fx-cta-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 28px;
+}
+.fx-btn-cta-ghost {
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+}
+.fx-btn-cta-ghost:hover {
+  background: rgba(255, 255, 255, 0.24);
+}
+.fx-cta p {
+  margin-top: 24px;
+  max-width: 640px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.82);
+}
+.fx-cta p a {
+  color: #ffffff;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Footer */
+.fx-footer {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 64px 24px 48px;
+}
+.fx-footer-card {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 22px 24px;
+  border-radius: 22px;
+  border: 1px solid var(--line);
+  background: #f8fafc;
+  font-size: 13.5px;
+  color: var(--muted);
+}
+.fx-footer-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 540px;
+}
+.fx-footer-brand a {
+  color: var(--ink);
+  font-weight: 700;
+}
+.fx-footer-brand a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .fx-footer nav {
   display: flex;
   flex-wrap: wrap;
-  gap: 20px;
+  gap: 16px;
 }
 .fx-footer nav a {
   font-weight: 600;
-  color: var(--fx-body);
+  color: var(--body);
 }
 .fx-footer nav a:hover {
-  color: var(--fx-blue);
+  color: var(--blue);
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .fx-h1-line,
   .fx-btn,
   .fx-feature,
-  .fx-feature-img img {
+  .fx-doc-card {
+    animation: none;
     transition: none;
   }
   .fx-btn:hover,
   .fx-feature:hover,
-  .fx-feature:hover .fx-feature-img img {
+  .fx-doc-card:hover {
     transform: none;
   }
 }
 
-@media (max-width: 1040px) {
-  .fx-hero-in,
-  .fx-how-in,
-  .fx-download-in {
+@media (max-width: 1020px) {
+  .fx-tour-card,
+  .fx-open-card {
     grid-template-columns: minmax(0, 1fr);
+    padding: 36px 28px;
   }
-  .fx-hero-in {
-    gap: 40px;
-  }
-  .fx-features,
+  .fx-principles,
   .fx-docs-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .fx-facts {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 820px) {
+  .fx-feature.is-wide {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .fx-feature.is-wide.is-flip .fx-media {
+    order: 0;
+  }
+  .fx-feature.is-wide .fx-feature-copy {
+    padding: 22px 20px 24px;
+  }
+  .fx-dl-tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 @media (max-width: 680px) {
   .fx-hero {
-    padding-top: calc(var(--vp-nav-height) + 56px);
+    padding: 64px 20px 150px;
   }
-  .fx-hero h1 {
-    font-size: 43px;
+  .fx-hero-stage {
+    margin-top: -112px;
+    padding: 0 14px;
   }
-  .fx-section-head h2,
-  .fx-how h2,
-  .fx-download h2 {
-    font-size: 27px;
+  .fx-window-bar {
+    height: 28px;
   }
   .fx-section {
-    padding-top: 74px;
+    padding: 72px 20px 0;
+  }
+  .fx-facts-wrap {
+    padding: 32px 20px 0;
   }
   .fx-features,
+  .fx-principles,
   .fx-docs-grid,
-  .fx-facts {
+  .fx-facts,
+  .fx-stats {
     grid-template-columns: minmax(0, 1fr);
   }
-  .fx-feature-img {
-    height: 200px;
+  .fx-feature-copy {
+    padding: 20px 18px 22px;
   }
-  .fx-how-in {
-    padding: 24px 18px;
+  .fx-tour-card,
+  .fx-open-card {
+    padding: 26px 20px;
   }
-  .fx-download {
-    margin-top: 76px;
-    padding: 32px 22px;
+  .fx-dl-panel {
+    padding: 20px 14px 18px;
+  }
+  .fx-dl-tabs {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .fx-cta {
+    padding: 44px 20px;
+  }
+  .fx-footer {
+    padding: 48px 20px 36px;
   }
 }
 </style>
