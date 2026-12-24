@@ -26,6 +26,11 @@ const checks = createRequire(__filename)(
     productIds: string[],
     displayName: string,
   ): Array<{ id: string; displayName: string }>;
+  marketplaceVersionStatus(
+    extensions: Array<Record<string, unknown>>,
+    productName: string,
+    version: string,
+  ): string;
   formatFeedbackRow(opts: {
     date: string;
     label: string;
@@ -156,6 +161,41 @@ describe("display-name preflight", () => {
         "Flow Markdown Editor",
       ),
     ).toEqual([]);
+  });
+});
+
+describe("Marketplace version status", () => {
+  it("distinguishes missing, pending validation and validated versions", () => {
+    const extensions = [
+      {
+        extensionName: "gpt-ai-markdown-editor",
+        versions: [
+          { version: "2026.12.2401", flags: "none" },
+          { version: "2026.12.2301", flags: "validated" },
+        ],
+      },
+    ];
+    expect(
+      checks.marketplaceVersionStatus(
+        extensions,
+        "gpt-ai-markdown-editor",
+        "2026.12.2401",
+      ),
+    ).toBe("pending validation");
+    expect(
+      checks.marketplaceVersionStatus(
+        extensions,
+        "gpt-ai-markdown-editor",
+        "2026.12.2301",
+      ),
+    ).toBe("verified");
+    expect(
+      checks.marketplaceVersionStatus(
+        extensions,
+        "gpt-ai-markdown-editor",
+        "2026.12.2402",
+      ),
+    ).toBe("not yet visible");
   });
 });
 
