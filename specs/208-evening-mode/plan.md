@@ -461,8 +461,8 @@ Deliberately not scoped (chrome): `src/webview/core/dialogSystem.ts:222`,
   modes, content scope, overlay origin) and the §8.6 non-goals entry (the
   no-auto/no-VS-Code-following rules stay; add that Evening's light content
   is limited to the paper and the drawing widget by decision).
-- `docs/site/08.reference/01.settings.md` (theme row),
-  `docs/site/02.writing/01.editor.md` (the ⋯ More row mentions the theme),
+- `docs/site/07.reference/01.settings-and-privacy.md` (theme row),
+  `docs/site/02.writing/01.writing.md` (the ⋯ More row mentions the theme),
   and `README.md` (the themes bullet): describe the three modes.
 - `AGENTS.md` settled-decisions row for themes points at ADR 0004; add the
   new ADR next to it.

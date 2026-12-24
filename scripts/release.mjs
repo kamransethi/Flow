@@ -70,6 +70,7 @@ const pushEnv = {
 const secrets = [];
 const skippedActions = [];
 const frictionNotes = [];
+const followUps = [];
 
 function recordFriction(issue, fix) {
   frictionNotes.push({ issue, fix });
@@ -344,53 +345,46 @@ async function checkListingIdentity(pkg, products) {
     fail('Could not resolve package.json displayName (check package.nls.json).');
   }
   const productIds = products.map((product) => product.id);
-  const checks = [
-    {
-      registry: 'VS Code Marketplace',
-      result: queryMarketplace(10, displayName),
-    },
-    {
-      registry: 'Open VSX',
-      result: (async () => {
-        const json = await fetchJson(
-          `${OPEN_VSX_API}/-/search?query=${encodeURIComponent(displayName)}&size=100`,
-        );
-        return json.extensions ?? [];
-      })(),
-    },
+  let marketplaceExtensions;
+  try {
+    marketplaceExtensions = await queryMarketplace(10, displayName);
+  } catch (err) {
+    fail(
+      `Could not verify the "${displayName}" display name on the VS Code Marketplace: ${err.message}. ` +
+        'Check the Marketplace search manually, fix connectivity if needed and retry.',
+    );
+  }
+  let openvsxExtensions = null;
+  try {
+    const json = await fetchJson(
+      `${OPEN_VSX_API}/-/search?query=${encodeURIComponent(displayName)}&size=100`,
+    );
+    openvsxExtensions = json.extensions ?? [];
+  } catch (err) {
+    recordFriction(
+      `Could not verify the "${displayName}" display name on Open VSX: ${err.message}`,
+      'Check the Open VSX search for duplicate display names before the next release.',
+    );
+  }
+  const conflicts = [
+    ...releaseChecks
+      .findDisplayNameConflicts(marketplaceExtensions, productIds, displayName)
+      .map((conflict) => `${conflict.id} on VS Code Marketplace`),
+    ...(openvsxExtensions
+      ? releaseChecks
+          .findDisplayNameConflicts(openvsxExtensions, productIds, displayName)
+          .map((conflict) => `${conflict.id} on Open VSX`)
+      : []),
   ];
-  const results = await Promise.allSettled(checks.map((check) => check.result));
-  const conflicts = [];
-  let checked = 0;
-  results.forEach((result, index) => {
-    const registry = checks[index].registry;
-    if (result.status === 'rejected') {
-      recordFriction(
-        `Could not verify the "${displayName}" display name on ${registry}: ${result.reason?.message || result.reason}`,
-        'Check the registry search for duplicate display names before publishing.',
-      );
-      return;
-    }
-    checked++;
-    for (const conflict of releaseChecks.findDisplayNameConflicts(
-      result.value,
-      productIds,
-      displayName,
-    )) {
-      conflicts.push(`${conflict.id} on ${registry}`);
-    }
-  });
   if (conflicts.length > 0) {
     fail(
       `Display name "${displayName}" is already used on the registry by ${conflicts.join(', ')}. ` +
         'VS Code Marketplace rejects duplicate display names; choose a unique displayName in package.nls.json.',
     );
   }
-  if (checked > 0) {
-    console.log(
-      `✓ Display name "${displayName}" has no conflicts on ${checked === 2 ? 'the VS Code Marketplace and Open VSX' : checked === 1 ? 'one registry (the other lookup failed)' : 'the registries'}.`,
-    );
-  }
+  console.log(
+    `✓ Display name "${displayName}" has no conflicts on ${openvsxExtensions ? 'the VS Code Marketplace and Open VSX' : 'the VS Code Marketplace (Open VSX lookup failed)'}.`,
+  );
 }
 
 function verifyTokens() {
@@ -800,15 +794,13 @@ for (const item of outputs) {
     `  ${item.product.id}: VS Code Marketplace ${marketplace === 'verified' ? `v${nextVersion} live` : marketplace}; Open VSX ${openvsx === 'verified' ? `v${nextVersion} live` : openvsx}`,
   );
   if (marketplace !== 'verified') {
-    recordFriction(
-      `VS Code Marketplace did not report v${nextVersion} live for ${item.product.id} immediately after upload (${marketplace}).`,
-      'Check the Marketplace listing after publication propagation; verify the packaged manifest if it stays missing.',
+    followUps.push(
+      `VS Code Marketplace ${item.product.id}: ${marketplace}; check the listing later for propagation.`,
     );
   }
   if (openvsx !== 'verified') {
-    recordFriction(
-      `Open VSX did not report v${nextVersion} live for ${item.product.id} immediately after upload (${openvsx}).`,
-      'Open VSX can keep a new version inactive in moderation for a few minutes; check open-vsx.org later and never republish the same version.',
+    followUps.push(
+      `Open VSX ${item.product.id}: ${openvsx}; check open-vsx.org later (moderation can take a few minutes) and never republish the same version.`,
     );
   }
 }
@@ -825,13 +817,16 @@ console.log(`  How we can improve: ${improvement}`);
 if (skippedActions.length > 0) {
   console.log(`  Skipped: ${skippedActions.join(' ')}`);
 }
+if (followUps.length > 0) {
+  console.log(`  Follow-up: ${followUps.join(' ')}`);
+}
 console.log(
   `  Harness feedback row (write to harness/state/feedback/${today}-release-v${nextVersion}.md, then commit and push):`,
 );
 console.log(
   `  ${releaseChecks.formatFeedbackRow({
     date: today,
-    label: `release v${nextVersion}`,
+    label: `release/v${nextVersion}`,
     friction,
     fix: improvement,
   })}`,

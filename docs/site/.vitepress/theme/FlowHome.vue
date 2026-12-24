@@ -20,7 +20,7 @@ const features = [
     img: 'slash-zoom.webp',
     pos: 'left bottom',
     alt: 'Slash menu with headings, quotes and callouts',
-    link: '/docs/writing/editor',
+    link: '/docs/writing/writing',
   },
   {
     tag: 'Diagram',
@@ -38,7 +38,7 @@ const features = [
     img: 'sheet-zoom.webp',
     pos: '0 26%',
     alt: 'Spreadsheet embedded next to the narrative',
-    link: '/docs/diagrams/spreadsheets',
+    link: '/docs/diagrams/office-files',
   },
   {
     tag: 'Link',
@@ -47,7 +47,7 @@ const features = [
     img: 'links-zoom.webp',
     pos: 'left 40%',
     alt: 'A note with wikilinks, including one to a note that does not exist yet',
-    link: '/docs/writing/links-and-properties',
+    link: '/docs/writing/writing#links-and-wiki-links',
   },
   {
     tag: 'Connect',
@@ -56,7 +56,7 @@ const features = [
     img: 'graph.webp',
     pos: 'center',
     alt: 'Knowledge graph of notes and tags with a missing-note node',
-    link: '/docs/knowledge/graph-and-links',
+    link: '/docs/knowledge/knowledge-and-views',
   },
   {
     tag: 'Publish',
@@ -65,7 +65,7 @@ const features = [
     img: 'present-zoom.webp',
     pos: 'center top',
     alt: 'A note presented as slides',
-    link: '/docs/views/views',
+    link: '/docs/knowledge/knowledge-and-views',
   },
 ]
 
@@ -80,7 +80,7 @@ const steps = [
   },
   {
     title: 'Let your agent work',
-    text: 'Flux hands off to Copilot or OpenCode, the agent your editor already has. It does not run a competing one.',
+    text: 'Flow hands off to Copilot or OpenCode, the agent your editor already has. It does not run a competing one.',
   },
   {
     title: 'Approve what changed',
@@ -91,13 +91,13 @@ const steps = [
 const docs = [
   {
     title: 'Start here',
-    text: 'What Flux is, how to install it and your first Markdown file.',
-    link: '/docs/start/what-is-flux',
+    text: 'What Flow is, how to install it and your first Markdown file.',
+    link: '/docs/start/get-started',
   },
   {
     title: 'Writing',
     text: 'Toolbar, slash menu, tables, images, links, properties and save fidelity.',
-    link: '/docs/writing/editor',
+    link: '/docs/writing/writing',
   },
   {
     title: 'Diagrams & visuals',
@@ -107,12 +107,12 @@ const docs = [
   {
     title: 'AI & agents',
     text: 'Connections, writing actions, reviewing agent changes and skills.',
-    link: '/docs/ai/connections',
+    link: '/docs/ai/ai',
   },
   {
     title: 'Views & knowledge',
     text: 'Sidebar, properties, presentation mode, the graph and link health.',
-    link: '/docs/views/views',
+    link: '/docs/knowledge/knowledge-and-views',
   },
   {
     title: 'Integrations & reference',
@@ -130,7 +130,7 @@ const docs = [
           <div class="fx-badge">Open source · Visual Markdown for VS Code</div>
           <h1>Write in Markdown.<br><em>Think in graphs.</em></h1>
           <p class="fx-lede">
-            Flux is a visual Markdown workspace for VS Code. Write with tables, diagrams and
+            Flow is a visual Markdown workspace for VS Code. Write with tables, diagrams and
             spreadsheets, turn your notes into a local knowledge graph, and let your AI agent work
             from it — while you approve every change.
           </p>
@@ -144,13 +144,13 @@ const docs = [
           <div class="fx-window">
             <div class="fx-window-bar">
               <span class="fx-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-              <span class="fx-window-title">Requirements.md — Flux</span>
+              <span class="fx-window-title">Requirements.md — Flow</span>
             </div>
             <img
               :src="img('hero.webp')"
               width="2000"
               height="1197"
-              alt="The Flux editor in VS Code: a requirements note with an alert, colour cards, a flow diagram and a scope table, next to the file explorer and outline"
+              alt="The Flow editor in VS Code: a requirements note with an alert, colour cards, a flow diagram and a scope table, next to the file explorer and outline"
             />
           </div>
         </div>
@@ -204,7 +204,7 @@ const docs = [
           </div>
         </div>
         <div class="fx-how-copy">
-          <div class="fx-kicker">How Flux fits your work</div>
+          <div class="fx-kicker">How Flow fits your work</div>
           <h2>From a rough idea to an approved change, <em>with a person at every gate.</em></h2>
           <ol class="fx-steps">
             <li v-for="(s, i) in steps" :key="s.title" :class="{ hi: i === 3 }">
@@ -222,7 +222,7 @@ const docs = [
     <section class="fx-section">
       <div class="fx-section-head">
         <div class="fx-kicker">Documentation</div>
-        <h2>Learn Flux, <em>one Markdown file at a time.</em></h2>
+        <h2>Learn Flow, <em>one Markdown file at a time.</em></h2>
         <p>
           Install the app, write with the editor, then connect the graph, your agent and your
           repository.
@@ -241,9 +241,9 @@ const docs = [
       <div class="fx-download-in">
         <div class="fx-download-copy">
           <div class="fx-kicker light">Get started</div>
-          <h2>Install Flux in one command.</h2>
+          <h2>Install Flow in one command.</h2>
           <p>
-            Then open any Markdown file. It opens in Flux, with tables, diagrams, properties and
+            Then open any Markdown file. It opens in Flow, with tables, diagrams, properties and
             the graph ready to go.
           </p>
         </div>
@@ -252,7 +252,7 @@ const docs = [
       <div class="fx-download-alt">
         <a :href="page('/downloads/latest.vsix')" download>Download the .vsix</a>
         <span aria-hidden="true">·</span>
-        <a :href="page('/docs/start/install')">Installation guide</a>
+        <a :href="page('/docs/start/get-started#install')">Installation guide</a>
         <span aria-hidden="true">·</span>
         <a :href="page('/releases/')">What’s new</a>
       </div>
@@ -261,12 +261,12 @@ const docs = [
     <footer class="fx-footer">
       <div class="fx-footer-in">
         <div>
-          <b>Flux</b>
+          <b>Flow</b>
           <span>A visual Markdown workspace for VS Code.</span>
         </div>
         <nav aria-label="Footer">
           <a :href="page('/docs/')">Docs</a>
-          <a :href="page('/docs/start/install')">Install</a>
+          <a :href="page('/docs/start/get-started#install')">Install</a>
           <a :href="page('/releases/')">Releases</a>
           <a href="https://github.com/kamransethi/Flow" target="_blank" rel="noreferrer">GitHub</a>
         </nav>

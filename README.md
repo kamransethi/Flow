@@ -1,4 +1,4 @@
-﻿# Flow: WYSIWYG Markdown Editor for VS Code
+# Flow: WYSIWYG Markdown Editor for VS Code
 
 **Flow is a WYSIWYG Markdown editor for Visual Studio Code** that brings visual document editing, diagrams-as-code, Word, PowerPoint, PDF and Excel handling, a local knowledge graph and optional AI agent tooling into one extension. Your files stay plain Markdown on disk, so every change is versioned, reviewable and portable in Git.
 
@@ -164,7 +164,7 @@ npm run build:cli
 node dist/cli/flow.cjs help
 ```
 
-See the [Headless CLI guide](docs/site/07.integrations/03.cli.md) for commands, settings and limits.
+See the [Headless CLI guide](docs/site/04.ai/02.agent-tools-and-cli.md) for commands, settings and limits.
 
 ## Install Flow
 

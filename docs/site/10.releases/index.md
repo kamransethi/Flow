@@ -4,8 +4,8 @@ title: Releases
 
 # Releases
 
-Flux releases, release notes and `.vsix` downloads are published on [GitHub Releases](https://github.com/kamransethi/Flow/releases).
+Release notes and `.vsix` downloads are on [GitHub Releases](https://github.com/kamransethi/Flow/releases).
 
-## Installing a release
+## Update
 
-Download the latest `.vsix` from the releases page, or use the [install guide](/docs/start/install). To update an existing install, re-run the install command or use [automatic updates](/docs/start/install).
+Marketplace and Open VSX installs update automatically. For a `.vsix` or script install, run the [install command](/docs/start/get-started#install) again.

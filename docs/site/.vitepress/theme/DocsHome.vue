@@ -3,42 +3,41 @@ import { withBase } from 'vitepress'
 
 const categories = [
   {
-    title: 'Start here',
-    text: 'What Flux is, how to install it and updates, and what happens on your first Markdown file.',
-    link: '/docs/start/what-is-flux',
+    title: 'Get started',
+    text: 'Install Flow, open your first Markdown file and check your setup.',
+    link: '/docs/start/get-started',
   },
   {
     title: 'Writing',
-    text: 'The toolbar and slash menu, tables, images, links, wikilinks, frontmatter and save fidelity.',
-    link: '/docs/writing/editor',
+    text: 'The toolbar and slash menu, tables, images, links, front matter and paste.',
+    link: '/docs/writing/writing',
   },
   {
-    title: 'Diagrams & visuals',
-    text: 'Mermaid, BPMN, OpenFlowKit, Excalidraw drawings, Draw.io files and spreadsheets.',
+    title: 'Diagrams & files',
+    text: 'Mermaid, BPMN, OpenFlowKit, drawings, spreadsheets, Word, PDF and HTML.',
     link: '/docs/diagrams/diagrams',
   },
   {
     title: 'AI & agents',
-    text: 'Connections and local models, AI writing actions, reviewing agent changes and skills.',
-    link: '/docs/ai/connections',
+    text: 'Optional AI connections, writing actions, reviewing agent changes, skills, agent tools and the CLI.',
+    link: '/docs/ai/ai',
   },
   {
-    title: 'Views & knowledge',
-    text: 'The sidebar and Properties panel, presentation mode, HTML outline, the graph and link health.',
-    link: '/docs/views/views',
+    title: 'Knowledge & views',
+    text: 'The knowledge graph, link health, search, presentation mode and themes.',
+    link: '/docs/knowledge/knowledge-and-views',
   },
   {
-    title: 'Integrations & reference',
-    text: 'Git and GitHub sync, import and export, Language Model tools, the headless CLI, settings, plugins and privacy.',
+    title: 'Git, export & reference',
+    text: 'Save to Git, export to Word and PDF, settings, privacy and keyboard shortcuts.',
     link: '/docs/integrations/git-and-export',
   },
-]
-</script>
+]</script>
 
 <template>
   <div class="dh">
     <div class="dh-kicker">Documentation</div>
-    <h1>Learn Flux, <em>one Markdown file at a time.</em></h1>
+    <h1>Learn Flow, <em>one Markdown file at a time.</em></h1>
     <p class="dh-lede">
       Install the app, write with the visual editor, then connect the knowledge graph, your agent
       and your repository.
