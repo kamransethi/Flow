@@ -4,8 +4,8 @@ Rolling handoff for the next session (ADR 0019). Read it first; `node harness/bi
 
 ## Now
 
-- Published Flow v2026.12.2301 as `kamransethi.gpt-ai-markdown-editor` (display name **Flow Markdown Editor**) to the VS Code Marketplace and Open VSX (both live and reporting v2026.12.2301). Tag v2026.12.2301 and develop are pushed (`705ecf7`). GitHub Release and docs site were intentionally skipped (`--no-github-release`); site still needs work.
-- Release includes Flow Home behind `flow.home.enabled` (off), built-in GitHub auto-update behind `flow.autoUpdate.enabled` (off), release defaults fixed, graph startup animation, release-blocker fixes, publisher/remote `kamransethi` / `kamransethi/Flow`; see `harness/state/handoffs/2026-12-23-release-publish.md`.
+- Published Flow v2026.12.2401 as `kamransethi.gpt-ai-markdown-editor` (display name **Flow Markdown Editor**) to the VS Code Marketplace (live) and Open VSX (upload accepted; pending moderation/activation at verification time). Tag v2026.12.2401 and develop are pushed (`14d7503`). GitHub Release and docs site deploy were skipped (`--no-github-release`); docs-site content was updated in `cebdc67`, but GitHub Pages setup still needs work.
+- Release includes AGPL-3.0 license/README rewrite, README media links fixed to the `develop` branch for both listings, refined release preflight/retrospective/skill, bundle-budget refresh and feature-tour E2E hardening; see `harness/state/handoffs/2026-12-24-release-v2026.12.2401.md`.
 - Per-session detail: one file per session under `harness/state/handoffs/` (the recent three print in `session:start`). Add a handoff fragment on your branch before finishing; never edit an earlier fragment. The dated entries moved there on 2026-12-22 (spec 209).
 
 ## Decisions
@@ -18,13 +18,13 @@ Rolling handoff for the next session (ADR 0019). Read it first; `node harness/bi
 
 - Owner: run spec 202 Phase 6 verification (`npm run wave:next` starts `spec-202-p6-verification`: T014–T016 E2E/Playwright/flow-review + gate).
 - Owner: graduate the remaining audit findings (`specs/199-harness-session-audit/audit.md`) — `lint:docs` marker-placement ergonomics, `acceptance:verify` rerun budget, and the 7 pre-existing full-Playwright failures.
-- Owner: finish the docs site work and GitHub Pages setup for `kamransethi/Flow` before the next release (this release skipped GitHub Release/site deploy).
+- Owner: finish GitHub Pages setup for `kamransethi/Flow` before the next release (this release skipped GitHub Release/site deploy).
 - Draft CHANGELOG `[Unreleased]` before the next release.
 - Owner: run the planned UX assessment to disposition the open visual-uplift acceptance rows (337 items; they moved unchanged with their specs under spec 193).
 
 ## Blockers
 
-- None for the v2026.12.2301 VSIX publish. Note: tag v2026.12.2301 points to the initial release commit (`4ef61ae`) before the listing identity/display-name/icon fixes (`54d6f4f`, `c3ba64a`, `67b42e1`); next release should start cleanly from current develop.
+- None for the v2026.12.2401 VSIX publish. Follow-up: confirm Open VSX activates v2026.12.2401 and both listings render the `develop`-based screenshots once propagation finishes.
 
 ## Open questions
 

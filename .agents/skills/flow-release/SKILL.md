@@ -25,10 +25,11 @@ Release from the main checkout on `develop`. The release script owns preflight, 
 
 ## 1. Reconcile changelog and docs with commits
 
-1. Run `npm run release -- --dry-run` with the chosen flags. It prints the computed version, commits since the last release tag, product IDs/VSIX paths and current notes without network calls, docs builds, credentials or writes; the full preflight runs on the real release. It reads local tags only; run `git fetch --tags` first if remote tags may be newer, then confirm the printed version matches the real release.
-2. Read the commits since the last release tag printed by `--dry-run`. Compare them with `CHANGELOG.md` `## [Unreleased]`; some vibecoded changes may have skipped the Flow spec process, so add missing user-facing entries in plain end-user language (grouped Added / Changed / Fixed as appropriate).
-3. Run `node harness/bin/docs-delta.js --since <last-tag>` when there is a previous tag, or review the changed commands/settings/features from the commit list, and update affected docs pages/screenshots before release. The script requires `npm run docs:build` to pass for a full release; with `--no-github-release` the site deploy is skipped but keep docs current for the next one.
-4. Re-run `npm run release -- --dry-run` so the notes and commit list reflect the edits.
+1. If webview CSS or bundles changed since the last release, check `scripts/lib/bundleBudgets.js` for stale rows (budget = release-build size + 10 percent, rounded up to the next KiB) and run `npm run build:release` once before the long gate. `scripts/verify-build.js` only runs in the release build, so a stale budget otherwise fails after `gate:release` (both the budget and the build must be fixed forward and the gate rerun).
+2. Run `npm run release -- --dry-run` with the chosen flags. It prints the computed version, commits since the last release tag, product IDs/VSIX paths and current notes without network calls, docs builds, credentials or writes; the full preflight runs on the real release. It reads local tags only; run `git fetch --tags` first if remote tags may be newer, then confirm the printed version matches the real release.
+3. Read the commits since the last release tag printed by `--dry-run`. Compare them with `CHANGELOG.md` `## [Unreleased]`; some vibecoded changes may have skipped the Flow spec process, so add missing user-facing entries in plain end-user language (grouped Added / Changed / Fixed as appropriate).
+4. Run `node harness/bin/docs-delta.js --since <last-tag>` when there is a previous tag, or review the changed commands/settings/features from the commit list, and update affected docs pages/screenshots before release. The script requires `npm run docs:build` to pass for a full release; with `--no-github-release` the site deploy is skipped but keep docs current for the next one.
+5. Re-run `npm run release -- --dry-run` so the notes and commit list reflect the edits.
 
 ## 2. Approve and cut
 
