@@ -150,6 +150,8 @@ describe("flow CLI", () => {
     expect(doc.body).toMatchObject({
       found: true,
       document: { path: "projects/roadmap.md" },
+      content: expect.stringContaining("The quarter plan is [[q3-plan]]"),
+      mtimeMs: expect.any(Number),
     });
     const search = await run(
       ["search", "quarter", "--limit", "3"],
@@ -464,15 +466,153 @@ describe("flow CLI", () => {
       "# Another Onboarding\n",
     );
     const ambiguous = await run(["suggest", "onboarding"], ws, storageRoot);
+    expect(ambiguous.code).toBe(1);
     expect(ambiguous.body).toMatchObject({ found: false, ambiguous: true });
     expect((ambiguous.body as { matches: string[] }).matches).toHaveLength(2);
 
     const offFx = makeFixture({ "flow.indexer.fullTextSearch": false });
     const off = await run(["search", "quarter"], offFx.ws, offFx.storageRoot);
-    expect(off.body).toMatchObject({ total: 0, results: [] });
-    expect((off.body as { note: string }).note).toContain(
-      "flow.indexer.fullTextSearch",
+    expect(off.code).toBe(0);
+    const offBody = off.body as { total: number; results: unknown[] };
+    expect(offBody.total).toBeGreaterThan(0);
+    expect(offBody.results.length).toBeGreaterThan(0);
+  });
+
+  it("updates and appends note content through the CLI", async () => {
+    const { ws, storageRoot } = makeFixture();
+    const doc = await run(["doc", "onboarding"], ws, storageRoot);
+    const mtimeMs = (doc.body as { mtimeMs: number }).mtimeMs;
+
+    const dry = await run(
+      ["update-note", "onboarding", "--content", "# Dry\n", "--dry-run"],
+      ws,
+      storageRoot,
     );
+    expect(dry.code).toBe(0);
+    expect(dry.body).toMatchObject({ dryRun: true, changed: true });
+    expect(read(ws, "onboarding.md")).toContain("Engineering Onboarding");
+
+    const stale = await run(
+      [
+        "update-note",
+        "onboarding",
+        "--content",
+        "# Stale\n",
+        "--expected-mtime",
+        "1",
+      ],
+      ws,
+      storageRoot,
+    );
+    expect(stale.code).toBe(1);
+    expect(stale.err).toContain("changed on disk");
+    expect(read(ws, "onboarding.md")).toContain("Engineering Onboarding");
+
+    const updated = await run(
+      [
+        "update-note",
+        "onboarding",
+        "--content",
+        "# Updated Onboarding\n",
+        "--expected-mtime",
+        String(mtimeMs),
+      ],
+      ws,
+      storageRoot,
+    );
+    expect(updated.code).toBe(0);
+    expect(read(ws, "onboarding.md")).toBe("# Updated Onboarding\n");
+
+    const sourceFile = path.join(ws, "snippet.txt");
+    fs.writeFileSync(sourceFile, "\nFrom file.\n");
+    const appended = await run(
+      ["append-note", "onboarding", "--from-file", "snippet.txt"],
+      ws,
+      storageRoot,
+    );
+    expect(appended.code).toBe(0);
+    expect(read(ws, "onboarding.md")).toBe(
+      "# Updated Onboarding\n\nFrom file.\n",
+    );
+
+    let out = "";
+    let err = "";
+    const stdinCode = await runCli(
+      ["append-note", "onboarding", "--stdin", "--workspace", ws, "--json"],
+      {
+        stdout: (t) => {
+          out += t;
+        },
+        stderr: (t) => {
+          err += t;
+        },
+        cwd: ws,
+        env: {},
+        storageRoot,
+        readStdin: async () => "From stdin.\n",
+      },
+    );
+    expect(stdinCode).toBe(0);
+    expect(err).toBe("");
+    expect(out).toContain('"file": "onboarding.md"');
+    expect(read(ws, "onboarding.md")).toBe(
+      "# Updated Onboarding\n\nFrom file.\nFrom stdin.\n",
+    );
+
+    const outside = await run(
+      ["update-note", "../outside.md", "--content", "x"],
+      ws,
+      storageRoot,
+    );
+    expect(outside.code).toBe(1);
+    expect(outside.err).toContain("outside the workspace");
+  });
+
+  it("creates notes with content/type flags and refuses traversal", async () => {
+    const { ws, storageRoot } = makeFixture();
+    const dry = await run(
+      ["new-note", "ideas/draft.md", "--content", "Draft body\n", "--dry-run"],
+      ws,
+      storageRoot,
+    );
+    expect(dry.code).toBe(0);
+    expect(fs.existsSync(path.join(ws, "ideas", "draft.md"))).toBe(false);
+
+    const created = await run(
+      [
+        "new-note",
+        "ideas/draft.md",
+        "--content=---\ntype: Idea\n---\n# Draft\n",
+      ],
+      ws,
+      storageRoot,
+    );
+    expect(created.code).toBe(0);
+    expect(read(ws, "ideas/draft.md")).toContain("type: Idea");
+
+    const typed = await run(
+      [
+        "new-note",
+        "ideas/typed.md",
+        "--title",
+        "Typed Note",
+        "--type",
+        "Project",
+      ],
+      ws,
+      storageRoot,
+    );
+    expect(typed.code).toBe(0);
+    expect(read(ws, "ideas/typed.md")).toContain('type: "Project"');
+    expect(read(ws, "ideas/typed.md")).toContain("# Typed Note");
+
+    const escape = await run(
+      ["new-note", "../outside.md", "--content", "x"],
+      ws,
+      storageRoot,
+    );
+    expect(escape.code).toBe(1);
+    expect(escape.err).toContain("outside the workspace");
   });
 
   it("does not rewrite a fresh cache on repeated reads", async () => {

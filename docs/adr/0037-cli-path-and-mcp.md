@@ -1,0 +1,50 @@
+---
+id: "0037"
+title: "CLI on PATH and stdio MCP adapter"
+status: active
+date: 2026-12-24
+amends: ["0016", "0023"]
+---
+
+# ADR 0037 — CLI on PATH and stdio MCP adapter
+
+## Rule
+
+**CLI on PATH.** The extension installs the bundled CLI and a launcher shim on the user's PATH so `flow` works from any terminal after installation, and refreshes it when the extension updates.
+
+- `src/services/cliInstall.ts` copies `dist/cli/flow.cjs` and `dist/cli/sql-wasm.wasm` from the extension into `<Flow home>/cli/` (guarded by a `version` marker), writes `flow` (and `flow.cmd` on Windows) into `<Flow home>/bin/`, and adds that folder to the user PATH once. The POSIX launcher runs `node` when it is version 20 or newer and falls back to the editor runtime with `ELECTRON_RUN_AS_NODE=1`; the Windows launcher does the same.
+- Windows reads and writes the user Path registry value directly through PowerShell and `captureStdout`, preserving the raw value and its `REG_EXPAND_SZ`/`REG_SZ` kind, then broadcasts `WM_SETTINGCHANGE`; macOS and Linux append one marked `# Flow CLI` line to the existing shell profiles (including `.bash_profile`/`.bash_login` and the fish config using `fish_add_path`-compatible `set -gx PATH` syntax), or `~/.profile` when none exist. A failed PATH edit never fails the install: the shim is written and the result explains the manual step.
+- `cliCommandsActivator` runs `installCli` on activation and logs only; `Flow: Install flow CLI` repairs and reports; the `flow-cli` Doctor check reports installed/on-PATH status.
+- The CLI cache always stores full-text bodies, `flow doc` includes raw `content` and `mtimeMs`, `new-note` accepts full content or type defaults, `update-note`/`append-note` live in `src/core/graph/noteContent.ts` (atomic temp+rename preserving the file mode, optional `expectedMtime` re-checked immediately before the rename), and missing/ambiguous note reads exit 1 while still printing JSON.
+- `inspectCli` requires `flow.cjs`, `sql-wasm.wasm` and the shim before reporting installed.
+
+**Stdio MCP adapter.** `flow mcp` serves the same commands as a minimal newline-delimited JSON-RPC 2.0 MCP server (`initialize`, `ping`, `tools/list`, `tools/call`) over `runCli`, with an optional `workspace` (or Tolaria's `vaultPath`) argument on every tool.
+
+- The primary tool surface matches Tolaria's MCP contracts: `search_notes`, `get_vault_context` (including the vault's `AGENTS.md`), `list_vaults`, `attach_vault` (session-scoped in Flow), `get_note` (parsed frontmatter + body + `mtimeMs`), `create_note` (never overwrites; full content or title/type default), `update_note` (optional `expectedMtime`) and `append_to_note`. Flow adds its own graph and linking tools on top (`flow_overview`, `flow_list`, `flow_doc`, `flow_search`, `flow_comments`, `flow_neighbourhood`, `flow_blast`, `flow_issues`, `flow_orphans`, `flow_unlinked`, `flow_suggest`, `flow_fix_link`, `flow_add_tag`, `flow_set_property`, `flow_link`). Tolaria's desktop-only `clone_vault`, `open_note`, `highlight_editor` and `refresh_vault` are not exposed because the CLI has no UI bridge or Git-clone command.
+- `src/cli/mcpTypes.ts` and `src/cli/mcpTolaria.ts` split the tool specs and compatibility handlers from the protocol loop; `src/cli/mcp.ts` holds the tool list, schema mapping and request loop. Values are passed as `--flag=value` and positionals follow `--`, so values beginning with `--` (YAML frontmatter, dash-prefixed queries/notes) stay valid. It adds no runtime dependency and never imports `vscode`.
+- `Flow: Connect agents (MCP)` (explicit Command Palette flow, never activation; it installs/repairs the CLI only after the user confirms) asks for confirmation and edits only Flow's `flow` entry in Claude Code (`~/.claude.json`), Cursor (`~/.cursor/mcp.json`), OpenCode (`<config>/opencode/opencode.json`) and the generic `~/.config/mcp/mcp.json` through `src/services/mcpClientConfig.ts` (`jsonc-parser` modify/applyEdits, atomic write preserving existing file mode, refuses invalid JSON). <!-- lint-docs-ignore -->
+- Registered entries run the editor executable with `[flow.cjs, "mcp"]` and `ELECTRON_RUN_AS_NODE=1`; no workspace is pinned.
+
+## Enforcement
+
+- Jest: `src/__tests__/services/cliInstall.test.ts` (shims, PATH planning, idempotent install, status), `src/__tests__/features/cliCommands.test.ts` (command registration, install, consent-gated connect), `src/__tests__/services/mcpClientConfig.test.ts` (entry shapes, JSONC preservation, invalid-config refusal), `src/__tests__/cli/mcp.test.ts` (initialize/list/call/errors), `src/__tests__/cli/cli.test.ts` (doc content, status semantics, update/append, search default), `src/__tests__/core/graph/noteContent.test.ts` (atomic writes, mtime guard, path refusal).
+- `src/__tests__/extension.activatorOrder.test.ts` keeps `cli-commands` in the activation order; `packageNls.test.ts` and `commandContributions.test.ts` cover the command contributions; `lint:arch` keeps `src/cli/` vscode-free.
+- Trust boundary: writing outside the workspace (PATH/profile and other apps' MCP configs) is limited to Flow's own bin folder, its own profile marker line and its own `flow` entry; changes route through `flow-review`.
+
+## Why
+
+Flow's headless CLI shipped as a developer build: not on PATH, no way for Claude Code, Cursor or OpenCode to reach it, no note-body read, search off by default and no note-body writes. Tolaria's agent advantage is a bundled, auto-registered MCP server with read/write note tools. Installing a stable `flow` shim from the extension and serving `flow mcp` from the same CLI runner closes both gaps without restoring a separate MCP engine (ADR 0023) or adding a runtime dependency.
+
+## Consequences
+
+- `flow` updates with the extension; the stable copy lives under `<Flow home>/cli/`, separate from the per-workspace cache.
+- PATH changes affect new terminals; `inspectCli` also reads the persisted user PATH/profile so Doctor does not demand a restart when the edit already landed.
+- MCP clients must be restarted after `Flow: Connect agents (MCP)`; the registered command points at the IDE runtime path, and re-running the command rewrites it after a VS Code move.
+- Semantic search, diagram validation/rendering, icon search, editor context and npm publishing stay out of the CLI/MCP surface for now.
+
+## Alternatives rejected (optional, one-liners)
+
+- Publish `flow-md-cli` to npm and require a second install: adds credentials and user setup; the extension already ships the bundle.
+- Restore the old standalone MCP server with its own engine: rejected by ADR 0023; duplicates parsing/indexing.
+- Add `@modelcontextprotocol/sdk`: the initialize/tools/list/tools/call subset is small and the dependency is not otherwise used.
+- Write MCP configs on activation: violates the consent rule in ADR 0016.
