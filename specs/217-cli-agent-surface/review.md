@@ -1,4 +1,4 @@
-# Review — spec 216 cli-agent-surface
+# Review — spec 217 cli-agent-surface
 
 - **Scope**: branch `cli-agent-surface` working tree against base `ece3c0785a4fdeb63ca417ce773247f314d4bc00` (35 changed/new files).
 - **Reviewer**: independent general subagent (read-only; bounded ~35 calls), plus a bounded fix verification pass.

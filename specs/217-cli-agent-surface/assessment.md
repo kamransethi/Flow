@@ -25,7 +25,7 @@ Date: 2026-12-24. Sources: Flow `src/cli/`, `scripts/build-cli.js`, `docs/adr/00
 
 The Tolaria team's criticism is right about the **product surface**, not the engine. Flow's CLI is not broken internally (spec 186 fixed flag validation, paging, hex tags, help), but as shipped it is a developer build: not on `PATH`, no MCP path for the external agents Tolaria targets, no way to read a note's text, search off by default, no safe body writes, and quiet failures. That makes it comparatively useless for the "second brain for AI agents" use case even though its graph queries are deeper than Tolaria's.
 
-## Gaps to close in spec 216
+## Gaps to close in spec 217
 
 1. Install `flow` system-wide from the extension (stable bundled copy + launcher shim + user `PATH`), with a repair command and a Doctor check.
 2. Make the CLI usable by agents without ceremony: `doc` returns body and `mtimeMs`; full-text search always indexed for the CLI cache; missing/ambiguous notes exit non-zero; add `update-note`/`append-note` with `--expected-mtime`, atomic writes and `--dry-run`.
