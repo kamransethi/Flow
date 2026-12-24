@@ -568,6 +568,53 @@ describe("flow CLI", () => {
     expect(outside.err).toContain("outside the workspace");
   });
 
+  it("creates notes with content/type flags and refuses traversal", async () => {
+    const { ws, storageRoot } = makeFixture();
+    const dry = await run(
+      ["new-note", "ideas/draft.md", "--content", "Draft body\n", "--dry-run"],
+      ws,
+      storageRoot,
+    );
+    expect(dry.code).toBe(0);
+    expect(fs.existsSync(path.join(ws, "ideas", "draft.md"))).toBe(false);
+
+    const created = await run(
+      [
+        "new-note",
+        "ideas/draft.md",
+        "--content=---\ntype: Idea\n---\n# Draft\n",
+      ],
+      ws,
+      storageRoot,
+    );
+    expect(created.code).toBe(0);
+    expect(read(ws, "ideas/draft.md")).toContain("type: Idea");
+
+    const typed = await run(
+      [
+        "new-note",
+        "ideas/typed.md",
+        "--title",
+        "Typed Note",
+        "--type",
+        "Project",
+      ],
+      ws,
+      storageRoot,
+    );
+    expect(typed.code).toBe(0);
+    expect(read(ws, "ideas/typed.md")).toContain('type: "Project"');
+    expect(read(ws, "ideas/typed.md")).toContain("# Typed Note");
+
+    const escape = await run(
+      ["new-note", "../outside.md", "--content", "x"],
+      ws,
+      storageRoot,
+    );
+    expect(escape.code).toBe(1);
+    expect(escape.err).toContain("outside the workspace");
+  });
+
   it("does not rewrite a fresh cache on repeated reads", async () => {
     const { ws, storageRoot } = makeFixture();
     const first = await run(["overview"], ws, storageRoot);

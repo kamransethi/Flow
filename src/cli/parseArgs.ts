@@ -31,6 +31,7 @@ export const VALUE_FLAGS = new Set([
   "content",
   "from-file",
   "expected-mtime",
+  "type",
 ]);
 
 /**

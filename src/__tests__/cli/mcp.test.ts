@@ -16,12 +16,20 @@ function fixture(): { ws: string; storageRoot: string } {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "flow-mcp-test-"));
   roots.push(root);
   const ws = path.join(root, "vault");
-  fs.mkdirSync(ws, { recursive: true });
+  fs.mkdirSync(path.join(ws, "projects"), { recursive: true });
+  fs.writeFileSync(
+    path.join(ws, "AGENTS.md"),
+    "# Vault agents\n\nUse titles for every note.\n",
+  );
   fs.writeFileSync(
     path.join(ws, "alpha.md"),
-    "---\ntags: [one]\n---\n# Alpha\n\nLinks to [[beta]]. Unique body word.\n",
+    "---\ntype: Project\ntags: [one]\n---\n# Alpha\n\nLinks to [[beta]]. Unique body word.\n",
   );
-  fs.writeFileSync(path.join(ws, "beta.md"), "# Beta\n\nSecond note.\n");
+  fs.writeFileSync(
+    path.join(ws, "beta.md"),
+    "---\ntype: Note\n---\n# Beta\n\nSecond note.\n",
+  );
+  fs.writeFileSync(path.join(ws, "projects", "gamma.md"), "# Gamma\n");
   return { ws, storageRoot: path.join(root, "store") };
 }
 
@@ -29,17 +37,30 @@ async function rpc(
   message: Record<string, unknown>,
   ws: string,
   storageRoot: string,
+  activeVaults?: Set<string>,
 ): Promise<Record<string, unknown> | null> {
   const raw = await handleMcpMessage(JSON.stringify(message), {
     cwd: ws,
     env: {},
     storageRoot,
+    activeVaults,
   });
   return raw === null ? null : (JSON.parse(raw) as Record<string, unknown>);
 }
 
+function toolText(result: Record<string, unknown> | null): {
+  text: string;
+  isError?: boolean;
+} {
+  const r = result?.result as {
+    content: Array<{ text: string }>;
+    isError?: boolean;
+  };
+  return { text: r.content[0].text, isError: r.isError };
+}
+
 describe("flow mcp adapter", () => {
-  it("answers initialize, ignores notifications, and lists tools", async () => {
+  it("answers initialize, ignores notifications, and lists Tolaria + Flow tools", async () => {
     const { ws, storageRoot } = fixture();
     const init = await rpc(
       {
@@ -78,81 +99,320 @@ describe("flow mcp adapter", () => {
     expect(tools).toEqual(MCP_TOOL_NAMES);
     expect(tools).toEqual(
       expect.arrayContaining([
+        "search_notes",
+        "get_vault_context",
+        "list_vaults",
+        "attach_vault",
+        "get_note",
+        "create_note",
+        "update_note",
+        "append_to_note",
+        "flow_overview",
         "flow_doc",
-        "flow_update_note",
-        "flow_append_note",
+        "flow_search",
+        "flow_link",
       ]),
     );
   });
 
-  it("calls read and write tools through the CLI runner", async () => {
+  it("matches Tolaria contracts for search, note read, and vault context", async () => {
+    const { ws, storageRoot } = fixture();
+    const search = await rpc(
+      {
+        jsonrpc: "2.0",
+        id: 10,
+        method: "tools/call",
+        params: { name: "search_notes", arguments: { query: "Unique body" } },
+      },
+      ws,
+      storageRoot,
+    );
+    const searchText = toolText(search);
+    expect(searchText.isError).toBeUndefined();
+    expect(searchText.text).toContain("**Alpha** (vault / alpha.md)");
+
+    const note = await rpc(
+      {
+        jsonrpc: "2.0",
+        id: 11,
+        method: "tools/call",
+        params: { name: "get_note", arguments: { path: "alpha.md" } },
+      },
+      ws,
+      storageRoot,
+    );
+    const noteBody = JSON.parse(toolText(note).text);
+    expect(noteBody).toMatchObject({
+      path: "alpha.md",
+      frontmatter: { type: "Project", tags: ["one"] },
+      mtimeMs: expect.any(Number),
+      tags: expect.any(Array),
+    });
+    expect(noteBody.content).toContain("Unique body word.");
+    expect(noteBody.content.startsWith("---")).toBe(false);
+
+    const context = await rpc(
+      {
+        jsonrpc: "2.0",
+        id: 12,
+        method: "tools/call",
+        params: { name: "get_vault_context", arguments: {} },
+      },
+      ws,
+      storageRoot,
+    );
+    const contextBody = JSON.parse(toolText(context).text);
+    expect(contextBody).toMatchObject({
+      noteCount: 3,
+      types: ["Note", "Project"],
+      folders: ["projects"],
+      vaultPath: ws,
+    });
+    expect(contextBody.agentInstructions.content).toContain("Vault agents");
+    expect(contextBody.recentNotes[0]).toHaveProperty("path");
+  });
+
+  it("creates, updates with expectedMtime, and appends notes", async () => {
+    const { ws, storageRoot } = fixture();
+    const created = await rpc(
+      {
+        jsonrpc: "2.0",
+        id: 20,
+        method: "tools/call",
+        params: {
+          name: "create_note",
+          arguments: {
+            path: "projects/new.md",
+            title: "New Project",
+            type: "Project",
+          },
+        },
+      },
+      ws,
+      storageRoot,
+    );
+    const createdBody = JSON.parse(toolText(created).text);
+    expect(createdBody).toMatchObject({
+      path: "projects/new.md",
+      absolutePath: path.resolve(ws, "projects/new.md"),
+      vaultPath: ws,
+    });
+    const initial = fs.readFileSync(
+      path.join(ws, "projects", "new.md"),
+      "utf8",
+    );
+    expect(initial).toContain('type: "Project"');
+    expect(initial).toContain("# New Project");
+
+    const note = await rpc(
+      {
+        jsonrpc: "2.0",
+        id: 21,
+        method: "tools/call",
+        params: { name: "get_note", arguments: { path: "beta.md" } },
+      },
+      ws,
+      storageRoot,
+    );
+    const beta = JSON.parse(toolText(note).text);
+    const updated = await rpc(
+      {
+        jsonrpc: "2.0",
+        id: 22,
+        method: "tools/call",
+        params: {
+          name: "update_note",
+          arguments: {
+            path: "beta.md",
+            content: "---\ntitle: Frontmatter\n---\n# Beta\n\nBody.\n",
+            expectedMtime: beta.mtimeMs,
+          },
+        },
+      },
+      ws,
+      storageRoot,
+    );
+    expect(toolText(updated).isError).toBeUndefined();
+    expect(fs.readFileSync(path.join(ws, "beta.md"), "utf8")).toContain(
+      "title: Frontmatter",
+    );
+
+    const appended = await rpc(
+      {
+        jsonrpc: "2.0",
+        id: 23,
+        method: "tools/call",
+        params: {
+          name: "append_to_note",
+          arguments: { path: "beta.md", content: "\nAppended by MCP.\n" },
+        },
+      },
+      ws,
+      storageRoot,
+    );
+    expect(toolText(appended).isError).toBeUndefined();
+    expect(fs.readFileSync(path.join(ws, "beta.md"), "utf8")).toContain(
+      "Appended by MCP.",
+    );
+  });
+
+  it("keeps Flow extras working and supports leading-dash values", async () => {
     const { ws, storageRoot } = fixture();
     const doc = await rpc(
       {
         jsonrpc: "2.0",
-        id: 3,
+        id: 30,
         method: "tools/call",
         params: { name: "flow_doc", arguments: { note: "alpha" } },
       },
       ws,
       storageRoot,
     );
-    const text = (
-      doc?.result as { content: Array<{ text: string }>; isError?: boolean }
-    ).content[0].text;
-    expect(JSON.parse(text)).toMatchObject({
+    expect(JSON.parse(toolText(doc).text)).toMatchObject({
       found: true,
       content: expect.stringContaining("Unique body word."),
     });
-
-    const appended = await rpc(
-      {
-        jsonrpc: "2.0",
-        id: 4,
-        method: "tools/call",
-        params: {
-          name: "flow_append_note",
-          arguments: { note: "beta", content: "\nAppended by MCP.\n" },
-        },
-      },
-      ws,
-      storageRoot,
-    );
-    expect((appended?.result as { isError?: boolean }).isError).toBeUndefined();
-    expect(fs.readFileSync(path.join(ws, "beta.md"), "utf8")).toContain(
-      "Appended by MCP.",
-    );
-  });
-
-  it("passes frontmatter and leading-dash values through MCP safely", async () => {
-    const { ws, storageRoot } = fixture();
     const content = "---\ntitle: Frontmatter\n---\n# Alpha\n\nBody.\n";
-    const updated = await rpc(
+    const realUpdate = await rpc(
       {
         jsonrpc: "2.0",
-        id: 41,
+        id: 31,
         method: "tools/call",
         params: {
-          name: "flow_update_note",
-          arguments: { note: "alpha", content, dry_run: false },
+          name: "update_note",
+          arguments: { path: "alpha", content },
         },
       },
       ws,
       storageRoot,
     );
-    expect((updated?.result as { isError?: boolean }).isError).toBeUndefined();
+    expect(toolText(realUpdate).isError).toBeUndefined();
     expect(fs.readFileSync(path.join(ws, "alpha.md"), "utf8")).toBe(content);
+
     const search = await rpc(
       {
         jsonrpc: "2.0",
-        id: 42,
+        id: 32,
         method: "tools/call",
         params: { name: "flow_search", arguments: { query: "--dash" } },
       },
       ws,
       storageRoot,
     );
-    expect((search?.result as { isError?: boolean }).isError).toBeUndefined();
+    expect(toolText(search).isError).toBeUndefined();
+  });
+
+  it("lists and attaches session vaults", async () => {
+    const { ws, storageRoot } = fixture();
+    const other = fs.mkdtempSync(path.join(os.tmpdir(), "flow-mcp-vault-"));
+    roots.push(other);
+    fs.writeFileSync(path.join(other, "note.md"), "# Other\n");
+    const activeVaults = new Set<string>([ws]);
+    const listed = await rpc(
+      {
+        jsonrpc: "2.0",
+        id: 40,
+        method: "tools/call",
+        params: { name: "list_vaults", arguments: {} },
+      },
+      ws,
+      storageRoot,
+      activeVaults,
+    );
+    expect(JSON.parse(toolText(listed).text)).toMatchObject({
+      vaults: [
+        expect.objectContaining({ path: ws, hasAgentInstructions: true }),
+      ],
+    });
+    const attached = await rpc(
+      {
+        jsonrpc: "2.0",
+        id: 41,
+        method: "tools/call",
+        params: {
+          name: "attach_vault",
+          arguments: { path: other, label: "Other" },
+        },
+      },
+      ws,
+      storageRoot,
+      activeVaults,
+    );
+    expect(JSON.parse(toolText(attached).text)).toMatchObject({
+      path: fs.realpathSync(other),
+      label: "Other",
+    });
+    expect(activeVaults.size).toBe(2);
+    const nested = await rpc(
+      {
+        jsonrpc: "2.0",
+        id: 42,
+        method: "tools/call",
+        params: {
+          name: "attach_vault",
+          arguments: { path: path.join(ws, "projects") },
+        },
+      },
+      ws,
+      storageRoot,
+      activeVaults,
+    );
+    expect(toolText(nested).isError).toBe(true);
+    const missing = await rpc(
+      {
+        jsonrpc: "2.0",
+        id: 43,
+        method: "tools/call",
+        params: {
+          name: "attach_vault",
+          arguments: { path: path.join(ws, "absent") },
+        },
+      },
+      ws,
+      storageRoot,
+      activeVaults,
+    );
+    expect(toolText(missing).isError).toBe(true);
+    const attachedRead = await rpc(
+      {
+        jsonrpc: "2.0",
+        id: 44,
+        method: "tools/call",
+        params: {
+          name: "get_note",
+          arguments: { path: "note.md", vaultPath: other },
+        },
+      },
+      ws,
+      storageRoot,
+      activeVaults,
+    );
+    expect(toolText(attachedRead).isError).toBeUndefined();
+    const inactive = await rpc(
+      {
+        jsonrpc: "2.0",
+        id: 45,
+        method: "tools/call",
+        params: {
+          name: "get_note",
+          arguments: { path: "note.md", vaultPath: other },
+        },
+      },
+      ws,
+      storageRoot,
+    );
+    expect(toolText(inactive).isError).toBe(true);
+    const traversal = await rpc(
+      {
+        jsonrpc: "2.0",
+        id: 46,
+        method: "tools/call",
+        params: { name: "create_note", arguments: { path: "../escape.md" } },
+      },
+      ws,
+      storageRoot,
+    );
+    expect(toolText(traversal).isError).toBe(true);
   });
 
   it("returns isError for unknown tools and CLI failures", async () => {
@@ -160,24 +420,35 @@ describe("flow mcp adapter", () => {
     const unknown = await rpc(
       {
         jsonrpc: "2.0",
-        id: 5,
+        id: 50,
         method: "tools/call",
         params: { name: "nope", arguments: {} },
       },
       ws,
       storageRoot,
     );
-    expect((unknown?.result as { isError?: boolean }).isError).toBe(true);
+    expect(toolText(unknown).isError).toBe(true);
     const missing = await rpc(
       {
         jsonrpc: "2.0",
-        id: 6,
+        id: 51,
         method: "tools/call",
         params: { name: "flow_doc", arguments: { note: "missing" } },
       },
       ws,
       storageRoot,
     );
-    expect((missing?.result as { isError?: boolean }).isError).toBe(true);
+    expect(toolText(missing).isError).toBe(true);
+    const missingTolaria = await rpc(
+      {
+        jsonrpc: "2.0",
+        id: 52,
+        method: "tools/call",
+        params: { name: "get_note", arguments: { path: "missing.md" } },
+      },
+      ws,
+      storageRoot,
+    );
+    expect(toolText(missingTolaria).isError).toBe(true);
   });
 });

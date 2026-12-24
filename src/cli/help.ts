@@ -23,7 +23,7 @@ Write (support --dry-run; edit files, then refresh the cache):
   fix-link <file> <target> <replacement>
   add-tag <file> <tag>
   set-property <file> <key> <value>
-  new-note <path> [--title t] [--template path]
+  new-note <path> [--title t] [--template path] [--type t] [--content t | --from-file f | --stdin]
   update-note <note> (--content t | --from-file f | --stdin) [--expected-mtime ms]
   append-note <note> (--content t | --from-file f | --stdin) [--expected-mtime ms]
   link <source-note> <target-note> [--alias a] [--heading h]
@@ -127,12 +127,14 @@ in flow style. --dry-run previews without writing files.`,
 Create or update a frontmatter property. Values are written safely as YAML
 strings (ambiguous scalars are quoted and quotes are preserved); surrounding
 whitespace is trimmed. --dry-run previews without writing files.`,
-  "new-note": `flow new-note <path> [--title t] [--template path] [--dry-run] [--json]
+  "new-note": `flow new-note <path> [--title t] [--template path] [--type t] [--content t | --from-file f | --stdin] [--dry-run] [--json]
 
 Create a new Markdown note. .md is appended unless the path ends in .md or
 .markdown; missing folders are created; an existing note is never overwritten.
 --template copies a Markdown template and substitutes only {{title}}, using
---title or the filename stem. --dry-run previews without writing files.`,
+--title or the filename stem. --content/--from-file/--stdin write the supplied
+content instead (one of the three); --type writes default frontmatter and an H1
+when no content is supplied. --dry-run previews without writing files.`,
   "update-note": `flow update-note <note> (--content t | --from-file f | --stdin) [--expected-mtime ms] [--dry-run] [--json]
 
 Replace a note's full content. <note> resolves like flow doc (path, basename
@@ -148,10 +150,12 @@ against concurrent edits. Writes atomically (temp file + rename) and refreshes
 the cache; --dry-run previews without writing.`,
   mcp: `flow mcp
 
-Run a stdio MCP server exposing Flow's vault commands as tools (JSON-RPC 2.0
-over newline-delimited stdin/stdout). Every tool accepts an optional workspace
-path; otherwise FLOW_WORKSPACE_PATH or the working directory is used. Register
-it from VS Code with "Flow: Connect agents (MCP)".`,
+Run a stdio MCP server (JSON-RPC 2.0 over newline-delimited stdin/stdout) with
+Tolaria-compatible primary tools (search_notes, get_vault_context, list_vaults,
+attach_vault, get_note, create_note, update_note, append_to_note) plus Flow's
+graph and linking tools. Every tool accepts an optional workspace (or vaultPath;
+defaults to FLOW_WORKSPACE_PATH or the working directory). Register it from VS
+Code with "Flow: Connect agents (MCP)".`,
   link: `flow link <source-note> <target-note> [--alias a] [--heading h] [--dry-run] [--json]
 
 Add a wikilink under ## Related (creating the heading when missing). Idempotent

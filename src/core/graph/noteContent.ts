@@ -59,6 +59,80 @@ function readNote(abs: string, rel: string): string {
   }
 }
 
+export interface CreateNoteContentResult extends NoteContentResult {
+  absolutePath: string;
+}
+
+/** Create a new note with full content (never overwrites); defaults to title/type frontmatter. */
+export function createNoteWithContent(
+  workspacePath: string,
+  input: Record<string, unknown>,
+  options: WriteToolOptions = {},
+): CreateNoteContentResult {
+  const raw = typeof input.path === "string" ? input.path.trim() : "";
+  if (!raw) throw new WriteToolError("path must be a non-empty string.");
+  if (/[\\/]$/.test(raw)) {
+    throw new WriteToolError("path must name a file, not a folder.");
+  }
+  const ext = path.extname(raw);
+  if (ext && !/^\.(md|markdown)$/i.test(ext)) {
+    throw new WriteToolError(
+      `${raw} must be a Markdown note (.md or .markdown).`,
+    );
+  }
+  const named = ext ? raw : `${raw}.md`;
+  const abs = resolveNoteInsideWorkspace(workspacePath, named, "path");
+  const rel = relativeTo(workspacePath, abs);
+  const title =
+    typeof input.title === "string" && input.title.trim()
+      ? input.title.trim()
+      : path.basename(abs, path.extname(abs));
+  const rawType =
+    typeof input.type === "string" && input.type.trim()
+      ? input.type.trim()
+      : typeof input.is_a === "string" && input.is_a.trim()
+        ? input.is_a.trim()
+        : "Note";
+  const content =
+    typeof input.content === "string" && input.content.length > 0
+      ? input.content
+      : `---\ntype: ${JSON.stringify(rawType)}\n---\n\n# ${title}\n`;
+  if (fs.existsSync(abs)) {
+    throw new WriteToolError(`${rel} already exists; it was not overwritten.`);
+  }
+  if (options.dryRun) {
+    return {
+      file: rel,
+      absolutePath: abs,
+      summary: `Would create ${rel}.`,
+      dryRun: true,
+      preview: content,
+      changed: true,
+    };
+  }
+  fs.mkdirSync(path.dirname(abs), { recursive: true });
+  try {
+    fs.writeFileSync(abs, content, { flag: "wx" });
+  } catch (err) {
+    const code = (err as NodeJS.ErrnoException).code;
+    if (code === "EEXIST") {
+      throw new WriteToolError(
+        `${rel} already exists; it was not overwritten.`,
+      );
+    }
+    throw new WriteToolError(
+      `Could not create ${rel}: ${err instanceof Error ? err.message : String(err)}`,
+    );
+  }
+  return {
+    file: rel,
+    absolutePath: abs,
+    summary: `Created ${rel}.`,
+    changed: true,
+    mtimeMs: fs.statSync(abs).mtimeMs,
+  };
+}
+
 function writeAtomic(
   abs: string,
   content: string,

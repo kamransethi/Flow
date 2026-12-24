@@ -29,6 +29,7 @@ import {
 } from "../core/graph/writeTools";
 import {
   appendNoteContent,
+  createNoteWithContent,
   updateNoteContent,
 } from "../core/graph/noteContent";
 import { commandHelp, HELP } from "./help";
@@ -81,7 +82,10 @@ const COMMAND_FLAGS: Record<string, CommandFlags> = {
   "fix-link": { values: [], booleans: ["dry-run"] },
   "add-tag": { values: [], booleans: ["dry-run"] },
   "set-property": { values: [], booleans: ["dry-run"] },
-  "new-note": { values: ["title", "template"], booleans: ["dry-run"] },
+  "new-note": {
+    values: ["title", "template", "content", "from-file", "type"],
+    booleans: ["dry-run", "stdin"],
+  },
   "update-note": {
     values: ["content", "from-file", "expected-mtime"],
     booleans: ["dry-run", "stdin"],
@@ -475,6 +479,31 @@ async function runCommand(
   if (command === "new-note") {
     const p = parsed.pos[1];
     if (!p) throw new Error("new-note needs <path>");
+    const hasContent =
+      parsed.flags.content !== undefined ||
+      parsed.flags["from-file"] !== undefined ||
+      parsed.flags.stdin === true ||
+      parsed.flags.type !== undefined;
+    if (hasContent) {
+      const hasBody =
+        parsed.flags.content !== undefined ||
+        parsed.flags["from-file"] !== undefined ||
+        parsed.flags.stdin === true;
+      const content = hasBody ? await readWriteContent(parsed, io) : undefined;
+      const result = createNoteWithContent(
+        workspace,
+        {
+          path: p,
+          content,
+          title: flagString(parsed, "title"),
+          type: flagString(parsed, "type"),
+        },
+        { dryRun },
+      );
+      if (!dryRun) await refresh();
+      printResult(parsed, io, result, result.summary);
+      return 0;
+    }
     return runWrite("flow_create_note_from_template", {
       path: p,
       title: flagString(parsed, "title"),
