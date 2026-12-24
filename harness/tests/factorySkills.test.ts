@@ -258,6 +258,19 @@ describe("factory skill contracts", () => {
     ).toBe(true);
   });
 
+  it("keeps the release skill's preflight, fast path and retrospective lessons", () => {
+    const release = read(".agents", "skills", "flow-release", "SKILL.md");
+    expect(release).toMatch(/--no-github-release/);
+    expect(release).toMatch(/1024x1024/);
+    expect(release).toMatch(/display name/i);
+    expect(release).toMatch(/Flow Markdown Editor/);
+    expect(release).toMatch(/git push --dry-run --no-verify origin develop/);
+    expect(release).toMatch(/BASE_IMAGES_URL/);
+    expect(release).toMatch(/Release retrospective/);
+    expect(release).toMatch(/<YYYY-MM-DD>-release-v<version>\.md/);
+    expect(release).toMatch(/moderation/i);
+  });
+
   it("wires the upstream Spec Kit assess stages and DeepSeek prototypes (spec 210)", () => {
     for (const command of [
       "/speckit-assess-intake",

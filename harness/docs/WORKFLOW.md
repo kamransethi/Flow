@@ -416,7 +416,7 @@ from VSIX.
 ## Releasing
 
 Releases are cut directly from `develop` and published to:
-- the **VS Code Marketplace** (extension `kamransethi.gpt-ai-markdown-editor`, display name Flow, publisher `kamransethi`),
+- the **VS Code Marketplace** (extension `kamransethi.gpt-ai-markdown-editor`, display name **Flow Markdown Editor**, publisher `kamransethi`),
 - **Open VSX** (`kamransethi/gpt-ai-markdown-editor`),
 - a **GitHub Release** on this repo with the primary `.vsix` attached, and
 - the **GitHub Pages docs site**, whose Releases page links to that `.vsix`.
@@ -441,6 +441,8 @@ waits for your confirmation before running `npm run release`.
 
 - Release only the new product (default package identity):
   `npm run release`
+- Registry-only release (no GitHub Release, no docs deploy; skips the `gh` and
+  `docs:build` preflights): `npm run release -- --no-github-release`
 - Release both new and legacy identities in one cut:
   `npm run release -- --product-id kamransethi.gpt-ai-markdown-editor --product-id legacy-publisher.gpt-ai-markdown-editor`
 - `--product-id <publisher>.<name>` is repeatable and replaces the selected
@@ -484,8 +486,13 @@ patch/minor/major distinction.
 - Requires a clean `develop` in sync with `origin/develop`, after fetching
   tags; refuses an existing `v<version>` tag, an empty `## [Unreleased]`,
   missing/inconsistent dependencies (`npm ls --depth=0`, local `vsce`/`ovsx`),
-  missing/unauthenticated `gh`, failing `npm run docs:build`, or invalid/missing
-  registry tokens for any selected product ID.
+  invalid/missing registry tokens for any selected product ID, a dead git push
+  credential (`git push --dry-run --no-verify`), an icon over 1024x1024
+  (`scripts/lib/releaseChecks.js`), missing relative README images, or a
+  display name already used by another listing on the VS Code Marketplace or
+  Open VSX. Unless `--no-github-release` is set it also requires authenticated
+  `gh` and a passing `npm run docs:build`; that flag skips both checks and the
+  GitHub Release/docs deploy.
 - Verifies each publisher's Marketplace and Open VSX token
   (`vsce verify-pat`, `ovsx verify-pat`) before the long gate; tokens are
   loaded by the script from `CREDENTIALS.env` (or env overrides) and passed
@@ -498,10 +505,18 @@ patch/minor/major distinction.
 - Builds the release bundles once (`npm run build:release`), then packages one
   `.vsix` per selected product ID into `releases/v<version>/` (primary
   `<name>-<version>.vsix`, extras `<publisher>.<name>-<version>.vsix`).
+  README links/images are rewritten to the repository's `develop` branch by
+  `VSCE_PACKAGE_FLAGS` in `scripts/lib/packaging.js`.
 - Commits, tags `v<version>`, pushes `develop` and the tag.
 - Publishes each VSIX to the VS Code Marketplace and Open VSX with
-  `--packagePath --skip-duplicate`.
-- Runs `gh release create` with the primary VSIX and changelog notes.
+  `--packagePath --skip-duplicate`, then verifies each registry reports the
+  version (Open VSX can remain inactive in moderation for a few minutes).
+- Runs `gh release create` with the primary VSIX and changelog notes unless
+  `--no-github-release` is set.
+- Ends with a `Release retrospective` block (what went wrong, how we can
+  improve, skipped steps, suggested harness feedback row). The
+  `flow-release` skill writes that row under `harness/state/feedback/` and
+  reports it to the owner, like the rest of the harness.
 - On a partial failure prints exact retry commands without token values; a
   failed build before commit/tag restores the bumped files.
 - `--dry-run` prints the version, selected identities, VSIX paths, commits

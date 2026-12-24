@@ -66,6 +66,20 @@ describe("release.mjs", () => {
       /if \(packError\) \{\n\s+rollbackRelease\(nextVersion\);/,
     );
   });
+
+  it("preflights packaging assets, display-name conflicts, push access and prints a retrospective", () => {
+    const source = fs.readFileSync(SCRIPT, "utf8");
+    expect(source).toContain("checkPackagingAssets(pkgBefore)");
+    expect(source).toContain("checkGitPushAccess()");
+    expect(source).toContain("await checkListingIdentity(pkgBefore, products)");
+    expect(source).toContain("Release retrospective:");
+    expect(source).toContain("What went wrong:");
+    expect(source).toContain("How we can improve:");
+    expect(source).toContain("verifyOpenVsxVersion");
+    expect(source).toMatch(
+      /if \(opts\.skipGithubRelease\) \{[\s\S]*?Skipping GitHub CLI and docs site checks/,
+    );
+  });
 });
 
 describe("release-branch pre-push hook", () => {

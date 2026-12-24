@@ -38,9 +38,16 @@ import { createRequire } from 'module';
 import { fileURLToPath } from 'url';
 import { nextAvailableDateVersion } from './lib/dateVersion.mjs';
 import { cutRelease, readUnreleased, versionHeading } from './lib/changelogCut.js';
-import { notNewerThan, VSCE_PACKAGE_FLAGS, versionsInReleases } from './lib/packaging.js';
+import {
+  BASE_CONTENT_URL,
+  BASE_IMAGES_URL,
+  notNewerThan,
+  VSCE_PACKAGE_FLAGS,
+  versionsInReleases,
+} from './lib/packaging.js';
 
 const require = createRequire(import.meta.url);
+const releaseChecks = require('./lib/releaseChecks.js');
 const releaseCredentials = require('./lib/releaseCredentials.js');
 const releasePlan = require('./lib/releasePlan.js');
 
@@ -61,6 +68,45 @@ const pushEnv = {
 };
 
 const secrets = [];
+const skippedActions = [];
+const frictionNotes = [];
+
+function recordFriction(issue, fix) {
+  frictionNotes.push({ issue, fix });
+}
+
+const MARKETPLACE_QUERY_URL =
+  'https://marketplace.visualstudio.com/_apis/public/gallery/extensionquery';
+const OPEN_VSX_API = 'https://open-vsx.org/api';
+
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function fetchJson(url, options = {}, timeoutMs = 10000) {
+  const response = await fetch(url, {
+    ...options,
+    signal: AbortSignal.timeout(timeoutMs),
+  });
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  return response.json();
+}
+
+async function queryMarketplace(filterType, value) {
+  const body = JSON.stringify({
+    filters: [{ criteria: [{ filterType, value }], pageSize: 100 }],
+    flags: 914,
+  });
+  const json = await fetchJson(MARKETPLACE_QUERY_URL, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Accept: 'application/json;api-version=7.2-preview.1',
+    },
+    body,
+  });
+  return json.results?.[0]?.extensions ?? [];
+}
 
 function redact(text) {
   let out = String(text ?? '');
@@ -241,6 +287,112 @@ function checkDocs() {
   }
 }
 
+function checkPackagingAssets(pkg) {
+  const errors = releaseChecks.validateIcon(ROOT, pkg);
+  const readmePath = path.join(ROOT, 'README.md');
+  if (fs.existsSync(readmePath)) {
+    const missing = releaseChecks.missingReadmeMedia(
+      fs.readFileSync(readmePath, 'utf8'),
+      ROOT,
+    );
+    if (missing.length > 0) {
+      errors.push(
+        `README.md references missing local media: ${missing.join(', ')}. The Marketplace and Open VSX listings would show broken images.`,
+      );
+    }
+  }
+  if (
+    !BASE_CONTENT_URL.endsWith('/develop') ||
+    !BASE_IMAGES_URL.endsWith('/develop')
+  ) {
+    errors.push(
+      `Packaging link bases must target the release branch "develop" (got ${BASE_CONTENT_URL} and ${BASE_IMAGES_URL}).`,
+    );
+  }
+  if (errors.length > 0) {
+    fail(`Packaging preflight failed:\n- ${errors.join('\n- ')}`);
+  }
+  console.log('✓ Extension icon and README media checks passed.');
+}
+
+function checkGitPushAccess() {
+  try {
+    capture('git push --dry-run --no-verify origin develop', {
+      env: pushEnv,
+      stdio: ['ignore', 'pipe', 'pipe'],
+    });
+  } catch (err) {
+    const detail = tail(`${err.stdout || ''}\n${err.stderr || ''}`);
+    fail(
+      'Git cannot push to origin/develop. Fix the git credentials (for example "gh auth setup-git") and retry.' +
+        (detail ? `\n${detail}` : ''),
+    );
+  }
+  console.log('✓ Git push access to origin/develop works.');
+}
+
+async function checkListingIdentity(pkg, products) {
+  const nlsPath = path.join(ROOT, 'package.nls.json');
+  let nls = {};
+  try {
+    nls = JSON.parse(fs.readFileSync(nlsPath, 'utf8'));
+  } catch {
+    // No localized strings file: use the raw manifest displayName.
+  }
+  const displayName = releaseChecks.resolveDisplayName(pkg, nls);
+  if (!displayName) {
+    fail('Could not resolve package.json displayName (check package.nls.json).');
+  }
+  const productIds = products.map((product) => product.id);
+  const checks = [
+    {
+      registry: 'VS Code Marketplace',
+      result: queryMarketplace(10, displayName),
+    },
+    {
+      registry: 'Open VSX',
+      result: (async () => {
+        const json = await fetchJson(
+          `${OPEN_VSX_API}/-/search?query=${encodeURIComponent(displayName)}&size=100`,
+        );
+        return json.extensions ?? [];
+      })(),
+    },
+  ];
+  const results = await Promise.allSettled(checks.map((check) => check.result));
+  const conflicts = [];
+  let checked = 0;
+  results.forEach((result, index) => {
+    const registry = checks[index].registry;
+    if (result.status === 'rejected') {
+      recordFriction(
+        `Could not verify the "${displayName}" display name on ${registry}: ${result.reason?.message || result.reason}`,
+        'Check the registry search for duplicate display names before publishing.',
+      );
+      return;
+    }
+    checked++;
+    for (const conflict of releaseChecks.findDisplayNameConflicts(
+      result.value,
+      productIds,
+      displayName,
+    )) {
+      conflicts.push(`${conflict.id} on ${registry}`);
+    }
+  });
+  if (conflicts.length > 0) {
+    fail(
+      `Display name "${displayName}" is already used on the registry by ${conflicts.join(', ')}. ` +
+        'VS Code Marketplace rejects duplicate display names; choose a unique displayName in package.nls.json.',
+    );
+  }
+  if (checked > 0) {
+    console.log(
+      `✓ Display name "${displayName}" has no conflicts on ${checked === 2 ? 'the VS Code Marketplace and Open VSX' : checked === 1 ? 'one registry (the other lookup failed)' : 'the registries'}.`,
+    );
+  }
+}
+
 function verifyTokens() {
   for (const product of products) {
     try {
@@ -363,10 +515,22 @@ for (const product of products) {
   secrets.push(product.marketplaceToken.value, product.openvsxToken.value);
 }
 
-checkGh();
 checkDependencies();
-checkDocs();
+checkPackagingAssets(pkgBefore);
+checkGitPushAccess();
 verifyTokens();
+await checkListingIdentity(pkgBefore, products);
+if (opts.skipGithubRelease) {
+  skippedActions.push(
+    'GitHub Release and docs site deploy skipped (--no-github-release); GitHub CLI and docs build preflights were skipped too.',
+  );
+  console.log(
+    'Skipping GitHub CLI and docs site checks (--no-github-release).',
+  );
+} else {
+  checkGh();
+  checkDocs();
+}
 
 // --- Gate, bump, build -----------------------------------------------------
 
@@ -502,6 +666,56 @@ try {
   );
 }
 
+async function verifyMarketplaceVersion(product, version) {
+  let lastError = null;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      const extensions = await queryMarketplace(18, product.publisher);
+      const extension = extensions.find(
+        (entry) =>
+          String(entry.extensionName).toLowerCase() === product.name.toLowerCase(),
+      );
+      if (
+        (extension?.versions ?? []).some(
+          (entry) => String(entry.version) === version,
+        )
+      ) {
+        return 'verified';
+      }
+    } catch (err) {
+      lastError = err.message;
+    }
+    if (attempt < 2) await sleep(2000);
+  }
+  return lastError ? `not verified (${lastError})` : 'not yet visible';
+}
+
+async function verifyOpenVsxVersion(product, version) {
+  let lastStatus = null;
+  let lastError = null;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      const response = await fetch(
+        `${OPEN_VSX_API}/${product.publisher}/${product.name}/${version}`,
+        {
+          headers: { 'Cache-Control': 'no-cache' },
+          signal: AbortSignal.timeout(10000),
+        },
+      );
+      lastStatus = response.status;
+      if (response.ok) {
+        const json = await response.json();
+        if (String(json.version) === version) return 'verified';
+      }
+    } catch (err) {
+      lastError = err.message;
+    }
+    if (attempt < 2) await sleep(2000);
+  }
+  if (lastStatus === 404) return 'pending moderation/activation';
+  return lastError ? `not verified (${lastError})` : 'not yet visible';
+}
+
 const primary = outputs.find((item) => item.primary);
 if (!primary) fail('Internal error: no primary VSIX was built.');
 const notesPath = path.join(ROOT, 'tmp', `release-notes-v${nextVersion}.md`);
@@ -577,3 +791,48 @@ if (opts.skipGithubRelease) {
       '  release-docs.yml will deploy the docs site when the release is published.',
   );
 }
+
+console.log('\nRegistry verification:');
+for (const item of outputs) {
+  const marketplace = await verifyMarketplaceVersion(item.product, nextVersion);
+  const openvsx = await verifyOpenVsxVersion(item.product, nextVersion);
+  console.log(
+    `  ${item.product.id}: VS Code Marketplace ${marketplace === 'verified' ? `v${nextVersion} live` : marketplace}; Open VSX ${openvsx === 'verified' ? `v${nextVersion} live` : openvsx}`,
+  );
+  if (marketplace !== 'verified') {
+    recordFriction(
+      `VS Code Marketplace did not report v${nextVersion} live for ${item.product.id} immediately after upload (${marketplace}).`,
+      'Check the Marketplace listing after publication propagation; verify the packaged manifest if it stays missing.',
+    );
+  }
+  if (openvsx !== 'verified') {
+    recordFriction(
+      `Open VSX did not report v${nextVersion} live for ${item.product.id} immediately after upload (${openvsx}).`,
+      'Open VSX can keep a new version inactive in moderation for a few minutes; check open-vsx.org later and never republish the same version.',
+    );
+  }
+}
+
+const friction = frictionNotes.length
+  ? frictionNotes.map((note) => note.issue).join('; ')
+  : 'None.';
+const improvement = frictionNotes.length
+  ? frictionNotes.map((note) => note.fix).join('; ')
+  : 'None.';
+console.log('\nRelease retrospective:');
+console.log(`  What went wrong: ${friction}`);
+console.log(`  How we can improve: ${improvement}`);
+if (skippedActions.length > 0) {
+  console.log(`  Skipped: ${skippedActions.join(' ')}`);
+}
+console.log(
+  `  Harness feedback row (write to harness/state/feedback/${today}-release-v${nextVersion}.md, then commit and push):`,
+);
+console.log(
+  `  ${releaseChecks.formatFeedbackRow({
+    date: today,
+    label: `release v${nextVersion}`,
+    friction,
+    fix: improvement,
+  })}`,
+);

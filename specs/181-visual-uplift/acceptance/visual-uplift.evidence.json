@@ -2,7 +2,7 @@
   "version": 2,
   "checklist": "specs/181-visual-uplift/acceptance/visual-uplift.md",
   "spec": "specs/181-visual-uplift/spec.md",
-  "verifiedAt": "2026-12-24T13:45:18.136Z",
+  "verifiedAt": "2026-12-24T16:32:50.852Z",
   "items": {
     "markdown — Markdown editor": {
       "check": "npx playwright test src/__tests__/playwright/editor-meta.spec.ts",
@@ -11,7 +11,7 @@
       "change": "In-page meta row inside the paper card with category/tag chip and dot-separated date/words/read time; preserve icon/category/Properties controls",
       "surface": "src/webview/editor.ts`, `src/webview/utils/editorMeta.ts`, `src/webview/editorChrome.css`, `src/webview/core/editorUtils.ts`, `src/webview/features/presentation.css",
       "surfaceHashes": {
-        "src/webview/editor.ts": "4df8f6e9450ffcca6558ed09565100b43d892b491735d1bb9165a1717c1568ea",
+        "src/webview/editor.ts": "f810cbf369d5ef3520d509b066a629a6454c3fd596349f16e6810febfb0a1d7f",
         "src/webview/utils/editorMeta.ts": "e0350e40a1e9eb1483059d6f8345ba71662673a66a7b0aa84f6fd05462cc7dcc",
         "src/webview/editorChrome.css": "d0bc11f81eee4000b2d3f5e8f73345a67edfc3f50f6f0780245dfc4eb85c0b1d",
         "src/webview/core/editorUtils.ts": "8c010465a67d6d01109408692652d1101684e22c1e5033944bf453c2405433a7",
