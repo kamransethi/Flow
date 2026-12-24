@@ -180,6 +180,27 @@ function findDisplayNameConflicts(extensions, productIds, displayName) {
   return [...conflicts.values()];
 }
 
+/**
+ * Marketplace visibility for one extension version: `verified` only when the
+ * version is present and validated; a freshly uploaded version can sit in
+ * `pending validation` while the public listing still serves the old one.
+ */
+function marketplaceVersionStatus(extensions, productName, version) {
+  const wanted = String(productName || "").toLowerCase();
+  const extension = (extensions || []).find(
+    (entry) => String(entry.extensionName || "").toLowerCase() === wanted,
+  );
+  const match = (extension?.versions || []).find(
+    (entry) => String(entry.version) === String(version),
+  );
+  if (!match) return "not yet visible";
+  return String(match.flags || "")
+    .toLowerCase()
+    .includes("validated")
+    ? "verified"
+    : "pending validation";
+}
+
 function escapeCell(value) {
   return String(value ?? "")
     .replace(/\r?\n/g, " ")
@@ -201,5 +222,6 @@ module.exports = {
   missingReadmeMedia,
   resolveDisplayName,
   findDisplayNameConflicts,
+  marketplaceVersionStatus,
   formatFeedbackRow,
 };

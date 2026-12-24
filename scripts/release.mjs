@@ -665,17 +665,12 @@ async function verifyMarketplaceVersion(product, version) {
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
       const extensions = await queryMarketplace(18, product.publisher);
-      const extension = extensions.find(
-        (entry) =>
-          String(entry.extensionName).toLowerCase() === product.name.toLowerCase(),
+      const status = releaseChecks.marketplaceVersionStatus(
+        extensions,
+        product.name,
+        version,
       );
-      if (
-        (extension?.versions ?? []).some(
-          (entry) => String(entry.version) === version,
-        )
-      ) {
-        return 'verified';
-      }
+      if (status !== 'not yet visible') return status;
     } catch (err) {
       lastError = err.message;
     }
@@ -795,7 +790,7 @@ for (const item of outputs) {
   );
   if (marketplace !== 'verified') {
     followUps.push(
-      `VS Code Marketplace ${item.product.id}: ${marketplace}; check the listing later for propagation.`,
+      `VS Code Marketplace ${item.product.id}: ${marketplace}; check the listing later (validation can lag the uploaded VSIX and the public page keeps the previous version meanwhile).`,
     );
   }
   if (openvsx !== 'verified') {
