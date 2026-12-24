@@ -6,15 +6,16 @@
 
 ### Added
 
-- Flow installs the `flow` CLI on your user PATH automatically (with `Flow: Install flow CLI` to repair and a Doctor check), copies the bundle to a stable Flow folder refreshed on updates, and adds a launcher that uses Node.js or the editor runtime.
-- Added `flow mcp` — a stdio MCP server over the same vault commands — and **Flow: Connect agents (MCP)** to register it with consent in Claude Code, Cursor, OpenCode and a generic `mcpServers` config.
-- Added `flow update-note` and `flow append-note` with atomic writes, `--content`/`--from-file`/`--stdin`, `--dry-run` and `--expected-mtime` conflict guards.
-- `flow doc` now returns the note's raw `content` and `mtimeMs`.
+- Flow installs the low CLI on your user PATH automatically (with Flow: Install flow CLI to repair and a Doctor check), copies the bundle to a stable Flow folder refreshed on updates, and adds a launcher that uses Node.js 20+ or the editor runtime.
+- Added low mcp — a stdio MCP server over the same vault commands — and **Flow: Connect agents (MCP)** to register it with consent in Claude Code, Cursor, OpenCode and a generic mcpServers config.
+- Added low update-note and low append-note with atomic writes, --content/--from-file/--stdin, --dry-run and --expected-mtime conflict guards.
+- low doc now returns the note's raw content and mtimeMs.
 
 ### Changed
 
-- `flow search` works on a fresh vault without enabling `flow.indexer.fullTextSearch` in `.vscode/settings.json`; the CLI cache always stores search bodies.
-- Missing or ambiguous notes in `flow doc`, `comments`, `neighbourhood`, `blast` and `suggest` now exit with code 1 while still printing their JSON result.
+- Docs site rewritten for an open-source audience with a Tolaria-inspired landing page, new documentation pages, fresh screenshots and short demo videos captured from the low-feature-tour workspace; obsolete payments and leadership-deck content and images were removed.
+- low search works on a fresh vault without enabling low.indexer.fullTextSearch in .vscode/settings.json; the CLI cache always stores search bodies.
+- Missing or ambiguous notes in low doc, comments, eighbourhood, last and suggest now exit with code 1 while still printing their JSON result.
 
 ---
 
