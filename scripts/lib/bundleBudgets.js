@@ -3,9 +3,9 @@
  * scripts/lib/bundleBudgets.js — byte budget per shipped bundle (spec 145
  * AC 13, ADR 0012), enforced by scripts/verify-build.js on release builds.
  *
- * Headroom policy: each budget is the release-build size measured on
- * 2026-12-22 after the packaging tuning, plus 10 percent headroom, rounded up
- * to the next KiB. A bundle over budget fails the build; raising a budget is
+ * Headroom policy: each budget is the release-build size measured on the date
+ * in its comment (2026-12-22 after the packaging tuning unless noted), plus
+ * 10 percent headroom, rounded up to the next KiB. A bundle over budget fails the build; raising a budget is
  * a deliberate, reviewed edit here (say why in the commit). A new bundle has
  * no budget and fails until one is added. Budgets apply to release builds
  * (`--prod --no-sourcemap`); debug builds are unminified and much larger.
@@ -42,7 +42,7 @@ const BUNDLE_BUDGETS = {
   "office-panel.js": 4097024, // 3724018 measured 2026-12-22
   "office-panel.css": 9216, // 7883 measured 2026-12-22
   "diagram-viewer.js": 166912, // 150913 measured 2026-12-22
-  "diagram-viewer.css": 3072, // 2540 measured 2026-12-22
+  "diagram-viewer.css": 4096, // 3257 measured 2026-12-24 (viewer scrollbars and Edit source pane; spec 215)
   "html-outline-panel.js": 440320, // 400127 measured 2026-12-22
   "html-outline-panel.css": 10240, // 9094 measured 2026-12-22
   "skills-panel.js": 575488, // 522736 measured 2026-12-22
