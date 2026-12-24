@@ -6,6 +6,7 @@ Rolling handoff for the next session (ADR 0019). Read it first; `node harness/bi
 
 - Published Flow v2026.12.2401 as `kamransethi.gpt-ai-markdown-editor` (display name **Flow Markdown Editor**) to the VS Code Marketplace and Open VSX; both listings report v2026.12.2401 and serve the corrected `develop`-based README screenshots. Tag v2026.12.2401 points at `14d7503`; develop is pushed. GitHub Release and docs site deploy were skipped (`--no-github-release`); docs-site content was updated in `cebdc67`, but GitHub Pages setup still needs work.
 - Release includes AGPL-3.0 license/README rewrite, README media links fixed to the `develop` branch for both listings, refined release preflight/retrospective/skill, bundle-budget refresh and feature-tour E2E hardening; see `harness/state/handoffs/2026-12-24-release-v2026.12.2401.md`.
+- Docs site rewritten for an open-source audience (spec 216, `7d8dc83` + cost `0b527c2`): Tolaria-style landing and docs, feature-tour screenshots/videos, repeatable `docs:screenshots` capture tooling; gate green, merged to `develop` but `git push origin develop` failed HTTP 401 — push when authenticated. See `harness/state/handoffs/2026-12-24-docs-site-open-source.md`.
 - Per-session detail: one file per session under `harness/state/handoffs/` (the recent three print in `session:start`). Add a handoff fragment on your branch before finishing; never edit an earlier fragment. The dated entries moved there on 2026-12-22 (spec 209).
 
 ## Decisions
@@ -19,7 +20,7 @@ Rolling handoff for the next session (ADR 0019). Read it first; `node harness/bi
 - Owner: run spec 202 Phase 6 verification (`npm run wave:next` starts `spec-202-p6-verification`: T014–T016 E2E/Playwright/flow-review + gate).
 - Owner: graduate the remaining audit findings (`specs/199-harness-session-audit/audit.md`) — `lint:docs` marker-placement ergonomics, `acceptance:verify` rerun budget, and the 7 pre-existing full-Playwright failures.
 - Owner: finish GitHub Pages setup for `kamransethi/Flow` before the next release (this release skipped GitHub Release/site deploy).
-- Draft CHANGELOG `[Unreleased]` before the next release.
+- Continue CHANGELOG `[Unreleased]` before the next release (docs-site rewrite entry added in spec 216).
 - Owner: run the planned UX assessment to disposition the open visual-uplift acceptance rows (337 items; they moved unchanged with their specs under spec 193).
 
 ## Blockers
