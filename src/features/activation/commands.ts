@@ -49,6 +49,8 @@ export const featureTourActivator: FeatureActivator = {
   },
 };
 
+export { cliCommandsActivator } from "../cliCommands";
+
 export const chatParticipantActivator: FeatureActivator = {
   id: "chat-participant",
   activate: ({ extensionContext }) => {

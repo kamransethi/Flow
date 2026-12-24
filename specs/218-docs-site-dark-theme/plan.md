@@ -22,7 +22,7 @@
 - `docs/site/.vitepress/theme/*`, `docs/site/.vitepress/config.mts` — site theme and metadata; verified by `npm run docs:build` and Playwright review.
 - `scripts/docs-screenshots/lib.js`, `scripts/docs-screenshots/README.md` — capture tooling; verified by running the capture and checking output.
 - `docs/site/public/landing/*`, `docs/site/shots/*` — media; verified by luminance review and Playwright asset checks.
-- `specs/217-docs-site-dark-theme/*` — spec, plan, tasks, visual review and cost row.
+- `specs/218-docs-site-dark-theme/*` — spec, plan, tasks, visual review and cost row.
 
 ## Risks and out of scope
 

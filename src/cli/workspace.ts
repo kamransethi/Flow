@@ -118,9 +118,9 @@ export function readWorkspaceSettings(workspace: string): CliSettings {
         DEFAULT_SKIP_HIDDEN_FOLDERS,
       ),
     ),
-    fullTextSearch: Boolean(
-      settingValue(settings, "flow.indexer.fullTextSearch", false),
-    ),
+    // The CLI cache always stores bodies so search and doc content work on a
+    // fresh vault without changing the editor's .vscode/settings.json (spec 216).
+    fullTextSearch: true,
     linkGuardianIgnore: String(
       settingValue(
         settings,

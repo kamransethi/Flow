@@ -29,6 +29,7 @@ const EXPECTED_ORDER = [
   "editor-commands",
   "open-with-system",
   "feature-tour",
+  "cli-commands",
   "chat-participant",
   "flow-home",
   "doctor",

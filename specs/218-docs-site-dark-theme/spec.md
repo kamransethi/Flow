@@ -1,6 +1,6 @@
 # Feature Specification: docs-site-dark-theme
 
-**Spec**: `217-docs-site-dark-theme`
+**Spec**: `218-docs-site-dark-theme`
 **Mockup**: `(manual)`
 **Created**: 2026-12-24
 **Status**: Implemented (2026-12-24)
@@ -76,7 +76,7 @@ The site had a light blue/white theme built on Tailwind-like slate colours and b
 - Proof:
   - AC-001/AC-004: `npm run docs:build`, `npm run lint:docs`, `npm run lint:specs`, `npm run lint:all`.
   - AC-002: `node scripts/docs-screenshots/capture.js all` and image luminance checks across `docs/site/public/landing/` and `docs/site/shots/`.
-  - AC-003: Playwright script reviewed in `specs/217-docs-site-dark-theme/visual-review.md` (routes, interactions, overflow, errors, asset health) against `npm run docs:preview`.
+  - AC-003: Playwright script reviewed in `specs/218-docs-site-dark-theme/visual-review.md` (routes, interactions, overflow, errors, asset health) against `npm run docs:preview`.
   - `npm run gate`.
 
 ## Files
@@ -90,4 +90,4 @@ The site had a light blue/white theme built on Tailwind-like slate colours and b
 | `docs/site/.vitepress/config.mts` | Dark HTML class and colour-scheme/theme-color metadata |
 | `scripts/docs-screenshots/lib.js`, `README.md` | Dark Cupertino capture defaults and documentation |
 | `docs/site/public/landing/*`, `docs/site/shots/*` | Recaptured dark Flow screenshots, posters and videos |
-| `specs/217-docs-site-dark-theme/*` | Spec, plan, tasks, visual review and cost row |
+| `specs/218-docs-site-dark-theme/*` | Spec, plan, tasks, visual review and cost row |

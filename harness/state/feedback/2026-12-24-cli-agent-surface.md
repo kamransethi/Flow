@@ -1,0 +1,1 @@
+| 2026-12-24 | specs/217-cli-agent-surface | No harness friction; feature work touched PATH/MCP trust boundaries and needed a fresh review before the gate. | Keep using `flow-review` for new host-to-other-app config writers. |

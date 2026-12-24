@@ -9,7 +9,7 @@ Read (always print JSON):
   overview [--tags]                  vault stats
   list [--tag x] [--property k] [--value v] [--limit n] [--offset n]
   search <query> [--limit n] [--offset n]
-  doc <note>                         metadata, links and backlinks
+  doc <note>                         metadata, body, links and backlinks
   comments <note> [--limit n] [--offset n]
                                      review comments (%% Author: comment %%)
   neighbourhood <note> [--depth 1-3] [--limit n] [--offset n]
@@ -23,8 +23,13 @@ Write (support --dry-run; edit files, then refresh the cache):
   fix-link <file> <target> <replacement>
   add-tag <file> <tag>
   set-property <file> <key> <value>
-  new-note <path> [--title t] [--template path]
+  new-note <path> [--title t] [--template path] [--type t] [--content t | --from-file f | --stdin]
+  update-note <note> (--content t | --from-file f | --stdin) [--expected-mtime ms]
+  append-note <note> (--content t | --from-file f | --stdin) [--expected-mtime ms]
   link <source-note> <target-note> [--alias a] [--heading h]
+
+Agent:
+  mcp                                run the stdio MCP server for external agents
 
 Help:
   help [command]                     show help, or one command's help
@@ -54,25 +59,24 @@ Limit defaults to 50, offset to 0. total counts every match before paging; rows
 include value when filtering by property.`,
   search: `flow search <query> [--limit n] [--offset n]
 
-Search indexed body text. Needs "flow.indexer.fullTextSearch": true in
-<workspace>/.vscode/settings.json and an index refresh. Limit defaults to 20,
-offset to 0; total counts every match before paging. When full-text search is
-off the result has total 0, results [] and an explanatory note.`,
+Search indexed body text. The CLI cache always stores note bodies, so search
+works without changing .vscode/settings.json. Limit defaults to 20, offset to
+0; total counts every match before paging.`,
   doc: `flow doc <note>
 
-Show one note's metadata, tags (with source), properties, outgoing links and
-backlinks, with line numbers and context. Accepts a vault-relative path,
-basename (with or without extension) or title, case-insensitively. Missing
-notes exit 0 with found:false; duplicate basenames include ambiguous:true and
-matches, so pass the full vault-relative path.`,
+Show one note's metadata, tags (with source), properties, raw content and
+mtimeMs, outgoing links and backlinks, with line numbers and context. Accepts a
+vault-relative path, basename (with or without extension) or title,
+case-insensitively. Missing and ambiguous notes print found:false (with
+matches) and exit 1; pass the full vault-relative path when ambiguous.`,
   comments: `flow comments <note> [--limit n] [--offset n]
 
 List the review comments (Obsidian %% Author: comment %% annotations) in one
 note as JSON: { file, total, comments }, each with id (R1 upward), kind
 (inline or block), 1-based line, author, text, exact raw source and a short
 context hint. Accepts a vault-relative path, basename or title like flow doc.
-Missing notes exit 0 with found:false; ambiguous ones list matches. Limit
-defaults to 50, offset to 0; total counts every comment before paging.`,
+Missing and ambiguous notes print found:false and exit 1. Limit defaults to
+50, offset to 0; total counts every comment before paging.`,
   neighbourhood: `flow neighbourhood <note> [--depth 1-3] [--limit n] [--offset n]
 
 Show notes around a note through outgoing links, backlinks and shared tags,
@@ -123,12 +127,35 @@ in flow style. --dry-run previews without writing files.`,
 Create or update a frontmatter property. Values are written safely as YAML
 strings (ambiguous scalars are quoted and quotes are preserved); surrounding
 whitespace is trimmed. --dry-run previews without writing files.`,
-  "new-note": `flow new-note <path> [--title t] [--template path] [--dry-run] [--json]
+  "new-note": `flow new-note <path> [--title t] [--template path] [--type t] [--content t | --from-file f | --stdin] [--dry-run] [--json]
 
 Create a new Markdown note. .md is appended unless the path ends in .md or
 .markdown; missing folders are created; an existing note is never overwritten.
 --template copies a Markdown template and substitutes only {{title}}, using
---title or the filename stem. --dry-run previews without writing files.`,
+--title or the filename stem. --content/--from-file/--stdin write the supplied
+content instead (one of the three); --type writes default frontmatter and an H1
+when no content is supplied. --dry-run previews without writing files.`,
+  "update-note": `flow update-note <note> (--content t | --from-file f | --stdin) [--expected-mtime ms] [--dry-run] [--json]
+
+Replace a note's full content. <note> resolves like flow doc (path, basename
+or title). Content comes from exactly one of --content, --from-file or --stdin.
+--expected-mtime refuses to write when the note's mtimeMs (from flow doc)
+changed. Writes atomically (temp file + rename) and refreshes the cache;
+--dry-run previews without writing.`,
+  "append-note": `flow append-note <note> (--content t | --from-file f | --stdin) [--expected-mtime ms] [--dry-run] [--json]
+
+Append markdown verbatim to the end of an existing note. Content comes from
+exactly one of --content, --from-file or --stdin. --expected-mtime guards
+against concurrent edits. Writes atomically (temp file + rename) and refreshes
+the cache; --dry-run previews without writing.`,
+  mcp: `flow mcp
+
+Run a stdio MCP server (JSON-RPC 2.0 over newline-delimited stdin/stdout) with
+Tolaria-compatible primary tools (search_notes, get_vault_context, list_vaults,
+attach_vault, get_note, create_note, update_note, append_to_note) plus Flow's
+graph and linking tools. Every tool accepts an optional workspace (or vaultPath;
+defaults to FLOW_WORKSPACE_PATH or the working directory). Register it from VS
+Code with "Flow: Connect agents (MCP)".`,
   link: `flow link <source-note> <target-note> [--alias a] [--heading h] [--dry-run] [--json]
 
 Add a wikilink under ## Related (creating the heading when missing). Idempotent

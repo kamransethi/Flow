@@ -17,13 +17,21 @@ import {
   queryReviewComments,
 } from "../core/graph";
 import { getCliStorageRoot } from "../core/graph/storagePaths";
+import * as fs from "fs";
+import * as path from "path";
 import {
   linkNote,
+  resolveInsideWorkspace,
   resolveNoteDocumentPath,
   runWriteTool,
   type WriteToolName,
   type WriteToolOptions,
 } from "../core/graph/writeTools";
+import {
+  appendNoteContent,
+  createNoteWithContent,
+  updateNoteContent,
+} from "../core/graph/noteContent";
 import { commandHelp, HELP } from "./help";
 import { parseArgv, type ParsedArgs } from "./parseArgs";
 import { ensureIndexed, readVaultState } from "./vaultCache";
@@ -41,6 +49,8 @@ export interface CliIo {
   env: NodeJS.ProcessEnv;
   /** Tests inject a temp cache; production uses getCliStorageRoot(). */
   storageRoot?: string;
+  /** Reads stdin for `--stdin`; tests inject a string source. */
+  readStdin?: () => Promise<string>;
 }
 
 interface CommandFlags {
@@ -72,7 +82,18 @@ const COMMAND_FLAGS: Record<string, CommandFlags> = {
   "fix-link": { values: [], booleans: ["dry-run"] },
   "add-tag": { values: [], booleans: ["dry-run"] },
   "set-property": { values: [], booleans: ["dry-run"] },
-  "new-note": { values: ["title", "template"], booleans: ["dry-run"] },
+  "new-note": {
+    values: ["title", "template", "content", "from-file", "type"],
+    booleans: ["dry-run", "stdin"],
+  },
+  "update-note": {
+    values: ["content", "from-file", "expected-mtime"],
+    booleans: ["dry-run", "stdin"],
+  },
+  "append-note": {
+    values: ["content", "from-file", "expected-mtime"],
+    booleans: ["dry-run", "stdin"],
+  },
   link: { values: ["alias", "heading"], booleans: ["dry-run"] },
 };
 
@@ -130,6 +151,66 @@ function printResult(
   } else {
     io.stdout(`${summary}\n`);
   }
+}
+
+function isMissingResult(result: unknown): boolean {
+  return (
+    typeof result === "object" &&
+    result !== null &&
+    (result as Record<string, unknown>).found === false
+  );
+}
+
+function attachDocContent(workspace: string, result: unknown): unknown {
+  if (typeof result !== "object" || result === null) return result;
+  const record = result as Record<string, unknown>;
+  if (record.found !== true) return result;
+  const doc = record.document as { path?: unknown } | undefined;
+  if (!doc || typeof doc.path !== "string") return result;
+  try {
+    const abs = resolveInsideWorkspace(workspace, doc.path, "doc");
+    const stat = fs.statSync(abs);
+    if (!stat.isFile()) return result;
+    return {
+      ...record,
+      content: fs.readFileSync(abs, "utf8"),
+      mtimeMs: stat.mtimeMs,
+    };
+  } catch {
+    return result;
+  }
+}
+
+async function readWriteContent(
+  parsed: ParsedArgs,
+  io: CliIo,
+): Promise<string> {
+  const contentFlag = flagString(parsed, "content");
+  const fromFile = flagString(parsed, "from-file");
+  const stdin = parsed.flags.stdin === true;
+  const chosen = [
+    contentFlag !== undefined,
+    fromFile !== undefined,
+    stdin,
+  ].filter(Boolean).length;
+  if (chosen !== 1) {
+    throw new Error(
+      "pass exactly one of --content <text>, --from-file <path> or --stdin.",
+    );
+  }
+  if (contentFlag !== undefined) return contentFlag;
+  if (fromFile !== undefined) {
+    try {
+      return fs.readFileSync(path.resolve(io.cwd, fromFile), "utf8");
+    } catch (err) {
+      throw new Error(
+        `cannot read --from-file ${fromFile}: ${err instanceof Error ? err.message : String(err)}`,
+        { cause: err },
+      );
+    }
+  }
+  if (!io.readStdin) throw new Error("--stdin is not available.");
+  return await io.readStdin();
 }
 
 function printHelp(parsed: ParsedArgs, command: string, io: CliIo): void {
@@ -238,61 +319,56 @@ async function runCommand(
     const doc = parsed.pos[1];
     if (!doc) throw new Error("doc needs a note path or name");
     const { graph, bodies } = load();
-    printResult(parsed, io, getDoc(graph, { doc, workspace }, bodies));
-    return 0;
+    const result = attachDocContent(
+      workspace,
+      getDoc(graph, { doc, workspace }, bodies),
+    );
+    printResult(parsed, io, result);
+    return isMissingResult(result) ? 1 : 0;
   }
 
   if (command === "comments") {
     const doc = parsed.pos[1];
     if (!doc) throw new Error("comments needs a note path or name");
     const { graph } = load();
-    printResult(
-      parsed,
-      io,
-      queryReviewComments(graph, {
-        doc,
-        workspace,
-        limit: intFlag(parsed, "limit", 50),
-        offset: intFlag(parsed, "offset", 0, { min: 0 }),
-      }),
-    );
-    return 0;
+    const result = queryReviewComments(graph, {
+      doc,
+      workspace,
+      limit: intFlag(parsed, "limit", 50),
+      offset: intFlag(parsed, "offset", 0, { min: 0 }),
+    });
+    printResult(parsed, io, result);
+    return isMissingResult(result) ? 1 : 0;
   }
 
   if (command === "neighbourhood" || command === "neighbors") {
     const doc = parsed.pos[1];
     if (!doc) throw new Error(`${command} needs a note`);
     const { graph } = load();
-    printResult(
-      parsed,
-      io,
-      getNeighbourhood(graph, {
-        doc,
-        workspace,
-        depth: intFlag(parsed, "depth", 1, { min: 1, max: 3 }),
-        limit: intFlag(parsed, "limit", 50),
-        offset: intFlag(parsed, "offset", 0, { min: 0 }),
-      }),
-    );
-    return 0;
+    const result = getNeighbourhood(graph, {
+      doc,
+      workspace,
+      depth: intFlag(parsed, "depth", 1, { min: 1, max: 3 }),
+      limit: intFlag(parsed, "limit", 50),
+      offset: intFlag(parsed, "offset", 0, { min: 0 }),
+    });
+    printResult(parsed, io, result);
+    return isMissingResult(result) ? 1 : 0;
   }
 
   if (command === "blast") {
     const doc = parsed.pos[1];
     if (!doc) throw new Error("blast needs a note");
     const { graph } = load();
-    printResult(
-      parsed,
-      io,
-      getBlastRadius(graph, {
-        doc,
-        workspace,
-        depth: intFlag(parsed, "depth", 2, { min: 1, max: 3 }),
-        limit: intFlag(parsed, "limit", 50),
-        offset: intFlag(parsed, "offset", 0, { min: 0 }),
-      }),
-    );
-    return 0;
+    const result = getBlastRadius(graph, {
+      doc,
+      workspace,
+      depth: intFlag(parsed, "depth", 2, { min: 1, max: 3 }),
+      limit: intFlag(parsed, "limit", 50),
+      offset: intFlag(parsed, "offset", 0, { min: 0 }),
+    });
+    printResult(parsed, io, result);
+    return isMissingResult(result) ? 1 : 0;
   }
 
   if (command === "issues" || command === "orphans") {
@@ -337,17 +413,14 @@ async function runCommand(
     const doc = parsed.pos[1];
     if (!doc) throw new Error("suggest needs a note");
     const { graph } = load();
-    printResult(
-      parsed,
-      io,
-      getLinkSuggestions(graph, {
-        doc,
-        workspace,
-        limit: intFlag(parsed, "limit", 5),
-        offset: intFlag(parsed, "offset", 0, { min: 0 }),
-      }),
-    );
-    return 0;
+    const result = getLinkSuggestions(graph, {
+      doc,
+      workspace,
+      limit: intFlag(parsed, "limit", 5),
+      offset: intFlag(parsed, "offset", 0, { min: 0 }),
+    });
+    printResult(parsed, io, result);
+    return isMissingResult(result) ? 1 : 0;
   }
 
   const runWrite = async (
@@ -406,11 +479,61 @@ async function runCommand(
   if (command === "new-note") {
     const p = parsed.pos[1];
     if (!p) throw new Error("new-note needs <path>");
+    const hasContent =
+      parsed.flags.content !== undefined ||
+      parsed.flags["from-file"] !== undefined ||
+      parsed.flags.stdin === true ||
+      parsed.flags.type !== undefined;
+    if (hasContent) {
+      const hasBody =
+        parsed.flags.content !== undefined ||
+        parsed.flags["from-file"] !== undefined ||
+        parsed.flags.stdin === true;
+      const content = hasBody ? await readWriteContent(parsed, io) : undefined;
+      const result = createNoteWithContent(
+        workspace,
+        {
+          path: p,
+          content,
+          title: flagString(parsed, "title"),
+          type: flagString(parsed, "type"),
+        },
+        { dryRun },
+      );
+      if (!dryRun) await refresh();
+      printResult(parsed, io, result, result.summary);
+      return 0;
+    }
     return runWrite("flow_create_note_from_template", {
       path: p,
       title: flagString(parsed, "title"),
       template: flagString(parsed, "template"),
     });
+  }
+
+  if (command === "update-note" || command === "append-note") {
+    const note = parsed.pos[1];
+    if (!note) throw new Error(`${command} needs <note>`);
+    const content = await readWriteContent(parsed, io);
+    const expectedRaw = flagString(parsed, "expected-mtime");
+    let expectedMtime: number | undefined;
+    if (expectedRaw !== undefined) {
+      expectedMtime = Number(expectedRaw);
+      if (!Number.isFinite(expectedMtime) || expectedMtime < 0) {
+        throw new Error("--expected-mtime must be a non-negative number.");
+      }
+    }
+    const { graph } = load();
+    const file = resolveNoteDocumentPath(graph, workspace, note, "note");
+    const input: Record<string, unknown> = { file, content };
+    if (expectedMtime !== undefined) input.expectedMtime = expectedMtime;
+    const result =
+      command === "update-note"
+        ? updateNoteContent(workspace, input, { dryRun })
+        : appendNoteContent(workspace, input, { dryRun });
+    if (!dryRun && result.changed) await refresh();
+    printResult(parsed, io, result, result.summary);
+    return 0;
   }
 
   if (command === "link") {

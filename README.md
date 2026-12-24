@@ -157,14 +157,15 @@ AI in Flow is optional and human-gated. Leave it off and nothing leaves your mac
 
 ### Headless CLI for scripts and shell agents
 
-The vault engine behind Flow is also available as a headless CLI for terminal workflows and automation. Query the graph, search notes, inspect backlinks, traverse neighbourhoods and blast radius, find broken links or orphans, and make safe, dry-run and path-checked edits.
+The vault engine behind Flow is also available as a headless CLI for terminal workflows and automation. Flow installs `flow` on your PATH automatically; open a new terminal and run `flow help`. Query the graph, search notes, read a note's body, inspect backlinks, traverse neighbourhoods and blast radius, find broken links or orphans, and make safe, dry-run and path-checked edits including atomic note updates and appends.
 
 ```bash
-npm run build:cli
-node dist/cli/flow.cjs help
+flow help
+flow doc onboarding --workspace .
+flow update-note onboarding --from-file draft.md --expected-mtime <ms> --workspace .
 ```
 
-See the [Headless CLI guide](docs/site/04.ai/02.agent-tools-and-cli.md) for commands, settings and limits.
+Run **Flow: Connect agents (MCP)** to register `flow mcp` with Claude Code, Cursor, OpenCode or a generic MCP config. See the [Headless CLI and MCP guide](docs/site/04.ai/02.agent-tools-and-cli.md) for commands, settings and limits.
 
 ## Install Flow
 
