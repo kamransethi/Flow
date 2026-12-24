@@ -41,7 +41,7 @@ export function listDocs(graph: GraphSnapshot, input: unknown): unknown {
 
   const propertyKey = (props: Record<string, string>): string | undefined => {
     if (!property) return undefined;
-    if (property in props) return property;
+    if (Object.prototype.hasOwnProperty.call(props, property)) return property;
     const wanted = property.toLowerCase();
     return Object.keys(props).find((k) => k.toLowerCase() === wanted);
   };
