@@ -1,6 +1,6 @@
 # Feature Specification: cli-agent-surface
 
-**Spec**: `216-cli-agent-surface`
+**Spec**: `217-cli-agent-surface`
 **Mockup**: `(manual)`
 **Created**: 2026-12-24
 **Status**: Implemented (2026-12-24)
@@ -24,7 +24,7 @@
 - **Goal**: Make Flow's agent surface competitive with Tolaria: ship `flow` on the user `PATH` when the extension installs/updates, make the CLI usable by external agents without editing vault settings, and expose the same engine to any MCP client through `flow mcp` plus a consent-driven registration command.
 - **Scope**: comparison assessment (`assessment.md`); vscode-free CLI install service + activation auto-install + `Flow: Install flow CLI` command + Doctor check; CLI changes (`doc` content/mtime, always-on CLI full-text index, non-zero exits for missing/ambiguous notes, `update-note`/`append-note` with mtime guard/atomic writes/dry-run); `flow mcp` stdio JSON-RPC adapter; `Flow: Connect agents (MCP)` client config registration; ADR and docs updates.
 - **Assumptions / exclusions**: CLI launcher prefers `node` on `PATH` and falls back to the editor runtime with `ELECTRON_RUN_AS_NODE=1`; `PATH` changes target the user scope (`HKCU` user Path on Windows, shell profile line on POSIX); MCP client registration runs only from the explicit command (consent), never on activation; registration covers Claude Code, Cursor, OpenCode and a generic `mcpServers` file; VS Code's own MCP provider and a UI picker are out of scope; semantic search/diagram/icon/editor-context CLI parity and npm publishing are out of scope.
-- **Confirmed paraphrase (owner, 2026-12-24)**: auto-install a `flow` shim on activation plus a repair command; fix the agent blockers rather than rebuild from scratch; add a stdio MCP adapter with client registration. Owner approved the plan for spec 216.
+- **Confirmed paraphrase (owner, 2026-12-24)**: auto-install a `flow` shim on activation plus a repair command; fix the agent blockers rather than rebuild from scratch; add a stdio MCP adapter with client registration. Owner approved the plan for spec 217.
 
 ## Approaches considered
 
@@ -88,5 +88,5 @@ Flow's headless CLI is a developer build that is never installed on `PATH`, cann
 
 | File | Role |
 | --- | --- |
-| `specs/216-cli-agent-surface/assessment.md` | Flow CLI vs Tolaria comparison and verdict |
-| `specs/216-cli-agent-surface/{spec,plan,tasks,checklist}.md` | Feature documentation |
+| `specs/217-cli-agent-surface/assessment.md` | Flow CLI vs Tolaria comparison and verdict |
+| `specs/217-cli-agent-surface/{spec,plan,tasks,checklist}.md` | Feature documentation |
