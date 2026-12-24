@@ -4,7 +4,9 @@
 
 ## [Unreleased](https://github.com/kamransethi/Flow/compare/v2026.12.2401...HEAD)
 
-_Nothing yet._
+### Changed
+
+- Docs site rewritten for an open-source audience with a Tolaria-inspired landing page, new documentation pages, fresh screenshots and short demo videos captured from the `flow-feature-tour` workspace; obsolete payments and leadership-deck content and images were removed.
 
 ---
 
