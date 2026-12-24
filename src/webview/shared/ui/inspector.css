@@ -1,0 +1,409 @@
+/* Inspector (features/inspector/): placed in the page and styled on top of ui-side-panel and ui-tabs.
+   Imported after popover.css and segmented.css in the same ui layer, so it wins over .ui-side-panel and .ui-tabs. */
+
+@layer ui {
+  .inspector {
+    position: sticky;
+    top: calc(var(--toolbar-height, 44px) + var(--editor-titlebar-height, 0px));
+    height: calc(
+      100vh - var(--toolbar-height, 44px) - var(--editor-titlebar-height, 0px) -
+        var(--editor-statusbar-height, 0px)
+    );
+    width: 0;
+    opacity: 0;
+    overflow: hidden;
+    pointer-events: none;
+    border-left-width: 0;
+    transition:
+      width var(--dur-slow) var(--ease-standard),
+      opacity var(--dur-slow) var(--ease-standard);
+  }
+
+  .inspector {
+    background: var(--color-bg-raised);
+    border-radius: var(--r-lg);
+  }
+
+  .inspector.is-open {
+    width: var(--ui-side-panel-width);
+    margin: var(--space-12) var(--space-12) var(--space-12) 0;
+    height: calc(
+      100vh - var(--toolbar-height, 44px) - var(--space-24) -
+        var(--editor-titlebar-height, 0px) - var(--editor-statusbar-height, 0px)
+    );
+    top: calc(var(--toolbar-height, 44px) + var(--space-12) + var(--editor-titlebar-height, 0px));
+    opacity: 1;
+    pointer-events: auto;
+    border: 1px solid var(--color-border);
+    border-left-width: 1px;
+    box-shadow: var(--elev-1);
+    box-sizing: border-box;
+  }
+
+  .inspector .inspector-tab-panel {
+    padding: var(--space-12);
+  }
+
+  .inspector .ui-side-panel-header {
+    padding: var(--space-12) var(--space-12) var(--space-8);
+    border-bottom: 0;
+  }
+
+  .inspector .ui-side-panel-title {
+    font-size: var(--font-size-base);
+    font-weight: var(--weight-semibold);
+  }
+
+  .inspector .ui-side-panel-close {
+    width: var(--control-h-sm);
+    height: var(--control-h-sm);
+    border-radius: var(--r-sm);
+  }
+
+  .inspector-status {
+    padding: var(--space-8) var(--space-12) 0;
+  }
+
+  .inspector.is-resizing {
+    transition: none;
+    user-select: none;
+  }
+
+  /* The panel clips its overflow while closed, so the resize handle sits inside it. */
+  .inspector > .ui-side-panel-resizer {
+    left: 0;
+    z-index: var(--z-sticky);
+  }
+
+  .inspector .ui-side-panel-body {
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .inspector-tabs-host,
+  .inspector-tabs {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .inspector-tabs > .ui-tabs {
+    flex: none;
+    padding: 0 var(--space-8);
+  }
+
+  .inspector-tabs > .ui-tabs .ui-tab {
+    flex: 1 1 0;
+    min-width: 0;
+    justify-content: center;
+  }
+
+  /* With many tabs only the selected one keeps its label. */
+  .inspector-tabs[data-compact="true"]
+    .ui-tab:not(.ui-tab-selected)
+    .ui-tab-label {
+    display: none;
+  }
+
+  .inspector-tabs[data-compact="true"] .ui-tab-selected {
+    flex-grow: 2;
+  }
+
+  .inspector-tab-panel {
+    flex: 1;
+    min-height: 0;
+    padding: var(--space-8);
+    overflow-y: auto;
+  }
+
+  .inspector-tab-panel[hidden] {
+    display: none;
+  }
+
+  .inspector-row {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    width: 100%;
+    min-width: 0;
+    padding: var(--space-6) var(--space-8);
+    border: 0;
+    border-radius: var(--r-md);
+    background: transparent;
+    color: var(--color-fg);
+    font-family: var(--font-sans);
+    font-size: var(--font-size-base);
+    text-align: left;
+    cursor: pointer;
+    transition: background-color var(--dur-fast) var(--ease-standard);
+  }
+
+  .inspector-row:hover {
+    background: var(--color-hover);
+  }
+
+  .inspector-row:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: calc(-1 * var(--space-2));
+  }
+
+  .inspector-row.is-active {
+    background: var(--color-selected);
+  }
+
+  .inspector-row-title {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .inspector-row-meta {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--color-fg-muted);
+    font-size: var(--font-size-xs);
+  }
+
+  .inspector-muted {
+    color: var(--color-fg-muted);
+    font-size: var(--font-size-sm);
+  }
+
+  .inspector-loading {
+    display: flex;
+    align-items: center;
+    gap: var(--space-8);
+    padding: var(--space-12) var(--space-8);
+  }
+
+  .inspector-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-8);
+    padding: 0 var(--space-4) var(--space-4);
+  }
+
+  .inspector-toolbar-label {
+    color: var(--color-fg-muted);
+    font-size: var(--font-size-sm);
+  }
+
+  /* Local graph (spec 143): the canvas keeps the graph's dark palette. */
+  .inspector-local-graph-canvas-host {
+    overflow: hidden;
+    border-radius: var(--r-md);
+    background: var(--graph-bg);
+  }
+
+  .inspector-local-graph-canvas-host[hidden],
+  .inspector-local-graph .ui-empty-state[hidden] {
+    display: none;
+  }
+
+  .inspector-local-graph-canvas {
+    display: block;
+    cursor: pointer;
+  }
+
+  /* Outline */
+  .inspector-outline,
+  .inspector-outline-children {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .inspector-outline-children {
+    margin-left: var(--space-12);
+    padding-left: var(--space-4);
+    border-left: 1px solid var(--color-border-subtle);
+  }
+
+  /* Collapsible groups */
+  .inspector-group + .inspector-group {
+    margin-top: var(--space-8);
+  }
+
+  .inspector-group-header {
+    display: flex;
+    align-items: center;
+    gap: var(--space-6);
+    padding: var(--space-6) var(--space-4);
+    border-radius: var(--r-sm);
+    color: var(--color-fg-muted);
+    font-size: var(--font-size-sm);
+    font-weight: var(--weight-semibold);
+    list-style: none;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .inspector-group-header::-webkit-details-marker {
+    display: none;
+  }
+
+  .inspector-group-header:hover {
+    background: var(--color-hover);
+  }
+
+  .inspector-group-header:focus-visible {
+    outline: var(--focus-ring);
+  }
+
+  .inspector-group-chevron {
+    transition: transform var(--dur-fast) var(--ease-standard);
+  }
+
+  .inspector-group[open] > .inspector-group-header .inspector-group-chevron {
+    transform: rotate(90deg);
+  }
+
+  .inspector-group-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-4) 0 var(--space-8);
+  }
+
+  /* Links */
+  .inspector-link-top {
+    display: flex;
+    align-items: center;
+    gap: var(--space-6);
+    min-width: 0;
+  }
+
+  .inspector-link-top .inspector-row-title {
+    flex: 1;
+    color: var(--color-fg-link);
+    font-weight: var(--weight-medium);
+  }
+
+  .inspector-link.is-broken .inspector-row-title {
+    color: var(--color-danger);
+  }
+
+  .inspector-link-context {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--color-fg-muted);
+    font-size: var(--font-size-xs);
+    font-style: italic;
+  }
+
+  /* History */
+  .inspector-commit-working {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--space-8);
+  }
+
+  .inspector-commit-top {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-8);
+    min-width: 0;
+  }
+
+  .inspector-commit-hash {
+    flex: none;
+    color: var(--color-accent-text);
+    font-family: var(--font-mono);
+    font-size: var(--font-size-xs);
+  }
+
+  .inspector-commit-message {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Properties */
+  .inspector-prop-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-8);
+    min-height: var(--control-h-md);
+    padding: var(--space-4);
+    border-radius: var(--r-sm);
+  }
+
+  .inspector-prop-row:hover {
+    background: var(--color-hover);
+  }
+
+  .inspector-prop-label {
+    flex: 0 0 28%;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--color-fg-muted);
+    font-size: var(--font-size-sm);
+  }
+
+  .inspector-prop-input {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .inspector-prop-readonly {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--color-fg-muted);
+    font-size: var(--font-size-sm);
+    font-style: italic;
+  }
+
+  .inspector-chip-wrap {
+    display: flex;
+    flex: 1;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-4);
+    min-width: 0;
+  }
+
+  .inspector-chip-input {
+    flex: 1 1 0;
+    min-width: calc(var(--space-32) * 2);
+  }
+
+  .inspector-pill-wrap {
+    position: relative;
+  }
+
+  .inspector-pill {
+    padding: var(--space-2) var(--space-8);
+    border: 1px solid var(--color-border);
+    border-radius: var(--r-full);
+    background: transparent;
+    color: var(--color-fg);
+    font-family: inherit;
+    font-size: var(--font-size-sm);
+    cursor: pointer;
+  }
+
+  .inspector-pill:focus-visible {
+    outline: var(--focus-ring);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .inspector,
+    .inspector-row,
+    .inspector-group-chevron {
+      transition: none;
+    }
+  }
+}

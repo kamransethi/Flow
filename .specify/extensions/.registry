@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.0",
+  "extensions": {
+    "assess": {
+      "version": "1.0.3",
+      "source": "local",
+      "manifest_hash": "sha256:befbb949a0d930de49512dfc0319adb10be6573360dec1d6144dffb95b968231",
+      "enabled": true,
+      "priority": 10,
+      "registered_commands": {},
+      "registered_skills": [
+        "speckit-assess-intake",
+        "speckit-assess-research",
+        "speckit-assess-define",
+        "speckit-assess-shape",
+        "speckit-assess-decide"
+      ],
+      "generic_artifact_hashes": {
+        ".agents/skills/speckit-assess-intake/SKILL.md": "0ebcef0cc07d0cc1a7c968565e118704cb5b1a6b375a61f0d9c8aae3a7beb47d",
+        ".agents/skills/speckit-assess-research/SKILL.md": "5a252ec50dcdb4167bc215b4758119eb931c2b7227cc455f8a5f63f4b4ffeb94",
+        ".agents/skills/speckit-assess-define/SKILL.md": "eba14e672c8fb3a9c684b85d5a86af01207224a4c8797a4e42cf7dd4a5bcbe2f",
+        ".agents/skills/speckit-assess-shape/SKILL.md": "81abe35c4285907d5ff7e04cf9da86f59313d7c14f425eb9e9399783b7bf3259",
+        ".agents/skills/speckit-assess-decide/SKILL.md": "3bb941c11db6ca930b720539569a7afe9516712ce1b6880f8cc191621de9f1ad"
+      },
+      "installed_at": "2026-12-22T21:32:08.217664+00:00"
+    }
+  }
+}

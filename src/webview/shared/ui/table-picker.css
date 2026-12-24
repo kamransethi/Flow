@@ -1,0 +1,72 @@
+/* Shared UI: grid-hover table picker (core/uiDomTablePicker.ts; UX review 6.9,
+   spec 127 L7). Sits in a .ui-popover; "Custom size…" reuses .ui-menu-item.
+   Tokens only (see ../tokens). Block prefix: ui-. */
+
+@layer ui {
+.ui-table-picker {
+  --ui-table-picker-cell: var(--space-16);
+
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-8);
+  overflow: visible;
+}
+
+.ui-table-picker-grid {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  align-self: center;
+}
+
+.ui-table-picker-row {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.ui-table-picker-cell {
+  flex: none;
+  width: var(--ui-table-picker-cell);
+  height: var(--ui-table-picker-cell);
+  box-sizing: border-box;
+  border: 1px solid var(--color-border);
+  border-radius: calc(var(--r-sm) / 2);
+  background: var(--color-bg-raised);
+  cursor: pointer;
+  transition:
+    background-color var(--dur-fast) var(--ease-standard),
+    border-color var(--dur-fast) var(--ease-standard);
+}
+
+.ui-table-picker-cell.is-on {
+  border-color: var(--color-accent-solid);
+  background: var(--color-accent-subtle);
+}
+
+.ui-table-picker-cell:focus {
+  outline: none;
+}
+
+.ui-table-picker-cell:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 1px;
+}
+
+.ui-table-picker-readout {
+  padding-top: var(--space-6);
+  color: var(--color-fg-muted);
+  font-size: var(--font-size-xs);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.ui-table-picker-custom {
+  width: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-table-picker-cell {
+    transition: none;
+  }
+}
+}

@@ -1,0 +1,42 @@
+﻿import { Editor } from "@tiptap/core";
+import { getVscodeApi } from "../../utils/vscodeApi";
+import { MessageType } from "../../../shared/messageTypes";
+import { registerEditorCommand } from "../../core/editorCommands";
+
+/**
+ * VS Code API type
+ */
+interface VsCodeApi {
+  postMessage: (message: unknown) => void;
+}
+
+/**
+ * Open native VS Code file picker for images via the extension host.
+ * This ensures workspace-aware behavior (relative paths vs copying).
+ */
+export async function showImagePicker(
+  editor: Editor,
+  vscodeApi: VsCodeApi,
+): Promise<void> {
+  // Get current cursor position to ensure images are inserted where they should be
+  const pos = editor.state.selection.from;
+
+  vscodeApi.postMessage({
+    type: MessageType.OPEN_IMAGE_PICKER,
+    insertPosition: pos,
+  });
+}
+
+registerEditorCommand({
+  id: "image.hostPicker",
+  run: (editor) => {
+    const vscodeApi = getVscodeApi();
+    if (!vscodeApi) {
+      return;
+    }
+
+    showImagePicker(editor, vscodeApi).catch((error: unknown) => {
+      console.error("[Flow] Failed to show image picker:", error);
+    });
+  },
+});

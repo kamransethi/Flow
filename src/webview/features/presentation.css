@@ -1,0 +1,126 @@
+/* Presentation mode stage, controls, slide overview and presenter view.
+   Tokens only (see ../tokens). */
+@layer overrides {
+  body.presentation-mode-active .flow-titlebar, body.presentation-mode-active .flow-statusbar, body.presentation-mode-active .formatting-toolbar, body.presentation-mode-active .toc-pane, body.presentation-mode-active .toc-pane-mount, body.presentation-mode-active .floating-formatting-bar, body.presentation-mode-active .editor-meta-bar, body.presentation-mode-active .ui-find-bar { display: none; }
+  body.presentation-mode-active { overflow: hidden; }
+  body.presentation-mode-active.presentation-idle, body.presentation-mode-active.presentation-idle * { cursor: none; }
+  body.presentation-mode-active .editor-layout { height: 100vh; min-height: 0; overflow: hidden; }
+  body.presentation-mode-active .editor-surface { display: block; flex: 1 1 auto; background: var(--presentation-backdrop); overflow-y: auto; overflow-x: hidden; min-height: 0; padding: clamp(16px, 4vh, 48px) clamp(16px, 4vw, 64px); }
+  body.presentation-mode-active #editor { display: block; }
+  body.presentation-mode-active .editor-paper { display: contents; }
+  body.presentation-mode-active .markdown-editor { display: block; box-sizing: border-box; width: max(320px, calc(var(--presentation-width, 65) * 1%)); max-width: 100%; margin: 0 auto; padding: clamp(24px, 5%, 72px); border-radius: var(--ui-radius-lg); box-shadow: var(--presentation-page-shadow); background-color: var(--presentation-bg, var(--editor-bg)); color: var(--presentation-color, var(--editor-fg)); font-size: calc( var(--presentation-scale, 2) * var(--content-font-size) ); transition: background-color 0.2s ease, color 0.2s ease; }
+  body.presentation-mode-active .markdown-editor::before { content: ""; float: left; width: 0; padding-top: 75%; }
+  body.presentation-mode-active .markdown-editor::after { content: ""; display: block; clear: both; }
+  body.presentation-mode-active .markdown-editor > *:not(.slide-hidden) { line-height: 1.5; }
+  body.presentation-mode-active .ProseMirror > .slide-hidden { display: none; }
+  body.presentation-mode-active .block-gap-indicator { display: none; }
+  body.presentation-mode-active .drawing-block-svg-preview, body.presentation-mode-active .bpmn-block-svg-preview, body.presentation-mode-active .dmn-block-svg-preview, body.presentation-mode-active .mermaid-render-block svg, body.presentation-mode-active .ofk-render-block svg, body.presentation-mode-active .ProseMirror img { zoom: var(--presentation-scale, 2); }
+  body.presentation-mode-active .drawing-block-wrapper, body.presentation-mode-active .mermaid-split-wrapper, body.presentation-mode-active .ofk-split-wrapper { overflow-x: auto; }
+  body.presentation-mode-active .drawing-block-wrapper, body.presentation-mode-active .mermaid-split-wrapper, body.presentation-mode-active .ofk-split-wrapper { width: auto; max-width: none; }
+  body.presentation-mode-active .width-resize-handle { display: none; }
+  body.presentation-mode-active .html-comment-node, body.presentation-mode-active .obsidian-comment-node { display: none; }
+}
+@layer features {
+  .presentation-controls-mount .presentation-topbar, .presentation-controls-mount .presentation-controls { opacity: 1; transition: opacity var(--dur-slow) var(--ease-standard); }
+  .presentation-controls-mount[data-visible="false"] .presentation-topbar, .presentation-controls-mount[data-visible="false"] .presentation-controls { opacity: 0; pointer-events: none; }
+  .presentation-topbar { position: fixed; inset: 0 0 auto; z-index: var(--z-floating); height: 64px; display: flex; align-items: center; justify-content: space-between; gap: var(--space-16); padding: var(--space-12) var(--space-24) 0; color: var(--color-fg); font-family: var(--font-sans); font-size: var(--font-size-sm); box-sizing: border-box; pointer-events: none; }
+  .presentation-topbar > * { pointer-events: auto; }
+  .presentation-chip { display: inline-flex; align-items: center; gap: var(--space-8); height: calc(var(--space-24) + var(--space-12)); min-width: 0; padding: 0 var(--space-12) 0 var(--space-4); border: 1px solid var(--color-border); border-radius: var(--r-full); background: color-mix(in srgb, var(--color-bg-raised) 84%, transparent); box-shadow: var(--elev-1); backdrop-filter: blur(10px); white-space: nowrap; }
+  .presentation-mark { display: inline-grid; place-items: center; flex: none; width: calc(var(--space-24) + var(--space-2)); height: calc(var(--space-24) + var(--space-2)); border-radius: var(--r-md); background: var(--color-accent-solid); color: var(--color-fg-on-accent); }
+  .presentation-chip b { font-weight: var(--weight-semibold); color: var(--color-fg); }
+  .presentation-dot { width: var(--space-4); height: var(--space-4); border-radius: var(--r-full); background: var(--color-fg-subtle); flex: none; }
+  .presentation-file { max-width: calc(var(--space-32) * 6); overflow: hidden; text-overflow: ellipsis; color: var(--color-fg-muted); font-size: var(--font-size-sm); }
+  .presentation-progress { position: absolute; left: 50%; top: var(--space-20); transform: translateX(-50%); display: flex; align-items: center; gap: var(--space-4); height: calc(var(--space-24) + var(--space-2)); padding: 0 var(--space-12); border: 1px solid var(--color-border); border-radius: var(--r-full); background: color-mix(in srgb, var(--color-bg-raised) 84%, transparent); backdrop-filter: blur(10px); box-sizing: border-box; }
+  .presentation-progress i { display: block; width: calc(var(--space-20) + var(--space-2)); height: var(--space-4); border-radius: var(--r-full); background: var(--color-border-strong); }
+  .presentation-progress i.is-done { background: var(--color-fg-subtle); }
+  .presentation-progress i.is-current { width: calc(var(--space-32) + var(--space-4)); background: var(--color-accent-solid); }
+  .presentation-hints { display: inline-flex; align-items: center; gap: var(--space-12); color: var(--color-fg-muted); font-size: var(--font-size-xs); white-space: nowrap; }
+  .presentation-hint { display: inline-flex; align-items: center; gap: var(--space-4); color: inherit; font: inherit; }
+  .presentation-hint-button { padding: 0; border: 0; background: transparent; cursor: pointer; }
+  .presentation-hint-button:hover { color: var(--color-fg); }
+  .presentation-topbar kbd, .presentation-overlay kbd, .presentation-dock kbd { display: inline-grid; place-items: center; min-width: var(--space-20); height: var(--space-20); padding: 0 var(--space-4); border: 1px solid var(--color-border); border-radius: var(--r-sm); background: var(--color-bg-controls); color: var(--color-fg); font-family: var(--font-sans); font-size: var(--font-size-2xs); font-weight: var(--weight-semibold); line-height: 1; box-sizing: border-box; }
+  .presentation-dock.ui-floating-bar-bottom { bottom: var(--space-20); height: calc(var(--space-24) * 2); gap: 0; padding: 0 var(--space-8); border: 1px solid var(--color-border); border-radius: var(--r-lg); background: color-mix(in srgb, var(--color-bg-raised) 94%, transparent); box-shadow: var(--elev-3); backdrop-filter: blur(14px); color: var(--color-fg); }
+  .presentation-controls-counter { min-width: calc(var(--space-24) * 2); padding: 0 var(--space-4); text-align: center; font-size: var(--font-size-sm); font-weight: var(--weight-semibold); font-variant-numeric: tabular-nums; color: var(--color-fg); }
+  .presentation-controls-separator { align-self: stretch; width: 1px; margin: var(--space-8) var(--space-8); background: var(--color-border); }
+  .presentation-dock-next.ui-icon-button:not(:disabled) { background: var(--color-accent-subtle); color: var(--color-accent-text); }
+  .presentation-controls-setting { display: inline-flex; align-items: center; gap: var(--space-6); padding: 0 var(--space-8); color: var(--color-fg-muted); }
+  .presentation-controls-slider { width: calc(var(--space-32) * 3); }
+  .presentation-controls-select.ui-select { height: var(--control-h-md); max-width: calc(var(--space-32) * 7); margin: 0 var(--space-4); background: var(--color-bg-controls); border-color: var(--color-border); color: var(--color-fg); font-size: var(--font-size-xs); }
+  .presentation-dock-exit { display: inline-flex; align-items: center; gap: var(--space-4); margin-left: var(--space-4); color: var(--color-fg); }
+  .presentation-dock-exit-label { display: inline-flex; align-items: center; gap: var(--space-4); font-size: var(--font-size-sm); font-weight: var(--weight-medium); white-space: nowrap; }
+  .presentation-overlay { position: fixed; inset: 0; z-index: var(--z-modal); display: flex; flex-direction: column; overflow: auto; background: var(--presentation-backdrop); color: var(--color-fg); font-family: var(--font-sans); font-size: var(--font-size-base); }
+  body.presentation-overview-active .presentation-controls-mount, body.presentation-presenter-active .presentation-controls-mount { display: none; }
+  .presentation-overlay-top { position: relative; display: flex; align-items: center; gap: var(--space-8); flex: none; min-height: 64px; padding: var(--space-12) var(--space-24) 0; box-sizing: border-box; }
+  .presentation-overlay-label, .pv-label { color: var(--color-fg-muted); font-size: var(--font-size-2xs); font-weight: var(--weight-semibold); letter-spacing: 0.08em; text-transform: uppercase; }
+  .presentation-overlay-actions { display: inline-flex; align-items: center; gap: var(--space-8); margin-left: auto; }
+  .presentation-overlay-action.ui-button { height: var(--control-h-lg); gap: var(--space-6); padding: 0 var(--space-12) 0 var(--space-8); border: 1px solid var(--color-border); border-radius: var(--r-lg); background: color-mix(in srgb, var(--color-bg-raised) 84%, transparent); color: var(--color-fg); font-size: var(--font-size-xs); font-weight: var(--weight-medium); backdrop-filter: blur(10px); }
+  .presentation-overlay-action.ui-button:hover { background: var(--color-hover); }
+  .presentation-overlay-action .ui-button-label { display: inline-flex; align-items: center; gap: var(--space-4); }
+  .presentation-overview { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; position: relative; }
+  .presentation-overview-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(var(--space-32) * 10), 1fr)); gap: var(--space-24); width: 100%; max-width: calc(var(--space-32) * 44); margin: 0 auto; padding: var(--space-24); box-sizing: border-box; }
+  .presentation-overview-card { display: flex; flex-direction: column; gap: var(--space-8); padding: 0; border: 0; background: transparent; color: var(--color-fg); font: inherit; text-align: left; cursor: pointer; }
+  .presentation-overview-thumb { position: relative; overflow: hidden; aspect-ratio: 16 / 9; border-radius: var(--r-md); background: var(--editor-bg); outline: 1px solid var(--color-border); box-sizing: border-box; }
+  .presentation-overview-card:hover .presentation-overview-thumb { outline-color: var(--color-border-strong); }
+  .presentation-overview-card.is-selected .presentation-overview-thumb, .presentation-overview-card:focus-visible .presentation-overview-thumb { outline: var(--focus-ring); outline-offset: var(--space-2); }
+  .presentation-overview-card.is-current .presentation-overview-thumb { outline: 2px solid var(--color-accent-solid); outline-offset: var(--space-2); }
+  .presentation-overview-meta { display: flex; align-items: baseline; gap: var(--space-6); min-width: 0; font-size: var(--font-size-sm); }
+  .presentation-overview-num { flex: none; color: var(--color-fg-muted); font-size: var(--font-size-2xs); font-variant-numeric: tabular-nums; }
+  .presentation-overview-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-fg-muted); font-weight: var(--weight-medium); }
+  .presentation-overview-card.is-selected .presentation-overview-name { color: var(--color-fg); }
+  .presentation-overview-hint, .presentation-presenter-hint { display: inline-flex; align-items: center; gap: var(--space-6); color: var(--color-fg-muted); font-size: var(--font-size-xs); white-space: nowrap; }
+  .presentation-overview-hint { position: absolute; left: 50%; bottom: var(--space-20); transform: translateX(-50%); height: calc(var(--space-24) + var(--space-8)); padding: 0 var(--space-12); border: 1px solid var(--color-border); border-radius: var(--r-full); background: color-mix(in srgb, var(--color-bg-raised) 93%, transparent); backdrop-filter: blur(12px); z-index: 1; }
+  .presentation-overview-hint .presentation-hint, .presentation-presenter-hint .presentation-hint { gap: var(--space-4); }
+  .presentation-preview-page { width: 100%; height: 100%; box-sizing: border-box; overflow: hidden; padding: var(--space-8); background: var(--editor-bg); color: var(--editor-fg); font-size: var(--font-size-2xs); line-height: var(--lh-compact); text-align: left; }
+  .presentation-preview-page * { max-width: 100%; }
+  .presentation-preview-page h1, .presentation-preview-page h2, .presentation-preview-page h3, .presentation-preview-page h4 { margin: 0 0 var(--space-4); line-height: var(--lh-compact); color: var(--color-fg); }
+  .presentation-preview-page h1 { font-size: var(--font-size-lg); }
+  .presentation-preview-page h2 { font-size: var(--font-size-md); }
+  .presentation-preview-page h3 { font-size: var(--font-size-base); }
+  .presentation-preview-page h4 { font-size: var(--font-size-sm); }
+  .presentation-preview-page p, .presentation-preview-page ul, .presentation-preview-page ol { margin: 0 0 var(--space-4); }
+  .presentation-preview-page ul, .presentation-preview-page ol { padding-left: var(--space-16); }
+  .presentation-preview-page table { width: 100%; border-collapse: collapse; font-size: var(--font-size-2xs); }
+  .presentation-preview-page th, .presentation-preview-page td { padding: var(--space-2) var(--space-4); border: 1px solid var(--color-border); text-align: left; }
+  .presentation-preview-page img, .presentation-preview-page svg { max-width: 100%; height: auto; }
+  .presentation-preview-page blockquote { margin: 0 0 var(--space-4); padding-left: var(--space-8); border-left: 2px solid var(--color-border); }
+  .presentation-preview-page pre { margin: 0 0 var(--space-4); overflow: hidden; font-size: var(--font-size-2xs); }
+  .presentation-presenter-preview-page { padding: var(--space-16); font-size: var(--font-size-sm); }
+  .presentation-presenter { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
+  .presentation-presenter-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, calc(var(--space-32) * 12)); gap: var(--space-20); flex: 1 1 auto; min-height: 0; padding: var(--space-8) var(--space-24) var(--space-20); box-sizing: border-box; }
+  .presentation-presenter-main, .presentation-presenter-side { display: flex; flex-direction: column; gap: var(--space-12); min-height: 0; }
+  .presentation-presenter-main { justify-content: center; }
+  .presentation-presenter-side { justify-content: center; }
+  .presentation-presenter.is-swapped .presentation-presenter-main { order: 2; }
+  .presentation-presenter.is-swapped .presentation-presenter-side { order: 1; }
+  .presentation-presenter-labelrow { display: flex; align-items: center; justify-content: space-between; gap: var(--space-8); }
+  .presentation-presenter-pos { color: var(--color-fg-muted); font-size: var(--font-size-xs); font-variant-numeric: tabular-nums; }
+  .presentation-presenter-pos b { color: var(--color-accent-text); font-weight: var(--weight-semibold); }
+  .presentation-presenter-preview, .presentation-presenter-next { position: relative; overflow: hidden; aspect-ratio: 16 / 9; border-radius: var(--r-lg); background: var(--editor-bg); outline: 1px solid var(--color-border); box-sizing: border-box; }
+  .presentation-presenter-preview { width: 100%; max-height: 62vh; align-self: center; }
+  .presentation-presenter-next { width: 100%; border-radius: var(--r-md); }
+  .presentation-presenter-strip { display: flex; gap: var(--space-6); }
+  .presentation-presenter-chip { flex: 1 1 0; min-width: 0; display: inline-flex; align-items: center; gap: var(--space-6); height: calc(var(--space-24) + var(--space-8)); padding: 0 var(--space-8); border: 1px solid var(--color-border); border-radius: var(--r-md); background: color-mix(in srgb, var(--color-bg-raised) 84%, transparent); color: var(--color-fg-muted); font: inherit; font-size: var(--font-size-xs); font-weight: var(--weight-medium); white-space: nowrap; overflow: hidden; cursor: pointer; }
+  .presentation-presenter-chip em { flex: none; font-style: normal; font-size: var(--font-size-2xs); font-weight: var(--weight-semibold); font-variant-numeric: tabular-nums; color: var(--color-fg-subtle); }
+  .presentation-presenter-chip span { overflow: hidden; text-overflow: ellipsis; }
+  .presentation-presenter-chip:hover { background: var(--color-hover); color: var(--color-fg); }
+  .presentation-presenter-chip.is-active { border-color: var(--color-accent-solid); background: var(--color-accent-subtle); color: var(--color-fg); font-weight: var(--weight-semibold); }
+  .presentation-presenter-chip.is-active em { color: var(--color-accent-text); }
+  .presentation-presenter-hint { margin-top: var(--space-4); }
+  .presentation-presenter-card { display: flex; flex-direction: column; gap: var(--space-8); padding: var(--space-12); border: 1px solid var(--color-border); border-radius: var(--r-lg); background: color-mix(in srgb, var(--color-bg-raised) 84%, transparent); backdrop-filter: blur(12px); min-height: 0; }
+  .presentation-presenter-cardhead { display: flex; align-items: center; justify-content: space-between; gap: var(--space-8); flex: none; }
+  .presentation-presenter-tag { display: inline-flex; align-items: center; gap: var(--space-4); color: var(--color-fg-subtle); font-size: var(--font-size-2xs); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .presentation-presenter-notes-card { flex: 0 1 auto; }
+  .presentation-presenter-notes { flex: 1 1 auto; overflow: auto; color: var(--color-fg-muted); font-size: var(--font-size-sm); line-height: var(--lh-body); }
+  .presentation-presenter-notes p { margin: 0 0 var(--space-8); }
+  .presentation-presenter-notes-lead { color: var(--color-fg); font-size: var(--font-size-md); font-weight: var(--weight-semibold); }
+  .presentation-presenter-empty { margin: 0; color: var(--color-fg-muted); }
+  .presentation-presenter-timer { flex-direction: row; align-items: center; gap: var(--space-12); padding: var(--space-12); }
+  .presentation-presenter-clock-icon { display: inline-grid; place-items: center; flex: none; width: calc(var(--space-24) + var(--space-12)); height: calc(var(--space-24) + var(--space-12)); border-radius: var(--r-md); background: var(--color-accent-subtle); color: var(--color-accent-text); }
+  .presentation-presenter-timer-text { min-width: 0; }
+  .presentation-presenter-timer-text b { display: block; font-size: var(--font-size-lg); line-height: 1; font-weight: var(--weight-semibold); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: var(--color-fg); }
+  .presentation-presenter-timer-text span { display: block; margin-top: var(--space-4); color: var(--color-fg-muted); font-size: var(--font-size-2xs); }
+  .presentation-presenter-timer-divider { align-self: stretch; width: 1px; background: var(--color-border); margin: var(--space-2); }
+  .presentation-presenter-timer-actions { display: flex; align-items: center; gap: var(--space-6); margin-left: auto; }
+  .presentation-presenter-timer-button.ui-icon-button { background: var(--color-bg-controls); border: 1px solid var(--color-border); color: var(--color-fg); }
+  .presentation-presenter-timer-button.is-running.ui-icon-button { background: var(--color-accent-subtle); border-color: var(--color-accent-solid); color: var(--color-accent-text); }
+}

@@ -1,0 +1,159 @@
+/* Flow diagram viewer tab (spec 170, spec 215): scrollable pan/zoom canvas,
+   minimap and optional source pane. */
+
+@import "../shared/layers.css";
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    font-size: var(--font-size-base);
+    background-color: var(--color-bg);
+    color: var(--color-fg);
+    overflow: hidden;
+  }
+}
+
+@layer features {
+  #root {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+  }
+
+  #root .ui-panel-shell {
+    flex: 1;
+    min-height: 0;
+  }
+
+  .diagram-viewer-stage {
+    display: flex;
+    height: 100%;
+    min-height: 0;
+    min-width: 0;
+  }
+
+  .diagram-viewer-preview {
+    position: relative;
+    display: flex;
+    flex: 1;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+  }
+
+  .diagram-viewer-viewport {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+    overflow: auto;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    background-color: var(--color-bg-subtle);
+  }
+
+  .diagram-viewer-viewport:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+  }
+
+  .diagram-viewer-viewport.is-dragging {
+    cursor: grabbing;
+  }
+
+  .diagram-viewer-canvas {
+    display: grid;
+    place-items: center;
+    width: max-content;
+    height: max-content;
+    min-width: 100%;
+    min-height: 100%;
+    padding: var(--space-24);
+  }
+
+  .diagram-viewer-canvas > svg {
+    display: block;
+    max-width: none;
+  }
+
+  .diagram-viewer-minimap {
+    position: absolute;
+    right: var(--space-12);
+    bottom: var(--space-12);
+    z-index: var(--z-index-sticky);
+    padding: var(--space-4);
+    background-color: var(--color-bg-raised);
+    border: 1px solid var(--color-border);
+    border-radius: var(--r-md);
+    box-shadow: var(--elev-2);
+    cursor: pointer;
+    line-height: 0;
+  }
+
+  .diagram-viewer-minimap[hidden] {
+    display: none;
+  }
+
+  .diagram-viewer-minimap-inner {
+    position: relative;
+  }
+
+  .diagram-viewer-minimap-inner > svg {
+    display: block;
+    max-width: none;
+    pointer-events: none;
+  }
+
+  .diagram-viewer-minimap-rect {
+    position: absolute;
+    border: 2px solid var(--color-accent-solid);
+    border-radius: var(--r-sm);
+    background-color: var(--color-accent-subtle);
+    pointer-events: none;
+  }
+
+  .diagram-viewer-readout .ui-button-label {
+    min-width: 4ch;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .diagram-viewer-source {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+    width: min(40%, calc(var(--space-32) * 16));
+    min-width: calc(var(--space-32) * 8);
+    padding: var(--space-12);
+    overflow: auto;
+    border-right: 1px solid var(--color-border);
+    background-color: var(--color-bg);
+  }
+
+  .diagram-viewer-source-editor {
+    flex: 1;
+    min-height: 0;
+    resize: none;
+    font-family: var(--font-mono);
+    font-size: var(--font-size-sm);
+    line-height: 1.5;
+  }
+
+  .diagram-viewer-source-status {
+    flex: none;
+  }
+}

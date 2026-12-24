@@ -1,0 +1,43 @@
+# Changelog
+
+---
+
+## [Unreleased](https://github.com/kamransethi/Flow/compare/v2026.12.2301...HEAD)
+
+_Nothing yet._
+
+---
+
+## [2026.12.2301](https://github.com/kamransethi/Flow/compare/v2026.11.1502...v2026.12.2301) — 2026-12-23
+
+### Added
+
+- Visual Markdown editing in VS Code: tables (insert, resize, sort, convert to panels), images (paste, drag, resize, rename), callouts and alerts, task lists, highlights and colours, Mermaid diagrams, Excalidraw drawings, OpenFlowKit diagrams, BPMN/DMN/Form modelers, PDF/Office/spreadsheet viewers and the HTML Outline editor.
+- Knowledge Graph with GPU 2D and cinematic 3D views, explorer search, filters, groups, detail card and issues tray, plus Link Guardian diagnostics and fixes for broken, ambiguous and renamed links.
+- Wikilinks, transclusion embeds, backlinks and a ranked wikilink picker.
+- Themes: Daylight, Evening and Night modes with curated colour presets and a shared Flow status bar across document and panel surfaces.
+- Presentation mode with overview, presenter view and speaker notes.
+- In-file review comments (`%% Author: comment %%`) with an Inspector Review tab.
+- Headless CLI (`flow`, staged as `flow-md-cli`) for querying and safely editing Flow vaults from a terminal over the shared vault engine; see the [Headless CLI guide](docs/site/07.integrations/03.cli.md).
+- Automated architecture-refactor wave chain: `npm run wave:next` starts the next pending wave in a fresh OpenCode session and `npm run wave:finish -- <wave-id>` records the result and advances only on success.
+- Settings pages for Editor, AI (Beta), Media, Export, Import, Index, Doctor and Quick prompts (Beta), including AI connections through the host agent or an Ollama-compatible endpoint.
+- Flow Home (Beta) sidebar with Note, Workspace, Skills and Setup tabs, including the Beta Skills Library marketplace; it is hidden behind the `flow.home.enabled` feature flag (off by default).
+
+### Changed
+
+- Extension identity is `kamransethi.gpt-ai-markdown-editor` (Marketplace display name **Flow Markdown Editor**); marketplace, Open VSX, update-check and docs links point at `kamransethi/Flow`.
+- The built-in GitHub auto-updater is disabled by default behind the `flow.autoUpdate.enabled` feature flag; VS Code Marketplace and Open VSX handle extension updates.
+- Flow Home and the Skills Library marketplace entry points are hidden behind the `flow.home.enabled` feature flag until Flow Home leaves Beta. Enable it in `settings.json` to try them.
+- The AI settings page is marked **AI (Beta)** and the Quick Prompts page is marked **Quick prompts (Beta)**.
+- The floating selection formatting toolbar is enabled by default (Beta); turn it off with `flow.showSelectionToolbar`.
+- Default media storage is now **Relative to document** with the `media` subfolder; existing explicit settings are unchanged.
+- The 2D knowledge graph opens with a smooth zoom-to-fit and halo animation and follows the active Flow theme preset.
+
+### Fixed
+
+- Headless CLI: `.markdown` and `.htm` are indexed by default; CSS hex colours are no longer parsed as inline tags; unknown flags, invalid values and misuse are rejected; per-command help is available; list-like read commands share full totals and offsets; suggestions exclude linked notes and report ambiguity; writes validate replacements, deduplicate frontmatter/inline tags case-insensitively, preserve ambiguous YAML strings, reject malformed link syntax and report dry-run changes accurately; an implicit non-vault cwd is refused.
+- Markdown round-trips preserve source content across edits, and sanitized HTML output is hardened against unsafe markup.
+- Link health, Flow Home, and wikilink suggestions refresh when the initial knowledge-graph index finishes.
+- Tab in a plain paragraph leaves the editor instead of focusing heading fold controls.
+
+---

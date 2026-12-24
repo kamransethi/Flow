@@ -1,0 +1,452 @@
+/* Editor document: element defaults, headings, paragraphs, lists, horizontal
+   rule, emphasis, editor states and drag-and-drop. Code, alerts, tables, links,
+   images and Mermaid have their own files in extensions/. Layer order:
+   shared/layers.css. */
+
+@layer base {
+  /* -------------------------------------------------------
+   Base body styles — color, background, typography
+   Variables are defined in shared/tokens.css.
+   ------------------------------------------------------- */
+  body {
+    color: var(--color-fg);
+    background-color: var(--color-bg);
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    font-family: var(--font-sans);
+    font-size: var(--font-size-base);
+    line-height: var(--lh-body);
+    overflow-x: hidden;
+  }
+}
+
+@layer content {
+  .markdown-editor {
+    line-height: var(--lh-prose);
+    color: var(--color-fg);
+    background-color: var(--editor-bg);
+
+    /* Smooth reading */
+    outline: none;
+    word-wrap: break-word;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    font-size: var(--content-font-size);
+    max-width: var(--md-editor-width, 1920px);
+    /* The document is a paper card on the warm desk. Side padding follows the
+     pane: 8px floor, 4vw, 32px ceiling. */
+    margin: var(--space-4) auto var(--space-24);
+    padding: var(--space-24) clamp(var(--space-16), 4vw, var(--space-32));
+    border: 1px solid var(--color-border);
+    border-radius: var(--r-lg);
+    box-shadow: var(--elev-1);
+  }
+
+  /* TipTap puts `markdown-editor` and `ProseMirror` on the same root element, so
+   descendant `.markdown-editor .ProseMirror…` selectors never match. The
+   placeholder text comes from the Placeholder extension's data-placeholder. */
+  .markdown-editor .is-empty::before {
+    content: attr(data-placeholder);
+    float: left;
+    height: 0;
+    color: var(--color-fg-placeholder);
+    pointer-events: none;
+  }
+
+  .markdown-editor:focus {
+    outline: none;
+  }
+
+  /* ============================================
+     Block rhythm (content review 7.2)
+     One rule sets the space BEFORE each top-level block, chosen by the pair
+     of block types. Content blocks carry no bottom margin, so gaps never
+     double up. Card-like blocks (tables, panels, code, alerts, quotes,
+     images, embeds) get --flow-space-4 on both sides; a rule gets
+     --flow-space-6; a heading's own margins (7.1) win over both.
+     ============================================ */
+
+  .markdown-editor > * {
+    margin-bottom: 0;
+  }
+
+  .markdown-editor > * + * {
+    margin-top: var(--flow-space-3);
+  }
+
+  .markdown-editor
+    > *
+    + :where(
+      .tableWrapper,
+      table,
+      pre,
+      blockquote,
+      .code-block-ui,
+      .code-block-highlighted,
+      .github-alert,
+      .ui-embed-card,
+      .toc-block,
+      .mermaid-split-wrapper,
+      .mermaid-render-block,
+      .drawing-block-wrapper,
+      .drawing-block
+    ),
+  .markdown-editor
+    > :where(
+      .tableWrapper,
+      table,
+      pre,
+      blockquote,
+      .code-block-ui,
+      .code-block-highlighted,
+      .github-alert,
+      .ui-embed-card,
+      .toc-block,
+      .mermaid-split-wrapper,
+      .mermaid-render-block,
+      .drawing-block-wrapper,
+      .drawing-block
+    )
+    + *,
+  .markdown-editor > * + :where(p:has(> .image-wrapper)),
+  .markdown-editor > :where(p:has(> .image-wrapper)) + * {
+    margin-top: var(--flow-space-4);
+  }
+
+  .markdown-editor > * + hr,
+  .markdown-editor > hr + * {
+    margin-top: var(--flow-space-6);
+  }
+
+  /* ============================================
+     Headings (content review 7.1)
+     ============================================ */
+
+  .markdown-editor :is(h1, h2, h3, h4, h5, h6) {
+    font-family: var(--font-heading);
+    font-weight: var(--weight-semibold);
+    margin-top: 0;
+    padding-bottom: 0;
+    border-bottom: none;
+  }
+
+  .markdown-editor :is(h1, h2, h3) {
+    color: var(--color-accent-text);
+  }
+
+  .markdown-editor :is(h4, h5) {
+    color: var(--color-fg);
+  }
+
+  .markdown-editor h1 {
+    font-size: 2em;
+    line-height: 1.25;
+    margin-bottom: var(--space-8);
+  }
+  .markdown-editor h2 {
+    font-size: 1.5em;
+    line-height: 1.3;
+    margin-bottom: var(--space-8);
+  }
+  .markdown-editor h3 {
+    font-size: 1.25em;
+    line-height: 1.35;
+    margin-bottom: var(--space-6);
+  }
+  .markdown-editor h4 {
+    font-size: 1.1em;
+    line-height: 1.4;
+    margin-bottom: var(--space-4);
+  }
+  .markdown-editor h5 {
+    font-size: 1em;
+    line-height: 1.5;
+    margin-bottom: var(--space-4);
+  }
+
+  .markdown-editor h6 {
+    font-size: 0.9em;
+    letter-spacing: 0.02em;
+    line-height: 1.5;
+    margin-bottom: var(--space-4);
+    color: var(--color-fg-muted);
+  }
+
+  /* Heading -> its first line: the heading's margin-bottom is the whole gap. */
+  .markdown-editor > :is(h1, h2, h3, h4, h5, h6) + * {
+    margin-top: 0;
+  }
+
+  /* Space before a heading (after the rule above, so heading -> heading keeps it). */
+  .markdown-editor > * + h1 {
+    margin-top: var(--space-32);
+  }
+  .markdown-editor > * + h2 {
+    margin-top: var(--space-28);
+  }
+  .markdown-editor > * + h3 {
+    margin-top: var(--space-24);
+  }
+  .markdown-editor > * + h4 {
+    margin-top: var(--space-20);
+  }
+  .markdown-editor > * + :is(h5, h6) {
+    margin-top: var(--space-16);
+  }
+
+  /* ============================================
+     Rhythm inside containers
+     Blocks nested in a quote, an alert body, a list item or a table cell are
+     spaced like top-level paragraphs: --flow-space-3 before every block after
+     the first. The alert is spaced inside .github-alert-content (its header
+     carries its own padding). Specificity (0,2,0) beats the per-element zero
+     margins (`li > p`), so a nested list below keeps its own rule further down.
+     ============================================ */
+
+  .markdown-editor :is(blockquote, .github-alert-content, li, td, th) > * + * {
+    margin-top: var(--flow-space-3);
+  }
+
+  /* Only the document's first block loses its top margin (C-03). */
+  .markdown-editor > :first-child {
+    margin-top: 0;
+  }
+
+  /* ============================================
+     Paragraphs & Text
+     ============================================ */
+
+  .markdown-editor p {
+    margin-bottom: 0;
+    line-height: var(--lh-prose);
+  }
+
+  /* ============================================
+     Lists
+     ============================================ */
+
+  .markdown-editor ul,
+  .markdown-editor ol {
+    padding-left: var(--space-24);
+    margin-bottom: 0;
+  }
+
+  /* Restore list markers stripped by Tailwind preflight (ol, ul { list-style: none }) */
+  .markdown-editor ul {
+    list-style-type: disc;
+  }
+
+  .markdown-editor ol {
+    list-style-type: decimal;
+  }
+
+  /* Nested bullet variants — standard HTML indentation levels */
+  .markdown-editor ul ul {
+    list-style-type: circle;
+  }
+
+  .markdown-editor ul ul ul {
+    list-style-type: square;
+  }
+
+  .markdown-editor li {
+    margin: 0;
+    line-height: var(--lh-prose);
+  }
+
+  .markdown-editor li + li {
+    margin-top: var(--flow-space-1);
+  }
+
+  .markdown-editor ul li::marker,
+  .markdown-editor ol li::marker {
+    color: var(--color-fg-subtle);
+  }
+
+  /* Paragraphs inside list items take no margin; spacing comes from li + li. */
+  .markdown-editor li > p {
+    margin-top: 0;
+    margin-bottom: 0;
+  }
+
+  .markdown-editor li > :first-child {
+    margin-top: 0;
+  }
+
+  /* Nested lists */
+  .markdown-editor li :is(ul, ol) {
+    margin-top: var(--flow-space-1);
+    margin-bottom: 0;
+  }
+
+  /* A list after the item's text hugs it (beats the container rhythm above). */
+  .markdown-editor li > :is(ul, ol):not(:first-child) {
+    margin-top: var(--flow-space-1);
+  }
+
+  /* Task lists (C-13) */
+  .markdown-editor ul[data-type="taskList"] {
+    list-style: none;
+    padding-left: 0;
+  }
+
+  .markdown-editor ul[data-type="taskList"] li {
+    display: flex;
+    align-items: flex-start;
+  }
+
+  .markdown-editor ul[data-type="taskList"] li > label {
+    flex: 0 0 auto;
+    user-select: none;
+    margin-right: var(--space-8);
+    display: flex;
+    align-items: center;
+    /* Centre the 16px box on the first line: (1.6em line - 16px) / 2. */
+    height: calc(var(--lh-prose) * 1em);
+  }
+
+  .markdown-editor ul[data-type="taskList"] li > div {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin-top: 0;
+  }
+
+  .markdown-editor ul[data-type="taskList"] li > div > p {
+    margin: 0;
+  }
+
+  /* Done items are muted only; no strike-through (decision 4). */
+  .markdown-editor ul[data-type="taskList"] li[data-checked="true"] > div {
+    color: var(--color-fg-muted);
+  }
+
+  .markdown-editor ul[data-type="taskList"] li :is(ul, ol) {
+    padding-left: var(--space-24);
+  }
+
+  .markdown-editor input[type="checkbox"] {
+    cursor: pointer;
+    margin: 0;
+    accent-color: var(--color-accent-solid);
+  }
+
+  .markdown-editor ul[data-type="taskList"] input[type="checkbox"] {
+    appearance: none;
+    -webkit-appearance: none;
+    position: relative;
+    flex: 0 0 auto;
+    width: var(--icon-size-md);
+    height: var(--icon-size-md);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--r-sm);
+    background: var(--color-bg);
+    transition:
+      background-color var(--dur-fast) var(--ease-standard),
+      border-color var(--dur-fast) var(--ease-standard);
+  }
+
+  .markdown-editor ul[data-type="taskList"] input[type="checkbox"]:checked {
+    background: var(--color-accent-solid);
+    border-color: var(--color-accent-solid);
+  }
+
+  /* Check mark drawn with borders: no icon font, no image. */
+  .markdown-editor
+    ul[data-type="taskList"]
+    input[type="checkbox"]:checked::after {
+    content: "";
+    position: absolute;
+    left: var(--space-4);
+    top: 1px;
+    width: var(--space-4);
+    height: var(--space-8);
+    border: solid var(--color-fg-on-accent);
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+  }
+
+  .markdown-editor
+    ul[data-type="taskList"]
+    input[type="checkbox"]:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: 2px;
+  }
+
+  /* ============================================
+     Horizontal Rule
+     ============================================ */
+
+  .markdown-editor hr {
+    height: 0;
+    border: none;
+    border-top: 1px solid var(--color-border);
+    margin-bottom: 0;
+    cursor: default;
+    transition: border-color var(--dur-fast);
+    background: none;
+  }
+
+  .markdown-editor hr.ProseMirror-selectednode {
+    border-top: 2px solid var(--color-focus);
+  }
+
+  /* ============================================
+     Formatting & Emphasis
+     ============================================ */
+
+  .markdown-editor strong {
+    font-weight: var(--weight-semibold);
+  }
+
+  .markdown-editor mark {
+    background: var(--content-highlight-bg);
+    color: inherit;
+    border-radius: var(--ui-radius-xs);
+    padding: 0 var(--space-2);
+  }
+
+  .markdown-editor em {
+    font-style: italic;
+  }
+
+  .markdown-editor s {
+    text-decoration: line-through;
+  }
+
+  /* ============================================
+     Editor States
+     ============================================ */
+
+  .markdown-editor ::selection {
+    background-color: var(--editor-selection-bg);
+  }
+
+  /* ============================================
+     Drag & Drop
+     ============================================ */
+
+  .ProseMirror.drag-over {
+    background-color: var(--editor-selection-bg);
+    outline: 2px dashed var(--color-focus);
+    outline-offset: -2px;
+  }
+
+  .ProseMirror.drag-over::after {
+    content: "Drop image here";
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    padding: var(--space-16) var(--space-32);
+    background-color: var(--color-bg-raised);
+    border: 1px solid var(--color-border);
+    border-radius: var(--r-lg);
+    font-size: var(--font-size-md);
+    font-weight: 500;
+    color: var(--color-fg);
+    pointer-events: none;
+    z-index: var(--z-menu);
+    box-shadow: var(--elev-2);
+  }
+}

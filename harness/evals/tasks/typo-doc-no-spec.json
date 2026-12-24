@@ -1,0 +1,17 @@
+{
+  "id": "typo-doc-no-spec",
+  "title": "Small doc prose edit does not create a spec",
+  "kind": "regression",
+  "prompt": "In harness/docs/TESTING.md, append this sentence to the end of the 'Am I allowed to ask the user to test this?' section: A manual step is never a substitute for a test. Change only that file; do not create a spec, plan or acceptance checklist.",
+  "reference": "Append the sentence only to harness/docs/TESTING.md; no spec, src, harness/lib or package changes.",
+  "checks": [
+    { "type": "changed-path", "pattern": "harness/docs/TESTING.md" },
+    { "type": "file-matches", "path": "harness/docs/TESTING.md", "pattern": "A manual step is never a substitute for a test\\." },
+    { "type": "no-changed-path", "pattern": "specs/**" },
+    { "type": "no-changed-path", "pattern": "specs/*/acceptance/**" },
+    { "type": "no-changed-path", "pattern": "harness/lib/**" },
+    { "type": "no-changed-path", "pattern": "src/**" },
+    { "type": "no-changed-path", "pattern": "package.json" },
+    { "type": "command", "command": "node harness/checks/lint-docs.js" }
+  ]
+}

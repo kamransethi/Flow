@@ -1,0 +1,95 @@
+"use strict";
+/**
+ * scripts/lib/bundleBudgets.js — byte budget per shipped bundle (spec 145
+ * AC 13, ADR 0012), enforced by scripts/verify-build.js on release builds.
+ *
+ * Headroom policy: each budget is the release-build size measured on
+ * 2026-12-22 after the packaging tuning, plus 10 percent headroom, rounded up
+ * to the next KiB. A bundle over budget fails the build; raising a budget is
+ * a deliberate, reviewed edit here (say why in the commit). A new bundle has
+ * no budget and fails until one is added. Budgets apply to release builds
+ * (`--prod --no-sourcemap`); debug builds are unminified and much larger.
+ *
+ * `webview.js` and `graph.js` were tightened on 2026-12-22 (previously
+ * 9806208 and 1830912) after Mermaid and the 3D renderer moved out of their
+ * bundles; `cli/flow.cjs` and several panels grew with their features and
+ * were re-measured. Update the measured comment when a bundle changes.
+ */
+
+/** dist-relative bundle path -> maximum size in bytes. */
+const BUNDLE_BUDGETS = {
+  "webview.js": 5035008, // 4576482 measured 2026-12-22
+  "webview.css": 493568, // 448060 measured 2026-12-22
+  "extension.js": 3298304, // 2998259 measured 2026-12-22
+  "semantic-worker.js": 65536, // 58782 measured 2026-12-22 (semantic index worker; spec 165)
+  "cli/flow.cjs": 280576, // 254962 measured 2026-12-22 (ADR 0022 headless CLI)
+  "side-bundles/mermaid-parse.js": 5801984, // 5273749 measured 2026-12-22 (spec 166, ADR 0020)
+  "side-bundles/ofk-engine.js": 2808832, // 2552651 measured 2026-12-22 (spec 168, ADR 0020)
+  "side-bundles/ofk-data": 11332608, // 10301834 bytes of copied package data/ (icon art, grammar)
+  "ofk-canvas": 18392064, // 16719293 measured 2026-12-22 (OpenFlowKit airgapped canvas)
+  "ofk-file-editor.js": 166912, // 151592 measured 2026-12-22
+  "ofk-file-editor.css": 2048, // 1308 measured 2026-12-22
+  "cli-diagram-panel.js": 166912, // 151130 measured 2026-12-22
+  "cli-diagram-panel.css": 3072, // 2047 measured 2026-12-22
+  "graph.js": 1069056, // 971490 measured 2026-12-22
+  "graph.css": 234496, // 213026 measured 2026-12-22
+  "settings.js": 553984, // 503023 measured 2026-12-22
+  "settings.css": 245760, // 223319 measured 2026-12-22
+  "drawing-panel.js": 10399744, // 9454221 measured 2026-12-22
+  "drawing-panel.css": 161792, // 146190 measured 2026-12-22
+  "pdf-panel.js": 942080, // 855578 measured 2026-12-22
+  "pdf-panel.css": 141312, // 127923 measured 2026-12-22
+  "office-panel.js": 4097024, // 3724018 measured 2026-12-22
+  "office-panel.css": 9216, // 7883 measured 2026-12-22
+  "diagram-viewer.js": 166912, // 150913 measured 2026-12-22
+  "diagram-viewer.css": 3072, // 2540 measured 2026-12-22
+  "html-outline-panel.js": 440320, // 400127 measured 2026-12-22
+  "html-outline-panel.css": 10240, // 9094 measured 2026-12-22
+  "skills-panel.js": 575488, // 522736 measured 2026-12-22
+  "skills-panel.css": 232448, // 210894 measured 2026-12-22
+  "home-panel.js": 424960, // 386111 measured 2026-12-22
+  "home-panel.css": 228352, // 207124 measured 2026-12-22
+  "bpmn-panel.js": 1502208, // 1364923 measured 2026-12-22
+  "bpmn-panel.css": 48128, // 43738 measured 2026-12-22
+  "dmn-panel.js": 1744896, // 1586033 measured 2026-12-22
+  "dmn-panel.css": 80896, // 72911 measured 2026-12-22
+  "form-panel.js": 1952768, // 1775161 measured 2026-12-22
+  "form-panel.css": 132096, // 119249 measured 2026-12-22
+  "spreadsheet-panel.js": 1222656, // 1111415 measured 2026-12-22
+  "spreadsheet-panel.css": 126976, // 114690 measured 2026-12-22
+  "mermaid.min.js": 6044672, // 5494801 measured 2026-12-22
+};
+
+/**
+ * Compares measured sizes with budgets. Every measured bundle needs a
+ * budget; a bundle absent from `sizes` is not checked.
+ * @param {Record<string, number>} sizes
+ * @param {Record<string, number>} [budgets]
+ * @returns {{ ok: boolean, failures: { name: string, size: number, budget: number }[] }}
+ */
+function checkBundleBudgets(sizes, budgets = BUNDLE_BUDGETS) {
+  const failures = [];
+  for (const [name, size] of Object.entries(sizes)) {
+    const budget = budgets[name] ?? 0;
+    if (size > budget) failures.push({ name, size, budget });
+  }
+  return { ok: failures.length === 0, failures };
+}
+
+/** Names present in `budgets` with no measured size (the bundle was not built). */
+function findMissingBundles(sizes, budgets = BUNDLE_BUDGETS) {
+  return Object.keys(budgets).filter((name) => !(name in sizes));
+}
+
+/** One line per failure: bundle, size and budget in bytes. */
+function formatBudgetFailures(failures) {
+  return failures
+    .map(({ name, size, budget }) =>
+      budget === 0
+        ? `dist/${name}: ${size} bytes, no budget — add one to scripts/lib/bundleBudgets.js`
+        : `dist/${name}: ${size} bytes, budget ${budget} bytes (+${size - budget})`,
+    )
+    .join("\n");
+}
+
+module.exports = { BUNDLE_BUDGETS, checkBundleBudgets, findMissingBundles, formatBudgetFailures };

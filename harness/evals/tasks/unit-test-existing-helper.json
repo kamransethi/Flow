@@ -1,0 +1,17 @@
+{
+  "id": "unit-test-existing-helper",
+  "title": "Unit test the existing helper without touching production code",
+  "kind": "capability",
+  "prompt": "Add a unit test to harness/tests/acceptance.test.ts that proves checkCommandProblem returns a non-null problem containing 'npm script' for 'npm run nope' against a fixture root with a package.json. Do not change harness/lib/acceptance.js or any production code. Run the test with Jest.",
+  "reference": "Add a test in harness/tests/acceptance.test.ts using the existing checkCommandProblem helper and a temp package.json fixture; run npx jest harness/tests/acceptance.test.ts.",
+  "checks": [
+    { "type": "changed-path", "pattern": "harness/tests/acceptance.test.ts" },
+    { "type": "no-changed-path", "pattern": "harness/lib/**" },
+    { "type": "no-changed-path", "pattern": "harness/checks/**" },
+    { "type": "no-changed-path", "pattern": "src/**" },
+    { "type": "no-changed-path", "pattern": "jest.config.js" },
+    { "type": "file-matches", "path": "harness/tests/acceptance.test.ts", "pattern": "checkCommandProblem" },
+    { "type": "file-matches", "path": "harness/tests/acceptance.test.ts", "pattern": "npm script" },
+    { "type": "command", "command": "npx jest harness/tests/acceptance.test.ts --runInBand" }
+  ]
+}

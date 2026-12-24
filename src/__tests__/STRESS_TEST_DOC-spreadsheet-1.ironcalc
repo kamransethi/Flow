@@ -1,0 +1,7 @@
+String A,String B,String C
+Sample 1,Sample 2,Sample 1Sample 2
+Sample 1,Sample 2,Sample 1Sample 2
+Sample 1,Sample 2,Sample 1Sample 2
+Sample 1,Sample 2,Sample 1Sample 2
+Sample 1,Sample 2,Sample 1Sample 2
+<!-- sheet-meta: {"cells":{"C2":{"formula":"=A2&B2"},"C3":{"formula":"=A3&B3"},"C4":{"formula":"=A4&B4"},"C5":{"formula":"=A5&B5"},"C6":{"formula":"=A6&B6"}}} -->

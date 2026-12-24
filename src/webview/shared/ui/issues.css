@@ -1,0 +1,166 @@
+/* Issues tab: broken links and document audit. Tokens only (see ../tokens). Block prefix: ui-. */
+
+@layer ui {
+.ui-issues {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  min-height: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-fg);
+}
+
+.ui-issues-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-8);
+}
+
+.ui-issues-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.ui-issues-body[hidden] {
+  display: none;
+}
+
+.ui-issues-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.ui-issues-section-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding: 0 var(--space-8);
+}
+
+.ui-issues-note {
+  margin: 0;
+  color: var(--color-fg-muted);
+  font-size: var(--font-size-xs);
+}
+
+.ui-issues-stale {
+  color: var(--color-warning);
+}
+
+/* Broken links, grouped by source file. */
+
+.ui-issues-groups {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--r-md);
+}
+
+.ui-issues-group {
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.ui-issues-group:last-child {
+  border-bottom: 0;
+}
+
+.ui-issues-group-summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  padding: var(--space-6) var(--space-8);
+  cursor: pointer;
+  color: var(--color-fg);
+  font-weight: var(--weight-medium);
+}
+
+.ui-issues-group-summary:hover {
+  background: var(--color-state-hover);
+}
+
+.ui-issues-group-summary:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: -2px;
+}
+
+.ui-issues-group-file {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ui-issues-ambiguous {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding-top: var(--space-8);
+  border-top: 1px solid var(--color-border-subtle);
+}
+
+/* Audit issues. */
+
+.ui-issue-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.ui-issue {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  padding: var(--space-8);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--r-md);
+}
+
+.ui-issue-message {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-8);
+  overflow-wrap: anywhere;
+}
+
+.ui-issue-icon {
+  flex: none;
+  margin-top: var(--space-2);
+  color: var(--color-warning);
+}
+
+.ui-issue-suggestions,
+.ui-issue-manual {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-6);
+}
+
+.ui-issue-manual > .ui-input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.ui-issue-preview-title {
+  font-weight: var(--weight-medium);
+}
+
+.ui-issue-preview-path {
+  color: var(--color-fg-muted);
+  font-size: var(--font-size-xs);
+  overflow-wrap: anywhere;
+}
+
+.ui-issue-preview-image {
+  display: block;
+  max-width: 100%;
+  max-height: calc(var(--space-32) * 4);
+  margin-top: var(--space-4);
+  border-radius: var(--r-sm);
+}
+}

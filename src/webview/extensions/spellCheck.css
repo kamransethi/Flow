@@ -1,0 +1,15 @@
+/* Spell-check decorations (spellCheck.ts). */
+
+@layer features {
+/* -------------------------------------------------------
+   Spell-check decorations
+   ------------------------------------------------------- */
+
+.spell-error {
+  text-decoration-line: underline;
+  text-decoration-style: wavy;
+  text-decoration-color: var(--color-danger);
+  text-decoration-skip-ink: none;
+  cursor: text;
+}
+}

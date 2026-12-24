@@ -1,0 +1,117 @@
+/* Drawing panel styles. Excalidraw's own stylesheet is imported in the
+   widgets layer. */
+@import "../shared/layers.css";
+@import "@excalidraw/excalidraw/dist/prod/index.css" layer(widgets);
+
+@layer base {
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+}
+
+@layer features {
+#root {
+  width: 100%;
+  height: 100%;
+}
+
+.drawing-panel-root {
+  display: flex;
+  flex-direction: column;
+  width: 100vw;
+  height: 100vh;
+}
+
+.drawing-panel-canvas {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  position: relative;
+}
+
+.drawing-panel-canvas .excalidraw {
+  width: 100%;
+  height: 100%;
+}
+
+/* ── Off-screen content indicators ─────────────────────────────────────────── */
+/*
+ * Thin gradient bars that appear at canvas edges when drawing content
+ * extends beyond the current viewport — same visual language as PPT/Lucid.
+ * Positioned inside .drawing-panel-canvas which is position: relative.
+ */
+
+.drawing-scroll-indicator {
+  position: absolute;
+  pointer-events: none;
+  z-index: var(--z-sticky);
+  opacity: 0.7;
+  animation: drawing-indicator-fade-in 0.15s ease;
+}
+
+@keyframes drawing-indicator-fade-in {
+  from { opacity: 0; }
+  to   { opacity: 0.7; }
+}
+
+.drawing-scroll-indicator-top {
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 32px;
+  background: linear-gradient(
+    to bottom,
+    var(--drawing-scroll-indicator-tint) 0%,
+    transparent 100%
+  );
+  border-top: 2px solid var(--drawing-scroll-indicator-edge);
+}
+
+.drawing-scroll-indicator-bottom {
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 32px;
+  background: linear-gradient(
+    to top,
+    var(--drawing-scroll-indicator-tint) 0%,
+    transparent 100%
+  );
+  border-bottom: 2px solid var(--drawing-scroll-indicator-edge);
+}
+
+.drawing-scroll-indicator-left {
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 32px;
+  background: linear-gradient(
+    to right,
+    var(--drawing-scroll-indicator-tint) 0%,
+    transparent 100%
+  );
+  border-left: 2px solid var(--drawing-scroll-indicator-edge);
+}
+
+.drawing-scroll-indicator-right {
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 32px;
+  background: linear-gradient(
+    to left,
+    var(--drawing-scroll-indicator-tint) 0%,
+    transparent 100%
+  );
+  border-right: 2px solid var(--drawing-scroll-indicator-edge);
+}
+}

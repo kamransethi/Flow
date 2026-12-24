@@ -1,0 +1,117 @@
+/* ============================================================
+   In-editor Settings overlay styling.
+
+   Matches the DialogSystem UX (see core/dialogSystem.css `.overlay` / `.dialog`):
+   a fixed, darkened backdrop that disables the editor behind it and centers a
+   bounded dialog card. The SettingsPanel React component is shared with the
+   standalone Settings tab (where it fills the whole window), so the full-screen
+   `h-screen w-screen` on its root is overridden here — scoped to
+   `.settings-overlay` — to a centered card. The tab is unaffected.
+
+   The panel also uses the shared tier-2 component classes (.input / .select /
+   .btn from dialogSystem.css), added here since it isn't otherwise in the
+   editor bundle. Its
+   role-based skin is scoped to `.settings-overlay` so it never restyles the
+   editor's own dialogs. Keep in sync with `settings/settings.tw.css`.
+   ============================================================ */
+
+/* Shared component vocabulary used by the settings form controls. */
+@import "./core/dialogSystem.css";
+
+@layer features {
+/* Backdrop — darkens + disables the editor behind and centers the dialog. */
+.settings-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--modal-scrim);
+}
+
+.settings-overlay[hidden] {
+  display: none;
+}
+
+/* Constrain the shared SettingsPanel root (role="dialog") to a centered card.
+   Higher specificity than Tailwind's single-class `.h-screen`/`.w-screen`, so
+   it overrides them without !important. */
+.settings-overlay [role="dialog"] {
+  width: min(920px, 92vw);
+  height: min(680px, 86vh);
+  max-width: 92vw;
+  max-height: 86vh;
+  border: 1px solid var(--color-border);
+  border-radius: var(--ui-radius-lg);
+  box-shadow: var(--elev-3);
+  overflow: hidden;
+  background-color: var(--color-bg-elevated);
+}
+
+/* ── Settings skin, scoped so it cannot leak into the editor ────────────── */
+.settings-overlay [role="navigation"] {
+  background-color: var(--color-bg-sidebar);
+  border-right: 1px solid var(--color-border);
+}
+
+.settings-overlay [role="navigation"] button {
+  color: var(--color-fg-muted);
+  border-radius: var(--r-sm);
+  padding: 8px 12px;
+  transition: background-color 0.15s, color 0.15s, border-color 0.15s, opacity 0.15s;
+}
+
+.settings-overlay [role="navigation"] button:hover {
+  background-color: var(--color-hover);
+  color: var(--color-fg);
+}
+
+.settings-overlay [role="navigation"] button[aria-current="page"] {
+  background-color: var(--color-selected);
+  color: var(--color-fg);
+  font-weight: 500;
+}
+
+.settings-overlay [role="region"] {
+  background-color: var(--color-bg-raised);
+}
+
+.settings-overlay input[type="checkbox"] {
+  accent-color: var(--color-accent-solid);
+}
+
+.settings-overlay label {
+  color: var(--color-fg);
+  font-weight: 500;
+}
+
+.settings-overlay [class*="description"] {
+  color: var(--color-fg-muted);
+  font-size: var(--font-size-base);
+}
+
+.settings-overlay :is(h1, h2, h3, h4, h5, h6) {
+  color: var(--color-fg);
+  font-weight: 600;
+}
+
+.settings-overlay button {
+  border-radius: var(--r-sm);
+  transition: background-color 0.15s, color 0.15s, border-color 0.15s, opacity 0.15s;
+}
+
+.settings-overlay button:hover:not(:disabled) {
+  background-color: var(--color-hover);
+}
+
+.settings-overlay button:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.settings-overlay button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+}

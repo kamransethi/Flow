@@ -1,0 +1,336 @@
+/*
+ * Settings panel: layout and the few rules the shared components do not cover.
+ * Rows, groups, sections and fields live in shared/ui/setting-row.css.
+ */
+
+@layer features {
+/* ── Panel shell ─────────────────────────────────────────────────── */
+
+.settings-panel {
+  display: flex;
+  flex-direction: column;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background: var(--color-bg);
+  color: var(--color-fg);
+}
+
+.settings-panel:focus {
+  outline: none;
+}
+
+/* Header, page intro, search field and section nav are shared:
+   shared/ui/page.css, search-field.css, side-nav.css. */
+
+.settings-body {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.settings-main {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.settings-page-slot {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.settings-page-slot[hidden] {
+  display: none;
+}
+
+.settings-more-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.settings-more-subheading {
+  font-size: var(--font-size-sm);
+  font-weight: var(--weight-medium);
+  color: var(--color-fg-muted);
+}
+
+/* ── Search ──────────────────────────────────────────────────────── */
+
+.settings-search-results {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: var(--space-16) var(--space-24);
+  overflow-y: auto;
+  background: var(--color-bg-raised);
+}
+
+.settings-search-group {
+  margin-bottom: var(--space-16);
+}
+
+.settings-search-group-title {
+  margin: 0 0 var(--space-8);
+  font-size: var(--font-size-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--color-fg-muted);
+}
+
+.settings-search-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--r-md);
+}
+
+.settings-search-list > li + li {
+  border-top: 1px solid var(--color-border);
+}
+
+.settings-search-result {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  width: 100%;
+  padding: var(--space-12) var(--space-16);
+  font: inherit;
+  color: var(--color-fg);
+  text-align: left;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  cursor: pointer;
+}
+
+.settings-search-result:hover {
+  background: var(--color-hover);
+}
+
+.settings-search-result:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: -1px;
+}
+
+.settings-search-result-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  font-size: var(--font-size-md);
+  font-weight: var(--weight-medium);
+}
+
+.settings-search-result-path,
+.settings-search-result-description {
+  font-size: var(--font-size-sm);
+  color: var(--color-fg-muted);
+}
+
+.settings-search-result-path {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.settings-search-result-key {
+  font-family: var(--font-mono);
+}
+
+.settings-search-mark {
+  color: inherit;
+  background: var(--color-selected);
+  border-radius: var(--r-sm);
+}
+
+.ui-setting-row-anchor-highlight {
+  background: var(--color-selected);
+  outline: 1px solid var(--color-accent-solid);
+  outline-offset: -1px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ui-setting-row-anchor-highlight {
+    transition: background-color var(--dur-slow) var(--ease-standard);
+  }
+}
+
+.settings-loading {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--font-size-md);
+  color: var(--color-fg-muted);
+}
+
+/* ── Doctor ──────────────────────────────────────────────────────── */
+
+.settings-doctor {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+
+.settings-doctor-run {
+  align-self: flex-start;
+}
+
+.settings-doctor-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+
+.settings-doctor-check {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-12);
+  background: var(--color-bg-raised);
+  border: 1px solid var(--color-border);
+  border-radius: var(--r-md);
+}
+
+.settings-doctor-check-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8);
+}
+
+.settings-doctor-check-label {
+  font-size: var(--font-size-md);
+  font-weight: var(--weight-medium);
+}
+
+.settings-doctor-muted {
+  font-size: var(--font-size-sm);
+  color: var(--color-fg-muted);
+}
+
+.settings-doctor-tool {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4) var(--space-8);
+  margin-left: var(--space-16);
+  font-size: var(--font-size-sm);
+}
+
+.settings-doctor-mono {
+  font-family: var(--font-mono);
+}
+
+.settings-doctor-path {
+  flex-basis: 100%;
+  word-break: break-all;
+  color: var(--color-fg-muted);
+}
+
+.settings-doctor-fix {
+  font-size: var(--font-size-sm);
+  color: var(--color-warning);
+}
+
+.settings-doctor-fix-fail {
+  color: var(--color-danger);
+}
+
+.settings-doctor-fix-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.settings-doctor-command {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8);
+  padding: var(--space-4) var(--space-8);
+  background: var(--color-bg-subtle);
+  border: 1px solid var(--color-border);
+  border-radius: var(--r-sm);
+  font-size: var(--font-size-sm);
+}
+
+.settings-doctor-command code {
+  min-width: 0;
+  word-break: break-all;
+}
+
+/* ── Comma-separated list setting edited as chips (S-14) ─────────── */
+
+.settings-list-control {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.settings-list-input {
+  flex: 1 1 0;
+  min-width: calc(var(--space-32) * 4);
+}
+
+/* ── Environment setup card (spec 131) ───────────────────────────── */
+
+.settings-env-plan {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--font-size-sm);
+}
+
+.settings-env-plan th {
+  padding: var(--space-4) var(--space-8);
+  text-align: left;
+  font-weight: var(--weight-medium);
+  color: var(--color-fg-muted);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.settings-env-plan td {
+  padding: var(--space-6) var(--space-8);
+  vertical-align: top;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.settings-env-summary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.settings-env-group-title {
+  font-size: var(--font-size-sm);
+  font-weight: var(--weight-semibold);
+}
+
+.settings-env-list {
+  margin: 0;
+  padding-left: var(--space-16);
+  font-size: var(--font-size-sm);
+  color: var(--color-fg-muted);
+}
+
+.settings-env-item {
+  color: var(--color-fg);
+  font-weight: var(--weight-medium);
+}
+
+.settings-env-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: var(--space-8);
+}
+}

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="data:," />
+    <title>Toolbar test harness</title>
+    <!-- The bundled webview CSS (tokens, toolbar, Inter), copied into _css/ by
+         build-playwright-harness.js; run build:webview:debug first. -->
+    <link rel="stylesheet" href="_css/webview.css" />
+    <link rel="stylesheet" href="_css/codicon.css" />
+    <style>
+      body {
+        margin: 0;
+      }
+      /* The editor frame: its width is the webview width in VS Code. */
+      #frame {
+        width: 1280px;
+      }
+      #editor .ProseMirror {
+        outline: none;
+        min-height: 240px;
+        padding: 16px 32px;
+      }
+      *,
+      *::before,
+      *::after {
+        animation: none !important;
+        transition: none !important;
+      }
+    </style>
+  </head>
+  <body data-theme="light">
+    <div id="frame">
+      <div id="editor"></div>
+    </div>
+    <script src="toolbar-harness.js"></script>
+  </body>
+</html>

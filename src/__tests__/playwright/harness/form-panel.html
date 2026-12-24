@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Form — customer-intake.form</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./_css/webview.css" />
+    <link rel="stylesheet" href="./_css/form-panel.css" />
+    <script>
+      window.__posted = [];
+      window.acquireVsCodeApi = function () {
+        return {
+          postMessage: function (msg) {
+            window.__posted.push(msg);
+          },
+        };
+      };
+      window.FLOW_FORM_SAMPLE_SCHEMA = JSON.stringify(
+        {
+          type: "default",
+          id: "Form_1",
+          components: [
+            {
+              type: "textfield",
+              key: "fullName",
+              label: "Full name",
+              validate: { required: true },
+            },
+            {
+              type: "textfield",
+              key: "email",
+              label: "Email",
+            },
+            {
+              type: "select",
+              key: "priority",
+              label: "Priority",
+              values: [
+                { label: "High", value: "high" },
+                { label: "Normal", value: "normal" },
+                { label: "Low", value: "low" },
+              ],
+            },
+            {
+              type: "textarea",
+              key: "notes",
+              label: "Notes",
+            },
+            {
+              type: "button",
+              key: "submit",
+              label: "Submit request",
+              action: "submit",
+            },
+          ],
+        },
+        null,
+        2,
+      );
+      window.FLOW_FORM_BROKEN_SCHEMA =
+        '{"type":"default","components":"broken"}';
+      if (!window.FLOW_FORM_INIT) {
+        const fixture = window.location.hash.replace(/^#/, "");
+        window.FLOW_FORM_INIT = {
+          content:
+            fixture === "broken"
+              ? window.FLOW_FORM_BROKEN_SCHEMA
+              : window.FLOW_FORM_SAMPLE_SCHEMA,
+          requestId: "pw-form",
+          theme: "light",
+          mode: fixture === "file" ? "file" : "block",
+        };
+      }
+    </script>
+  </head>
+  <body data-theme="light">
+    <div id="root"></div>
+    <script src="form-panel-harness.js"></script>
+  </body>
+</html>

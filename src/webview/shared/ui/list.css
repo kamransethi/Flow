@@ -1,0 +1,115 @@
+/* Shared UI primitives: list and list row. Tokens only (see ../tokens). Block prefix: ui-. */
+
+@layer ui {
+.ui-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ui-list-item {
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+.ui-list-item-has-action {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.ui-list-item-has-action > .ui-list-row {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: auto;
+}
+
+.ui-list-row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-8);
+  width: 100%;
+  box-sizing: border-box;
+  padding: var(--space-6) var(--space-8);
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--color-fg);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  text-align: left;
+}
+
+button.ui-list-row {
+  cursor: pointer;
+  transition: background-color var(--dur-fast);
+}
+
+button.ui-list-row:hover,
+button.ui-list-row:focus-visible {
+  background: var(--color-state-hover);
+}
+
+button.ui-list-row:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: -2px;
+}
+
+.ui-list-row-selected {
+  background: var(--color-state-selected);
+}
+
+.ui-list-row-icon {
+  flex: none;
+  margin-top: var(--space-2);
+  color: var(--color-fg-muted);
+}
+
+.ui-list-row-warning .ui-list-row-icon {
+  color: var(--color-warning);
+}
+
+.ui-list-row-danger .ui-list-row-icon {
+  color: var(--color-danger);
+}
+
+.ui-list-row-body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.ui-list-row-primary {
+  overflow-wrap: anywhere;
+}
+
+.ui-list-row-secondary,
+.ui-list-row-meta {
+  color: var(--color-fg-muted);
+  font-size: var(--font-size-xs);
+}
+
+.ui-list-row-meta {
+  flex: none;
+  white-space: nowrap;
+}
+
+.ui-list-heading {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  margin: 0;
+  padding: var(--space-6) var(--space-8);
+  color: var(--color-fg-muted);
+  font-size: var(--font-size-xs);
+  font-weight: var(--weight-semibold);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+}

@@ -1,0 +1,103 @@
+/* Shared UI primitives: field. Tokens only (see ../tokens). Block prefix: ui-. */
+
+@layer ui {
+.ui-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.ui-field-label {
+  font-size: var(--font-size-sm);
+  font-weight: var(--weight-medium);
+  color: var(--color-fg);
+}
+
+.ui-field-required {
+  color: var(--color-danger);
+}
+
+.ui-field-control {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.ui-field-description {
+  font-size: var(--font-size-sm);
+  color: var(--color-fg-muted);
+}
+
+.ui-field-error {
+  font-size: var(--font-size-sm);
+  color: var(--color-danger);
+}
+
+.ui-input,
+.ui-select,
+.ui-textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: var(--control-height);
+  padding: 0 var(--control-padding-x);
+  font: inherit;
+  font-size: var(--control-font-size);
+  color: var(--control-fg);
+  background: var(--control-bg);
+  border: 1px solid var(--control-border);
+  border-radius: var(--control-radius);
+  transition: border-color var(--dur-fast) var(--ease-standard);
+}
+
+.ui-input-sm,
+.ui-select-sm {
+  height: var(--control-h-sm);
+}
+
+.ui-input-md,
+.ui-select-md {
+  height: var(--control-h-md);
+}
+
+.ui-input-lg,
+.ui-select-lg {
+  height: var(--control-h-lg);
+}
+
+.ui-textarea {
+  height: auto;
+  min-height: calc(var(--control-h-md) * 2);
+  padding-top: var(--space-6);
+  padding-bottom: var(--space-6);
+  resize: vertical;
+}
+
+.ui-input::placeholder,
+.ui-textarea::placeholder {
+  color: var(--control-placeholder);
+}
+
+.ui-input:focus-visible,
+.ui-select:focus-visible,
+.ui-textarea:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: -1px;
+  border-color: var(--control-border-focus);
+}
+
+.ui-input-invalid,
+.ui-select-invalid,
+.ui-textarea-invalid {
+  border-color: var(--color-border-danger);
+}
+
+.ui-input:disabled,
+.ui-select:disabled,
+.ui-textarea:disabled {
+  color: var(--color-fg-disabled);
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+}

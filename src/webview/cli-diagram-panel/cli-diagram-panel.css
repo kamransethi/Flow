@@ -1,0 +1,100 @@
+/* Preview-first custom editor for CLI diagram files (.d2, .dot, .gv). */
+
+@layer features {
+  .cli-diagram-editor {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    box-sizing: border-box;
+    background: var(--color-bg);
+    color: var(--color-fg);
+  }
+
+  .cli-diagram-editor > .ui-panel-shell {
+    flex: 1;
+    min-height: 0;
+  }
+
+  .cli-diagram-body {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-12);
+    height: 100%;
+    min-height: 0;
+    padding: var(--space-12);
+    overflow: hidden;
+    box-sizing: border-box;
+  }
+
+  .cli-diagram-editor.is-editing-source .cli-diagram-body {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .cli-diagram-preview-pane,
+  .cli-diagram-source-pane {
+    min-height: 0;
+    overflow: auto;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+  }
+
+  .cli-diagram-preview-pane {
+    align-items: stretch;
+    justify-content: flex-start;
+  }
+
+  .cli-diagram-source-pane[hidden] {
+    display: none;
+  }
+
+  .cli-diagram-source {
+    flex: 1;
+    min-height: 0;
+    resize: none;
+    padding: var(--space-8);
+    font-family: var(--font-mono);
+    font-size: var(--font-size-sm);
+    background: var(--color-bg-input);
+    color: var(--color-fg);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    box-sizing: border-box;
+  }
+
+  .cli-diagram-preview-pane .cli-diagram-render-block {
+    min-height: 100px;
+    display: flex;
+    justify-content: center;
+    transform: scale(var(--cli-zoom, 1));
+    transform-origin: top center;
+  }
+
+  .cli-diagram-preview-pane .cli-diagram-svg {
+    max-width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  .cli-diagram-status {
+    color: var(--color-fg-muted);
+    font-size: var(--font-size-sm);
+  }
+
+  .cli-diagram-zoom-readout {
+    min-width: 48px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .cli-diagram-error-detail {
+    margin: 0;
+    padding: var(--space-8);
+    overflow: auto;
+    white-space: pre-wrap;
+    font-family: var(--font-mono);
+    font-size: var(--font-size-sm);
+    color: var(--color-fg-muted);
+    background: var(--color-bg-subtle);
+    border-radius: var(--radius-sm);
+  }
+}

@@ -1,0 +1,198 @@
+/* BPMN panel shell. bpmn-js styles are imported in the widgets layer. */
+@import "../shared/layers.css";
+@import "bpmn-js/dist/assets/diagram-js.css" layer(widgets);
+@import "bpmn-js/dist/assets/bpmn-js.css" layer(widgets);
+@import "bpmn-js/dist/assets/bpmn-font/css/bpmn.css" layer(widgets);
+
+@layer features {
+.bpmn-panel-root {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  background: var(--color-bg);
+  color: var(--color-fg);
+  font-family: var(--font-sans);
+}
+
+.bpmn-panel-root .ui-panel-shell-body {
+  display: flex;
+  flex-direction: column;
+}
+
+.bpmn-panel-error {
+  padding: var(--space-8) var(--space-12) 0;
+  flex-shrink: 0;
+}
+
+.bpmn-panel-canvas {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
+}
+
+#bpmn-canvas {
+  width: 100%;
+  height: 100%;
+}
+
+.bpmn-toolbar {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-8);
+  background: var(--color-bg-raised);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.bpmn-toolbar-group {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.bpmn-toolbar-group + .bpmn-toolbar-group {
+  padding-left: var(--space-4);
+  border-left: 1px solid var(--color-border-subtle);
+}
+
+.bpmn-toolbar-anchor {
+  display: inline-flex;
+}
+
+.bpmn-toolbar-zoom {
+  min-width: 48px;
+  height: var(--control-h-sm);
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--color-fg-muted);
+  font-family: inherit;
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+}
+
+.bpmn-toolbar-zoom:hover:not(:disabled) {
+  background: var(--color-hover);
+  color: var(--color-fg);
+}
+
+.bpmn-toolbar-zoom:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 1px;
+}
+
+.bpmn-toolbar-zoom:disabled {
+  color: var(--color-fg-disabled);
+  cursor: not-allowed;
+}
+
+.bpmn-color-grid {
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+  gap: var(--space-4);
+}
+
+.bpmn-color-swatch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-h-sm);
+  height: var(--control-h-sm);
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--r-sm);
+  background: transparent;
+  cursor: pointer;
+}
+
+.bpmn-color-swatch:hover {
+  background: var(--color-hover);
+}
+
+.bpmn-color-swatch:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 1px;
+}
+
+.bpmn-color-swatch[aria-pressed="true"] {
+  border-color: var(--color-accent-solid);
+  background: var(--color-selected);
+}
+
+.bpmn-color-dot {
+  display: block;
+  width: var(--space-16);
+  height: var(--space-16);
+  border: 2px solid var(--color-border-strong);
+  border-radius: var(--r-sm);
+  box-sizing: border-box;
+}
+
+.bpmn-popover-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  min-width: 240px;
+}
+
+.bpmn-popover-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.bpmn-popover-label {
+  font-size: var(--font-size-sm);
+  font-weight: var(--weight-medium);
+  color: var(--color-fg);
+}
+
+.bpmn-popover-hint {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-fg-muted);
+}
+
+.bpmn-popover-error {
+  font-size: var(--font-size-sm);
+  color: var(--color-danger);
+}
+
+.bpmn-popover-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-4);
+}
+
+.bpmn-link-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--space-20);
+  height: var(--space-20);
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--r-full);
+  background: var(--color-accent-solid);
+  color: var(--color-fg-on-accent);
+  font-family: inherit;
+  font-size: var(--font-size-sm);
+  line-height: 1;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+
+.bpmn-link-badge:hover {
+  background: var(--color-accent-solid-hover);
+}
+
+.bpmn-link-badge:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 1px;
+}
+}

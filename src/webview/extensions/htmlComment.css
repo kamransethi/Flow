@@ -1,0 +1,23 @@
+/* HTML comment nodes (htmlComment.ts). */
+
+@layer features {
+/* ── HTML Comment preservation: a neutral, italic mono chip (content review 7.5) ── */
+
+.html-comment-node {
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+  font-style: italic;
+  line-height: inherit;
+  color: var(--color-fg-muted);
+  padding: 0 var(--space-4);
+  border-radius: var(--r-sm);
+  background-color: var(--color-bg-subtle);
+  white-space: pre-wrap;
+}
+
+.html-comment-block {
+  display: block;
+  padding: var(--space-2) var(--space-8);
+  margin: 0.4em 0;
+}
+}

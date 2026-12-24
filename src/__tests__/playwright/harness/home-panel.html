@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Flow Home Harness</title>
+    <!-- Real compiled CSS: same bytes the webview loads. -->
+    <link rel="stylesheet" href="./_css/home-panel.css" />
+    <script>
+      // Stand-in for VS Code's webview API: records what the panel posts to
+      // the host so specs can assert on it.
+      window.__posted = [];
+      window.acquireVsCodeApi = function () {
+        return {
+          postMessage: function (msg) {
+            window.__posted.push(msg);
+          },
+        };
+      };
+      var theme = new URLSearchParams(location.search).get("theme") || "light";
+      document.documentElement.setAttribute("data-theme", theme);
+      // Flow theme mode (homePanelTheme "flow"), so the theme broadcast applies.
+      window.FLOW_HOME_INIT = { theme: theme, source: "flow" };
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script src="home-panel-harness.js"></script>
+  </body>
+</html>

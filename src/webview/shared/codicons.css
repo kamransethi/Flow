@@ -1,0 +1,5 @@
+/* Codicons in the vendor cascade layer, so Flow CSS sizes and colours icons
+   by layer, not by out-specifying `.codicon[class*='codicon-']`
+   (shared/layers.css). Import this instead of the package's codicon.css. */
+@import "./layers.css";
+@import "@vscode/codicons/dist/codicon.css" layer(vendor);

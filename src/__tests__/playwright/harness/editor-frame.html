@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="data:," />
+    <title>Editor frame alignment harness</title>
+    <!-- Real compiled webview CSS: production editor frame, paper and Properties panel. -->
+    <link rel="stylesheet" href="_css/webview.css" />
+    <link rel="stylesheet" href="_css/codicon.css" />
+    <style>
+      html,
+      body {
+        margin: 0;
+      }
+      *,
+      *::before,
+      *::after {
+        animation: none !important;
+        transition: none !important;
+      }
+    </style>
+  </head>
+  <body data-theme="light">
+    <header class="flow-titlebar">
+      <span class="flow-brandmark" aria-hidden="true"></span>
+      <div class="flow-doc-id">
+        <span class="flow-doc-name">sample.md</span>
+      </div>
+      <span class="flow-title-spacer"></span>
+    </header>
+    <div class="formatting-toolbar">
+      <div class="toolbar-shell">
+        <div class="toolbar-row" role="toolbar" aria-label="Formatting"></div>
+      </div>
+    </div>
+    <div class="editor-layout">
+      <div class="toc-pane-mount">
+        <aside
+          class="ui-side-panel ui-side-panel-right inspector toc-pane is-open"
+          aria-label="Properties"
+        >
+          <header class="ui-side-panel-header">
+            <h2 class="ui-side-panel-title">Properties</h2>
+            <div class="ui-side-panel-actions">
+              <button
+                class="ui-side-panel-close"
+                type="button"
+                aria-label="Close Properties"
+              ></button>
+            </div>
+          </header>
+          <div class="ui-side-panel-body"></div>
+        </aside>
+      </div>
+      <div class="editor-surface">
+        <div class="editor-paper">
+          <div class="editor-meta-bar">
+            <div class="editor-meta-stats">
+              <span class="meta-part">Updated today</span>
+            </div>
+          </div>
+          <div id="editor" class="markdown-editor">
+            <p>Body text.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <footer class="flow-statusbar">
+      <span class="flow-status-item">0 words</span>
+    </footer>
+    <script>
+      // Mirror editor.ts: --toolbar-height tracks the measured ribbon height.
+      const toolbar = document.querySelector(".formatting-toolbar");
+      document.documentElement.style.setProperty(
+        "--toolbar-height",
+        toolbar.getBoundingClientRect().height + "px",
+      );
+    </script>
+  </body>
+</html>

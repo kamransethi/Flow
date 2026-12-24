@@ -1,0 +1,165 @@
+/* Flow Spreadsheet Panel — shell styles.
+   IronCalc's own stylesheet is imported below in the widgets layer.
+   All colors reference Flow design tokens from tokens.css. */
+@import "../shared/layers.css";
+@import "@ironcalc/workbook/style.css" layer(widgets);
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    font-size: var(--font-size-base);
+    background-color: var(--color-bg);
+    color: var(--color-fg);
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+}
+
+@layer features {
+  /* ── Root container ─────────────────────────────────────────────────────── */
+  #root {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  .spreadsheet-error-page .ui-panel-shell-body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-24);
+  }
+
+  /* ── IronCalc container ─────────────────────────────────────────────────── */
+  #ironcalc-root {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* IronCalc renders its own root div — make it fill the container */
+  #ironcalc-root > div {
+    height: 100%;
+  }
+
+  /* ── IronCalc UI overrides ──────────────────────────────────────────────── */
+  /* This is the only font rule for the IronCalc chrome (toolbar, menus,
+   dropdowns, inputs) — everything else defers to @ironcalc/workbook's own
+   stylesheet (imported in index.tsx). It's not a Flow customization: it
+   patches a real gap in that stylesheet, not a design choice of ours.
+   Every one of those elements reads font-family from IronCalc's own
+   `--typography-font-family` variable, which their .ic-root rule defines as
+   a bare `"Inter"` with NO fallback fonts. IronCalc's hosted app works
+   because they load the Inter webfont themselves. Flow does bundle Inter
+   (shared/fonts.css, @fontsource/inter) for the editor, settings, PDF and
+   graph panels, but this panel's bundle does not import that stylesheet, so
+   "Inter" never resolves here: with zero fallback, the browser drops to its absolute
+   default font,
+   which is commonly serif. IronCalc's *other* font variable
+   (--palette-sheet-default-cell-font-family, used for cell content) already
+   ships the correct fallback chain. We're just applying that same chain to
+   --typography-font-family, matching IronCalc's own convention instead of
+   inventing one. */
+  .ic-root {
+    --typography-font-family: "Inter", "Adjusted Arial Fallback", sans-serif;
+  }
+
+  /* ── Flow dark mapping ──────────────────────────────────────────────────── */
+  /* IronCalc ships a light palette only. In Flow dark, point its palette
+   variables at Flow tokens so the grid, headers, toolbar, menus and dialogs
+   follow the theme. Flow light is left on IronCalc's own palette. The grey
+   ramp is inverted (50 lightest surface -> 900 strongest text), and white and
+   black swap roles (surface and text), so every pairing IronCalc builds from
+   them keeps its contrast. Cell fonts and the accent stay IronCalc's. */
+  [data-theme="dark"] .ic-root {
+    --palette-common-white: var(--color-bg-raised);
+    --palette-common-black: var(--color-fg);
+    --palette-grey-50: var(--color-bg-sidebar);
+    --palette-grey-100: var(--color-hover);
+    --palette-grey-200: var(--color-bg-controls);
+    --palette-grey-300: var(--color-border);
+    --palette-grey-400: var(--color-fg-disabled);
+    --palette-grey-500: var(--color-fg-subtle);
+    --palette-grey-600: var(--color-fg-muted);
+    --palette-grey-700: var(--color-fg-muted);
+    --palette-grey-800: var(--color-fg);
+    --palette-grey-900: var(--color-fg);
+    --palette-sheet-default-text-color: var(--color-fg);
+    --palette-sheet-grid-color: var(--color-border);
+    --palette-sheet-grid-separator-color: var(--color-border);
+    --palette-sheet-header-background: var(--color-bg-sidebar);
+    --palette-sheet-header-corner-background: var(--color-bg-sidebar);
+    --palette-sheet-header-border-color: var(--color-border);
+    --palette-sheet-header-text-color: var(--color-fg);
+    --palette-sheet-header-selected-background: var(--color-selected);
+    --palette-sheet-header-selected-color: var(--color-fg);
+    --palette-sheet-header-full-selected-background: var(--color-selected);
+    --palette-sheet-header-global-selector-color: var(--color-border-strong);
+    --palette-sheet-outline-background-color: var(--color-accent-subtle);
+    --palette-sheet-outline-color: var(--color-accent);
+  }
+
+  /* Hide sheet tabs footer — only the direct-parent row of the Add sheet button */
+  #ironcalc-root div:has(> button[title="Add sheet"]) {
+    display: none;
+  }
+
+  /* Hide ironcalc.com attribution link */
+  a[href*="ironcalc.com"] {
+    display: none;
+  }
+
+  /* ── Formula reference (inside the shared Dialog) ─────────────────────── */
+  .sheet-help-intro {
+    margin: 0 0 var(--space-12);
+    font-size: var(--font-size-sm);
+    color: var(--color-fg-muted);
+  }
+
+  .sheet-help-body {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-16);
+    max-height: 60vh;
+    overflow-y: auto;
+  }
+
+  .sheet-help-category h3 {
+    font-size: var(--font-size-xs);
+    font-weight: var(--weight-semibold);
+    color: var(--color-fg-muted);
+    margin: 0 0 var(--space-6);
+    padding-bottom: var(--space-4);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .sheet-help-row {
+    display: flex;
+    gap: var(--space-8);
+    padding: var(--space-2) 0;
+    font-size: var(--font-size-sm);
+  }
+
+  .sheet-help-row code {
+    font-family: var(--font-mono);
+    color: var(--color-fg);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .sheet-help-row span {
+    color: var(--color-fg-muted);
+  }
+}

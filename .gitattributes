@@ -1,0 +1,3 @@
+# Keep text files LF in every checkout (Windows worktrees too) so linters,
+# generators and hooks see the same bytes as macOS and Linux.
+* text=auto eol=lf

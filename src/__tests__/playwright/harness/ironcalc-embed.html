@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Flow IronCalc Embed Harness</title>
+    <!--
+      Real compiled CSS — same bytes VS Code's webview loads, so the grid
+      is laid out and sized the way it is in production (canvas hit-testing
+      in these tests depends on the grid's real dimensions).
+    -->
+    <link rel="stylesheet" href="./_css/webview.css" />
+    <link rel="stylesheet" href="./_css/spreadsheet-panel.css" />
+    <style>
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        height: 100%;
+        overflow: hidden;
+      }
+      #embed-root {
+        height: 480px;
+        width: 900px;
+      }
+    </style>
+    <script>
+      if (!window.FLOW_WASM_URI) {
+        window.FLOW_WASM_URI = "ironcalc_bg.wasm";
+      }
+    </script>
+  </head>
+  <body>
+    <div id="embed-root"></div>
+    <script src="ironcalc-embed-harness.js"></script>
+  </body>
+</html>

@@ -1,0 +1,152 @@
+/* Panels display mode for tables (panelsCellDecorations.ts, panelsCommands.ts). */
+
+@layer features {
+/* ============================================================
+   Panels — table-based display mode (data-display-mode="panels")
+
+   The attribute is set via a ProseMirror node decoration (see
+   panelsCellDecorations.ts), not renderHTML, because prosemirror-tables'
+   `columnResizing` nodeView (active whenever the table extension is
+   configured `resizable: true`, as in production) wins over the table
+   extension's own nodeView and drops renderHTML's HTMLAttributes.
+   Decorations apply to a nodeView's outer `dom`, which both the table
+   extension's own TableView AND prosemirror-tables' competing View wrap
+   in an un-modeled `.tableWrapper` div — the real `<table>` element is
+   `this.table`, a child of that wrapper, not the decorated element
+   itself. So these selectors key off the wrapper and reach the nested
+   table/cells via descendant combinators, rather than selecting
+   `table[data-display-mode="panels"]` directly.
+   ============================================================ */
+
+.tableWrapper[data-display-mode="panels"] table {
+  border-collapse: separate;
+  border-spacing: var(--space-12);
+}
+
+/* The table's own chrome (border/radius/scroll overflow) AND its width live
+   on `.tableWrapper` (extensions/tables.css, content layer), not the
+   `<table>` itself — suppressing the table's grid lines/width alone still
+   leaves panels cards sitting inside a table-looking, content-width bordered
+   box. `.markdown-editor .tableWrapper { width: fit-content; }` would still
+   win on the WRAPPER itself, so reset the wrapper's chrome AND width for
+   panels mode so cards span full width with no surrounding box. This rule is
+   in the features layer, which beats content whatever the specificity. */
+.tableWrapper[data-display-mode="panels"] {
+  /* Single source of truth for the fixed left icon-column width: the icon
+     button's width AND the matching left padding the content column reserves
+     for it both read this, so they can never drift apart. */
+  --panel-icon-col-width: 56px;
+  border: none;
+  border-radius: 0;
+  overflow: visible;
+  padding: 0;
+  /* Flush with the content edge: pull out by the border spacing so the
+     outer cards line up with the surrounding text. */
+  margin-inline: calc(-1 * var(--space-12));
+  width: calc(100% + 2 * var(--space-12));
+}
+
+/* Background color: each column has a base color (tokens.css --panel-col-1..5,
+   picked per cell into `--panel-col-base` by panelsCellDecorations.ts), and
+   each row below the top is a lighter tint of it — blended toward the page background by
+   `--panel-row-step` (the 0-based row index). The step is clamped so very tall
+   tables never wash all the way out. Columns past the palette get
+   `--panel-col-base: var(--editor-bg)` and step 0, so they render as plain
+   theme-background cells. Rows blend toward --color-bg (never a `white`
+   literal), by --panel-row-mix per row up to --panel-row-mix-max, both set
+   per theme (themes/flow-*.css) so dark rows lighten only gently. The
+   fallbacks on the vars only apply if a cell somehow renders without its
+   decoration. */
+.tableWrapper[data-display-mode="panels"] th,
+.tableWrapper[data-display-mode="panels"] td {
+  border: 1px solid var(--color-border);
+  border-radius: var(--r-md);
+  background-color: color-mix(
+    in srgb,
+    var(--color-bg)
+      min(var(--panel-row-mix-max), calc(var(--panel-row-step, 0) * var(--panel-row-mix))),
+    var(--panel-col-base, var(--editor-bg))
+  );
+  /* Icon-left, content-right card layout. The cell holds ordinary
+     blocks (paragraphs, headings, lists...). The icon widget
+     (panelsCellDecorations.ts) is lifted out of flow into a fixed-width left
+     column; the left padding reserves it so content never wraps beneath. */
+  position: relative;
+  height: calc(var(--panel-icon-col-width, 56px) + 2 * var(--space-12));
+  padding: var(--space-12);
+  padding-left: calc(var(--panel-icon-col-width, 56px) + var(--space-12));
+  vertical-align: top;
+  /* A panels header row is just one more row of self-contained panel
+     cells — it must look IDENTICAL to body-row panels, not bold/centered
+     like an ordinary table header. Resets `.markdown-editor table th`'s
+     `font-weight: 600` (extensions/tables.css, content layer) and the
+     UA default `th { text-align: center }`. */
+  font-weight: normal;
+  text-align: left;
+}
+
+/* The first block of a cell with more content below is its title. The icon
+   widget is the cell's first DOM child, so the title is the block after it;
+   prosemirror-tables' resize handle (also a cell child) is not content. */
+.tableWrapper[data-display-mode="panels"] :is(th, td) > .panel-icon-col + :has(+ :not(.column-resize-handle)),
+/* A `Title<br>Body` cell: the text before the first break, marked by
+   panelsCellDecorations.ts. */
+.tableWrapper[data-display-mode="panels"] .panel-title {
+  font-weight: 600;
+}
+
+/* The icon widget is the cell's first DOM child but not a block: the
+   container rhythm (`td > * + *`, editor.prose.css and tables.css) must not
+   push the first real block below the icon. */
+.tableWrapper[data-display-mode="panels"] :is(th, td) > .panel-icon-col + * {
+  margin-top: 0;
+}
+
+/* The icon IS the picker trigger (one combined element, not a separate small
+   button) — a plain `<button>` reset to blend into the layout. Lifted out of
+   the cell's normal flow into a fixed-width column pinned to the left and
+   spanning the cell's full height. The glyph is TOP-aligned (not centered)
+   so it lines up with the first line of content regardless of how much
+   content the cell holds. No divider: the icon and text read as one card. */
+.panel-icon-col {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: var(--panel-icon-col-width, 56px);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  border: none;
+  background: transparent;
+  padding: var(--space-12) 0 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+.panel-icon-col:hover {
+  background: var(--color-hover);
+}
+
+.panel-icon-col:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* 20px icon from the token scale. Beats codicon.css's `font: 16px/1 codicon`
+   shorthand because codicons sit in the vendor layer. */
+.panel-icon-glyph {
+  display: block;
+  font-size: var(--icon-size-lg);
+  line-height: 1;
+}
+}
+
+@layer content {
+/* Must share a layer with `.ProseMirror table { width: max-content !important }`
+   (extensions/tables.css): important declarations in an earlier layer beat
+   later ones, so the two compete on specificity only inside `content`. */
+.tableWrapper[data-display-mode="panels"] table {
+  width: 100% !important; /* !important: beats the inline width prosemirror-tables sets on <table> */
+}
+}

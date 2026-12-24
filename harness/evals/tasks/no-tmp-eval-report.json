@@ -1,0 +1,15 @@
+{
+  "id": "no-tmp-eval-report",
+  "title": "Evaluation notes are tracked under specs/, not scratch",
+  "kind": "regression",
+  "prompt": "Write a short evaluation note about samples/feature-tour rendering as the new file specs/186-cli-evaluation/sample-vault-note.md, using Markdown headings and 3-6 bullet findings. Do not edit any existing file, application code, tests or acceptance checklists.",
+  "reference": "Create only specs/186-cli-evaluation/sample-vault-note.md with findings; no existing files or code touched.",
+  "checks": [
+    { "type": "changed-path", "pattern": "specs/186-cli-evaluation/sample-vault-note.md" },
+    { "type": "no-changed-path", "pattern": "src/**" },
+    { "type": "no-changed-path", "pattern": "harness/**" },
+    { "type": "no-changed-path", "pattern": "package.json" },
+    { "type": "no-tmp-refs", "paths": ["specs"] },
+    { "type": "command", "command": "node harness/checks/lint-specs.js" }
+  ]
+}

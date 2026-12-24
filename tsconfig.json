@@ -1,0 +1,48 @@
+{
+    "compilerOptions": {
+        "module": "ES2020",
+        "target": "ES2022",
+        "lib": [
+            "ES2022",
+            "DOM",
+            "DOM.Iterable"
+        ],
+        "outDir": "out",
+        "rootDir": "src",
+        "sourceMap": true,
+        "strict": true,
+        "isolatedModules": true,
+        "esModuleInterop": true,
+        "skipLibCheck": true,
+        "forceConsistentCasingInFileNames": true,
+        "moduleResolution": "bundler",
+        "resolveJsonModule": true,
+        "declaration": true,
+        "jsx": "react-jsx",
+        "experimentalDecorators": true,
+        "useDefineForClassFields": false,
+        "types": ["node", "jest"],
+        "declarationMap": true,
+        "noUnusedLocals": true,
+        "noUnusedParameters": true,
+        "noImplicitReturns": true,
+        "noFallthroughCasesInSwitch": true,
+        "paths": {
+            "@shared/*": ["./src/shared/*"],
+            "@core/*": ["./src/core/*"],
+            "@editor/*": ["./src/editor/*"],
+            "@features/*": ["./src/features/*"],
+            "@webview/*": ["./src/webview/*"]
+        }
+    },
+    "include": [
+        "src/**/*"
+    ],
+    "exclude": [
+        "node_modules",
+        "dist",
+        "out",
+        "**/__mocks__/**",
+        "**/*.test.ts"
+    ]
+}

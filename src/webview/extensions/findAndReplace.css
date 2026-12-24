@@ -1,0 +1,16 @@
+/* Find and replace result decorations (findAndReplace.ts). */
+
+@layer features {
+/* Search result decorations; the find bar itself is shared/ui/find-bar.css.
+   Matches: yellow tint. Current match: orange tint plus a 1px ring
+   (content review 7.6; colours in themes/flow-*.css). */
+.find-and-replace-result {
+  background-color: var(--search-result-bg);
+  border-radius: var(--ui-radius-xs);
+}
+
+.find-and-replace-result-current {
+  background-color: var(--search-result-current-bg);
+  box-shadow: var(--search-result-current-ring);
+}
+}

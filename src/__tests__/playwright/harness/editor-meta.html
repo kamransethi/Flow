@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="data:," />
+    <title>Editor page meta harness</title>
+    <link rel="stylesheet" href="_css/webview.css" />
+    <link rel="stylesheet" href="_css/codicon.css" />
+    <style>
+      html,
+      body {
+        margin: 0;
+      }
+      .editor-layout {
+        min-height: 100vh;
+      }
+      *,
+      *::before,
+      *::after {
+        animation: none !important;
+        transition: none !important;
+        caret-color: transparent !important;
+      }
+    </style>
+  </head>
+  <body data-theme="light">
+    <div class="editor-layout">
+      <div class="editor-surface">
+        <div id="editor" class="markdown-editor">
+          <h1>Note management: requirements</h1>
+          <p>Everything a team needs to capture, link and file notes in three steps — without losing a single backlink.</p>
+        </div>
+      </div>
+    </div>
+    <script>
+      if (!window.gptAiIconAssetsBaseUri) {
+        window.gptAiIconAssetsBaseUri = "icons";
+      }
+    </script>
+    <script src="editor-meta-harness.js"></script>
+  </body>
+</html>

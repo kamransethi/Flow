@@ -1,0 +1,51 @@
+# Dependencies
+node_modules
+
+# Build outputs (never committed)
+dist/
+out/
+build/
+releases/
+*.vsix
+src/webview/editor.generated.css
+src/webview/*/*.generated.css
+
+# Docs build outputs
+docs/site/.vitepress/dist/
+docs/site/.vitepress/cache/
+
+# Playwright harness build outputs (sources and fixture HTML are tracked)
+src/__tests__/playwright/harness/*-harness.js
+src/__tests__/playwright/harness/*-harness.js.map
+src/__tests__/playwright/harness/excalidraw-harness.css
+src/__tests__/playwright/harness/excalidraw-harness.css.map
+src/__tests__/playwright/harness/ironcalc_bg.wasm
+src/__tests__/playwright/harness/excalidraw-assets/
+
+# Test and coverage output
+coverage/
+test-output/
+test-results/
+playwright-report/
+.vscode-test/
+
+# Local scratch and agent worktrees
+tmp/
+.tmp/
+/.vitepress/
+.opencode/worktrees/
+.codegraph/
+.understand-anything/
+src/.understand-anything/
+
+# Secrets
+.env
+*.env
+CREDENTIALS.env
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Local vendored files
+vendor/

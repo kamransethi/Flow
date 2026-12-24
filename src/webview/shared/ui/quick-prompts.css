@@ -1,0 +1,142 @@
+/* Settings page: Quick prompts manager. Tokens only (see ../tokens). Block prefix: ui-. */
+
+@layer ui {
+.ui-quick-prompts-intro {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  line-height: var(--lh-body);
+  color: var(--color-fg-muted);
+}
+
+.ui-quick-prompts-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.ui-quick-prompts-filter {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8);
+  min-width: 0;
+}
+
+.ui-quick-prompts-filter .ui-input {
+  flex: 1 1 calc(var(--space-32) * 4);
+  min-width: calc(var(--space-32) * 3);
+}
+
+.ui-quick-prompts-toolbar-spacer {
+  flex: 1 1 auto;
+}
+
+.ui-quick-prompts-count {
+  font-size: var(--font-size-sm);
+  color: var(--color-fg-muted);
+  white-space: nowrap;
+}
+
+.ui-quick-prompts-status:empty {
+  display: none;
+}
+
+.ui-quick-prompts-empty-action {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-8);
+  padding: 0 var(--space-16) var(--space-24);
+}
+
+.ui-quick-prompt {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-12);
+  padding: var(--space-12) var(--space-16);
+}
+
+.ui-quick-prompt[data-disabled="true"] .ui-quick-prompt-icon,
+.ui-quick-prompt[data-disabled="true"] .ui-quick-prompt-name,
+.ui-quick-prompt[data-disabled="true"] .ui-quick-prompt-excerpt {
+  color: var(--color-fg-disabled);
+}
+
+.ui-quick-prompt-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--space-20);
+  height: var(--space-20);
+  margin-top: var(--space-2);
+  color: var(--color-fg);
+}
+
+.ui-quick-prompt-body {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.ui-quick-prompt-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-6);
+}
+
+.ui-quick-prompt-name {
+  font-size: var(--font-size-md);
+  font-weight: var(--weight-medium);
+  color: var(--color-fg);
+}
+
+.ui-quick-prompt-excerpt {
+  margin-top: var(--space-2);
+  overflow: hidden;
+  font-size: var(--font-size-sm);
+  color: var(--color-fg-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ui-quick-prompt-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.ui-quick-prompt-editor {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  padding: var(--space-16);
+  background: var(--color-bg);
+}
+
+.ui-quick-prompt-editor-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-12);
+}
+
+.ui-quick-prompt-editor-icon {
+  display: flex;
+  flex-direction: column;
+  flex: none;
+  gap: var(--space-4);
+}
+
+.ui-quick-prompt-editor-name {
+  flex: 1 1 calc(var(--space-32) * 5);
+  min-width: 0;
+}
+
+.ui-quick-prompt-editor-scope {
+  flex: 1 1 calc(var(--space-32) * 5);
+  min-width: 0;
+}
+}

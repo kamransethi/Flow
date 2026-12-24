@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="data:," />
+    <title>Wide page margins harness</title>
+    <link rel="stylesheet" href="_css/webview.css" />
+    <style>
+      html,
+      body {
+        margin: 0;
+      }
+      *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+      }
+    </style>
+  </head>
+  <body data-theme="light">
+    <div class="editor-surface">
+      <div class="editor-paper">
+        <div class="editor-meta-bar">
+          <div class="editor-meta-stats">
+            <span class="meta-part">Updated today</span>
+            <span class="meta-part">727 words</span>
+            <span class="meta-part">4 min read</span>
+          </div>
+        </div>
+        <div class="markdown-editor">
+          <h1>ADR 0009 — Agent documentation, recipes and doc lints</h1>
+          <p>
+            Wide pages keep roomy margins on both sides and at the top and
+            bottom, like a Word medium-margin page, while narrow pages keep the
+            compact margins.
+          </p>
+        </div>
+      </div>
+    </div>
+    <script src="page-margins-harness.js"></script>
+  </body>
+</html>

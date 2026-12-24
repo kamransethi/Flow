@@ -1,0 +1,141 @@
+/*
+ * dmn-js paints DRD shapes with SVG presentation attributes and styles its
+ * tables through the --bio-* token layer. Map that layer onto Flow tokens and
+ * override the SVG presentation attributes, which need !important. Export
+ * (saveSVG) serialises the DOM without this stylesheet, so saved previews keep
+ * the vendor light rendering.
+ */
+
+@layer features {
+.dmn-panel-root .bio-theme-parent {
+  --bio-surface: var(--color-bg);
+  --bio-surface-subtle: var(--color-bg-raised);
+  --bio-surface-medium: var(--color-hover);
+  --bio-text: var(--color-fg);
+  --bio-text-subtle: var(--color-fg-muted);
+  --bio-text-subtlest: var(--color-fg-muted);
+  --bio-text-on-primary: var(--color-fg-on-accent);
+  --bio-text-on-inverted: var(--color-bg);
+  --bio-border: var(--color-border);
+  --bio-primary: var(--color-accent-solid);
+  --bio-primary-hover: var(--color-accent-solid-hover);
+  --bio-neutral: var(--color-fg-muted);
+  --bio-danger: var(--color-danger);
+  --bio-danger-text: var(--color-danger);
+  --bio-danger-surface-subtle: var(--color-bg-raised);
+  --bio-focus: var(--color-focus);
+  --bio-focus-ring: var(--color-selected);
+  --bio-focus-ring-danger: var(--color-selected);
+  --bio-shadow-subtle: var(--shadow-color-soft);
+  --bio-canvas-accent: var(--color-accent-solid);
+  --bio-radius-sm: var(--r-sm);
+  --bio-radius-md: var(--r-md);
+  --bio-radius-lg: var(--r-lg);
+}
+
+.dmn-panel-root .dmn-panel-canvas,
+.dmn-panel-root #dmn-canvas,
+.dmn-panel-root #dmn-canvas .djs-container,
+.dmn-panel-root #dmn-canvas svg {
+  background: var(--color-bg);
+}
+
+.dmn-panel-root #dmn-canvas .djs-element .djs-visual > :is(rect, circle, ellipse, polygon, path, polyline) {
+  stroke: var(--color-fg-muted) !important; /* !important: dmn-js sets SVG presentation attributes */
+}
+
+.dmn-panel-root #dmn-canvas .djs-element .djs-visual > :is(rect, circle, ellipse, polygon) {
+  fill: var(--color-bg-raised) !important; /* !important: dmn-js sets SVG presentation attributes */
+}
+
+.dmn-panel-root #dmn-canvas .djs-element .djs-visual text,
+.dmn-panel-root #dmn-canvas .djs-element .djs-visual tspan {
+  fill: var(--color-fg) !important; /* !important: dmn-js sets SVG presentation attributes */
+}
+
+.dmn-panel-root #dmn-canvas marker path {
+  fill: var(--color-fg-muted) !important; /* !important: dmn-js sets SVG presentation attributes */
+  stroke: var(--color-fg-muted) !important; /* !important: dmn-js sets SVG presentation attributes */
+}
+
+.dmn-panel-root #dmn-canvas .djs-outline {
+  stroke: var(--color-accent-solid);
+}
+
+.dmn-panel-root #dmn-canvas .djs-direct-editing-parent,
+.dmn-panel-root #dmn-canvas .djs-direct-editing-content {
+  background: var(--color-bg-input);
+  color: var(--color-fg);
+  border-color: var(--color-focus);
+}
+
+.dmn-panel-root #dmn-canvas .djs-palette,
+.dmn-panel-root #dmn-canvas .djs-popup,
+.dmn-panel-root #dmn-canvas .djs-context-pad .entry,
+.dmn-panel-root #dmn-canvas .djs-minimap,
+.dmn-panel-root #dmn-canvas .djs-search-container,
+.dmn-panel-root #dmn-canvas .djs-search-results {
+  background: var(--color-bg-raised);
+  border-color: var(--color-border);
+  color: var(--color-fg);
+}
+
+.dmn-panel-root #dmn-canvas .djs-palette .entry,
+.dmn-panel-root #dmn-canvas .djs-popup .entry,
+.dmn-panel-root #dmn-canvas .djs-popup-label,
+.dmn-panel-root #dmn-canvas .djs-popup-title,
+.dmn-panel-root #dmn-canvas .djs-context-pad .entry,
+.dmn-panel-root #dmn-canvas .djs-search-result {
+  color: var(--color-fg);
+}
+
+.dmn-panel-root #dmn-canvas .djs-palette .entry:hover,
+.dmn-panel-root #dmn-canvas .djs-popup .entry:hover,
+.dmn-panel-root #dmn-canvas .djs-context-pad .entry:hover,
+.dmn-panel-root #dmn-canvas .djs-search-result:hover,
+.dmn-panel-root #dmn-canvas .djs-search-result-selected {
+  background: var(--color-hover);
+}
+
+.dmn-panel-root #dmn-canvas .djs-search-input input {
+  background: var(--color-bg-input);
+  color: var(--color-fg);
+  border-color: var(--color-border);
+}
+
+.dmn-panel-root #dmn-canvas .djs-search-input input:focus {
+  border-color: var(--color-focus);
+  background: var(--color-bg-input);
+}
+
+.dmn-panel-root #dmn-canvas .djs-search-result-primary {
+  color: var(--color-fg);
+}
+
+.dmn-panel-root #dmn-canvas .djs-search-result-secondary {
+  color: var(--color-fg-muted);
+}
+
+.dmn-panel-root #dmn-canvas .djs-palette .separator,
+.dmn-panel-root #dmn-canvas .djs-popup-header,
+.dmn-panel-root #dmn-canvas .djs-search-result {
+  border-color: var(--color-border);
+}
+
+.dmn-panel-root #dmn-canvas .djs-minimap .viewport-dom {
+  background: var(--color-selected);
+}
+
+.dmn-panel-root #dmn-canvas .bjs-powered-by,
+.dmn-panel-root #dmn-canvas .bio-powered-by {
+  display: none;
+}
+
+.dmn-panel-root .dmn-decision-table-container {
+  --decision-table-font-family: var(--font-sans);
+}
+
+.dmn-panel-root .dmn-decision-table-container .tjs-table {
+  color: var(--color-fg);
+}
+}

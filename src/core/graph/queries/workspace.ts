@@ -1,0 +1,92 @@
+import type { GraphSnapshot } from "../types";
+import { docsWithTag, foldTagIndex } from "../tags";
+
+/** flow_get_vault_overview; `include` adds `tagList` and/or `propertyList`. */
+export function getVaultStats(graph: GraphSnapshot, input?: unknown): unknown {
+  const include = (input as { include?: unknown } | undefined)?.include;
+  const wants = (k: string) => Array.isArray(include) && include.includes(k);
+  return {
+    documents: graph.meta.documentCount,
+    links: graph.meta.linkCount,
+    tags: graph.meta.tagCount,
+    properties: Object.values(graph.documents).reduce(
+      (sum, d) => sum + Object.keys(d.properties).length,
+      0,
+    ),
+    orphanDocuments: graph.meta.orphanCount,
+    brokenLinks: graph.meta.brokenLinkCount,
+    linkDensity:
+      graph.meta.documentCount > 0
+        ? Number((graph.meta.linkCount / graph.meta.documentCount).toFixed(3))
+        : 0,
+    generatedAt: graph.meta.generated,
+    ...(wants("tags") ? { tagList: listTags(graph) } : {}),
+    ...(wants("properties") ? { propertyList: listProperties(graph) } : {}),
+  };
+}
+
+/**
+ * flow_list_docs: every doc, or those with `tag` and/or frontmatter
+ * `property` (optionally containing `value`, case-insensitive). `total`
+ * counts all matches before paging.
+ */
+export function listDocs(graph: GraphSnapshot, input: unknown): unknown {
+  const body = (input ?? {}) as Record<string, unknown>;
+  const limit = Math.max(1, Math.floor(Number(body.limit) || 50));
+  const offset = Math.max(0, Math.floor(Number(body.offset) || 0));
+  const text = (v: unknown) => (typeof v === "string" ? v.trim() : "");
+  const tag = text(body.tag).replace(/^#/, "") || null;
+  const property = text(body.property) || null;
+  const value = text(body.value) || null;
+
+  let paths = tag
+    ? docsWithTag(graph, tag).paths
+    : Object.keys(graph.documents).sort();
+  if (property) {
+    paths = paths.filter((p) => {
+      const v = graph.documents[p]?.properties[property];
+      return (
+        v !== undefined &&
+        (!value || v.toLowerCase().includes(value.toLowerCase()))
+      );
+    });
+  }
+
+  const results = paths.slice(offset, offset + limit).map((p) => ({
+    path: p,
+    title: graph.documents[p]?.title ?? "",
+    ...(property ? { value: graph.documents[p]?.properties[property] } : {}),
+  }));
+  return {
+    total: paths.length,
+    limit,
+    offset,
+    filter: { tag, property, value },
+    results,
+  };
+}
+
+function listTags(graph: GraphSnapshot): unknown {
+  return [...foldTagIndex(graph).values()]
+    .map(({ tag, paths }) => ({ tag, count: paths.length }))
+    .sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag));
+}
+
+function listProperties(graph: GraphSnapshot): unknown {
+  const keys = new Map<string, { count: number; values: Set<string> }>();
+  for (const doc of Object.values(graph.documents)) {
+    for (const [key, value] of Object.entries(doc.properties)) {
+      if (!keys.has(key)) keys.set(key, { count: 0, values: new Set() });
+      const entry = keys.get(key)!;
+      entry.count++;
+      entry.values.add(value);
+    }
+  }
+  return [...keys.entries()]
+    .map(([key, { count, values }]) => ({
+      key,
+      count,
+      values: [...values].slice(0, 10).join(", "),
+    }))
+    .sort((a, b) => b.count - a.count || a.key.localeCompare(b.key));
+}

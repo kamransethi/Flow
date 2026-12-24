@@ -1,0 +1,492 @@
+/* Embedded block cards (LinkedContentNode.ts, contentRenderers/): drawing,
+   spreadsheet and BPMN previews, the live IronCalc grid, header actions and
+   the inline/file mode toggle. */
+
+@layer features {
+/* ── Flow Spreadsheet Block ──────────────────────────────────────────────── */
+
+.sheet-live-grid {
+  position: relative;
+  height: 600px;
+  min-width: 720px;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--r-sm);
+}
+
+.sheet-live-grid-host {
+  height: 100%;
+}
+
+/* IronCalc's root fills the full-screen panel by default. Inside a document
+ * block it must instead fill the explicit preview height above. */
+.sheet-live-grid .ic-root {
+  height: 100%;
+}
+
+.sheet-preview-table {
+  font-size: 0.82em;
+  font-family: var(--font-mono);
+}
+
+.sheet-preview-badge {
+  margin-top: var(--space-6);
+  font-size: 0.72em;
+  color: var(--color-fg-subtle);
+  text-align: right;
+}
+
+/* ── Drawing block preview ────────────────────────────────────────────────── */
+
+/* Same container as the shared embed card (shared/ui/embed-card.css). No
+   vertical margin: the editor's block rhythm spaces top-level blocks. */
+.drawing-block-wrapper {
+  position: relative;
+  border: 1px solid var(--color-border);
+  border-radius: var(--r-md);
+  background-color: var(--color-bg-raised);
+  overflow: hidden;
+  cursor: pointer;
+  transition: border-color var(--dur-fast) var(--ease-standard);
+  user-select: none;
+}
+
+.drawing-block-wrapper:hover {
+  border-color: var(--color-border-strong);
+}
+
+/* The renderer's embed card sits inside this container: one surface, so
+   the inner card draws no second border, background or ring. */
+.drawing-block-preview > .ui-embed-card {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  outline: none;
+}
+
+/* Hug the diagram: the card is only as wide as its rendered SVG needs and
+   stays left-aligned, instead of a full-width card with a centered diagram.
+   Scoped to .drawing-block-wrapper only (NOT the shared base rule above) so
+   code blocks (.code-block-ui) keep their full width. Spreadsheets opt back
+   out below — a sheet should fill the block like a real spreadsheet. */
+.drawing-block-wrapper {
+  width: fit-content;
+  max-width: 100%;
+}
+
+/* One selection look (content review 7.7): the focus ring only. */
+.drawing-block-wrapper.highlighted,
+.drawing-block-wrapper.ProseMirror-selectednode {
+  outline: var(--focus-ring);
+  outline-offset: var(--space-2);
+  overflow: visible;
+}
+
+.drawing-block-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-6) var(--space-12);
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-bg-sidebar);
+  border-radius: var(--r-md) var(--r-md) 0 0;
+}
+
+.drawing-block-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  color: var(--color-fg-muted);
+}
+
+.drawing-block-icon {
+  display: flex;
+  align-items: center;
+  width: 18px;
+  height: 18px;
+  color: var(--color-fg-muted);
+}
+
+.drawing-block-icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+.drawing-block-edit-btn {
+  padding: var(--space-2) var(--space-8);
+  border-radius: var(--r-sm);
+  border: 1px solid var(--color-border);
+  background: transparent;
+  color: var(--color-fg-muted);
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.12s, color 0.12s;
+}
+
+.drawing-block-edit-btn:hover {
+  background: var(--color-hover);
+  color: var(--color-fg);
+}
+
+.linked-content-save-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--color-fg-subtle);
+  cursor: pointer;
+}
+
+.linked-content-save-btn:hover:not(:disabled) {
+  border-color: var(--color-border);
+  background: var(--color-hover);
+  color: var(--color-fg);
+}
+
+.linked-content-save-btn:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+.linked-content-save-btn.is-dirty {
+  color: var(--color-accent-text);
+  opacity: 1;
+}
+
+.linked-content-save-btn.is-saving .codicon {
+  /* Shares the canonical rotation keyframe defined in core/dialogSystem.css. */
+  animation: spinner-rotate 1s linear infinite;
+}
+
+.linked-content-save-btn.is-error,
+.linked-content-save-btn.is-conflict {
+  color: var(--color-danger);
+  opacity: 1;
+}
+
+.linked-content-conflict {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-6);
+  padding: var(--space-6) var(--space-12);
+  border-bottom: 1px solid var(--color-danger);
+  background: var(--color-danger-subtle);
+  color: var(--color-fg);
+  font-size: var(--font-size-sm);
+}
+
+.linked-content-conflict button {
+  padding: var(--space-2) var(--space-8);
+  border: 1px solid var(--color-border);
+  border-radius: var(--r-sm);
+  background: var(--color-bg);
+  color: var(--color-fg-muted);
+  cursor: pointer;
+  font: inherit;
+}
+
+.linked-content-conflict button:hover {
+  background: var(--color-hover);
+  color: var(--color-fg);
+}
+
+.linked-content-loading {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-6);
+  min-height: 56px;
+  color: var(--color-fg-subtle);
+  font-size: var(--font-size-sm);
+}
+
+.drawing-block-preview {
+  min-height: 80px;
+  padding: var(--space-12);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* CLI diagrams arrive as SVG images without a fixed width; a fit-content
+   wrapper collapses them to zero inside the centered preview flex row. */
+.drawing-block-wrapper[data-format="d2"],
+.drawing-block-wrapper[data-format="dot"] {
+  width: 100%;
+}
+
+.drawing-block-wrapper[data-format="d2"] .drawing-block-preview > .ui-embed-card,
+.drawing-block-wrapper[data-format="dot"] .drawing-block-preview > .ui-embed-card {
+  width: 100%;
+}
+
+/* Mini-excel-sheet look for spreadsheet blocks only: the header bar
+   stays full-width (unchanged), but the table area hugs the table's own
+   size — flush against the container, no rounded corners, no centering —
+   instead of the padded/centered look every other linked-content format
+   (bpmn/gantt/drawing) still uses. */
+.drawing-block-wrapper[data-format="spreadsheet"] {
+  border-radius: 0;
+  /* Opt back out of the hug-to-content rule above: a spreadsheet block should
+     fill the available width like a real sheet, not shrink to its content. */
+  width: 100%;
+  max-width: none;
+}
+
+/* width: 100% (not fit-content) — a spreadsheet's table should stretch to
+   fill the block like a real sheet, not shrink to its own content width.
+   Shrinking to content was what forced narrow columns to wrap cell text
+   even though the block had plenty of room to spare. */
+.drawing-block-wrapper[data-format="spreadsheet"] .drawing-block-preview {
+  padding: 0;
+  display: block;
+  width: 100%;
+  min-height: 0;
+}
+
+/* @tiptap/extension-table wraps every table in its own .tableWrapper div
+   with a border/radius/margin of its own (extensions/tables.css) — left
+   as-is, that draws a second rounded box nested inside this one, i.e. a
+   "table in a table" look. The outer .drawing-block-wrapper border is the
+   only one that should be visible, so suppress the inner box model here. */
+.drawing-block-wrapper[data-format="spreadsheet"] .tableWrapper {
+  margin: 0;
+  border: none;
+  border-radius: 0;
+  width: 100%;
+}
+
+.drawing-block-svg-preview {
+  /* max-width is set inline via JS to the SVG's natural pixel width,
+     preventing small drawings from magnifying to fill the container.
+     The session-only resize handle overrides width/max-width inline. */
+  max-width: 100%;
+  position: relative;
+  border-radius: var(--r-sm);
+}
+
+.drawing-block-svg-preview svg {
+  /* Fill the (width-capped) wrapper — never wider than wrapper's max-width.
+     No height cap and no scrollbar: the height follows the aspect ratio, so a
+     tall drawing is shown in full. Narrow it with the resize handle instead. */
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* Session-only resize handle (bottom-right corner), shown on hover/focus. */
+.width-resize-handle {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 12px;
+  height: 12px;
+  background-color: var(--color-focus);
+  border-radius: var(--ui-radius-xs);
+  cursor: nwse-resize;
+  opacity: 0;
+  transition: opacity 0.2s;
+  z-index: 1;
+}
+
+.drawing-block-svg-preview:hover .width-resize-handle,
+.width-resize-handle:focus-visible {
+  opacity: 1;
+}
+
+.width-resize-handle:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* Transient block message at the bottom-center, e.g. "Used by: ...". */
+
+.drawing-block-tooltip {
+  position: absolute;
+  bottom: 6px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: var(--font-size-xs);
+  color: var(--color-fg-subtle);
+  opacity: 0;
+  pointer-events: none;
+  user-select: none;
+  white-space: nowrap;
+  z-index: 1;
+  transition: opacity 0.15s;
+}
+
+/* Show the transient message only while is-message is set, regardless of hover. */
+
+.drawing-block-tooltip.is-message {
+  background-color: var(--color-bg-raised);
+  color: var(--color-fg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--r-sm);
+  padding: var(--space-4) var(--space-8);
+  opacity: 1;
+}
+
+/* "Drop to link" (linkedContentDropHint.ts, spec 127 L5): while an Explorer
+   file is dragged over a File-mode block, a dashed accent outline and a label
+   inside the card. The drop itself passes through to the editor. */
+
+.drawing-block-wrapper.is-link-drop-target {
+  outline: var(--focus-ring);
+  outline-style: dashed;
+  outline-color: var(--color-focus);
+  outline-offset: calc(-1 * var(--space-2));
+}
+
+.drawing-block-wrapper.is-link-drop-target .ui-embed-card-chrome,
+.drawing-block-wrapper.is-link-drop-target .drawing-block-tooltip {
+  visibility: hidden;
+}
+
+.linked-content-drop-hint {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.linked-content-drop-hint-label {
+  padding: var(--space-4) var(--space-12);
+  border-radius: var(--r-full);
+  background: var(--color-accent-subtle);
+  color: var(--color-accent-text);
+  font-family: var(--font-sans);
+  font-size: var(--font-size-sm);
+  font-weight: var(--weight-medium);
+  box-shadow: var(--elev-1);
+}
+
+/* -------------------------------------------------------
+   Linked content controls — mode segmented control,
+   filename chip, and inline quick-entry input.
+   Used by LinkedContentNode for all rich-content formats.
+   ------------------------------------------------------- */
+
+/* Actions group: wraps the mode toggle and Edit button */
+
+.drawing-block-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  flex-shrink: 0;
+}
+
+/* Format label in the title bar */
+
+.linked-content-format-label {
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  color: var(--color-fg-muted);
+}
+
+/* Separator "/" between format label and filename chip */
+
+.linked-content-title-sep {
+  font-size: var(--font-size-sm);
+  color: var(--color-fg-subtle);
+  opacity: 0.45;
+  padding: 0 var(--space-2);
+  user-select: none;
+}
+
+/* Filename chip — shown in external mode, click to rename */
+
+.linked-content-file-chip {
+  font-size: var(--font-size-xs);
+  font-family: var(--font-mono, "SFMono-Regular", Consolas, monospace);
+  color: var(--color-fg-subtle);
+  cursor: pointer;
+  max-width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  border-bottom: 1px dashed var(--color-border-subtle);
+  padding-bottom: var(--space-2);
+  transition: color 0.12s, border-color 0.12s;
+}
+
+.linked-content-file-chip:hover {
+  color: var(--color-fg-muted);
+  border-bottom-color: var(--color-fg-subtle);
+}
+
+/* Quick-entry input for externalize and rename flows —
+   appears inline in the title bar, VS Code input style */
+
+.linked-content-chip-input {
+  font-size: var(--font-size-sm);
+  font-family: var(--font-mono, "SFMono-Regular", Consolas, monospace);
+  background: var(--color-bg-raised, var(--color-bg-sidebar));
+  border: 1px solid var(--color-focus);
+  border-radius: var(--ui-radius-xs);
+  color: var(--color-fg);
+  padding: var(--space-2) var(--space-6);
+  min-width: 180px;
+  max-width: 260px;
+  width: 20ch;
+  outline: 1px solid color-mix(in srgb, var(--color-focus) 40%, transparent);
+  outline-offset: 0;
+  transition: outline-color 0.1s;
+}
+
+.linked-content-chip-input:focus {
+  outline: 2px solid color-mix(in srgb, var(--color-focus) 30%, transparent);
+}
+
+/* Segmented control: Inline | File
+   Sits right-aligned before the Edit button — radio-button feel */
+
+.linked-content-mode-toggle {
+  display: flex;
+  border: 1px solid var(--color-border);
+  border-radius: var(--r-sm);
+  overflow: hidden;
+  background: var(--color-bg-sidebar);
+}
+
+.linked-content-mode-opt {
+  padding: var(--space-2) var(--space-8);
+  font-size: var(--font-size-xs);
+  font-family: inherit;
+  background: transparent;
+  border: none;
+  color: var(--color-fg-subtle);
+  cursor: pointer;
+  line-height: 1.6;
+  letter-spacing: 0.01em;
+  transition: background 0.1s, color 0.1s;
+}
+
+/* Divider between the two segments */
+
+.linked-content-mode-opt + .linked-content-mode-opt {
+  border-left: 1px solid var(--color-border);
+}
+
+.linked-content-mode-opt.active {
+  background: var(--color-hover);
+  color: var(--color-fg);
+  font-weight: 500;
+}
+
+.linked-content-mode-opt:not(.active):hover {
+  background: color-mix(in srgb, var(--color-hover) 50%, transparent);
+  color: var(--color-fg-muted);
+}
+}

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="data:," />
+    <title>Block menu test harness</title>
+    <!-- Real compiled webview CSS, copied into _css/ by build-playwright-harness.js -->
+    <link rel="stylesheet" href="_css/editor.generated.css" />
+    <link rel="stylesheet" href="_css/codicon.css" />
+    <style>
+      body {
+        margin: 0;
+        padding: 24px 24px 24px 72px;
+      }
+      #editor {
+        position: relative;
+        width: 640px;
+        min-height: 240px;
+      }
+      #editor .ProseMirror {
+        outline: none;
+        min-height: 220px;
+      }
+      *,
+      *::before,
+      *::after {
+        animation: none !important;
+        transition: none !important;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="editor"></div>
+    <script src="block-menu-harness.js"></script>
+  </body>
+</html>

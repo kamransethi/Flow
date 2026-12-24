@@ -1,0 +1,3 @@
+# 2026-12-22 — 2026-12-22-206-worktree-tmp-cleanup
+
+Spec 206 worktree-tmp-cleanup merged (merge `374083f`, cost row `75b76fb`, pushed): finish cleanup renames merged worktrees into `.trash` before prune and branch deletion, leaves cwd-locked worktrees registered for the next `session:start`/`clean-worktrees --apply`, sweeps unregistered orphan checkouts and stale trash; `session:start` clears repo scratch except wave logs and lock and prunes logs of done waves; one-off cleanup removed 23 orphan worktrees (~10.5 GB), 22 merged branches and repo scratch; stale 181/191 acceptance evidence refreshed after `4ffd71d`; review in `specs/206-worktree-tmp-cleanup/review.md`; gate green on Windows (`FLOW_PW_PORT=4399`).

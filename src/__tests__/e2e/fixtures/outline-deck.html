@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Outline e2e deck</title>
+<style>
+  .slide { display: none; padding: 24px; }
+  .slide.active { display: block; }
+</style>
+</head>
+<body>
+<!-- 1 TITLE -->
+<section class="slide">
+  <div class="kicker">Context</div>
+  <h1>Fish &amp; chips, <em>every Friday.</em></h1>
+  <p class="lede">
+    The canteen&rsquo;s menu,
+    as agreed.
+  </p>
+  <img src="outline-chart.svg" alt="">
+</section>
+
+<!-- 2 NEXT -->
+<section class="slide">
+  <h1>Second slide</h1>
+</section>
+<script>
+(function () {
+  var slides = document.querySelectorAll('.slide');
+  function show() {
+    var n = (parseInt(location.hash.slice(1), 10) || 1) - 1;
+    slides.forEach(function (s, k) { s.classList.toggle('active', k === n); });
+  }
+  window.addEventListener('hashchange', show);
+  show();
+})();
+</script>
+</body>
+</html>

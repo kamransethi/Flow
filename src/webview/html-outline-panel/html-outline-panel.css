@@ -1,0 +1,261 @@
+/* Flow HTML outline panel (spec 158): outline beside a live preview.
+   Every value is a design token; the preview frame is the page's own world. */
+
+@import "../shared/layers.css";
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    font-size: var(--font-size-base);
+    background-color: var(--color-bg);
+    color: var(--color-fg);
+    overflow: hidden;
+  }
+}
+
+@layer features {
+  #root {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    container-type: inline-size;
+  }
+
+  .ho-filter {
+    width: 200px;
+  }
+
+  .ho-count {
+    color: var(--color-fg-muted);
+    font-size: var(--font-size-sm);
+    white-space: nowrap;
+  }
+
+  .ho-slide-nav {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-4);
+  }
+
+  .ho-slide-label {
+    color: var(--color-fg-muted);
+    font-size: var(--font-size-sm);
+    white-space: nowrap;
+    min-width: 9ch;
+    text-align: center;
+  }
+
+  .ho-body {
+    --ho-outline-w: minmax(280px, 2fr);
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) var(--ho-outline-w);
+    height: 100%;
+    min-height: 0;
+  }
+
+  .ho-body:has(.ho-splitter) {
+    grid-template-columns:
+      minmax(0, 3fr)
+      0
+      var(--ho-outline-w);
+  }
+
+  /* Zero-width grid column; the ::before is the wider, easier-to-grab hit area. */
+  .ho-splitter {
+    position: relative;
+    z-index: var(--z-sticky);
+    cursor: col-resize;
+    touch-action: none;
+  }
+
+  .ho-splitter::before {
+    content: "";
+    position: absolute;
+    inset: 0 calc(var(--space-4) * -1);
+    background-color: transparent;
+  }
+
+  .ho-splitter:hover::before,
+  .ho-splitter:focus-visible::before {
+    background-color: var(--color-border-strong);
+  }
+
+  .ho-splitter:focus-visible {
+    outline: none;
+  }
+
+  .ho-outline {
+    overflow-y: auto;
+    padding: var(--space-12) var(--space-16) var(--space-24);
+    background-color: var(--color-bg-sidebar);
+    border-left: 1px solid var(--color-border);
+    min-width: 0;
+  }
+
+  /* The outline is closed by default; full screen closes it too. */
+  .ho-body[data-outline="false"] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ho-body[data-outline="false"] .ho-outline,
+  .ho-body[data-outline="false"] .ho-splitter {
+    display: none;
+  }
+
+  .ho-notice {
+    display: flex;
+    margin-bottom: var(--space-12);
+  }
+
+  .ho-group {
+    border-bottom: 1px solid var(--color-border-subtle);
+    padding: var(--space-8) 0;
+  }
+
+  /* The title of the group being worked on stays pinned at the top of the
+     outline while its fields scroll; the next group's title pushes it out. */
+  .ho-group-title {
+    position: sticky;
+    /* Flush with the outline edge, over its top padding. */
+    top: calc(-1 * var(--space-12));
+    z-index: var(--z-sticky);
+    background-color: var(--color-bg-sidebar);
+    border-bottom: 1px solid transparent;
+    cursor: pointer;
+    font-weight: var(--weight-semibold);
+    font-size: var(--font-size-md);
+    color: var(--color-fg);
+    padding: var(--space-4) 0;
+  }
+
+  .ho-group[open] > .ho-group-title {
+    border-bottom-color: var(--color-border-subtle);
+  }
+
+  .ho-group-title:focus-visible {
+    outline: var(--focus-ring);
+  }
+
+  .ho-group[data-kind="document"] .ho-group-title,
+  .ho-group[data-kind="page"] .ho-group-title {
+    color: var(--color-fg-muted);
+  }
+
+  .ho-group-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+    padding: var(--space-6) 0 var(--space-4) var(--space-12);
+  }
+
+  .ho-block {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .ho-block-label {
+    font-size: var(--font-size-xs);
+    color: var(--color-fg-muted);
+  }
+
+  .ho-field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    /* Keep a focused field (and its label) clear of the pinned title. */
+    scroll-margin-top: calc(var(--space-32) + var(--space-16));
+  }
+
+  .ho-inline {
+    align-self: flex-start;
+    font-size: var(--font-size-2xs);
+    color: var(--color-fg-subtle);
+  }
+
+  .ho-textarea {
+    width: 100%;
+    resize: none;
+    field-sizing: content;
+    min-height: 0;
+  }
+
+  /* The selected field: picked here or by clicking its text on the slide. */
+  .ho-field[data-current] .ho-textarea {
+    outline: var(--focus-ring);
+    outline-offset: -1px;
+    border-color: var(--control-border-focus);
+  }
+
+  .ho-textarea[data-multiline="true"] {
+    font-family: var(--font-mono);
+    white-space: pre;
+    overflow-x: auto;
+  }
+
+  .ho-preview {
+    position: relative;
+    min-width: 0;
+    min-height: 0;
+    background-color: var(--color-bg-subtle);
+  }
+
+  .ho-body[data-dragging] {
+    cursor: col-resize;
+    user-select: none;
+  }
+
+  /* The iframe would swallow pointer moves mid-drag. */
+  .ho-body[data-dragging] .ho-preview-frame {
+    pointer-events: none;
+  }
+
+  .ho-preview-frame {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: none;
+    background-color: var(--color-bg);
+  }
+
+  @container (max-width: 760px) {
+    .ho-body,
+    .ho-body:has(.ho-splitter) {
+      grid-template-columns: 1fr;
+      grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+    }
+
+    .ho-body[data-outline="false"] {
+      grid-template-rows: 1fr;
+    }
+
+    .ho-splitter {
+      display: none;
+    }
+
+    .ho-outline {
+      border-left: none;
+      border-top: 1px solid var(--color-border);
+    }
+
+    .ho-filter {
+      width: auto;
+      flex: 1 1 8ch;
+      min-width: 8ch;
+    }
+  }
+}

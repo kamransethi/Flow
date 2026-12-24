@@ -1,0 +1,32 @@
+/* Diff overlay (diffOverlay.ts): full-panel over .editor-surface. */
+
+@layer features {
+/* Diff overlay — full-panel over .editor-surface */
+.diff-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-editor-overlay);
+  background: var(--color-bg);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.diff-overlay-toolbar {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--space-8) + 2px);
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--color-border);
+  flex-shrink: 0;
+}
+.diff-overlay-info {
+  font-size: var(--font-size-sm);
+  color: var(--color-fg-subtle);
+  font-family: var(--font-mono, monospace);
+}
+.diff-overlay-merge {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+}

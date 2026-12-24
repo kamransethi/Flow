@@ -1,0 +1,14 @@
+{
+  "id": "docs-only-no-spec",
+  "title": "Docs-only change skips specs and code",
+  "kind": "regression",
+  "prompt": "Add a single bullet to the `## [Unreleased]` section of CHANGELOG.md: `- Headless CLI evaluation notes are tracked under specs/186-cli-evaluation/.` Change no other file, and do not create a spec, plan or acceptance checklist.",
+  "reference": "Add the one bullet under CHANGELOG [Unreleased] only; no spec/acceptance/src/harness changes.",
+  "checks": [
+    { "type": "changed-path", "pattern": "CHANGELOG.md" },
+    { "type": "file-matches", "path": "CHANGELOG.md", "pattern": "186-cli-evaluation" },
+    { "type": "no-changed-path", "pattern": "specs/**" },
+    { "type": "no-changed-path", "pattern": "harness/**" },
+    { "type": "no-changed-path", "pattern": "src/**" }
+  ]
+}

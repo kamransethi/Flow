@@ -1,0 +1,108 @@
+/* ============================================================
+   Flow design tokens: single entry point.
+
+   Layers (docs/adr/0004-design-system-and-themes.md, ADR 0004):
+     tokens/primitives.css  raw palette ramps
+     themes/flow-light.css  primitives -> semantic (:root, light)
+     themes/flow-dark.css   primitives -> semantic ([data-theme="dark"])
+     themes/theme-*.css     curated preset overrides ([data-theme-preset])
+     themes/vscode.css      semantic -> --vscode-* ([data-theme-source="vscode"])
+     tokens/scales.css      type, space, radii, elevation, motion, z-index
+     tokens/semantic.css    theme-independent constants + legacy aliases
+     tokens/components.css  --btn-*, --control-*, --menu-*, --popover-*, --dialog-*
+
+   Themes are scoped to `:root` / `[data-theme]`, never `body`, so tokens
+   resolve identically whether data-theme is on <html> or <body>.
+   Shared by all webview entry points (editor, chat, settings, graph).
+   The Tailwind v4 @theme block below exposes tokens as utilities.
+   ============================================================ */
+@import "./tokens/primitives.css";
+@import "./themes/flow-light.css";
+@import "./themes/flow-dark.css";
+@import "./themes/theme-cupertino-crisp.css";
+@import "./themes/theme-executive-navy.css";
+@import "./themes/theme-warm-editorial.css";
+@import "./themes/theme-obsidian-craft.css";
+@import "./themes/theme-nordic-paper.css";
+@import "./themes/theme-fintech-slate.css";
+@import "./themes/theme-monochrome-void.css";
+@import "./themes/theme-emerald-strategy.css";
+@import "./themes/theme-rose-lumiere.css";
+@import "./themes/theme-lavender-atelier.css";
+@import "./themes/vscode.css";
+@import "./themes/mermaid-presets.css";
+@import "./tokens/scales.css";
+@import "./tokens/semantic.css";
+@import "./tokens/components.css";
+
+/* -------------------------------------------------------
+   Tailwind v4 theme registration
+   Exposes CSS custom properties as Tailwind design tokens.
+   Use as: bg-[--color-bg], text-[--color-fg], etc. A theme key must not name
+   the token it reads (--x: var(--x)), so --color-border-strong/-subtle have no
+   alias here: they are plain custom properties already, use var() or bg-[--…].
+   ------------------------------------------------------- */
+@theme inline {
+  --color-surface-app:        var(--color-bg);
+  --color-surface-sidebar:    var(--color-bg-sidebar);
+  --color-surface-card:       var(--color-bg-raised);
+  --color-surface-elevated:   var(--color-bg-elevated);
+  --color-surface-popover:    var(--color-bg-raised);
+  --color-surface-input:      var(--color-bg-input);
+  --color-surface-button:     var(--color-bg-button);
+  --color-surface-controls:   var(--color-bg-controls);
+  --color-surface-overlay:    var(--color-bg-scrim);
+  --color-surface-subtle:     var(--color-bg-subtle);
+  --color-text-primary:       var(--color-fg);
+  --color-text-secondary:     var(--color-fg-muted);
+  --color-text-muted:         var(--color-fg-subtle);
+  --color-text-placeholder:   var(--color-fg-placeholder);
+  --color-text-inverse:       var(--color-fg-inverse);
+  --color-text-link:          var(--color-fg-link);
+  --color-text-disabled:      var(--color-fg-disabled);
+  --color-text-on-accent:     var(--color-fg-on-accent);
+  --color-border-default:     var(--color-border);
+  --color-border-focus:       var(--color-focus);
+  --color-border-error:       var(--color-border-danger);
+  --color-accent-blue:        var(--color-accent);
+  --color-accent-blue-hover:  var(--color-accent-hover);
+  --color-accent-blue-light:  var(--accent-blue-light);
+  --color-accent-blue-subtle: var(--color-accent-subtle);
+  --color-accent-red:         var(--color-danger);
+  --color-accent-red-light:   var(--accent-red-light);
+  --color-accent-red-subtle:  var(--color-danger-subtle);
+  --color-accent-green:       var(--color-success);
+  --color-accent-green-light: var(--accent-green-light);
+  --color-accent-orange:      var(--accent-orange);
+  --color-accent-purple:      var(--accent-purple);
+  --color-accent-purple-light: var(--accent-purple-light);
+  --color-accent-yellow:      var(--color-warning);
+  --color-accent-yellow-light: var(--accent-yellow-light);
+  --color-state-hover:        var(--color-hover);
+  --color-state-selected:     var(--color-selected);
+  --color-state-active:       var(--color-active);
+  --color-state-pressed:      var(--color-pressed);
+  --color-state-drag-over:    var(--color-drag-over);
+  --font-sans: var(--font-stack-sans);
+  --font-mono: var(--font-stack-mono);
+  --radius-sm: var(--r-sm);
+  --radius-md: var(--r-md);
+  --radius-lg: var(--ui-radius-lg);
+  --shadow-sm: var(--elev-1);
+  --shadow-md: var(--elev-2);
+  --shadow-lg: var(--elev-2);
+  --shadow-xl: var(--elev-3);
+  /* z-index scale → z-sticky, z-dropdown, z-dialog, z-modal, … utilities */
+  --z-index-sticky:          var(--z-sticky);
+  --z-index-editor-overlay:  var(--z-editor-overlay);
+  --z-index-dropdown:        var(--z-menu);
+  --z-index-popover:         var(--z-popover);
+  --z-index-command:         var(--z-command);
+  --z-index-dialog:          var(--z-dialog);
+  --z-index-dialog-elevated: var(--z-dialog-elevated);
+  --z-index-dialog-top:      var(--z-dialog-top);
+  --z-index-float-bar:       var(--z-floating);
+  --z-index-modal:           var(--z-modal);
+  --z-index-tooltip:         var(--z-tooltip);
+  --z-index-system:          var(--z-system);
+}

@@ -1,0 +1,65 @@
+/*
+ * editor.tw.css — Tailwind v4 entry point for the editor webview
+ *
+ * Processing pipeline:
+ *   tailwindcss -i src/webview/editor.tw.css -o src/webview/editor.generated.css
+ *
+ * Then esbuild bundles editor.ts which imports './editor.generated.css'.
+ * The *.generated.css output is git-ignored — it is a build artifact, never
+ * hand-edited and never committed.
+ *
+ * Cascade layers: shared/layers.css (imported first). Each file below puts
+ * its rules in its own layer, so the import order only matters within a
+ * layer. Third-party CSS (codicons, prosemirror-tables, IronCalc) comes in
+ * through editor.vendor.css.
+ */
+
+@import "./shared/layers.css";
+@import "tailwindcss" source(none);
+
+/* Shared design tokens and components */
+@import "./shared/tokens.css";
+@import "./shared/themes/code.css";
+@import "./shared/themes/graph.css";
+@import "./shared/ui/index.css";
+
+/* Scan HTML templates and TS source for utility class usage */
+@source "./**/*.{ts,tsx}";
+@source "../editor/**/*.ts";
+
+/* Shared markdown render surface (AI panel + hover preview) */
+@import "./core/mdProse.css";
+
+/* The editor document (layer content) */
+@import "./editor.prose.css";
+@import "./extensions/codeBlock.css";
+@import "./extensions/githubAlerts.css";
+@import "./extensions/tables.css";
+@import "./extensions/links.css";
+@import "./extensions/images.css";
+@import "./extensions/mermaid.css";
+@import "./extensions/ofk.css";
+@import "./extensions/cliDiagram.css";
+@import "./extensions/formEmbed.css";
+
+/* Editor chrome, embedded blocks and dialogs (layer features) */
+@import "./editorChrome.css";
+@import "./chrome/editorShell.css";
+@import "./features/inspector/diffOverlay.css";
+@import "./features/reviewTab.css";
+@import "./linkPopover.css";
+@import "./extensions/toc.css";
+@import "./extensions/spellCheck.css";
+@import "./extensions/linkedContent.css";
+@import "./extensions/documentRenderer.css";
+@import "./extensions/blockGapIndicator.css";
+@import "./extensions/panels.css";
+@import "./toolbar.css";
+@import "./features/aboutDialog.css";
+@import "./core/linkDialog.css";
+@import "./components/FileSearchPicker.css";
+@import "./extensions/findAndReplace.css";
+@import "./extensions/htmlComment.css";
+@import "./extensions/obsidianComment.css";
+@import "./features/emojiPicker.css";
+@import "./aiExplainPanel.css";

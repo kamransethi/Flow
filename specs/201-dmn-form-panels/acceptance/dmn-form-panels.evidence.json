@@ -1,0 +1,93 @@
+{
+  "version": 2,
+  "checklist": "specs/201-dmn-form-panels/acceptance/dmn-form-panels.md",
+  "spec": "specs/201-dmn-form-panels/spec.md",
+  "verifiedAt": "2026-12-24T13:46:28.358Z",
+  "items": {
+    "dmn-panel-file — DMN panel file mode": {
+      "check": "npx playwright test src/__tests__/playwright/dmn-panel.spec.ts",
+      "screenshot": "specs/201-dmn-form-panels/acceptance/dmn-form-panels/dmn-panel-file.png",
+      "sha256": "f596bce8f51cdef6c202dc0ec456ec222f9d887078121b850d6c4d89d82ce6ee",
+      "change": "DMN panel file mode on the shared ModelerPanel chrome with shared zoom slots, Undo/Redo, DRD/decision-table views and Search",
+      "surface": "src/webview/dmn-panel/DmnApp.tsx`, `src/webview/components/ModelerPanel.tsx`, `src/webview/dmn-panel/dmnModeler.ts`, `src/webview/dmn-panel/dmn-panel.css`, `src/webview/dmn-panel/dmn-dark.css",
+      "surfaceHashes": {
+        "src/webview/dmn-panel/DmnApp.tsx": "ac94d62575204197252a18894dcdc07ca628b94980f6192d14aaffd6b0efa860",
+        "src/webview/components/ModelerPanel.tsx": "d98e91ce7b7dc1fdde7c311006f12d04b159b2e8715d754a69331af07c93e592",
+        "src/webview/dmn-panel/dmnModeler.ts": "fd25385298fdbbd06bb88688a774fa96b02e132a2954c435f4a27209b993a8c4",
+        "src/webview/dmn-panel/dmn-panel.css": "3e28b2b9705736404cd0be2a3b1544fffbff4f53d09c5fea93a7b337330e17b6",
+        "src/webview/dmn-panel/dmn-dark.css": "ee3218b59f1e9d7b1d3a0f292022ef882aa9bd2373d798284208ae7dd9c19c29"
+      },
+      "required": [
+        "PanelShell header shows the `DMN decision` title, file name, mark, shared zoom group (Zoom out, percentage readout, Zoom in) and Fit diagram slot.",
+        "Toolbar row directly under the header shows Undo and Redo with live command-stack state, Diagram, Decision table and Literal expression view tabs, and Search diagram.",
+        "dmn-js DRD canvas shows the palette with named tool titles (Decision, Input data, Business knowledge model, Text annotation) and the editable decision requirements diagram.",
+        "Choosing a decision table view opens the dmn-js decision table editor in the same chrome with its hit policy, inputs, outputs and rule cells editable.",
+        "Shared Flow status bar renders at the foot of the panel and file mode reports edits as VS Code dirty state."
+      ],
+      "exitCode": 0
+    },
+    "dmn-embed-card — DMN embed card": {
+      "check": "npx playwright test src/__tests__/playwright/dmn-embed.spec.ts",
+      "screenshot": "specs/201-dmn-form-panels/acceptance/dmn-form-panels/dmn-embed-card.png",
+      "sha256": "6fc2b4337e11872b4295be5c94bf1439a5c5f23e4b6c304484db980815e621aa",
+      "change": "Cached DRD SVG embed card with Copy DMN XML, Export (Copy as SVG, Save as SVG) and Open in DMN editor",
+      "surface": "src/webview/extensions/contentRenderers/dmnRenderer.ts`, `src/webview/extensions/dmn.ts`, `src/webview/dmn-panel/previewLoader.ts`, `src/webview/core/uiDomEmbedCard.ts",
+      "surfaceHashes": {
+        "src/webview/extensions/contentRenderers/dmnRenderer.ts": "8791fdb600595e364f23dc89cfc8a259d1f496f76ff71d85902e3c182de87e4d",
+        "src/webview/extensions/dmn.ts": "6d083ed1c98d499646797f66ea4d3a59b335c64e49ca2ba9638a88d2847d1dff",
+        "src/webview/dmn-panel/previewLoader.ts": "3f0fb42ebbcf26fd3d0c8ea4382c961e408ecf99e72e8f597b97a7330f66c569",
+        "src/webview/core/uiDomEmbedCard.ts": "e7cfcfc42591e850a774c518ee2f4311c6516e8965b89201b5a6f824006fca9f"
+      },
+      "required": [
+        "Embed card title row shows the DMN decision label (and the linked file name in file mode).",
+        "Toolbar actions Copy DMN XML, Export (Copy as SVG and Save as SVG) and Open in DMN editor use the shared embed-card wording and icons.",
+        "The cached DRD preview renders inside `.dmn-block-svg-preview` from the `flow-preview` comment codec.",
+        "Malformed XML shows the distinct DMN error branch with an Open editor action; an empty block shows its empty state."
+      ],
+      "exitCode": 0
+    },
+    "form-panel-designer — Form panel designer": {
+      "check": "npx playwright test src/__tests__/playwright/form-panel.spec.ts",
+      "screenshot": "specs/201-dmn-form-panels/acceptance/dmn-form-panels/form-panel-designer.png",
+      "sha256": "36b97102d65fdff74a170b73518d6dd8f1d186802517a516f89bead0f77ec096",
+      "change": "Form designer on the shared ModelerPanel chrome with form-js palette, canvas and properties plus shared zoom",
+      "surface": "src/webview/form-panel/FormApp.tsx`, `src/webview/form-panel/FormToolbar.tsx`, `src/webview/form-panel/formModeler.ts`, `src/webview/form-panel/form-panel.css`, `src/webview/form-panel/form-dark.css`, `src/webview/components/ModelerPanel.tsx",
+      "surfaceHashes": {
+        "src/webview/form-panel/FormApp.tsx": "2dd6204b01ce7275f40ac5a778733a11d6d682a85a83bc16f4078c290fb976fd",
+        "src/webview/form-panel/FormToolbar.tsx": "19668e8a822b6bb1ee9349c26068c424e23acfb60c38faa4002bba9e6c032fa0",
+        "src/webview/form-panel/formModeler.ts": "d54851029aac575ddd75f99f6844f571dfbb31ee017997dbd204db5981c4aba4",
+        "src/webview/form-panel/form-panel.css": "40b2a556cd4c1ac3c5f628a9e11f2e70c2c4d240b168690961621854d9878884",
+        "src/webview/form-panel/form-dark.css": "16ad1d3eca709502beb9383a98a9e17980ca1bd18379199e063744a42b947966",
+        "src/webview/components/ModelerPanel.tsx": "d98e91ce7b7dc1fdde7c311006f12d04b159b2e8715d754a69331af07c93e592"
+      },
+      "required": [
+        "PanelShell header shows the `Form` title, file name, shared zoom group and Fit diagram slot, with Cancel and Apply to note in block mode.",
+        "Toolbar row directly under the header shows Undo and Redo with live command-stack state.",
+        "@bpmn-io/form-js designer renders the Components palette (Text field, Number, Checkbox, Select, Text area, Button), the Form canvas and the Field properties panel.",
+        "Schema edits report through the modeler sync path; file mode marks the document dirty and errors carry InlineError with Retry.",
+        "Shared Flow status bar renders at the foot of the panel."
+      ],
+      "exitCode": 0
+    },
+    "form-live-embed-card — Form live embed card": {
+      "check": "npx playwright test src/__tests__/playwright/form-embed.spec.ts",
+      "screenshot": "specs/201-dmn-form-panels/acceptance/dmn-form-panels/form-live-embed-card.png",
+      "sha256": "0e1c993cbf3c353994070c19c59987b7b318c796f98277a60c41530b9a6316f2",
+      "change": "Live form-js renderer card with Copy form schema, Export and Open in Form editor, disposing cleanly on re-render",
+      "surface": "src/webview/extensions/contentRenderers/formRenderer.ts`, `src/webview/extensions/form.ts`, `src/webview/extensions/formEmbed.css`, `src/webview/core/uiDomEmbedCard.ts",
+      "surfaceHashes": {
+        "src/webview/extensions/contentRenderers/formRenderer.ts": "1e549400890ee8385d94f85ecc7fb3e3d6ac3e9bc6f9012b087552dc9ba9b6b6",
+        "src/webview/extensions/form.ts": "817c5d3c928cbbd89df3ce0d1a0b20ebcc6db47de6b94c5b4d7dec57b9c7fb30",
+        "src/webview/extensions/formEmbed.css": "e35ea8bd75d905d81cb7ebd7c8ef190bea5948104c7a661fb0f7d138b2953eea",
+        "src/webview/core/uiDomEmbedCard.ts": "e7cfcfc42591e850a774c518ee2f4311c6516e8965b89201b5a6f824006fca9f"
+      },
+      "required": [
+        "Embed card header shows the Form label and linked file name.",
+        "Toolbar actions Copy form schema, Export and Open in Form editor use the shared embed-card wording and icons.",
+        "The form-js `Form` renderer renders the actual fields live in the card (Full name, Email, Priority, Notes, Submit request) with no cached SVG comment.",
+        "Re-rendering or removing the card disposes the previous form renderer cleanly; a malformed schema shows the distinct error branch."
+      ],
+      "exitCode": 0
+    }
+  }
+}

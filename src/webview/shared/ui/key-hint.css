@@ -1,0 +1,25 @@
+/* One-line key hint (Esc then Tab leaves the editor, core/tabEscape.ts).
+   A polite live region; only drawn while it has text. Tokens only. */
+
+@layer ui {
+.ui-key-hint {
+  position: fixed;
+  bottom: var(--space-16);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: var(--z-tooltip);
+  padding: var(--space-4) var(--space-12);
+  background: var(--color-fg);
+  color: var(--color-fg-inverse);
+  border-radius: var(--r-md);
+  box-shadow: var(--elev-1);
+  font-family: var(--font-sans);
+  font-size: var(--font-size-xs);
+  pointer-events: none;
+  display: none;
+}
+
+.ui-key-hint.ui-key-hint-visible {
+  display: block;
+}
+}

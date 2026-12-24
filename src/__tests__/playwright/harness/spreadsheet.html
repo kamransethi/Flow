@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Flow Spreadsheet Harness</title>
+    <!--
+      Real compiled CSS — the same bytes VS Code's webview loads
+      (dist/webview.css has Flow's actual :root design tokens;
+      dist/spreadsheet-panel.css bundles @ironcalc/workbook's own
+      stylesheet plus our overrides). Copied into harness/_css/ by
+      scripts/build-playwright-harness.js's copyWebviewCssToHarness().
+      This replaces a hand-typed subset of tokens + a hand-typed mirror
+      of the IronCalc overrides that used to live inline here — both
+      drifted from the real files, which is how a real font regression
+      in @ironcalc/workbook (missing fallback fonts on
+      --typography-font-family) went undetected: the old inline styles
+      never actually loaded IronCalc's stylesheet, so this harness could
+      never observe the bug it was supposedly testing for.
+    -->
+    <link rel="stylesheet" href="./_css/webview.css" />
+    <link rel="stylesheet" href="./_css/spreadsheet-panel.css" />
+    <style>
+      /* Harness page shell only — not a design token, just page layout. */
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        height: 100%;
+        overflow: hidden;
+      }
+    </style>
+    <script>
+      // ── VS Code API mock ──────────────────────────────────────────────────
+      window.__sheetMessages = [];
+      window.__lastSaveMessage = null;
+      window.__cancelCalled = false;
+
+      window.acquireVsCodeApi = function () {
+        return {
+          postMessage(msg) {
+            window.__sheetMessages.push(msg);
+            // NOTE: values must match MessageType.SPREADSHEET_PANEL_SAVE/CANCEL
+            // in src/shared/messageTypes.ts (spec 105 — typed panel message contract).
+            if (msg.type === "spreadsheetPanelSave") {
+              window.__lastSaveMessage = msg;
+              document.dispatchEvent(
+                new CustomEvent("sheet-saved", { detail: msg }),
+              );
+            }
+            if (msg.type === "spreadsheetPanelCancel") {
+              window.__cancelCalled = true;
+              document.dispatchEvent(new CustomEvent("sheet-cancelled"));
+            }
+          },
+        };
+      };
+
+      // ── Harness API exposed to Playwright ─────────────────────────────────
+      window.sheetHarness = {
+        isReady() {
+          return !!document.querySelector("#ironcalc-root > div > div");
+        },
+        getLastSave() {
+          return window.__lastSaveMessage;
+        },
+        wasCancelled() {
+          return window.__cancelCalled;
+        },
+        getMessages() {
+          return window.__sheetMessages;
+        },
+        reset() {
+          window.__sheetMessages = [];
+          window.__lastSaveMessage = null;
+          window.__cancelCalled = false;
+        },
+      };
+
+      // ── Init data injected before bundle loads ────────────────────────────
+      // Allow tests to inject custom init data via page.addInitScript() before
+      // navigating here. Only set defaults if not already defined.
+      if (!window.FLOW_WASM_URI) {
+        window.FLOW_WASM_URI = "ironcalc_bg.wasm";
+      }
+      if (!window.FLOW_SHEET_INIT) {
+        window.FLOW_SHEET_INIT = {
+          csv: "Name,Q1,Q2,Total\nSales,100,200,\nCosts,40,80,",
+          meta: null,
+          requestId: "test-req-1",
+          theme: "light",
+        };
+      }
+    </script>
+  </head>
+  <body data-theme="light" style="height: 100vh; margin: 0; overflow: hidden; display: flex; flex-direction: column;">
+    <div id="root" style="height: 100vh; display: flex; flex-direction: column"></div>
+    <script src="spreadsheet-harness.js"></script>
+  </body>
+</html>

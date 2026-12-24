@@ -1,0 +1,80 @@
+/*
+ * @bpmn-io/form-js styles its editor and properties panel through the --bio-*
+ * semantic variable layer (imported in the widgets layer). Map that layer onto
+ * Flow tokens so the designer follows light/dark themes.
+ */
+
+@layer features {
+  .form-panel-root .bio-theme-parent {
+    --bio-surface: var(--color-bg);
+    --bio-surface-subtle: var(--color-bg-raised);
+    --bio-surface-medium: var(--color-hover);
+    --bio-surface-strong: var(--color-selected);
+    --bio-surface-inverted: var(--color-fg);
+    --bio-surface-overlay: var(--color-bg-elevated);
+    --bio-text: var(--color-fg);
+    --bio-text-subtle: var(--color-fg-muted);
+    --bio-text-subtlest: var(--color-fg-subtle);
+    --bio-text-on-primary: var(--color-fg-on-accent);
+    --bio-text-on-inverted: var(--color-bg);
+    --bio-border: var(--color-border);
+    --bio-border-input: var(--color-border);
+    --bio-border-subtle: var(--color-border-subtle);
+    --bio-border-disabled: var(--color-border-subtle);
+    --bio-neutral: var(--color-fg-muted);
+    --bio-neutral-subtle: var(--color-hover);
+    --bio-neutral-subtle-hover: var(--color-hover);
+    --bio-primary: var(--color-accent-solid);
+    --bio-primary-hover: var(--color-accent-solid-hover);
+    --bio-primary-surface: var(--color-accent-subtle);
+    --bio-primary-surface-strong: var(--color-selected);
+    --bio-danger: var(--color-danger);
+    --bio-danger-hover: var(--color-danger);
+    --bio-danger-surface: var(--color-danger-subtle);
+    --bio-danger-surface-subtle: var(--color-danger-subtle);
+    --bio-warning: var(--tone-warning-fg);
+    --bio-warning-hover: var(--tone-warning-fg);
+    --bio-warning-surface: color-mix(
+      in srgb,
+      var(--tone-warning-fg) 16%,
+      transparent
+    );
+    --bio-warning-text: var(--tone-warning-fg);
+    --bio-info: var(--color-accent-text);
+    --bio-info-on-inverted: var(--color-bg);
+    --bio-focus: var(--color-fg-link);
+    --bio-focus-ring: color-mix(in srgb, var(--color-fg-link) 35%, transparent);
+    --bio-focus-ring-danger: color-mix(
+      in srgb,
+      var(--color-danger) 30%,
+      transparent
+    );
+    --bio-focus-ring-warning: color-mix(
+      in srgb,
+      var(--tone-warning-fg) 30%,
+      transparent
+    );
+    --bio-shadow: var(--shadow-color-soft);
+    --bio-shadow-subtle: var(--shadow-color-soft);
+    --bio-radius-sm: var(--r-sm);
+    --bio-radius-md: var(--r-md);
+    --bio-radius-lg: var(--r-lg);
+  }
+
+  .form-panel-root .fjs-editor-container,
+  .form-panel-root .fjs-form-container,
+  .form-panel-root .fjs-properties-container {
+    background: var(--color-bg);
+    color: var(--color-fg);
+  }
+
+  .form-panel-root .fjs-container .fjs-form-field-html a,
+  .form-panel-root .fjs-container .fjs-form-field-text a,
+  .form-panel-root .fjs-container .fjs-repeat-render-footer button {
+    color: var(--color-accent-text);
+  }
+
+  .form-panel-root .fjs-powered-by {
+    display: none;
+  }
+}

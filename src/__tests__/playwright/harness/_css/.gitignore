@@ -1,0 +1,4 @@
+# Compiled webview CSS copied here by scripts/build-playwright-harness.js.
+# Build artifacts — never committed.
+*
+!.gitignore

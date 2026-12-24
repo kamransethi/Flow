@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "name": "graph-2d-renderer",
+  "mockup": "(not retained)",
+  "mockupSha256": "",
+  "created": "2026-12-20",
+  "frames": [
+    {
+      "id": "graph-2d",
+      "label": "GPU 2D graph",
+      "item": "graph-2d — GPU 2D graph",
+      "required": [
+        "GPU 2D graph"
+      ]
+    }
+  ]
+}

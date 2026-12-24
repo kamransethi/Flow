@@ -1,0 +1,28 @@
+/*
+ * Overrides for the airgapped OpenFlowKit canvas (spec 174, R2 and R4). Loaded after upstream's CSS by adapter/entry.tsx.
+ *
+ * Hidden by selector (the module swaps in viteConfig.js remove the behaviour; this removes the leftover buttons):
+ *   [data-mode="assistant"]  workspace rail: "AI assistant"
+ *   [data-mode="agent"]      workspace rail: "Connect agent"
+ * Removed by adapter/installGuards.ts (rows with no stable selector): menu rows "Home", "Send feedback", "Docs",
+ *   "Share usage stats". The Share button is dropped by the V2Workspace wrap (canShare=false).
+ *   [aria-label="View mode"]  document bar: Canvas / Map toggle (Map reads a GitHub repo)
+ */
+[data-mode="assistant"],
+[data-mode="agent"],
+[aria-label="View mode"] {
+  display: none !important;
+}
+
+/* Brand colours: the orange primary (Export) follows a neutral accent instead. Best effort; upstream draws
+   its primary buttons from these custom properties. */
+:root,
+[data-theme] {
+  --brand-primary: #3b3b3b;
+  --ofk-accent: #3b3b3b;
+}
+.ofk-v2-share-bar button[class*="primary"] {
+  background: #3b3b3b;
+  color: #fff;
+  border-color: #3b3b3b;
+}

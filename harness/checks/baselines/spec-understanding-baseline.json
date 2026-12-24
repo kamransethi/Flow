@@ -1,0 +1,4 @@
+{
+  "//": "Shrink-only baseline for harness/checks/lint-specs.js Understanding rule: legacy spec-kit specs written before the rule may omit Understanding only while listed here. New specs are never exempt; an entry fails as stale/invalid when its Understanding becomes concrete, its spec file is missing, it is not spec-kit, or the path is malformed or duplicated.",
+  "specs": []
+}

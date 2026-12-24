@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Flow HTML Outline Harness</title>
+    <!-- Real compiled CSS: same bytes the webview loads. -->
+    <link rel="stylesheet" href="./_css/webview.css" />
+    <link rel="stylesheet" href="./_css/html-outline-panel.css" />
+    <script>
+      // Stand-in for VS Code's webview API: records what the panel posts to
+      // the host so specs can assert on it (spec 158).
+      window.__posted = [];
+      window.acquireVsCodeApi = function () {
+        return {
+          postMessage: function (msg) {
+            window.__posted.push(msg);
+          },
+        };
+      };
+      // Specs switch theme with a flow.themeUpdate message, as the host does.
+      window.FLOW_HTML_OUTLINE_INIT = { title: "deck.html", theme: "light" };
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script src="html-outline-harness.js"></script>
+  </body>
+</html>

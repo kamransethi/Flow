@@ -1,0 +1,367 @@
+/* Images (customImage.ts): wrapper, selection glow, caret halves, missing
+   image, and the hover metadata card. */
+
+@layer content {
+/* ============================================
+     Images
+     ============================================ */
+
+.markdown-image {
+  max-width: 100%;
+  height: auto;
+  display: block;
+  margin: 0;
+  border-radius: var(--r-md);
+  cursor: pointer;
+}
+
+/* Hover - only when no cursor state is active. A static ring, no glow. */
+.image-wrapper:not(.image-caret-before):not(.image-caret-after):not(.image-caret-selected):not(.image-pending-delete) .markdown-image:hover {
+  outline: 1px solid var(--color-border-strong);
+  outline-offset: 2px;
+}
+
+.markdown-editor .ProseMirror-gapcursor {
+  display: none;
+  pointer-events: none;
+  position: absolute;
+  background: var(--color-focus);
+  width: 1px;
+  height: 1.5em;
+  margin-top: -0.75em;
+  animation: md-gapcursor-blink 1s steps(1, end) infinite;
+}
+
+.markdown-editor.ProseMirror-focused .ProseMirror-gapcursor {
+  display: block;
+}
+
+/* We draw a vertical caret; suppress TipTap's injected horizontal-line cursor. */
+.markdown-editor .ProseMirror-gapcursor::after {
+  display: none !important; /* !important: TipTap's unlayered `.ProseMirror-gapcursor:after` beats @layer rules */
+}
+
+@keyframes md-gapcursor-blink {
+
+  0%,
+  50% {
+    opacity: 1;
+  }
+
+  50.01%,
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Selected image: the shared focus ring (review 7.7). No glow, no pulse. */
+.markdown-editor img.ProseMirror-selectednode {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* Caret beside an image: a static 2px focus line on that side. */
+.image-wrapper.image-caret-before .markdown-image {
+  outline: none;
+  border-left: 2px solid var(--color-focus);
+}
+
+.image-wrapper.image-caret-after .markdown-image {
+  outline: none;
+  border-right: 2px solid var(--color-focus);
+}
+
+/* Pending delete: a static cue, never an animation. */
+.image-wrapper.image-pending-delete .markdown-image {
+  outline: 2px solid var(--color-danger);
+  outline-offset: 2px;
+}
+
+.markdown-image[data-placeholder-id] {
+  opacity: 0.7;
+  filter: blur(2px);
+  transition: opacity 0.3s, filter 0.3s;
+}
+
+/* Image resize handle */
+.image-resize-handle {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 12px;
+  height: 12px;
+  background-color: var(--color-focus);
+  cursor: nwse-resize;
+  opacity: 0;
+  transition: opacity 0.2s;
+  border-radius: var(--ui-radius-xs);
+  z-index: 1;
+}
+
+.image-wrapper:hover .image-resize-handle {
+  opacity: 1;
+}
+
+.image-resize-handle:hover {
+  transform: scale(1.2);
+  background-color: var(--color-accent-solid-hover);
+}
+
+/* Caption from the image title (display only, not serialized). */
+.image-caption {
+  display: block;
+  margin-top: var(--space-6);
+  font-size: 0.875em;
+  line-height: var(--lh-base);
+  color: var(--color-fg-muted);
+  user-select: none;
+}
+}
+
+@layer features {
+/* ============================================
+     Image Resize Icon (Hover)
+     ============================================ */
+
+/* Image wrapper for resize icon positioning */
+.image-wrapper {
+  position: relative;
+  display: inline-block;
+  vertical-align: top;
+  max-width: 100%;
+  width: fit-content;
+  /* Block spacing comes from `.markdown-editor > * + *`; no own margins. */
+  margin: 0;
+  border-radius: var(--r-md);
+  /* Own stacking context: the scrim, resize handle and metadata card stack
+     by DOM order at z-index 1 without competing with the editor. */
+  isolation: isolate;
+}
+
+/* Loading: a neutral skeleton block. Explicit width/height on the image keep
+   its aspect; otherwise the block is at least 96px tall. */
+.image-wrapper.image-loading {
+  background: var(--color-bg-subtle);
+  min-height: 96px;
+  min-width: min(100%, 240px);
+}
+
+.image-wrapper.image-loading .markdown-image {
+  visibility: hidden;
+}
+
+/* Missing file: the image hides and a card shows the path and actions. */
+.image-missing-card {
+  display: none;
+}
+
+.image-wrapper.image-missing .markdown-image,
+.image-wrapper.image-missing .image-resize-handle {
+  display: none;
+}
+
+/* Selected missing image: the img (which carries the ring otherwise) is
+   hidden, so the wrapper shows the shared focus ring instead. Scoped to
+   `.image-missing` so a loaded image never gets two rings. */
+.markdown-editor .image-wrapper.image-missing.ProseMirror-selectednode {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.image-wrapper.image-missing .image-missing-card {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+  padding: var(--space-8) var(--space-12);
+  border: 1px solid var(--color-border);
+  border-radius: var(--r-md);
+  background: var(--color-bg);
+  color: var(--color-fg-muted);
+  font-family: var(--font-sans);
+  font-size: var(--font-size-sm);
+  line-height: var(--lh-base);
+  cursor: default;
+}
+
+.image-missing-icon {
+  flex: none;
+  color: var(--color-fg-muted);
+}
+
+.image-missing-path {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-family: var(--font-mono);
+  color: var(--color-fg-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.image-missing-actions {
+  display: inline-flex;
+  gap: var(--space-4);
+  margin-left: auto;
+}
+
+/* ============================================
+     Image Metadata Footer - Centered Overlay
+     ============================================ */
+
+/* Full-image backdrop overlay */
+.image-wrapper::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  /* Full image coverage */
+  background: var(--image-overlay-scrim);
+  opacity: 0;
+  transition: opacity var(--duration-normal) ease-in-out;
+  pointer-events: none;
+  z-index: 1;
+  border-radius: inherit;
+}
+
+.image-wrapper.image-hover-active::before {
+  opacity: 1;
+}
+
+/* Centered metadata card */
+.image-metadata-footer {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 85%;
+  max-width: 800px;
+  background: transparent;
+  border: none;
+  padding: var(--space-12) var(--space-16);
+  z-index: 1; /* above the ::before scrim and resize handle by DOM order */
+  display: none;
+  opacity: 0;
+  transition:
+    opacity var(--duration-normal) ease-in-out,
+    transform var(--duration-normal) ease-in-out;
+  line-height: var(--lh-body);
+  font-family: var(--font-mono);
+}
+
+.image-wrapper.image-hover-active .image-metadata-footer {
+  display: block;
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+
+/* Typography hierarchy by image size */
+
+/* Small images (< 200px) */
+.image-metadata-footer[data-image-size="small"] {
+  font-size: var(--font-size-base);
+  padding: var(--space-12) var(--space-12);
+}
+
+.image-metadata-footer[data-image-size="small"] .metadata-dimensions {
+  font-size: var(--font-size-base);
+}
+
+.image-metadata-footer[data-image-size="small"] .metadata-path,
+.image-metadata-footer[data-image-size="small"] .metadata-date {
+  font-size: var(--font-size-xs);
+}
+
+/* Medium images (200-600px) */
+.image-metadata-footer[data-image-size="medium"] {
+  font-size: var(--font-size-md);
+  padding: var(--space-12) var(--space-16);
+}
+
+.image-metadata-footer[data-image-size="medium"] .metadata-dimensions {
+  font-size: calc((var(--font-size-md) + var(--font-size-lg)) / 2); /* 15px */
+}
+
+.image-metadata-footer[data-image-size="medium"] .metadata-size {
+  font-size: var(--font-size-base);
+}
+
+.image-metadata-footer[data-image-size="medium"] .metadata-path,
+.image-metadata-footer[data-image-size="medium"] .metadata-date {
+  font-size: var(--font-size-sm);
+}
+
+/* Large images (> 600px) */
+.image-metadata-footer[data-image-size="large"] {
+  font-size: calc((var(--font-size-md) + var(--font-size-lg)) / 2); /* 15px */
+  padding: var(--space-16) var(--space-20);
+}
+
+.image-metadata-footer[data-image-size="large"] .metadata-dimensions {
+  font-size: var(--font-size-lg);
+}
+
+.image-metadata-footer[data-image-size="large"] .metadata-size {
+  font-size: var(--font-size-md);
+}
+
+.image-metadata-footer[data-image-size="large"] .metadata-path,
+.image-metadata-footer[data-image-size="large"] .metadata-date {
+  font-size: var(--font-size-base);
+}
+
+/* Metadata row styles - shared across all sizes */
+.metadata-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  flex-wrap: wrap;
+  margin-bottom: var(--space-6);
+  line-height: var(--lh-base);
+}
+
+.metadata-row:last-child {
+  margin-bottom: 0;
+}
+
+.metadata-filename {
+  font-weight: 500;
+  color: color-mix(in srgb, var(--image-overlay-fg) 95%, transparent);
+}
+
+.metadata-dimensions {
+  color: color-mix(in srgb, var(--image-overlay-fg) 95%, transparent);
+  font-family: var(--font-mono);
+  font-weight: 500;
+  line-height: var(--lh-base);
+}
+
+.metadata-size {
+  color: color-mix(in srgb, var(--image-overlay-fg) 85%, transparent);
+  font-weight: 400;
+  line-height: var(--lh-base);
+}
+
+.metadata-path {
+  color: color-mix(in srgb, var(--image-overlay-fg) 70%, transparent);
+  font-family: var(--font-mono);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.metadata-date {
+  color: color-mix(in srgb, var(--image-overlay-fg) 70%, transparent);
+}
+
+.metadata-separator {
+  color: color-mix(in srgb, var(--image-overlay-fg) 50%, transparent);
+}
+
+.metadata-loading {
+  color: color-mix(in srgb, var(--image-overlay-fg) 70%, transparent);
+  font-style: italic;
+}
+}

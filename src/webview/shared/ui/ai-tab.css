@@ -1,0 +1,108 @@
+/* Ask AI tab. Tokens only (see ../tokens). Block prefix: ui-. Answers use .md-prose (core/mdProse.css). */
+
+@layer ui {
+.ui-ai {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  min-height: 0;
+  height: 100%;
+  font-size: var(--font-size-sm);
+  color: var(--color-fg);
+}
+
+.ui-ai-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8);
+}
+
+.ui-ai-title {
+  margin: 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--font-size-md);
+  font-weight: var(--weight-semibold);
+}
+
+.ui-ai-thread {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--space-12);
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.ui-ai-turn {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.ui-ai-user {
+  align-self: flex-end;
+  max-width: 85%;
+  padding: var(--space-6) var(--space-12);
+  border-radius: var(--r-lg);
+  background: var(--color-state-selected);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.ui-ai-assistant {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.ui-ai-turn-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
+.ui-ai-quick-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-6);
+}
+
+.ui-ai-compose {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding-top: var(--space-8);
+  border-top: 1px solid var(--color-border-subtle);
+}
+
+.ui-ai-context {
+  color: var(--color-fg-muted);
+  font-size: var(--font-size-xs);
+}
+
+.ui-ai-compose-row {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-6);
+}
+
+.ui-ai-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-height: calc(var(--space-32) * 3);
+  resize: none;
+}
+
+.ui-ai-footer {
+  color: var(--color-fg-subtle);
+  font-size: var(--font-size-xs);
+}
+
+.ui-ai-footer[hidden] {
+  display: none;
+}
+}

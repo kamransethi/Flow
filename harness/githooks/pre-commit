@@ -1,0 +1,39 @@
+#!/bin/sh
+set -e
+
+# GUI-launched Git clients often do not inherit the login shell PATH. Include
+# the standard macOS Node.js locations so the hook works from VS Code as well.
+export PATH="/opt/homebrew/bin:/usr/local/bin:$HOME/.volta/bin:$HOME/.asdf/shims:$PATH"
+
+# Node warnings (e.g. node:sqlite ExperimentalWarning) go to stderr; Windows
+# PowerShell turns hook stderr into exit-1 noise on a successful commit.
+export NODE_NO_WARNINGS=1
+
+echo "→ pre-commit: fast local checks (the gate runs the tests)"
+
+# Lint only staged .ts/.tsx files (fast) — falls back to a full lint only when
+# nothing staged matches, so eslint config or non-.ts/.tsx changes still get
+# a pass without linting the whole repo on every .tsx-only commit.
+# `xargs` batches the list: Windows' command-line limit is smaller than a
+# large initial commit's staged file list (e.g. importing a snapshot).
+if git diff --cached --name-only --diff-filter=ACMR | grep -qE '\.tsx?$'; then
+  echo "  eslint (staged files only)"
+  git diff --cached -z --name-only --diff-filter=ACMR -- '*.ts' '*.tsx' |
+    xargs -0 -n 100 node node_modules/eslint/bin/eslint.js --no-warn-ignored --max-warnings 0
+else
+  echo "  no staged .ts/.tsx files — skipping eslint"
+fi
+
+echo "  design token audit"
+node harness/checks/lint-design-tokens.js
+
+echo "  architecture lint"
+node harness/checks/lint-architecture.js
+
+echo "  tracked files import only tracked files"
+node harness/checks/check-untracked-imports.js
+
+echo "  encoding in staged files"
+node harness/checks/lint-encoding.js --staged
+
+echo "✓ pre-commit checks passed"

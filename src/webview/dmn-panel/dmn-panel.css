@@ -1,0 +1,131 @@
+/* DMN panel shell. dmn-js styles are imported in the widgets layer. */
+@import "../shared/layers.css";
+@import "dmn-js/dist/assets/diagram-js.css" layer(widgets);
+@import "dmn-js/dist/assets/dmn-js-shared.css" layer(widgets);
+@import "dmn-js/dist/assets/dmn-js-drd.css" layer(widgets);
+@import "dmn-js/dist/assets/dmn-js-decision-table.css" layer(widgets);
+@import "dmn-js/dist/assets/dmn-js-decision-table-controls.css" layer(widgets);
+@import "dmn-js/dist/assets/dmn-js-literal-expression.css" layer(widgets);
+@import "dmn-js/dist/assets/dmn-js-boxed-expression.css" layer(widgets);
+@import "dmn-js/dist/assets/dmn-js-boxed-expression-controls.css" layer(widgets);
+@import "dmn-js/dist/assets/dmn-font/css/dmn.css" layer(widgets);
+
+@layer features {
+.dmn-panel-root {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  background: var(--color-bg);
+  color: var(--color-fg);
+  font-family: var(--font-sans);
+}
+
+.dmn-panel-root .ui-panel-shell-body {
+  display: flex;
+  flex-direction: column;
+}
+
+.dmn-panel-error {
+  padding: var(--space-8) var(--space-12) 0;
+  flex-shrink: 0;
+}
+
+.dmn-panel-canvas {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
+}
+
+#dmn-canvas {
+  width: 100%;
+  height: 100%;
+}
+
+.dmn-toolbar {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-8);
+  background: var(--color-bg-raised);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.dmn-toolbar-group {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.dmn-toolbar-group + .dmn-toolbar-group {
+  padding-left: var(--space-4);
+  border-left: 1px solid var(--color-border-subtle);
+}
+
+.dmn-toolbar-spacer {
+  flex: 1;
+}
+
+.dmn-view-tabs {
+  gap: var(--space-4);
+}
+
+.dmn-view-tab {
+  height: var(--control-h-sm);
+  padding: 0 var(--space-8);
+  border: 1px solid transparent;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--color-fg-muted);
+  font-family: inherit;
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+}
+
+.dmn-view-tab:hover {
+  background: var(--color-hover);
+  color: var(--color-fg);
+}
+
+.dmn-view-tab:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 1px;
+}
+
+.dmn-view-tab[aria-selected="true"] {
+  border-color: var(--color-border);
+  background: var(--color-selected);
+  color: var(--color-fg);
+}
+
+.dmn-toolbar-zoom {
+  min-width: 48px;
+  height: var(--control-h-sm);
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--color-fg-muted);
+  font-family: inherit;
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+}
+
+.dmn-toolbar-zoom:hover:not(:disabled) {
+  background: var(--color-hover);
+  color: var(--color-fg);
+}
+
+.dmn-toolbar-zoom:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 1px;
+}
+
+.dmn-toolbar-zoom:disabled {
+  color: var(--color-fg-disabled);
+  cursor: not-allowed;
+}
+}

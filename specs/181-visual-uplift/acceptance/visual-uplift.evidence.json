@@ -1,0 +1,75 @@
+{
+  "version": 2,
+  "checklist": "specs/181-visual-uplift/acceptance/visual-uplift.md",
+  "spec": "specs/181-visual-uplift/spec.md",
+  "verifiedAt": "2026-12-24T13:45:18.136Z",
+  "items": {
+    "markdown — Markdown editor": {
+      "check": "npx playwright test src/__tests__/playwright/editor-meta.spec.ts",
+      "screenshot": "specs/181-visual-uplift/acceptance/visual-uplift/markdown-editor.png",
+      "sha256": "a8e6f1c7df85976d86c8095c05991a49eeaefd8f881cf8cafed3eab5f27c84b5",
+      "change": "In-page meta row inside the paper card with category/tag chip and dot-separated date/words/read time; preserve icon/category/Properties controls",
+      "surface": "src/webview/editor.ts`, `src/webview/utils/editorMeta.ts`, `src/webview/editorChrome.css`, `src/webview/core/editorUtils.ts`, `src/webview/features/presentation.css",
+      "surfaceHashes": {
+        "src/webview/editor.ts": "4df8f6e9450ffcca6558ed09565100b43d892b491735d1bb9165a1717c1568ea",
+        "src/webview/utils/editorMeta.ts": "e0350e40a1e9eb1483059d6f8345ba71662673a66a7b0aa84f6fd05462cc7dcc",
+        "src/webview/editorChrome.css": "d0bc11f81eee4000b2d3f5e8f73345a67edfc3f50f6f0780245dfc4eb85c0b1d",
+        "src/webview/core/editorUtils.ts": "8c010465a67d6d01109408692652d1101684e22c1e5033944bf453c2405433a7",
+        "src/webview/features/presentation.css": "05a8933c9c937f9f6438fecb0a1e0cbbeeb43dd1cb0f01ffac9509db0b637698"
+      },
+      "required": [
+        "Meta row sits inside the paper card (`.editor-paper`), not in a separate bar above it",
+        "Blue category chip with folder icon shows `category · first tag` (e.g. `Product · Q4 release`), falling back to whichever exists",
+        "Stats read `Updated 18 Dec 2026 · N words · N min read` as plain dot-separated text, not a pill wrapper",
+        "Frontmatter icon button and category picker remain functional inside the chip",
+        "Properties / frontmatter control stays reachable without dominating the page header"
+      ],
+      "exitCode": 0
+    },
+    "word — Word document viewer": {
+      "check": "npx playwright test src/__tests__/playwright/office-panel.spec.ts",
+      "screenshot": "specs/181-visual-uplift/acceptance/visual-uplift/word-viewer.png",
+      "sha256": "fe7ae6ad146f08bd1b0a6e948a66aae96631d85ee3f6f83377cbeecb77b8760b",
+      "change": "Shared PanelShell header (doc mark, derived title + filename), Page/Find primary slot, zoom/fit slots, shared find bar and statusbar (page, zoom, find, theme) for the Word viewer; no duplicated ribbon or read-only/search chrome",
+      "surface": "src/webview/office-panel/officeViewerApp.ts`, `src/webview/office-panel/officeChrome.ts`, `src/webview/office-panel/office-panel.css`, `src/webview/core/panelFindBar.ts`, `src/webview/core/panelZoom.ts",
+      "surfaceHashes": {
+        "src/webview/office-panel/officeViewerApp.ts": "d2d3af165d2e98690533ac61f2b0555e052524908ddf93fc566343f4ed14d9c5",
+        "src/webview/office-panel/officeChrome.ts": "b4482bcc70e2020f93a4ac458b5172759a2564d08620fdcdb2e55d89447732a8",
+        "src/webview/office-panel/office-panel.css": "53bd11decbef03a2fec8c0d6c3278e41fddc1b762cb1d20024298b938c9fa734",
+        "src/webview/core/panelFindBar.ts": "571245b511cf60f86b1d2cbe7c61eb7dd03e79d0def6667309895e61a76492c0",
+        "src/webview/core/panelZoom.ts": "d26d415a6fc156321b9b25d6ea4d3caf369d37044736e65816011a4718229a16"
+      },
+      "required": [
+        "Shared PanelShell header: doc mark, derived doc title and muted filename; no static read-only pill, titlebar search or info menu",
+        "Header slots: primary Page (prev, input, /count, next) and Find toggle, zoom (out, readout presets, in), fit (Fit to width); no separate ribbon",
+        "Statusbar: Page N of M, zoom %, find status and theme; no read-only, scroll or offline labels",
+        "Existing page navigation, shared find bar, zoom presets and read-only behavior continue to work"
+      ],
+      "exitCode": 0
+    },
+    "ppt — PowerPoint deck viewer": {
+      "check": "npx playwright test src/__tests__/playwright/office-panel.spec.ts",
+      "screenshot": "specs/181-visual-uplift/acceptance/visual-uplift/ppt-viewer.png",
+      "sha256": "eaf3e01ecd3a3b470e17a8b6715a80bd60982b49e195ed3262cfa3997a7784ba",
+      "change": "Shared PanelShell header with Slide nav, Find, zoom/fit slots, export-slot Present button, statusbar and fullscreen presentation stage for the deck",
+      "surface": "src/webview/office-panel/officeViewerApp.ts`, `src/webview/office-panel/officeChrome.ts`, `src/webview/office-panel/officePresentation.ts`, `src/webview/office-panel/office-panel.css`, `src/webview/office-panel/office-presentation.css`, `src/webview/core/panelFindBar.ts`, `src/webview/core/panelZoom.ts",
+      "surfaceHashes": {
+        "src/webview/office-panel/officeViewerApp.ts": "d2d3af165d2e98690533ac61f2b0555e052524908ddf93fc566343f4ed14d9c5",
+        "src/webview/office-panel/officeChrome.ts": "b4482bcc70e2020f93a4ac458b5172759a2564d08620fdcdb2e55d89447732a8",
+        "src/webview/office-panel/officePresentation.ts": "a0e7f013fb5138b02e575323562d4ccfc7bc19a09e13c1d99c37be3f0181f036",
+        "src/webview/office-panel/office-panel.css": "53bd11decbef03a2fec8c0d6c3278e41fddc1b762cb1d20024298b938c9fa734",
+        "src/webview/office-panel/office-presentation.css": "0b00f57375c83616167bbdc0eb8eb0e7727bc576d6a1842450e024c0e16984dc",
+        "src/webview/core/panelFindBar.ts": "571245b511cf60f86b1d2cbe7c61eb7dd03e79d0def6667309895e61a76492c0",
+        "src/webview/core/panelZoom.ts": "d26d415a6fc156321b9b25d6ea4d3caf369d37044736e65816011a4718229a16"
+      },
+      "required": [
+        "Shared PanelShell header: PowerPoint mark, derived deck title and muted filename; no static read-only pill, titlebar search or info menu",
+        "Header slots: primary Slide nav and Find toggle, zoom (out, readout presets, in), fit (Fit slides to width), export-slot accent Present button with play icon",
+        "Statusbar: Slide N of M, zoom %, find status and theme; no read-only, scroll or offline labels",
+        "Present opens a browser-fullscreen Flow stage: dark backdrop, centered 16:9 slide, Presenting chip/progress/navigate hint, bottom dock prev/counter/next/Exit, arrow/Home/End/Esc keys, graceful fallback without fullscreen",
+        "Existing slide navigation, shared find bar, zoom presets, selectable text and read-only behavior continue to work"
+      ],
+      "exitCode": 0
+    }
+  }
+}

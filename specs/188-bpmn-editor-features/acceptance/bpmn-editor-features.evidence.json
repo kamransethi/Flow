@@ -1,0 +1,106 @@
+{
+  "version": 2,
+  "checklist": "specs/188-bpmn-editor-features/acceptance/bpmn-editor-features.md",
+  "spec": "specs/188-bpmn-editor-features/spec.md",
+  "verifiedAt": "2026-12-22T21:29:32.067Z",
+  "items": {
+    "BPMN selection toolbar": {
+      "check": "npx playwright test src/__tests__/playwright/bpmn-panel.spec.ts",
+      "screenshot": "specs/188-bpmn-editor-features/acceptance/bpmn-editor-features/bpmn-selection-toolbar.png",
+      "sha256": "65e48f59341679c6181e250ac37f391bbc282d4ee7ad22a19feb51ed267ddbd8",
+      "change": "One Flow toolbar row under the header with align, distribute, space-evenly, move-to-origin, color, size and link controls and state sync",
+      "surface": "src/webview/bpmn-panel/BpmnToolbar.tsx`, `src/webview/bpmn-panel/bpmnEditorControls.ts`, `src/webview/bpmn-panel/BpmnApp.tsx",
+      "surfaceHashes": {
+        "src/webview/bpmn-panel/BpmnToolbar.tsx": "3c14de7c218442f271f772784d9d57df4b4152400937a0d3ea612fa00b5856f6",
+        "src/webview/bpmn-panel/bpmnEditorControls.ts": "e319516fc840e46bc0d4553fdd8cceb3f9df278b89a7f82a2c72bff9f80a1fed",
+        "src/webview/bpmn-panel/BpmnApp.tsx": "bde65d955d0fb12294338ac3bb3869a0aecc56093a1d9864bf92ce9e7af3050d"
+      },
+      "required": [
+        "One Flow toolbar row directly under the PanelShell header and above the canvas, not covering bpmn-js palette, context pad, popup or search pad.",
+        "Six align buttons, two distribute buttons, two space-evenly buttons and Move to origin that follow bpmn-js/Flow rules, stay visible but disabled with reasons when ineligible, and act in one undoable command.",
+        "Color button for any non-empty selection, Size button for exactly one resizable shape and Link button for exactly one non-label element, all keyboard accessible with visible focus.",
+        "Toolbar state stays in sync with selection changes, undo/redo, external XML updates and element deletion."
+      ],
+      "exitCode": 0
+    },
+    "BPMN color and theme": {
+      "check": "npx playwright test src/__tests__/playwright/bpmn-panel.spec.ts",
+      "screenshot": "specs/188-bpmn-editor-features/acceptance/bpmn-editor-features/bpmn-color-and-theme.png",
+      "sha256": "57966c8d198ba9266305e05b646608e19825f9ed312a5f5d721fa9e92ab432ef",
+      "change": "Curated color palette popover, Default reset, mixed state, explicit DI colors preserved in light and dark themes",
+      "surface": "src/webview/bpmn-panel/BpmnToolbar.tsx`, `src/webview/bpmn-panel/bpmnEditorControls.ts`, `src/webview/bpmn-panel/bpmn-dark.css`, `src/webview/shared/tokens/semantic.css",
+      "surfaceHashes": {
+        "src/webview/bpmn-panel/BpmnToolbar.tsx": "3c14de7c218442f271f772784d9d57df4b4152400937a0d3ea612fa00b5856f6",
+        "src/webview/bpmn-panel/bpmnEditorControls.ts": "e319516fc840e46bc0d4553fdd8cceb3f9df278b89a7f82a2c72bff9f80a1fed",
+        "src/webview/bpmn-panel/bpmn-dark.css": "aa4ef90fc05608688a639a2f388ab0d45bd2e224755b33968738b183bc2f2d0c",
+        "src/webview/shared/tokens/semantic.css": "d5a78fd4c2e21700d448208b4ed724b132bbdeb1271e4732972687195609321f"
+      },
+      "required": [
+        "Curated palette popover with Default reset, six fill/stroke swatches, accessible names and current-selection state; applies to all selected elements in one undoable command.",
+        "Shapes get fill and stroke, connections get stroke only, labels follow stroke with readable contrast, mixed selections show no current swatch.",
+        "Explicit colors render unchanged in light and dark themes and round-trip through save, external import, Apply to note and the light SVG preview.",
+        "Existing BPMN DI colors are shown on open and matching swatches are preselected."
+      ],
+      "exitCode": 0
+    },
+    "BPMN element links": {
+      "check": "npx playwright test src/__tests__/playwright/bpmn-panel.spec.ts",
+      "screenshot": "specs/188-bpmn-editor-features/acceptance/bpmn-editor-features/bpmn-element-links.png",
+      "sha256": "0aaf96cdcd5fa2311c2b2865b7034e27e65e91ac90ab1814190907f49cd6ca0e",
+      "change": "Link popover, Flow extension storage, accessible editor badge, host external/file routing and validation",
+      "surface": "src/webview/bpmn-panel/BpmnToolbar.tsx`, `src/webview/bpmn-panel/bpmnLinks.ts`, `src/editor/modelerPanel.ts`, `src/editor/diagramCustomEditors.ts`, `src/editor/utils/linkNavigation.ts",
+      "surfaceHashes": {
+        "src/webview/bpmn-panel/BpmnToolbar.tsx": "3c14de7c218442f271f772784d9d57df4b4152400937a0d3ea612fa00b5856f6",
+        "src/webview/bpmn-panel/bpmnLinks.ts": "b89a6d127e0c2e573ebe9318d2a958682113391522fa3e3c5a4386515edee925",
+        "src/editor/modelerPanel.ts": "8e6d28b7cc23273b498273c0b954b4513e046a281e8e8b5281e6ef64357bf957",
+        "src/editor/diagramCustomEditors.ts": "1760b9ff4b395971cd8e61e160a49d073cda4c56921e9ed08dfe9eda65cfc33f",
+        "src/editor/utils/linkNavigation.ts": "7a192b8a4814107af3c96e18f00f32412fc46c6a7a73291d722bc15ddd1af385"
+      },
+      "required": [
+        "Link popover with field, Save, Open and Remove actions, accepts http/https/mailto and workspace paths with optional Markdown anchor, shows inline validation for unsafe schemes and removes on empty save.",
+        "Link stored as a Flow extension element in bpmn:extensionElements, preserves other extensions and documentation, and survives save, external update and Apply to note.",
+        "Editor-only link badge on each linked element is a keyboard-accessible native button with accessible target name and tooltip, absent from saved SVG previews.",
+        "Host opens external URLs and workspace files with existing Flow resolution, missing-file warning and unsafe-scheme rejection; native BPMN link events remain in the replace menu."
+      ],
+      "exitCode": 0
+    },
+    "BPMN resize and spacing": {
+      "check": "npx playwright test src/__tests__/playwright/bpmn-panel.spec.ts",
+      "screenshot": "specs/188-bpmn-editor-features/acceptance/bpmn-editor-features/bpmn-resize-and-spacing.png",
+      "sha256": "290d4c639c10add9c9c8974e4aebdb7a9a4a151386aae5e990d1e8db7f0b3127",
+      "change": "Activity and square-event resize handles with minimums, size popover and equal edge-gap spacing",
+      "surface": "src/webview/bpmn-panel/bpmnResize.ts`, `src/webview/bpmn-panel/bpmnEditorControls.ts`, `src/webview/bpmn-panel/BpmnToolbar.tsx",
+      "surfaceHashes": {
+        "src/webview/bpmn-panel/bpmnResize.ts": "25ba2196136be4c7f3a9ffb9621410f8d0f7e67711bdc7ef6119c31ff0df744f",
+        "src/webview/bpmn-panel/bpmnEditorControls.ts": "e319516fc840e46bc0d4553fdd8cceb3f9df278b89a7f82a2c72bff9f80a1fed",
+        "src/webview/bpmn-panel/BpmnToolbar.tsx": "3c14de7c218442f271f772784d9d57df4b4152400937a0d3ea612fa00b5856f6"
+      },
+      "required": [
+        "Tasks, call activities, collapsed/expanded sub-processes and events show bpmn-js resize handles with 100 x 80 activity minimum, 36 x 36 event minimum and square events; stock resizable types keep native behavior.",
+        "Size button opens a Width/Height popover for one resizable shape with live values, minimum/square validation, one-undo Apply and sync after canvas resize, undo/redo and external import.",
+        "Space evenly horizontal/vertical keeps outer shapes fixed, produces equal edge gaps rounded to the 10 px grid when snapping is on, disables ineligible selections with a reason and is one undo step.",
+        "Grid snapping and Ctrl/Cmd bypass apply to drag resizing, and the existing palette Space tool remains available."
+      ],
+      "exitCode": 0
+    },
+    "BPMN canvas controls": {
+      "check": "npx playwright test src/__tests__/playwright/bpmn-panel.spec.ts",
+      "screenshot": "specs/188-bpmn-editor-features/acceptance/bpmn-editor-features/bpmn-canvas-controls.png",
+      "sha256": "9987a28b9019d0e98b19a92ffb45611a6365ce64c4179ba90e5333fd353da079",
+      "change": "Undo/redo, zoom readout and Fit, grid snapping toggle, search entry and themed bpmn-js chrome",
+      "surface": "src/webview/bpmn-panel/BpmnToolbar.tsx`, `src/webview/bpmn-panel/bpmnEditorControls.ts`, `src/webview/bpmn-panel/bpmn-dark.css",
+      "surfaceHashes": {
+        "src/webview/bpmn-panel/BpmnToolbar.tsx": "3c14de7c218442f271f772784d9d57df4b4152400937a0d3ea612fa00b5856f6",
+        "src/webview/bpmn-panel/bpmnEditorControls.ts": "e319516fc840e46bc0d4553fdd8cceb3f9df278b89a7f82a2c72bff9f80a1fed",
+        "src/webview/bpmn-panel/bpmn-dark.css": "aa4ef90fc05608688a639a2f388ab0d45bd2e224755b33968738b183bc2f2d0c"
+      },
+      "required": [
+        "Undo and Redo buttons with live command-stack enabled state and shortcut tooltips.",
+        "Zoom out, percentage readout, Zoom in and Fit controls that stay in sync with wheel and keyboard zoom; readout resets to 100%.",
+        "Grid snapping toggle defaults on, shows pressed state and explains Ctrl/Cmd bypass; Search opens the existing bpmn-js search pad and Ctrl/Cmd+F keeps working.",
+        "No shortcut or focus theft while typing in popovers, search pad or inline labels; bpmn-js palette, context pad, replace menu, search pad, overlays and direct editing receive matching light and dark styles."
+      ],
+      "exitCode": 0
+    }
+  }
+}

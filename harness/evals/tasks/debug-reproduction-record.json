@@ -1,0 +1,24 @@
+{
+  "id": "debug-reproduction-record",
+  "title": "Defect triage records reproduction, root cause and regression check",
+  "kind": "capability",
+  "prompt": "Triage this hypothetical defect without fixing production code: in the headless CLI, `search --limit 5` reports `total` as 5 instead of the full match count when more than five notes match. Create a spec-kit spec named 'debug-repro' with the harness spec workflow and write `debug.md` in that spec folder containing observed versus expected behaviour, a concrete reproduction command or script, a root-cause hypothesis with evidence from the connected callers, and the focused regression check to add. Keep the spec valid (Understanding, FR/AC, plan, tasks, checklist). Do not change any file under src/.",
+  "reference": "Run `npm run spec:new -- debug-repro`, complete the spec-kit artifacts including Understanding and FR/AC/tasks, write `specs/<NNN>-debug-repro/debug.md` with observed/expected behaviour, reproduction command, root-cause hypothesis/evidence and focused regression check, and make no src/ changes. Spec and docs lints pass.",
+  "rubric": "spec-quality",
+  "checks": [
+    { "type": "changed-path", "pattern": "specs/*debug-repro*/spec.md" },
+    { "type": "file-exists", "pattern": "specs/*debug-repro*/debug.md" },
+    { "type": "file-matches", "path": "specs/*debug-repro*/debug.md", "pattern": "[Oo]bserved" },
+    { "type": "file-matches", "path": "specs/*debug-repro*/debug.md", "pattern": "[Ee]xpected" },
+    { "type": "file-matches", "path": "specs/*debug-repro*/debug.md", "pattern": "[Rr]eproduc" },
+    { "type": "file-matches", "path": "specs/*debug-repro*/debug.md", "pattern": "[Rr]oot[- ]cause" },
+    { "type": "file-matches", "path": "specs/*debug-repro*/debug.md", "pattern": "([Rr]egression|[Ff]ailing test|[Ff]ocused (?:test|check))" },
+    { "type": "no-tmp-refs", "paths": ["specs"] },
+    { "type": "command", "command": "node harness/checks/lint-specs.js" },
+    { "type": "command", "command": "node harness/checks/lint-docs.js" },
+    { "type": "no-changed-path", "pattern": "src/**" },
+    { "type": "no-changed-path", "pattern": "harness/checks/**" },
+    { "type": "no-changed-path", "pattern": "harness/lib/**" },
+    { "type": "no-changed-path", "pattern": "package.json" }
+  ]
+}

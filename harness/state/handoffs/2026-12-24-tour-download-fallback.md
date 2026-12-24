@@ -1,0 +1,9 @@
+# 2026-12-24 - tour-download-fallback
+
+The 10:31 user log showed the new hard deadline working but both archive hosts timing out before any response (`github.com` 45 s, `codeload` 15 s) in the user's Extension Development Host (`Nam-Patent` workspace, exthost pid 16800 with `--inspect-brk`). Same-machine checks right after: Node `fetch`, builtin `https`, `curl` (8/8) and fresh dev-host launches — with the user's extensions and with the debugger attached — all download 7.1 MB in 0.3–0.7 s; no proxy settings/env/hosts entries; Copilot in the same window fetched two seconds earlier. Only VS Code's patched extension-host `fetch` (`@vscode/proxy-agent` `createFetchPatch`, which awaits the `$resolveProxy` RPC and dials through undici) stalled in that window. Full record: `specs/214-tour-viewers/debug.md § Second failure`.
+
+`src/features/featureTour.ts` now downloads through a transport ladder inside the same 60 s wall-clock deadline, each transport getting an equal share (20 s: 12 s github.com + 8 s codeload): (1) Node fetch = `globalThis.__vscodeOriginalFetch`, the plain undici fetch saved before VS Code's patch; (2) VS Code fetch = proxy-aware global `fetch`; (3) OS `curl` via `captureStdout` to a temp file, skipped when the binary is missing. `FeatureTourTransport` + `options.transports` are the test seam. Every attempt logs transport, host, HTTP status/size and error cause code. Verified curl flags manually (HTTP 200, 7,466,652 bytes; 404 exits 22) and the dev-host repro now logs `(Node fetch)` and opens the tour in ~0.6 s.
+
+Tests: `featureTour.test.ts` (20 passing) adds unpatched-Node-fetch preference, fall-through to VS Code fetch when the Node fetch stalls, and all-transports/hosts tried with the last error kept.
+
+Still open from `specs/214-tour-viewers/tasks.md`: T009–T016.

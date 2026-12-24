@@ -1,0 +1,88 @@
+﻿import * as os from "os";
+import * as path from "path";
+import * as fs from "fs";
+
+if (!process.env.FLOW_STORAGE_ROOT_OVERRIDE) {
+  process.env.FLOW_STORAGE_ROOT_OVERRIDE = fs.mkdtempSync(
+    path.join(os.tmpdir(), "flow-test-storage-"),
+  );
+}
+
+/**
+ * Jest test setup (before test files)
+ *
+ * This file runs BEFORE test files are loaded.
+ * Use it for polyfills and global setup that must be available when test files are parsed.
+ */
+
+// Polyfill File API for Node.js test environment
+// File is a browser API that's not available in Node.js by default
+// This polyfill MUST run before test files are loaded (setupFiles, not setupFilesAfterEnv)
+
+const globalObj = globalThis as any;
+
+// Ensure Blob is available (Node 18+ has it globally)
+let BlobConstructor: any = globalObj.Blob;
+
+if (typeof BlobConstructor === "undefined") {
+  // Fallback: import from buffer module (Node 18+)
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const buffer = require("buffer");
+    BlobConstructor = buffer.Blob;
+    globalObj.Blob = BlobConstructor;
+  } catch (error) {
+    const wrapped = new Error(
+      `Blob is required for File polyfill but is not available: ${error instanceof Error ? error.message : String(error)}`,
+    ) as Error & { cause?: unknown };
+    wrapped.cause = error;
+    throw wrapped;
+  }
+}
+
+// Polyfill File API - set on globalThis for Node.js compatibility
+if (typeof globalObj.File === "undefined") {
+  globalObj.File = class File extends BlobConstructor {
+    name: string;
+    lastModified: number;
+
+    constructor(
+      fileBits: BlobPart[],
+      fileName: string,
+      options?: FilePropertyBag,
+    ) {
+      super(fileBits, options);
+      this.name = fileName;
+      this.lastModified = options?.lastModified ?? Date.now();
+    }
+  };
+}
+
+// Global mock for acquireVsCodeApi used in webview scripts
+if (typeof globalObj.acquireVsCodeApi === "undefined") {
+  globalObj.acquireVsCodeApi = () => ({
+    postMessage: jest.fn(),
+    getState: jest.fn(),
+    setState: jest.fn(),
+  });
+}
+
+// Polyfill ResizeObserver for test environment (not available in JSDOM)
+if (typeof globalObj.ResizeObserver === "undefined") {
+  globalObj.ResizeObserver = class ResizeObserver {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  };
+}
+
+// Polyfill TextEncoder/TextDecoder for jsdom (jest-environment-jsdom doesn't
+// expose these Web APIs even though jsdom itself doesn't ship them either).
+// Required by sql.js (WASM SQLite, used by GraphDatabase — see
+// src/core/graph/sqlEngine.ts) to decode strings out of WASM memory.
+if (typeof globalObj.TextEncoder === "undefined") {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { TextEncoder, TextDecoder } = require("util");
+  globalObj.TextEncoder = TextEncoder;
+  globalObj.TextDecoder = TextDecoder;
+}

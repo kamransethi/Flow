@@ -1,0 +1,41 @@
+/* Mermaid diagram blocks (mermaid.ts): rendered preview inside the shared
+   embed card. Container, hover border and the selection ring come from
+   shared/ui/embed-card.css; no glow, pulse or vertical margin here. */
+
+@layer content {
+/* ============================================
+     Mermaid Diagrams
+     ============================================ */
+
+.mermaid-split-wrapper {
+  /* Hug the diagram: the card is only as wide as the rendered SVG needs
+     (fit-content = min(diagram natural width, available width)) and stays
+     left-aligned, instead of a full-width card with a centered diagram
+     floating in whitespace on wide monitors. */
+  width: fit-content;
+  max-width: 100%;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.mermaid-split-wrapper.highlighted {
+  overflow: visible;
+}
+
+.mermaid-render-block {
+  flex: 1;
+  padding: var(--space-12);
+  text-align: center;
+  min-height: 100px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: normal;
+  letter-spacing: normal;
+}
+
+.mermaid-render-block svg {
+  max-width: 100%;
+  height: auto;
+}
+}

@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DMN decision — order-decision.dmn</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./_css/webview.css" />
+    <link rel="stylesheet" href="./_css/dmn-panel.css" />
+    <script>
+      window.__posted = [];
+      window.acquireVsCodeApi = function () {
+        return {
+          postMessage: function (msg) {
+            window.__posted.push(msg);
+          },
+        };
+      };
+      window.FLOW_DMN_SAMPLE_XML = `<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="https://www.omg.org/spec/DMN/20191111/MODEL/" xmlns:dmndi="https://www.omg.org/spec/DMN/20191111/DMNDI/" xmlns:dc="http://www.omg.org/spec/DMN/20180521/DC/" xmlns:di="http://www.omg.org/spec/DMN/20180521/DI/" xmlns:feel="http://www.omg.org/spec/DMN/20180521/FEEL/" id="Definitions_1" name="Order decision" namespace="http://flow.local/dmn">
+  <inputData id="InputData_1" name="Order total" />
+  <decision id="Decision_1" name="Discount level">
+    <informationRequirement id="InfoReq_1">
+      <requiredInput href="#InputData_1" />
+    </informationRequirement>
+    <decisionTable id="DecisionTable_1">
+      <input id="InputClause_1" label="Order total">
+        <inputExpression id="LiteralExpression_input" typeRef="number">
+          <text>orderTotal</text>
+        </inputExpression>
+      </input>
+      <output id="OutputClause_1" name="discount" label="Discount" typeRef="number" />
+      <rule id="DecisionRule_1">
+        <inputEntry id="UnaryTests_1"><text>&lt; 100</text></inputEntry>
+        <outputEntry id="LiteralExpression_1"><text>0</text></outputEntry>
+      </rule>
+      <rule id="DecisionRule_2">
+        <inputEntry id="UnaryTests_2"><text>&gt;= 100</text></inputEntry>
+        <outputEntry id="LiteralExpression_2"><text>0.1</text></outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <decision id="Decision_2" name="Final price">
+    <informationRequirement id="InfoReq_2">
+      <requiredDecision href="#Decision_1" />
+    </informationRequirement>
+    <informationRequirement id="InfoReq_3">
+      <requiredInput href="#InputData_1" />
+    </informationRequirement>
+    <literalExpression id="LiteralExpression_3">
+      <text>orderTotal * (1 - discount)</text>
+    </literalExpression>
+  </decision>
+  <dmndi:DMNDI>
+    <dmndi:DMNDiagram id="DMNDiagram_1">
+      <dmndi:DMNShape id="DMNShape_InputData_1" dmnElementRef="InputData_1">
+        <dc:Bounds x="70" y="140" width="125" height="51" />
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="DMNShape_Decision_1" dmnElementRef="Decision_1">
+        <dc:Bounds x="260" y="130" width="150" height="70" />
+        <dmndi:DMNLabel id="DMNLabel_1" />
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="DMNShape_Decision_2" dmnElementRef="Decision_2">
+        <dc:Bounds x="470" y="130" width="150" height="70" />
+        <dmndi:DMNLabel id="DMNLabel_2" />
+      </dmndi:DMNShape>
+      <dmndi:DMNEdge id="DMNEdge_1" dmnElementRef="InfoReq_1">
+        <di:waypoint x="195" y="165" />
+        <di:waypoint x="260" y="165" />
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="DMNEdge_2" dmnElementRef="InfoReq_2">
+        <di:waypoint x="410" y="165" />
+        <di:waypoint x="470" y="165" />
+      </dmndi:DMNEdge>
+    </dmndi:DMNDiagram>
+  </dmndi:DMNDI>
+</definitions>`;
+      window.FLOW_DMN_BROKEN_XML = `<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="https://www.omg.org/spec/DMN/20191111/MODEL/"><decision id="Broken">`;
+      if (!window.FLOW_DMN_INIT) {
+        const fixture = window.location.hash.replace(/^#/, "");
+        window.FLOW_DMN_INIT = {
+          content:
+            fixture === "broken"
+              ? window.FLOW_DMN_BROKEN_XML
+              : window.FLOW_DMN_SAMPLE_XML,
+          requestId: "pw-dmn",
+          theme: "light",
+          mode: fixture === "file" ? "file" : "block",
+        };
+      }
+    </script>
+  </head>
+  <body data-theme="light">
+    <div id="root"></div>
+    <script src="dmn-panel-harness.js"></script>
+  </body>
+</html>

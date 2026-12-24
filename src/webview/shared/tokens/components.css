@@ -1,0 +1,112 @@
+/* ============================================================
+   Flow tokens, layer 3: component
+   Starting values for the shared UI components (Phase 3). They
+   reference semantic tokens and scales only, never primitives or
+   literals. Declared on every theme element so they resolve
+   against the element's own theme.
+   ============================================================ */
+
+@layer tokens {
+:root,
+[data-theme="light"],
+[data-theme="dark"] {
+  /* Buttons */
+  --btn-height:           var(--control-h-md);
+  --btn-padding-x:        var(--space-12);
+  --btn-gap:              var(--space-6);
+  --btn-radius:           var(--r-sm);
+  --btn-font-size:        var(--font-size-base);
+  --btn-font-weight:      var(--weight-medium);
+  --btn-bg:               var(--color-bg-button);
+  --btn-bg-hover:         var(--color-hover);
+  --btn-fg:               var(--color-fg);
+  --btn-border:           var(--color-border);
+  --btn-primary-bg:       var(--color-accent-solid);
+  --btn-primary-bg-hover: var(--color-accent-solid-hover);
+  --btn-primary-fg:       var(--color-fg-on-accent);
+  --btn-danger-bg:        var(--color-danger-solid);
+  --btn-danger-fg:        var(--color-fg-on-danger);
+  --btn-transition:       background-color var(--dur-fast) var(--ease-standard);
+
+  /* Form controls (inputs, selects, toggles) */
+  --control-height:       var(--control-h-md);
+  --control-padding-x:    var(--space-8);
+  --control-radius:       var(--r-sm);
+  --control-font-size:    var(--font-size-base);
+  --control-bg:           var(--color-bg-input);
+  --control-fg:           var(--color-fg);
+  --control-border:       var(--color-border-strong);
+  --control-border-focus: var(--color-focus);
+  --control-placeholder:  var(--color-fg-placeholder);
+
+  /* Toolbar: Paragraph ▾ has one width for every block name (spec 124 FR-004) */
+  --toolbar-block-w: calc(var(--space-24) * 5 - var(--space-2));
+
+  /* Menus and dropdowns */
+  --menu-bg:          var(--color-bg-raised);
+  --menu-fg:          var(--color-fg);
+  --menu-border:      var(--color-border);
+  --menu-radius:      var(--r-md);
+  --menu-shadow:      var(--elev-1);
+  --menu-padding:     var(--space-4);
+  --menu-item-height: var(--control-h-md);
+  --menu-item-padding-x: var(--space-8);
+  --menu-item-radius: var(--r-sm);
+  --menu-item-hover:  var(--color-hover);
+  --menu-font-size:   var(--font-size-sm);
+  --menu-z:           var(--z-menu);
+
+  /* Popovers and floating bars */
+  --popover-bg:      var(--color-bg-raised);
+  --popover-border:  var(--color-border);
+  --popover-radius:  var(--r-lg);
+  --popover-shadow:  var(--elev-2);
+  --popover-padding: var(--space-12);
+  --popover-z:       var(--z-popover);
+
+  /* Dialogs */
+  --dialog-bg:            var(--color-bg-raised);
+  --dialog-fg:            var(--color-fg);
+  --dialog-border:        var(--color-border);
+  --dialog-radius:        var(--r-lg);
+  --dialog-shadow:        var(--elev-3);
+  --dialog-padding:       var(--space-20);
+  --dialog-gap:           var(--space-12);
+  --dialog-title-size:    var(--font-size-md);
+  --dialog-title-weight:  var(--weight-semibold);
+  --dialog-scrim:         var(--color-bg-scrim);
+  --dialog-z:             var(--z-dialog);
+
+  /* Tones: chips, badges and inline status. Info is the accent; there is no separate info hue. */
+  --tone-neutral-fg:      var(--color-fg-muted);
+  --tone-neutral-bg:      var(--color-bg-controls);
+  --tone-info-fg:         var(--color-accent-text);
+  --tone-info-bg:         var(--color-accent-subtle);
+  --tone-success-fg:      var(--color-success);
+  --tone-success-bg:      color-mix(in srgb, var(--color-success) 16%, transparent);
+  --tone-warning-fg:      var(--color-warning);
+  --tone-warning-bg:      color-mix(in srgb, var(--color-warning) 16%, transparent);
+  --tone-danger-fg:       var(--color-danger);
+  --tone-danger-bg:       var(--color-danger-subtle);
+  --chip-selected-border: var(--color-accent-solid);
+  --chip-selected-ring:   inset 0 0 0 1px var(--chip-selected-border);
+
+  /* Agent edit review (spec 142): block rules, word marks, agent accent. */
+  --review-agent:          var(--color-agent);
+  --review-rule-width:     var(--space-2);
+  --review-added-fg:       var(--color-success);
+  --review-added-bg:       color-mix(in srgb, var(--color-success) 10%, transparent);
+  --review-removed-fg:     var(--color-danger);
+  --review-removed-bg:     var(--color-danger-subtle);
+  --review-changed-rule:   var(--color-warning);
+  --review-changed-bg:     color-mix(in srgb, var(--color-warning) 8%, transparent);
+  --review-conflict-rule:  var(--color-danger);
+  --review-agent-bg:       color-mix(in srgb, var(--color-agent) 8%, transparent);
+
+  /* Shadows off the elev scale: toast, link autocomplete, emoji picker, current find match. */
+  --toast-shadow:                0 4px 12px var(--shadow-color);
+  --autocomplete-shadow:         0 4px 12px var(--shadow-color);
+  --emoji-picker-shadow:         0 8px 32px var(--shadow-color), 0 2px 8px var(--shadow-color-soft);
+  --search-result-current-ring:  0 0 0 1px var(--search-result-current-shadow);
+}
+}

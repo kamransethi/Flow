@@ -1,0 +1,47 @@
+/*
+ * graph.css — the knowledge graph canvas palette, derived from the shared Flow
+ * theme tokens. The graph webview locks data-theme to dark while following the
+ * active theme preset, so these aliases resolve the preset's dark colors; the
+ * editor bundle imports this file too so the Inspector's local graph paints
+ * with the same palette.
+ */
+
+@layer tokens {
+  :root,
+  body {
+    --graph-bg: var(--color-bg);
+    --graph-node: var(--color-accent);
+    /* Labels (spec 130): unfocused, focused (hover/selection), missing note. */
+    --graph-label-muted: var(--color-fg-muted);
+    --graph-label-active: var(--color-fg);
+    --graph-label-missing: var(--graph-missing);
+    --graph-link: var(--color-fg-subtle);
+    --graph-accent: var(--color-warning);
+    /* Missing notes (spec 130): dashed ring, edge and legend swatch. */
+    --graph-missing: var(--color-danger);
+    --graph-tag: var(--hljs-color-symbol);
+    --graph-attachment: var(--text-color-orange);
+    --graph-image: var(--color-agent);
+    /* Folder and workspace-root nodes in the Folders view (spec 171). */
+    --graph-folder: var(--text-color-brown);
+    /* Highlighted links: outbound from the focused note, and backlinks into it. */
+    --graph-link-active: var(--color-fg-link);
+    --graph-backlink: var(--color-warning);
+    /* Node icon/ink drawn on top of a node fill. */
+    --graph-node-icon: var(--color-bg);
+
+    /* Categorical palette for "Color by: Folder" and colour groups, in order. */
+    --graph-palette-blue: var(--hljs-color-title);
+    --graph-palette-violet: var(--hljs-color-keyword);
+    --graph-palette-green: var(--hljs-color-string);
+    --graph-palette-orange: var(--hljs-color-symbol);
+    --graph-palette-teal: var(--hljs-color-literal);
+    --graph-palette-pink: var(--text-color-pink);
+    --graph-palette-yellow: var(--color-warning);
+    --graph-palette-sky: var(--text-color-blue);
+    /* Folders beyond the palette share this colour. */
+    --graph-palette-other: var(--color-fg-subtle);
+
+    --graph-font: var(--font-sans, system-ui, sans-serif);
+  }
+}

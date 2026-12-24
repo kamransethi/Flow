@@ -1,0 +1,184 @@
+/* Link dialog mode group and autocomplete (linkDialog.ts, linkAutocomplete.ts),
+   plus the rename-impact note of the wikilink rename dialog. */
+
+@layer features {
+/* ============================================
+     Link Dialog Enhanced Features
+     ============================================ */
+
+/* Radio button group for mode selection */
+.link-dialog-mode-group {
+  display: flex;
+  background-color: var(--color-bg-button);
+  border-radius: var(--r-md);
+  padding: 2px;
+  gap: 2px;
+  margin-top: 8px;
+}
+
+.link-dialog-mode-option {
+  flex: 1;
+  cursor: pointer;
+  position: relative;
+}
+
+.link-dialog-mode-option input {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.link-dialog-mode-option span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 12px;
+  border-radius: var(--r-sm);
+  font-size: var(--font-size-base);
+  font-weight: 600;
+  color: var(--color-fg);
+  transition: background-color var(--duration-normal) ease, color var(--duration-normal) ease, box-shadow var(--duration-normal) ease;
+  user-select: none;
+}
+
+.link-dialog-mode-option input:checked + span {
+  background-color: var(--color-accent-solid);
+  color: var(--color-fg-on-accent);
+  box-shadow: var(--segment-selected-shadow);
+}
+
+.link-dialog-mode-option:hover span:not(input:checked + span) {
+  background-color: var(--segment-hover-bg);
+}
+
+/* Autocomplete dropdown */
+.link-dialog-autocomplete {
+  position: absolute;
+  z-index: var(--z-popover);
+  /* Above input but below modal backdrop */
+  background-color: var(--color-bg-sidebar);
+  border: 1px solid var(--color-border);
+  border-radius: var(--r-sm);
+  box-shadow: var(--autocomplete-shadow);
+  max-height: 300px;
+  /* Default max-height, will be adjusted dynamically */
+  overflow-y: auto;
+  margin-top: 4px;
+  max-width: 100%;
+  /* Ensure dropdown doesn't exceed dialog width */
+}
+
+.link-dialog-autocomplete-item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-8);
+  padding: 8px 12px;
+  cursor: pointer;
+  transition: background-color var(--dur-base) ease;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.link-dialog-autocomplete-item:last-child {
+  border-bottom: none;
+}
+
+.link-dialog-autocomplete-item:hover,
+.link-dialog-autocomplete-item-highlighted {
+  background-color: var(--color-hover);
+}
+
+.link-dialog-autocomplete-content {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.link-dialog-autocomplete-item-file {
+  border-left: 3px solid var(--syntax-link);
+}
+
+.link-dialog-autocomplete-item-heading {
+  border-left: 3px solid var(--color-border-strong);
+}
+
+.link-dialog-autocomplete-filename {
+  font-weight: 500;
+  font-size: var(--font-size-base);
+  color: var(--color-fg);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.link-dialog-autocomplete-level {
+  font-weight: normal;
+  color: var(--color-fg-muted);
+  flex-shrink: 0;
+}
+
+.link-dialog-autocomplete-group {
+  padding: var(--space-6) var(--space-8) var(--space-2);
+  font-size: var(--font-size-xs);
+  font-weight: var(--weight-semibold);
+  color: var(--color-fg-muted);
+  text-transform: uppercase;
+  pointer-events: none;
+  user-select: none;
+}
+
+.link-dialog-autocomplete-linked {
+  flex: none;
+  padding: 0 var(--space-4);
+  border-radius: var(--r-sm);
+  background: var(--color-accent-subtle);
+  color: var(--color-accent-text);
+  font-size: var(--font-size-xs);
+  font-weight: var(--weight-semibold);
+}
+
+.link-dialog-autocomplete-item-path {
+  font-size: var(--font-size-sm);
+  color: var(--color-fg-muted);
+  max-width: calc(100% - 60px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.link-dialog-autocomplete-empty {
+  padding: 16px;
+  text-align: center;
+  color: var(--color-fg-muted);
+  font-size: var(--font-size-base);
+}
+
+/* Heading badge in link autocomplete rows (linkAutocomplete.ts). The slash
+   menu rows live in shared/ui/block-menu.css. */
+
+.sg-badge {
+  display: inline-flex;
+  align-items: center;
+  height: 16px;
+  padding: 0 5px;
+  border-radius: var(--ui-radius-badge);
+  background: var(--color-accent-subtle);
+  color: var(--color-accent-text);
+  font-size: var(--font-size-2xs);
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.rename-impact {
+  font-size: var(--font-size-sm);
+  color: var(--color-fg-muted);
+  line-height: var(--lh-base);
+  margin: -2px 0 6px 0;
+}
+}

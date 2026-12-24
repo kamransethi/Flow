@@ -1,0 +1,266 @@
+/* Shared UI primitives: block menu (insert catalogue, slash menu rows) and the
+   margin handle. Tokens only (see ../tokens). Block prefix: ui-. */
+
+@layer ui {
+.ui-block-menu {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  min-width: 280px;
+  max-width: min(380px, 90vw);
+  max-height: min(70vh, 420px);
+  background: var(--popover-bg);
+  color: var(--color-fg);
+  border: 1px solid var(--popover-border);
+  border-radius: var(--menu-radius);
+  box-shadow: var(--menu-shadow);
+  font-family: var(--font-sans);
+  font-size: var(--menu-font-size);
+}
+
+/* Popover variant: the search box stays put and only the list scrolls. */
+.ui-popover.ui-block-menu {
+  padding: 0;
+  overflow: hidden;
+}
+
+/* Slash menu: no search box of its own, the editor text is the query. */
+.ui-block-menu-inline {
+  position: fixed;
+  z-index: var(--z-command);
+  padding: var(--menu-padding);
+  overflow-y: auto;
+}
+
+.ui-block-menu-search {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-8);
+  padding: var(--space-4) var(--space-8);
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.ui-block-menu-search-icon {
+  flex: none;
+  color: var(--color-fg-muted);
+}
+
+.ui-block-menu-search .ui-input {
+  flex: 1 1 auto;
+  padding: 0;
+  background: transparent;
+  border: 0;
+}
+
+.ui-block-menu-search .ui-input:focus-visible {
+  outline: none;
+}
+
+.ui-block-menu-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: var(--menu-padding);
+  overflow-y: auto;
+}
+
+.ui-block-menu-group {
+  flex: none;
+  padding: var(--space-8) var(--menu-item-padding-x) var(--space-2);
+  color: var(--color-fg-subtle);
+  font-size: var(--font-size-xs);
+  font-weight: var(--weight-semibold);
+  pointer-events: none;
+  user-select: none;
+}
+
+.ui-block-menu-item {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-8);
+  width: 100%;
+  min-height: var(--menu-item-height);
+  padding: var(--space-4) var(--menu-item-padding-x);
+  box-sizing: border-box;
+  border: 0;
+  border-radius: var(--menu-item-radius);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--dur-fast);
+}
+
+.ui-block-menu-item:hover,
+.ui-block-menu-item.is-selected,
+.ui-block-menu-item[aria-selected="true"] {
+  background: var(--color-selected);
+}
+
+.ui-block-menu-item:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: -2px;
+}
+
+.ui-block-menu-item-danger {
+  color: var(--color-danger);
+}
+
+.ui-block-menu-item[aria-disabled="true"] {
+  color: var(--color-fg-disabled);
+  cursor: not-allowed;
+}
+
+.ui-block-menu-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  color: var(--color-fg-muted);
+}
+
+.ui-block-menu-item-danger .ui-block-menu-icon {
+  color: inherit;
+}
+
+.ui-block-menu-text {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.ui-block-menu-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  min-width: 0;
+}
+
+.ui-block-menu-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: var(--weight-medium);
+}
+
+.ui-block-menu-match {
+  color: var(--color-accent-text);
+  font-weight: var(--weight-semibold);
+}
+
+.ui-block-menu-badge {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  padding: 0 var(--space-4);
+  border-radius: var(--r-sm);
+  background: var(--color-accent-subtle);
+  color: var(--color-accent-text);
+  font-size: var(--font-size-xs);
+  font-weight: var(--weight-semibold);
+}
+
+.ui-block-menu-description {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--color-fg-muted);
+  font-size: var(--font-size-xs);
+}
+
+.ui-block-menu-path {
+  flex: 0 1 40%;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  color: var(--color-fg-muted);
+  font-size: var(--font-size-xs);
+  direction: rtl;
+  text-align: right;
+}
+
+.ui-block-menu-shortcut {
+  flex: none;
+  padding-left: var(--space-8);
+  color: var(--color-fg-muted);
+  font-size: var(--font-size-xs);
+  white-space: nowrap;
+}
+
+.ui-block-menu-chevron {
+  flex: none;
+  margin-left: auto;
+  color: var(--color-fg-muted);
+}
+
+.ui-block-menu-empty-hint {
+  padding: var(--space-8) var(--menu-item-padding-x);
+  color: var(--color-fg-muted);
+  font-size: var(--font-size-sm);
+}
+
+/* ── Margin handle: "+" and the drag grip ──────────────────────────────── */
+
+.ui-block-handle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding-right: var(--space-4);
+}
+
+.ui-block-handle .ui-icon-button {
+  color: var(--color-fg-subtle);
+}
+
+.ui-block-handle .ui-icon-button:hover {
+  color: var(--color-fg);
+}
+
+.ui-block-handle-grip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-h-sm);
+  height: var(--control-h-sm);
+  border-radius: var(--control-radius);
+  color: var(--color-fg-subtle);
+  cursor: grab;
+  transition:
+    background-color var(--dur-fast),
+    color var(--dur-fast);
+}
+
+.ui-block-handle-grip:hover {
+  background: var(--color-hover);
+  color: var(--color-fg);
+}
+
+.ui-block-handle-grip:active {
+  cursor: grabbing;
+}
+
+.ui-block-handle-grip:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 1px;
+}
+
+/* Hidden while a selection is being dragged out and in presentation mode. */
+.ui-block-handle-suppressed .ui-block-handle,
+.presentation-mode-active .ui-block-handle {
+  visibility: hidden !important; /* !important: blockHandle.ts shows the handle with inline styles */
+  pointer-events: none !important; /* !important: blockHandle.ts shows the handle with inline styles */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-block-menu-item,
+  .ui-block-handle-grip {
+    transition: none;
+  }
+}
+}

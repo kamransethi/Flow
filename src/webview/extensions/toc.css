@@ -1,0 +1,90 @@
+/* Table of contents block (toc.ts) and the heading back-link widget. */
+
+@layer features {
+/* ============================================================
+   TOC Block — ```toc``` fenced block macro
+   ============================================================ */
+
+/* Container, hover border, toolbar and selection ring come from the shared
+   embed card (shared/ui/embed-card.css). No vertical margin: the editor's
+   block rhythm spaces top-level blocks. */
+.toc-block {
+  font-family: var(--font-sans);
+}
+
+.toc-block-body {
+  padding: var(--space-12);
+}
+
+.toc-block-label {
+  margin-bottom: var(--space-4);
+  font-size: var(--font-size-sm);
+  font-weight: var(--weight-medium);
+  color: var(--color-fg-muted);
+}
+
+.toc-block-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.toc-block-list-nested {
+  padding-left: var(--space-16);
+  margin-top: var(--space-2);
+}
+
+.toc-block-item {
+  margin: 0;
+  padding: 0;
+  line-height: 1;
+}
+
+.toc-block-link {
+  display: inline-block;
+  padding: var(--space-2) 0;
+  font-size: var(--font-size-base);
+  color: var(--color-fg-link);
+  text-decoration: none;
+  line-height: var(--lh-base);
+  border-radius: var(--ui-radius-xs);
+}
+
+.toc-block-link:hover {
+  text-decoration: underline;
+  color: var(--color-accent-text-hover);
+}
+
+/* ── Heading back-link widget ─────────────────────────────────────────────── */
+
+.toc-backlink {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 6px;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+  cursor: pointer;
+  vertical-align: middle;
+  position: relative;
+  top: -1px;
+}
+
+.toc-backlink .codicon {
+  font-size: var(--font-size-base);
+  color: var(--color-fg-subtle);
+  line-height: 1;
+}
+
+.toc-backlink:hover .codicon {
+  color: var(--color-accent-text);
+}
+
+h1:hover .toc-backlink,
+h2:hover .toc-backlink,
+h3:hover .toc-backlink,
+h4:hover .toc-backlink,
+h5:hover .toc-backlink,
+h6:hover .toc-backlink {
+  opacity: 1;
+}
+}

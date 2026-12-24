@@ -1,0 +1,47 @@
+/* ============================================================
+   VS Code theme source: maps the semantic layer onto the host's
+   --vscode-* variables so a panel can follow the active VS Code
+   color theme (Flow Home, setting homePanelTheme). Opt-in through
+   data-theme-source="vscode" on <html> and <body>; data-theme still
+   carries light/dark for every token not remapped here. The
+   [data-theme] prefix outranks the flow-light/flow-dark scopes, so
+   import order does not matter. A theme key must not name the token
+   it reads, so there are no self-fallbacks: VS Code always defines
+   these variables inside a webview.
+   ============================================================ */
+
+@layer tokens {
+[data-theme][data-theme-source="vscode"] {
+  /* --- Surfaces --- */
+  --color-bg:          var(--vscode-sideBar-background);
+  --color-bg-sidebar:  var(--vscode-sideBar-background);
+  --color-bg-raised:   var(--vscode-editorWidget-background);
+  --color-bg-elevated: var(--vscode-editorWidget-background);
+  --color-bg-input:    var(--vscode-input-background);
+  --color-bg-controls: var(--vscode-input-background);
+
+  /* --- Text --- */
+  --color-fg:             var(--vscode-foreground);
+  --color-fg-muted:       var(--vscode-descriptionForeground);
+  --color-fg-subtle:      var(--vscode-descriptionForeground);
+  --color-fg-placeholder: var(--vscode-input-placeholderForeground);
+  --color-fg-disabled:    var(--vscode-disabledForeground);
+  --color-fg-link:        var(--vscode-textLink-foreground);
+
+  /* --- Borders and focus --- */
+  --color-border:        var(--vscode-panel-border);
+  --color-border-strong: var(--vscode-contrastBorder, var(--vscode-panel-border));
+  --color-focus:         var(--vscode-focusBorder);
+
+  /* --- Status (accent and button fills stay Flow: --vscode-button-* is
+     banned by lint:css `vscode-chrome-var`) --- */
+  --color-danger:       var(--vscode-errorForeground);
+  --color-warning:       var(--vscode-editorWarning-foreground);
+  --color-success:       var(--vscode-testing-iconPassed);
+
+  /* --- Interactive states --- */
+  --color-hover:    var(--vscode-list-hoverBackground);
+  --color-selected: var(--vscode-list-activeSelectionBackground);
+  --color-active:   var(--vscode-list-inactiveSelectionBackground);
+}
+}

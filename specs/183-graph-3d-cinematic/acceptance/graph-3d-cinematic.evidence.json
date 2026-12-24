@@ -1,0 +1,32 @@
+{
+  "version": 2,
+  "checklist": "specs/183-graph-3d-cinematic/acceptance/graph-3d-cinematic.md",
+  "spec": "specs/183-graph-3d-cinematic/spec.md",
+  "verifiedAt": "2026-12-20T22:46:11.521Z",
+  "items": {
+    "graph-3d — Cinematic 3D graph": {
+      "check": "npx playwright test src/__tests__/playwright/graph-webview.spec.ts",
+      "screenshot": "specs/183-graph-3d-cinematic/acceptance/graph-3d-cinematic/overview.png",
+      "sha256": "211a5a4ac66ab0362ed0eba0128eaa94ee7523c63f352d9e9ae2a3989fa27376",
+      "change": "Replace the `3d-force-graph` wrapper with a bespoke three.js cinematic renderer: real-folder constellations (busiest eight + Other folders) around golden tag hubs, GPU-instanced shaded orbs, additive glow/link shaders, focus flight with neighbourhood framing and blue outbound/amber backlink arcs and sparks, dense-focus LOD, shared label-mode collision culling, hover tooltip, keyboard arrows/Enter/F/0/Esc parity and Auto-orbit, keeping the existing shell, detail card, legend and toolbar.",
+      "surface": "src/webview/graph-panel/foam/components/graph-canvas-3d.ts`, `src/webview/graph-panel/foam/foam-graph.ts`, `src/webview/graph-panel/graphWebview.ts`, `src/webview/graph-panel/graphSettings.ts`, `src/webview/graph-panel/graphSettingsSheet.ts`, `src/shared/payloads/graphPayloads.ts",
+      "surfaceHashes": {
+        "src/webview/graph-panel/foam/components/graph-canvas-3d.ts": "bcb8cec15781e1e9ef675aefc588de8649fdcf207a1426fa6a8ce99f24c4a9aa",
+        "src/webview/graph-panel/foam/foam-graph.ts": "e07204a0ce8271bb87b626db810aca8f610541f04def0c95825269bea15f6a1f",
+        "src/webview/graph-panel/graphWebview.ts": "f26102f6aea9c22899b7625e35ecf24e1b2adac709cabf443c30994c98bb5ffc",
+        "src/webview/graph-panel/graphSettings.ts": "7e1eec7553fc4518f021aba063b657224c98a07c09c9c425c1815cf7ade60688",
+        "src/webview/graph-panel/graphSettingsSheet.ts": "babd32a5b586ae85136aa10c096ff0ef8dd151fefdbda8f2cb586ea44af07252",
+        "src/shared/payloads/graphPayloads.ts": "0c0a623c47376ba2a1f24eec0df2a039bf7663d3e23284ca9e254a1e466696d3"
+      },
+      "required": [
+        "**1. Cinematic overview from real workspace folders** — Up to eight busiest exact folder categories and Other folders form constellations on a tilted 3D ring; real tag nodes form the golden core; missing notes join a linked source cluster as coral dashed rings. Colours follow the existing category rules and the cluster pill labels match the legend/workspace paths (no hardcoded prototype names). The shell keeps Search graph, counts, Export, Graph settings, the bottom toolbar and the colour legend.",
+        "**2. Focus flight and detail card** — Clicking a node or choosing a search result eases the camera along an arc to the angle that best spreads its local neighbourhood. The focused note shows a pulsing selection ring and highlighted label; neighbours stay lit as shaded glowing orbs while the rest dim to a small-halo starfield; outbound arcs glow blue and backlinks amber with a gap around the core and travelling sparks; `Esc` releases focus and fits overview; the existing detail card opens for notes.",
+        "**3. Tag focus and dense-neighbourhood LOD** — Focusing a tag lights linked notes across folders and draws sampled directional arcs/sparks from the hub. Focus sets with more than 200 incident edges or neighbours cap drawn arcs, halo boosts, core sizes and nebula opacity so hubs stay legible instead of blowing out white.",
+        "**4. Labels, hover and tooltip** — Cluster pills show only in overview, hide when close or focused; node labels follow the shared Hover/Zoom/Always modes with collision culling; highlighted labels are styled as pills; hover shows a pointer cursor, hover ring and compact title/path tooltip that follows the pointer.",
+        "**5. Big-vault performance** — Node cores use one InstancedMesh with a fresnel rim shader, overview links one additive LineSegments, halos/sparks/arc ribbons GPU point shaders, and a deterministic settled clustered layout with no per-frame physics. Marker sizing follows layout scale; dense focuses sample arcs; missing/tag/edge data comes from the visible graph.",
+        "**6. Chrome, keyboard and motion parity** — Search graph (Ctrl/Cmd+F, result list, active/empty states, clear), Export PNG, Graph settings with a working Auto-orbit toggle, toolbar zoom/3D readout/Fit/Reset and Links|Folders/2D|3D switches; canvas arrow/Home/End hover navigation, Enter/Space select, F fit and 0 reset; Esc releases focus; shortcuts guarded while typing; reduced motion shortens flights and disables auto-orbit and ring pulse; the canvas stays dark via `--graph-*` tokens while chrome follows the shared Flow theme/status bar contract."
+      ],
+      "exitCode": 0
+    }
+  }
+}

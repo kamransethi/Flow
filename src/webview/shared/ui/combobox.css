@@ -1,0 +1,119 @@
+/* Shared UI primitive: combobox (typeahead). Tokens only (see ../tokens). Block prefix: ui-. */
+
+@layer ui {
+.ui-combobox {
+  position: relative;
+  display: block;
+  min-width: 0;
+  width: 100%;
+}
+
+.ui-combobox-input {
+  width: 100%;
+}
+
+.ui-combobox-popup {
+  position: fixed;
+  z-index: var(--popover-z);
+  box-sizing: border-box;
+  max-height: min(320px, 60vh);
+  margin: 0;
+  padding: var(--menu-padding);
+  overflow: auto;
+  background: var(--popover-bg);
+  color: var(--color-fg);
+  border: 1px solid var(--popover-border);
+  border-radius: var(--popover-radius);
+  box-shadow: var(--popover-shadow);
+}
+
+.ui-combobox-popup[hidden] {
+  display: none;
+}
+
+.ui-combobox-list[hidden],
+.ui-combobox-status[hidden] {
+  display: none;
+}
+
+.ui-combobox-option {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-8);
+  min-height: var(--menu-item-height);
+  padding: var(--space-4) var(--menu-item-padding-x);
+  box-sizing: border-box;
+  border-radius: var(--menu-item-radius);
+  font-size: var(--menu-font-size);
+  cursor: pointer;
+}
+
+.ui-combobox-option:hover,
+.ui-combobox-option-active {
+  background: var(--menu-item-hover);
+}
+
+.ui-combobox-option-selected {
+  color: var(--color-accent-text);
+}
+
+.ui-combobox-option-disabled {
+  color: var(--color-fg-subtle);
+  cursor: default;
+}
+
+.ui-combobox-option-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ui-combobox-option-description {
+  flex: none;
+  margin-left: auto;
+  font-size: var(--font-size-xs);
+  color: var(--color-fg-muted);
+}
+
+.ui-combobox-match {
+  font-weight: var(--weight-semibold);
+  color: var(--color-accent-text);
+}
+
+.ui-combobox-group-label {
+  padding: var(--space-6) var(--menu-item-padding-x) var(--space-2);
+  font-size: var(--font-size-xs);
+  font-weight: var(--weight-semibold);
+  color: var(--color-fg-muted);
+  text-transform: uppercase;
+}
+
+.ui-combobox-option-badge {
+  flex: none;
+  padding: 0 var(--space-4);
+  border-radius: var(--r-sm);
+  background: var(--color-accent-subtle);
+  color: var(--color-accent-text);
+  font-size: var(--font-size-xs);
+  font-weight: var(--weight-semibold);
+}
+
+.ui-combobox-loading {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  padding: var(--space-8) var(--menu-item-padding-x);
+  font-size: var(--font-size-sm);
+  color: var(--color-fg-muted);
+}
+
+.ui-combobox-status .ui-empty-state {
+  padding: var(--space-12) var(--space-8);
+}
+
+.ui-combobox-host {
+  display: block;
+  width: 100%;
+}
+}

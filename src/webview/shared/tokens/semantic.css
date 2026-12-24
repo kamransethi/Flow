@@ -1,0 +1,78 @@
+/* ============================================================
+   Flow tokens, layer 2: semantic
+   The themes (../themes/flow-*.css) define --color-*. This file
+   holds what does not change with the theme. The legacy aliases
+   (--surface-*, --text-*, --border-*, --accent-blue/red/green/yellow,
+   --state-*) were retired in Phase 7; use --color-* (ADR 0004).
+   ============================================================ */
+
+@layer tokens {
+/* Theme-independent literals. Intentionally constant in light and dark. */
+:root {
+  /* PDF highlight annotation colours. Written into the PDF file, so the same
+     in light and dark; read by pdf-panel/pdfViewerApp.ts (pdfHighlightColors). */
+  --pdf-highlight-yellow: #FFFF98;
+  --pdf-highlight-green:  #53FFBC;
+  --pdf-highlight-blue:   #80EBFF;
+  --pdf-highlight-pink:   #FFCBE6;
+  --pdf-highlight-red:    #FF4F5F;
+
+  /* BPMN element colour presets. Written into BPMN DI, so constant in light
+     and dark; read by bpmn-panel/bpmnEditorControls.ts. */
+  --bpmn-color-blue-fill: #DBEAFE;
+  --bpmn-color-blue-stroke: #1D4ED8;
+  --bpmn-color-green-fill: #DCFCE7;
+  --bpmn-color-green-stroke: #15803D;
+  --bpmn-color-amber-fill: #FEF3C7;
+  --bpmn-color-amber-stroke: #B45309;
+  --bpmn-color-red-fill: #FEE2E2;
+  --bpmn-color-red-stroke: #B91C1C;
+  --bpmn-color-violet-fill: #EDE9FE;
+  --bpmn-color-violet-stroke: #6D28D9;
+  --bpmn-color-slate-fill: #F1F5F9;
+  --bpmn-color-slate-stroke: #475569;
+
+  /* Search highlight colours are theme-aware: themes/flow-*.css. */
+
+  /* Full-screen modal scrim (DialogSystem, Settings overlay); constant, unlike the themed --color-bg-scrim. */
+  --modal-scrim:             rgba(0, 0, 0, 0.5);
+
+  /* Presentation: the page lifts off the dark stage in both themes. */
+  --presentation-page-shadow: 0 12px 48px rgba(0, 0, 0, 0.45);
+
+  /* Soft second layer under a large elevation (emoji picker). */
+  --shadow-color-soft:       rgba(0, 0, 0, 0.08);
+
+  /* Segmented mode toggle (link dialog): selected lift and hover wash. */
+  --segment-selected-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  --segment-hover-bg:        rgba(255, 255, 255, 0.05);
+
+  /* Drawing panel scroll-edge indicators (indigo). */
+  --drawing-scroll-indicator-tint: rgba(99, 102, 241, 0.22);
+  --drawing-scroll-indicator-edge: rgba(99, 102, 241, 0.5);
+
+  /* Category pills (utils/categoryStyles.ts): pastel bg, dark ink; Red, Yellow, Green, Blue, Purple use accent tokens. */
+  --cat-orange-bg: #FFEDD5;
+  --cat-orange-fg: #C2410C;
+  --cat-amber-bg: #FEF3C7;
+  --cat-amber-fg: #B45309;
+  --cat-lime-bg: #ECFCCB;
+  --cat-lime-fg: #3F6212;
+  --cat-teal-bg: #CCFBF1;
+  --cat-teal-fg: #0F766E;
+  --cat-cyan-bg: #CFFAFE;
+  --cat-cyan-fg: #0E7490;
+  --cat-sky-bg: #E0F2FE;
+  --cat-sky-fg: #0369A1;
+  --cat-indigo-bg: #E0E7FF;
+  --cat-indigo-fg: #4338CA;
+  --cat-pink-bg: #FCE7F3;
+  --cat-pink-fg: #9D174D;
+  --cat-rose-bg: #FFE4E6;
+  --cat-rose-fg: #BE123C;
+  --cat-slate-bg: #F1F5F9;
+  --cat-slate-fg: #475569;
+  --cat-gray-bg: #F3F4F6;
+  --cat-gray-fg: #374151;
+}
+}

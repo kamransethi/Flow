@@ -1,0 +1,312 @@
+/* Shared UI primitives: checkbox, radio, switch, slider. Tokens only (see ../tokens). Block prefix: ui-. */
+
+@layer ui {
+.ui-toggle {
+  --ui-toggle-box: var(--space-16);
+  --ui-toggle-line: var(--space-16);
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-8);
+  min-width: 0;
+  font-size: var(--control-font-size);
+  color: var(--color-fg);
+  cursor: pointer;
+}
+
+.ui-toggle-sm {
+  --ui-toggle-box: var(--space-12);
+  font-size: var(--font-size-sm);
+}
+
+.ui-toggle-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.ui-toggle-label {
+  line-height: var(--ui-toggle-line);
+}
+
+.ui-toggle-hint {
+  font-size: var(--font-size-sm);
+  color: var(--color-fg-muted);
+}
+
+.ui-toggle-disabled {
+  cursor: not-allowed;
+}
+
+.ui-toggle-disabled .ui-toggle-label,
+.ui-toggle-disabled .ui-toggle-hint {
+  color: var(--color-fg-disabled);
+}
+
+/* Checkbox and radio: the native input, redrawn. */
+.ui-checkbox .ui-toggle-input,
+.ui-radio .ui-toggle-input {
+  appearance: none;
+  position: relative;
+  flex: none;
+  box-sizing: border-box;
+  width: var(--ui-toggle-box);
+  height: var(--ui-toggle-box);
+  margin: 0;
+  background: var(--control-bg);
+  border: 1px solid var(--control-border);
+  border-radius: var(--r-sm);
+  cursor: inherit;
+  transition:
+    background-color var(--dur-fast) var(--ease-standard),
+    border-color var(--dur-fast) var(--ease-standard);
+}
+
+.ui-radio .ui-toggle-input {
+  border-radius: var(--r-full);
+}
+
+.ui-checkbox .ui-toggle-input:checked,
+.ui-checkbox .ui-toggle-input:indeterminate,
+.ui-checkbox .ui-toggle-input[data-indeterminate],
+.ui-radio .ui-toggle-input:checked {
+  background: var(--color-accent-solid);
+  border-color: var(--color-accent-solid);
+}
+
+.ui-checkbox .ui-toggle-input:checked::after {
+  content: "";
+  position: absolute;
+  top: 10%;
+  left: 31%;
+  width: 25%;
+  height: 52%;
+  border: solid var(--color-fg-on-accent);
+  border-width: 0 var(--space-2) var(--space-2) 0;
+  transform: rotate(45deg);
+}
+
+.ui-checkbox .ui-toggle-input:indeterminate::after,
+.ui-checkbox .ui-toggle-input[data-indeterminate]::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 20%;
+  width: 60%;
+  height: var(--space-2);
+  background: var(--color-fg-on-accent);
+  border: 0;
+  transform: translateY(-50%);
+}
+
+.ui-radio .ui-toggle-input:checked::after {
+  content: "";
+  position: absolute;
+  inset: 25%;
+  background: var(--color-fg-on-accent);
+  border-radius: var(--r-full);
+}
+
+/* Switch: the native checkbox sits invisibly over the track so clicks and focus stay native. */
+.ui-switch {
+  --ui-switch-w: calc(var(--space-16) + var(--space-12));
+  --ui-switch-h: var(--space-16);
+  align-items: center;
+}
+
+.ui-switch.ui-toggle-sm {
+  --ui-switch-w: calc(var(--space-12) + var(--space-12));
+  --ui-switch-h: var(--space-12);
+}
+
+.ui-switch-control {
+  position: relative;
+  flex: none;
+  width: var(--ui-switch-w);
+  height: var(--ui-switch-h);
+}
+
+.ui-switch .ui-toggle-input {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+
+.ui-switch-track {
+  position: absolute;
+  inset: 0;
+  background: var(--color-switch-track-off);
+  border-radius: var(--r-full);
+  transition: background-color var(--dur-base) var(--ease-standard);
+}
+
+.ui-switch-thumb {
+  position: absolute;
+  top: var(--space-2);
+  left: var(--space-2);
+  width: calc(var(--ui-switch-h) - var(--space-4));
+  height: calc(var(--ui-switch-h) - var(--space-4));
+  background: var(--color-fg-on-accent);
+  border-radius: var(--r-full);
+  transition: transform var(--dur-base) var(--ease-standard);
+}
+
+.ui-switch .ui-toggle-input:checked + .ui-switch-track {
+  background: var(--color-accent-solid);
+}
+
+.ui-switch .ui-toggle-input:checked + .ui-switch-track .ui-switch-thumb {
+  transform: translateX(calc(var(--ui-switch-w) - var(--ui-switch-h)));
+}
+
+/* Focus and disabled, shared by all three. */
+.ui-checkbox .ui-toggle-input:focus-visible,
+.ui-radio .ui-toggle-input:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--space-2);
+}
+
+.ui-switch .ui-toggle-input:focus-visible + .ui-switch-track {
+  outline: var(--focus-ring);
+  outline-offset: var(--space-2);
+}
+
+.ui-toggle .ui-toggle-input:disabled {
+  cursor: not-allowed;
+}
+
+.ui-checkbox .ui-toggle-input:disabled,
+.ui-radio .ui-toggle-input:disabled,
+.ui-switch .ui-toggle-input:disabled + .ui-switch-track {
+  opacity: var(--state-disabled-opacity);
+}
+
+.ui-toggle-reason[hidden] {
+  display: none;
+}
+
+/* Radio group */
+.ui-radio-group {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.ui-radio-legend {
+  padding: 0;
+  margin-bottom: var(--space-6);
+  font-size: var(--font-size-sm);
+  font-weight: var(--weight-medium);
+  color: var(--color-fg);
+}
+
+.ui-radio-options {
+  display: flex;
+  gap: var(--space-8);
+}
+
+.ui-radio-group-vertical .ui-radio-options {
+  flex-direction: column;
+}
+
+.ui-radio-group-horizontal .ui-radio-options {
+  flex-flow: row wrap;
+  gap: var(--space-8) var(--space-16);
+}
+
+/* Slider */
+.ui-slider {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-width: 0;
+  --ui-slider-track: var(--space-4);
+  --ui-slider-thumb: var(--space-16);
+}
+
+.ui-slider-sm {
+  --ui-slider-thumb: var(--space-12);
+}
+
+.ui-slider-input {
+  appearance: none;
+  flex: 1 1 auto;
+  min-width: 0;
+  height: var(--control-h-md);
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.ui-slider-sm .ui-slider-input {
+  height: var(--control-h-sm);
+}
+
+.ui-slider-input::-webkit-slider-runnable-track {
+  height: var(--ui-slider-track);
+  background: linear-gradient(
+    to right,
+    var(--color-accent-solid) var(--ui-slider-fill, 0%),
+    var(--color-border-strong) var(--ui-slider-fill, 0%)
+  );
+  border-radius: var(--r-full);
+}
+
+.ui-slider-input::-moz-range-track {
+  height: var(--ui-slider-track);
+  background: var(--color-border-strong);
+  border-radius: var(--r-full);
+}
+
+.ui-slider-input::-moz-range-progress {
+  height: var(--ui-slider-track);
+  background: var(--color-accent-solid);
+  border-radius: var(--r-full);
+}
+
+.ui-slider-input::-webkit-slider-thumb {
+  appearance: none;
+  box-sizing: border-box;
+  width: var(--ui-slider-thumb);
+  height: var(--ui-slider-thumb);
+  margin-top: calc((var(--ui-slider-track) - var(--ui-slider-thumb)) / 2);
+  background: var(--color-bg);
+  border: var(--space-2) solid var(--color-accent-solid);
+  border-radius: var(--r-full);
+}
+
+.ui-slider-input::-moz-range-thumb {
+  box-sizing: border-box;
+  width: var(--ui-slider-thumb);
+  height: var(--ui-slider-thumb);
+  background: var(--color-bg);
+  border: var(--space-2) solid var(--color-accent-solid);
+  border-radius: var(--r-full);
+}
+
+.ui-slider-input:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--space-2);
+  border-radius: var(--r-sm);
+}
+
+.ui-slider-input:disabled {
+  cursor: not-allowed;
+  opacity: var(--state-disabled-opacity);
+}
+
+.ui-slider-value {
+  flex: none;
+  min-width: var(--space-32);
+  text-align: right;
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-fg-muted);
+}
+}

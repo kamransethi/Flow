@@ -1,0 +1,21 @@
+/*
+ * graphWebview.tw.css — Tailwind v4 entry point for the graph webview
+ *
+ * Pipeline: tailwindcss -i .../graphWebview.tw.css -o .../graphWebview.generated.css
+ * The *.generated.css output is git-ignored — a build artifact, never committed.
+ */
+
+@import "../shared/layers.css";
+@import "tailwindcss" source(none);
+
+/* Codicons come from @vscode/codicons via graphWebview.ts (esbuild resolves
+   the font). Importing them here would inline a font url Tailwind can't rebase. */
+
+@import "../shared/tokens.css";
+@import "../shared/themes/graph.css";
+@import "../shared/ui/index.css";
+
+@source "../**/*.{ts,tsx}";
+
+@import "./graph.components.css";
+@import "./graph.chrome.css";

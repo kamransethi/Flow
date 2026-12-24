@@ -1,0 +1,180 @@
+/* ============================================================
+   Flow light theme: maps primitives onto the semantic layer.
+   `:root` makes it the default. Never scope a theme to `body`:
+   a body-level declaration shadows data-theme set on <html>
+   (ADR 0004). Theme-independent values live in
+   ../tokens/semantic.css and ../tokens/scales.css.
+   ============================================================ */
+
+@layer tokens {
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+
+  /* --- Semantic: surfaces --- */
+  --color-bg:          var(--neutral-0);
+  --color-bg-sidebar:  var(--neutral-50);
+  --color-bg-raised:   var(--neutral-0);
+  --color-bg-elevated: var(--neutral-0);
+  --color-bg-input:    var(--neutral-0);
+  --color-bg-button:   var(--neutral-150);
+  --color-bg-controls: var(--neutral-200);
+  --color-bg-subtle:   rgba(128, 128, 128, 0.06);
+  --color-bg-scrim:    rgba(0, 0, 0, 0.45);
+
+  /* --- Semantic: text --- */
+  --color-fg:             var(--neutral-800);
+  --color-fg-muted:       var(--neutral-700);
+  --color-fg-subtle:      var(--neutral-650);
+  --color-fg-placeholder: var(--neutral-650);
+  --color-fg-disabled:    var(--neutral-350);
+  --color-fg-inverse:     var(--neutral-0);
+  --color-fg-link:        var(--blue-650);
+  --color-fg-on-accent:   var(--neutral-0);
+  --color-fg-on-danger:   var(--neutral-0);
+
+  /* --- Semantic: borders and focus --- */
+  --color-border:        var(--neutral-250);
+  --color-border-strong: var(--neutral-300);
+  --color-border-subtle: rgba(128, 128, 128, 0.12);
+  --color-border-danger: var(--red-600);
+  --color-focus:         var(--blue-600);
+
+  /* --- Semantic: accent and status --- */
+  --color-accent:        var(--blue-600);
+  --color-accent-solid:  var(--blue-600);
+  --color-accent-solid-hover: var(--blue-700);
+  --color-accent-text:   var(--blue-650);
+  --color-accent-hover:  var(--blue-700);
+  --color-accent-text-hover: var(--blue-700);
+  --color-accent-subtle: rgba(21, 93, 255, 0.08);
+  --color-danger:        var(--red-700);
+  --color-danger-solid:  var(--red-700);
+  --color-danger-subtle: rgba(211, 47, 47, 0.08);
+  --color-success:       var(--green-700);
+  --color-warning:       var(--yellow-700);
+  /* The host agent as an author (spec 142 review bar and conflicts). */
+  --color-agent:         var(--purple-600);
+
+  /* --- Semantic: interactive states --- */
+  --color-hover:     var(--neutral-200);
+  --color-selected:  #E8F4FE;
+  --color-active:    rgba(21, 93, 255, 0.12);
+  --color-pressed:   rgba(0, 0, 0, 0.08);
+  --color-drag-over: rgba(21, 93, 255, 0.06);
+  --color-switch-track-off: var(--neutral-550);
+  --state-disabled-opacity: 0.4;
+
+  --shadow-color: rgba(0, 0, 0, 0.12);
+
+  /* --- Accent colors without a semantic role --- */
+  --accent-red-rgb: 211, 47, 47;
+  --accent-orange:  var(--orange-600);
+  --accent-purple:  var(--purple-600);
+
+  /* Pastel status-badge backgrounds */
+  --accent-green-light:  var(--green-100);
+  --accent-blue-light:   var(--blue-100);
+  --accent-yellow-light: var(--yellow-100);
+  --accent-red-light:    var(--red-100);
+  --accent-purple-light: var(--purple-100);
+
+  /* --- Editor surface --- */
+  --editor-bg:                    var(--neutral-0);
+  --editor-fg:                    var(--neutral-900);
+  --presentation-backdrop:        #2B2A28;
+  /* Image hover metadata overlay: same in both themes (white text on a dark scrim). */
+  --image-overlay-scrim:          rgba(0, 0, 0, 0.6);
+  --image-overlay-fg:             var(--neutral-0);
+  --editor-selection-bg:          rgba(21, 93, 255, 0.12);
+  --editor-cursor:                var(--neutral-800);
+  --editor-gutter-bg:             var(--neutral-100);
+  --editor-gutter-fg:             var(--neutral-500);
+  --editor-code-block-background: var(--neutral-100);
+  --editor-code-block-text:       var(--neutral-800);
+
+  /* --- Syntax (inline code / monospace) --- */
+  --syntax-monospace:    #C0392B;
+  --syntax-monospace-bg: rgba(192, 57, 43, 0.08);
+  --syntax-heading:      var(--neutral-800);
+  --syntax-link:         var(--blue-650);
+  --syntax-strong:       var(--neutral-800);
+  --syntax-emphasis:     var(--neutral-800);
+  --syntax-blockquote:   var(--neutral-600);
+  --syntax-comment:      #6A9955;
+
+  /* --- HLJS syntax colors --- */
+  --hljs-color-default:     var(--neutral-800);
+  --hljs-color-keyword:     #D73A49;
+  --hljs-color-title:       #6F42C1;
+  --hljs-color-literal:     #005CC5;
+  --hljs-color-string:      #22863A;
+  --hljs-color-symbol:      #E36209;
+  --hljs-color-comment:     var(--neutral-600);
+  --hljs-color-tag:         #22863A;
+  --hljs-color-subst:       var(--neutral-800);
+  --hljs-color-bullet:      #E36209;
+  --hljs-color-addition-fg: #22863A;
+  --hljs-color-addition-bg: rgba(34, 134, 58, 0.15);
+  --hljs-color-deletion-fg: #D73A49;
+  --hljs-color-deletion-bg: rgba(215, 58, 73, 0.15);
+
+  /* --- GitHub alert colors (tint: 8% of the hue) --- */
+  --alert-note:         #0969DA;
+  --alert-tip:          #1A7F37;
+  --alert-important:    #8250DF;
+  --alert-warning:      #9A6700;
+  --alert-caution:      #CF222E;
+  --alert-tint:         8%;
+  --alert-note-bg:      color-mix(in srgb, var(--alert-note) var(--alert-tint), transparent);
+  --alert-tip-bg:       color-mix(in srgb, var(--alert-tip) var(--alert-tint), transparent);
+  --alert-important-bg: color-mix(in srgb, var(--alert-important) var(--alert-tint), transparent);
+  --alert-warning-bg:   color-mix(in srgb, var(--alert-warning) var(--alert-tint), transparent);
+  --alert-caution-bg:   color-mix(in srgb, var(--alert-caution) var(--alert-tint), transparent);
+
+  /* --- Content colour (content review 7.6) --- */
+  /* <mark> highlight: warm yellow at 35%. */
+  --content-highlight-bg: color-mix(in srgb, var(--yellow-300) 35%, transparent);
+  /* Inline chips (hashtag): hue tint behind text in the hue. */
+  --chip-tint: 10%;
+  --hashtag-bg: color-mix(in srgb, var(--accent-purple) var(--chip-tint), transparent);
+  --hashtag-bg-hover: color-mix(in srgb, var(--accent-purple) calc(var(--chip-tint) * 2), transparent);
+
+  /* Named text colours. Each light value is also the hex written to the file
+     (src/shared/textColorPalette.ts) and is at least 4.5:1 on --color-bg. */
+  --text-color-gray:   #6F6E69;
+  --text-color-brown:  #8B5E3C;
+  --text-color-orange: #C2410C;
+  --text-color-yellow: #A16207;
+  --text-color-green:  #15803D;
+  --text-color-blue:   #1D4ED8;
+  --text-color-purple: #7E22CE;
+  --text-color-pink:   #BE185D;
+  --text-color-red:    #B91C1C;
+
+  /* Find: matches yellow 35%, current match orange 45% plus a 1px ring. */
+  --search-result-bg:             color-mix(in srgb, var(--yellow-300) 35%, transparent);
+  --search-result-current-bg:     color-mix(in srgb, var(--orange-600) 45%, transparent);
+  --search-result-current-shadow: var(--orange-600);
+
+  --md-mermaid-edit-bg: var(--neutral-100);
+
+  /* Panels table column base colors (blue, yellow, gray, teal, purple tints
+     over the page). Row 0 uses the base colour; each row below blends further
+     toward --color-bg by --panel-row-mix per row. Columns past the 5th fall
+     back to the editor background. */
+  --panel-col-1: color-mix(in srgb, var(--blue-600) 16%, var(--color-bg));
+  --panel-col-2: color-mix(in srgb, var(--yellow-300) 30%, var(--color-bg));
+  --panel-col-3: color-mix(in srgb, var(--neutral-500) 12%, var(--color-bg));
+  --panel-col-4: color-mix(in srgb, #0D9488 16%, var(--color-bg));
+  --panel-col-5: color-mix(in srgb, var(--purple-600) 14%, var(--color-bg));
+  --panel-row-mix: 15%;
+  --panel-row-mix-max: 72%;
+
+  /* Glow (image hover / focus) */
+  --ui-glow:     rgba(21, 93, 255, 0.35);
+  --ui-glow-dim: rgba(21, 93, 255, 0.18);
+
+  --md-error-bg: rgba(211, 48, 48, 0.10);
+}
+}

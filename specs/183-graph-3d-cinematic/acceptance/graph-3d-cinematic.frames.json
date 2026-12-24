@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "name": "graph-3d-cinematic",
+  "mockup": "specs/183-graph-3d-cinematic/graph-3d-cinematic.html",
+  "mockupSha256": "3326c6bf9e56b4d4732a48132d6404acf80473c0bb6559512cb9101b2295bbd0",
+  "created": "2026-12-20",
+  "frames": [
+    {
+      "id": "graph-3d",
+      "label": "Cinematic 3D graph",
+      "item": "graph-3d — Cinematic 3D graph",
+      "required": [
+        "Fit",
+        "Reset",
+        "Links",
+        "Folders",
+        "2D",
+        "3D",
+        "800",
+        "3,000",
+        "12,000",
+        "Search graph",
+        "Clear search",
+        "Export as PNG",
+        "Graph settings",
+        "Selected note",
+        "Legend",
+        "Graph view controls",
+        "Zoom out",
+        "Zoom in",
+        "Fit graph to view (F)",
+        "Fit graph to view",
+        "Reset view (0)",
+        "Reset view",
+        "Graph structure",
+        "Links view",
+        "Folders view",
+        "Graph view: 2D or 3D",
+        "2D view",
+        "3D view",
+        "Prototype controls",
+        "Vault size",
+        "Load an 800-note vault",
+        "Load a 3,000-note vault",
+        "Load a 12,000-note vault"
+      ]
+    }
+  ]
+}

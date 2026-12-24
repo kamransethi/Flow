@@ -1,0 +1,24 @@
+%% ofk 1
+architecture
+title: Notes platform
+model {
+  author = person "Author" [icon: tabler/user]
+  editor = person "Editor" [icon: tabler/user]
+  notes = system "Notes platform" {
+    web = container "Capture portal" [tech: React]
+    api = container "Notes API" [tech: Node]
+    rules = container "Link rules" [tech: Python]
+    db = store "Notes index" [tech: PostgreSQL]
+  }
+  sync = system "Sync service"
+  author -> notes.web : captures
+  editor -> notes.web : reviews
+  notes.web -> notes.api : HTTPS
+  notes.api -> notes.rules : checks links
+  notes.api -> notes.db : writes
+  notes.api -> sync : publishes
+}
+views {
+  view context of notes
+  view container of notes
+}

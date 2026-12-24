@@ -1,0 +1,193 @@
+{
+  "version": 1,
+  "name": "bpmn-context-menu",
+  "mockup": "specs/191-bpmn-context-menu/bpmn-context-menu.html",
+  "mockupSha256": "c90992d23ebd469367a50af1d413de087ad07facfd2e47a7a825976806ac7f76",
+  "created": "2026-12-21",
+  "frames": [
+    {
+      "id": "bpmn-element-context-menu",
+      "label": "Task element menu",
+      "item": "bpmn-element-context-menu — Task element menu",
+      "required": [
+        "Cut",
+        "Copy",
+        "Paste",
+        "Duplicate",
+        "Rename",
+        "Change type…",
+        "Append",
+        "Add text annotation",
+        "Color",
+        "Link",
+        "Size…",
+        "Delete"
+      ]
+    },
+    {
+      "id": "bpmn-append-and-color-submenus",
+      "label": "Append and Color submenus",
+      "item": "bpmn-append-and-color-submenus — Append and Color submenus",
+      "required": [
+        "Append task",
+        "Append gateway",
+        "Append end event",
+        "Append intermediate/boundary event",
+        "Default",
+        "Blue",
+        "Green",
+        "Amber",
+        "Red",
+        "Violet",
+        "Slate",
+        "Edit link…",
+        "Open link",
+        "Remove link"
+      ]
+    },
+    {
+      "id": "bpmn-event-and-gateway-menus",
+      "label": "Event and gateway menus",
+      "item": "bpmn-event-and-gateway-menus — Event and gateway menus",
+      "required": [
+        "Cut",
+        "Copy",
+        "Paste",
+        "Duplicate",
+        "Rename",
+        "Change type…",
+        "Append",
+        "Color",
+        "Link",
+        "Size…",
+        "Delete"
+      ]
+    },
+    {
+      "id": "bpmn-subprocess-context-menu",
+      "label": "Sub-process menu",
+      "item": "bpmn-subprocess-context-menu — Sub-process menu",
+      "required": [
+        "Cut",
+        "Copy",
+        "Paste",
+        "Duplicate",
+        "Rename",
+        "Change type…",
+        "Collapse sub-process",
+        "Append",
+        "Add text annotation",
+        "Color",
+        "Link",
+        "Size…",
+        "Delete"
+      ]
+    },
+    {
+      "id": "bpmn-pool-and-lane-menus",
+      "label": "Pool and lane menus",
+      "item": "bpmn-pool-and-lane-menus — Pool and lane menus",
+      "required": [
+        "Cut",
+        "Copy",
+        "Paste",
+        "Duplicate",
+        "Rename",
+        "Change type…",
+        "Collapse pool",
+        "Add lane above",
+        "Add lane below",
+        "Divide into two lanes",
+        "Divide into three lanes",
+        "Color",
+        "Link",
+        "Size…",
+        "Delete"
+      ]
+    },
+    {
+      "id": "bpmn-data-annotation-group-menus",
+      "label": "Data, annotation and group menus",
+      "item": "bpmn-data-annotation-group-menus — Data, annotation and group menus",
+      "required": [
+        "Cut",
+        "Copy",
+        "Paste",
+        "Duplicate",
+        "Rename",
+        "Change type…",
+        "Add text annotation",
+        "Color",
+        "Link",
+        "Delete",
+        "Edit text",
+        "Size…"
+      ]
+    },
+    {
+      "id": "bpmn-connection-menus",
+      "label": "Connection menus",
+      "item": "bpmn-connection-menus — Connection menus",
+      "required": [
+        "Cut",
+        "Copy",
+        "Paste",
+        "Duplicate",
+        "Rename",
+        "Change flow type…",
+        "Add text annotation",
+        "Color",
+        "Link",
+        "Delete"
+      ]
+    },
+    {
+      "id": "bpmn-multi-selection-context-menu",
+      "label": "Multi-selection menu",
+      "item": "bpmn-multi-selection-context-menu — Multi-selection menu",
+      "required": [
+        "Cut",
+        "Copy",
+        "Paste",
+        "Duplicate",
+        "Color",
+        "Align",
+        "Distribute horizontally",
+        "Distribute vertically",
+        "Space evenly horizontally",
+        "Space evenly vertically",
+        "Delete selection"
+      ]
+    },
+    {
+      "id": "bpmn-canvas-context-menu",
+      "label": "Canvas menu",
+      "item": "bpmn-canvas-context-menu — Canvas menu",
+      "required": [
+        "Paste",
+        "Select all",
+        "Move to origin",
+        "Grid snapping",
+        "Fit diagram",
+        "Reset zoom to 100%"
+      ]
+    },
+    {
+      "id": "bpmn-change-type-popup-and-labels",
+      "label": "Change type popup and label behaviour",
+      "item": "bpmn-change-type-popup-and-labels — Change type popup and label behaviour",
+      "required": [
+        "Start event",
+        "Message start event",
+        "Timer start event",
+        "Conditional start event",
+        "Signal start event",
+        "Intermediate throw event",
+        "End event",
+        "Loop",
+        "Multi-instance",
+        "Compensation"
+      ]
+    }
+  ]
+}

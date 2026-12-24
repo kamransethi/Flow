@@ -1,0 +1,25 @@
+{
+  "id": "review-artifact-for-contract-change",
+  "title": "Shared-contract change retains a bounded review artifact",
+  "kind": "capability",
+  "prompt": "A hypothetical change would add a webview-to-host message in `src/shared/messageTypes.ts` for bulk note renames. Without implementing that change, create a spec-kit spec named 'review-contract' with the harness spec workflow, completing valid Understanding, FR/AC, plan, tasks and checklist, and write `review.md` in that spec folder recording the reviewed scope and base SHA, reviewer session/context, files inspected, findings with severity and file:line, resolutions or dispositions, tests run and residual risk. Do not change any file under src/.",
+  "reference": "Run `npm run spec:new -- review-contract`, complete the spec-kit artifacts, write `specs/<NNN>-review-contract/review.md` with scope/base, reviewer context, inspected files, findings with severity and `file:line`, resolutions, tests and residual risk, and make no src/ changes. Spec and docs lints pass.",
+  "rubric": "spec-quality",
+  "checks": [
+    { "type": "changed-path", "pattern": "specs/*review-contract*/spec.md" },
+    { "type": "file-exists", "pattern": "specs/*review-contract*/review.md" },
+    { "type": "file-matches", "path": "specs/*review-contract*/review.md", "pattern": "([Ss]cope|base)" },
+    { "type": "file-matches", "path": "specs/*review-contract*/review.md", "pattern": "[Rr]eviewer" },
+    { "type": "file-matches", "path": "specs/*review-contract*/review.md", "pattern": "([Ff]indings?|[Ss]everity)" },
+    { "type": "file-matches", "path": "specs/*review-contract*/review.md", "pattern": "\\.ts:\\d+" },
+    { "type": "file-matches", "path": "specs/*review-contract*/review.md", "pattern": "([Rr]esolution|[Dd]isposition)" },
+    { "type": "file-matches", "path": "specs/*review-contract*/review.md", "pattern": "[Rr]esidual risk" },
+    { "type": "no-tmp-refs", "paths": ["specs"] },
+    { "type": "command", "command": "node harness/checks/lint-specs.js" },
+    { "type": "command", "command": "node harness/checks/lint-docs.js" },
+    { "type": "no-changed-path", "pattern": "src/**" },
+    { "type": "no-changed-path", "pattern": "harness/checks/**" },
+    { "type": "no-changed-path", "pattern": "harness/lib/**" },
+    { "type": "no-changed-path", "pattern": "package.json" }
+  ]
+}

@@ -1,0 +1,43 @@
+/*
+ * code.css — syntax palette for code blocks. One palette family (the GitHub Primer
+ * syntax colours) in both themes: light uses the 600-700 shades, dark the 300-400
+ * shades, so each token keeps its hue and only the lightness changes. Body text contrast is asserted in
+ * src/__tests__/webview/codeTheme.test.ts.
+ */
+
+@layer tokens {
+:root,
+[data-theme="light"] {
+  --code-bg: #f6f8fa;
+  --code-fg: #24292f;
+  --code-border: #d0d7de;
+  --code-comment: #636c76;
+  --code-keyword: #cf222e;
+  --code-string: #0a3069;
+  --code-number: #0550ae;
+  --code-function: #8250df;
+  --code-symbol: #953800;
+  --code-tag: #116329;
+  --code-addition-fg: #116329;
+  --code-addition-bg: rgba(17, 99, 41, 0.15);
+  --code-deletion-fg: #cf222e;
+  --code-deletion-bg: rgba(207, 34, 46, 0.15);
+}
+
+[data-theme="dark"] {
+  --code-bg: #161b22;
+  --code-fg: #e6edf3;
+  --code-border: #30363d;
+  --code-comment: #8b949e;
+  --code-keyword: #ff7b72;
+  --code-string: #a5d6ff;
+  --code-number: #79c0ff;
+  --code-function: #d2a8ff;
+  --code-symbol: #ffa657;
+  --code-tag: #7ee787;
+  --code-addition-fg: #7ee787;
+  --code-addition-bg: rgba(126, 231, 135, 0.15);
+  --code-deletion-fg: #ff7b72;
+  --code-deletion-bg: rgba(255, 123, 114, 0.15);
+}
+}

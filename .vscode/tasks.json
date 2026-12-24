@@ -1,0 +1,32 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "build:debug",
+      "detail": "Build extension, webview, MCP server and canvas bundles for the Extension Development Host (with sourcemaps).",
+      "type": "npm",
+      "script": "build:debug",
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "silent",
+        "panel": "shared",
+        "clear": true
+      }
+    },
+    {
+      "label": "watch:debug",
+      "detail": "Rebuild extension and webview bundles on save. Run this, then use 'Run Extension (no build)'.",
+      "type": "npm",
+      "script": "watch:debug",
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated"
+      }
+    }
+  ]
+}

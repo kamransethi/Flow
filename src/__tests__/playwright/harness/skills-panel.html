@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Flow Skills Library Harness</title>
+    <!-- Real compiled CSS: same bytes the webview loads. -->
+    <link rel="stylesheet" href="./_css/skills-panel.css" />
+    <script>
+      // Stand-in for VS Code's webview API: records what the panel posts to
+      // the host so specs can assert on it.
+      window.__posted = [];
+      window.acquireVsCodeApi = function () {
+        return {
+          postMessage: function (msg) {
+            window.__posted.push(msg);
+          },
+        };
+      };
+      var theme = new URLSearchParams(location.search).get("theme") || "light";
+      document.documentElement.setAttribute("data-theme", theme);
+      window.FLOW_SKILLS_INIT = { theme: theme };
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script src="skills-panel-harness.js"></script>
+  </body>
+</html>

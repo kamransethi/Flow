@@ -1,0 +1,40 @@
+{
+  "version": 2,
+  "checklist": "specs/184-graph-2d-renderer/acceptance/graph-2d-renderer.md",
+  "spec": "specs/184-graph-2d-renderer/spec.md",
+  "verifiedAt": "2026-12-24T13:45:20.383Z",
+  "items": {
+    "graph-2d — GPU 2D graph": {
+      "check": "npx playwright test src/__tests__/playwright/graph-webview.spec.ts",
+      "screenshot": "specs/184-graph-2d-renderer/acceptance/graph-2d-renderer/overview.png",
+      "sha256": "a9102aba93c98ec2177bd906164f52150b1d5b4048efdf3e7647f3bac4fbba61",
+      "change": "Replace the `force-graph` wrapper with a bespoke three.js orthographic WebGL renderer: instanced nodes/halos/links, curved blue-outbound/amber-backlink focus arcs and sparks, shared label-mode collision culling with a canvas overlay, hover tooltip, pan/zoom/node-drag, focus/fit flights, keyboard parity, PNG export, deterministic folder seeding with d3-force layout and demand-driven frames. Lock the Knowledge Graph panel, toolbar, pills, legend and shared status bar to the fixed Flow-dark KG theme and omit graph theme controls.",
+      "surface": "src/webview/graph-panel/foam/components/graph-canvas.ts`, `src/webview/graph-panel/foam/lib/graph-2d-renderer.ts`, `src/webview/graph-panel/foam/lib/graph-2d-scene.ts`, `src/webview/graph-panel/foam/lib/graph-2d-shaders.ts`, `src/webview/graph-panel/foam/lib/graph-2d-camera.ts`, `src/webview/graph-panel/foam/lib/graph-2d-labels.ts`, `src/webview/graph-panel/foam/lib/graph-2d-focus.ts`, `src/webview/graph-panel/foam/lib/graph-2d-simulation.ts`, `src/webview/graph-panel/foam/lib/graph-2d-data.ts`, `src/webview/graph-panel/graphWebview.ts`, `src/webview/shared/flowTheme.ts`, `src/webview/shared/flowStatusbar.ts`, `src/webview/core/uiDomPanels.ts`, `src/features/flow/graphPanel.ts",
+      "surfaceHashes": {
+        "src/webview/graph-panel/foam/components/graph-canvas.ts": "b127aaf5600890ef93a55cc9e0a3a61043f7cd981ae4f35be3e115cd52ab9ab9",
+        "src/webview/graph-panel/foam/lib/graph-2d-renderer.ts": "3eb80ab3872381a5508f1e7f440b60b32be78ee92fca46ed956fcf207af141d5",
+        "src/webview/graph-panel/foam/lib/graph-2d-scene.ts": "745f846050f3d6663ec1d33ab5273a5ad568dac6f017852f24cb5160645af0f2",
+        "src/webview/graph-panel/foam/lib/graph-2d-shaders.ts": "f1ebf5e2e0666cdd158417e9f958f573f6370a5868da36a8de3dde86a01d71fe",
+        "src/webview/graph-panel/foam/lib/graph-2d-camera.ts": "1b1ae0966db76506a1916a0a9a7ec29b6ab2b4194338238fc73df7b2a5f8646b",
+        "src/webview/graph-panel/foam/lib/graph-2d-labels.ts": "ee09655804676c473adb2059105251c7634ffc1d8fcdb66786e7b92e19c4dda3",
+        "src/webview/graph-panel/foam/lib/graph-2d-focus.ts": "f69fbec425bf444b9f526cc98236c8d4fb566b98087b6e79ae6e042a5df00dee",
+        "src/webview/graph-panel/foam/lib/graph-2d-simulation.ts": "21cfbebe331889b72120fd7878c8470b36d762bbfb04e03003052347d4f90fed",
+        "src/webview/graph-panel/foam/lib/graph-2d-data.ts": "2abbe0d862f6cad5fdcfe00f1392ea6fd7b3c036bde476ce343f4dcb90591c32",
+        "src/webview/graph-panel/graphWebview.ts": "f26102f6aea9c22899b7625e35ecf24e1b2adac709cabf443c30994c98bb5ffc",
+        "src/webview/shared/flowTheme.ts": "466d7580470b58fc159f47db2375aac77fea72273e26d2a56e70e99148af1319",
+        "src/webview/shared/flowStatusbar.ts": "e3556e30b5d36d619195eee958cada05c05e70386b6b0c731642165cb941b4fd",
+        "src/webview/core/uiDomPanels.ts": "9a0ef7507fd8e1b4a86ebe7219bcde7141908dc7cf09f3b70a26261a509b9a53",
+        "src/features/flow/graphPanel.ts": "c4c3c2c58e7ea64e5a2d1b7ee8063a4277832a7ee99f4af18a0fc90709728285"
+      },
+      "required": [
+        "**1. GPU 2D renderer** — Replace the `force-graph` wrapper with a bespoke three.js orthographic WebGL renderer: instanced node discs/rings, additive halo points, instanced links, curved focus arcs and sparks. Keep node sizing by degree, existing category colours, missing coral dashed rings/links, Labels modes, export PNG and the existing shell.",
+        "**2. Focus, arcs and detail card** — Selecting a node opens the shared detail card and eases the camera to frame it; highlighted outbound links glow blue and backlinks amber, curved away from the core with a gap and travelling sparks; neighbours stay lit while the rest dims. `Esc` fits and background click clears selection through existing shell events.",
+        "**3. Hover, tooltip and navigation** — Hover shows pointer cursor, hover ring, highlight state and a compact title/path tooltip; pointer drag moves nodes, background drag pans, wheel zooms around the cursor, and the focusable canvas keeps arrow/Home/End hover navigation, Enter/Space selection, `F` fit and `0` reset.",
+        "**4. Motion, flow and layout settings** — Link animation Off/Forward/Reverse controls spark flow; reduced motion makes camera flights instant and disables sparks; dense focuses cap/scale arcs; force layout settings still map to d3-force spacing/repel/link/damping and Links/Folders layouts remain.",
+        "**5. Big-vault performance and labels** — GPU instancing handles large node/link sets; labels use shared `selectLabels` collision culling with offscreen culling through the overlay; frames render on demand without idle redraw; initial positions seed deterministically from real folder names.",
+        "**6. Always-dark KG shell chrome** — Fixed Flow-dark KG theme on the graph panel, header, bottom toolbar, legend, settings sheet, detail card, issues tray, search results and shared status bar regardless of the Flow theme setting; the graph status bar omits the theme picker and mode toggle while other surfaces keep them."
+      ],
+      "exitCode": 0
+    }
+  }
+}

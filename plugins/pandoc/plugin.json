@@ -1,0 +1,33 @@
+{
+  "manifestVersion": 1,
+  "id": "pandoc",
+  "displayName": "Pandoc Converter",
+  "runtime": "node",
+  "entry": "index.js",
+  "commands": [
+    {
+      "id": "convertToMd",
+      "title": "Convert to .md (pandoc)",
+      "whenExtensions": [
+        ".docx",
+        ".odt",
+        ".rtf",
+        ".epub",
+        ".html",
+        ".htm",
+        ".tex",
+        ".latex",
+        ".rst",
+        ".org",
+        ".textile",
+        ".mediawiki",
+        ".adoc",
+        ".asciidoc",
+        ".typ",
+        ".ipynb",
+        ".fb2",
+        ".opml"
+      ]
+    }
+  ]
+}

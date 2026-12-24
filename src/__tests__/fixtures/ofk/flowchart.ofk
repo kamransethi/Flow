@@ -1,0 +1,6 @@
+%% ofk 1
+flowchart right
+  Client [blue] -> "API Gateway" [emerald] : HTTPS
+  "API Gateway" -> Queue [queue, amber]
+  Queue -> Worker
+  Worker -> Store [cylinder, red, bold]

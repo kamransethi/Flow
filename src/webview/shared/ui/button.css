@@ -1,0 +1,161 @@
+/* Shared UI primitives: button, icon button, icon, spinner. Tokens only (see ../tokens). Block prefix: ui-. */
+
+@layer ui {
+.ui-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+.ui-icon-12 { font-size: var(--icon-size-xs); width: var(--icon-size-xs); height: var(--icon-size-xs); }
+.ui-icon-14 { font-size: var(--icon-size-sm); width: var(--icon-size-sm); height: var(--icon-size-sm); }
+.ui-icon-16 { font-size: var(--icon-size-md); width: var(--icon-size-md); height: var(--icon-size-md); }
+.ui-icon-20 { font-size: var(--icon-size-lg); width: var(--icon-size-lg); height: var(--icon-size-lg); }
+/* The size class is the one size: font-size draws a codicon glyph, width and
+   height size a gap-icon SVG. codicon.css sits in the vendor layer, so its
+   16px font loses to these without a codicon-specific rule (spec 127 L2). */
+
+/* One spinner for every busy state. */
+.ui-spinner {
+  display: inline-block;
+  flex: none;
+  box-sizing: border-box;
+  border: var(--space-2) solid var(--color-border-strong);
+  border-top-color: var(--color-accent-solid);
+  border-radius: var(--r-full);
+  animation: ui-spin calc(var(--dur-slow) * 4) linear infinite;
+}
+.ui-spinner-sm { width: var(--space-12); height: var(--space-12); }
+.ui-spinner-md { width: var(--space-16); height: var(--space-16); }
+.ui-spinner-lg { width: var(--space-20); height: var(--space-20); }
+
+@keyframes ui-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-spinner { animation: none; }
+}
+
+.ui-button,
+.ui-icon-button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  border: 1px solid transparent;
+  border-radius: var(--btn-radius);
+  font-family: inherit;
+  font-size: var(--btn-font-size);
+  font-weight: var(--btn-font-weight);
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    background-color var(--dur-fast) var(--ease-standard),
+    border-color var(--dur-fast) var(--ease-standard),
+    color var(--dur-fast) var(--ease-standard);
+}
+
+.ui-button {
+  gap: var(--btn-gap);
+  padding: 0 var(--btn-padding-x);
+}
+.ui-button-sm { height: var(--control-h-sm); padding: 0 var(--space-8); font-size: var(--font-size-sm); }
+.ui-button-md { height: var(--control-h-md); }
+.ui-button-lg { height: var(--control-h-lg); font-size: var(--font-size-md); }
+
+.ui-button-primary {
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-fg);
+}
+.ui-button-primary:hover:not(:disabled) { background: var(--btn-primary-bg-hover); }
+
+.ui-button-secondary {
+  background: var(--btn-bg);
+  border-color: var(--btn-border);
+  color: var(--btn-fg);
+}
+.ui-button-secondary:hover:not(:disabled) { background: var(--btn-bg-hover); }
+
+.ui-button-ghost,
+.ui-icon-button {
+  background: transparent;
+  color: var(--color-fg-muted);
+}
+.ui-button-ghost { color: var(--btn-fg); }
+.ui-button-ghost:hover:not(:disabled),
+.ui-icon-button:hover:not(:disabled) {
+  background: var(--color-hover);
+  color: var(--color-fg);
+}
+
+/* Destructive: red text on transparent, red tint on hover. */
+.ui-button-danger,
+.ui-icon-button-danger {
+  background: transparent;
+  color: var(--color-danger);
+}
+.ui-button-danger:hover:not(:disabled),
+.ui-icon-button-danger:hover:not(:disabled) {
+  background: var(--color-danger-subtle);
+  color: var(--color-danger);
+}
+
+/* Solid red: final confirm of a destructive confirmation dialog only. */
+.ui-button-danger-solid {
+  background: var(--btn-danger-bg);
+  color: var(--btn-danger-fg);
+}
+.ui-button-danger-solid:hover:not(:disabled) {
+  background: var(--btn-danger-bg);
+  color: var(--btn-danger-fg);
+  filter: brightness(0.92);
+}
+
+.ui-button:active:not(:disabled),
+.ui-icon-button:active:not(:disabled) {
+  background-color: var(--color-active);
+}
+.ui-button-primary:active:not(:disabled) { background: var(--btn-primary-bg-hover); }
+.ui-button-danger-solid:active:not(:disabled) { background: var(--btn-danger-bg); filter: brightness(0.85); }
+
+.ui-button:focus-visible,
+.ui-icon-button:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 1px;
+}
+
+.ui-button:disabled,
+.ui-icon-button:disabled {
+  color: var(--color-fg-disabled);
+  cursor: not-allowed;
+}
+.ui-button-primary:disabled,
+.ui-button-danger-solid:disabled {
+  background: var(--color-bg-controls);
+  color: var(--color-fg-disabled);
+}
+.ui-button-loading:disabled { cursor: progress; }
+
+/* Hidden reason text referenced by aria-describedby. */
+.ui-button-hint { display: none; }
+
+.ui-icon-button-sm { width: var(--control-h-sm); height: var(--control-h-sm); }
+.ui-icon-button-md { width: var(--control-h-md); height: var(--control-h-md); }
+.ui-icon-button-lg { width: var(--control-h-lg); height: var(--control-h-lg); }
+.ui-icon-button-pressed,
+.ui-button.ui-button-pressed {
+  background: var(--color-selected);
+  color: var(--color-accent-text);
+}
+
+/* Flow blue glow only on the active/primary glyph (Phosphor Duotone). */
+.ui-icon-button-pressed .phosphor-icon,
+.ui-button-pressed .phosphor-icon {
+  filter: drop-shadow(0 0 4px var(--ui-glow));
+}
+}

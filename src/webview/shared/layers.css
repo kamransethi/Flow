@@ -1,0 +1,42 @@
+/* ============================================================
+   The cascade layer order for every Flow webview bundle, lowest
+   priority first. Each entry stylesheet imports this file first, so
+   the order is fixed before any other @layer appears. Every source
+   CSS file puts its rules in one of these layers (lint:css enforces
+   it), so a later layer wins over an earlier one whatever the
+   selector specificity.
+
+     properties  Tailwind: @property fallbacks for its utilities
+     theme       Tailwind: the theme variables a stylesheet uses
+     base        Tailwind preflight plus element defaults (body, html,
+                 panel resets)
+     vendor      third-party CSS that Flow content and components restyle
+                 (codicons, prosemirror-tables), imported with
+                 layer(vendor)
+     tokens      design tokens and themes (shared/tokens, shared/themes)
+     content     the editor document: prose, code, alerts, tables, links,
+                 images, Mermaid
+     components  Tailwind's component layer (unused)
+     utilities   Tailwind utility classes
+     ui          shared Flow components (shared/ui, mdProse,
+                 dialogSystem, iconSets)
+     widgets     third-party widgets that style their own DOM (pdf.js,
+                 bpmn-js, Excalidraw, IronCalc), imported with
+                 layer(widgets): above ui so generic Flow classes
+                 (.overlay, .dialog) never restyle a
+                 widget's internals, below features so panel CSS can
+                 override them
+     features    feature chrome, embedded block cards, panels
+     overrides   state-wide overrides that must beat every feature
+                 (presentation mode)
+
+   Unlayered CSS beats every layer. The only unlayered styles left are
+   injected at runtime by third parties (TipTap's base styles, Mermaid's
+   SVG <style>) and inline style attributes.
+   A rule that must beat those uses !important with a
+   `!important: <reason>` comment (allow-list in
+   harness/checks/lint-design-tokens.js). Important declarations reverse the
+   layer order: an !important in an earlier layer beats one in a later
+   layer.
+   ============================================================ */
+@layer properties, theme, base, vendor, tokens, content, components, utilities, ui, widgets, features, overrides;

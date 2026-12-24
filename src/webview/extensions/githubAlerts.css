@@ -1,0 +1,104 @@
+/* Blockquotes and GitHub alerts (githubAlerts.ts). */
+
+@layer content {
+/* ============================================
+     Blockquotes: a quiet quotation, distinct from a Note alert
+     (content review C-10): no fill, 3px bar, muted text.
+     ============================================ */
+
+.markdown-editor blockquote {
+  padding: var(--space-2) var(--space-16);
+  background-color: transparent;
+  border-left: 3px solid var(--color-border-strong);
+  border-radius: 0;
+  color: var(--color-fg-muted);
+  /* No vertical margin: the editor's block rhythm spaces top-level blocks. */
+}
+
+.markdown-editor blockquote> :first-child {
+  margin-top: 0;
+}
+
+.markdown-editor blockquote> :last-child {
+  margin-bottom: 0;
+}
+
+/* ============================================
+     GitHub Alerts (content review C-11)
+     Each type sets --alert-hue / --alert-fill from the theme's --alert-*
+     tokens; the tint (8% light, 14% dark) lives in themes/flow-*.css.
+     The header icon is a codicon from githubAlerts.ts (createIcon).
+     ============================================ */
+
+.markdown-editor .github-alert {
+  border-left: 3px solid var(--alert-hue, var(--color-border-strong));
+  background-color: var(--alert-fill, var(--color-bg-subtle));
+  padding: var(--space-12) var(--space-16);
+  border-radius: var(--r-md);
+  font-style: normal;
+  color: var(--color-fg);
+  line-height: var(--lh-body);
+}
+
+/* Headings */
+.markdown-editor .github-alert-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  margin-bottom: 0;
+  padding-bottom: var(--space-8);
+  color: var(--alert-hue, var(--color-fg));
+  /* Visual spacing kept inside non-editable header */
+  user-select: none;
+  /* Prevent text selection in header */
+  pointer-events: auto;
+  /* Keep header non-editable but intercept clicks */
+  cursor: default;
+}
+
+.markdown-editor .github-alert-icon {
+  display: inline-flex;
+  flex: none;
+}
+
+.markdown-editor .github-alert-label {
+  font-weight: 600;
+  font-size: var(--font-size-base);
+}
+
+.markdown-editor .github-alert-content {
+  color: var(--color-fg);
+  padding: 0;
+  margin: 0;
+}
+
+/* The last block sits on the alert's bottom padding, matching the top. */
+.markdown-editor .github-alert-content> :last-child {
+  margin-bottom: 0;
+}
+
+.markdown-editor .github-alert-note {
+  --alert-hue: var(--alert-note);
+  --alert-fill: var(--alert-note-bg);
+}
+
+.markdown-editor .github-alert-tip {
+  --alert-hue: var(--alert-tip);
+  --alert-fill: var(--alert-tip-bg);
+}
+
+.markdown-editor .github-alert-important {
+  --alert-hue: var(--alert-important);
+  --alert-fill: var(--alert-important-bg);
+}
+
+.markdown-editor .github-alert-warning {
+  --alert-hue: var(--alert-warning);
+  --alert-fill: var(--alert-warning-bg);
+}
+
+.markdown-editor .github-alert-caution {
+  --alert-hue: var(--alert-caution);
+  --alert-fill: var(--alert-caution-bg);
+}
+}

@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "name": "theme-contrast",
+  "mockup": "specs/204-theme-contrast/theme-contrast-mockup.html",
+  "mockupSha256": "74e3c2af3d0b0c26a462c5aa29abd899058dd4e6cb5e46eeeca2563b6a1eab84",
+  "created": "2026-12-22",
+  "frames": [
+    {
+      "id": "theme-controls",
+      "label": "Theme control contrast",
+      "item": "theme-controls — Theme control contrast",
+      "required": [
+        "Primary action",
+        "Secondary",
+        "Delete permanently",
+        "Note title",
+        "Untitled note",
+        "Enabled switch"
+      ]
+    },
+    {
+      "id": "theme-controls-dark",
+      "label": "Dark theme control contrast",
+      "item": "theme-controls-dark — Dark theme control contrast",
+      "required": [
+        "Primary action",
+        "Secondary",
+        "Delete permanently",
+        "Note title",
+        "Untitled note",
+        "Enabled switch"
+      ]
+    }
+  ]
+}

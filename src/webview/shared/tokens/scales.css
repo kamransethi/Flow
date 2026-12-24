@@ -1,0 +1,138 @@
+/* ============================================================
+   Flow tokens: scales
+   Type, space, control heights, radii, elevation, motion, focus
+   ring and z-index. Defined once (ADR 0004). The legacy --ui-font-*,
+   --ui-gap*, --ui-shadow-* and --duration-fast/base aliases were
+   retired in Phase 7.
+   ============================================================ */
+
+@layer tokens {
+/* Literal scales (theme-independent) */
+:root {
+  /* Font stacks: one UI stack and one code stack. Must match
+     UI_FONT_STACK / CODE_FONT_STACK in ../fontStacks.ts. The literal lives
+     in --font-stack-*; --font-sans/--font-mono are the names components use. */
+  --font-stack-sans:  'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-stack-mono:  'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, Consolas, 'Cascadia Mono', 'DejaVu Sans Mono', monospace;
+  --font-serif: 'Charter', 'Georgia', 'Cambria', 'Times New Roman', serif;
+
+  /* UI type: 11 caption, 12 label/menu, 13 body/button/input, 14 dialog title, 16 page title */
+  --font-size-xs:   11px;
+  --font-size-sm:   12px;
+  --font-size-base: 13px;
+  --font-size-md:   14px;
+  --font-size-lg:   16px;
+  --weight-regular:  400;
+  --weight-medium:   500;
+  --weight-semibold: 600;
+  --content-font-size: 16px;
+  /* Legacy font sizes with no scale equivalent */
+  --font-size-3xs:   9px;    /* version footer */
+  --font-size-2xs:   10px;   /* compact 16px-high badges */
+  --font-size-title: 15px;   /* DialogSystem dialog titles and file-row glyphs */
+
+  /* Line heights */
+  --lh-compact: 1.25;   /* toolbars, labels, table cells */
+  --lh-base:    1.4;    /* buttons, captions */
+  --lh-body:    1.5;    /* dialog body text, form fields, list items */
+  --lh-prose:   1.6;    /* editor prose, reading passages */
+
+  /* Space */
+  --space-0:  0;
+  --space-2:  2px;
+  --space-4:  4px;
+  --space-6:  6px;
+  --space-8:  8px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-20: 20px;
+  --space-24: 24px;
+  --space-28: 28px;
+  --space-32: 32px;
+
+  /* Content rhythm (content review 7.2): space BEFORE each top-level block */
+  --flow-space-1: 4px;    /* list item <-> list item; heading -> its first line */
+  --flow-space-2: 8px;    /* nested list; inside a card */
+  --flow-space-3: 12px;   /* paragraph <-> paragraph; list <-> paragraph */
+  --flow-space-4: 16px;   /* before/after card, table, image, alert, panel, code block */
+  --flow-space-6: 24px;   /* before/after a horizontal rule */
+
+  /* Icon sizes: 12 dense, 14 small, 16 default, 20 large */
+  --icon-size-xs: 12px;
+  --icon-size-sm: 14px;
+  --icon-size-md: 16px;
+  --icon-size-lg: 20px;
+
+  /* Control heights: compact, default, large */
+  --control-h-sm: 24px;
+  --control-h-md: 28px;
+  --control-h-lg: 32px;
+
+  /* Radii: 4 controls/chips, 6 menus/cards/tooltips, 8 dialogs/popovers/floating bars */
+  --r-sm:   4px;
+  --r-md:   6px;
+  --r-lg:   8px;
+  --r-full: 9999px;
+  /* Legacy radii with no scale equivalent */
+  --ui-radius-xs: 2px;
+  --ui-radius-lg: 10px;
+  --ui-radius-xl: 16px;
+  --ui-radius-hairline: 1px;   /* segments inside a clipped bar */
+  --ui-radius-badge: 3px;      /* compact 16px-high badges */
+
+  /* Motion */
+  --dur-fast: 100ms;   /* hover */
+  --dur-base: 150ms;   /* menus, toggles */
+  --dur-slow: 250ms;   /* panels, dialogs */
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-in:       cubic-bezier(0.4, 0, 1, 1);
+  --ease-out:      cubic-bezier(0, 0, 0.2, 1);
+  --duration-normal: 0.2s;
+  --duration-slow:   0.3s;
+
+  /* Opacity */
+  --opacity-faint:   0.3;
+  --opacity-muted:   0.4;
+  --opacity-subtle:  0.6;
+  --opacity-default: 0.82;
+
+  /* Editor prose density */
+  --table-cell-padding:            6px 10px;
+  --table-line-height:             1.45;
+
+  /* Z-index ladder, lowest to highest. Local component stacking (1-50) is
+     intentionally not tokenised. */
+  --z-sticky:           100;    /* fixed chrome: toolbar */
+  --z-editor-overlay:   150;    /* overlays within the editor surface */
+  --z-menu:            1000;    /* dropdowns, context menus */
+  --z-popover:         1001;    /* floating panels: AI explain, search-replace */
+  --z-command:         1002;    /* slash command menu, context sub-menus */
+  --z-dialog:          1050;
+  --z-dialog-elevated: 1100;
+  --z-dialog-top:      1200;    /* ref popover, color picker */
+  --z-floating:        1300;    /* floating bubble/formatting bar */
+  --z-modal:           2000;    /* full-screen modal overlays */
+  --z-tooltip:        10000;
+  --z-system:         10100;    /* link popover, tldraw: above all else */
+}
+
+/* Derived scales: reference other tokens, so they are declared on every
+   element that can carry data-theme and resolve against that element. */
+:root,
+[data-theme="light"],
+[data-theme="dark"] {
+  /* The names components use; the literal stacks are --font-stack-* above. */
+  --font-sans:    var(--font-stack-sans);
+  --font-mono:    var(--font-stack-mono);
+  --font-heading: var(--font-sans);
+  --font-code:    var(--font-mono);
+
+  --focus-ring: 2px solid var(--color-focus);
+
+  /* Elevation: e0 border only, e1 menus/tooltips, e2 floating bars/panels, e3 dialogs */
+  --elev-0: none;
+  --elev-1: 0 2px 8px var(--shadow-color);
+  --elev-2: 0 4px 16px var(--shadow-color);
+  --elev-3: 0 18px 48px var(--shadow-color);
+}
+}

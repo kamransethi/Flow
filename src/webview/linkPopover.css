@@ -1,0 +1,58 @@
+/*
+ * linkPopover.css - Link popover: target headline, ghost actions, danger last.
+ * Layer: features (shared/layers.css). Position and stacking come from
+ * .ui-popover; only the content is styled here. Tokens only.
+ */
+
+@layer features {
+.link-popover {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 220px;
+  max-width: 360px;
+  padding: var(--space-6) var(--space-8);
+}
+
+.link-popover-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  min-width: 0;
+}
+
+.link-popover-icon {
+  flex: none;
+  color: var(--color-fg-muted);
+}
+
+.link-popover-label {
+  min-width: 0;
+  font-size: var(--font-size-sm);
+  font-family: var(--font-sans);
+  color: var(--color-fg);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.link-popover-status {
+  font-size: var(--font-size-xs);
+  font-family: var(--font-sans);
+  color: var(--color-danger);
+}
+
+.link-popover-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+}
+
+.link-popover-divider {
+  align-self: stretch;
+  width: 1px;
+  margin: var(--space-2) var(--space-2);
+  background: var(--color-border);
+}
+}

@@ -1,0 +1,4 @@
+NB001,Personal Notes,Inbox
+NB002,Team Handbook,Projects
+NB003,Research Library,Archive
+NB004,Meeting Notes,Team

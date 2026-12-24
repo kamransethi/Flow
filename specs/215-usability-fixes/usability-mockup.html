@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Flow usability fixes mockup</title>
+    <style>
+      body { font-family: system-ui, sans-serif; margin: 24px; background: #f5f5f7; color: #1c1c1e; }
+      section { background: #fff; border: 1px solid #d0d0d6; border-radius: 12px; padding: 20px; margin-bottom: 24px; }
+      h2 { margin-top: 0; font-size: 18px; }
+      .page { max-width: 980px; margin: 0 auto; border: 1px solid #d0d0d6; border-radius: 12px; background: #fff; padding: 64px 96px; box-sizing: border-box; }
+      .toolbar { display: flex; gap: 8px; margin-bottom: 12px; }
+      button { padding: 4px 10px; border-radius: 6px; border: 1px solid #c5c5cc; background: #fff; font: inherit; }
+      button.primary { background: #5b4bdb; color: #fff; border-color: #5b4bdb; }
+      .viewer { display: flex; gap: 12px; height: 260px; }
+      .source { width: 38%; border: 1px solid #d0d0d6; border-radius: 8px; padding: 8px; font-family: monospace; white-space: pre-wrap; }
+      .canvas { flex: 1; border: 1px solid #d0d0d6; border-radius: 8px; overflow: auto; background: #fafafa; }
+      .drawing { width: 1400px; height: 700px; margin: 24px; border: 2px solid #5b4bdb; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #6b6b75; }
+      .card { border: 2px solid #5b4bdb; border-radius: 8px; padding: 12px; position: relative; }
+      .card-header { font-size: 12px; color: #6b6b75; margin-bottom: 8px; }
+      .card-body { height: 120px; border: 1px solid #d0d0d6; border-radius: 6px; display: flex; align-items: center; justify-content: center; color: #6b6b75; }
+      .error { border: 1px solid #e2b4b4; background: #fff5f5; border-radius: 8px; padding: 12px; }
+      .muted { color: #6b6b75; font-size: 13px; }
+    </style>
+  </head>
+  <body>
+    <section data-screen="wide-page-margins">
+      <h2>Wide page margins</h2>
+      <p class="muted">Page wider than the threshold gets roomy side and top/bottom margins from settings.</p>
+      <div class="page">
+        <h1>ADR 0009 — Agent documentation, recipes and doc lints</h1>
+        <p>When the page has ample width, the text column keeps comfortable margins on both sides and at the top and bottom, like a Word medium-margin page.</p>
+        <p class="muted">Settings → Editor: Wide page threshold · Wide page side margin · Wide page top and bottom margin</p>
+      </div>
+    </section>
+
+    <section data-screen="diagram-viewer">
+      <h2>Diagram viewer tab</h2>
+      <div class="toolbar">
+        <button>Zoom out</button><button>100%</button><button>Zoom in</button><button>Fit to window</button>
+        <button>Edit source</button>
+      </div>
+      <div class="viewer">
+        <div class="source">Edit source
+graph TD
+  A[Start] --> B[Render]</div>
+        <div class="canvas"><div class="drawing">Large drawing scrolls horizontally and vertically</div></div>
+      </div>
+      <div class="toolbar" style="margin-top: 12px; justify-content: flex-end">
+        <button>Cancel</button><button class="primary">Apply to note</button>
+      </div>
+    </section>
+
+    <section data-screen="card-placeholder">
+      <h2>Selected card without placeholder overlay</h2>
+      <div class="card">
+        <div class="card-header">DMN decision / 06_dmn_expense_approval.dmn</div>
+        <div class="card-body">Expense claim approval decision requirements diagram</div>
+      </div>
+      <p class="muted">The selected DMN card shows its header and diagram only; no “Type / for blocks” text overlaps the header.</p>
+    </section>
+
+    <section data-screen="cli-error-download">
+      <h2>Download page only in the missing-CLI error</h2>
+      <div class="error">
+        <strong>D2 CLI is not installed</strong>
+        <p class="muted">Install it from the download page or your package manager, then choose Check again.</p>
+        <div class="toolbar"><button>Check again</button><button>Open download page</button></div>
+      </div>
+      <p class="muted">A rendered D2 card's More menu lists Rename file… and Save linked file only, with no Open download page entry.</p>
+    </section>
+  </body>
+</html>

@@ -1,0 +1,27 @@
+{
+  "always": [
+    "build:debug",
+    "lint:all",
+    "test",
+    "test:playwright:smoke",
+    "test:e2e:smoke"
+  ],
+  "rules": [
+    {
+      "paths": ["src/webview/", "src/shared/"],
+      "add": ["test:visual"]
+    }
+  ],
+  "documentation": {
+    "paths": ["specs/", "docs/adr/", "harness/state/"],
+    "extensions": [".md"],
+    "levels": [
+      "lint:docs",
+      "lint:specs",
+      "lint:acceptance",
+      "lint:evals",
+      "lint:adr-catalog",
+      "test:harness"
+    ]
+  }
+}

@@ -1,0 +1,5 @@
+# 2026-12-23 - feature tour
+
+Rebuilt `samples/feature-tour` as a numbered five-chapter guided tour with a clean README, CREDITS, real open-licensed Word/PowerPoint/PDF/Excel documents and realistic diagram/form/outline media. Added image-style `![]()` linked diagram support (parser `linkStyle` round-trip plus linked Mermaid and CLI diagram renderers, `.gv` alias, full-width CLI card CSS, UTF-8 safe BPMN/DMN preview codec) and the `flow.openFeatureTour` command that ships the tour in the VSIX, copies missing files to `globalStorageUri/feature-tour/<version>` and opens it with `vscode.openFolder` (`forceNewWindow: true`).
+
+Tests: focused Jest (`bpmnNode`, `linkedContentExternalParser`, `linkedContentRoundTrip`, `linkedMermaidCliRenderers`, `featureTour`, pipeline/command registration, `cli.test.ts`), full `40-feature-tour.spec.ts` (3 passed), `npm run lint:all` green, `npm run gate` green on the final HEAD. Route-through: flow-review not triggered by changed paths (no `src/shared/`, `harness/`, `.opencode/agents/` or security boundary changes).

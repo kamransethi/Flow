@@ -1,0 +1,41 @@
+#!/bin/sh
+set -e
+
+# GUI-launched Git clients often do not inherit the login shell PATH.
+export PATH="/opt/homebrew/bin:/usr/local/bin:$HOME/.volta/bin:$HOME/.asdf/shims:$PATH"
+
+# Read the remote ref being pushed (4th field from stdin line: <local-ref> <local-sha> <remote-ref> <remote-sha>)
+while read local_ref local_sha remote_ref remote_sha; do
+  branch=$(echo "$remote_ref" | sed 's|refs/heads/||')
+  case "$branch" in
+    main|release|release/*)
+      # Full gate: main and any release branch — run everything before code
+      # goes anywhere near a release.
+      # Skip when the last commit that passed this gate differs from the one being
+      # pushed only by the release commit's files (version bump + changelog cut):
+      # a push would otherwise repeat a ~10 minute gate.
+      # The stamp is shared with `npm run release -- --gate-only`: one gate run serves both.
+      stamp_file=$(git rev-parse --git-path flow-release-gate)
+      if [ -f "$stamp_file" ] && [ "$local_sha" != "0000000000000000000000000000000000000000" ]; then
+        changed=$(git diff --name-only "$(cat "$stamp_file")" "$local_sha" 2>/dev/null || echo "?")
+        if [ -z "$(echo "$changed" | grep -vxE 'package\.json|package-lock\.json|CHANGELOG\.md')" ]; then
+          echo "→ pre-push: '$branch' only differs from the last gated commit by version/changelog files — gate skipped"
+          continue
+        fi
+      fi
+      echo "→ pre-push: full test gate for '$branch' (lint + build + jest + Playwright + E2E)"
+      npm run gate:release
+      echo "$local_sha" > "$stamp_file"
+      echo "✓ pre-push: full test gate passed for '$branch'"
+      ;;
+    develop)
+      # No tests here: develop takes many pushes a day; scripts/release.mjs
+      # runs the full release gate before tagging/publishing. Giving up
+      # pre-push test time keeps finish/wave auto-push fast.
+      echo "→ pre-push: '$branch' — no tests run (fast path; scripts/release.mjs gates releases)"
+      ;;
+    *)
+      echo "→ pre-push: '$branch' — no gate configured, pushing as-is"
+      ;;
+  esac
+done

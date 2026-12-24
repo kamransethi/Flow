@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Flow — DMN and Form panels mockup</title>
+    <style>
+      :root {
+        --bg: #ffffff;
+        --raised: #f7f7f8;
+        --border: #d9d9de;
+        --fg: #1c1c1f;
+        --muted: #65656f;
+        --accent: #2563eb;
+        --hover: #eef1f6;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        padding: 24px;
+        background: #eceef2;
+        color: var(--fg);
+        font: 13px/1.4 "Segoe UI", system-ui, -apple-system, sans-serif;
+      }
+      section[data-screen] {
+        width: 1100px;
+        margin: 0 auto 32px;
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+      }
+      .frame-caption {
+        margin: 0 auto 8px;
+        width: 1100px;
+        color: #4b4b55;
+        font-size: 12px;
+      }
+      .panel-shell { display: flex; flex-direction: column; min-height: 560px; }
+      .panel-header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 14px;
+        background: var(--raised);
+        border-bottom: 1px solid var(--border);
+      }
+      .panel-mark { color: var(--accent); }
+      .panel-title { font-weight: 600; }
+      .panel-file { color: var(--muted); }
+      .panel-spacer { flex: 1; }
+      .panel-group { display: inline-flex; align-items: center; gap: 4px; }
+      .icon-btn, .btn, .tool-btn {
+        border: 1px solid transparent;
+        background: transparent;
+        color: var(--fg);
+        border-radius: 5px;
+        padding: 4px 8px;
+        font: inherit;
+        cursor: pointer;
+      }
+      .icon-btn:hover, .tool-btn:hover, .btn:hover { background: var(--hover); }
+      .btn-primary { background: var(--accent); color: #fff; }
+      .toolbar {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 12px;
+        background: var(--raised);
+        border-bottom: 1px solid var(--border);
+      }
+      .toolbar-group { display: inline-flex; gap: 4px; align-items: center; }
+      .toolbar-sep { width: 1px; height: 20px; background: var(--border); margin: 0 4px; }
+      .canvas {
+        position: relative;
+        flex: 1;
+        min-height: 430px;
+        display: flex;
+        background: #fbfbfc;
+      }
+      .palette {
+        width: 44px;
+        border-right: 1px solid var(--border);
+        background: var(--bg);
+        padding: 8px 4px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        align-items: center;
+      }
+      .palette-item {
+        width: 32px;
+        height: 32px;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        display: grid;
+        place-items: center;
+        background: var(--bg);
+        font-size: 11px;
+      }
+      .drd-stage { flex: 1; position: relative; padding: 32px; }
+      .drd-box {
+        position: absolute;
+        border: 1.5px solid #3b3b45;
+        background: #ffffff;
+        border-radius: 3px;
+        padding: 8px;
+        text-align: center;
+        font-size: 12px;
+      }
+      .drd-input { border-style: dashed; border-radius: 16px; }
+      .drd-bkm { border-width: 2px; border-bottom-width: 4px; }
+      .drd-link { position: absolute; border-top: 1.5px dashed #8b8b96; transform-origin: left center; }
+      .dmn-view-tabs { display: inline-flex; gap: 4px; }
+      .status-strip {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 4px 12px;
+        border-top: 1px solid var(--border);
+        background: var(--raised);
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .embed-wrap { padding: 28px; background: #f3f4f7; }
+      .embed-card {
+        max-width: 760px;
+        margin: 0 auto;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: var(--bg);
+        overflow: hidden;
+      }
+      .embed-header {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 12px;
+        border-bottom: 1px solid var(--border);
+      }
+      .embed-toolbar { margin-left: auto; display: inline-flex; gap: 4px; }
+      .embed-body { padding: 18px; }
+      .dmn-preview {
+        height: 260px;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        position: relative;
+        background: #ffffff;
+      }
+      .form-preview {
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 18px;
+        max-width: 520px;
+        margin: 0 auto;
+      }
+      .form-field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; }
+      .form-field label { font-weight: 600; }
+      .form-input {
+        border: 1px solid var(--border);
+        border-radius: 5px;
+        padding: 7px 9px;
+        color: var(--muted);
+        background: var(--bg);
+      }
+      .designer { flex: 1; display: grid; grid-template-columns: 170px 1fr 250px; min-height: 430px; }
+      .designer-palette {
+        border-right: 1px solid var(--border);
+        padding: 12px;
+        background: var(--bg);
+      }
+      .designer-palette h4 { margin: 0 0 8px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+      .palette-field {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        border: 1px solid var(--border);
+        border-radius: 5px;
+        padding: 6px 8px;
+        margin-bottom: 6px;
+        background: var(--raised);
+      }
+      .designer-canvas { padding: 24px; background: #f3f4f7; }
+      .designer-properties { border-left: 1px solid var(--border); padding: 12px; background: var(--bg); }
+      .designer-properties h4 { margin: 0 0 10px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+      .prop-row { margin-bottom: 10px; }
+      .prop-row label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 3px; }
+      .prop-row .form-input { padding: 5px 7px; }
+      .form-live-field { margin-bottom: 14px; }
+      .form-live-field label { display: block; font-weight: 600; margin-bottom: 4px; }
+      .form-live-field .form-input { width: 100%; }
+      .form-live-submit {
+        border: 1px solid var(--accent);
+        background: var(--accent);
+        color: #fff;
+        border-radius: 5px;
+        padding: 8px 16px;
+      }
+      .muted { color: var(--muted); }
+    </style>
+  </head>
+  <body>
+    <p class="frame-caption">Spec 198 Phase B/C mockup — ModelerPanel chrome with the DMN and Form engines swapped in.</p>
+
+    <section data-screen="dmn-panel-file" aria-label="DMN panel file mode">
+      <div class="panel-shell dmn-panel-root" data-mode="file">
+        <header class="panel-header">
+          <span class="panel-mark">◆</span>
+          <span class="panel-title">DMN decision</span>
+          <span class="panel-file">order-decision.dmn</span>
+          <span class="panel-spacer"></span>
+          <div class="panel-group">
+            <button class="icon-btn" aria-label="Zoom out">−</button>
+            <button class="icon-btn" aria-label="Reset zoom to 100%">100%</button>
+            <button class="icon-btn" aria-label="Zoom in">+</button>
+          </div>
+          <div class="panel-group">
+            <button class="icon-btn" aria-label="Fit diagram">Fit</button>
+          </div>
+        </header>
+        <div class="toolbar" role="toolbar" aria-label="DMN editor">
+          <div class="toolbar-group">
+            <button class="tool-btn" aria-label="Undo">Undo</button>
+            <button class="tool-btn" aria-label="Redo">Redo</button>
+          </div>
+          <span class="toolbar-sep"></span>
+          <div class="toolbar-group dmn-view-tabs" role="tablist" aria-label="DMN view">
+            <button class="tool-btn" role="tab" aria-selected="true">Diagram</button>
+            <button class="tool-btn" role="tab" aria-selected="false">Decision table</button>
+          </div>
+          <span class="toolbar-sep"></span>
+          <button class="tool-btn" aria-label="Search diagram">Search</button>
+        </div>
+        <div class="canvas">
+          <div class="palette" aria-label="DMN palette">
+            <span class="palette-item" title="Decision">D</span>
+            <span class="palette-item" title="Input data">I</span>
+            <span class="palette-item" title="Business knowledge model">B</span>
+            <span class="palette-item" title="Text annotation">T</span>
+          </div>
+          <div class="drd-stage" aria-label="Decision requirements diagram">
+            <div class="drd-box drd-input" style="left: 80px; top: 180px; width: 140px;">Order total</div>
+            <div class="drd-box" style="left: 330px; top: 170px; width: 150px;">Discount level</div>
+            <div class="drd-box drd-bkm" style="left: 580px; top: 180px; width: 170px;">Discount rules</div>
+            <div class="drd-box" style="left: 330px; top: 330px; width: 150px;">Final price</div>
+            <div class="drd-link" style="left: 220px; top: 205px; width: 110px;"></div>
+            <div class="drd-link" style="left: 480px; top: 205px; width: 100px;"></div>
+            <div class="drd-link" style="left: 405px; top: 215px; height: 115px; border-top: 0; border-left: 1.5px solid #8b8b96;"></div>
+          </div>
+        </div>
+        <div class="status-strip">
+          <span>Saved</span>
+          <span class="muted">Flow status bar</span>
+        </div>
+      </div>
+    </section>
+
+    <section data-screen="dmn-embed-card" aria-label="DMN embed card">
+      <div class="embed-wrap">
+        <div class="embed-card" data-format="dmn">
+          <div class="embed-header">
+            <span class="panel-mark">◆</span>
+            <span class="panel-title">DMN decision</span>
+            <span class="panel-file">order-decision.dmn</span>
+            <div class="embed-toolbar">
+              <button class="btn" aria-label="Copy DMN XML">Copy DMN XML</button>
+              <button class="btn" aria-label="Export">Export</button>
+              <button class="btn btn-primary" aria-label="Open in DMN editor">Open in DMN editor</button>
+            </div>
+          </div>
+          <div class="embed-body">
+            <div class="dmn-preview dmn-block-svg-preview" aria-label="Cached DRD preview">
+              <div class="drd-box drd-input" style="left: 60px; top: 95px; width: 140px;">Order total</div>
+              <div class="drd-box" style="left: 280px; top: 85px; width: 150px;">Discount level</div>
+              <div class="drd-box drd-bkm" style="left: 500px; top: 95px; width: 160px;">Discount rules</div>
+              <div class="drd-box" style="left: 280px; top: 185px; width: 150px;">Final price</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section data-screen="form-panel-designer" aria-label="Form panel designer">
+      <div class="panel-shell form-panel-root" data-mode="block">
+        <header class="panel-header">
+          <span class="panel-mark">▤</span>
+          <span class="panel-title">Form</span>
+          <span class="panel-file">customer-intake.form</span>
+          <span class="panel-spacer"></span>
+          <div class="panel-group">
+            <button class="icon-btn" aria-label="Zoom out">−</button>
+            <button class="icon-btn" aria-label="Reset zoom to 100%">100%</button>
+            <button class="icon-btn" aria-label="Zoom in">+</button>
+          </div>
+          <div class="panel-group">
+            <button class="icon-btn" aria-label="Fit diagram">Fit</button>
+          </div>
+          <div class="panel-group">
+            <button class="btn">Cancel</button>
+            <button class="btn btn-primary">Apply to note</button>
+          </div>
+        </header>
+        <div class="toolbar" role="toolbar" aria-label="Form designer">
+          <div class="toolbar-group">
+            <button class="tool-btn" aria-label="Undo">Undo</button>
+            <button class="tool-btn" aria-label="Redo">Redo</button>
+          </div>
+          <span class="toolbar-sep"></span>
+          <span class="muted">Drag fields from the palette onto the form.</span>
+        </div>
+        <div class="designer">
+          <aside class="designer-palette" aria-label="Form fields">
+            <h4>Components</h4>
+            <div class="palette-field" title="Text field">Text field</div>
+            <div class="palette-field" title="Number">Number</div>
+            <div class="palette-field" title="Checkbox">Checkbox</div>
+            <div class="palette-field" title="Select">Select</div>
+            <div class="palette-field" title="Text area">Text area</div>
+            <div class="palette-field" title="Button">Button</div>
+          </aside>
+          <div class="designer-canvas">
+            <div class="form-preview" aria-label="Form canvas">
+              <div class="form-field">
+                <label>Full name</label>
+                <div class="form-input">Jane Doe</div>
+              </div>
+              <div class="form-field">
+                <label>Email</label>
+                <div class="form-input">jane@example.com</div>
+              </div>
+              <div class="form-field">
+                <label>Priority</label>
+                <div class="form-input">High</div>
+              </div>
+              <button class="form-live-submit" type="button">Submit request</button>
+            </div>
+          </div>
+          <aside class="designer-properties" aria-label="Field properties">
+            <h4>Properties</h4>
+            <div class="prop-row">
+              <label>Field label</label>
+              <div class="form-input">Full name</div>
+            </div>
+            <div class="prop-row">
+              <label>Field key</label>
+              <div class="form-input">fullName</div>
+            </div>
+            <div class="prop-row">
+              <label>Type</label>
+              <div class="form-input">Text field</div>
+            </div>
+            <div class="prop-row">
+              <label>Required</label>
+              <div class="form-input">Yes</div>
+            </div>
+          </aside>
+        </div>
+        <div class="status-strip">
+          <span>Dirty</span>
+          <span class="muted">Flow status bar</span>
+        </div>
+      </div>
+    </section>
+
+    <section data-screen="form-live-embed-card" aria-label="Form live embed card">
+      <div class="embed-wrap">
+        <div class="embed-card" data-format="form">
+          <div class="embed-header">
+            <span class="panel-mark">▤</span>
+            <span class="panel-title">Form</span>
+            <span class="panel-file">customer-intake.form</span>
+            <div class="embed-toolbar">
+              <button class="btn" aria-label="Copy form schema">Copy form schema</button>
+              <button class="btn" aria-label="Export">Export</button>
+              <button class="btn btn-primary" aria-label="Open in Form editor">Open in Form editor</button>
+            </div>
+          </div>
+          <div class="embed-body">
+            <div class="form-preview form-live" aria-label="Live form preview">
+              <div class="form-live-field">
+                <label>Full name</label>
+                <div class="form-input">Jane Doe</div>
+              </div>
+              <div class="form-live-field">
+                <label>Email</label>
+                <div class="form-input">jane@example.com</div>
+              </div>
+              <div class="form-live-field">
+                <label>Priority</label>
+                <div class="form-input">High</div>
+              </div>
+              <div class="form-live-field">
+                <label>Notes</label>
+                <div class="form-input">Please call after 3 pm.</div>
+              </div>
+              <button class="form-live-submit" type="button">Submit request</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </body>
+</html>

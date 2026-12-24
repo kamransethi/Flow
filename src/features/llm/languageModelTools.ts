@@ -1,0 +1,432 @@
+/**
+ * VS Code Language Model tool registrations for the Flow knowledge graph.
+ *
+ * Mirrors the MCP server tool surface via `vscode.lm.registerTool` so the same
+ * knowledge-graph capabilities are available to GitHub Copilot and other VS Code
+ * LM consumers without requiring MCP.
+ *
+ * The MCP server continues to serve other external MCP clients.
+ * These two surfaces are independent and do not conflict.
+ *
+ * Tool metadata and input schemas live in the shared catalog
+ * (src/shared/toolCatalog.ts) and the generated package.json
+ * contributes.languageModelTools; this file only maps handlers. Handler keys
+ * are typed as ToolName, so a missing handler is a compile error, and
+ * toolParity.test.ts enforces parity across package.json, LM and MCP (spec
+ * 140, ADR 0016, merged in spec 166, catalog in spec 176).
+ */
+
+import * as path from "path";
+import * as vscode from "vscode";
+import { logInfo, logWarn } from "../../core/logger";
+import { getExtensionConfig } from "../../config/extensionConfig";
+import {
+  loadIconCatalogSync,
+  iconIndexPath,
+  type IconCatalog,
+} from "../../services/markdownSyntax";
+import { noteAgentWrite } from "../../services/agentActivity";
+import { getSemanticIndexService } from "../../services/semanticIndex";
+import { semanticNotBuiltMessage } from "../../shared/semanticModel";
+import type { ToolName } from "../../shared/toolCatalog";
+import { validateMarkdownWithDiagrams } from "./validateMarkdown";
+import { checkDiagram, loadMermaidParser } from "../../core/graph/diagrams";
+import { getDiagramSyntax } from "../../core/graph/ofkDiagrams";
+import { loadOfkEngine } from "../../core/graph/ofkEngine";
+import {
+  CLI_SYNTAX_HELP,
+  checkCliDiagram,
+  getCliDiagram,
+} from "./cliDiagramChecks";
+import {
+  cliDiagramFormatForFilePath,
+  isCliDiagramFormatId,
+} from "../../shared/diagramFormats";
+import { iconSearchPaths, searchIcons } from "../../core/graph/iconSearch";
+import {
+  findDiagramIssues,
+  getDiagram,
+} from "../../core/graph/queries/diagrams";
+import {
+  createSnapshotCache,
+  findDocs,
+  findIssues,
+  getBlastRadius,
+  getDoc,
+  getNeighbourhood,
+  getVaultStats,
+  listDocs,
+  queryReviewComments,
+  type LoadedGraph,
+} from "../../core/graph";
+import {
+  buildEditorContextResult,
+  readEditorContextState,
+} from "../../core/graph/editorContext";
+import {
+  describeWriteTool,
+  resolveWriteWorkspace,
+  runWriteTool,
+  type WriteToolName,
+} from "../../core/graph/writeTools";
+
+// Revalidated by file mtime, so consecutive tool calls against an unchanged
+// graph don't re-read and re-parse graph.json + search.json each time.
+const snapshotCache = createSnapshotCache();
+
+function loadCacheForWorkspace(workspacePath: string): LoadedGraph {
+  return snapshotCache.get(workspacePath);
+}
+
+function getDefaultWorkspacePath(): string {
+  return vscode.workspace.workspaceFolders?.[0]?.uri.fsPath ?? "";
+}
+
+function formatResult(result: unknown): string {
+  return JSON.stringify(result, null, 2);
+}
+
+/**
+ * Register all Flow tools via `vscode.lm.registerTool`.
+ * Disposables are pushed to `context.subscriptions`.
+ */
+export function registerLanguageModelTools(
+  context: vscode.ExtensionContext,
+): void {
+  if (
+    typeof (vscode.lm as unknown as { registerTool?: unknown }).registerTool !==
+    "function"
+  ) {
+    logWarn(
+      "[Flow][LLM]",
+      "vscode.lm.registerTool not available — skipping LM tool registration",
+    );
+    return;
+  }
+
+  const lm = vscode.lm as unknown as {
+    registerTool: (
+      name: string,
+      handler: vscode.LanguageModelTool<Record<string, unknown>>,
+    ) => vscode.Disposable;
+    tools?: readonly { name: string }[];
+  };
+
+  type LmHandler = (input: Record<string, unknown>) => Promise<string>;
+  type Confirm = (input: Record<string, unknown>) => {
+    title: string;
+    message: string;
+  };
+  const registerTool = (
+    name: ToolName,
+    handler: LmHandler,
+    confirm?: Confirm,
+  ) => {
+    // Another installed Flow build (legacy extension ID) registers globally
+    // named LM tools first; VS Code reports duplicates asynchronously.
+    if (lm.tools?.some((tool) => tool.name === name)) {
+      logInfo(
+        "[Flow][LLM]",
+        `LM tool already registered by another extension, skipping: ${name}`,
+      );
+      return;
+    }
+    try {
+      const disposable = lm.registerTool(name, {
+        prepareInvocation(
+          options: vscode.LanguageModelToolInvocationPrepareOptions<
+            Record<string, unknown>
+          >,
+          _token: vscode.CancellationToken,
+        ): vscode.ProviderResult<vscode.PreparedToolInvocation> {
+          if (!confirm) return { invocationMessage: `Running ${name}...` };
+          return {
+            invocationMessage: `Running ${name}...`,
+            confirmationMessages: confirm(options.input),
+          };
+        },
+        async invoke(
+          options: vscode.LanguageModelToolInvocationOptions<
+            Record<string, unknown>
+          >,
+          _token: vscode.CancellationToken,
+        ): Promise<vscode.LanguageModelToolResult> {
+          try {
+            const result = await handler(options.input);
+            return new vscode.LanguageModelToolResult([
+              new vscode.LanguageModelTextPart(result),
+            ]);
+          } catch (err) {
+            const msg = err instanceof Error ? err.message : String(err);
+            return new vscode.LanguageModelToolResult([
+              new vscode.LanguageModelTextPart(
+                JSON.stringify({ error: msg }, null, 2),
+              ),
+            ]);
+          }
+        },
+      } as unknown as vscode.LanguageModelTool<Record<string, unknown>>);
+      context.subscriptions.push(disposable);
+      logInfo("[Flow][LLM]", `Registered LM tool: ${name}`);
+    } catch (err) {
+      logWarn(
+        "[Flow][LLM]",
+        `Failed to register LM tool '${name}': ${err instanceof Error ? err.message : err}`,
+      );
+    }
+  };
+
+  const ws = (input: Record<string, unknown>): string =>
+    typeof input.workspace === "string" && input.workspace.trim()
+      ? input.workspace.trim()
+      : getDefaultWorkspacePath();
+
+  const num = (v: unknown) => (typeof v === "number" ? v : undefined);
+  const withWorkspace = (input: Record<string, unknown>) => {
+    const workspacePath = ws(input);
+    return {
+      cache: loadCacheForWorkspace(workspacePath),
+      input: { ...input, workspace: workspacePath },
+    };
+  };
+
+  // Write tools never trust the agent's `workspace`: only an open folder counts.
+  const writeRoot = (input: Record<string, unknown>): string =>
+    resolveWriteWorkspace(
+      input.workspace,
+      (vscode.workspace.workspaceFolders ?? []).map((f) => f.uri.fsPath),
+    );
+  const writeHandler =
+    (name: WriteToolName) =>
+    async (input: Record<string, unknown>): Promise<string> => {
+      const root = writeRoot(input);
+      const result = runWriteTool(
+        name,
+        root,
+        input,
+        getExtensionConfig().linkGuardianIgnore,
+      );
+      noteAgentWrite(path.join(root, result.file));
+      return formatResult(result);
+    };
+  const writeConfirm =
+    (name: WriteToolName) => (input: Record<string, unknown>) => {
+      const { title, message } = describeWriteTool(name, input);
+      let workspacePath = "";
+      try {
+        workspacePath = writeRoot(input);
+      } catch {
+        // A refused workspace is reported when the tool runs, not here.
+      }
+      return {
+        title,
+        message: workspacePath
+          ? `${message}\n\nWorkspace: ${workspacePath}`
+          : message,
+      };
+    };
+
+  // ── Markdown syntax and diagram checks ───────────────────────────────────
+  // Mermaid's parser and OpenFlowKit's engine live in dist/side-bundles.
+  const bundleDir = path.join(
+    context.extensionPath ?? "",
+    "dist",
+    "side-bundles",
+  );
+  const mermaidParser = loadMermaidParser(bundleDir);
+  // OpenFlowKit's engine is the same folder's ofk-engine.js (spec 168, ADR 0020).
+  const ofkEngine = loadOfkEngine(bundleDir);
+  let iconCatalog: IconCatalog | null | undefined;
+
+  const handlers: Record<ToolName, LmHandler> = {
+    flow_search_docs: async (input) => {
+      const cache = loadCacheForWorkspace(ws(input));
+      return formatResult(
+        findDocs(cache.graph, cache.bodies, {
+          query: String(input.query ?? ""),
+          limit: num(input.limit) ?? 20,
+        }),
+      );
+    },
+
+    // Semantic search (spec 165): needs indexer.semantic.enabled and a built index.
+    flow_semantic_search: async (input) => {
+      const folders =
+        Array.isArray(input.workspaces) && input.workspaces.length > 0
+          ? input.workspaces.filter((w): w is string => typeof w === "string")
+          : typeof input.workspace === "string" && input.workspace.trim()
+            ? [input.workspace.trim()]
+            : (vscode.workspace.workspaceFolders ?? []).map(
+                (f) => f.uri.fsPath,
+              );
+      const service = getSemanticIndexService();
+      if (!service || !getExtensionConfig().indexerSemanticEnabled) {
+        throw new Error(
+          semanticNotBuiltMessage(folders.join(", ") || "this workspace"),
+        );
+      }
+      const limit =
+        typeof input.limit === "number"
+          ? Math.min(50, Math.max(1, Math.floor(input.limit)))
+          : 10;
+      return formatResult(
+        await service.query(String(input.query ?? ""), {
+          workspaces: folders,
+          limit,
+          expand: input.expand === true,
+        }),
+      );
+    },
+
+    flow_list_docs: async (input) => {
+      const { cache, input: args } = withWorkspace(input);
+      return formatResult(listDocs(cache.graph, args));
+    },
+
+    flow_get_vault_overview: async (input) => {
+      const { cache, input: args } = withWorkspace(input);
+      return formatResult(getVaultStats(cache.graph, args));
+    },
+
+    flow_get_doc: async (input) => {
+      const { cache, input: args } = withWorkspace(input);
+      return formatResult(getDoc(cache.graph, args, cache.bodies));
+    },
+
+    flow_list_review_comments: async (input) => {
+      const workspacePath = ws(input);
+      const cache = loadCacheForWorkspace(workspacePath);
+      return formatResult(
+        queryReviewComments(cache.graph, {
+          doc: String(input.doc ?? ""),
+          workspace: workspacePath,
+          limit: Number.MAX_SAFE_INTEGER,
+        }),
+      );
+    },
+
+    flow_get_neighbourhood: async (input) => {
+      const { cache, input: args } = withWorkspace(input);
+      return formatResult(getNeighbourhood(cache.graph, args));
+    },
+
+    flow_get_blast_radius: async (input) => {
+      const { cache, input: args } = withWorkspace(input);
+      return formatResult(getBlastRadius(cache.graph, args));
+    },
+
+    // ── The active Flow editor ────────────────────────────────────────────
+    flow_get_editor_context: async (input) => {
+      const workspacePath = ws(input);
+      const state = readEditorContextState(workspacePath);
+      let graph: LoadedGraph["graph"] | null = null;
+      if (state) {
+        try {
+          graph = loadCacheForWorkspace(workspacePath).graph;
+        } catch {
+          graph = null; // not indexed yet: the context still answers
+        }
+      }
+      return formatResult(
+        buildEditorContextResult(workspacePath, state, graph),
+      );
+    },
+
+    flow_validate_markdown: async (input) => {
+      if (iconCatalog === undefined) {
+        iconCatalog = context.extensionPath
+          ? loadIconCatalogSync(
+              iconIndexPath(path.join(context.extensionPath, "dist")),
+            )
+          : null;
+      }
+      return formatResult(
+        await validateMarkdownWithDiagrams(
+          String(input.content ?? ""),
+          iconCatalog,
+          mermaidParser,
+          ofkEngine,
+        ),
+      );
+    },
+
+    flow_find_issues: async (input) => {
+      const { cache, input: args } = withWorkspace(input);
+      return formatResult(
+        await findIssues(cache.graph, args, (limit) =>
+          findDiagramIssues(
+            cache.graph,
+            args.workspace,
+            mermaidParser,
+            limit,
+            ofkEngine,
+          ),
+        ),
+      );
+    },
+
+    flow_get_diagram: async (input) => {
+      const root = ws(input);
+      const kind = typeof input.kind === "string" ? input.kind : "";
+      const rel = typeof input.path === "string" ? input.path : "";
+      if (
+        isCliDiagramFormatId(kind) ||
+        (kind === "" && rel && cliDiagramFormatForFilePath(rel))
+      ) {
+        return formatResult(await getCliDiagram(root, input));
+      }
+      return formatResult(await getDiagram(root, input, ofkEngine));
+    },
+
+    flow_validate_diagram: async (input) => {
+      const kind = String(input.kind ?? "");
+      const source = String(input.source ?? "");
+      return formatResult(
+        isCliDiagramFormatId(kind)
+          ? await checkCliDiagram(kind, source)
+          : await checkDiagram(kind, source, mermaidParser, ofkEngine),
+      );
+    },
+
+    flow_get_diagram_syntax: async (input) => {
+      const kind = typeof input.kind === "string" ? input.kind : "";
+      if (isCliDiagramFormatId(kind)) {
+        return formatResult({
+          kind,
+          family: null,
+          text: CLI_SYNTAX_HELP[kind],
+        });
+      }
+      return formatResult(await getDiagramSyntax(input, ofkEngine));
+    },
+
+    flow_search_icons: async (input) =>
+      formatResult(
+        searchIcons(
+          input,
+          iconSearchPaths(path.join(context.extensionPath ?? "", "dist")),
+        ),
+      ),
+
+    // ── Write tools: each shows a confirmation before it runs ──────────
+    flow_fix_broken_link: writeHandler("flow_fix_broken_link"),
+    flow_add_tag: writeHandler("flow_add_tag"),
+    flow_set_property: writeHandler("flow_set_property"),
+    flow_create_note_from_template: writeHandler(
+      "flow_create_note_from_template",
+    ),
+  };
+
+  const confirmations: Partial<Record<ToolName, Confirm>> = {
+    flow_fix_broken_link: writeConfirm("flow_fix_broken_link"),
+    flow_add_tag: writeConfirm("flow_add_tag"),
+    flow_set_property: writeConfirm("flow_set_property"),
+    flow_create_note_from_template: writeConfirm(
+      "flow_create_note_from_template",
+    ),
+  };
+
+  for (const name of Object.keys(handlers) as ToolName[]) {
+    registerTool(name, handlers[name], confirmations[name]);
+  }
+}

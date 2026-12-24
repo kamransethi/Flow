@@ -1,0 +1,1 @@
+| 2026-12-23 | specs/213-feature-tour | Fresh Windows worktrees check files out with LF while older acceptance evidence hash recorded CRLF working copies; `lint:acceptance` failed on an untouched `graph-2d-renderer.ts` hash in a new worktree. | Normalize line endings before hashing acceptance production surfaces (or make verify/lint compare normalized content). |

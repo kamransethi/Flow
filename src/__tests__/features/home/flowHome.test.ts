@@ -1,0 +1,175 @@
+import * as vscode from "vscode";
+import {
+  LEGACY_FOCUS_ALIASES,
+  registerFlowHome,
+} from "../../../features/home/flowHome";
+import * as pluginsIndex from "../../../features/plugins/index";
+
+jest.mock("../../../core/logger", () => ({
+  logInfo: jest.fn(),
+  logWarn: jest.fn(),
+  logError: jest.fn(),
+}));
+
+const providerMock = {
+  scheduleRefresh: jest.fn(),
+  reveal: jest.fn(async () => undefined),
+  dispose: jest.fn(),
+  visible: true,
+};
+jest.mock("../../../features/home/flowHomeView", () => ({
+  FLOW_HOME_VIEW_ID: "flow.view.home",
+  FlowHomeViewProvider: jest.fn(() => providerMock),
+}));
+const touch = jest.fn(async () => undefined);
+const showGetStarted = jest.fn(async () => undefined);
+const markWalkthroughOpened = jest.fn(async () => undefined);
+jest.mock("../../../services/flowHomeState", () => ({
+  createFlowHomeState: jest.fn(() => ({
+    touch,
+    showGetStarted,
+    markWalkthroughOpened,
+    tab: () => "workspace",
+  })),
+}));
+jest.mock("../../../features/home/homeSources", () => ({
+  getGitApi: jest.fn(async () => undefined),
+  readGitState: jest.fn(() => undefined),
+  readActiveNote: jest.fn(() => ({ kind: "none" })),
+}));
+jest.mock("../../../features/flow/flowCallbacks", () => ({
+  getProgressState: jest.fn(() => ({ phase: "ready" })),
+}));
+const wikilinkListeners: Array<() => void> = [];
+jest.mock("../../../features/flow/flowWikilinkQueries", () => ({
+  onWikilinkIndexChange: jest.fn((l: () => void) => {
+    wikilinkListeners.push(l);
+    return { dispose: jest.fn() };
+  }),
+}));
+jest.mock("../../../features/flow/linkGuardian/linkIgnore", () => ({
+  onDidChangeLinkIgnore: jest.fn(() => ({ dispose: jest.fn() })),
+}));
+jest.mock("../../../features/flow/linkGuardian/linkHealthView", () => ({
+  getLinkHealthRegistration: jest.fn(() => undefined),
+}));
+jest.mock("../../../services/flowStatusState", () => ({
+  onFlowStatusChange: jest.fn(() => ({ dispose: jest.fn() })),
+}));
+jest.mock("../../../features/plugins/index", () => ({
+  getExternalPluginsDir: jest.fn(() => "/home/plugins"),
+  rediscoverPlugins: jest.fn(),
+  onPluginsChanged: jest.fn(() => ({ dispose: jest.fn() })),
+}));
+jest.mock("../../../features/plugins/pythonEnv", () => ({
+  getPluginsRuntimeDir: jest.fn(() => "/runtime"),
+}));
+
+const win = vscode.window as unknown as Record<string, jest.Mock>;
+const contexts: vscode.ExtensionContext[] = [];
+
+function makeContext() {
+  const context = {
+    subscriptions: [] as vscode.Disposable[],
+    extension: { id: "kamransethi.gpt-ai-markdown-editor" },
+    secrets: {
+      get: jest.fn(async () => undefined),
+      onDidChange: jest.fn(() => ({ dispose: jest.fn() })),
+    },
+  } as unknown as vscode.ExtensionContext;
+  contexts.push(context);
+  return context;
+}
+
+function commandHandler(id: string): (...args: unknown[]) => unknown {
+  const call = (vscode.commands.registerCommand as jest.Mock).mock.calls.find(
+    ([name]) => name === id,
+  );
+  expect(call).toBeDefined();
+  return call![1];
+}
+
+beforeEach(() => {
+  jest.clearAllMocks();
+  wikilinkListeners.length = 0;
+  win.registerWebviewViewProvider = jest.fn(() => ({ dispose: jest.fn() }));
+  win.onDidChangeActiveTextEditor = jest.fn(() => ({ dispose: jest.fn() }));
+  (win.tabGroups as unknown as { onDidChangeTabs: jest.Mock }).onDidChangeTabs =
+    jest.fn(() => ({ dispose: jest.fn() }));
+});
+
+afterEach(() => {
+  for (const c of contexts.splice(0))
+    c.subscriptions.forEach((d) => d.dispose());
+});
+
+describe("registerFlowHome", () => {
+  it("registers the Home webview view, retaining context when hidden", () => {
+    registerFlowHome(makeContext());
+    expect(win.registerWebviewViewProvider).toHaveBeenCalledWith(
+      "flow.view.home",
+      providerMock,
+      { webviewOptions: { retainContextWhenHidden: true } },
+    );
+  });
+
+  it("puts every disposable on the extension context", () => {
+    const context = makeContext();
+    const disposables = registerFlowHome(context);
+    expect(disposables.length).toBeGreaterThan(0);
+    for (const d of disposables) expect(context.subscriptions).toContain(d);
+  });
+
+  it("schedules a refresh from the index, editor and tab triggers", () => {
+    registerFlowHome(makeContext());
+    wikilinkListeners.forEach((l) => l());
+    (win.onDidChangeActiveTextEditor.mock.calls[0][0] as () => void)();
+    expect(providerMock.scheduleRefresh).toHaveBeenCalledTimes(2);
+  });
+
+  it("opens Home on a tab, defaulting to the saved tab and ignoring junk", async () => {
+    registerFlowHome(makeContext());
+    const open = commandHandler("flow.home.open");
+    await open("setup");
+    expect(providerMock.reveal).toHaveBeenLastCalledWith("setup");
+    await open();
+    expect(providerMock.reveal).toHaveBeenLastCalledWith("workspace");
+    await open("nope");
+    expect(providerMock.reveal).toHaveBeenLastCalledWith("note");
+  });
+
+  it("re-shows the get-started checklist and refreshes Home on command", async () => {
+    registerFlowHome(makeContext());
+    await commandHandler("flow.home.showGetStarted")();
+    expect(showGetStarted).toHaveBeenCalled();
+    expect(providerMock.reveal).toHaveBeenCalledWith("note");
+    commandHandler("flow.home.refresh")();
+    expect(providerMock.scheduleRefresh).toHaveBeenCalled();
+  });
+
+  it.each(Object.entries(LEGACY_FOCUS_ALIASES))(
+    "keeps %s working by opening Home on %s",
+    async (id, tab) => {
+      registerFlowHome(makeContext());
+      await commandHandler(id)();
+      expect(providerMock.reveal).toHaveBeenCalledWith(tab);
+    },
+  );
+
+  it("re-discovers plugins from flow.plugins.refresh", () => {
+    registerFlowHome(makeContext());
+    commandHandler("flow.plugins.refresh")();
+    expect(pluginsIndex.rediscoverPlugins).toHaveBeenCalledTimes(1);
+  });
+
+  it("opens the walkthrough and records it", async () => {
+    registerFlowHome(makeContext());
+    await commandHandler("flow.openWalkthrough")();
+    expect(markWalkthroughOpened).toHaveBeenCalled();
+    expect(vscode.commands.executeCommand).toHaveBeenCalledWith(
+      "workbench.action.openWalkthrough",
+      "kamransethi.gpt-ai-markdown-editor#flow.getStarted",
+      false,
+    );
+  });
+});

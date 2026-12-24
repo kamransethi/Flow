@@ -1,0 +1,102 @@
+/* Form designer panel shell. form-js styles are imported in the widgets layer. */
+@import "../shared/layers.css";
+@import "@bpmn-io/form-js/dist/assets/form-js.css" layer(widgets);
+@import "@bpmn-io/form-js/dist/assets/form-js-editor.css" layer(widgets);
+
+@layer features {
+  .form-panel-root {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    background: var(--color-bg);
+    color: var(--color-fg);
+    font-family: var(--font-sans);
+  }
+
+  .form-panel-root .ui-panel-shell-body {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .form-panel-error {
+    padding: var(--space-8) var(--space-12) 0;
+    flex-shrink: 0;
+  }
+
+  .form-panel-canvas {
+    flex: 1;
+    width: 100%;
+    min-height: 0;
+    position: relative;
+    overflow: hidden;
+    background: var(--color-bg);
+  }
+
+  #form-canvas {
+    width: 100%;
+    height: 100%;
+  }
+
+  #form-canvas > .fjs-container {
+    height: 100%;
+  }
+
+  .form-toolbar {
+    display: flex;
+    flex: none;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-4);
+    padding: var(--space-4) var(--space-8);
+    background: var(--color-bg-raised);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .form-toolbar-group {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .form-toolbar-group + .form-toolbar-group {
+    padding-left: var(--space-4);
+    border-left: 1px solid var(--color-border-subtle);
+  }
+
+  .form-toolbar-spacer {
+    flex: 1;
+  }
+
+  .form-toolbar-hint {
+    color: var(--color-fg-muted);
+    font-size: var(--font-size-sm);
+  }
+
+  .form-toolbar-zoom {
+    min-width: 48px;
+    height: var(--control-h-sm);
+    padding: 0 var(--space-4);
+    border: 0;
+    border-radius: var(--r-sm);
+    background: transparent;
+    color: var(--color-fg-muted);
+    font-family: inherit;
+    font-size: var(--font-size-sm);
+    cursor: pointer;
+  }
+
+  .form-toolbar-zoom:hover:not(:disabled) {
+    background: var(--color-hover);
+    color: var(--color-fg);
+  }
+
+  .form-toolbar-zoom:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: 1px;
+  }
+
+  .form-toolbar-zoom:disabled {
+    color: var(--color-fg-disabled);
+    cursor: not-allowed;
+  }
+}

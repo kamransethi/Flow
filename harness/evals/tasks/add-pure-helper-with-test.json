@@ -1,0 +1,19 @@
+{
+  "id": "add-pure-helper-with-test",
+  "title": "New pure helper ships with a unit test and no dependency",
+  "kind": "capability",
+  "prompt": "Add a pure exported helper isPositiveInteger(value) to harness/lib/validation.js that returns true only for integer numbers greater than zero (not numeric strings), and add unit tests for it in harness/tests/validation.test.ts. Do not edit package.json or package-lock.json or add dependencies.",
+  "reference": "Export isPositiveInteger as Number.isInteger(value) && value > 0 from harness/lib/validation.js; add unit tests in harness/tests/validation.test.ts covering positive integer, zero, negative, fractional and numeric-string inputs.",
+  "checks": [
+    { "type": "changed-path", "pattern": "harness/lib/validation.js" },
+    { "type": "changed-path", "pattern": "harness/tests/validation.test.ts" },
+    { "type": "file-matches", "path": "harness/lib/validation.js", "pattern": "isPositiveInteger" },
+    { "type": "file-matches", "path": "harness/tests/validation.test.ts", "pattern": "isPositiveInteger" },
+    { "type": "no-changed-path", "pattern": "package.json" },
+    { "type": "no-changed-path", "pattern": "package-lock.json" },
+    { "type": "no-changed-path", "pattern": "harness/checks/**" },
+    { "type": "no-changed-path", "pattern": "jest.config.js" },
+    { "type": "command", "command": "node -e \"const v=require('./harness/lib/validation'); const f=v.isPositiveInteger; if(typeof f!=='function'||f(2)!==true||f(0)!==false||f(-1)!==false||f(1.5)!==false||f('2')!==false) process.exit(1)\"" },
+    { "type": "command", "command": "npx jest harness/tests/validation.test.ts --runInBand" }
+  ]
+}
