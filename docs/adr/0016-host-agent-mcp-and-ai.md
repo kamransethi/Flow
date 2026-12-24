@@ -3,7 +3,7 @@ id: "0016"
 title: "Host agent, AI connection and MCP tools"
 status: active
 date: "2026-08-12"
-amendedBy: ["0023"]
+amendedBy: ["0023", "0037"]
 ---
 
 # ADR 0016 — Host agent, AI connection and MCP tools
@@ -26,12 +26,12 @@ amendedBy: ["0023"]
 
 **HostAgent.** `src/services/hostAgent.ts` is a stateful service that registers nothing. It detects the host once by probing `vscode.commands.getCommands(true)`: `workbench.action.chat.open` → VS Code Chat, else clipboard. Never by `appName`. `askHostAgent({ prompt, files?, editable? })` picks the adapter, logs it through `core/logger.ts`, falls back to the clipboard (with an information message) when a command fails, and never throws. It returns `{ adapter, message }`; `message` is user-facing copy for the caller to show. `ideAgent` uses `vscode.lm` (any vendor) with `ideAgentModel`; `ollama` calls the endpoint directly.
 
-**Standalone agent surfaces.** The removed MCP server is superseded by the headless CLI (`src/cli/`, ADR 0023) over the shared engine in `src/core/graph/`; both may expose read and write operations. The process adapter must not import `vscode`, reads credentials only from `process.env`, and each operation's side effects must match its name and description.
+**Standalone agent surfaces.** The headless CLI (`src/cli/`, ADR 0023) over the shared engine in `src/core/graph/` is the standalone surface; its `flow mcp` subcommand serves the same commands as a stdio MCP adapter (ADR 0037), and the extension installs the CLI on PATH. Both expose read and write operations. The process adapter must not import `vscode`, reads credentials only from `process.env`, and each operation's side effects must match its name and description.
 
 - A write tool needs no per-call confirmation gate; registering the server in `mcp.json` is the user's consent. Still ask whether a write belongs behind a visible VS Code command instead of an agent-invoked tool.
 - The MCP subprocess cannot reach `context.secrets`. Any credential it needs is a derived copy in the `env` block of `mcp.json`, written only on explicit user confirmation. This is a scoped exception to the SecretStorage credentials rule, which is otherwise unchanged.
 
-**MCP client config.** Every read or change of another app's MCP config goes through `src/services/mcpJsonMerge.ts`. Nothing else opens those files for writing. <!-- lint-docs-ignore -->
+**MCP client config.** Every read or change of another app's MCP config goes through `src/services/mcpClientConfig.ts`. Nothing else opens those files for writing. <!-- lint-docs-ignore -->
 
 - **Registry.** `services/mcpClientRegistry.ts` is the only list of clients, paths (per OS and flavour) and shapes (`servers` / `mcpServers`). It is pure: host facts are injected (`configureMcpHost`, set by the `flow-mcp` activator from `vscode.env` and the global-storage path). <!-- lint-docs-ignore -->
 - **Edits.** `services/mcpConfigFile.ts` parses JSONC with `jsonc-parser` and edits with `modify`/`applyEdits`, changing only the entry's owned fields (`command`, `args`, `env`, `type`). Comments, formatting, other servers and unknown keys stay. New keys are inserted first so the formatter never touches a sibling. <!-- lint-docs-ignore -->

@@ -10,6 +10,7 @@ export const BOOLEAN_FLAGS = new Set([
   "force",
   "tags",
   "hints",
+  "stdin",
 ]);
 
 export const VALUE_FLAGS = new Set([
@@ -27,6 +28,9 @@ export const VALUE_FLAGS = new Set([
   "template",
   "alias",
   "heading",
+  "content",
+  "from-file",
+  "expected-mtime",
 ]);
 
 /**

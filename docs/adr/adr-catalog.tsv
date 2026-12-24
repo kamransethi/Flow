@@ -14,14 +14,14 @@ id	title	status	date	path	amends	amendedBy	related
 0013	Editor commands and chrome	active	2026-10-20	docs/adr/0013-editor-commands-and-chrome.md			
 0014	Viewers and export pipelines	active	2026-06-26	docs/adr/0014-viewers-and-export-pipelines.md			
 0015	Product identity and workspace	active	2026-10-27	docs/adr/0015-product-identity-and-workspace.md			
-0016	Host agent, AI connection and MCP tools	active	2026-08-12	docs/adr/0016-host-agent-mcp-and-ai.md		0023	
+0016	Host agent, AI connection and MCP tools	active	2026-08-12	docs/adr/0016-host-agent-mcp-and-ai.md		0023,0037	
 0017	Flow Home and VS Code surfaces	active	2026-10-30	docs/adr/0017-flow-home-and-vscode-surfaces.md			
 0018	Bundled agent skills are folders under skills/, copied to dist/skills/	active	2026-11-07	docs/adr/0018-bundled-agent-skills.md			
 0019	Agent harness, feature lifecycle, waves and acceptance	active	2026-11-14	docs/adr/0019-harness-lifecycle-and-acceptance.md		0022,0025,0027,0029,0033,0034,0035	
 0020	Diagrams and side bundles	active	2026-11-14	docs/adr/0020-diagrams-and-side-bundles.md			
 0021	Registry-driven diagram formats	active	2026-12-20	docs/adr/0021-registry-driven-diagram-formats.md		0024,0028	
 0022	Tiered validation levels and cross-platform E2E	active	2026-12-20	docs/adr/0022-validation-levels-and-cross-platform-e2e.md	0019	0030	
-0023	Headless vault engine shared by the editor and CLI	active	2026-12-20	docs/adr/0023-headless-vault-engine-and-cli.md	0003,0016		
+0023	Headless vault engine shared by the editor and CLI	active	2026-12-20	docs/adr/0023-headless-vault-engine-and-cli.md	0003,0016	0037	
 0024	Transparent long-running operations	active	2026-12-20	docs/adr/0024-transparent-long-running-operations.md	0021	0028	0010
 0025	Tracked spec lifecycle and agent eval suite	active	2026-12-20	docs/adr/0025-spec-kit-lifecycle-and-agent-evals.md	0019		0009
 0026	BPMN element links use a Flow extension element	active	2026-12-20	docs/adr/0026-bpmn-element-links.md			0005,0020
@@ -35,3 +35,4 @@ id	title	status	date	path	amends	amendedBy	related
 0034	Per-run state fragments for feedback and handoffs	active	2026-12-22	docs/adr/0034-harness-state-fragments.md	0019,0029		
 0035	Assess First Spec Writing	active	2026-12-22	docs/adr/0035-assess-first-spec-writing.md	0009,0019,0029		0025
 0036	Three-mode theme: Daylight, Evening, Night	active	2026-12-22	docs/adr/0036-theme-modes.md			
+0037	CLI on PATH and stdio MCP adapter	active	2026-12-24	docs/adr/0037-cli-path-and-mcp.md	0016,0023		

@@ -1190,6 +1190,16 @@
         "category": "%category.flow%"
       },
       {
+        "command": "flow.installCli",
+        "title": "%command.installCli.title%",
+        "category": "%category.flow%"
+      },
+      {
+        "command": "flow.connectMcp",
+        "title": "%command.connectMcp.title%",
+        "category": "%category.flow%"
+      },
+      {
         "command": "flow.newOpenflowCanvas",
         "title": "%command.newOpenflowCanvas.title%",
         "category": "%category.flow%"

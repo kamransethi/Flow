@@ -83,9 +83,9 @@ describe("flow comments CLI", () => {
     expect(comments.map((c) => c.id)).toEqual(["R2"]);
   });
 
-  it("prints found:false with exit 0 for a missing note", async () => {
+  it("prints found:false with exit 1 for a missing note", async () => {
     const result = await run(["comments", "missing"]);
-    expect(result.code).toBe(0);
+    expect(result.code).toBe(1);
     expect(result.body).toMatchObject({ found: false });
   });
 

@@ -40,6 +40,7 @@ import {
   editorCommandsActivator,
   openWithSystemActivator,
   featureTourActivator,
+  cliCommandsActivator,
   chatParticipantActivator,
 } from "./features/activation/commands";
 import { doctorActivator } from "./features/activation/doctor";
@@ -73,6 +74,7 @@ export const FEATURE_ACTIVATORS: readonly FeatureActivator[] = [
   editorCommandsActivator,
   openWithSystemActivator,
   featureTourActivator,
+  cliCommandsActivator,
   chatParticipantActivator,
   flowHomeActivator,
   doctorActivator,
