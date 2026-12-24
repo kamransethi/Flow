@@ -1,6 +1,6 @@
 import DefaultTheme from "vitepress/theme";
 import type { Theme } from "vitepress";
-import FluxHome from "./FluxHome.vue";
+import FlowHome from "./FlowHome.vue";
 import DocsHome from "./DocsHome.vue";
 import "./custom.css";
 
@@ -32,7 +32,7 @@ function enableLightbox(): void {
 export default {
   extends: DefaultTheme,
   enhanceApp({ app }) {
-    app.component("FluxHome", FluxHome);
+    app.component("FlowHome", FlowHome);
     app.component("DocsHome", DocsHome);
     if (typeof document !== "undefined") enableLightbox();
   },

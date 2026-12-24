@@ -78,6 +78,10 @@ describe("release icon checks", () => {
       ]);
       fs.writeFileSync(path.join(dir, "ok.png"), png(1024, 915));
       expect(checks.validateIcon(dir, { icon: "ok.png" })).toEqual([]);
+      fs.writeFileSync(path.join(dir, "big.jpg"), jpeg(2048, 1024));
+      expect(checks.validateIcon(dir, { icon: "big.jpg" })).toEqual([
+        expect.stringContaining("2048x1024"),
+      ]);
       expect(checks.validateIcon(dir, { icon: "missing.png" })).toEqual([
         expect.stringContaining("not found"),
       ]);

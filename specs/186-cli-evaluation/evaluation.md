@@ -96,7 +96,7 @@ Surprises on the real sample:
 
 ## Docs added
 
-- New VitePress page: `docs/site/07.integrations/03.cli.md` (rewritten to `/docs/integrations/cli`), linked in the sidebar and from the Language Model tools page.
+- New VitePress page: `docs/site/04.ai/02.agent-tools-and-cli.md` (rewritten to `/docs/integrations/cli`), linked in the sidebar and from the Language Model tools page.
 - `README.md`: short Headless CLI section with build command and link to the guide.
 - `CHANGELOG.md`: `[Unreleased]` entry.
 - `.vitepress/theme/DocsHome.vue`: category description mentions the headless CLI.

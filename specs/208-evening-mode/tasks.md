@@ -53,7 +53,7 @@
 ## Phase 8: Decision record and docs
 
 - [x] T022 Create the three-mode ADR with `npm run adr:new` (rule, attribute contract, scope and origin rules, classification, supersession note for ADR 0004's two-mode rule) and regenerate the catalog with `npm run generate:adr-catalog` (FR-007, AC-008)
-- [x] T023 Update `harness/docs/DESIGN.md` §1 and §8.6, `docs/site/08.reference/01.settings.md`, `docs/site/02.writing/01.editor.md`, `README.md` and the `AGENTS.md` settled-decision row (FR-007)
+- [x] T023 Update `harness/docs/DESIGN.md` §1 and §8.6, `docs/site/07.reference/01.settings-and-privacy.md`, `docs/site/02.writing/01.writing.md`, `README.md` and the `AGENTS.md` settled-decision row (FR-007)
 
 ## Phase 9: Verification
 

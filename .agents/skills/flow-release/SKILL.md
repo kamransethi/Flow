@@ -39,7 +39,7 @@ Release from the main checkout on `develop`. The release script owns preflight, 
 
 ## 3. Retrospective and state
 
-1. The script ends with a `Release retrospective` block naming what went wrong, how to improve and any skipped steps. Write the harness feedback fragment under `harness/state/feedback/` named `<YYYY-MM-DD>-release-v<version>.md` with exactly one table row (`| Date | Spec | Friction | Proposed fix |`, using `release v<version>` as the spec) — include the session's own setup friction/fixes as well as what the script detected; use `None.` / `None.` when clean. Follow `harness/state/feedback/README.md`.
+1. The script ends with a `Release retrospective` block naming what went wrong, how to improve and any skipped steps/follow-ups. Write the harness feedback fragment under `harness/state/feedback/` named `<YYYY-MM-DD>-release-v<version>.md` with exactly one table row (`| Date | Spec | Friction | Proposed fix |`, using `release/v<version>` as the spec slug) — include the session's own setup friction/fixes as well as what the script detected; use `None.` / `None.` when clean. Follow `harness/state/feedback/README.md`.
 2. Add a handoff fragment under `harness/state/handoffs/` for the release session and update `harness/state/STATE.md` Now/Next/Blockers on `develop`. Commit these state updates (`chore(state): record v<version> release`) and push `develop`. The release tag stays on the release commit; do not move or amend it.
 3. In your final message to the owner, report: version and VSIX path, both registry URLs and their verification status (Open VSX may still be in moderation), what went wrong, how we can improve, and any manual follow-up. Do not edit earlier feedback or handoff fragments.
 

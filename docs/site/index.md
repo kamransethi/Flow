@@ -7,4 +7,4 @@ sidebar: false
 markdownStyles: false
 ---
 
-<FluxHome />
+<FlowHome />
