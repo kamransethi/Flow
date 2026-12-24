@@ -70,9 +70,16 @@ A fresh bounded review subagent exercised every CLI command and all 23 MCP tools
 | medium | Missing write targets reported "must be a Markdown note"; template basenames failed. | Fixed: `resolveNoteDocumentPath`/`linkNote` report "not found" while preserving outside-workspace errors; `new-note --template` resolves note basenames and rejects mixing template with content flags. |
 | low | Fresh `index` claimed to reindex; malformed settings silently ignored; raw EPERM; extra positionals ignored; dash-value hint missing; `--from-file` cwd-relative; undocumented flags/aliases; MCP types not validated; path `.`/`..` produced odd errors. | Fixed: `reindexed` result and honest message, stderr warning for malformed settings, friendly read-only write error, positional limits, parser hint plus help note, workspace-relative `--from-file`, documented `--include`/`--query`/`--kind`/`neighbors`, MCP schema type checks, and `.`/`..` file validation. |
 
-Follow-up independent review verdict and verification are recorded below once the flow-review pass on this change completes.
+### Follow-up review results
+
+- Independent bounded review of `703e675..c93e058` found one blocking medium and five lows:
+  - blocking medium: MCP default cwd vault seeded without the implicit-vault plausibility guard, so a container cwd still indexed nested folders; fixed by `defaultActiveVaults` using `readWorkspaceSettings` + `isLikelyVaultRoot` for implicit cwd, keeping empty shared maps, and refusing vault-requiring tools until `attach_vault` succeeds.
+  - lows fixed: `hasOwnProperty` property matching; `linkNote` keeps non-Markdown source errors for existing/extensioned files; `search_notes` uses the attached label; malformed-settings warnings threaded through MCP; Tolaria write guard tests added.
+- Independent bounded re-review of `c93e058..7b1f7cb` verdict: "no blocking findings"; three remaining lows fixed in `0b4a104` (explicit env vault settings warning, extensionless existing non-Markdown `linkNote` source, missing explicit env vault warning).
+- Release-note risk: `--from-file` now resolves relative paths from the workspace instead of cwd (absolute paths unchanged); documented in help and the docs site.
 
 ## Usability fixes verification
 
-- Focused Jest: `src/__tests__/cli/{mcp,usability,cli}.test.ts`, `src/__tests__/core/graph/{noteContent,writeToolsAddTag,writeToolsSafety,vaultOps}.test.ts` plus CLI install/config/commands/review-comment suites — 11 suites / 74 tests passed before the follow-up review.
+- Focused Jest: `src/__tests__/cli/{mcp,usability,cli}.test.ts`, `src/__tests__/core/graph/{noteContent,writeToolsAddTag,writeToolsSafety,vaultOps}.test.ts` plus CLI install/config/commands/review-comment suites — 11 suites / 74 tests passed before the follow-up review; after final lows, 7 focused suites / 55 tests passed.
 - Added `src/core/graph/frontmatterLines.ts` (BOM-safe split/join and YAML scalar helper) to keep `writeTools.ts` within the 800-line limit.
+- Full gate: see `tasks.md` T013 and the final gate stamp.
