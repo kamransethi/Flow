@@ -4,7 +4,7 @@ Rolling handoff for the next session (ADR 0019). Read it first; `node harness/bi
 
 ## Now
 
-- Published Flow v2026.12.2401 as `kamransethi.gpt-ai-markdown-editor` (display name **Flow Markdown Editor**) to the VS Code Marketplace (live) and Open VSX (upload accepted; pending moderation/activation at verification time). Tag v2026.12.2401 and develop are pushed (`14d7503`). GitHub Release and docs site deploy were skipped (`--no-github-release`); docs-site content was updated in `cebdc67`, but GitHub Pages setup still needs work.
+- Published Flow v2026.12.2401 as `kamransethi.gpt-ai-markdown-editor` (display name **Flow Markdown Editor**) to the VS Code Marketplace and Open VSX; both listings report v2026.12.2401 and serve the corrected `develop`-based README screenshots. Tag v2026.12.2401 points at `14d7503`; develop is pushed. GitHub Release and docs site deploy were skipped (`--no-github-release`); docs-site content was updated in `cebdc67`, but GitHub Pages setup still needs work.
 - Release includes AGPL-3.0 license/README rewrite, README media links fixed to the `develop` branch for both listings, refined release preflight/retrospective/skill, bundle-budget refresh and feature-tour E2E hardening; see `harness/state/handoffs/2026-12-24-release-v2026.12.2401.md`.
 - Per-session detail: one file per session under `harness/state/handoffs/` (the recent three print in `session:start`). Add a handoff fragment on your branch before finishing; never edit an earlier fragment. The dated entries moved there on 2026-12-22 (spec 209).
 
@@ -24,7 +24,7 @@ Rolling handoff for the next session (ADR 0019). Read it first; `node harness/bi
 
 ## Blockers
 
-- None for the v2026.12.2401 VSIX publish. Follow-up: confirm Open VSX activates v2026.12.2401 and both listings render the `develop`-based screenshots once propagation finishes.
+- None for the v2026.12.2401 VSIX publish; both listings are validated/active and show the corrected images.
 
 ## Open questions
 
