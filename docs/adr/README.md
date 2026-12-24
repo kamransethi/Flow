@@ -79,14 +79,14 @@ The index below and `docs/adr/adr-catalog.tsv` (one TSV row per ADR, queryable w
 | [0013](0013-editor-commands-and-chrome.md) | Editor commands and chrome | active | 2026-10-20 |
 | [0014](0014-viewers-and-export-pipelines.md) | Viewers and export pipelines | active | 2026-06-26 |
 | [0015](0015-product-identity-and-workspace.md) | Product identity and workspace | active | 2026-10-27 |
-| [0016](0016-host-agent-mcp-and-ai.md) | Host agent, AI connection and MCP tools | active, amended by [0023](0023-headless-vault-engine-and-cli.md) | 2026-08-12 |
+| [0016](0016-host-agent-mcp-and-ai.md) | Host agent, AI connection and MCP tools | active, amended by [0023](0023-headless-vault-engine-and-cli.md), [0037](0037-cli-path-and-mcp.md) | 2026-08-12 |
 | [0017](0017-flow-home-and-vscode-surfaces.md) | Flow Home and VS Code surfaces | active | 2026-10-30 |
 | [0018](0018-bundled-agent-skills.md) | Bundled agent skills are folders under skills/, copied to dist/skills/ | active | 2026-11-07 |
 | [0019](0019-harness-lifecycle-and-acceptance.md) | Agent harness, feature lifecycle, waves and acceptance | active, amended by [0022](0022-validation-levels-and-cross-platform-e2e.md), [0025](0025-spec-kit-lifecycle-and-agent-evals.md), [0027](0027-superpowers-skills-on-harness.md), [0029](0029-one-home-per-record.md), [0033](0033-release-push-and-marketplaces.md), [0034](0034-harness-state-fragments.md), [0035](0035-assess-first-spec-writing.md) | 2026-11-14 |
 | [0020](0020-diagrams-and-side-bundles.md) | Diagrams and side bundles | active | 2026-11-14 |
 | [0021](0021-registry-driven-diagram-formats.md) | Registry-driven diagram formats | active, amended by [0024](0024-transparent-long-running-operations.md), [0028](0028-manual-cli-diagram-install.md) | 2026-12-20 |
 | [0022](0022-validation-levels-and-cross-platform-e2e.md) | Tiered validation levels and cross-platform E2E | active, amends [0019](0019-harness-lifecycle-and-acceptance.md), amended by [0030](0030-documentation-validation-tier.md) | 2026-12-20 |
-| [0023](0023-headless-vault-engine-and-cli.md) | Headless vault engine shared by the editor and CLI | active, amends [0003](0003-knowledge-graph-and-search.md), [0016](0016-host-agent-mcp-and-ai.md) | 2026-12-20 |
+| [0023](0023-headless-vault-engine-and-cli.md) | Headless vault engine shared by the editor and CLI | active, amends [0003](0003-knowledge-graph-and-search.md), [0016](0016-host-agent-mcp-and-ai.md), amended by [0037](0037-cli-path-and-mcp.md) | 2026-12-20 |
 | [0024](0024-transparent-long-running-operations.md) | Transparent long-running operations | active, amends [0021](0021-registry-driven-diagram-formats.md), amended by [0028](0028-manual-cli-diagram-install.md) | 2026-12-20 |
 | [0025](0025-spec-kit-lifecycle-and-agent-evals.md) | Tracked spec lifecycle and agent eval suite | active, amends [0019](0019-harness-lifecycle-and-acceptance.md) | 2026-12-20 |
 | [0026](0026-bpmn-element-links.md) | BPMN element links use a Flow extension element | active | 2026-12-20 |
@@ -100,4 +100,5 @@ The index below and `docs/adr/adr-catalog.tsv` (one TSV row per ADR, queryable w
 | [0034](0034-harness-state-fragments.md) | Per-run state fragments for feedback and handoffs | active, amends [0019](0019-harness-lifecycle-and-acceptance.md), [0029](0029-one-home-per-record.md) | 2026-12-22 |
 | [0035](0035-assess-first-spec-writing.md) | Assess First Spec Writing | active, amends [0009](0009-agent-docs-and-recipes.md), [0019](0019-harness-lifecycle-and-acceptance.md), [0029](0029-one-home-per-record.md) | 2026-12-22 |
 | [0036](0036-theme-modes.md) | Three-mode theme: Daylight, Evening, Night | active | 2026-12-22 |
+| [0037](0037-cli-path-and-mcp.md) | CLI on PATH and stdio MCP adapter | active, amends [0016](0016-host-agent-mcp-and-ai.md), [0023](0023-headless-vault-engine-and-cli.md) | 2026-12-24 |
 <!-- END GENERATED: adr-index -->

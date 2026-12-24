@@ -73,6 +73,8 @@
   "command.revertAgentChange.title": "Revert agent change",
   "command.openWalkthrough.title": "Open Get started",
   "command.openFeatureTour.title": "Open feature tour",
+  "command.installCli.title": "Install flow CLI",
+  "command.connectMcp.title": "Connect agents (MCP)",
   "viewsContainer.flow.title": "Flow",
   "view.home.name": "Home",
   "submenu.flow.label": "Flow",
