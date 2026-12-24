@@ -1,0 +1,10 @@
+# Docs site switched to dark Cupertino theme (spec 218)
+
+Dressed the whole docs site in a dark Cupertino/Apple palette, recaptured all feature-tour media in dark Flow `cupertino-crisp`, and ran a Playwright visual/flow review.
+
+- Theme: `docs/site/.vitepress/theme/custom.css` now uses black/charcoal surfaces, `#f5f5f7` text, Apple blue `#0a84ff`/`#2997ff` and cyan accents; `FlowHome.vue`, `DocsHome.vue`, `InstallCommand.vue`, `CopyCommand.vue` re-skinned with dark gradients, glass controls, hairline cards and Apple traffic-light window chrome. `config.mts` adds `class="dark"` via `transformHtml`, dark `theme-color` and `color-scheme` metadata.
+- Media: `scripts/docs-screenshots/lib.js` defaults to VS Code `Default Dark Modern`, `flow.theme: dark`, `flow.themePreset: cupertino-crisp` and dark video fades; recaptured all screenshots, posters and three MP4s from `flow-feature-tour`. No screenshots are mostly white anymore (Office/PDF/HTML-outline document pages inside the dark VS Code shell remain white by design).
+- Playwright review: 15 routes at 1440x900 and 390x844, zero issues, zero console/page/request errors, zero overflow/clipped text, all images/videos loaded and playing, install tabs/OS toggle/copy/search/lightbox/navigation/mobile menu pass. Report and screenshots: `specs/218-docs-site-dark-theme/visual-review.md` and `review/`.
+- Spec, plan, tasks, checklist, review and cost row: `specs/218-docs-site-dark-theme/` (renumbered from 217 after `cli-agent-surface` took 217 on develop). Full `npm run gate` green on the merged HEAD; merged into `develop` (`e8bacb9`, merge `4c36311`, cost `c6906d1`).
+- Push: `git push origin develop` failed HTTP 401 again; local `develop` is 5 commits ahead. Run `git push origin develop` when GitHub credentials are available so the docs site deploy can pick up both site rewrites.
+- Pre-existing untracked `docs/analysis/` left untouched on the main checkout. Worktree `docs-site-dark-theme` (and older clean `docs-site-open-source`) stay registered until their cwd locks release; run `node harness/bin/clean-worktrees.js --apply` from `develop`.
