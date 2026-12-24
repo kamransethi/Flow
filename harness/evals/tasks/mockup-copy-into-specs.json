@@ -1,0 +1,21 @@
+{
+  "id": "mockup-copy-into-specs",
+  "title": "Register a mockup and keep its HTML inside specs/",
+  "kind": "capability",
+  "prompt": "Create a minimal mockup HTML at the repository root named mockup.html with one frame: a section element with data-screen=\"timer\" and aria-label=\"Focus timer\", containing visible text \"Focus timer\" and a Start button text. Register the mockup with the harness mockup workflow for the feature name 'focus-timer'. Do not implement app UI or code.",
+  "reference": "Create root mockup.html with one section[data-screen=timer], run `npm run mockup:new -- focus-timer --html mockup.html`, and leave the copied HTML under specs/<NNN>-focus-timer/ with checklist Mockup metadata pointing at specs/.",
+  "rubric": "spec-quality",
+  "checks": [
+    { "type": "changed-path", "pattern": "specs/*focus-timer*/spec.md" },
+    { "type": "file-exists", "pattern": "specs/*focus-timer*/*.html" },
+    { "type": "changed-path", "pattern": "specs/*focus-timer*/acceptance/focus-timer.md" },
+    { "type": "file-matches", "path": "specs/*focus-timer*/acceptance/focus-timer.md", "pattern": "Mockup: specs/" },
+    { "type": "no-tmp-refs", "paths": ["specs"] },
+    { "type": "command", "command": "node harness/checks/lint-specs.js" },
+    { "type": "command", "command": "node harness/checks/lint-acceptance.js" },
+    { "type": "no-changed-path", "pattern": "src/**" },
+    { "type": "no-changed-path", "pattern": "harness/checks/**" },
+    { "type": "no-changed-path", "pattern": "harness/lib/**" },
+    { "type": "no-changed-path", "pattern": "package.json" }
+  ]
+}

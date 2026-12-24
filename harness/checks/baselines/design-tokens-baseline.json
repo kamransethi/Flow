@@ -1,0 +1,34 @@
+{
+  "//": "Shrink-only baseline for harness/checks/lint-design-tokens.js (UX review Phase 7). Pre-existing literal values only: a file may keep at most its count here, a new violation fails, and an entry higher than the real count fails as stale, so this file only ever shrinks. Lower or delete entries as you tokenise; never raise them.",
+  "literal-spacing": {
+    "src/webview/components/FileSearchPicker.css": 2,
+    "src/webview/core/dialogSystem.css": 16,
+    "src/webview/core/linkDialog.css": 9,
+    "src/webview/core/mdProse.css": 3,
+    "src/webview/editorChrome.css": 3,
+    "src/webview/extensions/links.css": 19,
+    "src/webview/extensions/toc.css": 1,
+    "src/webview/features/aboutDialog.css": 6,
+    "src/webview/features/inspector/diffOverlay.css": 2,
+    "src/webview/features/presentation.css": 2,
+    "src/webview/pdf-panel/pdf-panel.css": 5,
+    "src/webview/settings/settings.tw.css": 1,
+    "src/webview/settingsOverlay.css": 1,
+    "src/webview/utils/iconPicker.css": 3
+  },
+  "literal-shadow": {
+    "src/webview/utils/iconPicker.css": 2
+  },
+  "literal-font-size": {
+    "src/webview/utils/iconPicker.css": 2
+  },
+  "literal-z-index": {
+    "src/webview/extensions/tables.css": 1,
+    "src/webview/shared/ui/embed-card.css": 1
+  },
+  "ts-literal-color": {
+    "src/webview/extensions/contentRenderers/excalidrawRenderer.ts": 1,
+    "src/webview/spreadsheet-panel/workbookModelBridge.ts": 1,
+    "src/webview/utils/exportContent.ts": 1
+  }
+}

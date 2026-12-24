@@ -1,0 +1,66 @@
+{
+  "version": 2,
+  "checklist": "specs/204-theme-contrast/acceptance/theme-contrast.md",
+  "spec": "specs/204-theme-contrast/spec.md",
+  "verifiedAt": "2026-12-22T15:03:18.330Z",
+  "items": {
+    "theme-controls — Theme control contrast": {
+      "check": "npx playwright test src/__tests__/playwright/themes.spec.ts",
+      "screenshot": "specs/204-theme-contrast/acceptance/theme-contrast/theme-controls.png",
+      "sha256": "b22c7d5005f69d3ab7dec9c388fa958db05bbddd6ebbee509171d742001d56ea",
+      "change": "Solve Light themes with white ink on darkened solid accent/danger fills; raise muted/subtle/placeholder and info-chip contrast; give switch tracks and focus rings 3:1 contrast",
+      "surface": "src/webview/shared/themes/theme-warm-editorial.css`, `src/webview/shared/themes/theme-rose-lumiere.css`, `src/webview/shared/themes/theme-lavender-atelier.css`, `src/webview/shared/themes/theme-nordic-paper.css`, `src/webview/shared/themes/flow-light.css`, `src/webview/shared/themes/flow-dark.css`, `src/webview/shared/tokens/components.css`, `src/webview/shared/ui/button.css`, `src/webview/shared/ui/control.css`, `src/webview/shared/ui/status.css`, `src/webview/editor.prose.css",
+      "surfaceHashes": {
+        "src/webview/shared/themes/theme-warm-editorial.css": "2866e8995436863866dae2171070d12a47c597d36f92bf0b2ed6d973228cc70e",
+        "src/webview/shared/themes/theme-rose-lumiere.css": "d7ee3ebc1f31a392a66e0a0322fc0d360fea41f324d002e5cf340ee238bd2b72",
+        "src/webview/shared/themes/theme-lavender-atelier.css": "2da9c3fe2c7beeb1bbab6b6d11e6770ac2dc9b09e430eb8ba1ce8a780d2e11d6",
+        "src/webview/shared/themes/theme-nordic-paper.css": "bffc595aa68962eeeef132964a7684dff59ba1c1868de28d1689b9a4a6f24550",
+        "src/webview/shared/themes/flow-light.css": "4d3d4783233d035a594fa650bc48dad634fa04b909eceea25fd4b529063dbe30",
+        "src/webview/shared/themes/flow-dark.css": "06e86036e7f1383ee6cba1d250a9febf7ccf422ad9c4b666d91d740fb9624d41",
+        "src/webview/shared/tokens/components.css": "8a24997b48d3c6a06d4b0ea13eb03f2637a129fdf7ad9dd2987180f9f3cf3bd7",
+        "src/webview/shared/ui/button.css": "4f09dd4a2c3ef8ed3e23eef1df32c90d86f9d5dd83fb6e1eb636e7af4e66059b",
+        "src/webview/shared/ui/control.css": "effde2e1c6b9c677fb5fa5e585d65dca96e155ed8a355c0743b125caa05d2c4d",
+        "src/webview/shared/ui/status.css": "2ab9e94d2a2239c44d2b423a9fba6c39f7a569a8a538d052becf60d70e1a1760",
+        "src/webview/editor.prose.css": "9814c3b7b0ebc0709afba2e749888f18d643ff096f44b50424ed733f51188d74"
+      },
+      "required": [
+        "Primary action renders white text on Warm Editorial Light solid accent `#B05438` with >=4.5:1 contrast (hover `#A04F36` too).",
+        "Secondary renders themed controls surface with primary text >=4.5:1.",
+        "Delete permanently renders white on the solid danger fill `#B91C1C` >=4.5:1.",
+        "Note title label and Untitled note placeholder render >=4.5:1 on the input surface.",
+        "Enabled switch (checked) and Off switch track/thumb clear 3:1; off track uses `#808080`.",
+        "Info, warning and selected chips render their tone text >=4.5:1 on tinted backgrounds."
+      ],
+      "exitCode": 0
+    },
+    "theme-controls-dark — Dark theme control contrast": {
+      "check": "npx playwright test src/__tests__/playwright/themes.spec.ts",
+      "screenshot": "specs/204-theme-contrast/acceptance/theme-contrast/theme-controls-dark.png",
+      "sha256": "8de4087ca141c2baa705686a9e97715bc81a81388a47bce4f57bf193c6d979bb",
+      "change": "Use the darkened solid accent fill with white on-accent ink in Dark themes instead of dark ink on light fills; keep bright accent text for links and status inks; fix switch off-track and danger solid ink",
+      "surface": "src/webview/shared/themes/theme-warm-editorial.css`, `src/webview/shared/themes/theme-rose-lumiere.css`, `src/webview/shared/themes/theme-lavender-atelier.css`, `src/webview/shared/themes/theme-nordic-paper.css`, `src/webview/shared/themes/flow-light.css`, `src/webview/shared/themes/flow-dark.css`, `src/webview/shared/tokens/components.css`, `src/webview/shared/ui/button.css`, `src/webview/shared/ui/control.css`, `src/webview/shared/ui/status.css`, `src/webview/editor.prose.css",
+      "surfaceHashes": {
+        "src/webview/shared/themes/theme-warm-editorial.css": "2866e8995436863866dae2171070d12a47c597d36f92bf0b2ed6d973228cc70e",
+        "src/webview/shared/themes/theme-rose-lumiere.css": "d7ee3ebc1f31a392a66e0a0322fc0d360fea41f324d002e5cf340ee238bd2b72",
+        "src/webview/shared/themes/theme-lavender-atelier.css": "2da9c3fe2c7beeb1bbab6b6d11e6770ac2dc9b09e430eb8ba1ce8a780d2e11d6",
+        "src/webview/shared/themes/theme-nordic-paper.css": "bffc595aa68962eeeef132964a7684dff59ba1c1868de28d1689b9a4a6f24550",
+        "src/webview/shared/themes/flow-light.css": "4d3d4783233d035a594fa650bc48dad634fa04b909eceea25fd4b529063dbe30",
+        "src/webview/shared/themes/flow-dark.css": "06e86036e7f1383ee6cba1d250a9febf7ccf422ad9c4b666d91d740fb9624d41",
+        "src/webview/shared/tokens/components.css": "8a24997b48d3c6a06d4b0ea13eb03f2637a129fdf7ad9dd2987180f9f3cf3bd7",
+        "src/webview/shared/ui/button.css": "4f09dd4a2c3ef8ed3e23eef1df32c90d86f9d5dd83fb6e1eb636e7af4e66059b",
+        "src/webview/shared/ui/control.css": "effde2e1c6b9c677fb5fa5e585d65dca96e155ed8a355c0743b125caa05d2c4d",
+        "src/webview/shared/ui/status.css": "2ab9e94d2a2239c44d2b423a9fba6c39f7a569a8a538d052becf60d70e1a1760",
+        "src/webview/editor.prose.css": "9814c3b7b0ebc0709afba2e749888f18d643ff096f44b50424ed733f51188d74"
+      },
+      "required": [
+        "Primary action renders white text on Warm Editorial Dark solid accent `#BC4B28` with >=4.5:1 rest and hover contrast.",
+        "Secondary renders dark themed controls surface with light primary text >=4.5:1.",
+        "Delete permanently renders white on dark solid danger `#D32F2F` >=4.5:1.",
+        "Note title label and Untitled note placeholder render light ink >=4.5:1 on the dark input surface.",
+        "Enabled switch (checked) and Off switch track/thumb clear 3:1 on dark surfaces.",
+        "Info, warning and selected chips render >=4.5:1 on dark tinted backgrounds."
+      ],
+      "exitCode": 0
+    }
+  }
+}

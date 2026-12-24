@@ -1,0 +1,215 @@
+/* Flow PDF viewer — shell styles. pdf.js page/text-layer styles come from
+   pdf_viewer.css (widgets layer); everything here references design tokens. */
+
+@import "../shared/layers.css";
+@import "pdfjs-dist/web/pdf_viewer.css" layer(widgets);
+
+@layer base {
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+}
+
+body {
+  font-family: var(--font-sans);
+  font-size: var(--font-size-base);
+  background-color: var(--color-bg);
+  color: var(--color-fg);
+  overflow: hidden;
+}
+}
+
+@layer features {
+#root {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+.pdf-page-input {
+  width: 56px;
+  text-align: right;
+}
+
+.pdf-find-input {
+  width: 180px;
+}
+
+.pdf-find-btn.is-active,
+.pdf-find-btn[aria-pressed="true"] {
+  background: var(--color-accent-subtle);
+  color: var(--color-accent-text);
+}
+
+.pdf-find-popup {
+  position: absolute;
+  top: var(--space-12);
+  right: var(--space-16);
+  z-index: var(--z-editor-overlay);
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  max-width: calc(100% - var(--space-24));
+  padding: var(--space-6) var(--space-8);
+  background: var(--popover-bg);
+  color: var(--color-fg);
+  border: 1px solid var(--popover-border);
+  border-radius: var(--popover-radius);
+  box-shadow: var(--popover-shadow);
+  font-family: var(--font-sans);
+  font-size: var(--font-size-sm);
+}
+
+.pdf-find-popup[hidden] {
+  display: none;
+}
+
+/* Narrow split panes: the header wraps instead of overlapping. This sheet
+   loads only in the PDF webview, so the graph panel, which shares
+   ui-panel-shell, keeps its layout. */
+#root {
+  container-type: inline-size;
+}
+
+@container (max-width: 640px) {
+  #root .ui-panel-shell-header {
+    flex-wrap: wrap;
+  }
+
+  #root .ui-panel-shell-primary {
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+    order: 1;
+  }
+
+  .pdf-find-popup {
+    left: var(--space-12);
+    right: var(--space-12);
+  }
+
+  .pdf-find-input {
+    flex: 1 1 6ch;
+    width: auto;
+    min-width: 6ch;
+  }
+}
+
+@container (max-width: 400px) {
+  .pdf-find-result,
+  #root .ui-panel-shell-file {
+    display: none;
+  }
+}
+
+.pdf-page-count,
+.pdf-find-result {
+  color: var(--color-fg-muted);
+  font-size: var(--font-size-sm);
+  white-space: nowrap;
+}
+
+.pdf-body {
+  display: flex;
+  height: 100%;
+  min-height: 0;
+}
+
+.pdf-sidebar {
+  width: 260px;
+  flex-shrink: 0;
+  overflow: auto;
+  padding: 8px;
+  background-color: var(--color-bg-sidebar);
+  border-right: 1px solid var(--color-border);
+}
+
+.pdf-sidebar[hidden] {
+  display: none;
+}
+
+.pdf-outline,
+.pdf-outline ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.pdf-outline ul {
+  padding-left: 14px;
+}
+
+.pdf-outline-item {
+  display: block;
+  width: 100%;
+  padding: 3px 6px;
+  border: none;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--color-fg);
+  font-family: var(--font-sans);
+  font-size: var(--font-size-sm);
+  text-align: left;
+  cursor: pointer;
+}
+
+.pdf-outline-item:hover,
+.pdf-outline-item:focus-visible {
+  background-color: var(--color-selected);
+  color: var(--color-accent-text);
+}
+
+.pdf-outline-empty {
+  color: var(--color-fg-subtle);
+  font-size: var(--font-size-sm);
+}
+
+.pdf-main {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+/* pdf.js requires its scroll container to be absolutely positioned. */
+.pdf-viewer-container {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+  background-color: var(--color-bg-sidebar);
+  outline: none;
+}
+
+.pdf-notice {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 80%;
+  z-index: var(--z-editor-overlay);
+}
+
+.pdf-notice[hidden] {
+  display: none;
+}
+
+.pdf-password {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+/* Zoom readout ("100%" + chevron) in the header's zoom group. */
+.pdf-zoom-readout .ui-button-label {
+  min-width: 4ch;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+}

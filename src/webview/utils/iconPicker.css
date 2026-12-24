@@ -1,0 +1,277 @@
+/* iconPicker.css — multi-set icon picker popover (utils/iconPicker.ts,
+   spec 121 FR-009). Floating surface per DESIGN.md §6/§7.
+
+   z-index: --z-tooltip, not --z-popover — the picker also opens from the
+   Settings overlay (Quick Prompts), which sits at --z-modal; a lower layer
+   would render it underneath. Same layer the emoji picker uses.
+
+   Grid row height (36px) and grid viewport (8 rows) mirror ROW_HEIGHT /
+   DEFAULT_VIEWPORT_HEIGHT in iconPicker.ts; rows are absolutely positioned
+   by the virtualizer. */
+
+@layer features {
+.icon-picker {
+  position: fixed;
+  z-index: var(--z-tooltip);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  width: 380px;
+  max-width: calc(100vw - 16px);
+  box-sizing: border-box;
+  padding: var(--space-8);
+  background: var(--color-bg-raised);
+  border: 1px solid var(--color-border);
+  border-radius: var(--ui-radius-lg);
+  box-shadow: var(--elev-1);
+  color: var(--color-fg);
+  font-family: var(--font-sans);
+  font-size: var(--font-size-base);
+}
+
+.icon-picker-search {
+  flex-shrink: 0;
+}
+
+/* ── Tabs ─────────────────────────────────────────────────────────────────── */
+
+.icon-picker-tabs {
+  display: flex;
+  flex-shrink: 0;
+  gap: var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.icon-picker-tab {
+  padding: var(--space-4) var(--space-8);
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--color-fg-muted);
+  font-family: inherit;
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.icon-picker-tab:hover {
+  color: var(--color-fg);
+}
+
+.icon-picker-tab-active {
+  border-bottom-color: var(--color-accent-solid);
+  color: var(--color-fg);
+  font-weight: 500;
+}
+
+.icon-picker-tab:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: -2px;
+}
+
+/* ── Category + Phosphor weight ───────────────────────────────────────────── */
+
+.icon-picker-toolbar {
+  display: flex;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.icon-picker-toolbar[hidden] {
+  display: none;
+}
+
+.icon-picker-category {
+  flex: 1 1 120px;
+  width: auto;
+  min-width: 0;
+  padding: var(--space-4) var(--space-8);
+  font-size: var(--font-size-sm);
+}
+
+.icon-picker-weights {
+  display: inline-flex;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--r-sm);
+}
+
+.icon-picker-weight {
+  padding: var(--space-4) var(--space-6);
+  border: none;
+  border-right: 1px solid var(--color-border);
+  background: transparent;
+  color: var(--color-fg-muted);
+  font-family: inherit;
+  font-size: var(--font-size-xs);
+  cursor: pointer;
+}
+
+.icon-picker-weight:last-child {
+  border-right: none;
+}
+
+.icon-picker-weight:hover {
+  background: var(--color-hover);
+}
+
+.icon-picker-weight[aria-pressed="true"] {
+  background: var(--color-selected);
+  color: var(--color-fg);
+  font-weight: 500;
+}
+
+.icon-picker-weight:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: -2px;
+}
+
+/* ── Virtualized grid ─────────────────────────────────────────────────────── */
+
+.icon-picker-grid {
+  position: relative;
+  flex: 0 1 auto;
+  height: 288px;
+  min-height: 72px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: var(--r-sm);
+}
+
+.icon-picker-grid:focus {
+  outline: none;
+}
+
+.icon-picker-grid:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: -2px;
+}
+
+.icon-picker-spacer {
+  position: relative;
+  width: 100%;
+}
+
+.icon-picker-row {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  align-items: center;
+  gap: 2px;
+  box-sizing: border-box;
+  padding: 0 var(--space-4);
+}
+
+.icon-picker-row-header {
+  display: flex;
+  align-items: flex-end;
+  padding-bottom: var(--space-4);
+}
+
+.icon-picker-header {
+  color: var(--color-fg-subtle);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.icon-picker-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 32px;
+  padding: 0;
+  border: none;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--color-fg);
+  font-size: 18px;
+  cursor: pointer;
+}
+
+.icon-picker-cell:hover {
+  background: var(--color-hover);
+}
+
+.icon-picker-cell-current {
+  background: var(--color-selected);
+}
+
+.icon-picker-cell-active {
+  box-shadow: inset 0 0 0 1px var(--color-border-strong);
+}
+
+.icon-picker-grid:focus .icon-picker-cell-active {
+  box-shadow: inset 0 0 0 2px var(--color-accent-solid);
+}
+
+.icon-picker-glyph {
+  pointer-events: none;
+}
+
+.icon-picker-cell .codicon.icon-picker-glyph {
+  font-size: 18px;
+}
+
+/* Loading / error / empty — spans the whole row (or the grid). */
+.icon-picker-status {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8);
+  min-height: 36px;
+  padding: var(--space-8) 0;
+  color: var(--color-fg-subtle);
+  font-size: var(--font-size-sm);
+}
+
+.icon-picker-row .icon-picker-status {
+  padding: 0;
+}
+
+.icon-picker-retry {
+  padding: 2px var(--space-8);
+  font-size: var(--font-size-sm);
+}
+
+/* ── Footer ───────────────────────────────────────────────────────────────── */
+
+.icon-picker-footer {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--space-8);
+  min-height: 28px;
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
+  font-size: var(--font-size-sm);
+}
+
+.icon-picker-footer-id {
+  overflow: hidden;
+  min-width: 0;
+  color: var(--color-fg);
+  font-family: var(--font-mono);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.icon-picker-footer-set {
+  flex-shrink: 0;
+  color: var(--color-fg-subtle);
+}
+
+.icon-picker-remove {
+  color: var(--color-danger);
+  margin-left: auto;
+  padding: 2px var(--space-8);
+  font-size: var(--font-size-sm);
+}
+}

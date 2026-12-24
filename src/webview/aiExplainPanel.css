@@ -1,0 +1,21 @@
+/*
+ * aiExplainPanel.css - Shiki code colours inside the AI answer surface. The
+ * Ask AI tab is styled by shared/ui/ai-tab.css and the block handle by
+ * shared/ui/block-menu.css. Layer: features (shared/layers.css).
+ */
+
+@layer features {
+/* ============================================
+     Shiki Code Block Theme Toggle
+     ============================================ */
+
+/* Code blocks follow the Flow theme through --code-bg / --code-fg. */
+
+.tiptap .shiki,
+.tiptap .shiki span,
+.tiptap pre,
+.tiptap .code-block-highlighted {
+  color: var(--code-fg) !important; /* !important: Shiki writes inline colours on every token */
+  background-color: var(--code-bg) !important; /* !important: Shiki writes an inline background on <pre> */
+}
+}

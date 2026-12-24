@@ -1,0 +1,242 @@
+/*
+ * graph.chrome.css — spec 182 graph frame chrome: search results, zoom
+ * readout, selected-note detail card and issues tray.
+ * Every colour, space, radius, shadow and z-index is a Flow token; the
+ * canvas itself stays dark through --graph-* in themes/graph.css.
+ */
+
+@layer features {
+.graph-find-kbd {
+  flex: none;
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--r-sm);
+  background: var(--color-bg-subtle);
+  color: var(--color-fg-muted);
+  font-family: var(--font-sans);
+  font-size: var(--font-size-xs);
+  white-space: nowrap;
+}
+
+.graph-find-kbd[hidden],
+.graph-find-clear[hidden] {
+  display: none;
+}
+
+.graph-find-clear {
+  margin-left: calc(var(--space-4) * -1);
+}
+
+.graph-find-results {
+  position: absolute;
+  top: calc(100% + var(--space-4));
+  left: 0;
+  z-index: var(--z-menu);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  box-sizing: border-box;
+  width: 360px;
+  max-width: 70vw;
+  max-height: 300px;
+  padding: var(--space-4);
+  overflow: auto;
+  background: var(--popover-bg);
+  border: 1px solid var(--popover-border);
+  border-radius: var(--r-lg);
+  box-shadow: var(--elev-2);
+  color: var(--color-fg);
+}
+
+.graph-find-results[hidden] {
+  display: none;
+}
+
+.graph-find-result {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  width: 100%;
+  height: auto;
+  padding: var(--space-4) var(--space-6);
+  text-align: left;
+  white-space: normal;
+}
+
+.graph-find-result-active {
+  background: var(--color-selected);
+  color: var(--color-accent-text);
+}
+
+.graph-find-result-meta {
+  font-size: var(--font-size-xs);
+  color: var(--color-fg-muted);
+}
+
+.graph-zoom-readout {
+  min-width: 44px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Detail card and issues tray */
+.graph-detail,
+.graph-issues {
+  position: absolute;
+  top: var(--space-12);
+  right: var(--space-12);
+  z-index: var(--z-floating);
+  box-sizing: border-box;
+  width: 280px;
+  max-height: calc(100% - var(--space-12) * 2);
+  overflow: auto;
+  padding: var(--space-12);
+  background: var(--popover-bg);
+  border: 1px solid var(--popover-border);
+  border-radius: var(--r-lg);
+  box-shadow: var(--elev-2);
+  color: var(--color-fg);
+}
+
+.graph-issues {
+  width: 320px;
+  z-index: var(--z-dialog);
+}
+
+.graph-detail[hidden],
+.graph-issues[hidden] {
+  display: none;
+}
+
+.graph-layout.sheet-open .graph-detail,
+.graph-layout.sheet-open .graph-issues {
+  right: calc(var(--space-12) + 292px);
+}
+
+.graph-layout.issues-open .graph-detail {
+  right: calc(var(--space-12) + 332px);
+}
+
+.graph-layout.sheet-open.issues-open .graph-detail {
+  right: calc(var(--space-12) + 292px + 332px);
+}
+
+.graph-detail-header,
+.graph-issues-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-8);
+}
+
+.graph-detail-title {
+  margin: 0;
+  font-size: var(--font-size-md);
+  font-weight: var(--weight-semibold);
+  color: var(--color-fg);
+  overflow-wrap: anywhere;
+}
+
+.graph-detail-folder {
+  margin: var(--space-2) 0 0;
+  font-size: var(--font-size-xs);
+  color: var(--color-fg-muted);
+  overflow-wrap: anywhere;
+}
+
+.graph-detail-meta {
+  margin: var(--space-6) 0 0;
+  font-size: var(--font-size-xs);
+  color: var(--color-fg-muted);
+}
+
+.graph-detail-actions,
+.graph-issues-actions,
+.graph-issue-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-6);
+  margin-top: var(--space-8);
+}
+
+.graph-detail-section {
+  margin-top: var(--space-8);
+  padding-top: var(--space-8);
+  border-top: 1px solid var(--color-border-subtle);
+}
+
+.graph-detail-heading {
+  margin: 0 0 var(--space-4);
+  font-size: var(--font-size-xs);
+  font-weight: var(--weight-semibold);
+  color: var(--color-fg-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.graph-detail-empty {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-fg-muted);
+}
+
+.graph-detail-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
+.graph-detail-properties,
+.graph-detail-links,
+.graph-issues-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.graph-detail-property {
+  font-size: var(--font-size-sm);
+  overflow-wrap: anywhere;
+}
+
+.graph-detail-link {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  font-size: var(--font-size-sm);
+}
+
+.graph-detail-link-line,
+.graph-detail-link-context {
+  font-size: var(--font-size-xs);
+  color: var(--color-fg-muted);
+  overflow-wrap: anywhere;
+}
+
+.graph-issue-row {
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--color-border-subtle);
+}
+
+.graph-issue-row:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.graph-issue-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-6);
+}
+
+.graph-issue-focus {
+  height: auto;
+  padding: var(--space-2) var(--space-4);
+  white-space: normal;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+}

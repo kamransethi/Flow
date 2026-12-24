@@ -1,0 +1,9 @@
+# 2026-12-23 - release publish
+
+Published Flow v2026.12.2301 as `kamransethi.gpt-ai-markdown-editor` (display name **Flow Markdown Editor**), from `releases/v2026.12.2301/gpt-ai-markdown-editor-2026.12.2301.vsix` (48.61 MB). VS Code Marketplace is live and reports version 2026.12.2301; Open VSX accepted the upload and after moderation activation now also reports v2026.12.2301 live with display name Flow Markdown Editor. `develop` and tag `v2026.12.2301` are pushed to `https://github.com/kamransethi/Flow`.
+
+Why the identity/display-name changes: Marketplace rejects extension name `flow` (already taken) and display name `Flow` (taken by FlowTeam.Flow/jlabedo.flow); publisher `kamransethi` already owns `kamransethi.gpt-ai-markdown-editor` on both registries, so the owner chose to update that listing with display name **Flow Markdown Editor**. Also resized `icon.png` from 1092x976 to 1024x915 to satisfy the Marketplace 1024px limit. `node_modules`/docs/README/ADR/tests updated to the listing identity.
+
+Release gate (`gate:release`) passed on `d9396ad` (full Jest 832 suites, Playwright 663 passed, E2E 81 passed). `--no-github-release` was used because the owner wanted only the VSIX published and the docs site is not ready; no GitHub Release was created and the docs workflow was not triggered. The release script published the first identity attempt to neither registry (rejected before upload); the final VSIX was published via the script's recovery commands with `VSCE_PAT`/`OVSX_PAT` from `CREDENTIALS.env`.
+
+Note: two untracked mockup files (`specs/001-skills-marketplace-reimagining/`, `specs/183-skills-marketplace-reimagining/`) appeared during the release runs and were moved to `tmp/release-untracked-backup/` to keep the tree clean; `tmp/` was later cleaned so they are no longer in the working tree. They were not part of this release.

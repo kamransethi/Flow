@@ -1,0 +1,322 @@
+/* Links, hashtags (HashtagDecoration.ts) and wikilinks (WikilinkNode.ts). */
+
+@layer content {
+/* ============================================
+     Links
+     ============================================ */
+
+/* One link style for external links, local .md file links and resolved
+   wikilinks (content review 7.5): link colour, 1px underline at 40% opacity,
+   2px offset, full underline on hover. .markdown-file-link is the
+   live-title-resolving node for local .md links (MarkdownFileLinkNode.ts): it
+   renders its own DOM but must look exactly like a .markdown-link anchor. */
+.markdown-link,
+.markdown-file-link,
+.wikilink-valid {
+  color: var(--color-fg-link);
+  text-decoration-line: underline;
+  text-decoration-style: solid;
+  text-decoration-thickness: 1px;
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.markdown-link:hover,
+.markdown-file-link:hover,
+.wikilink-valid:hover {
+  text-decoration-color: currentColor;
+}
+
+/* Broken: danger colour, dashed underline. No opacity, no hover tint. */
+.markdown-link-broken,
+.markdown-file-link-broken,
+.link-guardian-broken,
+.wikilink-broken {
+  color: var(--color-danger);
+  text-decoration-line: underline;
+  text-decoration-style: dashed;
+  text-decoration-thickness: 1px;
+  text-decoration-color: currentColor;
+  text-underline-offset: 2px;
+  cursor: default;
+}
+
+/* A note on the Link Guardian ignore list shows no red (spec 155): while the
+   editor root carries the flag, a node-level broken link looks resolved. */
+[data-link-guardian-ignored] .markdown-file-link-broken,
+[data-link-guardian-ignored] .wikilink-broken {
+  color: var(--color-fg-link);
+  text-decoration-style: solid;
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  cursor: pointer;
+}
+
+/* ============================================
+     Hashtags: a purple chip (content review 7.5)
+     ============================================ */
+
+.hashtag {
+  display: inline;
+  color: var(--accent-purple);
+  background: var(--hashtag-bg);
+  border-radius: var(--r-sm);
+  padding: 0 var(--space-4);
+  font-size: 0.875em;
+  line-height: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  user-select: none;
+}
+
+.hashtag:hover {
+  background: var(--hashtag-bg-hover);
+}
+
+/* ── Hashtag preview tooltip ─────────────────────────────────────────────── */
+
+.hashtag-preview-tooltip {
+  position: fixed;
+  z-index: var(--z-tooltip);
+  min-width: 200px;
+  max-width: 340px;
+  background: var(--color-bg-raised);
+  border: 1px solid var(--color-border);
+  border-radius: var(--r-lg);
+  box-shadow: var(--elev-2);
+  padding: 10px 12px;
+  font-size: var(--font-size-base);
+  color: var(--color-fg);
+  pointer-events: auto;
+}
+
+.hashtag-preview-tooltip-title {
+  font-weight: 600;
+  font-size: var(--font-size-md);
+  color: var(--accent-purple);
+  margin-bottom: 4px;
+}
+
+.hashtag-preview-tooltip-count {
+  font-size: var(--font-size-xs);
+  color: var(--color-fg-muted);
+  margin-bottom: 8px;
+}
+
+.hashtag-preview-tooltip-empty {
+  color: var(--color-fg-subtle);
+  font-style: italic;
+  font-size: var(--font-size-sm);
+}
+
+.hashtag-preview-tooltip-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+.hashtag-preview-tooltip-list li {
+  padding: 2px 0;
+}
+
+.hashtag-preview-tooltip-doc-link {
+  color: var(--syntax-link);
+  text-decoration: none;
+  font-size: var(--font-size-sm);
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hashtag-preview-tooltip-doc-link:hover {
+  text-decoration: underline;
+  color: var(--color-accent-text-hover);
+}
+
+/* ============================================
+     Wikilinks
+     ============================================ */
+
+.wikilink {
+  display: inline;
+  border-radius: var(--r-sm);
+  padding: 0 2px;
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+  white-space: nowrap;
+  user-select: none;
+}
+
+/* .wikilink-valid and .wikilink-broken share the link rules at the top. */
+
+/* Resolves (to the nearest same-named note) but matches several notes. */
+.wikilink-ambiguous {
+  color: var(--color-fg-link);
+  text-decoration-line: underline;
+  text-decoration-style: dotted;
+  text-decoration-thickness: 1px;
+  text-decoration-color: var(--accent-orange);
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.wikilink-loading {
+  color: var(--color-fg-subtle);
+  cursor: default;
+  text-decoration: none;
+}
+
+/* Inline embedded wikilinks (![[file]] inside text): a chip with a 12px
+   `file` codicon. Alone in a paragraph it renders as a document embed card
+   (wikilinkEmbedCard.ts, styled in shared/ui/embed-card.css). */
+.wikilink-embedded > .codicon {
+  margin-inline-end: var(--space-2);
+  vertical-align: -0.1em;
+}
+
+.wikilink-embed-host {
+  display: block;
+}
+
+/* The card is the paragraph's only content: drop ProseMirror's trailing
+   break so no empty line follows the card. */
+p:has(> .wikilink-embed-host) > br.ProseMirror-trailingBreak {
+  display: none;
+}
+
+/* Wikilink hover preview tooltip — container */
+.wikilink-preview-tooltip {
+  position: fixed;
+  z-index: var(--z-tooltip);
+  background: var(--color-bg-raised);
+  border: 1px solid var(--color-border);
+  border-radius: var(--r-md);
+  box-shadow: var(--elev-2);
+  padding: 10px 12px;
+  min-width: 200px;
+  max-width: 360px;
+  max-height: 320px;
+  overflow-y: auto;
+  font-family: inherit;
+  font-size: var(--font-size-base);
+  line-height: var(--lh-body);
+  color: var(--color-fg);
+}
+
+.wikilink-preview-tooltip-title {
+  font-weight: 600;
+  font-size: var(--font-size-base);
+  margin-bottom: 6px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-fg);
+}
+
+.wikilink-preview-tooltip-create,
+.wikilink-preview-tooltip-fix {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 3px 10px;
+  font-size: var(--font-size-sm);
+  color: var(--syntax-link);
+  border: 1px solid var(--color-border);
+  border-radius: var(--r-sm);
+  cursor: pointer;
+  background: transparent;
+  font-family: inherit;
+}
+
+.wikilink-preview-tooltip-create:hover,
+.wikilink-preview-tooltip-fix:hover {
+  background: var(--color-hover);
+}
+
+/* Prose element styling (p / headings / lists / code / table / blockquote / …)
+   lives in core/mdProse.css. The tooltip body carries `md-prose md-prose-compact`;
+   only the tooltip's own chrome (title, meta, refs, create button) remains here. */
+
+.wikilink-preview-tooltip-meta {
+  margin-top: 8px;
+  padding-top: 6px;
+  border-top: 1px solid var(--color-border);
+  font-size: var(--font-size-sm);
+  color: var(--color-fg-muted);
+}
+
+.wikilink-preview-tooltip-refs-title {
+  margin-top: 8px;
+  margin-bottom: 4px;
+  font-size: var(--font-size-sm);
+  color: var(--color-fg-muted);
+}
+
+.wikilink-preview-tooltip-refs-list {
+  margin: 0;
+  padding-left: 16px;
+  font-size: var(--font-size-sm);
+  line-height: var(--lh-base);
+}
+
+.wikilink-preview-tooltip-ref-link {
+  color: var(--syntax-link);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.wikilink-preview-tooltip-ref-link:hover {
+  text-decoration: underline;
+}
+
+.wikilink-preview-tooltip-broken {
+  border-color: var(--color-border-danger);
+}
+
+.wikilink-preview-tooltip-broken {
+  color: var(--color-danger);
+  font-style: italic;
+}
+
+/* Ambiguous wikilink: the name matches several notes; the tooltip lists
+   them so the link can be made explicit (src/shared/noteResolution.ts). */
+.wikilink-preview-tooltip-ambiguous {
+  color: var(--accent-orange);
+  font-size: var(--font-size-sm);
+  margin-bottom: 4px;
+}
+
+.wikilink-preview-tooltip-section-missing {
+  color: var(--color-fg-muted);
+  font-size: var(--font-size-sm);
+  font-style: italic;
+  margin-bottom: var(--space-4);
+}
+
+.wikilink-preview-tooltip-candidates {
+  list-style: none;
+  margin: 0 0 8px;
+  padding: 0;
+}
+
+.wikilink-preview-tooltip-pick {
+  display: block;
+  width: 100%;
+  margin-top: 2px;
+  padding: 2px 8px;
+  font-size: var(--font-size-sm);
+  font-family: var(--font-mono);
+  color: var(--syntax-link);
+  text-align: left;
+  border: 1px solid var(--color-border);
+  border-radius: var(--r-sm);
+  background: transparent;
+  cursor: pointer;
+}
+
+.wikilink-preview-tooltip-pick:hover {
+  background: var(--color-hover);
+}
+}

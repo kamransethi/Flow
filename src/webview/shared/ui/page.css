@@ -1,0 +1,38 @@
+/* Shared UI: full-page panel header and page intro (Settings, Skills
+   Library). The scrolling page body is .ui-setting-page (setting-row.css).
+   Tokens only. Block prefix: ui-. */
+
+@layer ui {
+.ui-page-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-16);
+  flex-shrink: 0;
+  padding: var(--space-12) var(--space-24);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.ui-page-header-title {
+  margin: 0;
+  font-size: var(--font-size-lg);
+  font-weight: var(--weight-semibold);
+  color: var(--color-fg);
+}
+
+.ui-page-intro {
+  padding-bottom: var(--space-4);
+}
+
+.ui-page-intro-title {
+  margin: 0;
+  font-size: var(--font-size-lg);
+  font-weight: var(--weight-semibold);
+  color: var(--color-fg);
+}
+
+.ui-page-intro-description {
+  margin: var(--space-4) 0 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-fg-muted);
+}
+}

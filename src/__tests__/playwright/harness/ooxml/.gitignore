@@ -1,0 +1,4 @@
+# @silurus/ooxml parser WASM + notices copied here by scripts/build-playwright-harness.js.
+# Build artifacts — never committed.
+*
+!.gitignore

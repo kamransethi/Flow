@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en" data-theme="dark" style="color-scheme:dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Visual Regression — Settings Panel</title>
+    <!-- Real compiled settings CSS, copied into _css/ by build-playwright-harness.js -->
+    <link rel="stylesheet" href="_css/settings.css" />
+    <style>
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        height: 100%;
+      }
+      /* VS Code CSS variable shims (settings chrome references these) */
+      :root {
+        --vscode-foreground: #d4d4d4;
+        --vscode-background: #1e1e1e;
+        --vscode-editor-background: #1e1e1e;
+        --vscode-sideBar-background: #252526;
+        --vscode-panel-background: #1e1e1e;
+        --vscode-input-background: #3c3c3c;
+        --vscode-input-foreground: #d4d4d4;
+        --vscode-input-border: #3c3c3c;
+        --vscode-focusBorder: #0078d4;
+        --vscode-button-background: #0e639c;
+        --vscode-button-foreground: #ffffff;
+        --vscode-descriptionForeground: #8a8a8a;
+        --vscode-errorForeground: #f48771;
+        --vscode-list-hoverBackground: #2a2d2e;
+        --vscode-list-activeSelectionBackground: #094771;
+        --vscode-widget-shadow: rgba(0, 0, 0, 0.36);
+      }
+      /* Stabilise snapshots. */
+      *,
+      *::before,
+      *::after {
+        animation: none !important;
+        transition: none !important;
+        caret-color: transparent !important;
+      }
+    </style>
+    <script>
+      const MOCK_SETTINGS = {
+        theme: "dark",
+        editorZoomLevel: 1,
+        editorWidth: 1920,
+        showSelectionToolbar: false,
+        defaultMarkdownViewer: "Flow",
+        tocMaxDepth: 3,
+        preserveHtmlComments: true,
+        developerMode: true,
+        compressTables: false,
+        trimBlankLines: false,
+        aiConnection: "ollama",
+        llmVisionProvider: "Ollama",
+        ideAgentModel: "",
+        ollamaModel: "mistral",
+        ollamaImageModel: "llava",
+        ollamaEndpoint: "http://localhost:11434",
+        mediaPathBase: "sameNameFolder",
+        mediaPath: "media",
+        "imageResize.skipWarning": false,
+        chromePath: "",
+        pandocPath: "",
+        pandocTemplatePath: "",
+        "indexer.enabled": true,
+        "indexer.indexedFileTypes": ".md, .csv, .txt, .html",
+        "indexer.skipHiddenFolders": true,
+        "knowledgeGraph.enabled": false,
+        "knowledgeGraph.embeddingModel": "nomic-embed-text",
+        "knowledgeGraph.rag.topK": 5,
+        "knowledgeGraph.rag.charsPerDoc": 2000,
+        "knowledgeGraph.rag.ftsSnippetTokens": 100,
+        "knowledgeGraph.rag.historyTurns": 5,
+      };
+
+      const MOCK_OVERRIDES = { editorZoomLevel: "workspace" };
+
+      // window.__harnessSemantic (off|downloading|indexing|ready|error) picks
+      // the semantic index status; window.__harnessTheme = "light" switches
+      // the Flow theme (spec 165). Set by the spec through addInitScript.
+      const PARAMS = new Map([
+        ["semantic", window.__harnessSemantic],
+        ["theme", window.__harnessTheme],
+      ]);
+      const SEMANTIC_BASE = {
+        files: 0,
+        chunks: 0,
+        sizeBytes: 0,
+        model: "Xenova/all-MiniLM-L6-v2",
+      };
+      const SEMANTIC_STATES = {
+        off: { phase: "off" },
+        downloading: {
+          phase: "downloading",
+          downloadedBytes: 9961472,
+          totalBytes: 25165824,
+        },
+        indexing: { phase: "indexing", indexDone: 412, indexTotal: 1180 },
+        ready: {
+          phase: "ready",
+          files: 1180,
+          chunks: 9342,
+          sizeBytes: 15309210,
+          updatedAt: "2026-11-14T15:30:00Z",
+        },
+        error: {
+          phase: "error",
+          error: "The model download failed: the server returned 503.",
+        },
+      };
+      const SEMANTIC_STATUS = {
+        ...SEMANTIC_BASE,
+        ...(SEMANTIC_STATES[PARAMS.get("semantic") || "off"] ||
+          SEMANTIC_STATES.off),
+      };
+      if (PARAMS.get("semantic")) MOCK_SETTINGS["indexer.semantic.enabled"] =
+        SEMANTIC_STATUS.phase !== "off";
+      const THEME = PARAMS.get("theme") === "light" ? "light" : "dark";
+      MOCK_SETTINGS.theme = THEME;
+      document.documentElement.dataset.theme = THEME;
+      document.documentElement.style.colorScheme = THEME;
+
+      window.__postedMessages = [];
+      window.acquireVsCodeApi = function () {
+        return {
+          postMessage(message) {
+            window.__postedMessages.push(message);
+            if (message.type === "settings.getAllSettings") {
+              window.setTimeout(() => {
+                window.dispatchEvent(
+                  new MessageEvent("message", {
+                    data: {
+                      type: "settings.allSettingsData",
+                      settings: MOCK_SETTINGS,
+                      overrides: MOCK_OVERRIDES,
+                    },
+                  }),
+                );
+              }, 0);
+            }
+            if (message.type === "semantic.getStatus") {
+              window.setTimeout(() => {
+                window.dispatchEvent(
+                  new MessageEvent("message", {
+                    data: { type: "semantic.status", ...SEMANTIC_STATUS },
+                  }),
+                );
+              }, 0);
+            }
+            if (message.type === "updateSetting") {
+              MOCK_SETTINGS[message.key] = message.value;
+            }
+          },
+          getState() {
+            return undefined;
+          },
+          setState() {},
+        };
+      };
+    </script>
+  </head>
+  <body data-theme="dark">
+    <div id="settings-root"></div>
+    <script>
+      document.body.dataset.theme = THEME;
+    </script>
+    <script src="settings-harness.js"></script>
+  </body>
+</html>

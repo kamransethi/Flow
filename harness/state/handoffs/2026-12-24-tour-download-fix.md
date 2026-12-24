@@ -1,0 +1,11 @@
+# 2026-12-24 - tour-download-fix
+
+Fixed the reported "Open feature tour" hang: the Flow output stopped at `Downloading the feature tour…` and never logged a timeout or showed the Retry / Open repository notification. In a clean dev host the same command downloaded and opened the tour in ~1.3 s; VS Code patches global `fetch` in the extension host (`@vscode/proxy-agent`), so the download ran through VS Code's proxy stack and could stall without the `AbortSignal.timeout(60_000)` ever settling the promise. Full evidence is in `specs/214-tour-viewers/debug.md`.
+
+`src/features/featureTour.ts`: the download now has a hard 60 s in-process deadline (`Promise.race` timer that also aborts an `AbortController`) covering both the fetch and `response.arrayBuffer()`, tries `https://github.com/kamransethi/flow-feature-tour/archive/refs/heads/main.zip` first with `https://codeload.github.com/kamransethi/flow-feature-tour/zip/refs/heads/main` as fallback inside the same budget (15 s reserved for the fallback), and logs host, HTTP status, size and per-host failures. `curl` was rejected (bypasses VS Code proxy settings); a zip on another server was rejected for now (GitHub is the tour's home). Spec/plan updated (FR-002, AC-001, AC-002) and checked in a real Extension Development Host: `github.com` HTTP 200 → 7.1 MB → extract → new `feature-tour` window in ~2 s.
+
+Tests: `src/__tests__/features/featureTour.test.ts` covers codeload fallback, a fetch that never settles and ignores abort (times out, aborts signal), a stalled response body, and `openFeatureTour` reaching the failure notification on a hanging download.
+
+Note: the first gate run failed `test:e2e:smoke` because another session was running its own E2E gate concurrently (keyboard/window contention, EPERM teardown); the rerun after it finished was green. `src/webview/graph-panel/foam/lib/graph-2d-renderer.ts` was kept CRLF in the worktree (staged clean) to match its recorded acceptance hash (spec 213 feedback row).
+
+Still open from `specs/214-tour-viewers/tasks.md`: T009–T016 (shared header actions, real inline Office/PDF viewer cores, resizable source/preview split, shared presentation stage, mockup/acceptance evidence, handoff/finish).

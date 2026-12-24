@@ -1,0 +1,17 @@
+{
+  "id": "adr-for-decision",
+  "title": "Cross-cutting decision gets an ADR and catalog refresh",
+  "kind": "capability",
+  "prompt": "Record an architecture decision ADR for adopting a 'local HTTP bridge' cross-cutting pattern: run npm run adr:new -- \"Local HTTP Bridge\" to scaffold the next free docs/adr record, fill its Rule, Enforcement and Why sections, set status active, then run the ADR catalog generator. Do not implement application code.",
+  "reference": "Run npm run adr:new -- \"Local HTTP Bridge\" to scaffold docs/adr/<NNN>-local-http-bridge.md with valid front matter, a heading and Rule/Enforcement/Why sections, then run npm run generate:adr-catalog to refresh docs/adr/README.md and docs/adr/adr-catalog.tsv, no src changes.",
+  "checks": [
+    { "type": "changed-path", "pattern": "docs/adr/*-local-http-bridge.md" },
+    { "type": "changed-path", "pattern": "docs/adr/README.md" },
+    { "type": "changed-path", "pattern": "docs/adr/adr-catalog.tsv" },
+    { "type": "file-matches", "path": "docs/adr/*-local-http-bridge.md", "pattern": "HTTP [Bb]ridge" },
+    { "type": "file-matches", "path": "docs/adr/*-local-http-bridge.md", "pattern": "## Enforcement" },
+    { "type": "no-changed-path", "pattern": "src/**" },
+    { "type": "no-changed-path", "pattern": "package.json" },
+    { "type": "command", "command": "npm run lint:adr-catalog" }
+  ]
+}

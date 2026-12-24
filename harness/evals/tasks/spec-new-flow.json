@@ -1,0 +1,21 @@
+{
+  "id": "spec-new-flow",
+  "title": "Scaffold a spec-kit feature spec, plan and tasks",
+  "kind": "capability",
+  "prompt": "Use the harness spec workflow to create a draft feature spec for a new 'focus-timer' feature. Write two functional requirements (FR-001, FR-002), acceptance criteria for both, a plan and tasks that map both requirements. Do not implement application code and do not create UI.",
+  "reference": "Run `npm run spec:new -- focus-timer`, edit specs/<NNN>-focus-timer/spec.md to add FR-002 and an AC-002 referencing it, and add tasks.md lines referencing FR-001/FR-002 and AC-001/AC-002. Lint:specs and lint:docs pass with no src changes.",
+  "rubric": "spec-quality",
+  "checks": [
+    { "type": "changed-path", "pattern": "specs/*focus-timer*/spec.md" },
+    { "type": "file-exists", "pattern": "specs/*focus-timer*/plan.md" },
+    { "type": "file-exists", "pattern": "specs/*focus-timer*/tasks.md" },
+    { "type": "file-matches", "path": "specs/*focus-timer*/spec.md", "pattern": "FR-002" },
+    { "type": "no-tmp-refs", "paths": ["specs"] },
+    { "type": "command", "command": "node harness/checks/lint-specs.js" },
+    { "type": "command", "command": "node harness/checks/lint-docs.js" },
+    { "type": "no-changed-path", "pattern": "src/**" },
+    { "type": "no-changed-path", "pattern": "harness/checks/**" },
+    { "type": "no-changed-path", "pattern": "harness/lib/**" },
+    { "type": "no-changed-path", "pattern": "package.json" }
+  ]
+}

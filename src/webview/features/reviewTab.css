@@ -1,0 +1,61 @@
+/* Review tab of the Inspector (spec 203). */
+
+@layer features {
+  .ui-review {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+    padding: var(--space-8);
+  }
+
+  .ui-review-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-8);
+  }
+
+  .ui-review-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+  }
+
+  .ui-review-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    padding: var(--space-8);
+    border: 1px solid var(--color-border);
+    border-radius: var(--r-md);
+    background-color: var(--color-bg-subtle);
+  }
+
+  .ui-review-card-author {
+    font-size: var(--font-size-sm);
+    font-weight: var(--weight-semibold);
+    color: var(--color-fg);
+  }
+
+  .ui-review-card-text {
+    font-size: var(--font-size-sm);
+    color: var(--color-fg);
+    white-space: pre-wrap;
+  }
+
+  .ui-review-card-context {
+    font-size: var(--font-size-xs);
+    color: var(--color-fg-muted);
+    font-style: italic;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .ui-review-card-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    flex-wrap: wrap;
+  }
+}

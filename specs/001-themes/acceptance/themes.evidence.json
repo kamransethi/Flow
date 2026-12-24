@@ -1,0 +1,259 @@
+{
+  "version": 2,
+  "checklist": "specs/001-themes/acceptance/themes.md",
+  "spec": "specs/001-themes/spec.md",
+  "verifiedAt": "2026-12-23T19:32:17.449Z",
+  "items": {
+    "cupertino-crisp — Cupertino Crisp": {
+      "check": "npx playwright test src/__tests__/playwright/themes.spec.ts",
+      "screenshot": "specs/001-themes/acceptance/themes/cupertino-crisp.png",
+      "sha256": "cc1e829c014864d925c3d9a27f5bf6a8011bc3496f54c63e0f6f5547b0935e05",
+      "change": "Add Cupertino Crisp Light/Dark tokens, accessible accent ink and cool syntax palette to the production editor",
+      "surface": "src/webview/shared/themes/theme-cupertino-crisp.css`, `src/shared/flowThemePresets.ts`, `src/webview/shared/themes/flow-light.css`, `src/webview/shared/themes/flow-dark.css`, `src/webview/shared/themes/code.css`, `src/webview/editor.prose.css",
+      "surfaceHashes": {
+        "src/webview/shared/themes/theme-cupertino-crisp.css": "73330535d90fd88119912bb64bc1de4d3dc6185aa0db41f02931b347b4a12c61",
+        "src/shared/flowThemePresets.ts": "33ac657cac6f7cfb2075982719db07992fa215062e2b3dae1c88e870092d1b8e",
+        "src/webview/shared/themes/flow-light.css": "4d3d4783233d035a594fa650bc48dad634fa04b909eceea25fd4b529063dbe30",
+        "src/webview/shared/themes/flow-dark.css": "06e86036e7f1383ee6cba1d250a9febf7ccf422ad9c4b666d91d740fb9624d41",
+        "src/webview/shared/themes/code.css": "ae735cdc2de682ff51e0eab04e6c5f93f1a91ebb3349b3f12542ffe2853b59e6",
+        "src/webview/editor.prose.css": "9814c3b7b0ebc0709afba2e749888f18d643ff096f44b50424ed733f51188d74"
+      },
+      "required": [
+        "Light core palette matches spec: Canvas #FFFFFF, Surface #F5F5F7, Border #E5E5EA, Text #1D1D1F, Muted #86868B, Accent #0071E3.",
+        "Dark core palette matches spec: Canvas #1C1C1E, Surface #2C2C2E, Border #38383A, Text #F5F5F7, Muted #98989D, Accent #0A84FF.",
+        "Light and Dark on-accent and text accent pairs pass 4.5:1; production captions use an accessible muted ink derived from #86868B / #98989D.",
+        "Production editor screenshot shows the Light and Dark palettes on headings, body, link, quote, inline code, code syntax, task check and table with `data-theme-preset=\"cupertino-crisp\"`."
+      ],
+      "exitCode": 0
+    },
+    "executive-navy — Executive Navy": {
+      "check": "npx playwright test src/__tests__/playwright/themes.spec.ts",
+      "screenshot": "specs/001-themes/acceptance/themes/executive-navy.png",
+      "sha256": "afd922d5d49aaac601f82da79fed9aa9111f759d79ae51091285759db0f65083",
+      "change": "Add Executive Navy Light/Dark tokens, accessible accent ink and cool syntax palette to the production editor",
+      "surface": "src/webview/shared/themes/theme-executive-navy.css`, `src/shared/flowThemePresets.ts`, `src/webview/shared/themes/flow-light.css`, `src/webview/shared/themes/flow-dark.css`, `src/webview/shared/themes/code.css`, `src/webview/editor.prose.css",
+      "surfaceHashes": {
+        "src/webview/shared/themes/theme-executive-navy.css": "843d918a3a6a7d5fbf59550cfd9667287a3b3ee605b88c8a0070e5478a8b7aff",
+        "src/shared/flowThemePresets.ts": "33ac657cac6f7cfb2075982719db07992fa215062e2b3dae1c88e870092d1b8e",
+        "src/webview/shared/themes/flow-light.css": "4d3d4783233d035a594fa650bc48dad634fa04b909eceea25fd4b529063dbe30",
+        "src/webview/shared/themes/flow-dark.css": "06e86036e7f1383ee6cba1d250a9febf7ccf422ad9c4b666d91d740fb9624d41",
+        "src/webview/shared/themes/code.css": "ae735cdc2de682ff51e0eab04e6c5f93f1a91ebb3349b3f12542ffe2853b59e6",
+        "src/webview/editor.prose.css": "9814c3b7b0ebc0709afba2e749888f18d643ff096f44b50424ed733f51188d74"
+      },
+      "required": [
+        "Light core palette matches spec: Canvas #F8F9FA, Surface #EDF1F5, Border #D8E0E8, Text #051C2C, Muted #52606D, Accent #2251FF.",
+        "Dark core palette matches spec: Canvas #051C2C, Surface #0A2A40, Border #163E59, Text #F0F4F8, Muted #829AB1, Accent #4D7CFF.",
+        "Light and Dark on-accent and text accent pairs pass 4.5:1; production captions use an accessible muted ink derived from #52606D / #829AB1.",
+        "Production editor screenshot shows the Light and Dark palettes on headings, body, link, quote, inline code, code syntax, task check and table with `data-theme-preset=\"executive-navy\"`."
+      ],
+      "exitCode": 0
+    },
+    "warm-editorial — Warm Editorial": {
+      "check": "npx playwright test src/__tests__/playwright/themes.spec.ts",
+      "screenshot": "specs/001-themes/acceptance/themes/warm-editorial.png",
+      "sha256": "1c15f7a7df9ff2362caa35d5695a215896ea7ff1f1fae8a038a6af2b87292fb8",
+      "change": "Add Warm Editorial Light/Dark tokens, accessible #965743 accent ink, white on-accent ink and warm syntax palette to the production editor",
+      "surface": "src/webview/shared/themes/theme-warm-editorial.css`, `src/shared/flowThemePresets.ts`, `src/webview/shared/themes/flow-light.css`, `src/webview/shared/themes/flow-dark.css`, `src/webview/shared/themes/code.css`, `src/webview/editor.prose.css",
+      "surfaceHashes": {
+        "src/webview/shared/themes/theme-warm-editorial.css": "2866e8995436863866dae2171070d12a47c597d36f92bf0b2ed6d973228cc70e",
+        "src/shared/flowThemePresets.ts": "33ac657cac6f7cfb2075982719db07992fa215062e2b3dae1c88e870092d1b8e",
+        "src/webview/shared/themes/flow-light.css": "4d3d4783233d035a594fa650bc48dad634fa04b909eceea25fd4b529063dbe30",
+        "src/webview/shared/themes/flow-dark.css": "06e86036e7f1383ee6cba1d250a9febf7ccf422ad9c4b666d91d740fb9624d41",
+        "src/webview/shared/themes/code.css": "ae735cdc2de682ff51e0eab04e6c5f93f1a91ebb3349b3f12542ffe2853b59e6",
+        "src/webview/editor.prose.css": "9814c3b7b0ebc0709afba2e749888f18d643ff096f44b50424ed733f51188d74"
+      },
+      "required": [
+        "Light core palette matches spec: Canvas #FAF7F5, Surface #F2ECE7, Border #E4DBD3, Text #2C2A29, Muted #7A726D, Accent #C86D51.",
+        "Dark core palette matches spec: Canvas #1E1B1A, Surface #292524, Border #3A3432, Text #EAE3DD, Muted #9E938C, Accent #E0896E.",
+        "Warm Editorial Light uses #965743 for accent text (#C86D51 stays on fills and rules); both modes use #FFFFFF on-accent ink on the solid action fill, all >= 4.5:1.",
+        "Production editor screenshot shows the Light and Dark palettes on headings, body, link, quote, inline code, code syntax, task check and table with `data-theme-preset=\"warm-editorial\"`."
+      ],
+      "exitCode": 0
+    },
+    "obsidian-craft — Obsidian Craft": {
+      "check": "npx playwright test src/__tests__/playwright/themes.spec.ts",
+      "screenshot": "specs/001-themes/acceptance/themes/obsidian-craft.png",
+      "sha256": "b31e579d2b06a52565c00ed05d9643911d45834482dcc20fbe4981a4d52706fa",
+      "change": "Add Obsidian Craft Light/Dark tokens, accessible indigo accent ink and precision-cool syntax palette to the production editor",
+      "surface": "src/webview/shared/themes/theme-obsidian-craft.css`, `src/shared/flowThemePresets.ts`, `src/webview/shared/themes/flow-light.css`, `src/webview/shared/themes/flow-dark.css`, `src/webview/shared/themes/code.css`, `src/webview/editor.prose.css",
+      "surfaceHashes": {
+        "src/webview/shared/themes/theme-obsidian-craft.css": "e07e7197af34f512ec526cefe971380eb08c8e67e2dceb64f5c127fa3cf93f17",
+        "src/shared/flowThemePresets.ts": "33ac657cac6f7cfb2075982719db07992fa215062e2b3dae1c88e870092d1b8e",
+        "src/webview/shared/themes/flow-light.css": "4d3d4783233d035a594fa650bc48dad634fa04b909eceea25fd4b529063dbe30",
+        "src/webview/shared/themes/flow-dark.css": "06e86036e7f1383ee6cba1d250a9febf7ccf422ad9c4b666d91d740fb9624d41",
+        "src/webview/shared/themes/code.css": "ae735cdc2de682ff51e0eab04e6c5f93f1a91ebb3349b3f12542ffe2853b59e6",
+        "src/webview/editor.prose.css": "9814c3b7b0ebc0709afba2e749888f18d643ff096f44b50424ed733f51188d74"
+      },
+      "required": [
+        "Light core palette matches spec: Canvas #FAFAFA, Surface #F0F1F4, Border #E2E4E9, Text #18191D, Muted #6C707E, Accent #5E6AD2.",
+        "Dark core palette matches spec: Canvas #0F1012, Surface #18191D, Border #272930, Text #E2E4E9, Muted #8A8F9E, Accent #737FE6.",
+        "Light and Dark on-accent and text accent pairs pass 4.5:1; production captions use an accessible muted ink derived from #6C707E / #8A8F9E.",
+        "Production editor screenshot shows the Light and Dark palettes on headings, body, link, quote, inline code, code syntax, task check and table with `data-theme-preset=\"obsidian-craft\"`."
+      ],
+      "exitCode": 0
+    },
+    "nordic-paper — Nordic Paper": {
+      "check": "npx playwright test src/__tests__/playwright/themes.spec.ts",
+      "screenshot": "specs/001-themes/acceptance/themes/nordic-paper.png",
+      "sha256": "ddd6d833b50acab2f38d8274521f56c4747ebb4da09307f187301081b182903d",
+      "change": "Add Nordic Paper Light/Dark tokens, accessible #316F85 accent ink, white on-accent ink and paper syntax palette to the production editor",
+      "surface": "src/webview/shared/themes/theme-nordic-paper.css`, `src/shared/flowThemePresets.ts`, `src/webview/shared/themes/flow-light.css`, `src/webview/shared/themes/flow-dark.css`, `src/webview/shared/themes/code.css`, `src/webview/editor.prose.css",
+      "surfaceHashes": {
+        "src/webview/shared/themes/theme-nordic-paper.css": "bffc595aa68962eeeef132964a7684dff59ba1c1868de28d1689b9a4a6f24550",
+        "src/shared/flowThemePresets.ts": "33ac657cac6f7cfb2075982719db07992fa215062e2b3dae1c88e870092d1b8e",
+        "src/webview/shared/themes/flow-light.css": "4d3d4783233d035a594fa650bc48dad634fa04b909eceea25fd4b529063dbe30",
+        "src/webview/shared/themes/flow-dark.css": "06e86036e7f1383ee6cba1d250a9febf7ccf422ad9c4b666d91d740fb9624d41",
+        "src/webview/shared/themes/code.css": "ae735cdc2de682ff51e0eab04e6c5f93f1a91ebb3349b3f12542ffe2853b59e6",
+        "src/webview/editor.prose.css": "9814c3b7b0ebc0709afba2e749888f18d643ff096f44b50424ed733f51188d74"
+      },
+      "required": [
+        "Light core palette matches spec: Canvas #F7F6F3, Surface #EFECE6, Border #E3DFD7, Text #37352F, Muted #787774, Accent #2EAADC.",
+        "Dark core palette matches spec: Canvas #191919, Surface #222222, Border #303030, Text #D4D4D4, Muted #8A8A8A, Accent #45B8E8.",
+        "Nordic Paper Light uses #316F85 accent text (#2EAADC stays on fills/rules); the solid action fill uses #FFFFFF on-accent ink, all >= 4.5:1 for text.",
+        "Production editor screenshot shows the Light and Dark palettes on headings, body, link, quote, inline code, code syntax, task check and table with `data-theme-preset=\"nordic-paper\"`."
+      ],
+      "exitCode": 0
+    },
+    "fintech-slate — Fintech Slate": {
+      "check": "npx playwright test src/__tests__/playwright/themes.spec.ts",
+      "screenshot": "specs/001-themes/acceptance/themes/fintech-slate.png",
+      "sha256": "90e23f3a0a837532708c324f95d3983d6c407345329da1e30cb95b34167a5266",
+      "change": "Add Fintech Slate Light/Dark tokens, accessible blurple accent ink and technical syntax palette to the production editor",
+      "surface": "src/webview/shared/themes/theme-fintech-slate.css`, `src/shared/flowThemePresets.ts`, `src/webview/shared/themes/flow-light.css`, `src/webview/shared/themes/flow-dark.css`, `src/webview/shared/themes/code.css`, `src/webview/editor.prose.css",
+      "surfaceHashes": {
+        "src/webview/shared/themes/theme-fintech-slate.css": "389b14a13677270812df27e1c39fb6da743c1790f02adc3cda99c442ae621cd7",
+        "src/shared/flowThemePresets.ts": "33ac657cac6f7cfb2075982719db07992fa215062e2b3dae1c88e870092d1b8e",
+        "src/webview/shared/themes/flow-light.css": "4d3d4783233d035a594fa650bc48dad634fa04b909eceea25fd4b529063dbe30",
+        "src/webview/shared/themes/flow-dark.css": "06e86036e7f1383ee6cba1d250a9febf7ccf422ad9c4b666d91d740fb9624d41",
+        "src/webview/shared/themes/code.css": "ae735cdc2de682ff51e0eab04e6c5f93f1a91ebb3349b3f12542ffe2853b59e6",
+        "src/webview/editor.prose.css": "9814c3b7b0ebc0709afba2e749888f18d643ff096f44b50424ed733f51188d74"
+      },
+      "required": [
+        "Light core palette matches spec: Canvas #F6F9FC, Surface #EBF1F6, Border #D8E2EC, Text #0A2540, Muted #425466, Accent #635BFF.",
+        "Dark core palette matches spec: Canvas #0A2540, Surface #113254, Border #1E466E, Text #F6F9FC, Muted #8FA6BC, Accent #7A73FF.",
+        "Accent text is #534EEF in Light and #948FFE in Dark with #FFFFFF on-accent ink; all text and syntax pairs pass 4.5:1.",
+        "Production editor screenshot shows the Light and Dark palettes on headings, body, link, quote, inline code, code syntax, task check and table with `data-theme-preset=\"fintech-slate\"`."
+      ],
+      "exitCode": 0
+    },
+    "monochrome-void — Monochrome Void": {
+      "check": "npx playwright test src/__tests__/playwright/themes.spec.ts",
+      "screenshot": "specs/001-themes/acceptance/themes/monochrome-void.png",
+      "sha256": "2a8e969bf8a152282e1e5a3249b33dfaccb8a05ddba71a25ed1ad82a37090706",
+      "change": "Add Monochrome Void Light/Dark tokens, accessible accent ink and stark syntax palette to the production editor",
+      "surface": "src/webview/shared/themes/theme-monochrome-void.css`, `src/shared/flowThemePresets.ts`, `src/webview/shared/themes/flow-light.css`, `src/webview/shared/themes/flow-dark.css`, `src/webview/shared/themes/code.css`, `src/webview/editor.prose.css",
+      "surfaceHashes": {
+        "src/webview/shared/themes/theme-monochrome-void.css": "4e53de48ee37bde1fe8ad0facfda3ad482d9697f2d92ed0e5776292165b64176",
+        "src/shared/flowThemePresets.ts": "33ac657cac6f7cfb2075982719db07992fa215062e2b3dae1c88e870092d1b8e",
+        "src/webview/shared/themes/flow-light.css": "4d3d4783233d035a594fa650bc48dad634fa04b909eceea25fd4b529063dbe30",
+        "src/webview/shared/themes/flow-dark.css": "06e86036e7f1383ee6cba1d250a9febf7ccf422ad9c4b666d91d740fb9624d41",
+        "src/webview/shared/themes/code.css": "ae735cdc2de682ff51e0eab04e6c5f93f1a91ebb3349b3f12542ffe2853b59e6",
+        "src/webview/editor.prose.css": "9814c3b7b0ebc0709afba2e749888f18d643ff096f44b50424ed733f51188d74"
+      },
+      "required": [
+        "Light core palette matches spec: Canvas #FFFFFF, Surface #F4F4F5, Border #E4E4E7, Text #09090B, Muted #71717A, Accent #0070F3.",
+        "Dark core palette matches spec: Canvas #000000, Surface #111111, Border #262626, Text #EDEDED, Muted #888888, Accent #3291FF.",
+        "Light and Dark on-accent and text accent pairs pass 4.5:1; production captions use an accessible muted ink derived from #71717A / #888888.",
+        "Production editor screenshot shows the Light and Dark palettes on headings, body, link, quote, inline code, code syntax, task check and table with `data-theme-preset=\"monochrome-void\"`."
+      ],
+      "exitCode": 0
+    },
+    "emerald-strategy — Emerald Strategy": {
+      "check": "npx playwright test src/__tests__/playwright/themes.spec.ts",
+      "screenshot": "specs/001-themes/acceptance/themes/emerald-strategy.png",
+      "sha256": "0ba5bfb698782317a5c0d7191fac9c7d4e98af741d03b6c123b1054e0228939f",
+      "change": "Add Emerald Strategy Light/Dark tokens, accessible emerald accent ink and analytical syntax palette to the production editor",
+      "surface": "src/webview/shared/themes/theme-emerald-strategy.css`, `src/shared/flowThemePresets.ts`, `src/webview/shared/themes/flow-light.css`, `src/webview/shared/themes/flow-dark.css`, `src/webview/shared/themes/code.css`, `src/webview/editor.prose.css",
+      "surfaceHashes": {
+        "src/webview/shared/themes/theme-emerald-strategy.css": "2cefa8da81aa5d56b4d155567c35efb977a7616e45edeab42e398aa53a2ebedc",
+        "src/shared/flowThemePresets.ts": "33ac657cac6f7cfb2075982719db07992fa215062e2b3dae1c88e870092d1b8e",
+        "src/webview/shared/themes/flow-light.css": "4d3d4783233d035a594fa650bc48dad634fa04b909eceea25fd4b529063dbe30",
+        "src/webview/shared/themes/flow-dark.css": "06e86036e7f1383ee6cba1d250a9febf7ccf422ad9c4b666d91d740fb9624d41",
+        "src/webview/shared/themes/code.css": "ae735cdc2de682ff51e0eab04e6c5f93f1a91ebb3349b3f12542ffe2853b59e6",
+        "src/webview/editor.prose.css": "9814c3b7b0ebc0709afba2e749888f18d643ff096f44b50424ed733f51188d74"
+      },
+      "required": [
+        "Light core palette matches spec: Canvas #FFFFFF, Surface #F2F6F4, Border #DCE6E1, Text #1F2937, Muted #5C6B64, Accent #005B41.",
+        "Dark core palette matches spec: Canvas #0D1B17, Surface #142923, Border #224037, Text #ECF3F0, Muted #88A096, Accent #10B981.",
+        "The solid action fill uses #FFFFFF on-accent ink; all text, accent and syntax pairs pass 4.5:1 in both modes.",
+        "Production editor screenshot shows the Light and Dark palettes on headings, body, link, quote, inline code, code syntax, task check and table with `data-theme-preset=\"emerald-strategy\"`."
+      ],
+      "exitCode": 0
+    },
+    "rose-lumiere — Rosé Lumière": {
+      "check": "npx playwright test src/__tests__/playwright/themes.spec.ts",
+      "screenshot": "specs/001-themes/acceptance/themes/rose-lumiere.png",
+      "sha256": "376e725ca20c599d1bf16ea8946d757096bd427417b1906ade1886a2229e1010",
+      "change": "Add Rosé Lumière Light/Dark tokens, accessible #9C4A61/#E87A93 accent inks, white on-accent ink and warm editorial syntax palette to the production editor",
+      "surface": "src/webview/shared/themes/theme-rose-lumiere.css`, `src/shared/flowThemePresets.ts`, `src/webview/shared/themes/flow-light.css`, `src/webview/shared/themes/flow-dark.css`, `src/webview/shared/themes/code.css`, `src/webview/editor.prose.css",
+      "surfaceHashes": {
+        "src/webview/shared/themes/theme-rose-lumiere.css": "d7ee3ebc1f31a392a66e0a0322fc0d360fea41f324d002e5cf340ee238bd2b72",
+        "src/shared/flowThemePresets.ts": "33ac657cac6f7cfb2075982719db07992fa215062e2b3dae1c88e870092d1b8e",
+        "src/webview/shared/themes/flow-light.css": "4d3d4783233d035a594fa650bc48dad634fa04b909eceea25fd4b529063dbe30",
+        "src/webview/shared/themes/flow-dark.css": "06e86036e7f1383ee6cba1d250a9febf7ccf422ad9c4b666d91d740fb9624d41",
+        "src/webview/shared/themes/code.css": "ae735cdc2de682ff51e0eab04e6c5f93f1a91ebb3349b3f12542ffe2853b59e6",
+        "src/webview/editor.prose.css": "9814c3b7b0ebc0709afba2e749888f18d643ff096f44b50424ed733f51188d74"
+      },
+      "required": [
+        "Light core palette matches spec: Canvas #FCF8F8, Surface #F5ECEE, Border #E8D8DC, Text #2E1F24, Muted #7E686F, Accent #C95D76.",
+        "Dark core palette matches spec: Canvas #1B1416, Surface #261C1F, Border #3B2B30, Text #F4EBEF, Muted #A38B93, Accent #E87A93.",
+        "Rosé Lumière Light uses #9C4A61 for accent text (#C95D76 stays on fills and rules); both modes use #FFFFFF on-accent ink on the solid action fill, all >= 4.5:1.",
+        "Production editor screenshot shows the Light and Dark palettes on headings, body, link, quote, inline code, code syntax, task check and table with `data-theme-preset=\"rose-lumiere\"`."
+      ],
+      "exitCode": 0
+    },
+    "lavender-atelier — Lavender Atelier": {
+      "check": "npx playwright test src/__tests__/playwright/themes.spec.ts",
+      "screenshot": "specs/001-themes/acceptance/themes/lavender-atelier.png",
+      "sha256": "54206223241f691ed977c2b87f93db7577b2233601302310a780849ea6b7a147",
+      "change": "Add Lavender Atelier Light/Dark tokens, accessible #6E46D4/#A78BFA accent inks, white on-accent ink and cool botanical syntax palette to the production editor",
+      "surface": "src/webview/shared/themes/theme-lavender-atelier.css`, `src/shared/flowThemePresets.ts`, `src/webview/shared/themes/flow-light.css`, `src/webview/shared/themes/flow-dark.css`, `src/webview/shared/themes/code.css`, `src/webview/editor.prose.css",
+      "surfaceHashes": {
+        "src/webview/shared/themes/theme-lavender-atelier.css": "2da9c3fe2c7beeb1bbab6b6d11e6770ac2dc9b09e430eb8ba1ce8a780d2e11d6",
+        "src/shared/flowThemePresets.ts": "33ac657cac6f7cfb2075982719db07992fa215062e2b3dae1c88e870092d1b8e",
+        "src/webview/shared/themes/flow-light.css": "4d3d4783233d035a594fa650bc48dad634fa04b909eceea25fd4b529063dbe30",
+        "src/webview/shared/themes/flow-dark.css": "06e86036e7f1383ee6cba1d250a9febf7ccf422ad9c4b666d91d740fb9624d41",
+        "src/webview/shared/themes/code.css": "ae735cdc2de682ff51e0eab04e6c5f93f1a91ebb3349b3f12542ffe2853b59e6",
+        "src/webview/editor.prose.css": "9814c3b7b0ebc0709afba2e749888f18d643ff096f44b50424ed733f51188d74"
+      },
+      "required": [
+        "Light core palette matches spec: Canvas #FAF8FC, Surface #F1ECF7, Border #E1D8EB, Text #241E30, Muted #6E6580, Accent #8A5CF5.",
+        "Dark core palette matches spec: Canvas #16141C, Surface #201D29, Border #322D40, Text #ECE8F4, Muted #968CA8, Accent #A78BFA.",
+        "Lavender Atelier Light uses #6E46D4 for accent text (#8A5CF5 stays on fills and rules); both modes use #FFFFFF on-accent ink on the solid action fill, all >= 4.5:1.",
+        "Production editor screenshot shows the Light and Dark palettes on headings, body, link, quote, inline code, code syntax, task check and table with `data-theme-preset=\"lavender-atelier\"`."
+      ],
+      "exitCode": 0
+    },
+    "theme-switcher — Status-bar theme switcher": {
+      "check": "npx playwright test src/__tests__/playwright/themes.spec.ts",
+      "screenshot": "specs/001-themes/acceptance/themes/theme-switcher.png",
+      "sha256": "ca3578f0432061b02ddf50345ef0c4886c07934343880c68611133125e0051a8",
+      "change": "Share one Flow status bar across the Markdown editor, Office, PDF, spreadsheet, diagram viewer, BPMN, drawing, HTML outline, Graph and `.ofk` file editor with a Theme swatch-card picker, one sun/moon Light/Dark toggle and the host status items moved out of the native VS Code status bar",
+      "surface": "src/webview/shared/flowStatusbar.ts`, `src/webview/shared/ui/flow-statusbar.css`, `src/webview/components/FlowStatusbar.tsx`, `src/webview/chrome/editorStatusbar.ts`, `src/webview/chrome/editorShell.css`, `src/editor/flowChromeBridge.ts`, `src/editor/handlers/flowChromeHandler.ts`, `src/webview/core/uiDomPanels.ts`, `src/webview/components/PanelShell.tsx`, `src/webview/office-panel/officeChrome.ts`, `src/webview/features/ofkFileEditor.ts`, `src/shared/flowStatusbar.ts`, `src/shared/flowThemePresets.ts`, `src/webview/icons/phosphorIcons.ts",
+      "surfaceHashes": {
+        "src/webview/shared/flowStatusbar.ts": "e3556e30b5d36d619195eee958cada05c05e70386b6b0c731642165cb941b4fd",
+        "src/webview/shared/ui/flow-statusbar.css": "94dd3daaf43b6069d221c2fbab430c8cdbb74cdc0201786ecce49d3c5f70bd57",
+        "src/webview/components/FlowStatusbar.tsx": "ee83a2d654512572366397a0dafd93608ea35354dd3a9b68d57ecdc36dce0e0c",
+        "src/webview/chrome/editorStatusbar.ts": "e741887ad3fb4771881166742c28f48c03952dae67a60a3d104f6f9508e7fe74",
+        "src/webview/chrome/editorShell.css": "63c39850fb58276009c9b5f0b88b4d97e053b89609c85558e9d7adcbdc8ea14d",
+        "src/editor/flowChromeBridge.ts": "0637d0487c63099236813e500552a1feb7663a6b6e4f6996538dac541cf1619b",
+        "src/editor/handlers/flowChromeHandler.ts": "ff3cdff30c4db9a222384c0cf3e18a0c2a4bf0ac13547595bceae9ae04ce0f9f",
+        "src/webview/core/uiDomPanels.ts": "9a0ef7507fd8e1b4a86ebe7219bcde7141908dc7cf09f3b70a26261a509b9a53",
+        "src/webview/components/PanelShell.tsx": "ae4c16b07216ea85090a29a5c557b1946d540c76331bbd09d32036ae535be5b0",
+        "src/webview/office-panel/officeChrome.ts": "b4482bcc70e2020f93a4ac458b5172759a2564d08620fdcdb2e55d89447732a8",
+        "src/webview/features/ofkFileEditor.ts": "cd6ea58bfdf36fcb1634953b2a8e87321ac57aa2a42a8409e1938bf913c65a07",
+        "src/shared/flowStatusbar.ts": "f1cab1d57cffba48da8121b502375e1d43b9c875d14ef72d7516b0aa960c5bf5",
+        "src/shared/flowThemePresets.ts": "33ac657cac6f7cfb2075982719db07992fa215062e2b3dae1c88e870092d1b8e",
+        "src/webview/icons/phosphorIcons.ts": "6f99e15bb44f3c77778ce41f38893ae18f6bcd8c8e34d8b45fa9b04a3ba51d7d"
+      },
+      "required": [
+        "One shared Flow status bar renders on every document/panel webview (Markdown editor, Office, PDF, spreadsheet, diagram viewer, BPMN, drawing, HTML outline, Graph and `.ofk` file editor) with a Theme button showing the current theme name and palette icon and one single sun/moon toggle button for Light/Dark.",
+        "Clicking Theme opens a two-column popover above the status bar with all 11 cards (Flow plus the 10 curated themes), each showing the theme name and four live swatches for Canvas, Surface, Accent and Text in the active mode; the active card is marked with a check and accent border.",
+        "Choosing a card applies `flow.themePreset` and closes the popover; clicking the single mode toggle applies `flow.theme` and swaps its sun/moon icon and accessible label; both persist through the existing `updateSetting` path and every surface follows host theme broadcasts.",
+        "The shared bar renders the moved host Graph, Writing, Updates and Done flash items once (no native VS Code status bar items), runs allow-listed host commands on click and is classified for every webview build entry by `src/__tests__/architecture/webviewSurfaceChrome.test.ts`.",
+        "The popover supports arrow keys, Home/End, Escape and outside-click dismissal with focus returning to the Theme button. The production screenshot `specs/001-themes/acceptance/themes/theme-switcher.png` shows the open grid in Light with Rosé Lumière active and the shared status bar items, and the Playwright check verifies the Dark swatches and single mode toggle."
+      ],
+      "exitCode": 0
+    }
+  }
+}

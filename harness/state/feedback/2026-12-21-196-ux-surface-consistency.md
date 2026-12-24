@@ -1,0 +1,1 @@
+| 2026-12-21 | specs/196-ux-surface-consistency | `lint:docs` rejects comma-separated `file:line` refs and any future path not marked on its own physical line; cost two rewrite passes on the spec docs. | Consider a `spec:new` scaffold note (or lint error hint) stating: one `file:line` per code span, `<!-- lint-docs-ignore -->` on the same line as a future path. |

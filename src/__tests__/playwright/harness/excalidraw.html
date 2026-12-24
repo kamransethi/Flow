@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Drawing — harness.md</title>
+    <!-- Real compiled CSS: the Flow tokens and the shared ui components. -->
+    <link rel="stylesheet" href="./_css/webview.css" />
+    <style>
+      html, body {
+        margin: 0;
+        padding: 0;
+        height: 100%;
+        background: #fff;
+        color: #1a1a1a;
+        font-family: system-ui, sans-serif;
+      }
+
+      #root {
+        height: 100%;
+      }
+
+      /* Minimal design token stubs so the panel CSS doesn't break */
+      :root {
+        --color-fg: #1a1a1a;
+        --font-sans: system-ui, -apple-system, sans-serif;
+        --surface-primary: #fff;
+        --surface-secondary: #f5f5f5;
+        --color-accent: #0078d4;
+        --border-primary: #d4d4d4;
+      }
+    </style>
+  </head>
+  <body data-theme="light">
+    <div id="root"></div>
+
+    <script>
+      // Self-hosted fonts, as in the extension (excalidrawHandler.ts) — copied
+      // here by build-playwright-harness.js. Without it every export fetched
+      // the fonts from a CDN.
+      // Must be absolute: Excalidraw resolves font URLs with new URL(…, base).
+      window.EXCALIDRAW_ASSET_PATH = new URL(
+        "excalidraw-assets/",
+        location.href,
+      ).href;
+
+      // ── Mock acquireVsCodeApi ────────────────────────────────────────────
+      // Must be defined BEFORE the panel script loads.
+      window._excalidrawHarness = {
+        messages: [],
+        getMessages() { return this.messages; },
+        getLastMessage() { return this.messages[this.messages.length - 1] || null; },
+        // NOTE: values must match MessageType.EXCALIDRAW_PANEL_SAVE/CANCEL in
+        // src/shared/messageTypes.ts (spec 105 — typed panel message contract).
+        wasCancelled() { return this.messages.some(m => m.type === 'excalidrawPanelCancel'); },
+        wasSaved() { return this.messages.some(m => m.type === 'excalidrawPanelSave'); },
+        getLastSave() { return this.messages.filter(m => m.type === 'excalidrawPanelSave').pop() || null; },
+        reset() { this.messages.length = 0; },
+      };
+
+      window.acquireVsCodeApi = function() {
+        return {
+          postMessage(msg) {
+            window._excalidrawHarness.messages.push(msg);
+          },
+        };
+      };
+
+      // ── Init data ───────────────────────────────────────────────────────
+      // Can be overridden via page.addInitScript() before navigating.
+      if (!window.FLOW_EXCALIDRAW_INIT) {
+        window.FLOW_EXCALIDRAW_INIT = {
+          snapshot: '',
+          requestId: 'pw-test-001',
+          theme: 'light',
+        };
+      }
+    </script>
+
+    <script src="excalidraw-harness.js"></script>
+  </body>
+</html>

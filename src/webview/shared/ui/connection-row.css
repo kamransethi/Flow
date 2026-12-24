@@ -1,0 +1,62 @@
+/* Shared UI: connection row (credential field + actions + one status line). Tokens only. Block prefix: ui-. */
+
+@layer ui {
+.ui-connection-row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  min-width: 0;
+}
+
+.ui-connection-row-token {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.ui-connection-row-token .ui-input {
+  flex: 1 1 auto;
+}
+
+.ui-connection-row-input-secret {
+  padding-inline-end: calc(var(--space-32) + var(--space-16));
+}
+
+.ui-connection-row-reveal {
+  position: absolute;
+  inset-inline-end: var(--space-4);
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.ui-connection-row-stored {
+  display: flex;
+  align-items: center;
+  flex: 1 1 auto;
+  color: var(--color-fg-muted);
+  user-select: none;
+}
+
+.ui-connection-row-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.ui-connection-row-spacer {
+  flex: 1 1 auto;
+}
+
+.ui-connection-row-hint {
+  font-size: var(--font-size-sm);
+  color: var(--color-fg-muted);
+}
+
+.ui-tone-status-detail {
+  margin: var(--space-4) 0 0;
+  padding-inline-start: var(--space-16);
+  font-size: var(--font-size-sm);
+  color: var(--color-fg-muted);
+}
+}

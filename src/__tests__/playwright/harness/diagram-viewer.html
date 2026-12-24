@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Flow Diagram Viewer Harness</title>
+    <!-- Real compiled CSS: same bytes the webview loads. -->
+    <link rel="stylesheet" href="./_css/webview.css" />
+    <link rel="stylesheet" href="./_css/diagram-viewer.css" />
+    <script>
+      window.__posted = [];
+      window.acquireVsCodeApi = function () {
+        return {
+          postMessage: function (msg) {
+            window.__posted.push(msg);
+          },
+        };
+      };
+      // A drawing much larger than the viewport (spec 170), with an inline
+      // handler the viewer must strip.
+      window.FLOW_DIAGRAM_VIEWER_INIT = {
+        title: "D2 diagram 1",
+        fileName: "harness.md",
+        theme: "light",
+        kind: "d2",
+        index: 1,
+        source: "a -> b",
+        svg:
+          '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4000 3000" style="max-width: 4000px" onload="window.__pwned = true">' +
+          '<rect x="0" y="0" width="4000" height="3000" fill="#eef"/>' +
+          '<rect id="far-node" x="3600" y="2700" width="300" height="200" fill="#f80"/>' +
+          "</svg>",
+      };
+    </script>
+  </head>
+  <body data-theme="light">
+    <div id="root"></div>
+    <script src="diagram-viewer-harness.js"></script>
+  </body>
+</html>

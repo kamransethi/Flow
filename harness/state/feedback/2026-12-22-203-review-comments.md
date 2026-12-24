@@ -1,0 +1,1 @@
+| 2026-12-22 | specs/203-review-comments | Prettier run over generated skill files corrupted generated blocks; review caught indented standalone comment tokenizer consuming wrong byte length. | Never pass generated skill/package outputs to Prettier; add indented/block-comment round-trip fixtures for TipTap tokenizers. |

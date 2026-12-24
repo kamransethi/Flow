@@ -1,0 +1,4 @@
+# pdf.js worker + data files copied here by scripts/build-playwright-harness.js.
+# Build artifacts — never committed.
+*
+!.gitignore

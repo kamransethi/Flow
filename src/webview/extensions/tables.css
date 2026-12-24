@@ -1,0 +1,191 @@
+/* Tables (TipTap table, prosemirror-tables column resizing).
+   Panels display mode is in extensions/panels.css. */
+
+@layer content {
+/* ============================================
+     Tables
+     ============================================ */
+
+.markdown-editor table {
+  border-collapse: separate;
+  border-spacing: 0;
+  width: auto;
+  max-width: 100%;
+  margin-bottom: 0;
+}
+
+/* Override prosemirror-tables width: 100% to make tables collapse to content.
+   Use display: table (block-level) so consecutive tables stack vertically;
+   the tableWrapper's width: fit-content handles the shrink-to-content sizing. */
+.ProseMirror table {
+  width: var(--flow-table-width, max-content) !important; /* !important: beats the inline width/min-width prosemirror-tables sets on <table> */
+  display: table;
+}
+
+/* Full-width tables setting: keep the content-width default above, and let
+   the user opt in to stretching normal tables to the editor width. */
+html[data-table-full-width="enabled"] .markdown-editor {
+  --flow-table-width: 100%;
+}
+html[data-table-full-width="enabled"] .markdown-editor .tableWrapper {
+  width: 100%;
+}
+
+/* .ProseMirror and .markdown-editor are the SAME element (TipTap adds both classes
+   to its root div). Use compound selector (no space) for specificity 0,2,1 — beats
+   ProseMirror's bundled `.ProseMirror td { vertical-align: top }` (0,1,1). */
+.ProseMirror.markdown-editor th,
+.ProseMirror.markdown-editor td {
+  padding: var(--table-cell-padding);
+  vertical-align: middle;
+  line-height: var(--table-line-height);
+  border-bottom: 1px solid var(--color-border);
+  border-right: 1px solid var(--color-border);
+  box-sizing: border-box;
+  position: relative;
+}
+
+.ProseMirror.markdown-editor tr:last-child>th,
+.ProseMirror.markdown-editor tr:last-child>td {
+  border-bottom: none;
+}
+
+.ProseMirror.markdown-editor th:last-child,
+.ProseMirror.markdown-editor td:last-child {
+  border-right: none;
+}
+
+.markdown-editor table th {
+  font-weight: var(--weight-semibold);
+  background-color: var(--color-bg-subtle);
+}
+
+.markdown-editor .tableWrapper {
+  position: relative;
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  /* overflow: hidden clips the border-radius corners; overflow-x: auto then
+     re-enables horizontal scroll for wide tables. */
+  overflow: hidden;
+  overflow-x: auto;
+  /* No margin: vertical space comes from the block rhythm in editor.prose.css. */
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--r-md);
+  /* Force a persistent (non-overlay) horizontal scrollbar — wide tables are
+     otherwise easy to mistake for having no more columns off-screen. */
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border-strong) transparent;
+}
+
+.markdown-editor .tableWrapper::-webkit-scrollbar {
+  height: 10px;
+}
+
+.markdown-editor .tableWrapper::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.markdown-editor .tableWrapper::-webkit-scrollbar-thumb {
+  background: var(--color-border-strong);
+  border-radius: var(--r-sm);
+}
+
+.markdown-editor .tableWrapper::-webkit-scrollbar-thumb:hover {
+  background: var(--color-fg-muted);
+}
+
+/* Floating horizontal scrollbar shown at the bottom of the viewport for a wide
+   table or no-wrap code block whose own scrollbar has scrolled out of view —
+   see floatingScrollbar.ts. left/width are set inline (runtime position). */
+.floating-hscrollbar {
+  position: fixed;
+  bottom: 0;
+  height: 12px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  z-index: var(--z-sticky);
+  background: var(--color-bg);
+  border-top: 1px solid var(--color-border);
+  display: none;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border-strong) transparent;
+}
+
+.floating-hscrollbar.is-visible {
+  display: block;
+}
+
+.floating-hscrollbar::-webkit-scrollbar {
+  height: 10px;
+}
+
+.floating-hscrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.floating-hscrollbar::-webkit-scrollbar-thumb {
+  background: var(--color-border-strong);
+  border-radius: var(--r-sm);
+}
+
+.floating-hscrollbar::-webkit-scrollbar-thumb:hover {
+  background: var(--color-fg-muted);
+}
+
+.floating-hscrollbar-spacer {
+  height: 1px;
+}
+
+/* Zero out p padding and the margins around a cell's text. Compound selector
+   (0,2,2) beats both `.markdown-editor p` (0,1,1) and `.ProseMirror p` (0,1,1).
+   A block after the first takes --flow-space-3 (container rhythm, same as
+   editor.prose.css); the rule below ties on specificity and comes later. */
+.ProseMirror.markdown-editor td p,
+.ProseMirror.markdown-editor th p,
+.markdown-editor table p {
+  margin-top: 0;
+  margin-bottom: 0;
+  padding: 0;
+  line-height: inherit;
+}
+
+.ProseMirror.markdown-editor :is(td, th) > * + p {
+  margin-top: var(--flow-space-3);
+}
+
+.markdown-editor .selectedCell,
+.markdown-editor td.selectedCell,
+.markdown-editor th.selectedCell {
+  position: relative;
+}
+
+.markdown-editor .selectedCell::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--editor-selection-bg) 70%, transparent);
+  pointer-events: none;
+}
+
+/* Table resize handle */
+.markdown-editor .column-resize-handle {
+  position: absolute;
+  right: -2px;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  cursor: col-resize;
+  background-color: transparent;
+  z-index: 20;
+  pointer-events: none;
+  transition: background-color 0.15s ease, opacity 0.15s ease;
+}
+
+.markdown-editor .column-resize-handle:hover {
+  background-color: var(--color-focus);
+  cursor: col-resize;
+  opacity: 0.3;
+}
+}

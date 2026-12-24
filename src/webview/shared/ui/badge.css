@@ -1,0 +1,62 @@
+/* Shared UI primitives: badge and chip. Tokens only (see ../tokens). Block prefix: ui-. */
+
+@layer ui {
+.ui-badge,
+.ui-chip {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  gap: var(--space-4);
+  border-radius: var(--r-full);
+  font-size: var(--font-size-sm);
+  font-weight: var(--weight-medium);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.ui-badge-sm,
+.ui-chip-sm { height: var(--space-16); padding: 0 var(--space-6); font-size: var(--font-size-xs); }
+.ui-badge-md,
+.ui-chip-md { height: var(--space-20); padding: 0 var(--space-8); }
+
+.ui-badge-neutral,
+.ui-chip-neutral { background: var(--tone-neutral-bg); color: var(--tone-neutral-fg); }
+.ui-badge-info,
+.ui-chip-info { background: var(--tone-info-bg); color: var(--tone-info-fg); }
+.ui-badge-accent,
+.ui-chip-accent { background: var(--color-accent-subtle); color: var(--color-accent-text); }
+.ui-badge-success,
+.ui-chip-success { background: var(--tone-success-bg); color: var(--tone-success-fg); }
+.ui-badge-warning,
+.ui-chip-warning { background: var(--tone-warning-bg); color: var(--tone-warning-fg); }
+.ui-badge-danger,
+.ui-chip-danger { background: var(--tone-danger-bg); color: var(--tone-danger-fg); }
+
+.ui-chip { border: 1px solid transparent; }
+.ui-chip-selected {
+  border-color: var(--chip-selected-border);
+  box-shadow: var(--chip-selected-ring);
+}
+
+.ui-chip-label { overflow: hidden; text-overflow: ellipsis; }
+
+.ui-chip-remove {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  margin-right: calc(var(--space-4) * -1);
+  border: 0;
+  border-radius: var(--r-full);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-standard);
+}
+.ui-chip-remove:hover { background: var(--color-hover); }
+.ui-chip-remove:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 1px;
+}
+}

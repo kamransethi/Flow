@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en" data-theme="light" style="color-scheme: light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="data:," />
+    <title>Visual Regression — Editor Content</title>
+    <!--
+      The production webview stylesheet (dist/webview.css, copied into _css/ by
+      build-playwright-harness.js) — the same bytes MarkdownEditorProvider links.
+    -->
+    <link rel="stylesheet" href="_css/webview.css" />
+    <style>
+      html,
+      body {
+        margin: 0;
+        padding: 24px;
+      }
+      /* Fixed width so wrapping is deterministic across machines. */
+      #editor {
+        width: 820px;
+      }
+      /* Kill animations/caret so snapshots are stable. */
+      *,
+      *::before,
+      *::after {
+        animation: none !important;
+        transition: none !important;
+        caret-color: transparent !important;
+      }
+    </style>
+    <script>
+      // Icon assets generated into harness/icons/ by build-playwright-harness.js
+      // (the host injects the dist/icons webview URI in production).
+      if (!window.flowIconAssetsBaseUri) {
+        window.flowIconAssetsBaseUri = "icons";
+      }
+    </script>
+  </head>
+  <body data-theme="light">
+    <div id="editor"></div>
+    <div id="status">Loading...</div>
+    <!--
+      The PRODUCTION extension list and load pipeline (buildEditorExtensions +
+      preprocessMarkdownContent), so screenshots show the real node views.
+    -->
+    <script src="syntax-roundtrip-harness.js"></script>
+    <script>
+      document.addEventListener("editor-ready", () => {
+        document.getElementById("status").textContent = "Editor ready";
+      });
+    </script>
+  </body>
+</html>

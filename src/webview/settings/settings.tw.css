@@ -1,0 +1,134 @@
+@import "../shared/layers.css";
+@import "tailwindcss" source(none);
+@source "../**/*.{ts,tsx}";
+
+/* Canonical design tokens — single source of truth (light + dark + @theme bridge). */
+@import "../shared/tokens.css";
+@import "../shared/ui/index.css";
+
+/* Shared component layer (tier 2, ADR 0004): .input / .select / .field* / .btn* etc.
+   Imported so the settings panel uses the same component vocabulary as the editor
+   and dialogs instead of ad-hoc per-control utilities. */
+@import "../core/dialogSystem.css";
+
+@layer base {
+/* ============================================================
+   Theme scheme and font defaults
+   Colors are NEVER redefined here — shared/tokens.css is the single
+   source of truth.
+   ============================================================ */
+
+:root {
+  /* --- Font defaults --- */
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+    Oxygen, Ubuntu, Cantarell, sans-serif;
+  line-height: 1.5;
+  font-weight: 400;
+  font-size: var(--font-size-md);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+/* ============================================================
+   Component Styles
+   ============================================================ */
+
+body {
+  background-color: var(--color-bg);
+  color: var(--color-fg);
+  transition: background-color 0.2s, color 0.2s;
+}
+
+/* Labels */
+label {
+  color: var(--color-fg);
+  font-weight: 500;
+}
+
+/* Headings */
+h1, h2, h3, h4, h5, h6 {
+  color: var(--color-fg);
+  font-weight: 600;
+}
+
+/* Buttons */
+button {
+  border-radius: var(--r-sm);
+  transition: background-color 0.15s, color 0.15s, border-color 0.15s, opacity 0.15s;
+}
+
+button:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+}
+
+/* Settings-wide rules that out-rank the shared components, as they did
+   before the cascade layers: attribute selectors beat a ui-* class by
+   order, and button:hover:not(:disabled) by specificity. */
+@layer features {
+/* Settings panel modal */
+[role="dialog"] {
+  background-color: var(--color-bg-elevated);
+  border-color: var(--color-border);
+}
+
+/* Sidebar nav */
+[role="navigation"] {
+  background-color: var(--color-bg-sidebar);
+  border-right: 1px solid var(--color-border);
+}
+
+[role="navigation"] button {
+  color: var(--color-fg-muted);
+  border-radius: var(--r-sm);
+  padding: 8px 12px;
+  transition: background-color 0.15s, color 0.15s, border-color 0.15s, opacity 0.15s;
+}
+
+[role="navigation"] button:hover {
+  background-color: var(--color-hover);
+  color: var(--color-fg);
+}
+
+[role="navigation"] button[aria-current="page"] {
+  background-color: var(--color-selected);
+  color: var(--color-fg);
+  font-weight: 500;
+}
+
+/* Settings sections */
+[role="region"] {
+  background-color: var(--color-bg-raised);
+}
+
+/* Form controls use the shared component classes; checkboxes take the accent. */
+input[type="checkbox"] {
+  accent-color: var(--color-accent-solid);
+}
+
+[class*="description"] {
+  color: var(--color-fg-muted);
+  font-size: var(--font-size-base);
+}
+
+button:hover:not(:disabled) {
+  background-color: var(--color-hover);
+}
+}

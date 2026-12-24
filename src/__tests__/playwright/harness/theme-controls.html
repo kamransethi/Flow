@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en" data-theme="light" data-theme-preset="warm-editorial">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="data:," />
+    <title>Flow theme control contrast — production components</title>
+    <link rel="stylesheet" href="_css/webview.css" />
+    <link rel="stylesheet" href="_css/codicon.css" />
+    <style>
+      html,
+      body {
+        margin: 0;
+        min-height: 100%;
+      }
+      body {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-sizing: border-box;
+        min-height: 100vh;
+        padding: 28px;
+        background: var(--color-bg-sidebar);
+        color: var(--color-fg);
+        font-family: var(--font-sans);
+        font-size: var(--font-size-base);
+      }
+      .theme-controls-card {
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+        box-sizing: border-box;
+        width: 720px;
+        padding: 24px;
+        border: 1px solid var(--color-border);
+        border-radius: var(--r-lg);
+        background: var(--color-bg);
+        box-shadow: var(--elev-2);
+      }
+      .theme-controls-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px;
+      }
+      .theme-controls-field {
+        width: 280px;
+      }
+      *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+        caret-color: transparent !important;
+      }
+    </style>
+    <script>
+      if (!window.flowIconAssetsBaseUri) {
+        window.flowIconAssetsBaseUri = "icons";
+      }
+    </script>
+  </head>
+  <body>
+    <div id="controls-root"></div>
+    <script src="theme-controls-harness.js"></script>
+  </body>
+</html>

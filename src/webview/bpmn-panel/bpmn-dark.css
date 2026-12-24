@@ -1,0 +1,111 @@
+/*
+ * bpmn-js paints shapes with inline SVG style attributes, so the dark
+ * overrides need !important. Export (saveSVG) serialises the DOM without this
+ * stylesheet, so saved diagrams keep their light rendering. Elements with
+ * explicit BPMN DI colors are marked .flow-bpmn-colored and keep their colors.
+ */
+
+@layer features {
+[data-theme="dark"] .bpmn-panel-canvas,
+[data-theme="dark"] #bpmn-canvas,
+[data-theme="dark"] #bpmn-canvas .djs-container,
+[data-theme="dark"] #bpmn-canvas svg {
+  background: var(--color-bg);
+}
+
+[data-theme="dark"] #bpmn-canvas .djs-element:not(.flow-bpmn-colored) .djs-visual > :is(rect, circle, ellipse, polygon, path, polyline) {
+  stroke: var(--color-fg-muted) !important; /* !important: bpmn-js paints shapes with inline SVG styles */
+}
+
+[data-theme="dark"] #bpmn-canvas .djs-element:not(.flow-bpmn-colored) .djs-visual > :is(rect, circle, ellipse, polygon) {
+  fill: var(--color-bg-raised) !important; /* !important: bpmn-js paints shapes with inline SVG styles */
+}
+
+[data-theme="dark"] #bpmn-canvas .djs-element:not(.flow-bpmn-colored) .djs-visual text,
+[data-theme="dark"] #bpmn-canvas .djs-element:not(.flow-bpmn-colored) .djs-label text,
+[data-theme="dark"] #bpmn-canvas .djs-element:not(.flow-bpmn-colored) .djs-visual tspan {
+  fill: var(--color-fg) !important; /* !important: bpmn-js paints shapes with inline SVG styles */
+}
+
+[data-theme="dark"] #bpmn-canvas marker path {
+  fill: var(--color-fg-muted) !important; /* !important: bpmn-js paints shapes with inline SVG styles */
+  stroke: var(--color-fg-muted) !important; /* !important: bpmn-js paints shapes with inline SVG styles */
+}
+
+[data-theme="dark"] #bpmn-canvas .selected .djs-outline,
+[data-theme="dark"] #bpmn-canvas .djs-outline {
+  stroke: var(--color-accent);
+}
+
+[data-theme="dark"] #bpmn-canvas .djs-direct-editing-parent,
+[data-theme="dark"] #bpmn-canvas .djs-direct-editing-content {
+  background: var(--color-bg-input);
+  color: var(--color-fg);
+  border-color: var(--color-focus);
+}
+
+[data-theme="dark"] #bpmn-canvas .djs-palette,
+[data-theme="dark"] #bpmn-canvas .djs-popup,
+[data-theme="dark"] #bpmn-canvas .djs-context-pad .entry,
+[data-theme="dark"] #bpmn-canvas .djs-minimap,
+[data-theme="dark"] #bpmn-canvas .djs-search-container {
+  background: var(--color-bg-raised);
+  border-color: var(--color-border);
+  color: var(--color-fg);
+}
+
+[data-theme="dark"] #bpmn-canvas .djs-palette .entry,
+[data-theme="dark"] #bpmn-canvas .djs-popup .entry,
+[data-theme="dark"] #bpmn-canvas .djs-popup-label,
+[data-theme="dark"] #bpmn-canvas .djs-popup-title,
+[data-theme="dark"] #bpmn-canvas .djs-context-pad .entry,
+[data-theme="dark"] #bpmn-canvas .djs-search-result {
+  color: var(--color-fg);
+}
+
+[data-theme="dark"] #bpmn-canvas .djs-palette .entry:hover,
+[data-theme="dark"] #bpmn-canvas .djs-popup .entry:hover,
+[data-theme="dark"] #bpmn-canvas .djs-context-pad .entry:hover,
+[data-theme="dark"] #bpmn-canvas .djs-search-result:hover,
+[data-theme="dark"] #bpmn-canvas .djs-search-result-selected {
+  background: var(--color-hover);
+}
+
+[data-theme="dark"] #bpmn-canvas .djs-search-input input {
+  background: var(--color-bg-input);
+  color: var(--color-fg);
+  border-color: var(--color-border);
+}
+
+[data-theme="dark"] #bpmn-canvas .djs-search-input input:focus {
+  border-color: var(--color-focus);
+  background: var(--color-bg-input);
+}
+
+[data-theme="dark"] #bpmn-canvas .djs-search-results {
+  background: var(--color-bg-raised);
+  border-color: var(--color-border);
+}
+
+[data-theme="dark"] #bpmn-canvas .djs-search-result-primary {
+  color: var(--color-fg);
+}
+
+[data-theme="dark"] #bpmn-canvas .djs-search-result-secondary {
+  color: var(--color-fg-muted);
+}
+
+[data-theme="dark"] #bpmn-canvas .djs-palette .separator,
+[data-theme="dark"] #bpmn-canvas .djs-popup-header,
+[data-theme="dark"] #bpmn-canvas .djs-search-result {
+  border-color: var(--color-border);
+}
+
+[data-theme="dark"] #bpmn-canvas .djs-minimap .viewport-dom {
+  background: var(--color-selected);
+}
+
+[data-theme="dark"] #bpmn-canvas .bjs-powered-by {
+  display: none;
+}
+}

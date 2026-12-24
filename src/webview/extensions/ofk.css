@@ -1,0 +1,114 @@
+/* OpenFlowKit diagram blocks (ofk.ts): the shared embed card with the
+   host-rendered SVG, a view picker and the engine's per-line problems. */
+
+@layer content {
+.ofk-split-wrapper {
+  width: fit-content;
+  max-width: 100%;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.ofk-split-wrapper.highlighted {
+  overflow: visible;
+}
+
+.ofk-render-block {
+  flex: 1;
+  padding: var(--space-12);
+  min-height: 100px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-8);
+  line-height: normal;
+  letter-spacing: normal;
+}
+
+.ofk-render-block svg {
+  max-width: 100%;
+  height: auto;
+  align-self: center;
+}
+
+.ofk-view-picker {
+  align-self: flex-start;
+  cursor: default;
+}
+
+.ofk-problems {
+  margin: 0;
+  padding-left: var(--space-16);
+  color: var(--color-fg-muted);
+  font-size: var(--font-size-sm);
+}
+
+.ofk-problems li[data-severity="error"] {
+  color: var(--color-danger);
+}
+
+.ofk-source-editor {
+  font-family: var(--font-mono);
+}
+
+.ofk-file-editor {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  box-sizing: border-box;
+  background: var(--color-bg);
+  color: var(--color-fg);
+}
+
+.ofk-file-editor > .ui-panel-shell {
+  flex: 1;
+  min-height: 0;
+}
+
+.ofk-file-content {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  height: 100%;
+  min-height: 0;
+  gap: var(--space-12);
+  padding: var(--space-12);
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.ofk-file-source {
+  resize: none;
+  padding: var(--space-8);
+  min-height: 0;
+  font-size: var(--font-size-sm);
+}
+
+.ofk-file-preview {
+  overflow: auto;
+  min-height: 0;
+}
+
+.ofk-file-toolbar:empty {
+  display: none;
+}
+
+/* Large linked diagrams (OFK, BPMN, DMN) scroll inside their card instead of
+   being clipped by the wrapper's overflow: hidden (spec 215). */
+.ofk-linked-preview,
+.bpmn-block-svg-preview,
+.dmn-block-svg-preview {
+  max-width: 100%;
+  max-height: min(70vh, calc(var(--space-32) * 22));
+  overflow: auto;
+  line-height: 0;
+}
+
+.ofk-linked-preview > svg,
+.bpmn-block-svg-preview > svg,
+.dmn-block-svg-preview > svg {
+  display: block;
+  max-width: none;
+  height: auto;
+  margin: 0 auto;
+}
+}

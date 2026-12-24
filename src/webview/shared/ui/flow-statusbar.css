@@ -1,0 +1,292 @@
+/* Shared Flow status bar, theme picker and single sun/moon mode toggle.
+   Tokens only (see ../tokens). Used by every document/panel webview. */
+
+@layer ui {
+.flow-statusbar-slot {
+  display: contents;
+}
+
+.flow-statusbar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  flex: none;
+  min-width: 0;
+  height: var(--space-24);
+  padding: 0 var(--space-12);
+  box-sizing: border-box;
+  background: var(--color-bg-sidebar);
+  border-top: 1px solid var(--color-border);
+  color: var(--color-fg-muted);
+  font-family: var(--font-sans);
+  font-size: var(--font-size-xs);
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.flow-statusbar-fixed {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: var(--z-floating);
+}
+
+body:has(> .flow-statusbar-fixed),
+body:has(> .flow-statusbar-slot > .flow-statusbar-fixed) {
+  padding-bottom: var(--space-24);
+}
+
+.flow-statusbar [hidden] {
+  display: none;
+}
+
+.flow-statusbar-start,
+.flow-statusbar-host,
+.flow-statusbar-end {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  min-width: 0;
+}
+
+.flow-statusbar-start:empty,
+.flow-statusbar-host:empty,
+.flow-statusbar-end:empty {
+  display: none;
+}
+
+.flow-statusbar-host {
+  flex: 0 1 auto;
+  overflow: hidden;
+}
+
+.flow-statusbar-right {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  flex: none;
+  margin-left: auto;
+  color: var(--color-fg-subtle);
+}
+
+.flow-status-item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  height: var(--space-20);
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.flow-status-item:hover {
+  background: var(--color-hover);
+  color: var(--color-fg);
+}
+
+.flow-status-item:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 1px;
+}
+
+.flow-status-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+}
+
+.flow-status-host-item {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.flow-status-host-item[data-tone="error"] {
+  color: var(--color-danger);
+  background: var(--color-danger-subtle);
+}
+
+.flow-status-host-item[data-tone="warning"] {
+  color: var(--color-warning);
+  background: var(--tone-warning-bg);
+}
+
+.flow-status-host-item[data-tone="success"],
+.flow-status-flash {
+  color: var(--color-success);
+}
+
+.flow-status-danger {
+  color: var(--color-danger);
+}
+
+.flow-status-meta {
+  cursor: default;
+}
+
+.flow-status-meta:hover {
+  background: transparent;
+  color: inherit;
+}
+
+.flow-status-spin {
+  animation: ui-spin calc(var(--dur-slow) * 4) linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flow-status-spin {
+    animation: none;
+  }
+}
+
+.flow-theme-picker {
+  width: max-content;
+  max-width: calc(var(--space-32) * 10);
+  padding: var(--space-12);
+  overflow: auto;
+}
+
+.flow-theme-picker-head {
+  position: sticky;
+  top: calc(var(--space-12) * -1);
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  margin: calc(var(--space-12) * -1) calc(var(--space-12) * -1) var(--space-6);
+  padding: var(--space-8) var(--space-12) var(--space-6);
+  background: var(--popover-bg);
+}
+
+.flow-theme-picker-title {
+  color: var(--color-fg);
+  font-size: var(--font-size-sm);
+  font-weight: var(--weight-semibold);
+}
+
+.flow-theme-grid {
+  display: grid;
+  grid-template-columns: repeat(2, calc(var(--space-24) * 6));
+  gap: var(--space-6);
+}
+
+.flow-theme-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+  padding: var(--space-6);
+  box-sizing: border-box;
+  border: 1px solid var(--color-border);
+  border-radius: var(--r-md);
+  background: var(--color-bg-raised);
+  color: var(--color-fg);
+  font-family: var(--font-sans);
+  text-align: left;
+  cursor: pointer;
+}
+
+.flow-theme-card:hover {
+  background: var(--color-hover);
+  border-color: var(--color-border-strong);
+}
+
+.flow-theme-card:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.flow-theme-card[aria-checked="true"] {
+  background: var(--color-selected);
+  border-color: var(--color-accent-solid);
+}
+
+.flow-theme-swatch {
+  display: flex;
+  height: var(--space-20);
+  overflow: hidden;
+  box-sizing: border-box;
+  border: 1px solid;
+  border-radius: var(--r-sm);
+}
+
+.flow-theme-swatch-part {
+  flex: 1;
+}
+
+.flow-theme-card-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.flow-theme-card-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--color-fg);
+  font-size: var(--font-size-sm);
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+}
+
+.flow-theme-card-check {
+  flex: none;
+  color: var(--color-accent-text);
+  visibility: hidden;
+}
+
+.flow-theme-card[aria-checked="true"] .flow-theme-card-check {
+  visibility: visible;
+}
+
+.flow-status-tip {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  max-width: calc(var(--space-32) * 10);
+  padding: var(--space-8) var(--space-12);
+  color: var(--color-fg);
+  font-family: var(--font-sans);
+  font-size: var(--font-size-sm);
+  white-space: normal;
+}
+
+.flow-status-tip-lines {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  color: var(--color-fg-muted);
+}
+
+.flow-status-tip-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-6);
+}
+
+.flow-status-tip-link {
+  padding: var(--space-2) var(--space-4);
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--color-accent-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.flow-status-tip-link:hover {
+  background: var(--color-hover);
+  color: var(--color-accent-text-hover);
+}
+
+.flow-status-tip-link:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 1px;
+}
+}

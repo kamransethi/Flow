@@ -1,0 +1,45 @@
+{
+  "version": 2,
+  "checklist": "specs/208-evening-mode/acceptance/evening-mode.md",
+  "spec": "specs/208-evening-mode/spec.md",
+  "verifiedAt": "2026-12-24T13:45:56.361Z",
+  "items": {
+    "evening-controls — Three-mode status-bar control and Settings row": {
+      "check": "npx playwright test src/__tests__/playwright/themes.spec.ts",
+      "screenshot": "specs/208-evening-mode/acceptance/evening-mode/evening-statusbar.png",
+      "sha256": "15697269e31bb32414b351b2f93bfb3e9c470bf826ec9325288626fa188eae9b",
+      "change": "Three-mode cycle button with per-mode icon and label, and the Settings Mode select",
+      "surface": "src/webview/shared/flowStatusbar.ts` `src/webview/settings/pages/editorPage.ts` `src/config/settingsRegistry.ts",
+      "surfaceHashes": {
+        "src/webview/shared/flowStatusbar.ts": "e3556e30b5d36d619195eee958cada05c05e70386b6b0c731642165cb941b4fd",
+        "src/webview/settings/pages/editorPage.ts": "463b828ba739f7f7c45597368268c13b1f07aee2ce0c8db8b12c71e04a779f67",
+        "src/config/settingsRegistry.ts": "6301178af60810e555602f1f9541401496720d7cdb1717a76df663bfdb4e4a58"
+      },
+      "required": [
+        "Three-mode cycle and Settings mode row",
+        "Switch to Evening mode",
+        "Switch to Night mode",
+        "Mode"
+      ],
+      "exitCode": 0
+    },
+    "evening-editor — Evening editor with light paper in dark chrome": {
+      "check": "npx playwright test src/__tests__/playwright/themes.spec.ts",
+      "screenshot": "specs/208-evening-mode/acceptance/evening-mode/evening-flow.png",
+      "sha256": "54aa1f66c4afbe21c48276c691bd0ce1717ce27e9506c6142a981d1336802ca5",
+      "change": "Evening light paper scope inside dark chrome and origin-scoped floating menus",
+      "surface": "src/webview/shared/flowTheme.ts` `src/webview/utils/editorMeta.ts` `src/webview/core/uiDomOverlays.ts",
+      "surfaceHashes": {
+        "src/webview/shared/flowTheme.ts": "466d7580470b58fc159f47db2375aac77fea72273e26d2a56e70e99148af1319",
+        "src/webview/utils/editorMeta.ts": "e0350e40a1e9eb1483059d6f8345ba71662673a66a7b0aa84f6fd05462cc7dcc",
+        "src/webview/core/uiDomOverlays.ts": "fcbd09951872839358f90a46ae7dd3331cfd1a62bd0a251eb892c9500f40bc81"
+      },
+      "required": [
+        "Dark chrome around a light paper card",
+        "Theme: Flow",
+        "Payments onboarding"
+      ],
+      "exitCode": 0
+    }
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "name": "themes",
+  "mockup": "specs/001-themes/flow-themes-placemat.html",
+  "mockupSha256": "b1c10da9246e688cef413493158065676173db46fed669b53ae601a4fb05b948",
+  "created": "2026-12-19",
+  "frames": [
+    {
+      "id": "cupertino-crisp",
+      "label": "Cupertino Crisp",
+      "item": "cupertino-crisp — Cupertino Crisp",
+      "required": []
+    },
+    {
+      "id": "executive-navy",
+      "label": "Executive Navy",
+      "item": "executive-navy — Executive Navy",
+      "required": []
+    },
+    {
+      "id": "warm-editorial",
+      "label": "Warm Editorial",
+      "item": "warm-editorial — Warm Editorial",
+      "required": []
+    },
+    {
+      "id": "obsidian-craft",
+      "label": "Obsidian Craft",
+      "item": "obsidian-craft — Obsidian Craft",
+      "required": []
+    },
+    {
+      "id": "nordic-paper",
+      "label": "Nordic Paper",
+      "item": "nordic-paper — Nordic Paper",
+      "required": []
+    },
+    {
+      "id": "fintech-slate",
+      "label": "Fintech Slate",
+      "item": "fintech-slate — Fintech Slate",
+      "required": []
+    },
+    {
+      "id": "monochrome-void",
+      "label": "Monochrome Void",
+      "item": "monochrome-void — Monochrome Void",
+      "required": []
+    },
+    {
+      "id": "emerald-strategy",
+      "label": "Emerald Strategy",
+      "item": "emerald-strategy — Emerald Strategy",
+      "required": []
+    },
+    {
+      "id": "rose-lumiere",
+      "label": "Rosé Lumière",
+      "item": "rose-lumiere — Rosé Lumière",
+      "required": []
+    },
+    {
+      "id": "lavender-atelier",
+      "label": "Lavender Atelier",
+      "item": "lavender-atelier — Lavender Atelier",
+      "required": []
+    },
+    {
+      "id": "theme-switcher",
+      "label": "Status-bar theme switcher",
+      "item": "theme-switcher — Status-bar theme switcher",
+      "required": []
+    }
+  ]
+}

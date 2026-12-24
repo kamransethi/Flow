@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Flow CLI Diagram Panel Harness</title>
+    <link rel="stylesheet" href="./_css/webview.css" />
+    <link rel="stylesheet" href="./_css/cli-diagram-panel.css" />
+    <script>
+      window.__posted = [];
+      window.acquireVsCodeApi = function () {
+        return {
+          postMessage: function (msg) {
+            window.__posted.push(msg);
+          },
+        };
+      };
+      window.FLOW_CLI_DIAGRAM_INIT = location.hash.includes("unknown")
+        ? {
+            formatId: "",
+            label: "Unknown",
+            fileName: "notes.xyz",
+            text: "a -> b",
+          }
+        : {
+            formatId: "d2",
+            label: "D2",
+            fileName: "arch.d2",
+            text: "a -> b",
+          };
+    </script>
+  </head>
+  <body data-theme="light">
+    <div id="root"></div>
+    <script src="cli-diagram-panel-harness.js"></script>
+  </body>
+</html>

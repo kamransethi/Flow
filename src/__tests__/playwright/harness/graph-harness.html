@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en" data-theme="dark" style="color-scheme: dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Graph Webview Harness</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        min-height: 100%;
+        background: var(--color-bg);
+        color: var(--color-fg);
+        font-family: system-ui, sans-serif;
+      }
+      .graph-shell {
+        position: absolute;
+        inset: 0;
+      }
+      foam-graph {
+        position: absolute;
+        inset: 0;
+        display: block;
+      }
+    </style>
+    <script>
+      window.__vscodeMessageQueue = [];
+      // ?delay=1 holds the first graph back so the loading state can be seen.
+      const params = new URLSearchParams(location.search);
+      const graphDelayMs = params.has("delay") ? 1500 : 0;
+      // ?fixture=missing: notes plus one missing note linked from two of
+      // them (spec 130), delivered as the first payload so the layout is
+      // deterministic for the visual baseline.
+      const note = (name) => ({
+        nodeId: `/workspace::${name}.md`,
+        title: name,
+        kind: "resolved",
+        isActive: false,
+        uri: `file:///workspace/${name}.md`,
+        workspacePath: "/workspace",
+      });
+      const link = (from, to, isResolved = true) => ({
+        edgeId: `${from}->${to}`,
+        sourceNodeId: `/workspace::${from}.md`,
+        targetNodeId: to.startsWith("missing:")
+          ? `/workspace::${to}`
+          : `/workspace::${to}.md`,
+        isResolved,
+      });
+      const missingFixture = {
+        nodes: [
+          note("release-notes"),
+          note("roadmap"),
+          note("graph-design"),
+          note("theme"),
+          {
+            nodeId: "/workspace::missing:note:q3-plan",
+            title: "q3-plan",
+            kind: "unresolved",
+            isActive: false,
+            workspacePath: "/workspace",
+            isMissing: true,
+            occurrences: [
+              { sourcePath: "roadmap.md", lineNumber: 4, rawTarget: "q3-plan" },
+              {
+                sourcePath: "theme.md",
+                lineNumber: 12,
+                rawTarget: "./q3-plan.md",
+              },
+            ],
+          },
+        ],
+        edges: [
+          link("release-notes", "roadmap"),
+          link("release-notes", "graph-design"),
+          link("roadmap", "graph-design"),
+          link("graph-design", "theme"),
+          link("roadmap", "missing:note:q3-plan", false),
+          link("theme", "missing:note:q3-plan", false),
+        ],
+      };
+      // ?fixture=folders (spec 171): nested notes plus one link and one
+      // missing note, so the Folders view shows only the folder tree.
+      const foldersFixture = {
+        nodes: [
+          note("README"),
+          note("docs/guide"),
+          note("docs/adr/0001-record"),
+          note("docs/adr/0002-graph"),
+          note("specs/171/spec"),
+          missingFixture.nodes[4],
+        ],
+        edges: [
+          link("README", "docs/guide"),
+          link("docs/guide", "missing:note:q3-plan", false),
+        ],
+      };
+      // ?fixture=vault: a realistic folder/tag sample (spec 183) proving that
+      // constellations come from real workspace paths, tags become golden hubs
+      // and missing notes join their source folder.
+      const vaultFolders = [
+        ["docs/guides", 12],
+        ["docs/specs", 10],
+        ["journal", 9],
+        ["projects", 12],
+        ["research", 8],
+        ["people", 6],
+        ["meetings", 7],
+        ["release-notes", 5],
+      ];
+      const vaultTags = ["design", "core", "api", "ops", "draft"];
+      const vaultNotes = [];
+      const vaultEdges = [];
+      const vaultNodes = [];
+      const vaultIds = [];
+      for (const [folder, count] of vaultFolders) {
+        const ids = [];
+        for (let i = 0; i < count; i++) {
+          const rel = folder + "/note-" + String(i + 1).padStart(2, "0") + ".md";
+          const id = "/workspace::" + rel;
+          ids.push(rel.replace(/\.md$/, ""));
+          vaultNodes.push({
+            nodeId: id,
+            title: folder.split("/").pop() + " " + (i + 1),
+            kind: "resolved",
+            isActive: false,
+            uri: "file:///workspace/" + rel,
+            workspacePath: "/workspace",
+            relativePath: rel,
+            tags: [{ label: vaultTags[(i + folder.length) % vaultTags.length] }],
+          });
+        }
+        vaultIds.push(ids);
+      }
+      vaultNodes.push({
+        nodeId: "/workspace::README.md",
+        title: "README",
+        kind: "resolved",
+        isActive: false,
+        uri: "file:///workspace/README.md",
+        workspacePath: "/workspace",
+        relativePath: "README.md",
+        tags: [{ label: "core" }],
+      });
+      const vaultEdge = (a, b, resolved = true) => vaultEdges.push(link(a, b, resolved));
+      vaultIds.forEach((ids) => {
+        for (let i = 0; i < ids.length; i++) {
+          vaultEdge(ids[i], ids[(i + 1) % ids.length]);
+          if (i % 3 === 0) vaultEdge(ids[i], ids[(i + 4) % ids.length]);
+        }
+      });
+      for (let f = 0; f < vaultIds.length; f++) {
+        const next = vaultIds[(f + 1) % vaultIds.length];
+        vaultEdge(vaultIds[f][0], next[2 % next.length]);
+        vaultEdge(vaultIds[f][1], next[4 % next.length]);
+      }
+      vaultEdge("README", vaultIds[0][0]);
+      vaultEdge("README", vaultIds[2][1]);
+      vaultNodes.push(missingFixture.nodes[4]);
+      vaultEdge(vaultIds[2][2], "missing:note:q3-plan", false);
+      vaultEdge(vaultIds[1][1], "missing:note:q3-plan", false);
+      const vaultFixture = { nodes: vaultNodes, edges: vaultEdges };
+      const fixtures = { missing: missingFixture, folders: foldersFixture, vault: vaultFixture };
+      window.acquireVsCodeApi = function () {
+        return {
+          postMessage(message) {
+            window.__vscodeMessageQueue.push(message);
+            if (message.type === "graph.refresh") {
+              window.setTimeout(() => {
+                const payload = {
+                  reason: "panel_opened",
+                  graph: fixtures[params.get("fixture")] ?? {
+                    nodes: [
+                      {
+                        nodeId: "note1",
+                        title: "Note 1",
+                        kind: "resolved",
+                        isActive: false,
+                        uri: "file:///workspace/note1.md",
+                        workspacePath: "/workspace",
+                      },
+                      {
+                        nodeId: "note2",
+                        title: "Note 2",
+                        kind: "resolved",
+                        isActive: false,
+                        uri: "file:///workspace/note2.md",
+                        workspacePath: "/workspace",
+                      },
+                    ],
+                    edges: [
+                      {
+                        edgeId: "e1",
+                        sourceNodeId: "note1",
+                        targetNodeId: "note2",
+                        isResolved: true,
+                      },
+                    ],
+                  },
+                  activeUri: null,
+                  emptyState: null,
+                };
+                window.dispatchEvent(
+                  new MessageEvent("message", {
+                    data: { type: "graph.init", payload },
+                  }),
+                );
+              }, graphDelayMs);
+            }
+          },
+        };
+      };
+    </script>
+    <link rel="stylesheet" href="../../../../dist/graph.css" />
+  </head>
+  <body data-theme="dark">
+    <div class="graph-shell" id="graphRoot">
+      <foam-graph></foam-graph>
+    </div>
+    <script src="../../../../dist/graph.js"></script>
+  </body>
+</html>

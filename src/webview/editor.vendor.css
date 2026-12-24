@@ -1,0 +1,12 @@
+/* Third-party stylesheets of the editor bundle: codicons and
+   prosemirror-tables in the vendor layer, which Flow CSS overrides by layer
+   rather than by specificity; IronCalc (the live spreadsheet block) in the
+   widgets layer, above the editor content (shared/layers.css).
+   Imported first by editor.ts, so the layer order is declared before any
+   other @layer in the bundle. IronCalc's CSS is namespaced beneath `.ic-*`;
+   the live spreadsheet block uses IronCalc unchanged. */
+@import "./shared/layers.css";
+@import "prosemirror-tables/style/tables.css" layer(vendor);
+@import "@ironcalc/workbook/style.css" layer(widgets);
+@import "@bpmn-io/form-js/dist/assets/form-js.css" layer(widgets);
+@import "./shared/codicons.css";

@@ -1,0 +1,227 @@
+/* Focus mode, collapsible sections and multi-block selection. Tokens only. */
+
+@layer features {
+  body.flow-focus-mode {
+    --editor-titlebar-height: 0px;
+    --editor-statusbar-height: 0px;
+    --toolbar-height: 0px;
+  }
+
+  body.flow-focus-mode .flow-titlebar,
+  body.flow-focus-mode .flow-statusbar,
+  body.flow-focus-mode .formatting-toolbar,
+  body.flow-focus-mode .toc-pane,
+  body.flow-focus-mode .toc-pane-mount,
+  body.flow-focus-mode .editor-meta-bar,
+  body.flow-focus-mode .ui-find-bar {
+    display: none;
+  }
+
+  body.flow-focus-mode .editor-layout {
+    padding-top: calc(var(--space-32) + var(--space-12));
+    background: var(--color-bg-sidebar);
+  }
+
+  body.flow-focus-mode .editor-surface {
+    background: var(--color-bg);
+  }
+
+  .focus-mode-bar {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: var(--z-sticky);
+    height: calc(var(--space-32) + var(--space-12));
+    display: flex;
+    align-items: center;
+    gap: var(--space-8);
+    padding: 0 var(--space-12);
+    border-bottom: 1px solid var(--color-border);
+    background: var(--color-bg-sidebar);
+    color: var(--color-fg);
+    font-family: var(--font-sans);
+    font-size: var(--font-size-sm);
+    box-sizing: border-box;
+  }
+  .focus-mode-brand {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: var(--space-28);
+    height: var(--space-28);
+    border-radius: var(--r-md);
+    background: var(--color-accent-solid);
+    color: var(--color-fg-on-accent);
+  }
+  .focus-mode-doc {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: var(--weight-semibold);
+  }
+  .focus-mode-dot {
+    flex: none;
+    width: var(--space-4);
+    height: var(--space-4);
+    border-radius: var(--r-full);
+    background: var(--color-fg-subtle);
+  }
+  .focus-mode-spacer {
+    flex: 1 1 auto;
+  }
+  .focus-mode-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-4);
+    height: var(--space-20);
+    padding: 0 var(--space-8);
+    border-radius: var(--r-full);
+    background: var(--color-accent-subtle);
+    color: var(--color-accent-text);
+    font-size: var(--font-size-2xs);
+    font-weight: var(--weight-semibold);
+    white-space: nowrap;
+  }
+  .focus-mode-pill .phosphor-icon {
+    filter: drop-shadow(0 0 4px var(--ui-glow));
+  }
+  .focus-mode-exit.ui-button {
+    gap: var(--space-6);
+    color: var(--color-fg-muted);
+  }
+  .focus-mode-exit-label {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-4);
+  }
+  .focus-mode-exit kbd,
+  .focus-mode-hint kbd {
+    display: inline-grid;
+    place-items: center;
+    min-width: var(--space-20);
+    height: var(--space-20);
+    padding: 0 var(--space-4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--r-sm);
+    background: var(--color-bg);
+    color: var(--color-fg-muted);
+    font-family: var(--font-sans);
+    font-size: var(--font-size-2xs);
+    font-weight: var(--weight-semibold);
+    box-sizing: border-box;
+  }
+  .focus-mode-hint {
+    position: fixed;
+    left: 50%;
+    bottom: var(--space-16);
+    z-index: var(--z-sticky);
+    transform: translateX(-50%);
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-12);
+    height: 32px;
+    padding: 0 var(--space-12);
+    border: 1px solid var(--color-border);
+    border-radius: var(--r-full);
+    background: var(--color-bg-raised);
+    box-shadow: var(--elev-1);
+    color: var(--color-fg-muted);
+    font-family: var(--font-sans);
+    font-size: var(--font-size-2xs);
+    white-space: nowrap;
+  }
+  .focus-mode-hint span {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-4);
+  }
+
+  /* ── Collapsible sections ─────────────────────────────────────────────── */
+  .heading-foldable {
+    position: relative;
+  }
+
+  .heading-fold-toggle {
+    position: absolute;
+    left: calc(-1 * var(--space-24));
+    top: 50%;
+    display: inline-grid;
+    place-items: center;
+    width: var(--space-20);
+    height: var(--space-20);
+    padding: 0;
+    border: 1px solid var(--color-border);
+    border-radius: var(--r-sm);
+    background: var(--color-bg-subtle);
+    color: var(--color-fg-muted);
+    cursor: pointer;
+    opacity: 0;
+    transform: translateY(-50%);
+    transition: opacity var(--dur-fast) var(--ease-standard);
+  }
+
+  .heading-foldable:hover > .heading-fold-toggle,
+  .heading-fold-toggle:focus-visible,
+  .heading-foldable.heading-collapsed > .heading-fold-toggle,
+  body.flow-focus-mode .heading-fold-toggle {
+    opacity: 1;
+  }
+
+  .heading-fold-toggle:hover {
+    background: var(--color-hover);
+    color: var(--color-fg);
+  }
+
+  .heading-fold-count {
+    display: inline-flex;
+    align-items: center;
+    height: var(--space-20);
+    margin-left: var(--space-8);
+    padding: 0 var(--space-8);
+    border-radius: var(--r-full);
+    background: var(--color-bg-subtle);
+    color: var(--color-fg-muted);
+    font-size: var(--font-size-2xs);
+    font-weight: var(--weight-semibold);
+    vertical-align: middle;
+  }
+
+  .heading-folded {
+    display: none;
+  }
+
+  /* ── Multi-block selection ────────────────────────────────────────────── */
+  .block-selected {
+    position: relative;
+    border-radius: var(--r-md);
+    background: var(--color-accent-subtle);
+    outline: var(--focus-ring);
+    outline-offset: var(--space-2);
+  }
+
+  .block-selection-bar {
+    position: fixed;
+    z-index: var(--z-floating);
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--r-lg);
+    background: var(--color-bg-raised);
+    box-shadow: var(--elev-2);
+    font-family: var(--font-sans);
+    white-space: nowrap;
+  }
+
+  .block-selection-count {
+    padding: 0 var(--space-4);
+    color: var(--color-accent-text);
+    font-size: var(--font-size-xs);
+    font-weight: var(--weight-semibold);
+  }
+
+  .block-selection-bar .ui-button {
+    height: var(--control-h-sm);
+  }
+}

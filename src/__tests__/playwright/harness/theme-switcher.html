@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en" data-theme="light" data-theme-preset="flow">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="data:," />
+    <title>Flow theme switcher — production statusbar</title>
+    <link rel="stylesheet" href="_css/webview.css" />
+    <link rel="stylesheet" href="_css/codicon.css" />
+    <style>
+      html,
+      body {
+        margin: 0;
+        min-height: 100%;
+      }
+      body {
+        min-height: 100vh;
+        background: var(--color-bg-sidebar);
+      }
+      *,
+      *::before,
+      *::after {
+        animation: none !important;
+        transition: none !important;
+        caret-color: transparent !important;
+      }
+    </style>
+    <script>
+      if (!window.flowIconAssetsBaseUri) {
+        window.flowIconAssetsBaseUri = "icons";
+      }
+    </script>
+  </head>
+  <body data-theme="light" data-theme-preset="flow">
+    <div class="editor-layout">
+      <div class="editor-surface">
+        <article class="editor-paper">
+          <div class="markdown-editor">
+            <h1>Payments onboarding: requirements</h1>
+            <p>
+              Everything a business needs to open a
+              <strong>payments account</strong> in three working days —
+              without relaxing a single <code>KYC</code> check. Review the
+              <a href="#release-plan">release plan</a> before rollout.
+            </p>
+            <blockquote>
+              This page is the source of truth for the Q4 release. Pick a
+              palette from the theme menu to preview it live.
+            </blockquote>
+          </div>
+        </article>
+      </div>
+    </div>
+    <script src="theme-switcher-harness.js"></script>
+  </body>
+</html>

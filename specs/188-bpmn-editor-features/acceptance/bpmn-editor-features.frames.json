@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "name": "bpmn-editor-features",
+  "mockup": "(manual)",
+  "mockupSha256": "",
+  "created": "2026-12-20",
+  "frames": [
+    {
+      "id": "bpmn-selection-toolbar",
+      "label": "",
+      "item": "BPMN selection toolbar",
+      "required": []
+    },
+    {
+      "id": "bpmn-color-and-theme",
+      "label": "",
+      "item": "BPMN color and theme",
+      "required": []
+    },
+    {
+      "id": "bpmn-element-links",
+      "label": "",
+      "item": "BPMN element links",
+      "required": []
+    },
+    {
+      "id": "bpmn-resize-and-spacing",
+      "label": "",
+      "item": "BPMN resize and spacing",
+      "required": []
+    },
+    {
+      "id": "bpmn-canvas-controls",
+      "label": "",
+      "item": "BPMN canvas controls",
+      "required": []
+    }
+  ]
+}

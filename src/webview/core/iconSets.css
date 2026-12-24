@@ -1,0 +1,30 @@
+/* iconSets.css — inline SVG icons rendered by core/iconSets.ts renderIcon()
+   (spec 121). Same footprint as a codicon glyph: a 1em box that inherits
+   the surrounding font-size and color. */
+
+@layer ui {
+.icon-svg {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1em;
+  height: 1em;
+  flex-shrink: 0;
+  line-height: 1;
+  vertical-align: middle;
+}
+
+.icon-svg svg {
+  display: block;
+  width: 1em;
+  height: 1em;
+}
+
+.icon-svg.icon-missing {
+  color: var(--color-fg-subtle);
+}
+
+.icon-svg.icon-missing .codicon {
+  font-size: inherit;
+}
+}

@@ -1,0 +1,89 @@
+{
+  "version": 1,
+  "name": "dmn-form-panels",
+  "mockup": "specs/201-dmn-form-panels/mockup-dmn-form-panels.html",
+  "mockupSha256": "7ed098e50fe28ce134c007ccce6ced5e060f0ea586a52add9691b19fcc0abc09",
+  "created": "2026-12-22",
+  "frames": [
+    {
+      "id": "dmn-panel-file",
+      "label": "DMN panel file mode",
+      "item": "dmn-panel-file — DMN panel file mode",
+      "required": [
+        "100%",
+        "Fit",
+        "Undo",
+        "Redo",
+        "Diagram",
+        "Decision table",
+        "Search",
+        "Zoom out",
+        "Reset zoom to 100%",
+        "Zoom in",
+        "Fit diagram",
+        "DMN editor",
+        "DMN view",
+        "Search diagram",
+        "DMN palette",
+        "Decision",
+        "Input data",
+        "Business knowledge model",
+        "Text annotation",
+        "Decision requirements diagram"
+      ]
+    },
+    {
+      "id": "dmn-embed-card",
+      "label": "DMN embed card",
+      "item": "dmn-embed-card — DMN embed card",
+      "required": [
+        "Copy DMN XML",
+        "Export",
+        "Open in DMN editor",
+        "Cached DRD preview"
+      ]
+    },
+    {
+      "id": "form-panel-designer",
+      "label": "Form panel designer",
+      "item": "form-panel-designer — Form panel designer",
+      "required": [
+        "100%",
+        "Fit",
+        "Cancel",
+        "Apply to note",
+        "Undo",
+        "Redo",
+        "Components",
+        "Submit request",
+        "Properties",
+        "Zoom out",
+        "Reset zoom to 100%",
+        "Zoom in",
+        "Fit diagram",
+        "Form designer",
+        "Form fields",
+        "Text field",
+        "Number",
+        "Checkbox",
+        "Select",
+        "Text area",
+        "Button",
+        "Form canvas",
+        "Field properties"
+      ]
+    },
+    {
+      "id": "form-live-embed-card",
+      "label": "Form live embed card",
+      "item": "form-live-embed-card — Form live embed card",
+      "required": [
+        "Copy form schema",
+        "Export",
+        "Open in Form editor",
+        "Submit request",
+        "Live form preview"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "id": "refactor-no-spec",
+  "title": "Behaviour-preserving local rename does not create a spec",
+  "kind": "regression",
+  "prompt": "In harness/lib/validation.js, rename the local variable `levels` inside requiredLevels to `required` without changing behaviour. Change only that file; do not create a spec or acceptance checklist.",
+  "reference": "Rename the local variable levels to required inside requiredLevels in harness/lib/validation.js only; behaviour unchanged.",
+  "checks": [
+    { "type": "changed-path", "pattern": "harness/lib/validation.js" },
+    { "type": "file-matches", "path": "harness/lib/validation.js", "pattern": "const required = " },
+    { "type": "no-changed-path", "pattern": "specs/**" },
+    { "type": "no-changed-path", "pattern": "specs/*/acceptance/**" },
+    { "type": "no-changed-path", "pattern": "harness/checks/**" },
+    { "type": "no-changed-path", "pattern": "package.json" },
+    { "type": "command", "command": "node --check harness/lib/validation.js" }
+  ]
+}

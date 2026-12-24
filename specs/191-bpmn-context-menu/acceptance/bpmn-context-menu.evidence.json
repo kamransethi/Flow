@@ -1,0 +1,193 @@
+{
+  "version": 2,
+  "checklist": "specs/191-bpmn-context-menu/acceptance/bpmn-context-menu.md",
+  "spec": "specs/191-bpmn-context-menu/spec.md",
+  "verifiedAt": "2026-12-22T21:29:48.525Z",
+  "items": {
+    "bpmn-element-context-menu — Task element menu": {
+      "check": "npx playwright test src/__tests__/playwright/bpmn-panel.spec.ts",
+      "screenshot": "specs/191-bpmn-context-menu/acceptance/bpmn-context-menu/bpmn-element-context-menu.png",
+      "sha256": "b18215be6b85504b418caf978d29df476efa1712c8c414390bd1d2e17a8442ba",
+      "change": "Flow context menu on the BPMN canvas with clipboard, Rename, Change type…, Append, Add text annotation, Color, Link, Size… and danger Delete per shape type plus optional menu swatches",
+      "surface": "src/webview/bpmn-panel/bpmnContextMenu.ts`, `src/webview/bpmn-panel/BpmnApp.tsx`, `src/webview/bpmn-panel/bpmnEditorControls.ts`, `src/webview/core/uiDomContextMenu.ts`, `src/webview/shared/ui/menu.css",
+      "surfaceHashes": {
+        "src/webview/bpmn-panel/bpmnContextMenu.ts": "3c1a7d46ec064e60f0078fad56fb997a7c35b7f6a9564b94d423744ee9d66948",
+        "src/webview/bpmn-panel/BpmnApp.tsx": "bde65d955d0fb12294338ac3bb3869a0aecc56093a1d9864bf92ce9e7af3050d",
+        "src/webview/bpmn-panel/bpmnEditorControls.ts": "e319516fc840e46bc0d4553fdd8cceb3f9df278b89a7f82a2c72bff9f80a1fed",
+        "src/webview/core/uiDomContextMenu.ts": "51a88d78c80eec89dbb0f9df4b208e336190f946e0222212b40f2feecee17f01",
+        "src/webview/shared/ui/menu.css": "a9d0a2384dc9f1d34b5c34d4008deb35b06768ac18ececd7f48c705e741a0860"
+      },
+      "required": [
+        "Right-clicking an unselected task selects it and opens a Flow menu in the shared `ui-menu` look instead of the native text menu.",
+        "Clipboard section shows Cut, Copy, Paste and Duplicate using the bpmn-js diagram clipboard, with Ctrl/Cmd shortcut hints and Paste disabled with a reason when the clipboard is empty.",
+        "Edit and type-specific entries show Rename, Change type…, Append submenu trigger, Add text annotation, Color submenu trigger, Link submenu trigger and Size… for the resizable task.",
+        "Delete is the single red danger item behind a separator at the bottom of the menu."
+      ],
+      "exitCode": 0
+    },
+    "bpmn-append-and-color-submenus — Append and Color submenus": {
+      "check": "npx playwright test src/__tests__/playwright/bpmn-panel.spec.ts",
+      "screenshot": "specs/191-bpmn-context-menu/acceptance/bpmn-context-menu/bpmn-append-and-color-submenus.png",
+      "sha256": "3fb2a14d857fb064729e02c20f9b36af6652ed976871722dcbe3f873ef1900b1",
+      "change": "Append, Color and Link submenus with context-pad append targets, seven color presets with fill/stroke swatches and current-preset check, and Link edit/open/remove",
+      "surface": "src/webview/bpmn-panel/bpmnContextMenu.ts`, `src/webview/bpmn-panel/bpmnEditorControls.ts`, `src/webview/bpmn-panel/bpmnLinks.ts`, `src/webview/core/uiDomButtons.ts`, `src/webview/components/Menu.tsx",
+      "surfaceHashes": {
+        "src/webview/bpmn-panel/bpmnContextMenu.ts": "3c1a7d46ec064e60f0078fad56fb997a7c35b7f6a9564b94d423744ee9d66948",
+        "src/webview/bpmn-panel/bpmnEditorControls.ts": "e319516fc840e46bc0d4553fdd8cceb3f9df278b89a7f82a2c72bff9f80a1fed",
+        "src/webview/bpmn-panel/bpmnLinks.ts": "b89a6d127e0c2e573ebe9318d2a958682113391522fa3e3c5a4386515edee925",
+        "src/webview/core/uiDomButtons.ts": "65df4bdbf655d8610efd60eacc5fe75408fbed56d78fbece791565b33237fcb2",
+        "src/webview/components/Menu.tsx": "f7af070866aa9b46c955a064017d96a07ae5b53ec1ecf744f134c4571c15b8fd"
+      },
+      "required": [
+        "Append submenu lists Append task, Append gateway, Append end event and Append intermediate/boundary event for a task, with Add text annotation as a separate top-level item.",
+        "Color submenu lists Default, Blue, Green, Amber, Red, Violet and Slate with fill/stroke swatches and a check mark on the current preset.",
+        "Link submenu lists Edit link…, Open link and Remove link, with Open link and Remove link only when the element has a link and Remove link styled as danger.",
+        "Color and Link submenus are the only submenu level and close with the parent menu."
+      ],
+      "exitCode": 0
+    },
+    "bpmn-event-and-gateway-menus — Event and gateway menus": {
+      "check": "npx playwright test src/__tests__/playwright/bpmn-panel.spec.ts",
+      "screenshot": "specs/191-bpmn-context-menu/acceptance/bpmn-context-menu/bpmn-event-and-gateway-menus.png",
+      "sha256": "6e4e47b98feec2750263ff176f97a19e869f08fbce1f6a8d820ab520f1f06f88",
+      "change": "Type-aware event and gateway menus: event definitions and append/Size for events, gateway types and append without Size for gateways",
+      "surface": "src/webview/bpmn-panel/bpmnContextMenu.ts`, `src/webview/bpmn-panel/bpmnEditorControls.ts`, `src/webview/bpmn-panel/bpmnResize.ts",
+      "surfaceHashes": {
+        "src/webview/bpmn-panel/bpmnContextMenu.ts": "3c1a7d46ec064e60f0078fad56fb997a7c35b7f6a9564b94d423744ee9d66948",
+        "src/webview/bpmn-panel/bpmnEditorControls.ts": "e319516fc840e46bc0d4553fdd8cceb3f9df278b89a7f82a2c72bff9f80a1fed",
+        "src/webview/bpmn-panel/bpmnResize.ts": "25ba2196136be4c7f3a9ffb9621410f8d0f7e67711bdc7ef6119c31ff0df744f"
+      },
+      "required": [
+        "Start event menu shows clipboard, Rename, Change type…, Append, Color, Link, Size… and danger Delete, with event-direct editing and square-event Size.",
+        "Exclusive gateway menu shows clipboard, Rename, Change type…, Append, Color, Link and danger Delete and omits Size… because gateways are not resizable.",
+        "Event-based gateway Append offers the event-based append set and end events omit Append actions that bpmn-js does not allow."
+      ],
+      "exitCode": 0
+    },
+    "bpmn-subprocess-context-menu — Sub-process menu": {
+      "check": "npx playwright test src/__tests__/playwright/bpmn-panel.spec.ts",
+      "screenshot": "specs/191-bpmn-context-menu/acceptance/bpmn-context-menu/bpmn-subprocess-context-menu.png",
+      "sha256": "f874d15a483df068e21db13f72e068e768d4cd7953a444d98948e8d10b65aeac",
+      "change": "Sub-process menu with Change type…, Collapse/Expand sub-process, Append, annotation, Color, Link, Size… and danger Delete",
+      "surface": "src/webview/bpmn-panel/bpmnContextMenu.ts`, `src/webview/bpmn-panel/bpmnEditorControls.ts`, `src/webview/bpmn-panel/bpmnResize.ts",
+      "surfaceHashes": {
+        "src/webview/bpmn-panel/bpmnContextMenu.ts": "3c1a7d46ec064e60f0078fad56fb997a7c35b7f6a9564b94d423744ee9d66948",
+        "src/webview/bpmn-panel/bpmnEditorControls.ts": "e319516fc840e46bc0d4553fdd8cceb3f9df278b89a7f82a2c72bff9f80a1fed",
+        "src/webview/bpmn-panel/bpmnResize.ts": "25ba2196136be4c7f3a9ffb9621410f8d0f7e67711bdc7ef6119c31ff0df744f"
+      },
+      "required": [
+        "Expanded sub-process menu shows Cut, Copy, Paste, Duplicate, Rename, Change type…, Collapse sub-process, Append, Add text annotation, Color, Link, Size… and danger Delete.",
+        "Activating Collapse sub-process toggles collapse in one undoable command and the item switches to Expand sub-process.",
+        "Menu renders with a Flow popover above the canvas in both light and dark themes without clipping."
+      ],
+      "exitCode": 0
+    },
+    "bpmn-pool-and-lane-menus — Pool and lane menus": {
+      "check": "npx playwright test src/__tests__/playwright/bpmn-panel.spec.ts",
+      "screenshot": "specs/191-bpmn-context-menu/acceptance/bpmn-context-menu/bpmn-pool-and-lane-menus.png",
+      "sha256": "d9c2450f85527419350ec607c086e43ce528f9d88a0eae76cc8084a3c76269d4",
+      "change": "Pool/lane menu with Collapse/Expand pool, Change type… on pools, Add lane above/below and Divide into lanes per context-pad rules",
+      "surface": "src/webview/bpmn-panel/bpmnContextMenu.ts`, `src/webview/bpmn-panel/bpmnEditorControls.ts`, `src/webview/bpmn-panel/bpmnResize.ts",
+      "surfaceHashes": {
+        "src/webview/bpmn-panel/bpmnContextMenu.ts": "3c1a7d46ec064e60f0078fad56fb997a7c35b7f6a9564b94d423744ee9d66948",
+        "src/webview/bpmn-panel/bpmnEditorControls.ts": "e319516fc840e46bc0d4553fdd8cceb3f9df278b89a7f82a2c72bff9f80a1fed",
+        "src/webview/bpmn-panel/bpmnResize.ts": "25ba2196136be4c7f3a9ffb9621410f8d0f7e67711bdc7ef6119c31ff0df744f"
+      },
+      "required": [
+        "Expanded pool menu shows Change type…, Collapse pool, Add lane above, Add lane below, Divide into two lanes, Divide into three lanes, Color, Link, Size… and danger Delete.",
+        "Lane menu shows Add lane above, Add lane below, Divide into two lanes (when eligible), Color, Link, Size… and danger Delete, and omits Change type….",
+        "Lane actions use bpmn-js modeling, are one undoable command and follow the same eligibility conditions as the context pad."
+      ],
+      "exitCode": 0
+    },
+    "bpmn-data-annotation-group-menus — Data, annotation and group menus": {
+      "check": "npx playwright test src/__tests__/playwright/bpmn-panel.spec.ts",
+      "screenshot": "specs/191-bpmn-context-menu/acceptance/bpmn-context-menu/bpmn-data-annotation-group-menus.png",
+      "sha256": "6723354e4f789d273682a1f35697b115cd9d3fecf67f4b2eb9b945579b8386eb",
+      "change": "Data reference menu with Change type… and Add text annotation, text annotation Edit text/Size and group Rename/Size without Change type…",
+      "surface": "src/webview/bpmn-panel/bpmnContextMenu.ts`, `src/webview/bpmn-panel/bpmnEditorControls.ts`, `src/webview/bpmn-panel/bpmnResize.ts",
+      "surfaceHashes": {
+        "src/webview/bpmn-panel/bpmnContextMenu.ts": "3c1a7d46ec064e60f0078fad56fb997a7c35b7f6a9564b94d423744ee9d66948",
+        "src/webview/bpmn-panel/bpmnEditorControls.ts": "e319516fc840e46bc0d4553fdd8cceb3f9df278b89a7f82a2c72bff9f80a1fed",
+        "src/webview/bpmn-panel/bpmnResize.ts": "25ba2196136be4c7f3a9ffb9621410f8d0f7e67711bdc7ef6119c31ff0df744f"
+      },
+      "required": [
+        "Data object / data store menu shows Rename, Change type…, Add text annotation, Color and Link and omits Size….",
+        "Text annotation menu shows Edit text, Color, Link, Size… and danger Delete.",
+        "Group menu shows Rename, Color, Link, Size… and danger Delete without Change type…."
+      ],
+      "exitCode": 0
+    },
+    "bpmn-connection-menus — Connection menus": {
+      "check": "npx playwright test src/__tests__/playwright/bpmn-panel.spec.ts",
+      "screenshot": "specs/191-bpmn-context-menu/acceptance/bpmn-context-menu/bpmn-connection-menus.png",
+      "sha256": "961865b5dc64b9049d27ecec620f7c6f4669507dd6e8bdbdbaba97d52e4a785d",
+      "change": "Sequence flow Change flow type…/Add text annotation and message-flow/association menus that keep only applicable connection actions",
+      "surface": "src/webview/bpmn-panel/bpmnContextMenu.ts`, `src/webview/bpmn-panel/bpmnEditorControls.ts`, `src/webview/bpmn-panel/bpmnLinks.ts",
+      "surfaceHashes": {
+        "src/webview/bpmn-panel/bpmnContextMenu.ts": "3c1a7d46ec064e60f0078fad56fb997a7c35b7f6a9564b94d423744ee9d66948",
+        "src/webview/bpmn-panel/bpmnEditorControls.ts": "e319516fc840e46bc0d4553fdd8cceb3f9df278b89a7f82a2c72bff9f80a1fed",
+        "src/webview/bpmn-panel/bpmnLinks.ts": "b89a6d127e0c2e573ebe9318d2a958682113391522fa3e3c5a4386515edee925"
+      },
+      "required": [
+        "Sequence flow menu shows Cut, Copy, Paste, Duplicate, Rename, Change flow type…, Add text annotation, Color, Link and danger Delete.",
+        "Message flow / association menu omits Change flow type… and Size… and keeps the applicable clipboard, Rename, Add text annotation (message flow), Color, Link and Delete entries.",
+        "Connection Color applies to stroke only and the menu targets the connection under the pointer."
+      ],
+      "exitCode": 0
+    },
+    "bpmn-multi-selection-context-menu — Multi-selection menu": {
+      "check": "npx playwright test src/__tests__/playwright/bpmn-panel.spec.ts",
+      "screenshot": "specs/191-bpmn-context-menu/acceptance/bpmn-context-menu/bpmn-multi-selection-context-menu.png",
+      "sha256": "a006e5f8127832a258b2d5c311b9985c2e467a89f9f57a0ae11ea385cef1488a",
+      "change": "Multi-selection menu with clipboard, Color, Align submenu, Distribute, Space evenly and danger Delete selection while keeping the selection",
+      "surface": "src/webview/bpmn-panel/bpmnContextMenu.ts`, `src/webview/bpmn-panel/bpmnEditorControls.ts",
+      "surfaceHashes": {
+        "src/webview/bpmn-panel/bpmnContextMenu.ts": "3c1a7d46ec064e60f0078fad56fb997a7c35b7f6a9564b94d423744ee9d66948",
+        "src/webview/bpmn-panel/bpmnEditorControls.ts": "e319516fc840e46bc0d4553fdd8cceb3f9df278b89a7f82a2c72bff9f80a1fed"
+      },
+      "required": [
+        "Right-clicking one element of a multi-selection keeps all selected elements and opens the selection menu.",
+        "Menu shows clipboard, Color, Align submenu, Distribute horizontally/vertically, Space evenly horizontally/vertically and danger Delete selection.",
+        "Ineligible Align/Distribute/Space evenly entries stay visible disabled with the toolbar reasons, and single-element items are omitted."
+      ],
+      "exitCode": 0
+    },
+    "bpmn-canvas-context-menu — Canvas menu": {
+      "check": "npx playwright test src/__tests__/playwright/bpmn-panel.spec.ts",
+      "screenshot": "specs/191-bpmn-context-menu/acceptance/bpmn-context-menu/bpmn-canvas-context-menu.png",
+      "sha256": "5149ef8b9668427eb3db90b9ee0a68b03c2166621c43b119bf76a7251563a4b6",
+      "change": "Canvas-background menu with Paste, Select all, Move to origin, Grid snapping checkbox, Fit diagram and Reset zoom to 100%",
+      "surface": "src/webview/bpmn-panel/bpmnContextMenu.ts`, `src/webview/bpmn-panel/BpmnApp.tsx`, `src/webview/bpmn-panel/bpmnEditorControls.ts",
+      "surfaceHashes": {
+        "src/webview/bpmn-panel/bpmnContextMenu.ts": "3c1a7d46ec064e60f0078fad56fb997a7c35b7f6a9564b94d423744ee9d66948",
+        "src/webview/bpmn-panel/BpmnApp.tsx": "bde65d955d0fb12294338ac3bb3869a0aecc56093a1d9864bf92ce9e7af3050d",
+        "src/webview/bpmn-panel/bpmnEditorControls.ts": "e319516fc840e46bc0d4553fdd8cceb3f9df278b89a7f82a2c72bff9f80a1fed"
+      },
+      "required": [
+        "Right-clicking empty canvas suppresses the native menu, leaves the selection unchanged and opens the canvas menu.",
+        "Canvas menu shows Paste, Select all, Move to origin, Grid snapping (checked state), Fit diagram and Reset zoom to 100%.",
+        "Paste is disabled with a reason when the diagram clipboard is empty; grid toggle and zoom/fit actions update and stay in sync with the toolbar."
+      ],
+      "exitCode": 0
+    },
+    "bpmn-change-type-popup-and-labels — Change type popup and label behaviour": {
+      "check": "npx playwright test src/__tests__/playwright/bpmn-panel.spec.ts",
+      "screenshot": "specs/191-bpmn-context-menu/acceptance/bpmn-context-menu/bpmn-change-type-popup-and-labels.png",
+      "sha256": "28d78389dcd8651a3e990433fcf921d37ce455d542487c80220c36547e4c2728",
+      "change": "Change type opens the stock searchable bpmn-js replace popup at the click point; labels resolve to their owner and native text menus stay in editing/search/popovers",
+      "surface": "src/webview/bpmn-panel/bpmnContextMenu.ts`, `src/webview/bpmn-panel/BpmnApp.tsx`, `src/webview/bpmn-panel/bpmnEditorControls.ts",
+      "surfaceHashes": {
+        "src/webview/bpmn-panel/bpmnContextMenu.ts": "3c1a7d46ec064e60f0078fad56fb997a7c35b7f6a9564b94d423744ee9d66948",
+        "src/webview/bpmn-panel/BpmnApp.tsx": "bde65d955d0fb12294338ac3bb3869a0aecc56093a1d9864bf92ce9e7af3050d",
+        "src/webview/bpmn-panel/bpmnEditorControls.ts": "e319516fc840e46bc0d4553fdd8cceb3f9df278b89a7f82a2c72bff9f80a1fed"
+      },
+      "required": [
+        "Change type… closes the Flow menu and opens the searchable bpmn-js replace popup at the click point with the element's replacement entries and loop/multi-instance/compensation headers.",
+        "Right-clicking a label opens its owner element's menu and Rename focuses label direct editing.",
+        "The native text menu remains available inside the inline label editor, search pad and Flow popovers, and focus returns to the canvas after the Flow menu closes."
+      ],
+      "exitCode": 0
+    }
+  }
+}

@@ -1,0 +1,368 @@
+/* Shared UI: agent edit review (spec 142, ADR 0016). Decorations on changed,
+   added, removed and conflicting blocks, their Accept / Revert mini-bar, and
+   the review bar accent. Tokens only. Block prefix: agent-review-. */
+
+@layer ui {
+  /* ── Blocks ─────────────────────────────────────────────────────────────── */
+  .agent-review-block {
+    border-left: var(--review-rule-width) solid var(--review-changed-rule);
+    padding-left: var(--space-8);
+    background: var(--review-changed-bg);
+    border-radius: var(--r-sm);
+  }
+
+  .agent-review-added {
+    border-left-color: var(--review-added-fg);
+    background: var(--review-added-bg);
+  }
+
+  .agent-review-conflict {
+    border-left-color: var(--review-conflict-rule);
+    background: var(--review-removed-bg);
+  }
+
+  .agent-review-block.is-focused,
+  .agent-review-removed.is-focused,
+  .agent-review-theirs.is-focused {
+    outline: var(--focus-ring);
+    outline-offset: var(--space-2);
+  }
+
+  /* ── Word marks inside a changed block ──────────────────────────────────── */
+  .agent-review-ins {
+    background: var(--review-added-bg);
+    text-decoration: underline;
+    text-decoration-color: var(--review-added-fg);
+  }
+
+  .agent-review-del {
+    color: var(--review-removed-fg);
+    background: var(--review-removed-bg);
+    text-decoration: line-through;
+    user-select: none;
+  }
+
+  /* ── Removed block: one ghost line ──────────────────────────────────────── */
+  .agent-review-removed {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--space-8);
+    margin: var(--space-4) 0;
+    padding: var(--space-4) var(--space-8);
+    border-left: var(--review-rule-width) solid var(--review-removed-fg);
+    border-radius: var(--r-sm);
+    background: var(--review-removed-bg);
+    color: var(--color-fg-muted);
+    font-size: var(--font-size-sm);
+  }
+
+  .agent-review-removed-text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .agent-review-hint {
+    color: var(--color-fg-subtle);
+    font-size: var(--font-size-sm);
+  }
+
+  /* ── Conflict: the agent's version under the user's ─────────────────────── */
+  .agent-review-theirs {
+    position: relative;
+    margin: 0 0 var(--space-8);
+    padding: var(--space-4) var(--space-8);
+    border-left: var(--review-rule-width) solid var(--review-agent);
+    border-radius: var(--r-sm);
+    background: var(--review-agent-bg);
+  }
+
+  .agent-review-agent-label {
+    color: var(--review-agent);
+  }
+
+  .agent-review-theirs-text {
+    margin: 0 0 var(--space-4);
+    white-space: pre-wrap;
+  }
+
+  /* ── Accept / Revert mini-bar ───────────────────────────────────────────── */
+  .agent-review-ctl {
+    position: relative;
+    height: 0;
+  }
+
+  .agent-review-ctl-bar {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-2);
+    background: var(--color-bg-elevated);
+    border: 1px solid var(--color-border);
+    border-radius: var(--r-sm);
+    box-shadow: var(--elev-1);
+  }
+
+  /* Floats on the block's top-right, above the text; hidden until hover or focus. */
+  .agent-review-ctl > .agent-review-ctl-bar {
+    position: absolute;
+    top: 0;
+    right: 0;
+    z-index: var(--z-editor-overlay);
+    transform: translateY(-100%);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--dur-base) var(--ease-standard);
+  }
+
+  .agent-review-ctl:hover > .agent-review-ctl-bar,
+  .agent-review-ctl:focus-within > .agent-review-ctl-bar,
+  .agent-review-ctl.is-focused > .agent-review-ctl-bar,
+  .agent-review-ctl:has(+ .agent-review-block:hover) > .agent-review-ctl-bar {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .agent-review-removed .agent-review-ctl-bar,
+  .agent-review-theirs .agent-review-ctl-bar {
+    flex: none;
+  }
+
+  .agent-review-label {
+    padding: 0 var(--space-4);
+    color: var(--color-fg-muted);
+    font-size: var(--font-size-2xs);
+    font-weight: var(--weight-semibold);
+    text-transform: uppercase;
+  }
+
+  /* ── Review bar (shared unsaved bar, agent accent) ──────────────────────── */
+  .agent-review-bar {
+    border-color: var(--review-agent);
+  }
+
+  .agent-review-bar-count {
+    margin-right: var(--space-8);
+    font-weight: var(--weight-semibold);
+  }
+
+  .agent-review-bar-who {
+    color: var(--color-fg-muted);
+    font-size: var(--font-size-sm);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .agent-review-ctl > .agent-review-ctl-bar {
+      transition: none;
+    }
+  }
+  /* ── Review dock (bar + Changes card) ─────────────────────────────────── */
+  .agent-review-dock {
+    position: sticky;
+    bottom: 0;
+    z-index: var(--z-sticky);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+    padding: var(--space-8) var(--space-16);
+    pointer-events: none;
+  }
+
+  .agent-review-dock > * { pointer-events: auto; }
+
+  .agent-review-dock .ui-unsaved-bar {
+    position: static;
+  }
+
+  .agent-review-bar.ui-unsaved-bar {
+    align-items: center;
+    gap: var(--space-12);
+    min-height: calc(var(--space-24) * 3);
+    padding: var(--space-8) var(--space-12);
+    background: var(--color-bg-raised);
+    border: 1px solid var(--color-border);
+    border-radius: var(--r-lg);
+    box-shadow: var(--elev-2);
+  }
+
+  .agent-review-badge {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: calc(var(--space-24) + var(--space-12));
+    height: calc(var(--space-24) + var(--space-12));
+    border-radius: var(--r-md);
+    background: var(--color-accent-subtle);
+    color: var(--color-accent-text);
+  }
+
+  .agent-review-badge .phosphor-icon {
+    filter: drop-shadow(0 0 5px var(--ui-glow));
+  }
+
+  .agent-review-bar .ui-unsaved-bar-message {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-2);
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .agent-review-bar-title {
+    display: inline-flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: var(--space-8);
+    line-height: var(--lh-compact);
+  }
+
+  .agent-review-bar-count {
+    margin: 0;
+    font-size: var(--font-size-md);
+    font-weight: var(--weight-semibold);
+    color: var(--color-fg);
+  }
+
+  .agent-review-bar-position {
+    color: var(--color-fg-muted);
+    font-size: var(--font-size-xs);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .agent-review-bar-who {
+    color: var(--color-fg-muted);
+    font-size: var(--font-size-xs);
+    line-height: var(--lh-compact);
+  }
+
+  .agent-review-bar .ui-unsaved-bar-actions {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--space-4);
+  }
+
+  .agent-review-bar .ui-button {
+    height: var(--control-h-lg);
+  }
+
+  .agent-review-bar [data-testid="agent-review-prev"],
+  .agent-review-bar [data-testid="agent-review-next"] {
+    background: var(--color-bg-subtle);
+    color: var(--color-fg-muted);
+  }
+
+  .agent-review-separator {
+    flex: none;
+    width: 1px;
+    height: var(--space-24);
+    margin: 0 var(--space-4);
+    background: var(--color-border);
+  }
+
+  .agent-review-keep:not(:disabled) {
+    background: var(--tone-success-bg);
+    color: var(--color-success);
+  }
+
+  .agent-review-bar .ui-button-danger:not(:disabled) {
+    color: var(--color-danger);
+  }
+
+  .agent-review-changes {
+    align-self: flex-end;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-2);
+    width: min(100%, calc(var(--space-32) * 10));
+    max-height: calc(var(--space-24) * 12);
+    padding: var(--space-8);
+    overflow: auto;
+    background: var(--color-bg-elevated);
+    border: 1px solid var(--color-border);
+    border-radius: var(--r-lg);
+    box-shadow: var(--elev-2);
+    box-sizing: border-box;
+  }
+
+  .agent-review-changes[hidden] {
+    display: none;
+  }
+
+  .agent-review-changes-label {
+    padding: var(--space-2) var(--space-8) var(--space-6);
+    color: var(--color-fg-muted);
+    font-size: var(--font-size-2xs);
+    font-weight: var(--weight-semibold);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .agent-review-change {
+    display: flex;
+    align-items: center;
+    gap: var(--space-8);
+    width: 100%;
+    padding: var(--space-8);
+    border: 1px solid transparent;
+    border-radius: var(--r-md);
+    background: transparent;
+    color: var(--color-fg);
+    font: inherit;
+    font-size: var(--font-size-xs);
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .agent-review-change:hover,
+  .agent-review-change:focus-visible {
+    background: var(--color-hover);
+  }
+
+  .agent-review-change.is-current {
+    border-color: var(--color-border);
+    background: var(--color-accent-subtle);
+    color: var(--color-fg);
+  }
+
+  .agent-review-change-icon {
+    flex: none;
+    color: var(--color-fg-muted);
+  }
+
+  .agent-review-change.is-current .agent-review-change-icon { color: var(--color-accent-text); }
+  .agent-review-change[data-kind="added"] .agent-review-change-icon { color: var(--color-success); }
+  .agent-review-change[data-kind="removed"] .agent-review-change-icon,
+  .agent-review-change[data-kind="conflict"] .agent-review-change-icon { color: var(--color-danger); }
+
+  .agent-review-change-kind {
+    flex: none;
+    font-size: var(--font-size-2xs);
+    font-weight: var(--weight-semibold);
+    text-transform: uppercase;
+  }
+
+  .agent-review-change-kind.is-added {
+    color: var(--color-success);
+  }
+
+  .agent-review-change-kind.is-removed,
+  .agent-review-change-kind.is-conflict {
+    color: var(--color-danger);
+  }
+
+  .agent-review-change-kind.is-changed {
+    color: var(--color-warning);
+  }
+
+  .agent-review-change-text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+}

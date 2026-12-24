@@ -1,0 +1,73 @@
+/* ============================================================
+   Flow tokens, layer 1: primitives
+   Raw palette ramps. Theme-independent literals only: no var(),
+   no semantic meaning. Components never reference these; themes
+   (../themes/flow-*.css) map them onto the semantic layer.
+   ============================================================ */
+
+@layer tokens {
+:root {
+  /* Warm neutral ramp (light surfaces and ink) */
+  --neutral-0:   #FFFFFF;
+  --neutral-50:  #FAFAF9;
+  --neutral-100: #F7F6F3;
+  --neutral-150: #EFEFED;
+  --neutral-200: #EBEBEA;
+  --neutral-250: #E9E9E7;
+  --neutral-300: #C9C8C6;
+  --neutral-350: #C7C6C3;
+  --neutral-400: #B5B4B1;
+  --neutral-500: #9B9A97;
+  --neutral-550: #808080;
+  --neutral-600: #787774;
+  --neutral-650: #6B6A67;
+  --neutral-700: #5F5E5A;
+  --neutral-800: #37352F;
+  --neutral-900: #1A1917;
+
+  /* Warm night ramp (dark surfaces and light ink on them) */
+  --night-950: #121110;
+  --night-900: #1C1B18;
+  --night-850: #1F1E1B;
+  --night-800: #252320;
+  --night-750: #2D2B27;
+  --night-700: #34322D;
+  --night-600: #4A4740;
+  --night-550: #524E49;
+  --night-500: #6B6660;
+  --night-400: #8A847B;
+  --night-350: #A29C92;
+  --night-300: #B8B1A6;
+  --night-200: #E6E1D8;
+
+  /* Accent ramps: 100 pastel tint, 300 for dark surfaces, 600 for light surfaces */
+  --blue-100:   #DBEAFE;
+  --blue-300:   #78A4FF;
+  --blue-200:   #99BAFF;
+  --blue-600:   #155DFF;
+  --blue-650:   #0F56F5;
+  --blue-700:   #0042E0;
+
+  --green-100:  #D1FAE5;
+  --green-300:  #81C995;
+  --green-600:  #1A7F37;
+  --green-700:  #146C2E;
+
+  --yellow-100: #FEF3C7;
+  --yellow-300: #FBBF24;
+  --yellow-600: #D97706;
+  --yellow-700: #92400E;
+
+  --orange-300: #FFCA28;
+  --orange-600: #D16B0A;
+
+  --red-100:    #FEE2E2;
+  --red-300:    #F28B82;
+  --red-600:    #D32F2F;
+  --red-700:    #B91C1C;
+
+  --purple-100: #EDE9FE;
+  --purple-300: #CE9BFF;
+  --purple-600: #7B41C1;
+}
+}

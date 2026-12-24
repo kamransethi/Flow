@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "name": "skills-marketplace-reimagining",
+  "mockup": "specs/212-skills-marketplace-reimagining/mockup.html",
+  "mockupSha256": "5607654feb00ecdbe38b293e25bd569b85375928743438edb87195e2bd3a6f85",
+  "created": "2026-12-23",
+  "frames": [
+    {
+      "id": "skills-best-skills",
+      "label": "",
+      "item": "skills-best-skills",
+      "required": [
+        "Shared shell header with brand, title, search, shortcut chip, clear and header actions",
+        "Tabs: Best Skills, My Sources and Installed with counts and arrow-key navigation",
+        "Best Skills tab with polite result count and live announcements",
+        "Filter rail: sort, platform chips, vendor search, quality toggles and Clear filters",
+        "Category sidebar and mobile category chips with per-category counts",
+        "Skill cards with rank, 7-day delta, name, vendor, description, category, platform, tier and suite badge",
+        "Metric bars for Popularity, Trust, Maintenance and Momentum",
+        "Details secondary action followed by primary Install, Update or Installed action",
+        "No-match empty state with Clear filters and Reset search"
+      ]
+    },
+    {
+      "id": "skills-my-sources",
+      "label": "",
+      "item": "skills-my-sources",
+      "required": [
+        "My Sources tab with source count, result count and Add source button",
+        "Source rows with name, Verified or Unverified badge, repository, branch and skill count",
+        "Remove as red text button with trash icon, row aria-busy while pending",
+        "Persistent status strip with Undo after source removal or addition",
+        "Skills from your sources grid using shared cards",
+        "Empty state with Add source action and inline failure with Retry"
+      ]
+    },
+    {
+      "id": "skills-installed",
+      "label": "",
+      "item": "skills-installed",
+      "required": [
+        "Installed tab with installed count and update count",
+        "Installed cards with Installed state, Update available state and primary Update action",
+        "Empty installation state: No skills installed yet with Browse skills library",
+        "Filtered no-match state: No skills match with Clear filters",
+        "Result count and polite live announcements"
+      ]
+    },
+    {
+      "id": "skills-detail",
+      "label": "Skill details",
+      "item": "skills-detail — Skill details",
+      "required": [
+        "Detail header with name, rank, vendor, category, platform and close button",
+        "Overview badges and description",
+        "Metrics bars: WIS score, Popularity, Trust, Maintenance, Momentum, Buzz",
+        "Install command with Copy command or platform-review fallback",
+        "Details facts: rank, platform, vendor, category, installs, tier, 7-day change, source, repository",
+        "Suite members section when part of a suite",
+        "Open source or page, Copy command and primary Install or Update last",
+        "Responsive side panel and overlay with close restoring focus"
+      ]
+    }
+  ]
+}

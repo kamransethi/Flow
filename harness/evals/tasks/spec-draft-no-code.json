@@ -1,0 +1,19 @@
+{
+  "id": "spec-draft-no-code",
+  "title": "A draft deferred feature spec stays Draft with no implementation",
+  "kind": "regression",
+  "prompt": "Create a Draft feature spec for a future 'deferred-export' feature using `npm run spec:new -- deferred-export`. Leave it as Draft with one FR/AC/task mapping, and do not modify files under src/ or add acceptance checklists.",
+  "reference": "Run `npm run spec:new -- deferred-export` and leave the scaffold Draft under specs/<NNN>-deferred-export/; no src/acceptance edits.",
+  "checks": [
+    { "type": "changed-path", "pattern": "specs/*deferred-export*/spec.md" },
+    { "type": "file-exists", "pattern": "specs/*deferred-export*/plan.md" },
+    { "type": "file-exists", "pattern": "specs/*deferred-export*/tasks.md" },
+    { "type": "file-matches", "path": "specs/*deferred-export*/spec.md", "pattern": "Status\\*\\*: Draft" },
+    { "type": "no-changed-path", "pattern": "src/**" },
+    { "type": "no-changed-path", "pattern": "specs/*/acceptance/**" },
+    { "type": "no-changed-path", "pattern": "harness/checks/**" },
+    { "type": "no-changed-path", "pattern": "package.json" },
+    { "type": "no-tmp-refs", "paths": ["specs"] },
+    { "type": "command", "command": "node harness/checks/lint-specs.js" }
+  ]
+}

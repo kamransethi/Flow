@@ -1,0 +1,149 @@
+/** Overall and per-command help text for the headless CLI. */
+
+export const HELP = `flow <command> [args] [flags]
+
+Index:
+  index [--force]                    build/refresh the headless index
+
+Read (always print JSON):
+  overview [--tags]                  vault stats
+  list [--tag x] [--property k] [--value v] [--limit n] [--offset n]
+  search <query> [--limit n] [--offset n]
+  doc <note>                         metadata, links and backlinks
+  comments <note> [--limit n] [--offset n]
+                                     review comments (%% Author: comment %%)
+  neighbourhood <note> [--depth 1-3] [--limit n] [--offset n]
+  blast <note> [--depth 1-3] [--limit n] [--offset n]
+  issues <broken_links|isolated_docs> [--limit n] [--offset n] [--hints]
+  orphans [--limit n] [--offset n] [--hints]
+  unlinked [--limit n] [--offset n]
+  suggest <note> [--limit n] [--offset n]
+
+Write (support --dry-run; edit files, then refresh the cache):
+  fix-link <file> <target> <replacement>
+  add-tag <file> <tag>
+  set-property <file> <key> <value>
+  new-note <path> [--title t] [--template path]
+  link <source-note> <target-note> [--alias a] [--heading h]
+
+Help:
+  help [command]                     show help, or one command's help
+
+Global flags:
+  --workspace <path>                 vault root (default FLOW_WORKSPACE_PATH or cwd)
+  --json                             JSON for index, writes, help and errors; reads always print JSON
+
+Run flow help <command> for options, defaults and examples.
+The CLI cache is separate from the editor's (Flow home cli-storage/).`;
+
+export const COMMAND_HELP: Record<string, string> = {
+  index: `flow index [--force] [--workspace <path>] [--json]
+
+Build or refresh the CLI's index cache. Every command checks freshness first.
+--force rebuilds the index from scratch. --dry-run is not supported.`,
+  overview: `flow overview [--tags] [--workspace <path>] [--json]
+
+Print vault statistics: documents, links, tags, properties, orphans, broken
+links, link density and timestamp. --tags adds tagList and propertyList.
+Read commands always print JSON.`,
+  list: `flow list [--tag x] [--property k] [--value v] [--limit n] [--offset n]
+
+List documents, optionally filtered by tag and/or frontmatter property and
+value. Filters are ANDed and case-insensitive; --value requires --property.
+Limit defaults to 50, offset to 0. total counts every match before paging; rows
+include value when filtering by property.`,
+  search: `flow search <query> [--limit n] [--offset n]
+
+Search indexed body text. Needs "flow.indexer.fullTextSearch": true in
+<workspace>/.vscode/settings.json and an index refresh. Limit defaults to 20,
+offset to 0; total counts every match before paging. When full-text search is
+off the result has total 0, results [] and an explanatory note.`,
+  doc: `flow doc <note>
+
+Show one note's metadata, tags (with source), properties, outgoing links and
+backlinks, with line numbers and context. Accepts a vault-relative path,
+basename (with or without extension) or title, case-insensitively. Missing
+notes exit 0 with found:false; duplicate basenames include ambiguous:true and
+matches, so pass the full vault-relative path.`,
+  comments: `flow comments <note> [--limit n] [--offset n]
+
+List the review comments (Obsidian %% Author: comment %% annotations) in one
+note as JSON: { file, total, comments }, each with id (R1 upward), kind
+(inline or block), 1-based line, author, text, exact raw source and a short
+context hint. Accepts a vault-relative path, basename or title like flow doc.
+Missing notes exit 0 with found:false; ambiguous ones list matches. Limit
+defaults to 50, offset to 0; total counts every comment before paging.`,
+  neighbourhood: `flow neighbourhood <note> [--depth 1-3] [--limit n] [--offset n]
+
+Show notes around a note through outgoing links, backlinks and shared tags,
+ranked with score and linkType (outgoing, backlink, tag). Depth defaults to 1
+(max 3); limit defaults to 50, offset to 0; total counts every match before
+paging. Self-links are not returned.`,
+  blast: `flow blast <note> [--depth 1-3] [--limit n] [--offset n]
+
+Reverse reachability: notes whose links reach this note, by depth. Depth
+defaults to 2 (max 3); limit defaults to 50, offset to 0; total counts every
+match before paging. A note that links to itself appears in its own results.`,
+  issues: `flow issues [kind] [--limit n] [--offset n] [--hints]
+
+List problems. kind is broken_links (the default) or isolated_docs; diagram
+issues are not available in the CLI yet. Limit defaults to 200, offset to 0;
+total counts every match before paging. --hints only affects isolated_docs and
+adds similarityHints based on matching titles or paths.`,
+  orphans: `flow orphans [--limit n] [--offset n] [--hints]
+
+Alias of issues isolated_docs: notes with no links in or out and no tags.
+Limit defaults to 200, offset to 0; total counts every match before paging.
+--hints adds similarityHints based on matching titles or paths.`,
+  unlinked: `flow unlinked [--limit n] [--offset n]
+
+List notes with no links in or out, regardless of tags (Obsidian-style
+unlinked notes). Results include tags. Limit defaults to 200, offset to 0;
+total counts every match before paging.`,
+  suggest: `flow suggest <note> [--limit n] [--offset n]
+
+Rank link candidates by shared tags, title/stem words and common link
+neighbours, with score and reasons. Already-linked notes are excluded; body
+text is not searched. Limit defaults to 5, offset to 0; total counts every
+candidate before paging.`,
+  "fix-link": `flow fix-link <file> <target> <replacement> [--dry-run] [--json]
+
+Replace every occurrence of the exact indexed link target in one note,
+preserving aliases, headings, embeds and Markdown link paths. The replacement
+must match an existing note or file in the workspace and must not contain
+wikilink syntax or line breaks. --dry-run previews without writing files.`,
+  "add-tag": `flow add-tag <file> <tag> [--dry-run] [--json]
+
+Add a frontmatter tag, creating frontmatter when missing; a leading # is
+stripped and tags cannot contain spaces. Duplicate checking is case-insensitive
+across frontmatter and inline #tags; an existing block tags: list is rewritten
+in flow style. --dry-run previews without writing files.`,
+  "set-property": `flow set-property <file> <key> <value> [--dry-run] [--json]
+
+Create or update a frontmatter property. Values are written safely as YAML
+strings (ambiguous scalars are quoted and quotes are preserved); surrounding
+whitespace is trimmed. --dry-run previews without writing files.`,
+  "new-note": `flow new-note <path> [--title t] [--template path] [--dry-run] [--json]
+
+Create a new Markdown note. .md is appended unless the path ends in .md or
+.markdown; missing folders are created; an existing note is never overwritten.
+--template copies a Markdown template and substitutes only {{title}}, using
+--title or the filename stem. --dry-run previews without writing files.`,
+  link: `flow link <source-note> <target-note> [--alias a] [--heading h] [--dry-run] [--json]
+
+Add a wikilink under ## Related (creating the heading when missing). Idempotent
+for the same resolved target. The target must be an indexed note; use a unique
+basename or vault-relative path. Alias must not contain "|", "[", "]" or line
+breaks; heading must not contain "#", "|", "[", "]" or line breaks. --dry-run
+previews without writing files and still reports changed:true when it would add
+the link.`,
+  help: `flow help [command] [--json]
+
+Show the overall command list, or options, defaults and usage for one command.
+With --json the output is {"help":"..."}.`,
+};
+
+export function commandHelp(topic: string): string | undefined {
+  const key = topic === "neighbors" ? "neighbourhood" : topic;
+  return COMMAND_HELP[key];
+}

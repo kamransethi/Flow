@@ -1,0 +1,450 @@
+/** @jest-environment node */
+/**
+ * harness/checks/lint-specs.js: spec status lines use the allowed set
+ * (harness/docs/WORKFLOW.md § Spec lifecycle), workflows are declared, durable
+ * artifacts stay in specs/, and spec-kit FR/AC/task traceability holds.
+ */
+import * as fs from "fs";
+import * as os from "os";
+import * as path from "path";
+import { createRequire } from "module";
+
+const SCRIPT = path.resolve(__dirname, "../checks/lint-specs.js");
+const { createSpec } = createRequire(__filename)(
+  path.resolve(__dirname, "../lib/specs.js"),
+) as {
+  createSpec(
+    root: string,
+    opts: { name: string; today?: string },
+  ): { dir: string; spec: string };
+};
+
+const { checkStatus, readStatus, readWorkflow, lintSpecs } = createRequire(
+  __filename,
+)(SCRIPT) as {
+  checkStatus(status: string | null): string | null;
+  readStatus(text: string): string | null;
+  readWorkflow(text: string): string | null;
+  lintSpecs(root: string): { checked: number; problems: string[] };
+};
+
+describe("readStatus", () => {
+  it("reads both bold styles", () => {
+    expect(readStatus("**Status**: Draft\n")).toBe("Draft");
+    expect(readStatus("**Status:** In progress\n")).toBe("In progress");
+    expect(readStatus("# Title\n")).toBeNull();
+  });
+});
+
+describe("checkStatus", () => {
+  it.each([
+    "Draft",
+    "In progress",
+    "In validation (awaiting a run on a Windows laptop)",
+    "Implemented (2026-10-30)",
+    "Implemented (2026-10-30), committed in `c4f4025d`.",
+    "Superseded by spec 130",
+  ])("accepts %s", (status) => {
+    expect(checkStatus(status)).toBeNull();
+  });
+
+  it.each([
+    ["In Progress", "not one of"],
+    ["Done", "not one of"],
+    ["Implemented", "needs its date"],
+    ["Implemented (2026-10-30), not yet committed", "uncommitted"],
+    ["Implemented (2026-10-30). Open items: FR-1", "open items"],
+  ])("rejects %s", (status, message) => {
+    expect(checkStatus(status)).toContain(message);
+  });
+
+  it("rejects a spec with no status line", () => {
+    expect(checkStatus(null)).toContain("no **Status**");
+  });
+});
+
+describe("lintSpecs", () => {
+  let root: string;
+  const write = (rel: string, text: string): void => {
+    fs.mkdirSync(path.dirname(path.join(root, rel)), { recursive: true });
+    fs.writeFileSync(path.join(root, rel), text);
+  };
+  const writeSpecKit = (dir: string, understanding?: string): void => {
+    write(
+      `${dir}/spec.md`,
+      [
+        "**Status**: Draft",
+        "**Workflow**: spec-kit",
+        "",
+        ...(understanding === undefined
+          ? []
+          : ["## Understanding", "", understanding, ""]),
+        "## Requirements",
+        "- **FR-001**: One thing.",
+        "",
+        "## Acceptance criteria",
+        "- **AC-001** (FR-001): Checked by a test.",
+        "",
+      ].join("\n"),
+    );
+    write(`${dir}/plan.md`, "# Plan\n");
+    write(`${dir}/checklist.md`, "# Checklist\n");
+    write(`${dir}/tasks.md`, "- [ ] T001 Do it (FR-001, AC-001)\n");
+  };
+  const writeBaseline = (content: unknown): void => {
+    write(
+      "harness/checks/baselines/spec-understanding-baseline.json",
+      typeof content === "string" ? content : JSON.stringify(content),
+    );
+  };
+  beforeEach(() => {
+    root = fs.mkdtempSync(path.join(os.tmpdir(), "lint-specs-"));
+  });
+  afterEach(() => fs.rmSync(root, { recursive: true, force: true }));
+
+  it("reads a Workflow marker", () => {
+    expect(readWorkflow("**Workflow**: spec-kit\n")).toBe("spec-kit");
+    expect(readWorkflow("**Workflow:** record\n")).toBe("record");
+    expect(readWorkflow("# Title\n")).toBeNull();
+  });
+
+  it("checks every numbered spec.md and skips folders without one", () => {
+    write(
+      "specs/001-good/spec.md",
+      "**Status**: Draft\n**Workflow**: record\n",
+    );
+    write(
+      "specs/002-bad/spec.md",
+      "**Status**: Shipped\n**Workflow**: record\n",
+    );
+    write("specs/003-review/notes.md", "notes only\n");
+    const { checked, problems } = lintSpecs(root);
+    expect(checked).toBe(2);
+    expect(problems).toEqual([
+      expect.stringContaining("specs/002-bad/spec.md"),
+    ]);
+  });
+
+  it("requires a known Workflow marker", () => {
+    write("specs/001-missing/spec.md", "**Status**: Draft\n");
+    write(
+      "specs/002-unknown/spec.md",
+      "**Status**: Draft\n**Workflow**: adhoc\n",
+    );
+    const problems = lintSpecs(root).problems.join("\n");
+    expect(problems).toContain("has no **Workflow** line");
+    expect(problems).toContain('**Workflow** "adhoc" is not one of');
+  });
+
+  it("rejects tmp/ references (including ./ and ../) and mockup paths outside specs or missing", () => {
+    write(
+      "specs/001-bad/spec.md",
+      "**Mockup**: `tmp/x/mockup.html`\n**Status**: Draft\n**Workflow**: record\n\nnotes use ./tmp/log and ../tmp/out and tmp\\win\n",
+    );
+    write(
+      "specs/002-missing/spec.md",
+      "**Mockup**: `specs/002-missing/mockup.html`\n**Status**: Draft\n**Workflow**: record\n",
+    );
+    write(
+      "specs/003-traverse/spec.md",
+      "**Mockup**: `specs/../README.md`\n**Status**: Draft\n**Workflow**: record\n",
+    );
+    const problems = lintSpecs(root).problems.join("\n");
+    expect(problems).toContain("references tmp/");
+    expect(problems).toContain("**Mockup** must point under specs/");
+    expect(problems).toContain("**Mockup** path does not exist");
+    expect(problems).toContain("specs/../README.md");
+  });
+
+  it("accepts (manual)/(not retained) and an existing specs mockup", () => {
+    write("specs/001-ok/mockup.html", "<p>x</p>");
+    for (const mockup of [
+      "specs/001-ok/mockup.html",
+      "(manual)",
+      "(not retained)",
+    ]) {
+      write(
+        "specs/001-ok/spec.md",
+        `**Mockup**: \`${mockup}\`\n**Status**: Draft\n**Workflow**: record\n`,
+      );
+      expect(lintSpecs(root).problems).toEqual([]);
+    }
+  });
+
+  it("requires Frame requirements for mockup-frames specs", () => {
+    write(
+      "specs/001-frames/spec.md",
+      "**Status**: Draft\n**Workflow**: mockup-frames\n",
+    );
+    expect(lintSpecs(root).problems.join("\n")).toContain(
+      'no "## Frame requirements" section',
+    );
+    write(
+      "specs/001-frames/spec.md",
+      "**Status**: Draft\n**Workflow**: mockup-frames\n\n## Frame requirements\n",
+    );
+    expect(lintSpecs(root).problems).toEqual([]);
+  });
+
+  it("enforces FR/AC/task traceability and checked tasks for spec-kit specs", () => {
+    const dir = "specs/001-kit";
+    const specText = [
+      "**Mockup**: `(manual)`",
+      "**Status**: Implemented (2026-12-20)",
+      "**Workflow**: spec-kit",
+      "",
+      "## Understanding",
+      "The owner wants one observable thing checked by a focused test.",
+      "",
+      "## Requirements",
+      "- **FR-001**: One thing.",
+      "",
+      "## Acceptance criteria",
+      "- **AC-001** (FR-001): Checked by a test.",
+      "",
+    ].join("\n");
+    write(`${dir}/spec.md`, specText);
+    let problems = lintSpecs(root).problems.join("\n");
+    expect(problems).toContain("plan.md is missing");
+    expect(problems).toContain("tasks.md is missing");
+    expect(problems).toContain("checklist.md is missing");
+    write(`${dir}/plan.md`, "# Plan\n");
+    write(`${dir}/checklist.md`, "# Checklist\n");
+    write(`${dir}/tasks.md`, "- [ ] T001 Do it (FR-001, AC-001)\n");
+    problems = lintSpecs(root).problems.join("\n");
+    expect(problems).toContain("unchecked but spec is Implemented");
+    write(
+      `${dir}/spec.md`,
+      specText.replace("Implemented (2026-12-20)", "In progress"),
+    );
+    expect(lintSpecs(root).problems).toEqual([]);
+    write(`${dir}/tasks.md`, "- [ ] T001 Do it (FR-001)\n");
+    expect(lintSpecs(root).problems.join("\n")).toContain(
+      "no task covering AC-001",
+    );
+    write(
+      `${dir}/tasks.md`,
+      "# Tasks mention AC-001 only in the heading\n- [ ] T001 Do it (FR-001)\n",
+    );
+    expect(lintSpecs(root).problems.join("\n")).toContain(
+      "no task covering AC-001",
+    );
+    write(`${dir}/tasks.md`, "- [ ] T001 Do it (FR-999, AC-001)\n");
+    expect(lintSpecs(root).problems.join("\n")).toContain(
+      "references unknown FR-999",
+    );
+  });
+
+  it("rejects duplicate requirement ids and AC refs split across lines", () => {
+    const dir = "specs/001-dup";
+    write(
+      `${dir}/spec.md`,
+      [
+        "**Status**: Draft",
+        "**Workflow**: spec-kit",
+        "## Requirements",
+        "- **FR-001**: One.",
+        "- **FR-001**: Again.",
+        "## Acceptance criteria",
+        "- **AC-001**",
+        "  (FR-001): continuation line.",
+      ].join("\n"),
+    );
+    write(`${dir}/plan.md`, "# Plan\n");
+    write(`${dir}/checklist.md`, "# Checklist\n");
+    write(`${dir}/tasks.md`, "- [ ] T001 Do it (FR-001, AC-001)\n");
+    const problems = lintSpecs(root).problems.join("\n");
+    expect(problems).toContain("duplicate requirement id(s): FR-001");
+    expect(problems).not.toContain("has no FR-### reference");
+  });
+
+  it("rejects missing, empty and placeholder Understanding on spec-kit specs", () => {
+    writeSpecKit("specs/001-missing");
+    expect(lintSpecs(root).problems.join("\n")).toContain(
+      'no "## Understanding" section',
+    );
+
+    const bad = [
+      "   \n",
+      "None",
+      "None.",
+      "N/A",
+      "TODO",
+      "TBD",
+      "TODO: fill this in later",
+      "TBD - pending owner",
+      "- TODO: fill this in later",
+      "- TBD - pending owner",
+      "- todo: fill this in later",
+      "### Goal",
+      "...",
+      "<!-- Replace before implementation with the owner's confirmed paraphrase: goal, scope, assumptions/exclusions. -->",
+      "- **Goal**:\n- **Scope**:\n- **Confirmed paraphrase**:",
+      "- **Confirmed paraphrase**: <the owner's confirmed paraphrase>",
+    ];
+    for (const understanding of bad) {
+      writeSpecKit("specs/001-placeholder", understanding);
+      const problems = lintSpecs(root).problems.join("\n");
+      expect(problems).toContain("empty or placeholder");
+    }
+  });
+
+  it("rejects the scaffold's placeholder Understanding until filled", () => {
+    const scaffold = createSpec(root, {
+      name: "Scaffold Demo",
+      today: "2026-12-20",
+    });
+    expect(lintSpecs(root).problems.join("\n")).toContain(
+      "empty or placeholder",
+    );
+    const specAbs = path.join(root, scaffold.spec);
+    const filled = fs
+      .readFileSync(specAbs, "utf8")
+      .replace(
+        /## Understanding[\s\S]*?## Problem/,
+        "## Understanding\n\nThe owner wants a scaffold whose understanding records the confirmed goal.\n\n## Problem",
+      );
+    fs.writeFileSync(specAbs, filled);
+    expect(lintSpecs(root).problems).toEqual([]);
+  });
+
+  it("accepts concrete Understanding prose including the word none in a sentence", () => {
+    writeSpecKit(
+      "specs/001-good",
+      "The owner wants a timer that remembers none of the previous settings; it resets on every launch.",
+    );
+    expect(lintSpecs(root).problems).toEqual([]);
+    writeSpecKit(
+      "specs/001-good",
+      "**The owner wants a bold concrete paraphrase.**",
+    );
+    expect(lintSpecs(root).problems).toEqual([]);
+    writeSpecKit("specs/001-good", "Todo items are sorted by date.");
+    expect(lintSpecs(root).problems).toEqual([]);
+  });
+
+  it("exempts only this rule for baseline paths and fails new specs", () => {
+    writeSpecKit("specs/001-legacy");
+    writeSpecKit("specs/002-new");
+    writeBaseline({ specs: ["specs/001-legacy"] });
+    const problems = lintSpecs(root).problems.join("\n");
+    expect(problems).not.toContain("specs/001-legacy/spec.md");
+    expect(problems).toContain("specs/002-new/spec.md");
+    expect(problems).toContain('no "## Understanding" section');
+  });
+
+  it("does not let a baseline entry waive other spec-kit rules", () => {
+    write(
+      "specs/001-legacy/spec.md",
+      [
+        "**Status**: Draft",
+        "**Workflow**: spec-kit",
+        "## Requirements",
+        "- **FR-001**: One thing.",
+      ].join("\n"),
+    );
+    write("specs/001-legacy/plan.md", "# Plan\n");
+    write("specs/001-legacy/checklist.md", "# Checklist\n");
+    write("specs/001-legacy/tasks.md", "- [ ] T001 Do it (FR-001, AC-001)\n");
+    writeBaseline({ specs: ["specs/001-legacy"] });
+    const problems = lintSpecs(root).problems.join("\n");
+    expect(problems).not.toContain("specs/001-legacy/spec.md has no");
+    expect(problems).toContain('has no "## Acceptance criteria" section');
+  });
+
+  it("reports a stale baseline entry once Understanding becomes concrete", () => {
+    writeSpecKit(
+      "specs/001-legacy",
+      "The owner wants concrete retained understanding.",
+    );
+    writeBaseline({ specs: ["specs/001-legacy"] });
+    const problems = lintSpecs(root).problems.join("\n");
+    expect(problems).toContain("stale");
+    expect(problems).toContain("specs/001-legacy");
+  });
+
+  it("validates baseline shape and entries clearly", () => {
+    writeSpecKit("specs/001-legacy");
+    writeBaseline({ specs: ["specs/999-missing"] });
+    let problems = lintSpecs(root).problems.join("\n");
+    expect(problems).toContain("specs/999-missing");
+    expect(problems).toContain("missing");
+
+    write(
+      "specs/002-record/spec.md",
+      "**Status**: Draft\n**Workflow**: record\n",
+    );
+    writeBaseline({ specs: ["specs/002-record"] });
+    problems = lintSpecs(root).problems.join("\n");
+    expect(problems).toContain("specs/002-record");
+    expect(problems).toContain("spec-kit");
+
+    writeSpecKit("specs/001-legacy");
+    writeBaseline({ specs: ["specs/001-legacy", "specs/001-legacy"] });
+    expect(lintSpecs(root).problems.join("\n")).toContain("duplicate");
+
+    writeBaseline({ specs: ["specs/../escape"] });
+    expect(lintSpecs(root).problems.join("\n")).toContain("malformed");
+
+    writeBaseline({ specs: "not-an-array" });
+    expect(lintSpecs(root).problems.join("\n")).toContain("specs");
+
+    writeBaseline("{ not json");
+    expect(lintSpecs(root).problems.join("\n")).toContain("baseline");
+  });
+
+  it("rejects duplicate spec numbers across folders", () => {
+    write(
+      "specs/001-first/spec.md",
+      "**Status**: Draft\n**Workflow**: record\n",
+    );
+    write(
+      "specs/001-second/spec.md",
+      "**Status**: Draft\n**Workflow**: record\n",
+    );
+    const problems = lintSpecs(root).problems.join("\n");
+    expect(problems).toContain("duplicate spec number 001");
+    expect(problems).toContain("specs/001-first");
+    expect(problems).toContain("specs/001-second");
+  });
+
+  it("does not treat a fenced ## Understanding heading as the Understanding section", () => {
+    write(
+      "specs/001-fenced/spec.md",
+      [
+        "**Status**: Draft",
+        "**Workflow**: spec-kit",
+        "",
+        "```markdown",
+        "## Understanding",
+        "The owner wants a real understanding, but this is only an example.",
+        "```",
+        "",
+        "## Requirements",
+        "- **FR-001**: One thing.",
+        "",
+        "## Acceptance criteria",
+        "- **AC-001** (FR-001): Checked by a test.",
+        "",
+      ].join("\n"),
+    );
+    write("specs/001-fenced/plan.md", "# Plan\n");
+    write("specs/001-fenced/checklist.md", "# Checklist\n");
+    write("specs/001-fenced/tasks.md", "- [ ] T001 Do it (FR-001, AC-001)\n");
+    expect(lintSpecs(root).problems.join("\n")).toContain(
+      'no "## Understanding" section',
+    );
+  });
+
+  it("does not require Understanding for mockup-frames or record workflows", () => {
+    write(
+      "specs/001-frames/spec.md",
+      "**Status**: Draft\n**Workflow**: mockup-frames\n\n## Frame requirements\n",
+    );
+    write(
+      "specs/002-record/spec.md",
+      "**Status**: Draft\n**Workflow**: record\n",
+    );
+    expect(lintSpecs(root).problems).toEqual([]);
+  });
+});

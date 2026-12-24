@@ -1,0 +1,220 @@
+/* Shared UI primitives: settings sections, groups and rows. Tokens only (see ../tokens). Block prefix: ui-. */
+
+@layer ui {
+.ui-setting-page {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: var(--space-16) var(--space-24);
+  background: var(--color-bg-raised);
+}
+
+.ui-setting-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  padding: var(--space-16) 0;
+  scroll-margin-top: var(--space-16);
+}
+
+.ui-setting-section-heading {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  font-size: var(--font-size-md);
+  font-weight: var(--weight-semibold);
+  color: var(--color-fg);
+}
+
+.ui-setting-section-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--space-20);
+  height: var(--space-20);
+  color: var(--color-fg-muted);
+}
+
+.ui-setting-group {
+  overflow: hidden;
+  background: var(--color-bg-raised);
+  border: 1px solid var(--color-border);
+  border-radius: var(--r-md);
+}
+
+.ui-setting-group > * + * {
+  border-top: 1px solid var(--color-border);
+}
+
+.ui-setting-group-item {
+  padding: var(--space-12) var(--space-16);
+}
+
+.ui-setting-row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  padding: var(--space-12) var(--space-16);
+}
+
+.ui-setting-row-text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.ui-setting-row-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.ui-setting-row-label {
+  font-size: var(--font-size-md);
+  font-weight: var(--weight-medium);
+  color: var(--color-fg);
+}
+
+.ui-setting-row-description {
+  font-size: var(--font-size-sm);
+  line-height: var(--lh-body);
+  color: var(--color-fg-muted);
+}
+
+.ui-setting-row-reason {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  font-size: var(--font-size-sm);
+  color: var(--color-fg-muted);
+}
+
+.ui-setting-row-control {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  width: 100%;
+  min-width: 0;
+}
+
+/* The column stretches a segmented control to the row's control width;
+   its segments share that width instead of leaving an empty tail. */
+.ui-setting-row-control > .ui-segmented .ui-segmented-item {
+  flex: 1 1 auto;
+}
+
+.ui-setting-row-control-line {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-width: 0;
+}
+
+.ui-setting-row-control-line > :first-child {
+  flex: 1 1 auto;
+}
+
+.ui-setting-row-disabled .ui-setting-row-label,
+.ui-setting-row-disabled .ui-setting-row-description {
+  color: var(--color-fg-disabled);
+}
+
+.ui-setting-switch {
+  width: var(--space-16);
+  height: var(--space-16);
+  margin: 0;
+  cursor: pointer;
+  accent-color: var(--color-accent-solid);
+}
+
+.ui-setting-switch:disabled {
+  cursor: not-allowed;
+}
+
+.ui-setting-range {
+  flex: 1 1 auto;
+  min-width: 0;
+  accent-color: var(--color-accent-solid);
+}
+
+.ui-setting-value {
+  flex: 0 0 auto;
+  min-width: var(--space-32);
+  text-align: right;
+  font-size: var(--font-size-sm);
+  color: var(--color-fg-muted);
+}
+
+.ui-setting-note {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-fg-muted);
+}
+
+.ui-setting-note-warning {
+  color: var(--color-warning);
+}
+
+.ui-setting-empty {
+  margin: 0;
+  padding: var(--space-8) var(--space-4);
+  font-size: var(--font-size-md);
+  color: var(--color-fg-muted);
+}
+
+.ui-setting-row .ui-input[readonly] {
+  color: var(--color-fg-muted);
+}
+
+.ui-setting-readonly-value {
+  font-size: var(--font-size-md);
+  color: var(--color-fg);
+}
+
+@media (min-width: 64rem) {
+  .ui-setting-row {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--space-16);
+  }
+
+  .ui-setting-row-control {
+    flex: 0 0 auto;
+    width: 20rem;
+  }
+
+  .ui-setting-row-control-auto {
+    width: auto;
+  }
+
+  .ui-setting-row-control-compact {
+    width: 14rem;
+  }
+
+  .ui-setting-row-control-wide {
+    width: 26rem;
+  }
+}
+
+@media (max-width: 48rem) {
+  .ui-setting-row {
+    padding: var(--space-12);
+  }
+}
+
+.ui-setting-row-override-value {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  font-size: var(--font-size-sm);
+  color: var(--color-fg-muted);
+}
+
+.ui-setting-row-override {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+}

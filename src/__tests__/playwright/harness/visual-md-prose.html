@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="data:," />
+    <title>Visual Regression — .md-prose surface</title>
+    <!-- Real compiled webview CSS, copied into _css/ by build-playwright-harness.js -->
+    <link rel="stylesheet" href="_css/editor.generated.css" />
+    <link rel="stylesheet" href="_css/codicon.css" />
+    <style>
+      html,
+      body {
+        margin: 0;
+        padding: 24px;
+        background: var(--color-bg);
+      }
+      /* Fixed widths so wrapping is deterministic across machines. */
+      #md-prose-root {
+        display: flex;
+        gap: 24px;
+        align-items: flex-start;
+      }
+      .comfortable {
+        width: 380px;
+      }
+      .compact-wrap {
+        width: 360px;
+      }
+      /* The tooltip is position:fixed in production; pin it into the flex flow
+         here so both variants sit side by side in the baseline. */
+      .compact-wrap.wikilink-preview-tooltip {
+        position: static;
+      }
+      *,
+      *::before,
+      *::after {
+        animation: none !important;
+        transition: none !important;
+        caret-color: transparent !important;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="md-prose-root">
+      <!-- Comfortable variant (AI Explain panel) -->
+      <div class="comfortable md-prose">
+        <h2>Heading level 2</h2>
+        <p>
+          A paragraph with <strong>bold</strong>, <em>italic</em>,
+          <code>inline code</code>, and a <a href="#">link</a>.
+        </p>
+        <ul>
+          <li>Unordered item one</li>
+          <li>Unordered item two</li>
+        </ul>
+        <ol>
+          <li>Ordered item one</li>
+          <li>Ordered item two</li>
+        </ol>
+        <blockquote>
+          <p><strong>Note</strong>: A blockquote to check contrast and colour.</p>
+        </blockquote>
+        <table>
+          <thead>
+            <tr>
+              <th>Column A</th>
+              <th>Column B</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>a1</td>
+              <td>b1</td>
+            </tr>
+            <tr>
+              <td>a2</td>
+              <td>b2</td>
+            </tr>
+          </tbody>
+        </table>
+        <pre><code>const x = 1;</code></pre>
+      </div>
+
+      <!-- Compact variant (wikilink hover preview) -->
+      <div class="compact-wrap wikilink-preview-tooltip">
+        <div class="wikilink-preview-tooltip-title">Preview Title</div>
+        <div class="wikilink-preview-tooltip-body md-prose md-prose-compact">
+          <h2>Heading level 2</h2>
+          <p>
+            A paragraph with <strong>bold</strong>, <em>italic</em>,
+            <code>inline code</code>, and a <a href="#">link</a>.
+          </p>
+          <ul>
+            <li>Unordered item one</li>
+            <li>Unordered item two</li>
+          </ul>
+          <blockquote>
+            <p><strong>Note</strong>: A blockquote to check contrast and colour.</p>
+          </blockquote>
+          <table>
+            <thead>
+              <tr>
+                <th>Column A</th>
+                <th>Column B</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>a1</td>
+                <td>b1</td>
+              </tr>
+            </tbody>
+          </table>
+          <pre><code>const x = 1;</code></pre>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

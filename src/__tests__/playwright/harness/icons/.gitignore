@@ -1,0 +1,4 @@
+# Icon assets generated here by scripts/build-playwright-harness.js.
+# Build artifacts — never committed.
+*
+!.gitignore

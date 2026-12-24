@@ -1,0 +1,161 @@
+/* Shared UI primitives: dialog. Tokens only (see ../tokens). Block prefix: ui-. */
+
+@layer ui {
+.ui-dialog {
+  box-sizing: border-box;
+  width: min(var(--ui-dialog-width, 440px), calc(100vw - var(--space-32)));
+  max-height: calc(100vh - var(--space-32));
+  margin: auto;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  color: var(--dialog-fg);
+  background: var(--dialog-bg);
+  border: 1px solid var(--dialog-border);
+  border-radius: var(--dialog-radius);
+  box-shadow: var(--dialog-shadow);
+  font-family: var(--font-sans);
+  font-size: var(--font-size-base);
+}
+
+/* The UA hides closed dialogs with display:none; keep that when we set display above. */
+.ui-dialog:not([open]) {
+  display: none;
+}
+
+.ui-dialog::backdrop {
+  background: var(--dialog-scrim);
+}
+
+.ui-dialog-sm {
+  --ui-dialog-width: 360px;
+}
+
+.ui-dialog-md {
+  --ui-dialog-width: 480px;
+}
+
+.ui-dialog-lg {
+  --ui-dialog-width: 720px;
+}
+
+.ui-dialog-form {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1 1 auto;
+  margin: 0;
+}
+
+.ui-dialog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8);
+  padding: var(--space-12) var(--space-12) var(--space-12) var(--dialog-padding);
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.ui-dialog-title {
+  margin: 0;
+  font-size: var(--dialog-title-size);
+  font-weight: var(--dialog-title-weight);
+  color: var(--dialog-fg);
+}
+
+.ui-dialog-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: var(--space-24);
+  height: var(--space-24);
+  padding: 0;
+  color: var(--color-fg-muted);
+  background: transparent;
+  border: 0;
+  border-radius: var(--r-sm);
+  cursor: pointer;
+  transition:
+    background-color var(--dur-fast) var(--ease-standard),
+    color var(--dur-fast) var(--ease-standard);
+}
+
+.ui-dialog-close:hover {
+  color: var(--color-fg);
+  background: var(--color-bg-subtle);
+}
+
+.ui-dialog-close:focus-visible {
+  outline: 1px solid var(--color-focus);
+  outline-offset: 1px;
+}
+
+.ui-dialog-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dialog-gap);
+  padding: var(--dialog-padding);
+  overflow-y: auto;
+  min-height: 0;
+}
+
+.ui-dialog-message {
+  margin: 0;
+  color: var(--color-fg);
+}
+
+.ui-dialog-hint {
+  margin: 0;
+  padding: 0 var(--dialog-padding);
+  color: var(--color-fg-muted);
+  font-size: var(--font-size-sm);
+}
+
+.ui-dialog-status {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  padding: 0 var(--dialog-padding);
+  font-size: var(--font-size-sm);
+}
+
+.ui-dialog-status:empty {
+  display: none;
+}
+
+.ui-dialog-progress {
+  color: var(--color-fg-muted);
+}
+
+.ui-dialog-error {
+  color: var(--color-danger);
+}
+
+.ui-dialog-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8);
+  padding: var(--space-12) var(--dialog-padding);
+  border-top: 1px solid var(--color-border-subtle);
+}
+
+.ui-dialog-footer-start,
+.ui-dialog-footer-end {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.ui-dialog-footer-end {
+  margin-left: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-dialog-close {
+    transition: none;
+  }
+}
+}

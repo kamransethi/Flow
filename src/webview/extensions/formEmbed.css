@@ -1,0 +1,83 @@
+/* Live form embed card (spec 198 Phase C): the Form renderer renders the
+   flow-js schema inline in the note. form-js.css loads in the widgets layer
+   via editor.vendor.css; map its --bio-* tokens onto Flow tokens here. */
+
+@layer features {
+  .ui-embed-card[data-embed-type="form"] .bio-theme-parent {
+    --bio-surface: var(--color-bg);
+    --bio-surface-subtle: var(--color-bg-raised);
+    --bio-surface-medium: var(--color-hover);
+    --bio-surface-strong: var(--color-selected);
+    --bio-surface-inverted: var(--color-fg);
+    --bio-surface-overlay: var(--color-bg-elevated);
+    --bio-text: var(--color-fg);
+    --bio-text-subtle: var(--color-fg-muted);
+    --bio-text-subtlest: var(--color-fg-subtle);
+    --bio-text-on-primary: var(--color-fg-on-accent);
+    --bio-text-on-inverted: var(--color-bg);
+    --bio-border: var(--color-border);
+    --bio-border-input: var(--color-border);
+    --bio-border-subtle: var(--color-border-subtle);
+    --bio-border-disabled: var(--color-border-subtle);
+    --bio-neutral: var(--color-fg-muted);
+    --bio-neutral-subtle: var(--color-hover);
+    --bio-neutral-subtle-hover: var(--color-hover);
+    --bio-primary: var(--color-accent-solid);
+    --bio-primary-hover: var(--color-accent-solid-hover);
+    --bio-primary-surface: var(--color-accent-subtle);
+    --bio-primary-surface-strong: var(--color-selected);
+    --bio-danger: var(--color-danger);
+    --bio-danger-hover: var(--color-danger);
+    --bio-danger-surface: var(--color-danger-subtle);
+    --bio-danger-surface-subtle: var(--color-danger-subtle);
+    --bio-warning: var(--tone-warning-fg);
+    --bio-warning-hover: var(--tone-warning-fg);
+    --bio-warning-surface: color-mix(
+      in srgb,
+      var(--tone-warning-fg) 16%,
+      transparent
+    );
+    --bio-warning-text: var(--tone-warning-fg);
+    --bio-info: var(--color-accent-text);
+    --bio-info-on-inverted: var(--color-bg);
+    --bio-focus: var(--color-fg-link);
+    --bio-focus-ring: color-mix(in srgb, var(--color-fg-link) 35%, transparent);
+    --bio-focus-ring-danger: color-mix(
+      in srgb,
+      var(--color-danger) 30%,
+      transparent
+    );
+    --bio-focus-ring-warning: color-mix(
+      in srgb,
+      var(--tone-warning-fg) 30%,
+      transparent
+    );
+    --bio-shadow: var(--shadow-color-soft);
+    --bio-shadow-subtle: var(--shadow-color-soft);
+    --bio-radius-sm: var(--r-sm);
+    --bio-radius-md: var(--r-md);
+    --bio-radius-lg: var(--r-lg);
+  }
+
+  .form-live-preview {
+    width: 100%;
+    padding: var(--space-12) var(--space-16);
+    background: var(--color-bg);
+    color: var(--color-fg);
+    font-family: var(--font-sans);
+  }
+
+  .form-live-preview .fjs-container {
+    padding: 0;
+  }
+
+  .ui-embed-card[data-embed-type="form"] .fjs-container .fjs-form-field-html a,
+  .ui-embed-card[data-embed-type="form"] .fjs-container .fjs-form-field-text a,
+  .ui-embed-card[data-embed-type="form"] .fjs-container .fjs-repeat-render-footer button {
+    color: var(--color-accent-text);
+  }
+
+  .ui-embed-card[data-embed-type="form"] .fjs-powered-by {
+    display: none;
+  }
+}

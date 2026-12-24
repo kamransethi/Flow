@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Flow theme control contrast mockup</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 24px;
+        background: #f4f0ea;
+        color: #1f1c18;
+        font-family: Inter, "Segoe UI", system-ui, sans-serif;
+      }
+      .sheet {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 18px;
+        max-width: 1100px;
+      }
+      .panel {
+        padding: 20px;
+        border: 1px solid #d4cec5;
+        border-radius: 12px;
+        background: #fff;
+      }
+      .panel.dark {
+        background: #1e1b1a;
+        border-color: #3a3432;
+        color: #eae3dd;
+      }
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 14px;
+      }
+      button {
+        height: 32px;
+        padding: 0 14px;
+        border-radius: 4px;
+        border: 1px solid transparent;
+        font: inherit;
+        font-weight: 500;
+        cursor: pointer;
+      }
+      .primary {
+        background: #b05438;
+        color: #fff;
+      }
+      .secondary {
+        background: #f3eee9;
+        border-color: #e4dbd3;
+        color: #2c2a29;
+      }
+      .danger {
+        background: #b91c1c;
+        color: #fff;
+      }
+      .dark .primary {
+        background: #bc4b28;
+        color: #fff;
+      }
+      .dark .secondary {
+        background: #272423;
+        border-color: #3a3432;
+        color: #eae3dd;
+      }
+      input[type="text"] {
+        width: 200px;
+        height: 32px;
+        padding: 0 10px;
+        border: 1px solid #a1a1a6;
+        border-radius: 4px;
+        background: #fff;
+        color: #2c2a29;
+      }
+      input[type="text"]::placeholder {
+        color: #6f6863;
+      }
+      .label {
+        margin: 0 0 8px;
+        font-size: 13px;
+        font-weight: 600;
+      }
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        height: 24px;
+        padding: 0 10px;
+        border-radius: 999px;
+        background: #f5e8e3;
+        color: #965743;
+        font-size: 12px;
+      }
+      .switch {
+        display: inline-flex;
+        width: 40px;
+        height: 22px;
+        border-radius: 999px;
+        background: #b05438;
+        padding: 2px;
+        box-sizing: border-box;
+      }
+      .switch i {
+        display: block;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: #fff;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="sheet">
+      <section
+        class="panel"
+        data-screen="theme-controls"
+        aria-label="Theme control contrast"
+      >
+        <p class="label">Light theme controls</p>
+        <div class="row">
+          <button class="primary">Primary action</button>
+          <button class="secondary">Secondary</button>
+          <button class="danger">Delete permanently</button>
+        </div>
+        <div class="row">
+          <input type="text" placeholder="Untitled note" aria-label="Note title" />
+          <span class="switch" aria-label="Enabled switch"><i></i></span>
+        </div>
+        <div class="row">
+          <span class="badge">Info chip</span>
+          <span class="badge" style="background:#f2e6e3;color:#9c4a61">Warning text</span>
+        </div>
+      </section>
+      <section
+        class="panel dark"
+        data-screen="theme-controls-dark"
+        aria-label="Dark theme control contrast"
+      >
+        <p class="label">Dark theme controls</p>
+        <div class="row">
+          <button class="primary">Primary action</button>
+          <button class="secondary">Secondary</button>
+          <button class="danger">Delete permanently</button>
+        </div>
+        <div class="row">
+          <input type="text" placeholder="Untitled note" aria-label="Note title" style="background:#292524;border-color:#625a56;color:#eae3dd" />
+          <span class="switch" aria-label="Enabled switch" style="background:#bc4b28"><i></i></span>
+        </div>
+        <div class="row">
+          <span class="badge" style="background:#332723;color:#e0896e">Info chip</span>
+          <span class="badge" style="background:#332723;color:#e0896e">Warning text</span>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Flow Office Panel Harness</title>
+    <!-- Real compiled CSS: same bytes the webview loads. -->
+    <link rel="stylesheet" href="./_css/webview.css" />
+    <link rel="stylesheet" href="./_css/office-panel.css" />
+    <script>
+      // Stand-in for VS Code's webview API: records what the panel posts to
+      // the host so specs can assert on it.
+      window.__posted = [];
+      window.acquireVsCodeApi = function () {
+        return {
+          postMessage: function (msg) {
+            window.__posted.push(msg);
+          },
+        };
+      };
+      window.FLOW_OFFICE_INIT = {
+        docxWasmUrl: "ooxml/docx_parser_bg.wasm",
+        pptxWasmUrl: "ooxml/pptx_parser_bg.wasm",
+        title: "harness.docx",
+        theme: "light",
+      };
+    </script>
+  </head>
+  <body data-theme="light">
+    <div id="root"></div>
+    <script src="office-panel-harness.js"></script>
+  </body>
+</html>

@@ -1,0 +1,3 @@
+# 2026-12-22 — 2026-12-22-199-harness-session-audit
+
+Harness session audit merged (spec 199, merge `76ad84b`, cost row `5963f14`): new `lint:encoding` changed-file check (U+FFFD + newly added BOM; `--staged` index blobs in pre-commit, merge-base diff in `lint:all`), `session:start` warns when STATE.md reaches 36/40 lines, `git add -N` and `EXTRA_HANDLER_FILES` lint hints, PowerShell UTF-8 rule and one-session-per-phase norm in WORKFLOW.md, stale flake-retry decision removed (`38f9a9d`); assessment in `specs/199-harness-session-audit/audit.md`, review in `review.md`; gate green and stamped on Windows.

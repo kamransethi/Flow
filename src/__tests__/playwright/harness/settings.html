@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Settings Panel Harness</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        height: 100%;
+        background: #1e1e1e;
+        color: #d4d4d4;
+        font-family: system-ui, sans-serif;
+      }
+      /* VS Code CSS variable shims */
+      :root {
+        --vscode-foreground: #d4d4d4;
+        --vscode-background: #1e1e1e;
+        --vscode-editor-background: #1e1e1e;
+        --vscode-sideBar-background: #252526;
+        --vscode-panel-background: #1e1e1e;
+        --vscode-input-background: #3c3c3c;
+        --vscode-input-foreground: #d4d4d4;
+        --vscode-input-border: #3c3c3c;
+        --vscode-focusBorder: #0078d4;
+        --vscode-button-background: #0e639c;
+        --vscode-button-foreground: #ffffff;
+        --vscode-descriptionForeground: #8a8a8a;
+        --vscode-errorForeground: #f48771;
+        --vscode-list-hoverBackground: #2a2d2e;
+        --vscode-list-activeSelectionBackground: #094771;
+        --vscode-widget-shadow: rgba(0, 0, 0, 0.36);
+      }
+    </style>
+    <script>
+      // Mock VS Code API — simulates the extension host messaging
+      const MOCK_SETTINGS = {
+        theme: "dark",
+        editorZoomLevel: 1,
+        editorWidth: 1920,
+        showSelectionToolbar: false,
+        defaultMarkdownViewer: "Flow",
+        tocMaxDepth: 3,
+        pdfPreRenderPages: 3,
+        preserveHtmlComments: true,
+        developerMode: true,
+        compressTables: false,
+        trimBlankLines: false,
+        aiConnection: "ollama",
+        llmVisionProvider: "Ollama",
+        ideAgentModel: "",
+        ollamaModel: "mistral",
+        ollamaImageModel: "llava",
+        ollamaEndpoint: "http://localhost:11434",
+        mediaPathBase: "sameNameFolder",
+        mediaPath: "media",
+        "imageResize.skipWarning": false,
+        chromePath: "",
+        pandocPath: "",
+        pandocTemplatePath: "",
+
+        "indexer.enabled": true,
+        "indexer.indexedFileTypes": ".md, .csv, .txt, .html",
+        "indexer.skipHiddenFolders": true,
+
+        "knowledgeGraph.enabled": false,
+        "knowledgeGraph.embeddingModel": "nomic-embed-text",
+        "knowledgeGraph.rag.topK": 5,
+        "knowledgeGraph.rag.charsPerDoc": 2000,
+        "knowledgeGraph.rag.ftsSnippetTokens": 100,
+        "knowledgeGraph.rag.historyTurns": 5,
+      };
+
+      // Keys a workspace overrides, as the host reports them in the snapshot.
+      const MOCK_OVERRIDES = { editorZoomLevel: "workspace" };
+
+      window.__postedMessages = [];
+
+      window.acquireVsCodeApi = function () {
+        return {
+          postMessage(message) {
+            window.__postedMessages.push(message);
+            // Respond to settings.getAllSettings immediately
+            if (message.type === "settings.getAllSettings") {
+              window.setTimeout(() => {
+                window.dispatchEvent(
+                  new MessageEvent("message", {
+                    data: {
+                      type: "settings.allSettingsData",
+                      settings: MOCK_SETTINGS,
+                      overrides: MOCK_OVERRIDES,
+                    },
+                  }),
+                );
+              }, 0);
+            }
+            // Removing a workspace override acks, then sends a fresh snapshot
+            if (message.type === "settings.resetWorkspaceOverride") {
+              delete MOCK_OVERRIDES[message.key];
+              window.setTimeout(() => {
+                window.dispatchEvent(
+                  new MessageEvent("message", {
+                    data: {
+                      type: "settings.allSettingsData",
+                      settings: MOCK_SETTINGS,
+                      overrides: MOCK_OVERRIDES,
+                    },
+                  }),
+                );
+              }, 0);
+            }
+            // Respond to updateSetting — update mock settings
+            if (message.type === "updateSetting") {
+              MOCK_SETTINGS[message.key] = message.value;
+            }
+          },
+          getState() {
+            return undefined;
+          },
+          setState() {},
+        };
+      };
+    </script>
+  </head>
+  <body data-theme="dark">
+    <div id="settings-root"></div>
+    <script src="settings-harness.js"></script>
+  </body>
+</html>

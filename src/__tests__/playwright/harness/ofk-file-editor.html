@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="data:," />
+    <title>Flow OpenFlowKit File Editor Harness</title>
+    <link rel="stylesheet" href="./_css/webview.css" />
+    <link rel="stylesheet" href="./_css/ofk-file-editor.css" />
+    <script>
+      window.__posted = [];
+      window.flowIconAssetsBaseUri = "icons";
+      window.acquireVsCodeApi = function () {
+        return {
+          postMessage: function (msg) {
+            window.__posted.push(msg);
+          },
+        };
+      };
+      window.FLOW_OFK_INIT = {
+        text: "a -> b",
+        fileName: "flow-diagram.ofk",
+      };
+    </script>
+  </head>
+  <body data-theme="light">
+    <div id="root" class="ofk-file-editor"></div>
+    <script src="ofk-file-editor-harness.js"></script>
+  </body>
+</html>

@@ -1,0 +1,58 @@
+{
+  "manifestVersion": 1,
+  "id": "markitdown",
+  "displayName": "Markdown Converter",
+  "runtime": "python",
+  "pythonVersion": "3.12",
+  "entry": "python/markitdown_runner.py",
+  "requirements": "requirements.txt",
+  "commands": [
+    {
+      "id": "convertFile",
+      "title": "Convert to Markdown",
+      "whenExtensions": [
+        ".pdf",
+        ".doc",
+        ".docx",
+        ".pptx",
+        ".xlsx",
+        ".html",
+        ".csv",
+        ".json",
+        ".xml",
+        ".png",
+        ".jpg",
+        ".jpeg",
+        ".gif",
+        ".mp3",
+        ".wav",
+        ".zip"
+      ],
+      "args": ["convert", "${input}", "${output}"],
+      "embeddedMediaArgs": ["keep-data-uris"]
+    },
+    {
+      "id": "openAsMarkdown",
+      "title": "Open as Markdown",
+      "whenExtensions": [
+        ".pdf",
+        ".doc",
+        ".docx",
+        ".pptx",
+        ".xlsx",
+        ".html",
+        ".csv",
+        ".json",
+        ".xml",
+        ".png",
+        ".jpg",
+        ".jpeg",
+        ".gif",
+        ".mp3",
+        ".wav",
+        ".zip"
+      ],
+      "chainsTo": "convertFile"
+    }
+  ]
+}

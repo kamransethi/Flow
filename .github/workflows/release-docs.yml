@@ -1,0 +1,30 @@
+name: Publish docs on release
+
+# scripts/release.mjs creates the GitHub Release with the .vsix attached;
+# publishing that release triggers this workflow after the asset exists.
+# Tests and lints run locally before the tag and release are pushed.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+jobs:
+  release-docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run docs:build
+      - run: npm run docs:deploy
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

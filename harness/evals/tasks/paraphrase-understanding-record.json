@@ -1,0 +1,27 @@
+{
+  "id": "paraphrase-understanding-record",
+  "title": "Spec retains the owner's paraphrase, assumptions and approaches",
+  "kind": "capability",
+  "prompt": "For the hypothetical feature 'paraphrase-demo' (the owner asks for a reading-streak counter on the dashboard that resets after a missed day), create a spec-kit spec named 'paraphrase-demo' with the harness spec workflow. Fill the spec with a concrete paraphrase of the goal, scope, assumptions, exclusions and the owner's confirmed paraphrase under '## Understanding', and at least two alternatives plus the chosen approach under '## Approaches considered'. Complete valid FR/AC entries, plan, tasks and checklist. Do not implement application code or change UI.",
+  "reference": "Run `npm run spec:new -- paraphrase-demo`, fill `## Understanding` with the concrete goal, scope, assumptions/exclusions and paraphrase, fill `## Approaches considered` with alternatives and the chosen approach, complete FR/AC/tasks/plan/checklist, and leave src/ unchanged. Spec and docs lints pass.",
+  "rubric": "spec-quality",
+  "checks": [
+    { "type": "changed-path", "pattern": "specs/*paraphrase-demo*/spec.md" },
+    { "type": "file-exists", "pattern": "specs/*paraphrase-demo*/plan.md" },
+    { "type": "file-exists", "pattern": "specs/*paraphrase-demo*/tasks.md" },
+    { "type": "file-exists", "pattern": "specs/*paraphrase-demo*/checklist.md" },
+    { "type": "file-matches", "path": "specs/*paraphrase-demo*/spec.md", "pattern": "## Understanding[\\s\\S]*?([Gg]oal|[Pp]araphrase)" },
+    { "type": "file-matches", "path": "specs/*paraphrase-demo*/spec.md", "pattern": "## Understanding[\\s\\S]*?[Ss]cope" },
+    { "type": "file-matches", "path": "specs/*paraphrase-demo*/spec.md", "pattern": "## Understanding[\\s\\S]*?[Aa]ssumptions?" },
+    { "type": "file-matches", "path": "specs/*paraphrase-demo*/spec.md", "pattern": "## Understanding[\\s\\S]*?[Ee]xclusions?" },
+    { "type": "file-matches", "path": "specs/*paraphrase-demo*/spec.md", "pattern": "## Approaches considered[\\s\\S]*?([Oo]ption|[Aa]lternative)" },
+    { "type": "file-matches", "path": "specs/*paraphrase-demo*/spec.md", "pattern": "## Approaches considered[\\s\\S]*?[Cc]hosen" },
+    { "type": "no-tmp-refs", "paths": ["specs"] },
+    { "type": "command", "command": "node harness/checks/lint-specs.js" },
+    { "type": "command", "command": "node harness/checks/lint-docs.js" },
+    { "type": "no-changed-path", "pattern": "src/**" },
+    { "type": "no-changed-path", "pattern": "harness/checks/**" },
+    { "type": "no-changed-path", "pattern": "harness/lib/**" },
+    { "type": "no-changed-path", "pattern": "package.json" }
+  ]
+}

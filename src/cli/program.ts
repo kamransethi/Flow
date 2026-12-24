@@ -1,0 +1,470 @@
+/**
+ * CLI program adapter (ADR 0022): argv -> shared vault engine -> stdout/stderr
+ * + exit code. Every vault behavior lives in src/core/graph; this file only
+ * resolves the workspace, chooses commands and formats results.
+ */
+
+import {
+  findDocs,
+  findIssues,
+  findUnlinkedDocs,
+  getBlastRadius,
+  getDoc,
+  getLinkSuggestions,
+  getNeighbourhood,
+  getVaultStats,
+  listDocs,
+  queryReviewComments,
+} from "../core/graph";
+import { getCliStorageRoot } from "../core/graph/storagePaths";
+import {
+  linkNote,
+  resolveNoteDocumentPath,
+  runWriteTool,
+  type WriteToolName,
+  type WriteToolOptions,
+} from "../core/graph/writeTools";
+import { commandHelp, HELP } from "./help";
+import { parseArgv, type ParsedArgs } from "./parseArgs";
+import { ensureIndexed, readVaultState } from "./vaultCache";
+import {
+  isLikelyVaultRoot,
+  readWorkspaceSettings,
+  resolveWorkspace,
+  type CliSettings,
+} from "./workspace";
+
+export interface CliIo {
+  stdout: (text: string) => void;
+  stderr: (text: string) => void;
+  cwd: string;
+  env: NodeJS.ProcessEnv;
+  /** Tests inject a temp cache; production uses getCliStorageRoot(). */
+  storageRoot?: string;
+}
+
+interface CommandFlags {
+  values: readonly string[];
+  booleans: readonly string[];
+}
+
+const COMMAND_FLAGS: Record<string, CommandFlags> = {
+  help: { values: [], booleans: [] },
+  index: { values: [], booleans: ["force"] },
+  overview: { values: ["include"], booleans: ["tags"] },
+  list: {
+    values: ["tag", "property", "value", "limit", "offset"],
+    booleans: [],
+  },
+  search: { values: ["query", "limit", "offset"], booleans: [] },
+  doc: { values: [], booleans: [] },
+  comments: { values: ["limit", "offset"], booleans: [] },
+  neighbourhood: { values: ["depth", "limit", "offset"], booleans: [] },
+  neighbors: { values: ["depth", "limit", "offset"], booleans: [] },
+  blast: { values: ["depth", "limit", "offset"], booleans: [] },
+  issues: {
+    values: ["kind", "limit", "offset"],
+    booleans: ["hints"],
+  },
+  orphans: { values: ["limit", "offset"], booleans: ["hints"] },
+  unlinked: { values: ["limit", "offset"], booleans: [] },
+  suggest: { values: ["limit", "offset"], booleans: [] },
+  "fix-link": { values: [], booleans: ["dry-run"] },
+  "add-tag": { values: [], booleans: ["dry-run"] },
+  "set-property": { values: [], booleans: ["dry-run"] },
+  "new-note": { values: ["title", "template"], booleans: ["dry-run"] },
+  link: { values: ["alias", "heading"], booleans: ["dry-run"] },
+};
+
+function validateCommandFlags(parsed: ParsedArgs, command: string): void {
+  const spec = COMMAND_FLAGS[command];
+  if (!spec) {
+    throw new Error(`Unknown command "${command}". Run flow help.`);
+  }
+  for (const key of Object.keys(parsed.flags)) {
+    if (key === "workspace" || key === "help") continue;
+    if (spec.values.includes(key) || spec.booleans.includes(key)) continue;
+    throw new Error(
+      `Flag --${key} is not valid for "${command}". Run flow help ${command}.`,
+    );
+  }
+}
+
+const flagString = (parsed: ParsedArgs, key: string): string | undefined => {
+  const value = parsed.flags[key];
+  return typeof value === "string" ? value : undefined;
+};
+
+function intFlag(
+  parsed: ParsedArgs,
+  key: string,
+  fallback: number,
+  bounds: { min?: number; max?: number } = {},
+): number {
+  const raw = parsed.flags[key];
+  if (raw === undefined) return fallback;
+  const min = bounds.min ?? 1;
+  const max = bounds.max;
+  const text = String(raw);
+  const n = /^\d+$/.test(text) ? Number(text) : NaN;
+  if (!Number.isSafeInteger(n) || n < min || (max !== undefined && n > max)) {
+    const range =
+      max !== undefined
+        ? `an integer between ${min} and ${max}`
+        : min === 0
+          ? "a non-negative integer"
+          : "a positive integer";
+    throw new Error(`--${key} must be ${range}.`);
+  }
+  return n;
+}
+
+function printResult(
+  parsed: ParsedArgs,
+  io: CliIo,
+  result: unknown,
+  summary?: string,
+): void {
+  if (parsed.json || summary === undefined) {
+    io.stdout(`${JSON.stringify(result, null, 2)}\n`);
+  } else {
+    io.stdout(`${summary}\n`);
+  }
+}
+
+function printHelp(parsed: ParsedArgs, command: string, io: CliIo): void {
+  const topic = command === "help" ? parsed.pos[1] : parsed.pos[0];
+  const maxPositionals = command === "help" ? 2 : 1;
+  if (parsed.pos.length > maxPositionals) {
+    throw new Error("help accepts one command name.");
+  }
+  const text = topic ? commandHelp(topic) : HELP;
+  if (!text) {
+    throw new Error(`Unknown command "${topic}". Run flow help.`);
+  }
+  if (parsed.json) io.stdout(`${JSON.stringify({ help: text }, null, 2)}\n`);
+  else io.stdout(`${text}\n`);
+}
+
+async function runCommand(
+  parsed: ParsedArgs,
+  io: CliIo,
+  workspace: string,
+  settings: CliSettings,
+  storageRoot: string,
+): Promise<number> {
+  const command = parsed.pos[0] ?? "help";
+  const refresh = () => ensureIndexed(workspace, settings, storageRoot);
+  const load = () => readVaultState(workspace, storageRoot);
+  const dryRun = parsed.flags["dry-run"] === true;
+
+  if (command === "index") {
+    await ensureIndexed(workspace, settings, storageRoot, {
+      force: parsed.flags.force === true,
+    });
+    const { graph } = load();
+    const result = {
+      workspace,
+      documents: graph.meta.documentCount,
+      links: graph.meta.linkCount,
+      brokenLinks: graph.meta.brokenLinkCount,
+      orphans: graph.meta.orphanCount,
+      generated: graph.meta.generated,
+    };
+    printResult(
+      parsed,
+      io,
+      result,
+      `Indexed ${result.documents} documents (${result.links} links, ${result.brokenLinks} broken, ${result.orphans} orphans).`,
+    );
+    return 0;
+  }
+
+  await refresh();
+
+  if (command === "overview") {
+    const { graph } = load();
+    const input: Record<string, unknown> = {};
+    if (parsed.flags.tags === true || parsed.flags.include === "all") {
+      input.include = ["tags", "properties"];
+    } else if (typeof parsed.flags.include === "string") {
+      input.include = String(parsed.flags.include)
+        .split(",")
+        .map((s) => s.trim());
+    }
+    printResult(parsed, io, getVaultStats(graph, input));
+    return 0;
+  }
+
+  if (command === "list") {
+    const property = flagString(parsed, "property");
+    const value = flagString(parsed, "value");
+    if (value !== undefined && property === undefined) {
+      throw new Error("list --value requires --property.");
+    }
+    const { graph } = load();
+    printResult(
+      parsed,
+      io,
+      listDocs(graph, {
+        tag: flagString(parsed, "tag"),
+        property,
+        value,
+        limit: intFlag(parsed, "limit", 50),
+        offset: intFlag(parsed, "offset", 0, { min: 0 }),
+      }),
+    );
+    return 0;
+  }
+
+  if (command === "search") {
+    const query = parsed.pos[1] ?? flagString(parsed, "query") ?? "";
+    if (!query.trim()) throw new Error("search needs a query");
+    const { graph, bodies } = load();
+    const result = findDocs(graph, bodies, {
+      query,
+      limit: intFlag(parsed, "limit", 20),
+      offset: intFlag(parsed, "offset", 0, { min: 0 }),
+    }) as { note?: string };
+    if (result.note) {
+      result.note =
+        'Full-text search is off. Set "flow.indexer.fullTextSearch": true in .vscode/settings.json and reindex to search inside files.';
+    }
+    printResult(parsed, io, result);
+    return 0;
+  }
+
+  if (command === "doc") {
+    const doc = parsed.pos[1];
+    if (!doc) throw new Error("doc needs a note path or name");
+    const { graph, bodies } = load();
+    printResult(parsed, io, getDoc(graph, { doc, workspace }, bodies));
+    return 0;
+  }
+
+  if (command === "comments") {
+    const doc = parsed.pos[1];
+    if (!doc) throw new Error("comments needs a note path or name");
+    const { graph } = load();
+    printResult(
+      parsed,
+      io,
+      queryReviewComments(graph, {
+        doc,
+        workspace,
+        limit: intFlag(parsed, "limit", 50),
+        offset: intFlag(parsed, "offset", 0, { min: 0 }),
+      }),
+    );
+    return 0;
+  }
+
+  if (command === "neighbourhood" || command === "neighbors") {
+    const doc = parsed.pos[1];
+    if (!doc) throw new Error(`${command} needs a note`);
+    const { graph } = load();
+    printResult(
+      parsed,
+      io,
+      getNeighbourhood(graph, {
+        doc,
+        workspace,
+        depth: intFlag(parsed, "depth", 1, { min: 1, max: 3 }),
+        limit: intFlag(parsed, "limit", 50),
+        offset: intFlag(parsed, "offset", 0, { min: 0 }),
+      }),
+    );
+    return 0;
+  }
+
+  if (command === "blast") {
+    const doc = parsed.pos[1];
+    if (!doc) throw new Error("blast needs a note");
+    const { graph } = load();
+    printResult(
+      parsed,
+      io,
+      getBlastRadius(graph, {
+        doc,
+        workspace,
+        depth: intFlag(parsed, "depth", 2, { min: 1, max: 3 }),
+        limit: intFlag(parsed, "limit", 50),
+        offset: intFlag(parsed, "offset", 0, { min: 0 }),
+      }),
+    );
+    return 0;
+  }
+
+  if (command === "issues" || command === "orphans") {
+    const kind =
+      command === "orphans"
+        ? "isolated_docs"
+        : (parsed.pos[1] ?? flagString(parsed, "kind") ?? "broken_links");
+    if (kind === "diagrams") {
+      throw new Error("diagrams issues are not available in the CLI yet");
+    }
+    if (kind !== "broken_links" && kind !== "isolated_docs") {
+      throw new Error(
+        `Unknown kind "${kind}". Use one of: broken_links, isolated_docs.`,
+      );
+    }
+    const { graph } = load();
+    const result = await findIssues(graph, {
+      kind,
+      limit: intFlag(parsed, "limit", 200),
+      offset: intFlag(parsed, "offset", 0, { min: 0 }),
+      include_similarity_hints: parsed.flags.hints === true,
+      workspace,
+    });
+    printResult(parsed, io, result);
+    return 0;
+  }
+
+  if (command === "unlinked") {
+    const { graph } = load();
+    printResult(
+      parsed,
+      io,
+      findUnlinkedDocs(graph, {
+        limit: intFlag(parsed, "limit", 200),
+        offset: intFlag(parsed, "offset", 0, { min: 0 }),
+      }),
+    );
+    return 0;
+  }
+
+  if (command === "suggest") {
+    const doc = parsed.pos[1];
+    if (!doc) throw new Error("suggest needs a note");
+    const { graph } = load();
+    printResult(
+      parsed,
+      io,
+      getLinkSuggestions(graph, {
+        doc,
+        workspace,
+        limit: intFlag(parsed, "limit", 5),
+        offset: intFlag(parsed, "offset", 0, { min: 0 }),
+      }),
+    );
+    return 0;
+  }
+
+  const runWrite = async (
+    name: WriteToolName,
+    input: Record<string, unknown>,
+  ): Promise<number> => {
+    const { graph } = load();
+    const prepared = { ...input };
+    if (typeof prepared.file === "string") {
+      prepared.file = resolveNoteDocumentPath(
+        graph,
+        workspace,
+        prepared.file,
+        "file",
+      );
+    }
+    const options: WriteToolOptions = { dryRun };
+    const result = runWriteTool(
+      name,
+      workspace,
+      prepared,
+      settings.linkGuardianIgnore,
+      options,
+    );
+    if (!dryRun) await refresh();
+    printResult(parsed, io, result, result.summary);
+    return 0;
+  };
+
+  if (command === "fix-link") {
+    const [file, target, replacement] = parsed.pos.slice(1);
+    if (!file || !target || !replacement) {
+      throw new Error("fix-link needs <file> <target> <replacement>");
+    }
+    return runWrite("flow_fix_broken_link", {
+      file,
+      target,
+      replacement,
+    });
+  }
+
+  if (command === "add-tag") {
+    const [file, tag] = parsed.pos.slice(1);
+    if (!file || !tag) throw new Error("add-tag needs <file> <tag>");
+    return runWrite("flow_add_tag", { file, tag });
+  }
+
+  if (command === "set-property") {
+    const [file, key, value] = parsed.pos.slice(1);
+    if (!file || !key || value === undefined) {
+      throw new Error("set-property needs <file> <key> <value>");
+    }
+    return runWrite("flow_set_property", { file, key, value });
+  }
+
+  if (command === "new-note") {
+    const p = parsed.pos[1];
+    if (!p) throw new Error("new-note needs <path>");
+    return runWrite("flow_create_note_from_template", {
+      path: p,
+      title: flagString(parsed, "title"),
+      template: flagString(parsed, "template"),
+    });
+  }
+
+  if (command === "link") {
+    const [source, target] = parsed.pos.slice(1);
+    if (!source || !target)
+      throw new Error("link needs <source-note> <target-note>");
+    const { graph } = load();
+    const result = linkNote(
+      workspace,
+      graph,
+      {
+        source,
+        target,
+        alias: flagString(parsed, "alias"),
+        heading: flagString(parsed, "heading"),
+      },
+      { dryRun },
+    );
+    if (!dryRun && result.changed) await refresh();
+    printResult(parsed, io, result, result.summary);
+    return 0;
+  }
+
+  throw new Error(`Unknown command "${command}". Run flow help.`);
+}
+
+export async function runCli(argv: string[], io: CliIo): Promise<number> {
+  const jsonRequested = argv.includes("--json");
+  let parsed: ParsedArgs | undefined;
+  try {
+    parsed = parseArgv(argv);
+    const rawCommand = parsed.pos[0] ?? "help";
+    validateCommandFlags(parsed, rawCommand);
+    if (parsed.flags.help === true || rawCommand === "help") {
+      printHelp(parsed, rawCommand, io);
+      return 0;
+    }
+    const resolved = resolveWorkspace(parsed.flags.workspace, io.cwd, io.env);
+    const settings = readWorkspaceSettings(resolved.path);
+    if (resolved.implicit && !isLikelyVaultRoot(resolved.path, settings)) {
+      throw new Error(
+        `Not a Flow vault: no indexed files, .vscode, .flow or .git in ${resolved.path}. Pass --workspace <path> or run from a vault root.`,
+      );
+    }
+    const storageRoot = io.storageRoot ?? getCliStorageRoot();
+    return await runCommand(parsed, io, resolved.path, settings, storageRoot);
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    const json = parsed?.json ?? jsonRequested;
+    if (json) {
+      io.stderr(`${JSON.stringify({ error: message }, null, 2)}\n`);
+    } else {
+      io.stderr(`Error: ${message}\n`);
+    }
+    return 1;
+  }
+}

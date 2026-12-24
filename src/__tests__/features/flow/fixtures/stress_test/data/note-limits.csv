@@ -1,0 +1,5 @@
+note_type,max_tags,max_links,max_embeds
+quick,3,5,0
+standard,8,20,10
+index,12,50,25
+archive,2,10,0

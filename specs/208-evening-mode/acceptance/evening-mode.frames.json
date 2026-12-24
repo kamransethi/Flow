@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "name": "evening-mode",
+  "mockup": "specs/208-evening-mode/mockup.html",
+  "mockupSha256": "1622cda75f4fec1d63c37f5fbb37dbd1d9e6c6be0ed2b1d3e90d759dafc09471",
+  "created": "2026-12-22",
+  "frames": [
+    {
+      "id": "evening-controls",
+      "label": "Three-mode status-bar control and Settings row",
+      "item": "evening-controls — Three-mode status-bar control and Settings row",
+      "required": [
+        "Three-mode cycle and Settings mode row",
+        "Switch to Evening mode",
+        "Switch to Night mode",
+        "Mode"
+      ]
+    },
+    {
+      "id": "evening-editor",
+      "label": "Evening editor with light paper in dark chrome",
+      "item": "evening-editor — Evening editor with light paper in dark chrome",
+      "required": [
+        "Dark chrome around a light paper card",
+        "Theme: Flow",
+        "Payments onboarding"
+      ]
+    }
+  ]
+}

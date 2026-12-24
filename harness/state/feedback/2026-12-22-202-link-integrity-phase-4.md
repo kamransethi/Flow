@@ -1,0 +1,1 @@
+| 2026-12-22 | specs/202-link-integrity (Phase 4) | Stored headings carry no section body, so the external watcher diff reuses the similarity/removal heuristics but not the save path's body-unchanged rename signal; body-only heading renames on disk stay ambiguous. | Persist a bounded section-body digest with headings if external body-unchanged confidence is later required. |

@@ -1,0 +1,328 @@
+/* DEPRECATED: legacy overlay/backdrop styles for dialogs not yet migrated. Do not extend.
+   New dialogs use DialogSystem.openForm() / confirm() (shared/ui/dialog.css).
+   Still in use: .overlay/.dialog/.dialog-title/-body/-actions/-sm/-lg, .btn variants,
+   .field/.field-label/.field-hint/.input (emitted by core/dialogSystem.ts open()/addField()/addButton();
+   also iconPicker.ts), .checkbox-row (graph control panel), .dialog-list, .dialog-thumbnail,
+   file list and image-rename rows (image dialogs), .ai-refine-status
+   (aiRefineUI), and the spinner-rotate keyframe (editor.*.css). */
+
+@layer ui {
+/* dialogSystem.css — CSS classes for the DialogSystem v2 component system.
+ * Replace inline styles in dialogFactory.ts callsites as they are migrated.
+ */
+
+/* Freezes the editor/document behind an open dialog so it can't be scrolled
+ * (via wheel/trackpad/keyboard) while the dimmed `.overlay` is up. Applied to
+ * `body` by `lockBodyScroll()` in dialogSystem.ts — shared by every
+ * `DialogSystem.open()` call and by the in-editor Settings overlay. */
+body.dialog-scroll-lock {
+  overflow: hidden;
+}
+
+/* ── Overlay backdrop ─────────────────────────────────────────────────────── */
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: var(--modal-scrim);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: var(--z-modal);
+}
+
+/* ── Dialog container ─────────────────────────────────────────────────────── */
+.dialog {
+  position: relative;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--r-md);
+  padding: 20px;
+  min-width: 400px;
+  max-width: 500px;
+  width: 100%;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: var(--elev-2);
+  box-sizing: border-box;
+  outline: none;
+}
+
+.dialog-sm {
+  min-width: 300px;
+  max-width: 380px;
+}
+
+.dialog-lg {
+  min-width: 500px;
+  max-width: 700px;
+}
+
+/* ── Dialog title ─────────────────────────────────────────────────────────── */
+.dialog-title {
+  margin: 0 0 16px 0;
+  font-size: var(--font-size-title);
+  font-weight: 600;
+  color: var(--color-fg);
+  font-family: var(--font-sans);
+  flex-shrink: 0;
+}
+
+/* ── Dialog body ──────────────────────────────────────────────────────────── */
+.dialog-body {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  margin-bottom: 20px;
+  color: var(--color-fg);
+  font-family: var(--font-sans);
+  font-size: var(--font-size-base);
+  line-height: var(--lh-body);
+}
+
+/* ── Button row ───────────────────────────────────────────────────────────── */
+.dialog-actions {
+  display: flex;
+  gap: var(--space-8);
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+
+/* ── Dialog scrollable lists (broken links, delete impact, rename review) ──── */
+.dialog-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  text-align: left;
+  max-height: 40vh;
+  overflow-y: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--r-sm);
+}
+
+.dialog-list li {
+  border-bottom: 1px solid var(--color-border);
+}
+
+.dialog-list li:last-child {
+  border-bottom: none;
+}
+
+/* ── Standard buttons ─────────────────────────────────────────────────────── */
+.btn {
+  padding: 6px 14px;
+  border: none;
+  border-radius: var(--ui-radius-xs);
+  cursor: pointer;
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: var(--font-size-base);
+  line-height: var(--lh-base);
+  transition: opacity 0.15s;
+  white-space: nowrap;
+}
+
+.btn:hover {
+  opacity: 0.85;
+}
+
+.btn:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.btn-primary {
+  background: var(--color-accent-solid);
+  color: var(--color-fg-on-accent);
+}
+
+.btn-secondary {
+  background: var(--color-bg-controls);
+  color: var(--color-fg);
+  border: 1px solid var(--color-border);
+}
+
+.btn-danger {
+  background: var(--color-danger-solid);
+  color: var(--color-fg-on-danger);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--color-fg-subtle);
+  border: 1px solid var(--color-border);
+}
+
+/* ── Standard form inputs ─────────────────────────────────────────────────── */
+.input {
+  width: 100%;
+  padding: 6px 10px;
+  background: var(--color-bg-controls);
+  border: 1px solid var(--color-border);
+  border-radius: var(--ui-radius-xs);
+  color: var(--color-fg);
+  font-family: var(--font-sans);
+  font-size: var(--font-size-base);
+  box-sizing: border-box;
+}
+
+.input:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* ── Form field group ─────────────────────────────────────────────────────── */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin-bottom: 12px;
+}
+
+.field-label {
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  color: var(--color-fg-subtle);
+  font-family: var(--font-sans);
+}
+
+.field-hint {
+  font-size: var(--font-size-xs);
+  color: var(--color-fg-subtle);
+  font-family: var(--font-sans);
+  line-height: var(--lh-base);
+  margin-top: 4px;
+}
+
+/* ── Config panel (inset section with left accent border) ─────────────────── */
+
+/* ── File list ────────────────────────────────────────────────────────────── */
+.file-list {
+  margin: 0 0 16px 0;
+  padding: 8px 12px;
+  background: var(--color-bg-subtle);
+  border-radius: var(--ui-radius-xs);
+  list-style: none;
+  max-height: 120px;
+  overflow-y: auto;
+  box-sizing: border-box;
+}
+
+.file-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  padding: 3px 0;
+  font-size: var(--font-size-base);
+  color: var(--color-fg);
+}
+
+.file-item-icon {
+  font-size: var(--font-size-title);
+  flex-shrink: 0;
+}
+
+.file-item-name {
+  font-family: var(--font-mono);
+  word-break: break-all;
+}
+
+/* ── Image rename list ────────────────────────────────────────────────────── */
+.image-rename-list {
+  margin: 0 0 16px 0;
+  padding: 0;
+  list-style: none;
+  max-height: 260px;
+  overflow-y: auto;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.image-rename-row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-8);
+}
+
+.image-rename-thumb {
+  width: 40px;
+  height: 40px;
+  object-fit: cover;
+  border-radius: var(--ui-radius-xs);
+  flex-shrink: 0;
+  background: var(--color-bg-subtle);
+}
+
+.image-rename-field {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+
+/* ── Checkbox row ─────────────────────────────────────────────────────────── */
+.checkbox-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  margin-bottom: 20px;
+  color: var(--color-fg);
+  cursor: pointer;
+  font-size: var(--font-size-base);
+  font-family: var(--font-sans);
+}
+
+.checkbox-row input[type="checkbox"] {
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+/* ── Thumbnail (image preview inside a dialog) ────────────────────────────── */
+.dialog-thumbnail {
+  max-width: 200px;
+  max-height: 200px;
+  object-fit: contain;
+  border-radius: var(--ui-radius-xs);
+  margin-bottom: 16px;
+  display: block;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* ── AI refine inline status (fixed bottom-right) ────────────────────────── */
+/* Used by aiRefineUI.ts: progress with Stop, or the failure with Retry. */
+.ai-refine-status {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: min(480px, calc(100vw - 40px));
+  background: var(--color-bg-raised);
+  border: 1px solid var(--color-border);
+  border-radius: var(--r-sm);
+  box-shadow: var(--toast-shadow);
+  padding: 10px 16px;
+  font-family: var(--font-sans);
+  font-size: var(--font-size-base);
+  color: var(--color-fg);
+  z-index: var(--z-modal);
+}
+
+/* ── Shared spinner keyframe ──────────────────────────────────────────────── */
+/* Used by extensions/images.css and extensions/linkedContent.css. */
+
+@keyframes spinner-rotate {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+}

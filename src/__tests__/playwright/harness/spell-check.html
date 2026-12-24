@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Spell Check Test Harness</title>
+    <style>
+      body {
+        font-family: system-ui, sans-serif;
+        margin: 20px;
+        background: #fff;
+        color: #1a1a1a;
+      }
+
+      #editor {
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        padding: 12px;
+        min-height: 200px;
+        outline: none;
+        line-height: 1.6;
+      }
+
+      .ProseMirror {
+        outline: none;
+        min-height: 180px;
+      }
+
+      /* Spell error decoration — red wavy underline */
+      .spell-error {
+        text-decoration: underline wavy red;
+        text-underline-offset: 3px;
+      }
+
+      #status {
+        margin-top: 8px;
+        font-size: 12px;
+        color: #666;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="editor"></div>
+    <div id="status">Loading...</div>
+    <script src="spell-check-harness.js"></script>
+    <script>
+      const readyPoll = setInterval(() => {
+        if (window.editorAPI && window.editorAPI.isReady()) {
+          clearInterval(readyPoll);
+          document.getElementById("status").textContent = "Editor ready";
+        }
+      }, 50);
+    </script>
+  </body>
+</html>

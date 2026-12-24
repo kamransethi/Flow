@@ -1,0 +1,85 @@
+/* About dialog sections (AuxToolbar.tsx, aboutDialog.ts). */
+
+@layer features {
+/* ============================================
+     About Modal
+     ============================================ */
+
+/* NOTE: .about-modal-overlay, .about-modal (shell), .about-modal-header,
+   .about-modal-title (shell), .about-modal-close were removed — the About
+   dialog was migrated to .dialog in Phase 3. Sub-classes like
+   .about-modal-section-title, .about-modal-version, .about-modal-label,
+   .about-modal-value, .about-modal-divider, .about-modal-link are still used
+   by AuxToolbar.tsx and are kept. */
+
+.about-modal-section-title {
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  color: var(--color-fg);
+  opacity: 0.55;
+  margin: 12px 0 8px 0;
+  font-family: var(--font-sans);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.about-modal-section-title:first-child {
+  margin-top: 0;
+}
+
+.about-modal-version {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 4px 0;
+}
+
+.about-modal-label {
+  font-size: var(--font-size-base);
+  color: var(--color-fg);
+  opacity: 0.6;
+  font-family: var(--font-sans);
+}
+
+.about-modal-value {
+  font-size: var(--font-size-base);
+  color: var(--color-fg);
+  font-weight: 500;
+  font-family: var(--font-sans);
+}
+
+.about-modal-divider {
+  height: 1px;
+  background: var(--color-border);
+  margin: 12px 0;
+}
+
+.about-modal-links {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.about-modal-link {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--space-8) + 2px);
+  padding: 8px 10px;
+  border-radius: var(--r-sm);
+  font-size: var(--font-size-base);
+  color: var(--color-fg);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background var(--dur-fast);
+  font-family: var(--font-sans);
+}
+
+.about-modal-link:hover {
+  background: var(--color-selected);
+}
+
+.about-modal-link svg {
+  flex-shrink: 0;
+  opacity: 0.7;
+}
+}

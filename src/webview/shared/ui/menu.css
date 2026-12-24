@@ -1,0 +1,269 @@
+/* Shared UI primitives: menu. Tokens only (see ../tokens). Block prefix: ui-. */
+
+@layer ui {
+.ui-menu {
+  display: flex;
+  flex-direction: column;
+  min-width: calc(var(--space-24) * 9);
+  max-width: calc(var(--space-32) * 11);
+  max-height: min(70vh, 480px);
+  margin: 0;
+  padding: var(--menu-padding);
+  overflow: auto;
+  box-sizing: border-box;
+  background: var(--menu-bg);
+  color: var(--menu-fg);
+  border: 1px solid var(--menu-border);
+  border-radius: var(--r-lg);
+  box-shadow: var(--elev-2);
+  font-family: var(--font-sans);
+  font-size: var(--menu-font-size);
+}
+
+.ui-menu-floating {
+  position: fixed;
+  z-index: var(--menu-z);
+}
+
+.ui-menu-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  flex: none;
+  min-height: calc(var(--space-24) + var(--space-6));
+  padding: 0 var(--space-8);
+  box-sizing: border-box;
+  border: 0;
+  border-radius: var(--r-md);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: var(--font-size-base);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--dur-fast);
+}
+
+.ui-menu-item:hover,
+.ui-menu-item:focus-visible {
+  background: var(--color-selected);
+  color: var(--color-fg);
+}
+
+.ui-menu-item:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: -2px;
+}
+
+.ui-menu-item-danger {
+  color: var(--color-danger);
+}
+
+.ui-menu-item-danger:hover,
+.ui-menu-item-danger:focus-visible {
+  background: var(--color-danger-subtle);
+}
+
+.ui-menu-item[aria-disabled="true"] {
+  color: var(--color-fg-disabled);
+  cursor: not-allowed;
+}
+
+.ui-menu-item[aria-disabled="true"]:hover {
+  background: transparent;
+}
+
+.ui-menu-icon {
+  flex: none;
+  width: calc(var(--space-16) + var(--space-2));
+  height: calc(var(--space-16) + var(--space-2));
+  font-size: var(--font-size-lg);
+  color: var(--color-fg-muted);
+}
+
+.ui-menu-item:hover .ui-menu-icon,
+.ui-menu-item:focus-visible .ui-menu-icon {
+  color: var(--color-accent-text);
+  filter: drop-shadow(0 0 4px var(--ui-glow));
+}
+
+.ui-menu-item .codicon-sparkle {
+  color: var(--color-agent);
+}
+
+.ui-menu-item-danger .ui-menu-icon,
+.ui-menu-item-danger:hover .ui-menu-icon,
+.ui-menu-item-danger:focus-visible .ui-menu-icon {
+  color: var(--color-danger);
+  filter: none;
+}
+
+.ui-menu-item[aria-checked="false"] .ui-menu-icon {
+  visibility: hidden;
+}
+
+.ui-menu-swatch {
+  flex: none;
+  width: var(--space-12);
+  height: var(--space-12);
+  box-sizing: border-box;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--r-sm);
+}
+
+.ui-menu-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ui-menu-shortcut {
+  flex: none;
+  margin-left: auto;
+  padding-left: var(--space-16);
+  color: var(--color-fg-muted);
+  font-size: var(--font-size-xs);
+}
+
+/* Secondary text of a disabled item: why it is unavailable. */
+.ui-menu-reason {
+  flex: none;
+  margin-left: auto;
+  padding-left: var(--space-16);
+  color: var(--color-fg-subtle);
+  font-size: var(--font-size-xs);
+}
+
+/* Icon strip: a row of borderless icon buttons that act as menu items. */
+.ui-menu-strip {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: var(--space-2);
+  padding: var(--space-4);
+}
+
+.ui-menu-strip-divider {
+  flex: none;
+  width: 1px;
+  height: 18px;
+  margin: 0 var(--space-4);
+  background: var(--color-border-subtle);
+}
+
+.ui-menu-strip-item {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: var(--control-h-lg);
+  height: var(--control-h-lg);
+  padding: 0;
+  border: 0;
+  border-radius: var(--control-radius);
+  background: transparent;
+  color: var(--color-fg);
+  cursor: pointer;
+  transition: background-color var(--dur-fast);
+}
+
+.ui-menu-strip-item:hover,
+.ui-menu-strip-item:focus-visible {
+  background: var(--menu-item-hover);
+}
+
+.ui-menu-strip-item:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: -2px;
+}
+
+.ui-menu-strip-item-danger {
+  color: var(--color-danger);
+}
+
+/* .ui-menu-icon is muted; a danger strip button's icon follows its red. */
+.ui-menu-strip-item-danger .ui-menu-icon {
+  color: inherit;
+}
+
+.ui-menu-strip-item-danger:hover,
+.ui-menu-strip-item-danger:focus-visible {
+  background: var(--color-danger-subtle);
+}
+
+.ui-menu-strip-item[aria-disabled="true"] {
+  color: var(--color-fg-disabled);
+  cursor: not-allowed;
+}
+
+.ui-menu-strip-item[aria-disabled="true"]:hover {
+  background: transparent;
+}
+
+.ui-menu-separator {
+  flex: none;
+  height: 1px;
+  margin: var(--space-4) 0;
+  background: var(--color-border-subtle);
+}
+
+.ui-menu-label {
+  flex: none;
+  padding: var(--space-6) var(--space-8) var(--space-2);
+  color: var(--color-fg-subtle);
+  font-size: var(--font-size-2xs);
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Submenu trigger: chevron on the right, highlighted while its submenu is open. */
+.ui-menu-chevron {
+  flex: none;
+  margin-left: auto;
+  font-size: var(--font-size-xs);
+  color: var(--color-fg-muted);
+}
+
+.ui-menu-item[aria-expanded="true"] {
+  background: var(--menu-item-hover);
+}
+
+/* Icon button that opens a menu (panel overflow, "more" actions). */
+.ui-menu-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: var(--control-h-md);
+  height: var(--control-h-md);
+  padding: 0;
+  border: 0;
+  border-radius: var(--control-radius);
+  background: transparent;
+  color: var(--color-fg-muted);
+  cursor: pointer;
+  transition: background-color var(--dur-fast);
+}
+
+.ui-menu-trigger:hover,
+.ui-menu-trigger[aria-expanded="true"] {
+  background: var(--color-hover);
+  color: var(--color-fg);
+}
+
+.ui-menu-trigger:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 1px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-menu-item,
+  .ui-menu-strip-item,
+  .ui-menu-trigger {
+    transition: none;
+  }
+}
+}

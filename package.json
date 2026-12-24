@@ -1,0 +1,2829 @@
+{
+  "name": "gpt-ai-markdown-editor",
+  "displayName": "%displayName%",
+  "description": "%description%",
+  "version": "2026.12.2301",
+  "publisher": "kamransethi",
+  "author": {
+    "name": "Flow contributors"
+  },
+  "license": "MIT",
+  "icon": "icon.png",
+  "galleryBanner": {
+    "color": "#1e1e1e",
+    "theme": "dark"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/kamransethi/Flow"
+  },
+  "bugs": {
+    "url": "https://github.com/kamransethi/Flow/issues"
+  },
+  "homepage": "https://github.com/kamransethi/Flow#readme",
+  "engines": {
+    "vscode": "^1.95.0"
+  },
+  "activationEvents": [
+    "onLanguage:markdown"
+  ],
+  "categories": [
+    "Other",
+    "Programming Languages",
+    "Visualization"
+  ],
+  "keywords": [
+    "markdown",
+    "editor",
+    "wysiwyg",
+    "preview",
+    "visual",
+    "md",
+    "table",
+    "tables",
+    "mermaid",
+    "diagram",
+    "image",
+    "drag-drop",
+    "github-flavored-markdown",
+    "gfm",
+    "notion-like",
+    "writing",
+    "documentation",
+    "readme",
+    "formatting",
+    "syntax-highlighting",
+    "live-preview",
+    "full-screen",
+    "distraction-free",
+    "cover-images",
+    "image-resizing",
+    "export",
+    "html",
+    "pdf",
+    "docx",
+    "human-friendly",
+    "vscode",
+    "vscode-extension",
+    "markdown-editor",
+    "wysiwyg-markdown",
+    "markdown-to-pdf",
+    "markdown-to-word",
+    "diagram-as-code",
+    "d2",
+    "graphviz",
+    "bpmn",
+    "dmn",
+    "openflowkit",
+    "excalidraw",
+    "office",
+    "spreadsheet",
+    "knowledge-graph",
+    "ai",
+    "copilot",
+    "llm",
+    "agent",
+    "notes",
+    "second-brain"
+  ],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "languageModelTools": [
+      {
+        "name": "flow_search_docs",
+        "toolReferenceName": "flow-search-docs",
+        "displayName": "Flow: Search Docs",
+        "modelDescription": "Full-text search over the indexed docs. Returns matching paths with snippets. To filter by tag or frontmatter property use flow_list_docs. Needs Settings → Index → Full-text search turned on in the editor; when it is off the result carries a `note` saying so.",
+        "canBeReferencedInPrompt": true,
+        "icon": "$(search)",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "query": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Text to search for. Supports partial matches."
+            },
+            "limit": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "description": "Max results to return (default 20)."
+            },
+            "workspace": {
+              "type": "string",
+              "description": "Absolute workspace path (optional)."
+            }
+          },
+          "required": [
+            "query"
+          ]
+        }
+      },
+      {
+        "name": "flow_semantic_search",
+        "toolReferenceName": "flow-semantic-search",
+        "displayName": "Semantic search",
+        "modelDescription": "Search indexed Markdown by meaning (local embeddings) merged with keyword search. Use for questions and concepts; use flow_search_docs for exact words. Needs Settings → Index → Semantic search turned on in the editor. The keyword half needs Settings → Index → Full-text search; without it only meaning matches are returned, with a `note`.",
+        "canBeReferencedInPrompt": true,
+        "icon": "$(sparkle)",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "query": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Question or concept."
+            },
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "description": "Max results, 1–50 (default 10)."
+            },
+            "expand": {
+              "type": "boolean",
+              "description": "Add 1-hop graph neighbours of the top 3 hits (default false)."
+            },
+            "workspace": {
+              "type": "string",
+              "description": "Absolute workspace path (optional)."
+            },
+            "workspaces": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Several workspace roots (default: every open folder)."
+            }
+          },
+          "required": [
+            "query"
+          ]
+        }
+      },
+      {
+        "name": "flow_list_docs",
+        "toolReferenceName": "flow-list-docs",
+        "displayName": "Flow: List Docs",
+        "modelDescription": "List docs, optionally only those with a tag and/or a frontmatter property (and a value it contains), with pagination. `total` counts every match. Discover tags and property keys with flow_get_vault_overview.",
+        "canBeReferencedInPrompt": true,
+        "icon": "$(list-flat)",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "tag": {
+              "type": "string",
+              "description": "Tag, with or without the # prefix."
+            },
+            "property": {
+              "type": "string",
+              "description": "Frontmatter property key."
+            },
+            "value": {
+              "type": "string",
+              "description": "Text the property value must contain (case-insensitive)."
+            },
+            "limit": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "description": "Max results to return."
+            },
+            "offset": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Number of results to skip (for pagination)."
+            },
+            "workspace": {
+              "type": "string",
+              "description": "Absolute workspace path (optional)."
+            }
+          }
+        }
+      },
+      {
+        "name": "flow_get_vault_overview",
+        "toolReferenceName": "flow-vault-overview",
+        "displayName": "Flow: Get Vault Overview",
+        "modelDescription": "Knowledge base statistics: docs, links, broken links, orphans, tags, properties. include: [\"tags\"] adds every tag with its doc count; [\"properties\"] adds every frontmatter key with counts and sample values.",
+        "canBeReferencedInPrompt": true,
+        "icon": "$(graph)",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "include": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "tags",
+                  "properties"
+                ]
+              },
+              "description": "Lists to add: \"tags\", \"properties\"."
+            },
+            "workspace": {
+              "type": "string",
+              "description": "Absolute workspace path (optional)."
+            }
+          }
+        }
+      },
+      {
+        "name": "flow_get_doc",
+        "toolReferenceName": "flow-doc",
+        "displayName": "Flow: Get Doc",
+        "modelDescription": "Everything about one doc: tags (with source), frontmatter properties, link counts, outgoing links (line numbers, whether each resolves, #section targets) and backlinks.",
+        "canBeReferencedInPrompt": true,
+        "icon": "$(info)",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "doc": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Doc identifier. Use the vault-relative path (e.g. \"folder/readme.md\") when the filename is not unique across the workspace. A bare name works only if exactly one doc matches; otherwise the result lists the matching paths to retry with."
+            },
+            "workspace": {
+              "type": "string",
+              "description": "Absolute workspace path (optional)."
+            }
+          },
+          "required": [
+            "doc"
+          ]
+        }
+      },
+      {
+        "name": "flow_list_review_comments",
+        "toolReferenceName": "flow-list-review-comments",
+        "displayName": "Flow: List Review Comments",
+        "modelDescription": "List the review comments in one document: Obsidian annotations of the form %% Author: comment %% outside frontmatter and code. Read-only. Returns { file, total, comments } where each comment has a per-call id (R1, R2, ...), kind (inline|block), 1-based line, author, text, exact raw source and a short context hint. Missing docs return found:false. Action contract: to action comments, edit the document so each request is done; delete only a comment whose request is fully addressed by removing its whole %% ... %% annotation and nothing else around it, using the exact raw text; leave unresolved comments in place and report what changed or why each id stays. Never edit code fences or an %% ofk 1 marker.",
+        "canBeReferencedInPrompt": true,
+        "icon": "$(comment)",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "doc": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Doc identifier. Use the vault-relative path (e.g. \"folder/readme.md\") when the filename is not unique across the workspace. A bare name works only if exactly one doc matches; otherwise the result lists the matching paths to retry with."
+            },
+            "workspace": {
+              "type": "string",
+              "description": "Absolute workspace path (optional)."
+            }
+          },
+          "required": [
+            "doc"
+          ]
+        }
+      },
+      {
+        "name": "flow_get_neighbourhood",
+        "toolReferenceName": "flow-neighbourhood",
+        "displayName": "Flow: Get Neighbourhood",
+        "modelDescription": "Get the docs around a doc: links in, links out and shared tags, within 1-3 hops, ranked by how they connect.",
+        "canBeReferencedInPrompt": true,
+        "icon": "$(type-hierarchy)",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "doc": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Doc identifier. Use the vault-relative path (e.g. \"folder/readme.md\") when the filename is not unique."
+            },
+            "depth": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 3,
+              "description": "Link-hops to traverse (1-3). Default 1."
+            },
+            "limit": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "description": "Max results to return."
+            },
+            "workspace": {
+              "type": "string",
+              "description": "Absolute workspace path (optional)."
+            }
+          },
+          "required": [
+            "doc"
+          ]
+        }
+      },
+      {
+        "name": "flow_get_blast_radius",
+        "toolReferenceName": "flow-blast-radius",
+        "displayName": "Flow: Get Blast Radius",
+        "modelDescription": "List the docs that would be affected if a doc changed: everything that links to it, up to 3 hops (default 2). Call after editing a doc to find what else may need updating.",
+        "canBeReferencedInPrompt": true,
+        "icon": "$(zap)",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "doc": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Doc identifier. Use the vault-relative path (e.g. \"folder/readme.md\") when the filename is not unique."
+            },
+            "depth": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 3,
+              "description": "Link-hops to traverse (1-3). Default 2."
+            },
+            "limit": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "description": "Max results to return."
+            },
+            "workspace": {
+              "type": "string",
+              "description": "Absolute workspace path (optional)."
+            }
+          },
+          "required": [
+            "doc"
+          ]
+        }
+      },
+      {
+        "name": "flow_find_issues",
+        "toolReferenceName": "flow-find-issues",
+        "displayName": "Flow: Find Issues",
+        "modelDescription": "Find problems across the knowledge base. kind=\"broken_links\": links whose target doc, file or heading does not exist. kind=\"isolated_docs\": docs with no links in or out and no tags. kind=\"diagrams\": mermaid code blocks that fail to parse, invalid Excalidraw drawings (drawing blocks, and .excalidraw files the docs link to) and ofk blocks with errors (and .ofk files the docs link to), each with its file, 1-based file line and message. Checks are syntax and layout only.",
+        "canBeReferencedInPrompt": true,
+        "icon": "$(warning)",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "broken_links",
+                "isolated_docs",
+                "diagrams"
+              ],
+              "description": "\"broken_links\" | \"isolated_docs\" | \"diagrams\"."
+            },
+            "limit": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "description": "Max results to return."
+            },
+            "include_similarity_hints": {
+              "type": "boolean",
+              "description": "isolated_docs only: add docs with similar names as hints."
+            },
+            "workspace": {
+              "type": "string",
+              "description": "Absolute workspace path (optional)."
+            }
+          },
+          "required": [
+            "kind"
+          ]
+        }
+      },
+      {
+        "name": "flow_get_editor_context",
+        "toolReferenceName": "flow-editor-context",
+        "displayName": "Flow: Get Editor Context",
+        "modelDescription": "Get what the user is looking at in the Flow editor: the active doc, the selected text and block, the heading path, the cursor line and the doc's 1-hop neighbours. Call this when the user says \"this\", \"here\" or \"the selection\". Returns a clear \"no active Flow editor\" result when none is open.",
+        "canBeReferencedInPrompt": true,
+        "icon": "$(selection)",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "workspace": {
+              "type": "string",
+              "description": "Absolute workspace path (optional)."
+            }
+          }
+        }
+      },
+      {
+        "name": "flow_validate_markdown",
+        "toolReferenceName": "flow-validate-markdown",
+        "displayName": "Flow: Validate Markdown",
+        "modelDescription": "Check Markdown text for syntax mistakes that the Flow would render literally or lose (e.g. ==highlight== instead of <mark>, unclosed ::: panels blocks, unknown alert types, unclosed HTML comments or code fences, unknown panel icons), mermaid code blocks that fail to parse (code MERMAID) and ofk blocks with errors (code OFK). Read-only: reads no workspace files, writes nothing, and needs no indexed workspace. Returns line-numbered issues (1-based line/column) with a suggested fix each, or \"No issues found.\"",
+        "canBeReferencedInPrompt": true,
+        "icon": "$(checklist)",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "content": {
+              "type": "string",
+              "description": "Markdown text to check (pass the full file contents, not a path)."
+            }
+          },
+          "required": [
+            "content"
+          ]
+        }
+      },
+      {
+        "name": "flow_validate_diagram",
+        "toolReferenceName": "flow-validate-diagram",
+        "displayName": "Flow: Validate Diagram",
+        "modelDescription": "Check one diagram before you write it. kind=\"mermaid\": the chart source (without the ``` fence); returns the diagram type, or the parse error with its line in the chart. Syntax only: a chart that parses can still fail while drawing (e.g. a gantt task with a bad duration). kind=\"excalidraw\": the drawing JSON; reports invalid JSON, a missing elements array, arrows or text bound to missing elements, images without their file. kind=\"ofk\": OpenFlowKit text (without the ``` fence); returns the family, the view titles and every problem with its 1-based line, code and fix hint. Syntax and layout only. kind=\"d2\" or \"dot\": CLI-rendered diagram source; renders through the registered CLI and returns any stderr diagnostics with line numbers (or a not-installed error). Read-only; needs no indexed workspace and reads no workspace files.",
+        "canBeReferencedInPrompt": true,
+        "icon": "$(pass)",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "mermaid",
+                "excalidraw",
+                "ofk",
+                "d2",
+                "dot"
+              ],
+              "description": "\"mermaid\" | \"excalidraw\" | \"ofk\" | \"d2\" | \"dot\"."
+            },
+            "source": {
+              "type": "string",
+              "description": "The chart source or the drawing JSON, not a file path."
+            }
+          },
+          "required": [
+            "kind",
+            "source"
+          ]
+        }
+      },
+      {
+        "name": "flow_get_diagram",
+        "toolReferenceName": "flow-get-diagram",
+        "displayName": "Flow: Get Diagram",
+        "modelDescription": "Read an Excalidraw drawing or an OFK diagram: a .excalidraw or .ofk file, or the index-th drawing block (kind=\"ofk\": ofk block) in a Markdown doc. format=\"summary\" (default): drawings give shapes with their labels, connections as from → to with labels, free text and counts; OFK diagrams give views, elements (kind, label) and relations as \"A → B (label)\". format=\"svg\": the diagram as SVG (a drawing's saved preview when there is one). For a CLI format file (.d2, .dot, .gv) or kind=\"d2\"/\"dot\" block, format=\"summary\" returns its source and format=\"svg\" renders it with the registered CLI. Mermaid charts are not drawings: read their source.",
+        "canBeReferencedInPrompt": true,
+        "icon": "$(symbol-misc)",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Workspace-relative path of a .excalidraw file or a doc."
+            },
+            "index": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "description": "For a doc: which drawing block, 1-based (default 1)."
+            },
+            "format": {
+              "type": "string",
+              "enum": [
+                "summary",
+                "svg"
+              ],
+              "description": "\"summary\" (default) | \"svg\"."
+            },
+            "kind": {
+              "type": "string",
+              "enum": [
+                "drawing",
+                "ofk",
+                "d2",
+                "dot"
+              ],
+              "description": "For a doc: which blocks \"index\" counts, \"drawing\" (default) | \"ofk\" | \"d2\" | \"dot\"."
+            },
+            "view": {
+              "type": "string",
+              "description": "OFK only: the view's title (default: the block's view, else the first)."
+            },
+            "workspace": {
+              "type": "string",
+              "description": "Absolute workspace path (optional)."
+            }
+          },
+          "required": [
+            "path"
+          ]
+        }
+      },
+      {
+        "name": "flow_search_icons",
+        "toolReferenceName": "flow-search-icons",
+        "displayName": "Flow: Search Icons",
+        "modelDescription": "Find icon names to paste instead of guessing. target \"markdown\" searches the icons Flow renders in panels and frontmatter (codicons, Phosphor ph, Font Awesome fa6-solid, fa6-regular, fa6-brands) and returns the panel and frontmatter text; target \"ofk\" searches the icons an ofk diagram resolves (aws, azure, gcp, cncf, tech, tabler) and returns the string for [icon: ...]. Ranked: exact name, prefix, contains, then keywords. Read-only; needs no indexed workspace.",
+        "canBeReferencedInPrompt": true,
+        "icon": "$(search)",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "query": {
+              "type": "string",
+              "description": "A name or word to look for, e.g. \"rocket\" or \"lambda\"."
+            },
+            "target": {
+              "type": "string",
+              "enum": [
+                "markdown",
+                "ofk"
+              ],
+              "description": "\"markdown\" (panels, frontmatter) or \"ofk\" (ofk diagrams)."
+            },
+            "set": {
+              "type": "string",
+              "description": "Only this set: markdown codicon, ph, fa6-solid, fa6-regular, fa6-brands; ofk aws, azure, cncf, gcp, tech, tabler (optional)."
+            },
+            "limit": {
+              "type": "integer",
+              "description": "Maximum results (default 20, max 100)."
+            }
+          },
+          "required": [
+            "query",
+            "target"
+          ]
+        }
+      },
+      {
+        "name": "flow_get_diagram_syntax",
+        "toolReferenceName": "flow-get-diagram-syntax",
+        "displayName": "Flow: Get Diagram Syntax",
+        "modelDescription": "The OFK (OpenFlowKit) text reference to read before writing an ofk block or .ofk file: the whole grammar, or with family one family's section (\"flowchart\", \"architecture\", ...). kind=\"d2\" or \"dot\" returns a short source example and validation tip for that CLI diagram format. Read-only; needs no indexed workspace. Flow shows ofk blocks as diagrams.",
+        "canBeReferencedInPrompt": true,
+        "icon": "$(book)",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "ofk",
+                "d2",
+                "dot"
+              ],
+              "description": "\"ofk\" | \"d2\" | \"dot\"."
+            },
+            "family": {
+              "type": "string",
+              "description": "A family such as \"flowchart\" or \"architecture\" (default: all)."
+            }
+          },
+          "required": [
+            "kind"
+          ]
+        }
+      },
+      {
+        "name": "flow_fix_broken_link",
+        "toolReferenceName": "flow-fix-broken-link",
+        "displayName": "Flow: Fix Broken Link",
+        "modelDescription": "Change a note: rewrite every [[wikilink]] or Markdown link to a missing target so it points at an existing note. Writes the file. Find candidates with flow_find_issues (kind \"broken_links\") and flow_search_docs first.",
+        "canBeReferencedInPrompt": true,
+        "icon": "$(wrench)",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "file": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Workspace-relative path of the note to change."
+            },
+            "target": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The broken link target, without brackets."
+            },
+            "replacement": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The existing note to link to instead, without brackets."
+            },
+            "workspace": {
+              "type": "string",
+              "description": "Absolute workspace path (optional)."
+            }
+          },
+          "required": [
+            "file",
+            "target",
+            "replacement"
+          ]
+        }
+      },
+      {
+        "name": "flow_add_tag",
+        "toolReferenceName": "flow-add-tag",
+        "displayName": "Flow: Add Tag",
+        "modelDescription": "Change a note: add a tag to its frontmatter \"tags\", once. Creates the frontmatter when the note has none. Writes the file.",
+        "canBeReferencedInPrompt": true,
+        "icon": "$(tag)",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "file": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Workspace-relative path of the note to change."
+            },
+            "tag": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The tag, with or without the # prefix."
+            },
+            "workspace": {
+              "type": "string",
+              "description": "Absolute workspace path (optional)."
+            }
+          },
+          "required": [
+            "file",
+            "tag"
+          ]
+        }
+      },
+      {
+        "name": "flow_set_property",
+        "toolReferenceName": "flow-set-property",
+        "displayName": "Flow: Set Property",
+        "modelDescription": "Change a note: set one frontmatter property, replacing its value. Creates the frontmatter when the note has none. Writes the file.",
+        "canBeReferencedInPrompt": true,
+        "icon": "$(symbol-property)",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "file": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Workspace-relative path of the note to change."
+            },
+            "key": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The property name."
+            },
+            "value": {
+              "type": "string",
+              "description": "The new value."
+            },
+            "workspace": {
+              "type": "string",
+              "description": "Absolute workspace path (optional)."
+            }
+          },
+          "required": [
+            "file",
+            "key",
+            "value"
+          ]
+        }
+      },
+      {
+        "name": "flow_create_note_from_template",
+        "toolReferenceName": "flow-create-note",
+        "displayName": "Flow: Create Note From Template",
+        "modelDescription": "Create a new note, optionally from a template note in which {{title}} is filled in. Never overwrites an existing note. Writes the file.",
+        "canBeReferencedInPrompt": true,
+        "icon": "$(new-file)",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Workspace-relative path of the new note (.md is added when missing)."
+            },
+            "title": {
+              "type": "string",
+              "description": "Title for {{title}} in the template. Defaults to the file name."
+            },
+            "template": {
+              "type": "string",
+              "description": "Workspace-relative path of a template note (optional)."
+            },
+            "workspace": {
+              "type": "string",
+              "description": "Absolute workspace path (optional)."
+            }
+          },
+          "required": [
+            "path"
+          ]
+        }
+      }
+    ],
+    "chatParticipants": [
+      {
+        "id": "flow.chat",
+        "fullName": "%chat.fullName%",
+        "name": "markdown-editor",
+        "description": "Ask questions about your current markdown document",
+        "isSticky": false
+      }
+    ],
+    "languages": [
+      {
+        "id": "ofk",
+        "aliases": [
+          "OpenFlowKit"
+        ],
+        "extensions": [
+          ".ofk"
+        ]
+      }
+    ],
+    "customEditors": [
+      {
+        "viewType": "flow.editor",
+        "displayName": "%customEditor.editor.displayName%",
+        "selector": [
+          {
+            "filenamePattern": "*.md"
+          },
+          {
+            "filenamePattern": "*.markdown"
+          }
+        ],
+        "priority": "default"
+      },
+      {
+        "viewType": "flow.bpmn",
+        "displayName": "%customEditor.bpmn.displayName%",
+        "selector": [
+          {
+            "filenamePattern": "*.bpmn"
+          }
+        ],
+        "priority": "default"
+      },
+      {
+        "viewType": "flow.dmn",
+        "displayName": "%customEditor.dmn.displayName%",
+        "selector": [
+          {
+            "filenamePattern": "*.dmn"
+          }
+        ],
+        "priority": "default"
+      },
+      {
+        "viewType": "flow.form",
+        "displayName": "%customEditor.form.displayName%",
+        "selector": [
+          {
+            "filenamePattern": "*.form"
+          }
+        ],
+        "priority": "default"
+      },
+      {
+        "viewType": "flow.ofk",
+        "displayName": "%customEditor.ofk.displayName%",
+        "selector": [
+          {
+            "filenamePattern": "*.ofk"
+          }
+        ],
+        "priority": "default"
+      },
+      {
+        "viewType": "flow.spreadsheet",
+        "displayName": "%customEditor.spreadsheet.displayName%",
+        "selector": [
+          {
+            "filenamePattern": "*.xlsx"
+          },
+          {
+            "filenamePattern": "*.csv"
+          },
+          {
+            "filenamePattern": "*.tsv"
+          }
+        ],
+        "priority": "default"
+      },
+      {
+        "viewType": "flow.pdf",
+        "displayName": "%customEditor.pdf.displayName%",
+        "selector": [
+          {
+            "filenamePattern": "*.pdf"
+          }
+        ],
+        "priority": "default"
+      },
+      {
+        "viewType": "flow.office",
+        "displayName": "%customEditor.office.displayName%",
+        "selector": [
+          {
+            "filenamePattern": "*.docx"
+          },
+          {
+            "filenamePattern": "*.pptx"
+          }
+        ],
+        "priority": "default"
+      },
+      {
+        "viewType": "flow.htmlOutline",
+        "displayName": "%customEditor.htmlOutline.displayName%",
+        "selector": [
+          {
+            "filenamePattern": "*.html"
+          },
+          {
+            "filenamePattern": "*.htm"
+          }
+        ],
+        "priority": "default"
+      },
+      {
+        "viewType": "flow.drawing",
+        "displayName": "%customEditor.drawing.displayName%",
+        "selector": [
+          {
+            "filenamePattern": "*.excalidraw"
+          }
+        ],
+        "priority": "default"
+      },
+      {
+        "viewType": "flow.cliDiagram",
+        "displayName": "%customEditor.cliDiagram.displayName%",
+        "selector": [
+          {
+            "filenamePattern": "*.d2"
+          },
+          {
+            "filenamePattern": "*.dot"
+          },
+          {
+            "filenamePattern": "*.gv"
+          }
+        ],
+        "priority": "default"
+      },
+      {
+        "viewType": "flow.openflowCanvas",
+        "displayName": "%customEditor.openflowCanvas.displayName%",
+        "selector": [
+          {
+            "filenamePattern": "*.openflow.json"
+          }
+        ],
+        "priority": "default"
+      }
+    ],
+    "configurationDefaults": {
+      "workbench.editorAssociations": {
+        "{git,gitlens,git-show}:/**/*.{md,markdown}": "default",
+        "{git,gitlens,git-show}:/**/*.{bpmn}": "default",
+        "{git,gitlens,git-show}:/**/*.{dmn}": "default",
+        "{git,gitlens,git-show}:/**/*.{form}": "default",
+        "{git,gitlens,git-show}:/**/*.ofk": "default",
+        "{git,gitlens,git-show}:/**/*.{csv,tsv,xlsx}": "default",
+        "{git,gitlens,git-show}:/**/*.pdf": "default",
+        "{git,gitlens,git-show}:/**/*.{docx,pptx}": "default",
+        "{git,gitlens,git-show}:/**/*.{html,htm}": "default"
+      }
+    },
+    "commands": [
+      {
+        "command": "flow.openFile",
+        "title": "%command.openFile.title%",
+        "category": "%category.flow%",
+        "icon": {
+          "light": "media/flow-tab-light.svg",
+          "dark": "media/flow-tab-dark.svg"
+        }
+      },
+      {
+        "command": "flow.openHtmlOutline",
+        "title": "%command.openHtmlOutline.title%",
+        "category": "%category.flow%",
+        "icon": "$(list-tree)"
+      },
+      {
+        "command": "flow.openInTextEditor",
+        "title": "%command.openInTextEditor.title%",
+        "category": "%category.flow%"
+      },
+      {
+        "command": "flow.openAttachmentsFolder",
+        "title": "%command.openAttachmentsFolder.title%",
+        "category": "%category.flow%"
+      },
+      {
+        "command": "flow.getSelectedText",
+        "title": "%command.getSelectedText.title%",
+        "category": "%category.flow%"
+      },
+      {
+        "command": "flow.knowledgeGraph.rebuildIndex",
+        "title": "%command.knowledgeGraph.rebuildIndex.title%",
+        "category": "%category.flow%",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "flow.knowledgeGraph.quickScan",
+        "title": "%command.knowledgeGraph.quickScan.title%",
+        "category": "%category.flow%"
+      },
+      {
+        "command": "flow.knowledgeGraph.search",
+        "title": "%command.knowledgeGraph.search.title%",
+        "category": "%category.flow%"
+      },
+      {
+        "command": "flow.knowledgeGraph.stats",
+        "title": "%command.knowledgeGraph.stats.title%",
+        "category": "%category.flow%"
+      },
+      {
+        "command": "flow.semantic.rebuild",
+        "title": "%command.semantic.rebuild.title%",
+        "category": "%category.flow%"
+      },
+      {
+        "command": "flow.semantic.deleteIndex",
+        "title": "%command.semantic.deleteIndex.title%",
+        "category": "%category.flow%"
+      },
+      {
+        "command": "flow.semantic.openFolder",
+        "title": "%command.semantic.openFolder.title%",
+        "category": "%category.flow%"
+      },
+      {
+        "command": "flow.openUserDictionary",
+        "title": "%command.openUserDictionary.title%",
+        "category": "%category.flow%"
+      },
+      {
+        "command": "flow.spellCheck.toggle",
+        "title": "%command.spellCheck.toggle.title%",
+        "category": "%category.flow%",
+        "icon": "$(whole-word)"
+      },
+      {
+        "command": "flow.update.check",
+        "title": "%command.update.check.title%",
+        "category": "%category.flow%"
+      },
+      {
+        "command": "flow.update.install",
+        "title": "%command.update.install.title%",
+        "category": "%category.flow%"
+      },
+      {
+        "command": "flow.fixBrokenLinks",
+        "title": "%command.fixBrokenLinks.title%",
+        "category": "%category.flow%"
+      },
+      {
+        "command": "flow.agentMarkdown.addSkill",
+        "title": "%command.agentMarkdown.addSkill.title%",
+        "category": "%category.flow%",
+        "icon": "$(sparkle)"
+      },
+      {
+        "command": "flow.agentMarkdown.addPresentationSkill",
+        "title": "%command.agentMarkdown.addPresentationSkill.title%",
+        "category": "%category.flow%",
+        "icon": "$(sparkle)"
+      },
+      {
+        "command": "flow.skills.openLibrary",
+        "title": "%command.skills.openLibrary.title%",
+        "category": "%category.flow%",
+        "icon": "$(library)"
+      },
+      {
+        "command": "flow.skills.updateAll",
+        "title": "%command.skills.updateAll.title%",
+        "category": "%category.flow%",
+        "icon": "$(cloud-download)"
+      },
+      {
+        "command": "flow.skills.addSource",
+        "title": "%command.skills.addSource.title%",
+        "category": "%category.flow%",
+        "icon": "$(add)"
+      },
+      {
+        "command": "flow.skills.removeSource",
+        "title": "%command.skills.removeSource.title%",
+        "category": "%category.flow%"
+      },
+      {
+        "command": "flow.skills.signIn",
+        "title": "%command.skills.signIn.title%",
+        "category": "%category.flow%"
+      },
+      {
+        "command": "flow.skills.requestAccess",
+        "title": "%command.skills.requestAccess.title%",
+        "category": "%category.flow%"
+      },
+      {
+        "command": "flow.skills.openInstalled",
+        "title": "%command.skills.openInstalled.title%",
+        "category": "%category.flow%"
+      },
+      {
+        "command": "flow.skills.refresh",
+        "title": "%command.skills.refresh.title%",
+        "category": "%category.flow%",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "flow.fixCurrentFileLinks",
+        "title": "%command.fixCurrentFileLinks.title%",
+        "category": "%category.flow%",
+        "icon": "$(wrench)"
+      },
+      {
+        "command": "flow.unwrapParagraphs",
+        "title": "%command.unwrapParagraphs.title%",
+        "category": "%category.flow%"
+      },
+      {
+        "command": "flow.git.saveAndSync",
+        "title": "%command.git.saveAndSync.title%",
+        "category": "%category.flow%"
+      },
+      {
+        "command": "flow.openWithSystem",
+        "title": "%command.openWithSystem.title%",
+        "category": "%category.flow%"
+      },
+      {
+        "command": "flow.plugins.runFileCommand",
+        "title": "%command.plugins.runFileCommand.title%",
+        "category": "%category.flow%"
+      },
+      {
+        "command": "flow.plugins.runCommand",
+        "title": "%command.plugins.runCommand.title%",
+        "category": "%category.flow%"
+      },
+      {
+        "command": "flow.plugins.installAllPlugins",
+        "title": "%command.plugins.installAllPlugins.title%",
+        "category": "%category.flow%",
+        "icon": "$(cloud-download)"
+      },
+      {
+        "command": "flow.plugins.openFolder",
+        "title": "%command.plugins.openFolder.title%",
+        "category": "%category.flow%"
+      },
+      {
+        "command": "flow.markitdown.convertToMarkdown",
+        "title": "%command.markitdown.convertToMarkdown.title%",
+        "category": "%category.flow%"
+      },
+      {
+        "command": "flow.markitdown.openAsMarkdown",
+        "title": "%command.markitdown.openAsMarkdown.title%",
+        "category": "%category.flow%"
+      },
+      {
+        "command": "flow.knowledgeGraph.openGraph",
+        "title": "%command.knowledgeGraph.openGraph.title%",
+        "category": "%category.flow%",
+        "icon": "$(type-hierarchy)"
+      },
+      {
+        "command": "flow.showInGraph",
+        "title": "%command.showInGraph.title%",
+        "category": "%category.flow%",
+        "icon": "$(type-hierarchy)"
+      },
+      {
+        "command": "flow.openSettingsPanel",
+        "title": "%command.openSettingsPanel.title%",
+        "category": "%category.flow%",
+        "icon": "$(gear)"
+      },
+      {
+        "command": "flow.toggleTocOutlineView",
+        "title": "%command.toggleTocOutlineView.title%",
+        "category": "%category.flow%"
+      },
+      {
+        "command": "flow.showDetailedStats",
+        "title": "%command.showDetailedStats.title%",
+        "category": "%category.flow%"
+      },
+      {
+        "command": "flow.linkHealth.rescan",
+        "title": "%command.linkHealth.rescan.title%",
+        "category": "%category.flow%",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "flow.linkHealth.showIssues",
+        "title": "%command.linkHealth.showIssues.title%",
+        "category": "%category.flow%"
+      },
+      {
+        "command": "flow.linkHealth.fixLink",
+        "title": "%command.linkHealth.fixLink.title%",
+        "category": "%category.flow%",
+        "icon": "$(wrench)"
+      },
+      {
+        "command": "flow.linkHealth.openLink",
+        "title": "%command.linkHealth.openLink.title%",
+        "category": "%category.flow%"
+      },
+      {
+        "command": "flow.audit.start",
+        "title": "%command.audit.start.title%",
+        "category": "%category.flow%"
+      },
+      {
+        "command": "flow.plugins.refresh",
+        "title": "%command.plugins.refresh.title%",
+        "category": "%category.flow%",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "flow.home.open",
+        "title": "%command.home.open.title%",
+        "category": "%category.flow%"
+      },
+      {
+        "command": "flow.home.showGetStarted",
+        "title": "%command.home.showGetStarted.title%",
+        "category": "%category.flow%"
+      },
+      {
+        "command": "flow.home.refresh",
+        "title": "%command.home.refresh.title%",
+        "category": "%category.flow%",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "flow.revertAgentChange",
+        "title": "%command.revertAgentChange.title%",
+        "category": "%category.flow%",
+        "icon": "$(discard)"
+      },
+      {
+        "command": "flow.startPresentation",
+        "title": "%command.startPresentation.title%",
+        "category": "%category.flow%",
+        "icon": "$(play)"
+      },
+      {
+        "command": "flow.openWalkthrough",
+        "title": "%command.openWalkthrough.title%",
+        "category": "%category.flow%"
+      },
+      {
+        "command": "flow.openFeatureTour",
+        "title": "%command.openFeatureTour.title%",
+        "category": "%category.flow%"
+      },
+      {
+        "command": "flow.newOpenflowCanvas",
+        "title": "%command.newOpenflowCanvas.title%",
+        "category": "%category.flow%"
+      },
+      {
+        "command": "flow.applyOpenflowCanvasToNote",
+        "title": "%command.applyOpenflowCanvasToNote.title%",
+        "category": "%category.flow%",
+        "icon": "$(check)"
+      },
+      {
+        "command": "flow.editor.paragraph.set",
+        "title": "%command.editor.paragraph.set.title%",
+        "category": "%category.flow%"
+      },
+      {
+        "command": "flow.editor.heading.set1",
+        "title": "%command.editor.heading.set1.title%",
+        "category": "%category.flow%"
+      },
+      {
+        "command": "flow.editor.heading.set2",
+        "title": "%command.editor.heading.set2.title%",
+        "category": "%category.flow%"
+      },
+      {
+        "command": "flow.editor.heading.set3",
+        "title": "%command.editor.heading.set3.title%",
+        "category": "%category.flow%"
+      },
+      {
+        "command": "flow.editor.blockquote.set",
+        "title": "%command.editor.blockquote.set.title%",
+        "category": "%category.flow%"
+      },
+      {
+        "command": "flow.editor.callout.note",
+        "title": "%command.editor.callout.note.title%",
+        "category": "%category.flow%"
+      },
+      {
+        "command": "flow.editor.callout.warning",
+        "title": "%command.editor.callout.warning.title%",
+        "category": "%category.flow%"
+      },
+      {
+        "command": "flow.editor.callout.tip",
+        "title": "%command.editor.callout.tip.title%",
+        "category": "%category.flow%"
+      },
+      {
+        "command": "flow.editor.callout.important",
+        "title": "%command.editor.callout.important.title%",
+        "category": "%category.flow%"
+      },
+      {
+        "command": "flow.editor.callout.caution",
+        "title": "%command.editor.callout.caution.title%",
+        "category": "%category.flow%"
+      },
+      {
+        "command": "flow.editor.codeBlock.insertPlain",
+        "title": "%command.editor.codeBlock.insertPlain.title%",
+        "category": "%category.flow%"
+      },
+      {
+        "command": "flow.editor.horizontalRule.insert",
+        "title": "%command.editor.horizontalRule.insert.title%",
+        "category": "%category.flow%"
+      },
+      {
+        "command": "flow.editor.list.bullet",
+        "title": "%command.editor.list.bullet.title%",
+        "category": "%category.flow%"
+      },
+      {
+        "command": "flow.editor.list.ordered",
+        "title": "%command.editor.list.ordered.title%",
+        "category": "%category.flow%"
+      },
+      {
+        "command": "flow.editor.list.task",
+        "title": "%command.editor.list.task.title%",
+        "category": "%category.flow%"
+      },
+      {
+        "command": "flow.editor.image.workspaceSearch",
+        "title": "%command.editor.image.workspaceSearch.title%",
+        "category": "%category.flow%"
+      },
+      {
+        "command": "flow.editor.file.link",
+        "title": "%command.editor.file.link.title%",
+        "category": "%category.flow%"
+      },
+      {
+        "command": "flow.editor.emoji.insert",
+        "title": "%command.editor.emoji.insert.title%",
+        "category": "%category.flow%"
+      },
+      {
+        "command": "flow.editor.mermaid.flowchart",
+        "title": "%command.editor.mermaid.flowchart.title%",
+        "category": "%category.flow%"
+      },
+      {
+        "command": "flow.editor.drawing.insert",
+        "title": "%command.editor.drawing.insert.title%",
+        "category": "%category.flow%"
+      },
+      {
+        "command": "flow.editor.bpmn.insert",
+        "title": "%command.editor.bpmn.insert.title%",
+        "category": "%category.flow%"
+      },
+      {
+        "command": "flow.editor.dmn.insert",
+        "title": "%command.editor.dmn.insert.title%",
+        "category": "%category.flow%"
+      },
+      {
+        "command": "flow.editor.form.insert",
+        "title": "%command.editor.form.insert.title%",
+        "category": "%category.flow%"
+      },
+      {
+        "command": "flow.editor.table.insertDefault",
+        "title": "%command.editor.table.insertDefault.title%",
+        "category": "%category.flow%"
+      },
+      {
+        "command": "flow.editor.spreadsheet.insert",
+        "title": "%command.editor.spreadsheet.insert.title%",
+        "category": "%category.flow%"
+      },
+      {
+        "command": "flow.editor.panels.openDialog",
+        "title": "%command.editor.panels.openDialog.title%",
+        "category": "%category.flow%"
+      },
+      {
+        "command": "flow.editor.link.edit",
+        "title": "%command.editor.link.edit.title%",
+        "category": "%category.flow%"
+      },
+      {
+        "command": "flow.editor.wikiLink.insert",
+        "title": "%command.editor.wikiLink.insert.title%",
+        "category": "%category.flow%"
+      },
+      {
+        "command": "flow.editor.toc.insert",
+        "title": "%command.editor.toc.insert.title%",
+        "category": "%category.flow%"
+      },
+      {
+        "command": "flow.editor.htmlComment.insert",
+        "title": "%command.editor.htmlComment.insert.title%",
+        "category": "%category.flow%"
+      },
+      {
+        "command": "flow.editor.reviewComment.insert",
+        "title": "%command.editor.reviewComment.insert.title%",
+        "category": "%category.flow%"
+      },
+      {
+        "command": "flow.editor.reviewComment.edit",
+        "title": "%command.editor.reviewComment.edit.title%",
+        "category": "%category.flow%"
+      },
+      {
+        "command": "flow.editor.reviewComment.resolve",
+        "title": "%command.editor.reviewComment.resolve.title%",
+        "category": "%category.flow%"
+      },
+      {
+        "command": "flow.editor.reviewComment.next",
+        "title": "%command.editor.reviewComment.next.title%",
+        "category": "%category.flow%"
+      },
+      {
+        "command": "flow.editor.reviewComment.previous",
+        "title": "%command.editor.reviewComment.previous.title%",
+        "category": "%category.flow%"
+      },
+      {
+        "command": "flow.editor.reviewComment.copyPrompt",
+        "title": "%command.editor.reviewComment.copyPrompt.title%",
+        "category": "%category.flow%"
+      },
+      {
+        "command": "flow.editor.format.clear",
+        "title": "%command.editor.format.clear.title%",
+        "category": "%category.flow%"
+      },
+      {
+        "command": "flow.editor.markdown.copy",
+        "title": "%command.editor.markdown.copy.title%",
+        "category": "%category.flow%"
+      },
+      {
+        "command": "flow.editor.markdown.paste",
+        "title": "%command.editor.markdown.paste.title%",
+        "category": "%category.flow%"
+      },
+      {
+        "command": "flow.editor.search.open",
+        "title": "%command.editor.search.open.title%",
+        "category": "%category.flow%"
+      },
+      {
+        "command": "flow.editor.selection.askAi",
+        "title": "%command.editor.selection.askAi.title%",
+        "category": "%category.flow%"
+      },
+      {
+        "command": "flow.editor.block.duplicate",
+        "title": "%command.editor.block.duplicate.title%",
+        "category": "%category.flow%"
+      },
+      {
+        "command": "flow.editor.block.moveUp",
+        "title": "%command.editor.block.moveUp.title%",
+        "category": "%category.flow%"
+      },
+      {
+        "command": "flow.editor.block.moveDown",
+        "title": "%command.editor.block.moveDown.title%",
+        "category": "%category.flow%"
+      },
+      {
+        "command": "flow.editor.block.copyLink",
+        "title": "%command.editor.block.copyLink.title%",
+        "category": "%category.flow%"
+      },
+      {
+        "command": "flow.editor.block.delete",
+        "title": "%command.editor.block.delete.title%",
+        "category": "%category.flow%"
+      },
+      {
+        "command": "flow.editor.export.word",
+        "title": "%command.editor.export.word.title%",
+        "category": "%category.flow%"
+      },
+      {
+        "command": "flow.editor.export.pdf",
+        "title": "%command.editor.export.pdf.title%",
+        "category": "%category.flow%"
+      },
+      {
+        "command": "flow.editor.ofk.architecture",
+        "title": "%command.editor.ofk.architecture.title%",
+        "category": "%category.flow%"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "flow.git.saveAndSync",
+        "key": "ctrl+alt+g",
+        "mac": "cmd+alt+g",
+        "when": "resourceExtname == .md"
+      },
+      {
+        "command": "flow.startPresentation",
+        "key": "ctrl+shift+alt+p",
+        "mac": "cmd+shift+alt+p",
+        "when": "activeCustomEditorId == flow.editor"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "flow",
+          "title": "%viewsContainer.flow.title%",
+          "icon": "media/flow-activity.svg"
+        }
+      ]
+    },
+    "views": {
+      "flow": [
+        {
+          "type": "webview",
+          "id": "flow.view.home",
+          "name": "%view.home.name%",
+          "when": "config.flow.home.enabled",
+          "contextualTitle": "%viewsContainer.flow.title%"
+        }
+      ]
+    },
+    "walkthroughs": [
+      {
+        "id": "flow.getStarted",
+        "title": "%walkthrough.getStarted.title%",
+        "description": "%walkthrough.getStarted.description%",
+        "steps": [
+          {
+            "id": "openFile",
+            "title": "%walkthrough.getStarted.openFile.title%",
+            "description": "%walkthrough.getStarted.openFile.description%",
+            "media": {
+              "markdown": "media/walkthrough/openFile.md"
+            },
+            "completionEvents": [
+              "onCommand:flow.openFile",
+              "onContext:activeCustomEditorId == flow.editor"
+            ]
+          },
+          {
+            "id": "toolbar",
+            "title": "%walkthrough.getStarted.toolbar.title%",
+            "description": "%walkthrough.getStarted.toolbar.description%",
+            "media": {
+              "markdown": "media/walkthrough/toolbar.md"
+            }
+          },
+          {
+            "id": "graph",
+            "title": "%walkthrough.getStarted.graph.title%",
+            "description": "%walkthrough.getStarted.graph.description%",
+            "media": {
+              "markdown": "media/walkthrough/graph.md"
+            },
+            "completionEvents": [
+              "onCommand:flow.knowledgeGraph.openGraph"
+            ]
+          },
+          {
+            "id": "ai",
+            "title": "%walkthrough.getStarted.ai.title%",
+            "description": "%walkthrough.getStarted.ai.description%",
+            "media": {
+              "markdown": "media/walkthrough/ai.md"
+            },
+            "completionEvents": [
+              "onSettingChanged:flow.aiConnection"
+            ]
+          }
+        ]
+      }
+    ],
+    "submenus": [
+      {
+        "id": "flow.explorer.flow",
+        "label": "%submenu.flow.label%"
+      },
+      {
+        "id": "flow.editorTitle.flow",
+        "label": "%submenu.flow.label%"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "flow.applyOpenflowCanvasToNote",
+          "when": "activeCustomEditorId == flow.openflowCanvas && resourceFilename =~ /^ofk-fence-.*\\.openflow\\.json$/",
+          "group": "navigation@0"
+        },
+        {
+          "command": "flow.openFile",
+          "when": "resourceExtname == .md && resourceScheme == file && activeEditor == workbench.editors.files.textFileEditor",
+          "group": "navigation"
+        },
+        {
+          "command": "flow.openHtmlOutline",
+          "when": "resourceExtname =~ /^\\.html?$/i && activeEditor == workbench.editors.files.textFileEditor",
+          "group": "navigation"
+        },
+        {
+          "command": "flow.showInGraph",
+          "when": "activeCustomEditorId == flow.editor",
+          "group": "navigation@1"
+        },
+        {
+          "command": "flow.startPresentation",
+          "when": "activeCustomEditorId == flow.editor",
+          "group": "navigation@2"
+        },
+        {
+          "submenu": "flow.editorTitle.flow",
+          "when": "activeCustomEditorId == flow.editor || resourceExtname == .md",
+          "group": "1_flow@1"
+        }
+      ],
+      "flow.editorTitle.flow": [
+        {
+          "command": "flow.openInTextEditor",
+          "when": "activeCustomEditorId == flow.editor",
+          "group": "1_open@1"
+        },
+        {
+          "command": "flow.openFile",
+          "when": "resourceExtname == .md && resourceScheme == file && activeEditor == workbench.editors.files.textFileEditor",
+          "group": "1_open@2"
+        },
+        {
+          "command": "flow.knowledgeGraph.openGraph",
+          "group": "2_graph@1"
+        },
+        {
+          "command": "flow.showInGraph",
+          "when": "activeCustomEditorId == flow.editor",
+          "group": "2_graph@2"
+        },
+        {
+          "command": "flow.toggleTocOutlineView",
+          "when": "activeCustomEditorId == flow.editor",
+          "group": "3_document@1"
+        },
+        {
+          "command": "flow.showDetailedStats",
+          "when": "activeCustomEditorId == flow.editor",
+          "group": "3_document@2"
+        },
+        {
+          "command": "flow.startPresentation",
+          "when": "activeCustomEditorId == flow.editor",
+          "group": "3_document@3"
+        },
+        {
+          "command": "flow.fixCurrentFileLinks",
+          "when": "resourceExtname == .md",
+          "group": "4_links@1"
+        },
+        {
+          "command": "flow.audit.start",
+          "when": "activeCustomEditorId == flow.editor",
+          "group": "4_links@2"
+        },
+        {
+          "command": "flow.git.saveAndSync",
+          "when": "activeCustomEditorId == flow.editor",
+          "group": "5_share@2"
+        },
+        {
+          "command": "flow.openSettingsPanel",
+          "group": "6_settings@1"
+        }
+      ],
+      "explorer/context": [
+        {
+          "submenu": "flow.explorer.flow",
+          "group": "navigation@90"
+        }
+      ],
+      "flow.explorer.flow": [
+        {
+          "command": "flow.openFile",
+          "when": "resourceExtname == .md",
+          "group": "1_open@1"
+        },
+        {
+          "command": "flow.openHtmlOutline",
+          "when": "resourceExtname =~ /^\\.html?$/i",
+          "group": "1_open@1"
+        },
+        {
+          "command": "flow.openInTextEditor",
+          "when": "resourceExtname == .md",
+          "group": "1_open@2"
+        },
+        {
+          "command": "flow.openWithSystem",
+          "when": "!explorerResourceIsFolder && isFileSystemResource",
+          "group": "1_open@3"
+        },
+        {
+          "command": "flow.markitdown.openAsMarkdown",
+          "when": "resourceExtname in flow.plugins.contextMenuExtensions",
+          "group": "1_open@4"
+        },
+        {
+          "command": "flow.markitdown.convertToMarkdown",
+          "when": "resourceExtname in flow.plugins.contextMenuExtensions",
+          "group": "2_convert@1"
+        },
+        {
+          "command": "flow.plugins.runFileCommand",
+          "when": "resourceExtname in flow.plugins.contextMenuExtensions",
+          "group": "2_convert@2"
+        },
+        {
+          "command": "flow.fixCurrentFileLinks",
+          "when": "resourceExtname == .md",
+          "group": "3_links@1"
+        },
+        {
+          "command": "flow.unwrapParagraphs",
+          "when": "resourceExtname == .md",
+          "group": "5_format@1"
+        },
+        {
+          "command": "flow.fixBrokenLinks",
+          "when": "resourceExtname == .md || explorerResourceIsFolder",
+          "group": "3_links@2"
+        }
+      ],
+      "view/title": [
+        {
+          "command": "flow.home.refresh",
+          "when": "view == flow.view.home",
+          "group": "navigation@1"
+        },
+        {
+          "command": "flow.openSettingsPanel",
+          "when": "view == flow.view.home",
+          "group": "navigation@2"
+        },
+        {
+          "command": "flow.home.showGetStarted",
+          "when": "view == flow.view.home",
+          "group": "1_home@1"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "flow.skills.removeSource",
+          "when": "false"
+        },
+        {
+          "command": "flow.skills.signIn",
+          "when": "false"
+        },
+        {
+          "command": "flow.skills.requestAccess",
+          "when": "false"
+        },
+        {
+          "command": "flow.skills.openInstalled",
+          "when": "false"
+        },
+        {
+          "command": "flow.skills.refresh",
+          "when": "false"
+        },
+        {
+          "command": "flow.agentMarkdown.addPresentationSkill",
+          "when": "false"
+        },
+        {
+          "command": "flow.revertAgentChange",
+          "when": "activeCustomEditorId == flow.editor"
+        },
+        {
+          "command": "flow.fixBrokenLinks",
+          "when": "activeCustomEditorId == flow.editor || editorLangId == markdown"
+        },
+        {
+          "command": "flow.fixCurrentFileLinks",
+          "when": "activeCustomEditorId == flow.editor || editorLangId == markdown"
+        },
+        {
+          "command": "flow.openInTextEditor",
+          "when": "activeCustomEditorId == flow.editor || editorLangId == markdown"
+        },
+        {
+          "command": "flow.showDetailedStats",
+          "when": "activeCustomEditorId == flow.editor || editorLangId == markdown"
+        },
+        {
+          "command": "flow.git.saveAndSync",
+          "when": "activeCustomEditorId == flow.editor || editorLangId == markdown"
+        },
+        {
+          "command": "flow.unwrapParagraphs",
+          "when": "activeCustomEditorId == flow.editor || editorLangId == markdown"
+        },
+        {
+          "command": "flow.plugins.runFileCommand",
+          "when": "false"
+        },
+        {
+          "command": "flow.getSelectedText",
+          "when": "false"
+        },
+        {
+          "command": "flow.linkHealth.fixLink",
+          "when": "false"
+        },
+        {
+          "command": "flow.linkHealth.openLink",
+          "when": "false"
+        },
+        {
+          "command": "flow.update.check",
+          "when": "config.flow.autoUpdate.enabled"
+        },
+        {
+          "command": "flow.update.install",
+          "when": "false"
+        },
+        {
+          "command": "flow.startPresentation",
+          "when": "activeCustomEditorId == flow.editor"
+        },
+        {
+          "command": "flow.audit.start",
+          "when": "activeCustomEditorId == flow.editor"
+        },
+        {
+          "command": "flow.home.open",
+          "when": "false"
+        },
+        {
+          "command": "flow.home.showGetStarted",
+          "when": "config.flow.home.enabled"
+        },
+        {
+          "command": "flow.home.refresh",
+          "when": "config.flow.home.enabled"
+        },
+        {
+          "command": "flow.skills.openLibrary",
+          "when": "config.flow.home.enabled"
+        },
+        {
+          "command": "flow.skills.updateAll",
+          "when": "config.flow.home.enabled"
+        },
+        {
+          "command": "flow.skills.addSource",
+          "when": "config.flow.home.enabled"
+        },
+        {
+          "command": "flow.editor.paragraph.set",
+          "when": "activeCustomEditorId == flow.editor"
+        },
+        {
+          "command": "flow.editor.heading.set1",
+          "when": "activeCustomEditorId == flow.editor"
+        },
+        {
+          "command": "flow.editor.heading.set2",
+          "when": "activeCustomEditorId == flow.editor"
+        },
+        {
+          "command": "flow.editor.heading.set3",
+          "when": "activeCustomEditorId == flow.editor"
+        },
+        {
+          "command": "flow.editor.blockquote.set",
+          "when": "activeCustomEditorId == flow.editor"
+        },
+        {
+          "command": "flow.editor.callout.note",
+          "when": "activeCustomEditorId == flow.editor"
+        },
+        {
+          "command": "flow.editor.callout.warning",
+          "when": "activeCustomEditorId == flow.editor"
+        },
+        {
+          "command": "flow.editor.callout.tip",
+          "when": "activeCustomEditorId == flow.editor"
+        },
+        {
+          "command": "flow.editor.callout.important",
+          "when": "activeCustomEditorId == flow.editor"
+        },
+        {
+          "command": "flow.editor.callout.caution",
+          "when": "activeCustomEditorId == flow.editor"
+        },
+        {
+          "command": "flow.editor.codeBlock.insertPlain",
+          "when": "activeCustomEditorId == flow.editor"
+        },
+        {
+          "command": "flow.editor.horizontalRule.insert",
+          "when": "activeCustomEditorId == flow.editor"
+        },
+        {
+          "command": "flow.editor.list.bullet",
+          "when": "activeCustomEditorId == flow.editor"
+        },
+        {
+          "command": "flow.editor.list.ordered",
+          "when": "activeCustomEditorId == flow.editor"
+        },
+        {
+          "command": "flow.editor.list.task",
+          "when": "activeCustomEditorId == flow.editor"
+        },
+        {
+          "command": "flow.editor.image.workspaceSearch",
+          "when": "activeCustomEditorId == flow.editor"
+        },
+        {
+          "command": "flow.editor.file.link",
+          "when": "activeCustomEditorId == flow.editor"
+        },
+        {
+          "command": "flow.editor.emoji.insert",
+          "when": "activeCustomEditorId == flow.editor"
+        },
+        {
+          "command": "flow.editor.mermaid.flowchart",
+          "when": "activeCustomEditorId == flow.editor"
+        },
+        {
+          "command": "flow.editor.drawing.insert",
+          "when": "activeCustomEditorId == flow.editor"
+        },
+        {
+          "command": "flow.editor.bpmn.insert",
+          "when": "activeCustomEditorId == flow.editor"
+        },
+        {
+          "command": "flow.editor.dmn.insert",
+          "when": "activeCustomEditorId == flow.editor"
+        },
+        {
+          "command": "flow.editor.form.insert",
+          "when": "activeCustomEditorId == flow.editor"
+        },
+        {
+          "command": "flow.editor.table.insertDefault",
+          "when": "activeCustomEditorId == flow.editor"
+        },
+        {
+          "command": "flow.editor.spreadsheet.insert",
+          "when": "activeCustomEditorId == flow.editor"
+        },
+        {
+          "command": "flow.editor.panels.openDialog",
+          "when": "activeCustomEditorId == flow.editor"
+        },
+        {
+          "command": "flow.editor.link.edit",
+          "when": "activeCustomEditorId == flow.editor"
+        },
+        {
+          "command": "flow.editor.wikiLink.insert",
+          "when": "activeCustomEditorId == flow.editor"
+        },
+        {
+          "command": "flow.editor.toc.insert",
+          "when": "activeCustomEditorId == flow.editor"
+        },
+        {
+          "command": "flow.editor.htmlComment.insert",
+          "when": "activeCustomEditorId == flow.editor"
+        },
+        {
+          "command": "flow.editor.reviewComment.insert",
+          "when": "activeCustomEditorId == flow.editor"
+        },
+        {
+          "command": "flow.editor.reviewComment.edit",
+          "when": "activeCustomEditorId == flow.editor"
+        },
+        {
+          "command": "flow.editor.reviewComment.resolve",
+          "when": "activeCustomEditorId == flow.editor"
+        },
+        {
+          "command": "flow.editor.reviewComment.next",
+          "when": "activeCustomEditorId == flow.editor"
+        },
+        {
+          "command": "flow.editor.reviewComment.previous",
+          "when": "activeCustomEditorId == flow.editor"
+        },
+        {
+          "command": "flow.editor.reviewComment.copyPrompt",
+          "when": "activeCustomEditorId == flow.editor"
+        },
+        {
+          "command": "flow.editor.format.clear",
+          "when": "activeCustomEditorId == flow.editor"
+        },
+        {
+          "command": "flow.editor.markdown.copy",
+          "when": "activeCustomEditorId == flow.editor"
+        },
+        {
+          "command": "flow.editor.markdown.paste",
+          "when": "activeCustomEditorId == flow.editor"
+        },
+        {
+          "command": "flow.editor.search.open",
+          "when": "activeCustomEditorId == flow.editor"
+        },
+        {
+          "command": "flow.editor.selection.askAi",
+          "when": "activeCustomEditorId == flow.editor && flow.aiTextEnabled"
+        },
+        {
+          "command": "flow.editor.block.duplicate",
+          "when": "activeCustomEditorId == flow.editor"
+        },
+        {
+          "command": "flow.editor.block.moveUp",
+          "when": "activeCustomEditorId == flow.editor"
+        },
+        {
+          "command": "flow.editor.block.moveDown",
+          "when": "activeCustomEditorId == flow.editor"
+        },
+        {
+          "command": "flow.editor.block.copyLink",
+          "when": "activeCustomEditorId == flow.editor"
+        },
+        {
+          "command": "flow.editor.block.delete",
+          "when": "activeCustomEditorId == flow.editor"
+        },
+        {
+          "command": "flow.editor.export.word",
+          "when": "activeCustomEditorId == flow.editor"
+        },
+        {
+          "command": "flow.editor.export.pdf",
+          "when": "activeCustomEditorId == flow.editor"
+        },
+        {
+          "command": "flow.editor.ofk.architecture",
+          "when": "activeCustomEditorId == flow.editor"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "%configuration.title%",
+      "properties": {
+        "flow.mediaPath": {
+          "type": "string",
+          "default": "media",
+          "description": "Subfolder name for saved media files (images, attachments). Only used when Media Path Base is 'relativeToDocument' or 'workspaceFolder'."
+        },
+        "flow.mediaPathBase": {
+          "type": "string",
+          "enum": [
+            "sameNameFolder",
+            "relativeToDocument",
+            "workspaceFolder"
+          ],
+          "enumDescriptions": [
+            "Save media in a folder with the same name as the markdown file (e.g., my-doc/ next to my-doc.md).",
+            "Save media in the media subfolder next to the current markdown file (default).",
+            "Save media in a subfolder relative to the workspace root."
+          ],
+          "default": "relativeToDocument",
+          "description": "Controls where media files (images, attachments) are saved."
+        },
+        "flow.chromePath": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "Path to Google Chrome or Chromium executable for PDF export. Leave empty to auto-detect.\n\n**Download Chrome:**\n- [Windows/Mac/Linux](https://www.google.com/chrome/)\n- [Chromium (open source)](https://www.chromium.org/getting-involved/download-chromium/)\n\n**Common paths:**\n- **Mac:** `/Applications/Google Chrome.app/Contents/MacOS/Google Chrome`\n- **Windows:** `C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe`\n- **Linux:** `/usr/bin/google-chrome` or `/usr/bin/chromium`"
+        },
+        "flow.conversion.extractEmbeddedMedia": {
+          "type": "boolean",
+          "default": true,
+          "description": "When converting a document to Markdown (e.g. .docx, .pptx), keep its images: save each one to the media folder (Media Path Base + Media Path) and link it from the Markdown. When off, images are dropped."
+        },
+        "flow.imageResize.skipWarning": {
+          "type": "boolean",
+          "default": false,
+          "description": "Skip the warning dialog when resizing images. When enabled, images will be resized immediately without confirmation."
+        },
+        "flow.theme": {
+          "type": "string",
+          "enum": [
+            "light",
+            "evening",
+            "dark"
+          ],
+          "enumDescriptions": [
+            "Daylight — light UI and light content",
+            "Evening — dark UI, light content",
+            "Night — dark UI and dark content"
+          ],
+          "default": "light",
+          "description": "Theme mode. Daylight, Evening (dark UI with a light content page) or Night — the editor uses its own color palette, independent of VS Code theme."
+        },
+        "flow.themePreset": {
+          "type": "string",
+          "enum": [
+            "flow",
+            "cupertino-crisp",
+            "executive-navy",
+            "warm-editorial",
+            "obsidian-craft",
+            "nordic-paper",
+            "fintech-slate",
+            "monochrome-void",
+            "emerald-strategy",
+            "rose-lumiere",
+            "lavender-atelier"
+          ],
+          "enumDescriptions": [
+            "Original Flow palette",
+            "Cupertino Crisp — Apple-inspired, spacious and ultra-clean",
+            "Executive Navy — McKinsey-inspired, structured and boardroom-ready",
+            "Warm Editorial — Rose / Anthropic-inspired, calm and literary",
+            "Obsidian Craft — Linear-inspired, sleek and precision-engineered",
+            "Nordic Paper — Notion / iA Writer-inspired, minimalist and tactile",
+            "Fintech Slate — Stripe-inspired, polished technical documentation",
+            "Monochrome Void — Vercel-inspired, stark and zero-distraction",
+            "Emerald Strategy — BCG-inspired, analytical and crisp",
+            "Rosé Lumière — editorial blush, champagne and deep plum ink",
+            "Lavender Atelier — botanical lilac, pearl and aubergine"
+          ],
+          "default": "flow",
+          "description": "Curated Flow palette family. The mode in flow.theme stays independent; this chooses the colour theme. Flow keeps the original palette."
+        },
+        "flow.home.enabled": {
+          "type": "boolean",
+          "default": false,
+          "markdownDescription": "**Flow Home (Beta)**: Show the Flow Home sidebar panel and the Skills Library marketplace commands. Hidden behind this feature flag while Flow Home is in Beta."
+        },
+        "flow.homePanelTheme": {
+          "type": "string",
+          "enum": [
+            "vscode",
+            "flow"
+          ],
+          "enumDescriptions": [
+            "Follow the active VS Code color theme (recommended)",
+            "Use the Flow theme chosen by flow.theme"
+          ],
+          "default": "vscode",
+          "description": "Theme of the Flow Home sidebar panel (all four tabs). VS Code follows the active VS Code color theme; Flow uses the Flow palette, independent of VS Code. The editor itself is unaffected: see flow.theme."
+        },
+        "flow.themeOverride": {
+          "type": "string",
+          "enum": [
+            "light",
+            "dark"
+          ],
+          "default": "light",
+          "description": "Deprecated: replaced by flow.theme. Copied to the new setting on activation; removed in a future release.",
+          "deprecationMessage": "Deprecated: use flow.theme instead. Your value is copied automatically."
+        },
+        "flow.tocMaxDepth": {
+          "type": "number",
+          "default": 3,
+          "minimum": 1,
+          "maximum": 6,
+          "description": "Maximum heading depth shown in the Table of Contents pane (1 = H1 only, 3 = H1–H3, 6 = all levels)."
+        },
+        "flow.pdf.preRenderPages": {
+          "type": "number",
+          "default": 3,
+          "minimum": 1,
+          "maximum": 8,
+          "description": "How many pages the PDF viewer draws ahead of the ones on screen, in the direction you are scrolling. Higher values make scrolling smoother and use more CPU and memory in the background."
+        },
+        "flow.preserveHtmlComments": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "**Preserve HTML Comments**: When enabled, HTML comments (`<!-- ... -->`) in markdown files are retained during editing and round-trip on save. Comments are shown as subtle badges in the editor."
+        },
+        "flow.review.commentAuthor": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "**Review comment author**: name written in new review comments (`%% Name: comment %%`). When empty, the composer asks for an author."
+        },
+        "flow.markdown.collapseSoftLineBreaks": {
+          "type": "boolean",
+          "default": false,
+          "markdownDescription": "**Collapse Soft Line Breaks**: When enabled, a single newline inside a markdown paragraph (without a blank line) flows as normal text instead of rendering as a visible line break. The original newline is preserved on save — only the on-screen display changes.",
+          "order": 24
+        },
+        "flow.table.fullWidth": {
+          "type": "boolean",
+          "default": false,
+          "description": "Stretch Markdown tables to the full editor width instead of collapsing them to their content."
+        },
+        "flow.listIndentSpaces": {
+          "type": "string",
+          "enum": [
+            "2",
+            "4"
+          ],
+          "enumDescriptions": [
+            "2 spaces per nested list level (Flow's default).",
+            "4 spaces per nested list level, for editors that require four-space nesting."
+          ],
+          "default": "2",
+          "description": "Spaces used to indent nested list items when saved. Choose 4 for editors that require four-space nesting."
+        },
+        "flow.wikilinks.newNoteLocation": {
+          "type": "string",
+          "enum": [
+            "sameFolder",
+            "vaultRoot",
+            "customFolder"
+          ],
+          "enumDescriptions": [
+            "Create a new note beside the note containing the broken wikilink.",
+            "Create a new note at the workspace root.",
+            "Create a new note in the folder set by Wikilinks: New note folder."
+          ],
+          "default": "sameFolder",
+          "description": "Where Create note creates a note from a broken wikilink (same folder, workspace root, or a custom folder)."
+        },
+        "flow.wikilinks.newNoteFolder": {
+          "type": "string",
+          "default": "notes",
+          "description": "Workspace-relative folder for new wikilink notes when Wikilinks: New note location is customFolder."
+        },
+        "flow.linkGuardian.autoFixOnRename": {
+          "type": "boolean",
+          "default": true,
+          "description": "When a file or folder is renamed or moved, offer to fix Markdown links that referenced its old path."
+        },
+        "flow.linkGuardian.warnOnDelete": {
+          "type": "boolean",
+          "default": true,
+          "description": "When a file or folder is deleted, warn if any Markdown links still point to it (these can't be auto-fixed — the target is gone)."
+        },
+        "flow.linkGuardian.headingRenameRepair": {
+          "type": "boolean",
+          "default": true,
+          "description": "When a saved Markdown file has a heading renamed, offer to fix `#anchor` links in other files that pointed at the old heading; warn when a removed heading still has links pointing at it."
+        },
+        "flow.linkGuardian.ignore": {
+          "type": "string",
+          "default": "docs/site/\n.vitepress/\nnode_modules/\ndist/\nout/\nbuild/\n.opencode/\n.github/\nvendor/",
+          "markdownDescription": "**Link Guardian ignore list**: notes Link Guardian leaves alone, one pattern per line. Matching notes stay in the knowledge graph, but their links are never marked, reported or rewritten. The list is pre-filled; edit it freely.\n\nSyntax follows `.gitignore`: `# comment`, `folder/` (a folder at any depth and everything in it), `/folder/` (workspace root only), `*` and `?` within one path segment, `**` across folders, and `!pattern` to re-include (the last matching line wins). Lines that are not valid patterns are skipped.",
+          "scope": "resource",
+          "editPresentation": "multilineText"
+        },
+        "flow.compressTables": {
+          "type": "boolean",
+          "default": false,
+          "description": "Minimize padding and alignment spacing in Markdown tables for token savings.",
+          "order": 25
+        },
+        "flow.trimBlankLines": {
+          "type": "boolean",
+          "default": false,
+          "description": "Collapse multiple blank lines outside code blocks to a single blank line.",
+          "order": 26
+        },
+        "flow.paste.extractNestedTables": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "**Import**: When pasting HTML content that contains nested tables, automatically extract each sub-table into its own linked section. GFM pipe tables do not support nesting.",
+          "order": 27
+        },
+        "flow.paste.aiNameExtractedTables": {
+          "type": "boolean",
+          "default": false,
+          "markdownDescription": "**Import**: Use the configured AI model (Settings → AI) to generate a short descriptive title for each extracted sub-table instead of the generic 'Table N' label. Falls back to column-header heuristic when the AI call times out.",
+          "order": 28
+        },
+        "flow.editorZoomLevel": {
+          "type": "number",
+          "default": 1,
+          "minimum": 0.7,
+          "maximum": 1.5,
+          "description": "Editor zoom level (0.7 = 70%, 1.0 = 100%, 1.5 = 150%). Persisted across all documents."
+        },
+        "flow.editorWidth": {
+          "type": "number",
+          "default": 1920,
+          "minimum": 600,
+          "maximum": 2560,
+          "description": "Maximum content width in pixels for the editor (600–2560px). At narrower viewport widths, content will be narrower than this maximum."
+        },
+        "flow.pageMarginThreshold": {
+          "type": "number",
+          "default": 1000,
+          "minimum": 400,
+          "maximum": 2560,
+          "description": "Page width in pixels above which the wider page margins apply. Narrower pages keep the compact margins."
+        },
+        "flow.pageMarginWideSide": {
+          "type": "number",
+          "default": 96,
+          "minimum": 16,
+          "maximum": 320,
+          "description": "Left and right page margin in pixels for wide pages (page width above Page margin threshold)."
+        },
+        "flow.pageMarginWideTop": {
+          "type": "number",
+          "default": 64,
+          "minimum": 0,
+          "maximum": 320,
+          "description": "Top and bottom page margin in pixels for wide pages (page width above Page margin threshold)."
+        },
+        "flow.presentationFontSize": {
+          "type": "number",
+          "default": 1,
+          "minimum": 1,
+          "maximum": 1.5,
+          "description": "Presentation mode text size, as a multiple of the editor's normal font size (1.0 = 100%, 1.5 = 150%). Persisted across all documents and workspaces."
+        },
+        "flow.presentationPageWidthPct": {
+          "type": "number",
+          "default": 100,
+          "minimum": 65,
+          "maximum": 100,
+          "description": "Presentation mode slide width, as a percentage of the available stage width. Persisted across all documents and workspaces."
+        },
+        "flow.presentationDividerType": {
+          "type": "string",
+          "enum": [
+            "hr",
+            "h1",
+            "h12",
+            "none"
+          ],
+          "enumDescriptions": [
+            "--- Divider",
+            "--- or Heading 1",
+            "--- or Heading 1 & 2",
+            "No Divider — show the entire document as a single slide"
+          ],
+          "default": "hr",
+          "description": "How presentation mode splits the document into slides. Persisted across all documents and workspaces."
+        },
+        "flow.fontHeading": {
+          "type": "string",
+          "enum": [
+            "Segoe UI",
+            "Arial Nova",
+            "Inter",
+            "Helvetica Neue",
+            "Georgia",
+            "Cambria",
+            "Palatino Linotype",
+            "Charter",
+            "Consolas",
+            "Cascadia Code",
+            "Fira Code",
+            "IBM Plex Mono"
+          ],
+          "default": "Inter",
+          "markdownDescription": "**Heading Font**: Font used for headings (H1–H6) in the editor."
+        },
+        "flow.fontBody": {
+          "type": "string",
+          "enum": [
+            "Segoe UI",
+            "Arial Nova",
+            "Inter",
+            "Helvetica Neue",
+            "Georgia",
+            "Cambria",
+            "Palatino Linotype",
+            "Charter",
+            "Consolas",
+            "Cascadia Code",
+            "Fira Code",
+            "IBM Plex Mono"
+          ],
+          "default": "Inter",
+          "markdownDescription": "**Body Font**: Font used for body text, UI elements, toolbars, and dialogs throughout the editor."
+        },
+        "flow.fontCode": {
+          "type": "string",
+          "enum": [
+            "Segoe UI",
+            "Arial Nova",
+            "Inter",
+            "Helvetica Neue",
+            "Georgia",
+            "Cambria",
+            "Palatino Linotype",
+            "Charter",
+            "Consolas",
+            "Cascadia Code",
+            "Fira Code",
+            "IBM Plex Mono"
+          ],
+          "default": "IBM Plex Mono",
+          "markdownDescription": "**Code Font**: Font used for code blocks and inline code in the editor."
+        },
+        "flow.codeBlockWrap": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "**Code Block Word Wrap**: Wrap long lines in code blocks. Turn this off to scroll long lines horizontally."
+        },
+        "flow.aiConnection": {
+          "type": "string",
+          "enum": [
+            "disabled",
+            "ideAgent",
+            "ollama"
+          ],
+          "enumDescriptions": [
+            "Disabled: no AI actions in the editor and no model requests.",
+            "Local IDE agent: GitHub Copilot (or any chat model) in VS Code.",
+            "Ollama-compatible endpoint: a local or self-hosted model server."
+          ],
+          "default": "disabled",
+          "markdownDescription": "**AI connection**: where the editor's AI actions send their requests. Disabled hides every AI action in the editor."
+        },
+        "flow.ideAgentModel": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "**Model (Local IDE agent)**: the VS Code chat model id or family for Refine, Explain and table naming. Empty uses the host default."
+        },
+        "flow.llmProvider": {
+          "type": "string",
+          "enum": [
+            "Disabled",
+            "GitHub Copilot",
+            "Ollama"
+          ],
+          "default": "Disabled",
+          "description": "Deprecated: replaced by flow.aiConnection. Copied to the new setting on activation; removed in a future release.",
+          "deprecationMessage": "Deprecated: use flow.aiConnection instead. Your value is copied automatically."
+        },
+        "flow.aiModel": {
+          "type": "string",
+          "default": "",
+          "description": "Deprecated: replaced by flow.ideAgentModel. Copied to the new setting on activation; removed in a future release.",
+          "deprecationMessage": "Deprecated: use flow.ideAgentModel instead. Your value is copied automatically."
+        },
+        "flow.llmVisionProvider": {
+          "type": "string",
+          "enum": [
+            "Disabled",
+            "Ollama"
+          ],
+          "default": "Disabled",
+          "description": "Image analysis (Ask AI on images) through the Ollama-compatible endpoint. Only used when the AI connection is the Ollama-compatible endpoint."
+        },
+        "flow.ollamaEndpoint": {
+          "type": "string",
+          "default": "http://localhost:11434",
+          "description": "URL of the Ollama-compatible server used when the AI connection is the Ollama-compatible endpoint."
+        },
+        "flow.ollamaModel": {
+          "type": "string",
+          "default": "llama3.2:latest",
+          "description": "The Ollama text model used for AI text operations when Ollama is selected."
+        },
+        "flow.ollamaImageModel": {
+          "type": "string",
+          "default": "llama3.2-vision:latest",
+          "description": "The Ollama image model used for image creation when Ollama is selected."
+        },
+        "flow.agentMarkdown.validation.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show Markdown syntax problems (source: flow-markdown) in the Problems panel for every .md file in the workspace, e.g. ==highlight==, unclosed ::: panels, or unknown alert types."
+        },
+        "flow.agentMarkdown.skillFolders": {
+          "type": "string",
+          "default": ".opencode/skills",
+          "description": "Comma-separated workspace-relative folders where 'Add agent skill to repository' writes the bundled skills (flow-markdown, flow-presentation) as <name>/SKILL.md, teaching AI agents the editor's extended Markdown and editable decks. Leave empty to hide the skill suggestions."
+        },
+        "flow.skills.sources": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "markdownDescription": "Extra GitHub repositories to list in the Skills Library, one per entry as `[host/]owner/repo[/path][#branch]` (for example `acme/agent-skills` or `ghe.example.com/team/skills#release`). The folder defaults to `skills`. Put entries in workspace settings to share them with a team; workspace entries are ignored until the workspace is trusted."
+        },
+        "flow.mermaidColorScheme": {
+          "type": "string",
+          "enum": [
+            "default",
+            "flow",
+            "neutral",
+            "forest",
+            "minimal",
+            "elegant",
+            "contemporary",
+            "blueprint"
+          ],
+          "enumDescriptions": [
+            "Mermaid's built-in light and dark colours (recommended)",
+            "Colours derived from the Flow theme",
+            "Mermaid's neutral (grayscale) colours",
+            "Mermaid's forest (green) colours",
+            "Minimal: flat monochrome ink on paper, thin lines",
+            "Elegant: deep navy ink with a muted gold accent",
+            "Contemporary: cool slate with an indigo accent",
+            "Blueprint: technical-drawing blues, thin lines"
+          ],
+          "default": "default",
+          "description": "Colour scheme for Mermaid diagrams in the editor. Exports to PDF and Word always use the light default scheme."
+        },
+        "flow.showSelectionToolbar": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "**Selection Toolbar (Beta)**: Show a floating formatting toolbar when text is selected. Provides quick access to Bold, Italic, Highlight, and other formatting options."
+        },
+        "flow.indexer.enabled": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "**Knowledge graph**: Enable workspace file indexing for wikilinks, backlinks, and search. Requires reload after changing.",
+          "order": 48
+        },
+        "flow.indexer.semantic.enabled": {
+          "type": "boolean",
+          "default": false,
+          "markdownDescription": "**Semantic search**: Build a local vector index so agents can find notes by meaning. Downloads a 24 MB model once; the first build can take several minutes and uses up to 4 CPU cores. Off by default.",
+          "order": 48
+        },
+        "flow.indexer.fullTextSearch": {
+          "type": "boolean",
+          "default": false,
+          "markdownDescription": "**Full-text search**: Indexes the text of .md, .csv and .txt files so search and agents can find words inside notes. Uses more memory and slows the first scan in large folders. Off by default.",
+          "order": 48
+        },
+        "flow.indexer.indexedFileTypes": {
+          "type": "string",
+          "default": ".md, .markdown, .csv, .xlsx, .txt, .html, .htm, .drawio.svg, .bpmn, .dmn, .form, .ofk",
+          "markdownDescription": "Comma-separated file extensions to include in indexing. Split on commas and trim spaces; each extension should start with a dot.",
+          "order": 49
+        },
+        "flow.indexer.skipHiddenFolders": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Skip all hidden folders during indexing and watcher updates. Hidden folders are names that start with a dot (for example `.git`, `.vscode`, or `.cache`).",
+          "order": 51
+        },
+        "flow.developerMode": {
+          "type": "boolean",
+          "default": false,
+          "markdownDescription": "**Developer Mode**: Show detailed runtime errors in-editor and keep diagnostic logging enabled for troubleshooting.",
+          "order": 999
+        },
+        "flow.spellCheck.enabled": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "**Spell Check**: Enable inline spell checking with red wavy underlines. Misspellings in code blocks and YAML frontmatter are always ignored.",
+          "order": 60
+        },
+        "flow.spellCheck.language": {
+          "type": "string",
+          "default": "en-US",
+          "markdownDescription": "**Spell Check Language**: Dictionary locale (e.g. `en-US`). Only `en-US` is bundled in this release; other values fall back to `en-US`.",
+          "order": 61
+        },
+        "flow.spellCheck.userDictionary": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "markdownDescription": "**User Dictionary**: Words that are never flagged as misspelled. Add words here to permanently suppress false positives (e.g. domain terms, proper nouns).",
+          "order": 62
+        },
+        "flow.spellCheck.ignoreRules.camelCase": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "**Ignore CamelCase Words**: Skip words like `CodeBlock` or `getSpeller` that contain a lowercase-to-uppercase transition.",
+          "order": 63
+        },
+        "flow.spellCheck.ignoreRules.wordsWithDigits": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "**Ignore Words with Digits**: Skip words like `OAuth2` or `v1` that contain numbers.",
+          "order": 64
+        },
+        "flow.spellCheck.ignoreRules.allCaps": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "**Ignore ALL-CAPS Words**: Skip words like `README` or `HTTPS` that are fully uppercase.",
+          "order": 65
+        },
+        "flow.autoUpdate.enabled": {
+          "type": "boolean",
+          "default": false,
+          "markdownDescription": "**Auto Update**: Automatically check GitHub Releases for new versions and silently install them in the background. Disabled by default because the VS Code Marketplace and Open VSX handle extension updates.",
+          "order": 90
+        },
+        "flow.autoUpdate.checkFrequency": {
+          "type": "string",
+          "enum": [
+            "daily",
+            "weekly"
+          ],
+          "enumDescriptions": [
+            "Check once per day (recommended)",
+            "Check once per week"
+          ],
+          "default": "daily",
+          "markdownDescription": "**Update Check Frequency**: How often to check for a new version in the background when the Auto Update feature flag is enabled.",
+          "order": 91
+        }
+      }
+    }
+  },
+  "scripts": {
+    "prepackage:release": "node scripts/clean-vsix-artifacts.js",
+    "vscode:prepublish": "npm run build:release:no-test",
+    "build:debug": "concurrently \"npm run build:extension:debug\" \"npm run build:webview:debug\" \"npm run build:side-bundles\" \"npm run build:ofk-canvas\" \"npm run build:cli\" && npm run vendor:copy",
+    "build:release": "npm run build:extension:release && npm run build:webview:release && npm run build:side-bundles && npm run build:ofk-canvas && npm run build:cli:release && npm run vendor:copy && npm run test:roundtrip && npm run verify-build",
+    "build:release:no-test": "npm run build:extension:release && npm run build:webview:release && npm run build:side-bundles && npm run build:ofk-canvas && npm run build:cli:release && npm run vendor:copy && npm run verify-build",
+    "verify-build": "node scripts/verify-build.js",
+    "build:extension:debug": "node scripts/build-extension.js",
+    "build:extension:release": "node scripts/build-extension.js --prod --no-sourcemap",
+    "build:ofk-canvas": "node scripts/build-ofk-canvas.js",
+    "build:cli": "node scripts/build-cli.js",
+    "build:cli:release": "node scripts/build-cli.js --prod --no-sourcemap",
+    "vendor:copy": "node scripts/copy-plugins-to-dist.js && node scripts/copy-skills-to-dist.js",
+    "build:webview:debug": "node scripts/build-webview.js",
+    "build:webview:release": "node scripts/build-webview.js --prod --no-sourcemap",
+    "build:analyze": "node scripts/build-webview.js --analyze",
+    "watch:debug": "concurrently \"npm run watch:extension:debug\" \"npm run watch:webview:debug\"",
+    "watch:extension:debug": "node scripts/build-extension.js --watch",
+    "watch:webview:debug": "node scripts/build-webview.js --watch",
+    "lint": "eslint src --ext ts --max-warnings 0 --concurrency=2",
+    "lint:fix": "eslint src --ext ts --fix",
+    "typecheck": "tsc --noEmit -p tsconfig.typecheck.json",
+    "lint:css": "node harness/checks/lint-design-tokens.js",
+    "lint:arch": "node harness/checks/lint-architecture.js",
+    "lint:message-contracts": "node harness/checks/lint-message-contracts.js",
+    "lint:command-registration": "node harness/checks/lint-command-registration.js",
+    "generate:settings-schema": "node scripts/generate-settings-schema.js",
+    "generate:theme-presets": "node scripts/generate-theme-presets.js",
+    "generate:command-palette": "node scripts/generate-command-palette.mjs",
+    "generate:lm-tools": "node scripts/generate-lm-tools.js",
+    "generate:diagram-registry": "node scripts/generate-diagram-registry.js",
+    "generate:design-tokens": "node harness/gen/generate-design-tokens-doc.js",
+    "generate:adr-catalog": "node harness/gen/generate-adr-catalog.js",
+    "generate:phosphor-icons": "node scripts/generate-phosphor-chrome-icons.js",
+    "generate:skills": "node harness/gen/generate-skills.js",
+    "lint:design-tokens-doc": "node harness/gen/generate-design-tokens-doc.js --check",
+    "lint:adr-catalog": "node harness/gen/generate-adr-catalog.js --check",
+    "lint:phosphor-icons": "node scripts/generate-phosphor-chrome-icons.js --check",
+    "lint:lm-tools": "node scripts/generate-lm-tools.js --check",
+    "lint:diagram-registry": "node scripts/generate-diagram-registry.js --check",
+    "lint:dead-code": "knip --include files,dependencies,devDependencies,unlisted,unresolved --no-progress --no-config-hints",
+    "knip": "knip --no-progress",
+    "lint:docs": "node harness/checks/lint-docs.js",
+    "lint:acceptance": "node harness/checks/lint-acceptance.js",
+    "lint:evals": "node harness/bin/agent-eval.js check",
+    "lint:specs": "node harness/checks/lint-specs.js",
+    "spec:new": "node harness/bin/spec-new.js",
+    "adr:new": "node harness/bin/adr-new.js",
+    "acceptance:verify": "node harness/bin/acceptance.js verify",
+    "lint:untracked-imports": "node harness/checks/check-untracked-imports.js",
+    "lint:encoding": "node harness/checks/lint-encoding.js",
+    "lint:ratchet-increase": "node harness/checks/lint-ratchet-increase.js",
+    "lint:all": "concurrently --kill-others-on-fail --max-processes 4 --names typecheck,eslint,css,tokens,adr-catalog,phosphor,palette,lm-tools,diagram-registry,arch,cycles,contracts,commands,docs,specs,acceptance,evals,untracked,encoding,ratchet,dead-code \"npm run typecheck\" \"npm run lint\" \"npm run lint:css\" \"npm run lint:design-tokens-doc\" \"npm run lint:adr-catalog\" \"npm run lint:phosphor-icons\" \"npm run lint:export-palette\" \"npm run lint:lm-tools\" \"npm run lint:diagram-registry\" \"npm run lint:arch\" \"npm run lint:cycles\" \"npm run lint:message-contracts\" \"npm run lint:command-registration\" \"npm run lint:docs\" \"npm run lint:specs\" \"npm run lint:acceptance\" \"npm run lint:evals\" \"npm run lint:untracked-imports\" \"npm run lint:encoding\" \"npm run lint:ratchet-increase\" \"npm run lint:dead-code\"",
+    "lint:health": "eslint src --ext ts --rule '@typescript-eslint/no-explicit-any: warn' --rule 'complexity: [warn, 15]' --rule 'max-lines-per-function: [warn, {max: 80, skipBlankLines: true, skipComments: true}]' --rule 'max-depth: [warn, 5]'",
+    "test": "jest",
+    "test:harness": "jest harness/tests",
+    "test:roundtrip": "npm run build:playwright-harness && npx playwright test --grep @roundtrip",
+    "test:watch": "jest --watch",
+    "test:coverage": "jest --coverage",
+    "build:playwright-harness": "node scripts/build-playwright-harness.js",
+    "test:playwright": "npm run build:playwright-harness && npx playwright test",
+    "test:playwright:smoke": "npm run build:playwright-harness && npx playwright test --grep @smoke",
+    "test:playwright:ui": "npm run build:playwright-harness && npx playwright test --ui",
+    "test:visual": "npm run build:webview:debug && npm run build:playwright-harness && npx playwright test --grep @visual",
+    "test:visual:update": "npm run build:webview:debug && npm run build:playwright-harness && npx playwright test --grep @visual --update-snapshots",
+    "precommit": "npm run lint:all && npm run test",
+    "gate": "node harness/bin/gate.js",
+    "feature:start": "node harness/bin/start-feature.js",
+    "feature:finish": "node harness/bin/finish-feature.js",
+    "wave:next": "node harness/bin/chain-next.js",
+    "wave:finish": "node harness/bin/wave-finish.js",
+    "session:start": "node harness/bin/session-start.js",
+    "precommit:fast": "npm run lint:all",
+    "gate:release": "npm run lint:all && npm run build:debug && jest --forceExit && npm run test:playwright && npm run test:e2e",
+    "validate": "npm run lint:all && npm run test && npm run lint:health && npm run build:debug",
+    "docs:delta": "node harness/bin/docs-delta.js",
+    "eval:agent": "node harness/bin/agent-eval.js",
+    "docs:dev": "vitepress dev docs/site",
+    "docs:build": "vitepress build docs/site",
+    "docs:preview": "vitepress preview docs/site",
+    "docs:deploy": "node scripts/deploy-docs.mjs",
+    "release": "node scripts/release.mjs",
+    "test:e2e": "playwright test --config playwright.e2e.config.ts",
+    "test:e2e:smoke": "playwright test --config playwright.e2e.config.ts --grep @smoke",
+    "test:e2e:record": "playwright test --config playwright.e2e.config.ts",
+    "package": "node scripts/package.js",
+    "package:smoke": "node scripts/package.js --smoke",
+    "package:full": "node scripts/package.js --full",
+    "package:test-settings": "node scripts/package.js --test-settings",
+    "package:release": "node scripts/package-release.js",
+    "postpackage:release": "node scripts/move-vsix-to-release.js",
+    "vsix": "npm run build:release && npm run package:release -- --prebuilt",
+    "publish:release": "vsce publish",
+    "publish:prerelease": "vsce publish --pre-release",
+    "publish:ovsx:release": "npm run build:release && ovsx publish",
+    "prepare": "node harness/bin/install-git-hooks.js",
+    "install-hooks": "node harness/bin/install-git-hooks.js",
+    "update:deps": "node scripts/update-dependencies.js",
+    "update:deps:dry": "node scripts/update-dependencies.js --dry-run",
+    "update:deps:tiptap": "node scripts/update-dependencies.js --group tiptap",
+    "update:deps:mermaid": "node scripts/update-dependencies.js --group mermaid",
+    "update:deps:ironcalc": "node scripts/update-dependencies.js --group ironcalc",
+    "update:deps:tailwind": "node scripts/update-dependencies.js --group tailwind",
+    "update:deps:excalidraw": "node scripts/update-dependencies.js --group excalidraw",
+    "generate:export-palette": "node scripts/generate-export-palette.js",
+    "lint:export-palette": "node scripts/generate-export-palette.js --check",
+    "build:side-bundles": "node scripts/build-side-bundles.js",
+    "lint:cycles": "depcruise src --config .dependency-cruiser.cjs --output-type err",
+    "mockup:new": "node harness/bin/acceptance.js new"
+  },
+  "devDependencies": {
+    "@eslint/eslintrc": "^3.3.7",
+    "@eslint/js": "^10.0.1",
+    "@iconify-json/fa6-brands": "1.2.6",
+    "@iconify-json/fa6-regular": "1.2.4",
+    "@iconify-json/fa6-solid": "1.2.4",
+    "@iconify-json/ph": "1.2.2",
+    "@ironcalc/nodejs": "^0.9.1",
+    "@jest/globals": "^30.5.2",
+    "@openflowkit/openflowkit-mcp": "0.3.0",
+    "@phosphor-icons/core": "2.1.1",
+    "@playwright/test": "^1.64.1",
+    "@tailwindcss/cli": "^4.3.3",
+    "@tiptap/extension-document": "^3.32.2",
+    "@tiptap/extension-hard-break": "^3.32.2",
+    "@tiptap/extension-heading": "^3.32.2",
+    "@tiptap/extension-paragraph": "^3.32.2",
+    "@tiptap/extension-table-cell": "^3.32.2",
+    "@tiptap/extension-table-header": "^3.32.2",
+    "@tiptap/extension-table-row": "^3.32.2",
+    "@tiptap/extension-text": "^3.32.2",
+    "@types/jest": "^30.0.0",
+    "@types/node": "^22.20.3",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@types/sql.js": "^1.4.11",
+    "@types/three": "^0.187.0",
+    "@types/turndown": "^5.0.6",
+    "@types/vscode": "^1.95.0",
+    "@typescript-eslint/eslint-plugin": "^8.72.1",
+    "@typescript-eslint/parser": "^8.72.1",
+    "@vscode/codicons": "^0.0.46-24",
+    "@vscode/vsce": "^4.1.0",
+    "concurrently": "^10.0.6",
+    "d3-color": "^3.1.0",
+    "d3-force": "^3.0.0",
+    "d3-scale": "^4.0.2",
+    "dependency-cruiser": "^18.9.1",
+    "esbuild": "^0.28.2",
+    "eslint": "^10.14.0",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-prettier": "^5.5.7",
+    "jest": "^30.5.2",
+    "jest-environment-jsdom": "^30.5.2",
+    "jsdom": "^26.1.0",
+    "knip": "^6.44.1",
+    "lit": "^3.3.3",
+    "ovsx": "^1.5.0",
+    "prettier": "^3.9.10",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "serve": "^14.2.6",
+    "tailwindcss": "^4.3.3",
+    "ts-jest": "^29.4.15",
+    "typescript": "^5.9.3",
+    "vitepress": "^1.6.4"
+  },
+  "dependencies": {
+    "@bpmn-io/form-js": "2.3.0",
+    "@codemirror/lang-markdown": "^6.5.2",
+    "@codemirror/language": "^6.13.1",
+    "@codemirror/merge": "^6.12.3",
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.43.15",
+    "@excalidraw/excalidraw": "^0.18.1",
+    "@excalidraw/mermaid-to-excalidraw": "^3.2.0",
+    "@fontsource/ibm-plex-mono": "5.3.0",
+    "@fontsource/inter": "5.3.0",
+    "@ironcalc/wasm": "^0.9.1",
+    "@ironcalc/wasm-xlsx": "^0.9.1",
+    "@ironcalc/workbook": "^0.9.1",
+    "@resvg/resvg-wasm": "^2.6.2",
+    "@silurus/ooxml": "0.91.2",
+    "@tiptap/core": "^3.32.2",
+    "@tiptap/extension-bubble-menu": "^3.32.2",
+    "@tiptap/extension-character-count": "^3.32.2",
+    "@tiptap/extension-code": "^3.32.2",
+    "@tiptap/extension-code-block-lowlight": "^3.32.2",
+    "@tiptap/extension-color": "^3.32.2",
+    "@tiptap/extension-drag-handle": "^3.32.2",
+    "@tiptap/extension-find-and-replace": "^3.32.2",
+    "@tiptap/extension-gapcursor": "^3.32.2",
+    "@tiptap/extension-highlight": "^3.32.2",
+    "@tiptap/extension-image": "^3.32.2",
+    "@tiptap/extension-link": "^3.32.2",
+    "@tiptap/extension-list": "^3.32.2",
+    "@tiptap/extension-placeholder": "^3.32.2",
+    "@tiptap/extension-table": "^3.32.2",
+    "@tiptap/extension-table-of-contents": "^3.32.2",
+    "@tiptap/extension-text-style": "^3.32.2",
+    "@tiptap/extension-underline": "^3.32.2",
+    "@tiptap/markdown": "^3.32.2",
+    "@tiptap/pm": "^3.32.2",
+    "@tiptap/starter-kit": "^3.32.2",
+    "@tiptap/suggestion": "^3.32.2",
+    "@turbodocx/html-to-docx": "^1.23.3",
+    "bpmn-js": "^18.31.1",
+    "cheerio": "^1.2.0",
+    "dictionary-en-us": "^2.2.1",
+    "diff": "^9.0.0",
+    "dmn-js": "18.2.0",
+    "docx": "^9.15.1",
+    "dompurify": "^3.5.1",
+    "emoji-picker-element": "^1.29.1",
+    "flexsearch": "^0.8.212",
+    "highlight.js": "^11.12.0",
+    "i18next": "^26.7.1",
+    "js-yaml": "^5.5.0",
+    "jsonc-parser": "^3.3.1",
+    "jszip": "^3.10.2",
+    "lowlight": "^3.3.0",
+    "lucide-react": "^1.66.0",
+    "markdown-it": "^15.0.3",
+    "markdown-it-mark": "^4.0.0",
+    "marked": "^17.0.6",
+    "mermaid": "^12.2.0",
+    "nspell": "^2.1.5",
+    "onnxruntime-web": "1.31.1",
+    "pdfjs-dist": "^6.5.438",
+    "react-i18next": "^17.1.11",
+    "remark-gfm": "^4.0.1",
+    "remark-parse": "^11.0.0",
+    "sharp": "^0.35.5",
+    "sql.js": "^1.15.2",
+    "three": "^0.187.0",
+    "turndown": "^7.2.4",
+    "turndown-plugin-gfm": "^1.0.2",
+    "unified": "^11.0.5",
+    "y-protocols": "^1.0.7",
+    "yjs": "^13.6.33",
+    "zod": "^4.6.7"
+  },
+  "overrides": {
+    "@ironcalc/workbook": {
+      "react-i18next": "$react-i18next"
+    },
+    "@ironcalc/nodejs-linux-x64-musl": "npm:@ironcalc/nodejs-linux-x64-gnu@0.8.3",
+    "@ironcalc/nodejs-linux-arm64-musl": "npm:@ironcalc/nodejs-linux-arm64-gnu@0.8.3",
+    "@ironcalc/nodejs-linux-arm-musleabihf": "npm:@ironcalc/nodejs-linux-arm-gnueabihf@0.8.3",
+    "lodash-es": "^4.18.1",
+    "@excalidraw/excalidraw": {
+      "nanoid": "^3.3.20"
+    }
+  }
+}

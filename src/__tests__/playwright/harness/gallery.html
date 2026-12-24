@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="data:," />
+    <title>Component Gallery</title>
+    <!-- Real compiled webview CSS (Flow tokens + shared ui/*), copied into _css/ by build-playwright-harness.js -->
+    <link rel="stylesheet" href="_css/editor.generated.css" />
+    <link rel="stylesheet" href="_css/codicon.css" />
+    <style>
+      /* Layout and determinism only; every component is styled by the real CSS. */
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        background: var(--color-bg);
+        color: var(--color-fg);
+        font-family: var(--font-sans);
+        font-size: var(--font-size-base);
+      }
+      /* Dialogs lock body scroll; the full-page capture needs the whole page. */
+      body.dialog-scroll-lock {
+        overflow: visible !important;
+      }
+      #gallery-root {
+        box-sizing: border-box;
+        width: 1000px;
+        padding: 24px;
+      }
+      .gallery-section {
+        margin: 0 0 32px;
+        padding: 0 0 24px;
+        border-bottom: 1px solid var(--color-border);
+      }
+      .gallery-section > h2 {
+        margin: 0 0 16px;
+        font-size: 14px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--color-fg-muted);
+      }
+      .gallery-section h3 {
+        margin: 16px 0 8px;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--color-fg-muted);
+      }
+      .gallery-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px;
+      }
+      .gallery-col {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+      }
+      .gallery-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+        align-items: start;
+      }
+      .gallery-box {
+        position: relative;
+        box-sizing: border-box;
+        overflow: hidden;
+        border: 1px dashed var(--color-border);
+      }
+      .gallery-box-panel {
+        height: 240px;
+        display: flex;
+        justify-content: flex-end;
+      }
+      .gallery-box-shell {
+        height: 220px;
+      }
+      /* Floating surfaces drawn in flow instead of the top layer. */
+      .gallery-static {
+        position: static !important;
+        display: block !important;
+        transform: none !important;
+        inset: auto !important;
+        margin: 0 !important;
+        width: max-content;
+      }
+      .gallery-icon {
+        display: inline-flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+        width: 96px;
+        font-size: 11px;
+        color: var(--color-fg-muted);
+      }
+      /* Modal dialogs shown in flow. */
+      dialog.ui-dialog.gallery-static {
+        display: flex !important;
+        max-height: none;
+      }
+      .gallery-dialog-slot {
+        display: flex;
+        justify-content: flex-start;
+      }
+      /* Stable snapshots. */
+      *,
+      *::before,
+      *::after {
+        animation: none !important;
+        transition: none !important;
+        caret-color: transparent !important;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="gallery-root"></div>
+    <script src="gallery-harness.js"></script>
+  </body>
+</html>

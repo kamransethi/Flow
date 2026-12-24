@@ -1,0 +1,82 @@
+{
+  "version": 2,
+  "checklist": "specs/215-usability-fixes/acceptance/usability-fixes.md",
+  "spec": "specs/215-usability-fixes/spec.md",
+  "verifiedAt": "2026-12-24T13:55:04.355Z",
+  "items": {
+    "wide-page-margins": {
+      "check": "npx playwright test src/__tests__/playwright/usability-fixes.spec.ts",
+      "screenshot": "specs/215-usability-fixes/acceptance/usability-fixes/wide-page-margins.png",
+      "sha256": "2b519185279288b86081b8ccf7f2c4a4529455634ec3f2e5adba0ca407748b36",
+      "change": "Pages wider than the configured threshold get roomy side and top/bottom margins from three new settings",
+      "surface": "src/webview/utils/pageMargins.ts`, `src/webview/editorChrome.css`, `src/config/settingsRegistry.ts`, `src/webview/settings/pages/editorPage.ts",
+      "surfaceHashes": {
+        "src/webview/utils/pageMargins.ts": "22a5737e620bf727f75d0ce0706fc84d9656a60070f93fe1323c25ec627052ee",
+        "src/webview/editorChrome.css": "d0bc11f81eee4000b2d3f5e8f73345a67edfc3f50f6f0780245dfc4eb85c0b1d",
+        "src/config/settingsRegistry.ts": "6301178af60810e555602f1f9541401496720d7cdb1717a76df663bfdb4e4a58",
+        "src/webview/settings/pages/editorPage.ts": "463b828ba739f7f7c45597368268c13b1f07aee2ce0c8db8b12c71e04a779f67"
+      },
+      "required": [
+        "Wide page margins: `.editor-paper` gets `data-page-margins=\"wide\"` and 96px side / 64px top and bottom padding when the page is wider than the threshold",
+        "ADR 0009 — Agent documentation, recipes and doc lints: sample wide page renders the heading and body inside the roomy margins"
+      ],
+      "exitCode": 0
+    },
+    "diagram-viewer": {
+      "check": "npx playwright test src/__tests__/playwright/diagram-viewer.spec.ts",
+      "screenshot": "specs/215-usability-fixes/acceptance/usability-fixes/diagram-viewer.png",
+      "sha256": "e84b81b05af63fd7252e6cb959d8728de8f6a2d916ac95dcbf0a17bc5d187c4a",
+      "change": "Viewer gets native scrollbars, zoom/fit controls and an Edit source pane with Cancel and Apply to note",
+      "surface": "src/webview/diagram-viewer-panel/diagramViewerApp.ts`, `src/webview/diagram-viewer-panel/diagram-viewer.css`, `src/editor/diagramViewerPanel.ts",
+      "surfaceHashes": {
+        "src/webview/diagram-viewer-panel/diagramViewerApp.ts": "7b1827ca016a5d009d8e980249b2eb2a62ab166234f2f89807e3f7d97abf4160",
+        "src/webview/diagram-viewer-panel/diagram-viewer.css": "b55c3be0d38191899f19990d23a25fc4d8689fddfd53de2caff873aecda05ab2",
+        "src/editor/diagramViewerPanel.ts": "76241a64aee04f302d0f14414de4630a96f1a73c5735f103e36d3be7175c2786"
+      },
+      "required": [
+        "Diagram viewer tab: viewer shows the drawing in a scrollable viewport with native horizontal and vertical scrollbars at 100%",
+        "Zoom out: zoom-out button in the panel header",
+        "100%: zoom readout button opens zoom presets",
+        "Zoom in: zoom-in button in the panel header",
+        "Fit to window: fit button resets scale and scroll",
+        "Edit source: button opens the source pane with the diagram source",
+        "Cancel: button closes the source pane and restores the original drawing",
+        "Apply to note: button posts the edited source to the owning editor webview"
+      ],
+      "exitCode": 0
+    },
+    "card-placeholder": {
+      "check": "npx playwright test src/__tests__/playwright/usability-fixes.spec.ts",
+      "screenshot": "specs/215-usability-fixes/acceptance/usability-fixes/card-placeholder.png",
+      "sha256": "d5ed7fbd6daa61320d80e3d00d017f9b174b08f5dc8385754c1e3238bac5c87d",
+      "change": "Only paragraph and heading textblocks receive the placeholder class, so cards never show “Type / for blocks”",
+      "surface": "src/webview/core/editorExtensions.ts`, `src/webview/extensions/contentRenderers/dmnRenderer.ts",
+      "surfaceHashes": {
+        "src/webview/core/editorExtensions.ts": "a0fd6c0d59c60b6632359f5360c5e5940c2285bdca3d84972a9b91d5abd62c80",
+        "src/webview/extensions/contentRenderers/dmnRenderer.ts": "8791fdb600595e364f23dc89cfc8a259d1f496f76ff71d85902e3c182de87e4d"
+      },
+      "required": [
+        "Selected card without placeholder overlay: selected DMN card has no `.is-empty` element and no “Type / for blocks” text over its header"
+      ],
+      "exitCode": 0
+    },
+    "cli-error-download": {
+      "check": "npx playwright test src/__tests__/playwright/cli-diagram-fence.spec.ts",
+      "screenshot": "specs/215-usability-fixes/acceptance/usability-fixes/cli-error-download.png",
+      "sha256": "b61de1eb52edc7473c7a385ac4e0f56dd71c3968293248943c64f8895d7300d1",
+      "change": "Download page appears only on the missing-CLI error card, never in a rendered card’s More menu",
+      "surface": "src/webview/extensions/cliDiagram.ts`, `src/webview/extensions/contentRenderers/cliDiagramRenderer.ts`, `src/webview/shared/cliDiagramInstall.ts",
+      "surfaceHashes": {
+        "src/webview/extensions/cliDiagram.ts": "9a522051273dc8ab20d8b8be4570cd35689617339826c407f1a1acb61e99d9e5",
+        "src/webview/extensions/contentRenderers/cliDiagramRenderer.ts": "6349b26669f483522991bfc93225d8c32c594a43242277343414f72fc954894b",
+        "src/webview/shared/cliDiagramInstall.ts": "4d338bc60ee64131ce7c89f12630d0a6ebbb69c5853dcd2b381a44170e126fc9"
+      },
+      "required": [
+        "Download page only in the missing-CLI error: rendered CLI card’s More menu has no Open download page entry",
+        "Check again: error card offers Check again which rechecks the CLI",
+        "Open download page: error card offers Open download page which opens the tool docs"
+      ],
+      "exitCode": 0
+    }
+  }
+}

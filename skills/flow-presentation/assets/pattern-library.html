@@ -1,0 +1,1328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pattern library: Flow presentation slides</title>
+<!--
+  Pattern library for the flow-presentation skill. It is a catalogue, not a
+  deck to fill in: slides are grouped by family and their order means nothing.
+  Find a pattern in references/patterns.md, then start a deck with
+  node scripts/deck.cjs new <deck.html> <id> <id> ... using the patterns of the
+  approved outline, in its order. Every word here is example copy about a
+  made-up product (Beacon); none of it may survive in a real deck.
+  Placeholders (.ph) stand in for screenshots: replace each with
+  <img src="deck-name/file.webp" alt="what the screen shows">.
+-->
+<style>
+  /* ── Theme: change these tokens to rebrand; nothing below uses raw brand colours ── */
+  :root {
+    --navy: #00205b; --navy-hi: #12408f; --navy-lo: #001640;
+    --blue: #0063c3; --sky: #d0ebff;
+    --gold: #ffc72c; --gold2: #e8a400; --gold-soft: #fff3bf; --gold-wash: #fffbea;
+    --teal: #0b8a8a; --teal-soft: #c3fae8; --red: #c92a2a; --red-soft: #ffe3e3; --green: #2b8a3e;
+    --ink: #0b2a6b; --body: #3b4a6b; --mute: #5f6f94; --panel: #f2f5fb; --line: #d5deee;
+    --night: #0b1020; --backdrop: #1a1f2e;
+    --font: "Avenir Next", "Segoe UI", "Helvetica Neue", Calibri, Arial, sans-serif;
+    --mono: "SF Mono", Menlo, Consolas, monospace;
+  }
+
+  /* ── Stage: a fixed 1280 × 720 canvas scaled to the window ── */
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: var(--backdrop); overflow: hidden; }
+  body { font-family: var(--font); color: var(--body); }
+  #viewport { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
+  #stage { width: 1280px; height: 720px; position: relative; flex: none; transform-origin: center center; }
+
+  /* ── Slide frame: brand bar on top, kicker → h1 → lede → body → footer ── */
+  .slide { position: absolute; inset: 0; display: none; flex-direction: column; background: #fff; overflow: hidden; padding: 28px 44px 0; }
+  .slide.active { display: flex; }
+  .slide::before { content: ""; position: absolute; left: 0; top: 0; width: 100%; height: 6px; background: linear-gradient(90deg, var(--navy) 0 70%, var(--gold) 70% 100%); z-index: 3; }
+  .slide.active > * { animation: rise .5s cubic-bezier(.2,.7,.2,1) both; }
+  .slide.active > *:nth-child(2) { animation-delay: .05s; }
+  .slide.active > *:nth-child(3) { animation-delay: .1s; }
+  .slide.active > *:nth-child(4) { animation-delay: .16s; }
+  @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .slide.active > * { animation: none; } }
+
+  .kicker { font-size: 11px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--blue); display: flex; align-items: center; gap: 10px; }
+  .kicker::before { content: ""; width: 22px; height: 3px; background: var(--gold); border-radius: 2px; }
+  h1 { font-size: 28px; line-height: 1.18; font-weight: 700; color: var(--ink); margin-top: 7px; letter-spacing: -.015em; max-width: 1150px; }
+  h1 em { font-style: normal; color: var(--blue); }
+  .lede { font-size: 14.5px; color: var(--body); margin-top: 6px; max-width: 1100px; line-height: 1.45; }
+  .body { flex: 1; margin-top: 16px; min-height: 0; display: flex; flex-direction: column; position: relative; }
+  footer { height: 32px; flex: none; display: flex; align-items: center; justify-content: space-between; border-top: 1px solid var(--line); font-size: 10.5px; color: var(--mute); gap: 24px; position: relative; z-index: 2; background: inherit; }
+  footer .src { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  footer .pg { flex: none; font-weight: 700; color: var(--ink); }
+  /* Speaker notes: inside the slide, never shown, editable in the Flow outline */
+  .notes { display: none; }
+
+  /* ── Screenshot frames ── */
+  .win { position: relative; border-radius: 10px; overflow: hidden; background: #fff; border: 1px solid #c3cee3; box-shadow: 0 22px 50px -12px rgba(0,32,91,.35), 0 2px 6px rgba(0,32,91,.08); display: flex; flex-direction: column; }
+  .win > .tb { height: 22px; flex: none; background: linear-gradient(#f4f6fa, #e9edf4); border-bottom: 1px solid #d6dded; display: flex; align-items: center; gap: 6px; padding: 0 10px; font-size: 10px; color: #6b7a99; letter-spacing: .02em; }
+  .win > .tb i { width: 9px; height: 9px; border-radius: 50%; background: #ff5f57; flex: none; }
+  .win > .tb i:nth-child(2) { background: #febc2e; }
+  .win > .tb i:nth-child(3) { background: #28c840; }
+  .win > .tb span { flex: 1; text-align: center; margin-right: 40px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .win .shot { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+  .win .shot img, .crop img, .tile .im img, .gapc .vis img, .s-bleed .img img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top left; }
+  .shot.ar { flex: none; aspect-ratio: 16 / 10; }
+  .win.dk { background: #101010; border-color: #2a3350; }
+  .win.dk > .tb { background: linear-gradient(#1f2638, #171d2c); border-bottom-color: #2a3350; color: #8b98ba; }
+  .crop { border-radius: 10px; overflow: hidden; border: 1px solid #c9d3e6; box-shadow: 0 14px 30px -10px rgba(0,32,91,.3); background: #fff; position: relative; }
+
+  /* Placeholder for a screenshot not captured yet; replace with <img> */
+  .ph { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; background: repeating-linear-gradient(135deg, #eef2f9 0 14px, #e4eaf5 14px 28px); color: var(--mute); font-size: 12px; font-weight: 600; letter-spacing: .04em; text-align: center; padding: 12px; }
+  .dk .ph, .ph.dk { background: repeating-linear-gradient(135deg, #141a2b 0 14px, #1a2236 14px 28px); color: #6f7fa6; }
+
+  /* ── Callout pins on screenshots, and the legend that explains them ── */
+  .pin { position: absolute; width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 50%; background: var(--gold); color: var(--navy); font-weight: 800; font-size: 13px; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 4px rgba(255,199,44,.38), 0 3px 8px rgba(0,0,0,.3); z-index: 2; }
+  .pin.n { background: var(--navy); color: var(--gold); box-shadow: 0 0 0 4px rgba(0,32,91,.25), 0 3px 8px rgba(0,0,0,.3); }
+  .legend-list { display: flex; flex-direction: column; gap: 13px; }
+  .legend-list .it { display: grid; grid-template-columns: 26px 1fr; gap: 12px; align-items: start; }
+  .legend-list .it .pin { position: static; margin: 0; box-shadow: 0 0 0 3px rgba(255,199,44,.35); }
+  .legend-list h3 { font-size: 15px; color: var(--ink); line-height: 1.25; }
+  .legend-list p { font-size: 12.5px; line-height: 1.42; margin-top: 2px; }
+  .pin-key { font-size: 11px; color: var(--mute); margin-top: 8px; display: flex; gap: 16px; }
+  .pin-key b { color: var(--ink); }
+
+  /* ── Building blocks ── */
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; }
+  .card h3 { font-size: 15.5px; color: var(--ink); line-height: 1.25; }
+  .card p, .card li { font-size: 12.5px; line-height: 1.45; margin-top: 5px; }
+  .card ul { list-style: none; }
+  .card li { padding-left: 14px; position: relative; }
+  .card li::before { content: ""; position: absolute; left: 0; top: 7px; width: 6px; height: 6px; border-radius: 2px; background: var(--gold); }
+  .card.hi { border: 2px solid var(--gold); background: var(--gold-wash); }
+  .tg { font-size: 10px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--blue); margin-bottom: 5px; }
+  .num { width: 30px; height: 30px; border-radius: 50%; background: var(--navy); color: var(--gold); font-weight: 700; font-size: 14px; display: flex; align-items: center; justify-content: center; flex: none; }
+  .av { width: 46px; height: 46px; border-radius: 50%; background: var(--navy); color: var(--gold); font-weight: 800; font-size: 16px; display: flex; align-items: center; justify-content: center; flex: none; letter-spacing: .02em; }
+  .grid { display: grid; gap: 14px; }
+  .g2 { grid-template-columns: repeat(2, 1fr); } .g3 { grid-template-columns: repeat(3, 1fr); } .g4 { grid-template-columns: repeat(4, 1fr); }
+  .chip { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: var(--sky); color: var(--navy); }
+  .chip.g { background: var(--gold-soft); color: #7a5200; } .chip.t { background: var(--teal-soft); color: #075f5f; } .chip.r { background: var(--red-soft); color: var(--red); }
+  .note { background: var(--panel); border-left: 4px solid var(--gold); border-radius: 0 8px 8px 0; padding: 11px 16px; font-size: 13.5px; line-height: 1.5; }
+  .note b { color: var(--ink); }
+  .split { display: grid; gap: 30px; flex: 1; min-height: 0; margin-bottom: 14px; }
+  .wash { background: linear-gradient(#fafbfe, #f2f5fb); border: 1px solid var(--line); border-radius: 14px; padding: 22px 28px 14px; }
+  .diagram { display: block; width: 100%; height: auto; }
+  .legend { display: flex; gap: 26px; font-size: 12px; margin-top: 8px; }
+  .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 8px; vertical-align: -1px; }
+  .pts { display: flex; flex-direction: column; gap: 18px; }
+  .pts .pt { border-left: 4px solid var(--gold); padding-left: 18px; }
+  .pts .pt h3 { font-size: 19px; color: var(--ink); }
+  .pts .pt p { font-size: 14px; line-height: 1.5; margin-top: 4px; }
+
+  /* ── SVG diagram styles (labels are <text>, so they stay editable) ── */
+  .dg .box { fill: var(--sky); stroke: var(--navy); stroke-width: 1.5; }
+  .dg .box.gate { fill: var(--gold-soft); stroke: var(--gold2); stroke-width: 2; }
+  .dg .box.ext { fill: #f1f3f5; stroke: var(--mute); stroke-dasharray: 5 4; }
+  .dg .box.solid { fill: var(--navy); stroke: var(--navy); }
+  .dg .lbl { font: 700 17px var(--font); fill: var(--ink); text-anchor: middle; }
+  .dg .lbl.inv { fill: #fff; }
+  .dg .sub { font: 400 12.5px var(--font); fill: var(--body); text-anchor: middle; }
+  .dg .sub.inv { fill: #c9d5f0; }
+  .dg .arr { stroke: var(--navy); stroke-width: 2; fill: none; }
+  .dg .ring { stroke: var(--line); stroke-width: 3; fill: none; }
+  .dg .loop { stroke: var(--mute); stroke-width: 1.5; fill: none; stroke-dasharray: 6 5; }
+  .dg .cap { font: 600 11px var(--font); fill: var(--mute); text-anchor: middle; letter-spacing: .08em; text-transform: uppercase; }
+  .dg .head { fill: var(--navy); }
+
+  /* ── SVG charts: direct labels, one series in the accent ── */
+  .chart { display: block; width: 100%; height: auto; }
+  .chart .bar { fill: var(--line); } .chart .bar.hi { fill: var(--navy); }
+  .chart .val { font: 800 22px var(--font); fill: var(--ink); text-anchor: middle; }
+  .chart .cat { font: 600 13px var(--font); fill: var(--body); text-anchor: middle; }
+  .chart .base { stroke: var(--mute); stroke-width: 1.5; }
+  .chart .gl { stroke: var(--line); stroke-dasharray: 3 5; }
+  .chart .ax { font: 400 11px var(--font); fill: var(--mute); text-anchor: end; }
+  .chart .ln { fill: none; stroke: var(--navy); stroke-width: 3; stroke-linejoin: round; }
+  .chart .area { fill: var(--gold-wash); }
+  .chart .dot { fill: #fff; stroke: var(--navy); stroke-width: 2.5; }
+  .chart .dot.hi { fill: var(--gold); }
+  .chart .ann { font: 700 12px var(--font); fill: var(--blue); text-anchor: middle; }
+  .chart .end { font: 800 20px var(--font); fill: var(--navy); }
+
+  /* ── title-hero ── */
+  .s-title { padding: 0; flex-direction: row; background: radial-gradient(1200px 700px at 85% 30%, var(--navy-hi) 0%, var(--navy) 55%, var(--navy-lo) 100%); }
+  .s-title::before { display: none; }
+  .s-title .l { width: 470px; flex: none; color: #fff; padding: 64px 0 34px 56px; display: flex; flex-direction: column; position: relative; z-index: 2; }
+  .s-title .kicker, .s-cover .kicker, .s-ask .kicker { color: var(--gold); }
+  .s-title h1 { color: #fff; font-size: 96px; line-height: .95; margin-top: 20px; letter-spacing: -.04em; }
+  .s-title .v { margin-top: 14px; font-size: 24px; font-weight: 600; color: var(--gold); letter-spacing: -.01em; }
+  .s-title .l p { margin-top: 18px; font-size: 15px; line-height: 1.55; color: #c9d5f0; max-width: 380px; }
+  .s-title .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 26px; max-width: 390px; }
+  .s-title .stats div { background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.14); border-radius: 10px; padding: 11px 14px; }
+  .s-title .stats b { display: block; font-size: 28px; color: #fff; letter-spacing: -.02em; line-height: 1; }
+  .s-title .stats span { display: block; font-size: 11px; color: #aebde0; margin-top: 5px; line-height: 1.3; }
+  .s-title .by { margin-top: auto; padding-top: 14px; font-size: 11.5px; color: #8fa1c9; letter-spacing: .04em; }
+  .s-title .r { flex: 1; position: relative; perspective: 1800px; }
+  .s-title .r .back { position: absolute; width: 560px; height: 402px; left: 300px; top: 300px; transform: rotateY(-16deg) rotateX(6deg); opacity: .95; }
+  .s-title .r .front { position: absolute; width: 760px; height: 476px; left: 36px; top: 74px; transform: rotateY(-16deg) rotateX(6deg) rotateZ(-.5deg); transform-origin: left center; }
+  .s-title .r .tag { position: absolute; z-index: 3; background: #fff; color: var(--navy); font-size: 12px; font-weight: 700; padding: 7px 12px; border-radius: 8px; box-shadow: 0 10px 24px rgba(0,0,0,.35); display: flex; gap: 8px; align-items: center; }
+  .s-title .r .tag i { width: 8px; height: 8px; border-radius: 50%; background: var(--gold); }
+
+  /* ── title-plain ── */
+  .s-cover { padding: 0; background: radial-gradient(1100px 700px at 92% 8%, var(--navy-hi) 0%, var(--navy) 55%, var(--navy-lo) 100%); }
+  .s-cover::before { display: none; }
+  .s-cover .rings { position: absolute; right: -170px; top: -170px; width: 640px; height: 640px; border-radius: 50%; border: 1px solid rgba(255,255,255,.09); box-shadow: 0 0 0 90px rgba(255,255,255,.025), 0 0 0 180px rgba(255,255,255,.018); }
+  .slide.active > .rings { animation: none; }
+  .s-cover .in { flex: 1; display: flex; flex-direction: column; padding: 84px 96px 0; position: relative; z-index: 2; }
+  .s-cover h1 { color: #fff; font-size: 62px; line-height: 1.04; letter-spacing: -.03em; margin-top: 22px; max-width: 900px; }
+  .s-cover .v { margin-top: 18px; font-size: 22px; font-weight: 600; color: var(--gold); max-width: 820px; line-height: 1.3; }
+  .s-cover .in > p { margin-top: 16px; font-size: 16px; line-height: 1.55; color: #c9d5f0; max-width: 700px; }
+  .s-cover .by { margin-top: auto; display: flex; gap: 56px; border-top: 1px solid rgba(255,255,255,.18); padding: 18px 0 40px; font-size: 12px; color: #8fa1c9; }
+  .s-cover .by b { display: block; color: #fff; font-size: 14px; margin-bottom: 3px; }
+
+  /* ── agenda ── */
+  .agenda { display: flex; flex-direction: column; gap: 10px; flex: 1; justify-content: center; margin-bottom: 14px; }
+  .agenda .a { display: grid; grid-template-columns: 56px 1fr 140px; gap: 20px; align-items: center; padding: 14px 22px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+  .agenda .a .n { font-size: 28px; font-weight: 800; color: var(--mute); letter-spacing: -.02em; }
+  .agenda .a h3 { font-size: 19px; color: var(--ink); }
+  .agenda .a p { font-size: 13px; margin-top: 3px; line-height: 1.4; }
+  .agenda .a .t { font-size: 12px; color: var(--mute); text-align: right; }
+  .agenda .a.cur { background: var(--gold-wash); border: 2px solid var(--gold); }
+  .agenda .a.cur .n { color: var(--navy); }
+
+  /* ── section-break (dark) ── */
+  .s-sec .in { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 0 56px; }
+  .s-sec .secn { font-size: 150px; font-weight: 800; line-height: .9; color: var(--gold); letter-spacing: -.05em; margin-bottom: 20px; }
+  .s-sec h1 { font-size: 44px; line-height: 1.12; max-width: 920px; letter-spacing: -.02em; }
+  .s-sec .lede { font-size: 17px; max-width: 760px; margin-top: 14px; }
+  .s-sec .next { display: flex; gap: 10px; margin-top: 30px; }
+  .s-sec .next .chip { background: rgba(255,255,255,.08); color: #dbe3f5; border: 1px solid rgba(255,255,255,.16); }
+
+  /* ── exec-summary ── */
+  .exec { display: grid; grid-template-columns: 430px 1fr; gap: 26px; flex: 1; min-height: 0; margin-bottom: 14px; }
+  .exec .ans { background: var(--navy); border-radius: 14px; padding: 26px 28px; display: flex; flex-direction: column; }
+  .exec .ans .tg { color: var(--gold); }
+  .exec .ans h3 { font-size: 25px; line-height: 1.25; color: #fff; margin-top: 4px; letter-spacing: -.01em; }
+  .exec .ans p { font-size: 14.5px; line-height: 1.55; color: #c9d5f0; margin-top: 14px; }
+  .exec .ans .ask { margin-top: auto; border-top: 1px solid rgba(255,255,255,.2); padding-top: 14px; font-size: 13.5px; line-height: 1.5; color: #fff; }
+  .exec .ans .ask b { color: var(--gold); }
+  .exec .why { display: flex; flex-direction: column; gap: 11px; justify-content: center; }
+  .exec .w { display: grid; grid-template-columns: 30px 1fr auto; gap: 14px; align-items: start; padding: 13px 18px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+  .exec .w h3 { font-size: 15.5px; color: var(--ink); line-height: 1.3; }
+  .exec .w p { font-size: 12.5px; line-height: 1.45; margin-top: 3px; }
+  .exec .w .ref { font-size: 11px; color: var(--blue); font-weight: 700; white-space: nowrap; padding-top: 3px; }
+
+  /* ── scqa ── */
+  .scqa { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; flex: 1; min-height: 0; margin-bottom: 14px; }
+  .scqa .s { position: relative; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 20px; display: flex; flex-direction: column; }
+  .scqa .s .ltr { font-size: 56px; font-weight: 800; color: #c3cee3; line-height: 1; letter-spacing: -.03em; }
+  .scqa .s .tg { margin-top: 12px; }
+  .scqa .s h3 { font-size: 17px; color: var(--ink); line-height: 1.3; }
+  .scqa .s p { font-size: 13px; line-height: 1.5; margin-top: 8px; }
+  .scqa .s.hi { background: var(--gold-wash); border: 2px solid var(--gold); }
+  .scqa .s.hi .ltr { color: var(--gold2); }
+  .scqa .s:not(:last-child)::after { content: ""; position: absolute; right: -17px; top: 50%; margin-top: -7px; border-left: 11px solid var(--navy); border-top: 7px solid transparent; border-bottom: 7px solid transparent; }
+
+  /* ── statement ── */
+  .s-stmt .in { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 0 64px; }
+  .s-stmt h1 { font-size: 50px; line-height: 1.14; letter-spacing: -.025em; max-width: 1020px; margin-top: 18px; }
+  .s-stmt .lede { font-size: 18px; max-width: 820px; margin-top: 22px; line-height: 1.5; }
+
+  /* ── three-columns ── */
+  .gapc { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; flex: 1; min-height: 0; margin-bottom: 14px; }
+  .gapc .col { display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  .gapc .vis { height: 232px; flex: none; position: relative; overflow: hidden; border-bottom: 1px solid var(--line); background: #fff; }
+  .gapc .tx { padding: 16px 20px; display: flex; flex-direction: column; flex: 1; }
+  .gapc h3 { font-size: 18px; color: var(--ink); line-height: 1.25; }
+  .gapc p { font-size: 13.5px; line-height: 1.5; margin-top: 7px; }
+  .gapc .art { margin-top: auto; font-size: 12.5px; color: var(--ink); border-top: 1px solid var(--line); padding-top: 10px; }
+  .gapc .badge { position: absolute; left: 12px; top: 12px; z-index: 2; }
+
+  /* ── before-after ── */
+  .ba { display: grid; grid-template-columns: 1fr 64px 1fr; flex: 1; min-height: 0; margin-bottom: 14px; }
+  .ba .side { border-radius: 14px; padding: 18px 24px 8px; border: 1px solid var(--line); background: var(--panel); display: flex; flex-direction: column; }
+  .ba .side.af { background: var(--gold-wash); border: 2px solid var(--gold); }
+  .ba .hd { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .ba .hd h3 { font-size: 19px; color: var(--ink); }
+  .ba .row { display: grid; grid-template-columns: 118px 1fr; gap: 14px; padding: 13px 0; border-top: 1px solid var(--line); flex: 1; align-items: center; }
+  .ba .row b { font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--mute); }
+  .ba .row span { font-size: 14.5px; line-height: 1.45; color: var(--ink); }
+  .ba .mid { display: flex; align-items: center; justify-content: center; }
+  .ba .mid i { width: 38px; height: 38px; border-radius: 50%; background: var(--navy); position: relative; }
+  .ba .mid i::after { content: ""; position: absolute; left: 15px; top: 12px; border-left: 12px solid var(--gold); border-top: 7px solid transparent; border-bottom: 7px solid transparent; }
+
+  /* ── icon-rows ── */
+  .irows { display: grid; grid-template-columns: 1fr 1fr; column-gap: 40px; flex: 1; align-content: center; margin-bottom: 14px; }
+  .ir { display: grid; grid-template-columns: 52px 1fr; gap: 18px; align-items: start; padding: 18px 0; border-top: 1px solid var(--line); }
+  .ir .ic { width: 52px; height: 52px; border-radius: 50%; background: var(--navy); display: flex; align-items: center; justify-content: center; }
+  .ir .ic svg { width: 26px; height: 26px; stroke: var(--gold); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .ir h3 { font-size: 17px; color: var(--ink); line-height: 1.3; }
+  .ir p { font-size: 13.5px; line-height: 1.5; margin-top: 4px; }
+  .ir.hi .ic { background: var(--gold); } .ir.hi .ic svg { stroke: var(--navy); }
+
+  /* ── chevron-chain ── */
+  .chev { display: flex; gap: 6px; }
+  .chev .cv { flex: 1; min-width: 0; background: var(--sky); padding: 22px 38px 22px 46px; min-height: 168px; clip-path: polygon(0 0, calc(100% - 26px) 0, 100% 50%, calc(100% - 26px) 100%, 0 100%, 26px 50%); }
+  .chev .cv:first-child { padding-left: 24px; clip-path: polygon(0 0, calc(100% - 26px) 0, 100% 50%, calc(100% - 26px) 100%, 0 100%); }
+  .chev .cv .tg { color: var(--navy); opacity: .7; }
+  .chev .cv h3 { font-size: 17px; color: var(--ink); line-height: 1.25; }
+  .chev .cv p { font-size: 12.5px; line-height: 1.45; margin-top: 6px; }
+  .chev .cv.hi { background: var(--gold); }
+
+  /* ── swimlane ── */
+  .lanes { display: grid; grid-template-columns: 150px repeat(5, 1fr); grid-template-rows: 38px repeat(3, 1fr); flex: 1; min-height: 0; margin-bottom: 14px; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  .lanes .h { background: var(--navy); color: #fff; font-size: 10.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; display: flex; align-items: center; padding: 0 12px; grid-row: 1; }
+  .lanes .ln { grid-column: 1 / -1; border-top: 1px solid var(--line); padding: 0 14px; display: flex; align-items: center; font-size: 14px; font-weight: 700; color: var(--ink); background: linear-gradient(90deg, var(--panel) 0 150px, #fff 150px); }
+  .lanes .act { align-self: center; margin: 0 8px; background: #fff; border: 1.5px solid var(--navy); border-radius: 9px; padding: 8px 10px; z-index: 1; display: grid; grid-template-columns: 22px 1fr; gap: 8px; }
+  .lanes .act .num { width: 22px; height: 22px; font-size: 11px; }
+  .lanes .act h4 { font-size: 13px; color: var(--ink); line-height: 1.25; }
+  .lanes .act p { font-size: 11.5px; line-height: 1.35; margin-top: 2px; }
+  .lanes .act.hi { background: var(--gold-wash); border: 2px solid var(--gold2); }
+
+  /* ── annotated-screen, numbered-list: see Callout pins ── */
+  .gate-list { display: flex; flex-direction: column; gap: 10px; }
+  .gate-list .g { display: grid; grid-template-columns: 30px 1fr; gap: 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+  .gate-list .g.hi { background: var(--gold-wash); border-color: var(--gold); }
+  .gate-list h3 { font-size: 14.5px; color: var(--ink); }
+  .gate-list p { font-size: 12px; line-height: 1.42; margin-top: 3px; }
+
+  /* ── bento ── */
+  .bento { display: grid; grid-template-columns: 1.25fr 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 12px; flex: 1; min-height: 0; margin-bottom: 12px; }
+  .tile { position: relative; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); background: #fff; display: flex; flex-direction: column; }
+  .tile .im { flex: 1; min-height: 0; overflow: hidden; background: #f7f9fc; }
+  .tile .cap { flex: none; padding: 10px 14px 11px; border-top: 1px solid var(--line); background: #fff; }
+  .tile .cap h3 { font-size: 14.5px; color: var(--ink); }
+  .tile .cap p { font-size: 11.5px; line-height: 1.38; margin-top: 2px; }
+  .tile .cap .tg { margin-bottom: 2px; }
+  .tile.big { grid-row: span 2; }
+
+  /* ── spotlight and every dark slide ── */
+  .dark { background: radial-gradient(900px 600px at 30% 50%, #14234d 0%, var(--night) 70%); color: #c6d1ec; }
+  .dark .kicker { color: var(--gold); } .dark h1 { color: #fff; } .dark h1 em { color: var(--gold); } .dark .lede { color: #aab8d8; }
+  .dark footer { border-top-color: rgba(255,255,255,.12); color: #8794b5; } .dark footer .pg { color: var(--gold); }
+  .gstage { display: grid; grid-template-columns: 790px 1fr; gap: 28px; flex: 1; min-height: 0; margin-bottom: 14px; }
+  .gstage .main { position: relative; }
+  .gstage .main > .win { position: absolute; inset: 0; }
+  .gstage .main > .win.inset { inset: auto; right: -18px; bottom: -8px; width: 300px; height: 200px; z-index: 3; border: 2px solid var(--gold); }
+  .gside { display: flex; flex-direction: column; gap: 12px; }
+  .gside .k { display: flex; gap: 10px; }
+  .gside .k div { flex: 1; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); border-radius: 10px; padding: 10px 12px; }
+  .gside .k b { display: block; font-size: 30px; color: #fff; letter-spacing: -.02em; line-height: 1; }
+  .gside .k span { font-size: 11px; color: #9fb0d6; }
+  .gside .pt { border-left: 3px solid var(--gold); padding: 2px 0 2px 12px; }
+  .gside .pt h3 { font-size: 15px; color: #fff; }
+  .gside .pt p { font-size: 12.5px; line-height: 1.45; margin-top: 3px; color: #aab8d8; }
+
+  /* ── split-image ── */
+  .s-bleed { padding-right: 624px; }
+  .s-bleed .img { position: absolute; top: 0; right: 0; bottom: 0; width: 580px; overflow: hidden; }
+  .slide.active > .img { animation: none; }
+  .s-bleed .img .ph { border-left: 1px solid var(--line); }
+  .s-bleed .img .cap { position: absolute; left: 20px; right: 20px; bottom: 20px; background: rgba(0,22,64,.86); color: #fff; font-size: 12px; line-height: 1.4; padding: 10px 14px; border-radius: 8px; }
+  .s-bleed .pts { margin: auto 0; padding-bottom: 14px; }
+
+  /* ── big-number ── */
+  .claim { display: grid; grid-template-columns: 1.05fr 1fr; gap: 44px; flex: 1; align-items: center; margin-bottom: 14px; }
+  .claim .big { font-size: 160px; font-weight: 800; color: var(--navy); letter-spacing: -.05em; line-height: .9; }
+  .claim .big sup { font-size: 64px; color: var(--gold2); vertical-align: top; position: relative; top: 16px; }
+  .claim .say { font-size: 18px; line-height: 1.45; color: var(--ink); margin-top: 10px; max-width: 520px; }
+  .dayb { margin-top: 22px; }
+  .dayb .bar { display: flex; height: 34px; border-radius: 8px; overflow: hidden; font-size: 12px; font-weight: 700; }
+  .dayb .bar div { display: flex; align-items: center; padding: 0 12px; white-space: nowrap; }
+  .dayb .bar .a { background: var(--navy); color: #fff; }
+  .dayb .bar .b { flex: 1; background: var(--line); color: var(--body); }
+  .dayb .sc { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--mute); margin-top: 5px; }
+
+  /* ── metric-panel ── */
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .kpi { border: 1px solid var(--line); border-radius: 12px; padding: 26px 22px 22px; min-height: 260px; background: #fff; display: flex; flex-direction: column; }
+  .kpi .n { font-size: 50px; font-weight: 800; color: var(--navy); letter-spacing: -.04em; line-height: 1; }
+  .kpi .n small { font-size: 20px; color: var(--mute); font-weight: 700; margin-left: 4px; letter-spacing: 0; }
+  .kpi h3 { font-size: 15px; color: var(--ink); margin-top: 14px; }
+  .kpi p { font-size: 12.5px; line-height: 1.45; margin-top: 4px; }
+  .kpi .chip { align-self: flex-start; margin-top: 14px; }
+  .kpi.hi { border: 2px solid var(--gold); background: var(--gold-wash); }
+
+  /* ── facts-row ── */
+  .facts { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; }
+  .fact { background: var(--panel); border: 1px solid var(--line); border-top: 4px solid var(--gold); border-radius: 10px; padding: 12px 14px; }
+  .fact .n { font-size: 40px; font-weight: 800; color: var(--navy); letter-spacing: -.03em; line-height: 1; }
+  .fact .t { font-size: 12.5px; line-height: 1.35; margin-top: 5px; }
+
+  /* ── quote ── */
+  .qt { display: grid; grid-template-columns: 1fr 330px; gap: 48px; flex: 1; align-items: center; margin-bottom: 14px; }
+  .qt blockquote { position: relative; padding-left: 70px; }
+  .qt blockquote::before { content: "\201C"; position: absolute; left: 0; top: -34px; font-size: 150px; line-height: 1; color: var(--gold); font-weight: 800; }
+  .qt blockquote p { font-size: 26px; line-height: 1.4; color: var(--ink); font-weight: 600; letter-spacing: -.01em; }
+  .qt .who { margin-top: 24px; display: flex; align-items: center; gap: 14px; }
+  .qt .who b { display: block; color: var(--ink); font-size: 15px; }
+  .qt .who span { font-size: 12.5px; color: var(--mute); }
+  .qt .ctx { display: flex; flex-direction: column; gap: 12px; }
+
+  /* ── comparison-table ── */
+  table.t { width: 100%; border-collapse: collapse; }
+  table.t th { text-align: left; font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--blue); padding: 0 12px 7px; border-bottom: 2px solid var(--navy); }
+  table.t td { font-size: 14px; padding: 11px 12px; border-bottom: 1px solid var(--line); line-height: 1.35; vertical-align: top; }
+  table.t td:first-child { color: var(--ink); font-weight: 600; width: 26%; }
+  table.t tr.hi td { background: var(--gold-wash); }
+  table.t.roomy-t td { font-size: 15px; padding: 18px 14px; }
+  table.t code, .tools code { font-family: var(--mono); font-size: 11.5px; background: var(--panel); padding: 2px 7px; border-radius: 5px; color: var(--ink); border: 1px solid var(--line); }
+
+  /* ── option-cards ── */
+  .opts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; flex: 1; min-height: 0; margin-bottom: 14px; }
+  .opt { border: 1px solid var(--line); border-radius: 14px; background: var(--panel); padding: 20px 22px 16px; display: flex; flex-direction: column; }
+  .opt .hd { display: flex; justify-content: space-between; align-items: center; min-height: 24px; }
+  .opt .hd .tg { margin: 0; }
+  .opt h3 { font-size: 21px; color: var(--ink); margin-top: 8px; line-height: 1.25; }
+  .opt > p { font-size: 14px; line-height: 1.5; margin-top: 6px; }
+  .opt ul { list-style: none; margin-top: 18px; display: flex; flex-direction: column; gap: 11px; }
+  .opt li { font-size: 14px; line-height: 1.4; padding-left: 22px; position: relative; }
+  .opt li.pro::before { content: "✓"; color: var(--green); font-weight: 800; position: absolute; left: 0; }
+  .opt li.con::before { content: "×"; color: var(--red); font-weight: 800; position: absolute; left: 1px; font-size: 17px; line-height: 1.05; }
+  .opt .cost { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; gap: 12px; font-size: 12.5px; }
+  .opt .cost b { color: var(--ink); }
+  .opt.rec { background: #fff; border: 2px solid var(--gold); }
+
+  /* ── matrix-2x2 ── */
+  .mxw { display: grid; grid-template-columns: 640px 1fr; gap: 40px; flex: 1; min-height: 0; margin-bottom: 14px; }
+  .mx { position: relative; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 6px; margin: 0 0 28px 34px; }
+  .mx .q { background: var(--panel); border-radius: 10px; padding: 12px 14px; }
+  .mx .q.hi { background: var(--gold-wash); box-shadow: inset 0 0 0 2px var(--gold); }
+  .mx .q h3 { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--blue); }
+  .mx .q p { font-size: 12px; margin-top: 3px; line-height: 1.4; max-width: 240px; }
+  .mx .ax { position: absolute; font-size: 10.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--mute); white-space: nowrap; }
+  .mx .ax.x { left: 0; right: 0; bottom: -24px; text-align: center; }
+  .mx .ax.y { left: -20px; top: 50%; transform: translate(-50%, -50%) rotate(-90deg); }
+  .mx .it { position: absolute; transform: translate(-6px, -50%); display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: var(--ink); background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px 4px 6px; white-space: nowrap; z-index: 1; }
+  .mx .it i { width: 10px; height: 10px; border-radius: 50%; background: var(--navy); flex: none; }
+  .mx .it.hi { background: var(--gold); border-color: var(--gold2); }
+
+  /* ── timeline ── */
+  .tl { position: relative; height: 430px; margin: auto 0; flex: none; }
+  .tl .axis { position: absolute; left: 0; right: 0; top: 214px; height: 4px; border-radius: 2px; background: linear-gradient(90deg, #9fb3d9, var(--navy)); }
+  .tl .axis::after { content: ""; position: absolute; right: 0; top: -5px; border-left: 12px solid var(--navy); border-top: 7px solid transparent; border-bottom: 7px solid transparent; }
+  .tl .m { position: absolute; top: 0; height: 430px; width: 226px; }
+  .tl .m .dot { position: absolute; left: 50%; top: 208px; width: 15px; height: 15px; margin-left: -7.5px; border-radius: 50%; background: var(--gold); border: 3px solid var(--navy); }
+  .tl .m .stem { position: absolute; left: 50%; width: 1.5px; background: var(--line); }
+  .tl .m.up .stem { top: 198px; height: 18px; } .tl .m.dn .stem { top: 217px; height: 14px; }
+  .tl .m .c { position: absolute; left: 0; right: 0; background: #fff; border: 1px solid var(--line); border-radius: 9px; padding: 10px 12px; box-shadow: 0 6px 16px -8px rgba(0,32,91,.25); }
+  .tl .m.up .c { bottom: 238px; } .tl .m.dn .c { top: 236px; }
+  .tl .m .d { font-size: 10px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--blue); }
+  .tl .m h4 { font-size: 13.5px; color: var(--ink); margin-top: 2px; line-height: 1.25; }
+  .tl .m p { font-size: 11.5px; line-height: 1.4; margin-top: 4px; }
+  .tl .m .th { height: 62px; margin: -10px -12px 8px; border-radius: 9px 9px 0 0; overflow: hidden; border-bottom: 1px solid var(--line); }
+  .tl .m.cur .c { background: var(--navy); border-color: var(--navy); }
+  .tl .m.cur h4, .tl .m.cur p { color: #fff; } .tl .m.cur .d { color: var(--gold); }
+
+  /* ── roadmap ── */
+  .rm { display: grid; grid-template-columns: 170px repeat(4, 1fr); grid-template-rows: 36px repeat(4, 1fr); flex: 1; min-height: 0; margin-bottom: 14px; }
+  .rm .h { grid-row: 1; font-size: 10.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--blue); display: flex; align-items: center; padding: 0 12px; border-bottom: 2px solid var(--navy); }
+  .rm .h.now { color: var(--navy); background: var(--gold-soft); border-radius: 8px 8px 0 0; }
+  .rm .ws { grid-column: 1 / -1; border-bottom: 1px solid var(--line); display: flex; align-items: center; padding: 0 12px; font-size: 14px; font-weight: 700; color: var(--ink); }
+  .rm .b { align-self: center; margin: 0 6px; background: var(--sky); border-radius: 8px; padding: 8px 12px; z-index: 1; }
+  .rm .b h4 { font-size: 13px; color: var(--ink); line-height: 1.25; }
+  .rm .b p { font-size: 11.5px; margin-top: 2px; line-height: 1.35; }
+  .rm .b.hi { background: var(--gold); }
+  .rm .b.ext { background: #fff; border: 1.5px dashed var(--mute); }
+
+  /* ── code-panel ── */
+  .tree { background: #0f172a; border-radius: 12px; padding: 20px; font-family: var(--mono); font-size: 12.5px; line-height: 2.05; color: #cbd5e1; box-shadow: 0 18px 40px -14px rgba(0,0,0,.5); }
+  .tree .in1 { padding-left: 2ch; }
+  .tree .h { color: #7dd3fc; } .tree .c { color: #8291a8; } .tree .y { color: var(--gold); } .tree .gr { color: #86efac; }
+  .tree .ti { font-family: var(--font); font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: #94a3b8; font-weight: 700; margin-bottom: 8px; display: flex; gap: 6px; align-items: center; }
+  .tree .ti i { width: 9px; height: 9px; border-radius: 50%; background: #ff5f57; }
+  .tree .ti i:nth-child(2) { background: #febc2e; } .tree .ti i:nth-child(3) { background: #28c840; margin-right: 8px; }
+  .roomy .card { padding: 20px; } .roomy .card li { font-size: 13.5px; line-height: 1.5; margin-top: 10px; } .roomy .card h3 { margin-bottom: 4px; font-size: 16.5px; }
+
+  /* ── checklist-path ── */
+  .ok { display: flex; flex-direction: column; gap: 10px; }
+  .ok div { display: flex; gap: 12px; align-items: center; background: var(--panel); border: 1px solid var(--line); border-radius: 9px; padding: 15px 16px; font-size: 15px; color: var(--ink); }
+  .ok div::before { content: "✓"; width: 22px; height: 22px; border-radius: 50%; background: var(--green); color: #fff; font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center; flex: none; }
+  .path { display: flex; flex-direction: column; position: relative; }
+  .path .st { display: grid; grid-template-columns: 44px 1fr; gap: 16px; padding-bottom: 36px; position: relative; }
+  .path .st::after { content: ""; position: absolute; left: 21px; top: 44px; bottom: 0; width: 2px; background: repeating-linear-gradient(var(--line) 0 6px, transparent 6px 11px); }
+  .path .st:last-child::after { display: none; }
+  .path .st .num { width: 44px; height: 44px; font-size: 18px; }
+  .path .st.go .num { background: var(--gold); color: var(--navy); }
+  .path h3 { font-size: 19px; color: var(--ink); margin-top: 2px; }
+  .path p { font-size: 14.5px; line-height: 1.5; margin-top: 3px; }
+
+  /* ── team ── */
+  .team { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .person { border: 1px solid var(--line); border-radius: 12px; padding: 18px; background: var(--panel); }
+  .person .av { width: 54px; height: 54px; font-size: 18px; }
+  .person h3 { font-size: 16px; color: var(--ink); margin-top: 12px; }
+  .person .role { font-size: 10.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--blue); margin-top: 3px; }
+  .person p { font-size: 12.5px; line-height: 1.45; margin-top: 8px; }
+  .person.hi { background: var(--gold-wash); border: 2px solid var(--gold); }
+
+  /* ── the-ask ── */
+  .s-ask { background: radial-gradient(1000px 600px at 80% 20%, var(--navy-hi) 0%, var(--navy) 55%, var(--navy-lo) 100%); padding: 0; }
+  .s-ask::before { display: none; }
+  .s-ask .in { padding: 60px 72px 0; flex: 1; display: flex; flex-direction: column; position: relative; z-index: 2; }
+  .s-ask h1 { color: #fff; font-size: 46px; line-height: 1.1; max-width: 820px; margin-top: 16px; letter-spacing: -.02em; }
+  .s-ask .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; margin-top: 60px; }
+  .s-ask .st { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14); border-top: 4px solid var(--gold); border-radius: 12px; padding: 20px 22px 22px; }
+  .s-ask .st .n { font-size: 34px; font-weight: 800; color: var(--gold); letter-spacing: -.02em; line-height: 1; }
+  .s-ask .st h3 { color: #fff; font-size: 22px; margin-top: 12px; line-height: 1.25; }
+  .s-ask .st p { color: #c4d0ea; font-size: 15px; line-height: 1.55; margin-top: 10px; }
+  .s-ask .foot { margin-top: auto; padding: 16px 0 30px; color: #aab8d8; font-size: 15px; line-height: 1.5; border-top: 1px solid rgba(255,255,255,.2); }
+  .s-ask .foot b { color: var(--gold); }
+  .s-ask footer { border-top: 0; color: #8fa1c9; padding: 0 72px; background: transparent; }
+  .s-ask footer .pg { color: var(--gold); }
+  .s-ask .ghost { position: absolute; right: -90px; top: 250px; width: 620px; height: 446px; opacity: .10; transform: rotate(-8deg); z-index: 1; }
+  .slide.active > .ghost { animation: none; }
+
+  /* ── Progress bar ── */
+  #bar { position: fixed; left: 0; bottom: 0; height: 3px; background: var(--gold); transition: width .25s; }
+
+  @media print {
+    @page { size: 1280px 720px; margin: 0; }
+    html, body { overflow: visible; height: auto; background: #fff; }
+    #viewport { position: static; display: block; }
+    #stage { transform: none !important; width: 1280px; height: auto; }
+    .slide { display: flex !important; position: relative; width: 1280px; height: 720px; page-break-after: always; break-after: page; }
+    .slide > * { animation: none !important; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    #bar { display: none; }
+  }
+</style>
+</head>
+<body>
+<div id="viewport"><div id="stage">
+
+<!-- PATTERN title-hero | Openers | Product or programme opening with real screens: name, one-line promise, a paragraph, four proof stats, byline, two tilted screens with floating tags. -->
+<section class="slide s-title" data-pattern="title-hero">
+  <div class="l">
+    <div class="kicker">Incident Platform Team</div>
+    <h1>Beacon</h1>
+    <div class="v">One timeline. Every team.</div>
+    <p>A shared incident timeline where every team sees the same facts, in the same order, while the incident is still running.</p>
+    <div class="stats">
+      <div><b>340</b><span>engineers on call through Beacon</span></div>
+      <div><b>41%</b><span>faster time to a named owner</span></div>
+      <div><b>12</b><span>teams onboarded since June</span></div>
+      <div><b>0</b><span>new tools to learn on the bridge</span></div>
+    </div>
+    <div class="by">Example Team · Project Briefing · November 2026</div>
+  </div>
+  <div class="r">
+    <div class="win dk back"><div class="tb"><i></i><i></i><i></i><span>Service map</span></div><div class="shot"><div class="ph">Screenshot · secondary screen</div></div></div>
+    <div class="win front"><div class="tb"><i></i><i></i><i></i><span>INC-2041 Payments latency — Beacon</span></div><div class="shot"><div class="ph">Screenshot · the main product screen, demo data</div></div></div>
+    <div class="tag" style="left:612px;top:46px"><i></i>Runs in the tools teams already use</div>
+    <div class="tag" style="left:60px;top:578px"><i></i>Real screens · demo data</div>
+  </div>
+</section>
+
+<!-- PATTERN title-plain | Openers | Opening without product screens: kicker, title as the deck's promise, subtitle, one paragraph, presenter, date and classification. Board papers, strategy, policy, status. -->
+<section class="slide s-cover" data-pattern="title-plain">
+  <div class="rings"></div>
+  <div class="in">
+    <div class="kicker">Operational resilience · Q4 review</div>
+    <h1>One record for every incident, by April.</h1>
+    <div class="v">A funding decision for the Technology Risk Committee</div>
+    <p>Twelve teams already run their incidents through Beacon. This paper asks for two quarters to bring in the rest.</p>
+    <div class="by">
+      <div><b>Priya Kaur</b>Head of Incident Platform</div>
+      <div><b>18 November 2026</b>Technology Risk Committee</div>
+      <div><b>Internal</b>Classification</div>
+    </div>
+  </div>
+</section>
+
+<!-- PATTERN agenda | Openers | What the session covers and in which order, one row per part with its time; the current part highlighted. Long sessions, workshops, decks with section breaks. -->
+<section class="slide" data-pattern="agenda">
+  <div class="kicker">Today</div>
+  <h1>Four questions, <em>in the order the decision needs them.</em></h1>
+  <div class="body">
+    <div class="agenda">
+      <div class="a cur"><div class="n">01</div><div><h3>What goes wrong in an incident today</h3><p>Where time is lost between the first alert and a named owner.</p></div><div class="t">5 min</div></div>
+      <div class="a"><div class="n">02</div><div><h3>What Beacon changes</h3><p>The shared timeline, owners from the rota and reviews from the record.</p></div><div class="t">10 min</div></div>
+      <div class="a"><div class="n">03</div><div><h3>What it has achieved so far</h3><p>Results from 180 incidents across 12 teams since June.</p></div><div class="t">5 min</div></div>
+      <div class="a"><div class="n">04</div><div><h3>What we ask of this committee</h3><p>Funding, a sponsor and a date for every team to join.</p></div><div class="t">10 min</div></div>
+    </div>
+  </div>
+  <footer><span class="src">Technology Risk Committee · 18 November 2026</span><span class="pg">3</span></footer>
+</section>
+
+<!-- PATTERN section-break | Openers | Dark divider between parts of a long deck: big part number, the part's claim, one line, chips naming what follows. Also opens an appendix. -->
+<section class="slide dark s-sec" data-pattern="section-break">
+  <div class="in">
+    <div class="secn">02</div>
+    <div class="kicker">What Beacon changes</div>
+    <h1>Three changes, each removing a wait <em>that every incident has today.</em></h1>
+    <p class="lede">The next four slides show the screens incident leads use, on a demo incident.</p>
+    <div class="next"><span class="chip">One timeline</span><span class="chip">Owners from the rota</span><span class="chip">Reviews from the record</span></div>
+  </div>
+  <footer><span class="src">Part 2 of 4</span><span class="pg">4</span></footer>
+</section>
+
+<!-- PATTERN exec-summary | Openers | Answer first: the recommendation in a dark panel with the ask, beside four numbered reasons, each pointing to the slide that proves it. Decision papers, board and committee decks. -->
+<section class="slide" data-pattern="exec-summary">
+  <div class="kicker">Summary</div>
+  <h1>Extending Beacon is the fastest safe way <em>to one incident record for the bank.</em></h1>
+  <div class="body">
+    <div class="exec">
+      <div class="ans">
+        <div class="tg">Recommendation</div>
+        <h3>Fund the Beacon team for two more quarters and make it the default for severity 1 and 2.</h3>
+        <p>It reaches every team on call by April, at a third of the cost of the next option, with controls Operational Risk has already reviewed.</p>
+        <div class="ask"><b>The ask today:</b> approve the funding and name one executive sponsor.</div>
+      </div>
+      <div class="why">
+        <div class="w"><div class="num">1</div><div><h3>Owners are named 41% faster</h3><p>Median 11 minutes against 19 before, over 180 incidents.</p></div><span class="ref">Slide 7</span></div>
+        <div class="w"><div class="num">2</div><div><h3>Twelve teams already depend on it</h3><p>Daily use since June, 99.95% availability last quarter.</p></div><span class="ref">Slide 8</span></div>
+        <div class="w"><div class="num">3</div><div><h3>Controls are in place, not planned</h3><p>Signed decisions and an append-only record, reviewed in September.</p></div><span class="ref">Slide 9</span></div>
+        <div class="w"><div class="num">4</div><div><h3>Cheapest option that meets the need</h3><p>Four options costed with Finance; only this one lands this year.</p></div><span class="ref">Slide 10</span></div>
+      </div>
+    </div>
+  </div>
+  <footer><span class="src">Source: Beacon incident records June – October 2026; options paper, October 2026</span><span class="pg">5</span></footer>
+</section>
+
+<!-- PATTERN scqa | Openers | The argument in four steps (situation, complication, question, answer), the answer highlighted. Frames a decision or a strategy before the evidence. -->
+<section class="slide" data-pattern="scqa">
+  <div class="kicker">The case in one slide</div>
+  <h1>Incidents grew more connected; <em>the way we coordinate them did not.</em></h1>
+  <div class="body">
+    <div class="scqa">
+      <div class="s"><div class="ltr">S</div><div class="tg">Situation</div><h3>Most severe incidents now cross three or more teams</h3><p>Payments, identity and the network share services, so one fault pages many owners.</p></div>
+      <div class="s"><div class="ltr">C</div><div class="tg">Complication</div><h3>Each team works from its own chat and tickets</h3><p>Nobody sees the whole incident, and the first 19 minutes go on finding an owner.</p></div>
+      <div class="s"><div class="ltr">Q</div><div class="tg">Question</div><h3>How do we give every team the same facts at once?</h3><p>Without adding a tool to learn in the middle of an incident.</p></div>
+      <div class="s hi"><div class="ltr">A</div><div class="tg">Answer</div><h3>Make Beacon the record for every incident</h3><p>One timeline fed by the tools teams use today, with owners from the rota.</p></div>
+    </div>
+  </div>
+  <footer><span class="src">Source: severity 1 and 2 incident records, 2025 – 2026</span><span class="pg">6</span></footer>
+</section>
+
+<!-- PATTERN statement | Openers | One sentence on an open slide, for a speaker-led moment: the thesis, a turn in the story, the line to remember. Carries speaker notes. Use sparingly. -->
+<section class="slide s-stmt" data-pattern="statement">
+  <div class="in">
+    <div class="kicker">Why this matters</div>
+    <h1>The longest part of most incidents is not the fix. <em>It is finding out who should make it.</em></h1>
+    <p class="lede">In 2026, the median severity 1 incident waited 19 minutes for a named owner and 14 minutes for the fix that followed.</p>
+  </div>
+  <aside class="notes">Pause here. Ask the room how long they think the wait is before showing the numbers on the next slide.</aside>
+  <footer><span class="src">Source: severity 1 incident records, January – May 2026</span><span class="pg">7</span></footer>
+</section>
+
+<!-- PATTERN three-columns | Context and problem | The problem in three parts, each with a screen, a short explanation and its answer, closed by a summary line. -->
+<section class="slide" data-pattern="three-columns">
+  <div class="kicker">The gap</div>
+  <h1>Incidents are fixed by many teams at once. <em>Each of them is reading a different story.</em></h1>
+  <div class="body">
+    <div class="gapc">
+      <div class="col">
+        <div class="vis"><span class="chip badge">Facts</span><div class="ph">Screenshot · chat channel during an incident</div></div>
+        <div class="tx">
+          <h3>Updates scatter across chat, tickets and calls</h3>
+          <p>The person who joins at minute 40 rebuilds the story from scrollback before they can help.</p>
+          <div class="art"><b>Beacon:</b> one timeline every update is posted to.</div>
+        </div>
+      </div>
+      <div class="col">
+        <div class="vis"><span class="chip badge t">Ownership</span><div class="ph dk">Screenshot · service map</div></div>
+        <div class="tx">
+          <h3>Nobody is sure who owns the next step</h3>
+          <p>Three teams wait for each other because the dependency between their services is not written down anywhere.</p>
+          <div class="art"><b>Beacon:</b> the owner of every affected service, on the timeline.</div>
+        </div>
+      </div>
+      <div class="col">
+        <div class="vis"><span class="chip badge g">Learning</span><div class="ph">Screenshot · post-incident review</div></div>
+        <div class="tx">
+          <h3>Reviews start from memory</h3>
+          <p>A week later, the review argues about what happened instead of what to change.</p>
+          <div class="art"><b>Beacon:</b> the review is drafted from the timeline itself.</div>
+        </div>
+      </div>
+    </div>
+    <div class="note" style="margin-bottom:14px"><b>Beacon is the single record of an incident.</b> It is where updates land, where owners are named and where the review begins.</div>
+  </div>
+  <footer><span class="src">Screens: Beacon on a demo incident, November 2026</span><span class="pg">8</span></footer>
+</section>
+
+<!-- PATTERN before-after | Context and problem | Today against the future, row by row on the same aspects, the future side highlighted. Change programmes, process redesign, a new policy. -->
+<section class="slide" data-pattern="before-after">
+  <div class="kicker">What changes</div>
+  <h1>The same incident, run two ways: <em>four waits disappear.</em></h1>
+  <div class="body">
+    <div class="ba">
+      <div class="side">
+        <div class="hd"><h3>Today</h3><span class="chip r">19 min to an owner</span></div>
+        <div class="row"><b>Facts</b><span>Spread across a chat channel, two tickets and a bridge call.</span></div>
+        <div class="row"><b>Owner</b><span>Found by asking in chat until someone answers.</span></div>
+        <div class="row"><b>Customers</b><span>Status page written by hand after the fix.</span></div>
+        <div class="row"><b>Review</b><span>Rebuilt from memory a week later.</span></div>
+      </div>
+      <div class="mid"><i></i></div>
+      <div class="side af">
+        <div class="hd"><h3>With Beacon</h3><span class="chip t">11 min to an owner</span></div>
+        <div class="row"><b>Facts</b><span>One timeline that every update is posted to as it happens.</span></div>
+        <div class="row"><b>Owner</b><span>Named from the on-call rota when a service is affected.</span></div>
+        <div class="row"><b>Customers</b><span>Status page draft that follows the timeline.</span></div>
+        <div class="row"><b>Review</b><span>First draft written from the record in one click.</span></div>
+      </div>
+    </div>
+  </div>
+  <footer><span class="src">Source: incident records June – October 2026; median of severity 1 and 2</span><span class="pg">9</span></footer>
+</section>
+
+<!-- PATTERN icon-rows | Context and problem | Four to six principles, needs or benefits, each an icon, a short title and one sentence, in two columns; one highlighted. Principles, requirements, what users said. -->
+<section class="slide" data-pattern="icon-rows">
+  <div class="kicker">Design principles</div>
+  <h1>Six rules decided what Beacon does, <em>and what it leaves to other tools.</em></h1>
+  <div class="body">
+    <div class="irows">
+      <div class="ir"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><div><h3>Nothing waits for a person to type</h3><p>Alerts, pages and chat updates arrive on the timeline by themselves.</p></div></div>
+      <div class="ir hi"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></div><div><h3>Owners come from the rota</h3><p>Nobody types a name in, so nobody types the wrong one.</p></div></div>
+      <div class="ir"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg></div><div><h3>Decisions carry a name</h3><p>Rollback, failover and customer messages are signed entries.</p></div></div>
+      <div class="ir"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/></svg></div><div><h3>The record is never rewritten</h3><p>Corrections sit next to the original entry, both kept.</p></div></div>
+      <div class="ir"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1"/><path d="M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/></svg></div><div><h3>No new tool on the bridge</h3><p>Teams keep their chat, paging and ticket tools.</p></div></div>
+      <div class="ir"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></div><div><h3>Every review feeds the next one</h3><p>Trends by service show where the same fault keeps coming back.</p></div></div>
+    </div>
+  </div>
+  <footer><span class="src">Source: Beacon design principles, agreed with on-call leads, March 2026</span><span class="pg">10</span></footer>
+</section>
+
+<!-- PATTERN process-diagram | Process and flow | A flow or lifecycle as an inline SVG with a legend, the step that matters highlighted and out-of-scope steps dashed, then three cards. Where the work sits in a bigger flow. -->
+<section class="slide" data-pattern="process-diagram">
+  <div class="kicker">Where Beacon fits</div>
+  <h1>Beacon covers the coordination half of an incident: <em>record, own and review.</em></h1>
+  <p class="lede">Detection and fixing stay with the tools and teams that do them today. Beacon connects them and keeps the record.</p>
+  <div class="body">
+    <div class="wash" style="flex:1;display:flex;flex-direction:column;justify-content:center">
+      <svg class="diagram dg" viewBox="0 0 1190 210" role="img" aria-label="Detect, Record, Own, Fix and Review, with Review looping back to Detect">
+        <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path class="head" d="M0 0 L10 5 L0 10 z"/></marker></defs>
+        <rect class="box ext" x="0" y="20" width="190" height="110" rx="12"/>
+        <text class="lbl" x="95" y="70">Detect</text><text class="sub" x="95" y="94">Existing monitoring</text>
+        <rect class="box" x="250" y="20" width="190" height="110" rx="12"/>
+        <text class="lbl" x="345" y="70">Record</text><text class="sub" x="345" y="94">One shared timeline</text>
+        <rect class="box gate" x="500" y="20" width="190" height="110" rx="12"/>
+        <text class="lbl" x="595" y="70">Own</text><text class="sub" x="595" y="94">A named owner per step</text>
+        <rect class="box ext" x="750" y="20" width="190" height="110" rx="12"/>
+        <text class="lbl" x="845" y="70">Fix</text><text class="sub" x="845" y="94">Service teams</text>
+        <rect class="box" x="1000" y="20" width="190" height="110" rx="12"/>
+        <text class="lbl" x="1095" y="70">Review</text><text class="sub" x="1095" y="94">Drafted from the record</text>
+        <path class="arr" d="M192 75 H246" marker-end="url(#ah)"/><path class="arr" d="M442 75 H496" marker-end="url(#ah)"/>
+        <path class="arr" d="M692 75 H746" marker-end="url(#ah)"/><path class="arr" d="M942 75 H996" marker-end="url(#ah)"/>
+        <path class="loop" d="M1095 132 V176 H95 V136" marker-end="url(#ah)"/>
+        <text class="cap" x="595" y="200">Every review feeds the next detection rule</text>
+      </svg>
+      <div class="legend">
+        <span><i style="background:var(--sky);border:1.5px solid var(--navy)"></i>Beacon</span>
+        <span><i style="background:var(--gold-soft);border:1.5px solid var(--gold2)"></i>Decision a person makes in Beacon</span>
+        <span><i style="background:#f1f3f5;border:1.5px dashed var(--mute)"></i>Existing tools and teams</span>
+      </div>
+    </div>
+    <div class="grid g3" style="margin-top:16px;margin-bottom:14px">
+      <div class="card"><div class="tg">Before the fix</div><h3>Everyone starts from the same facts</h3><p>Alerts, updates and decisions land on one timeline as they happen.</p></div>
+      <div class="card"><div class="tg">During the fix</div><h3>Teams fix their own services</h3><p>Beacon does not replace runbooks or tooling. It tells each team what is theirs.</p></div>
+      <div class="card hi"><div class="tg">After the fix</div><h3>The review writes itself</h3><p>The timeline becomes the first draft. People spend the meeting on what to change.</p></div>
+    </div>
+  </div>
+  <footer><span class="src">Scope agreed with the Site Reliability and Service Desk leads, October 2026</span><span class="pg">11</span></footer>
+</section>
+
+<!-- PATTERN chevron-chain | Process and flow | Four or five stages as connected chevrons with one line each, the key stage highlighted, then three cards of detail. Compact executive view of a method or programme phases. -->
+<section class="slide" data-pattern="chevron-chain">
+  <div class="kicker">How a team joins</div>
+  <h1>A team goes from first call to running incidents in Beacon <em>in under three weeks.</em></h1>
+  <div class="body">
+    <div class="chev">
+      <div class="cv"><div class="tg">Day 1</div><h3>Kick-off call</h3><p>Agree which services and rota join first.</p></div>
+      <div class="cv"><div class="tg">Day 2</div><h3>One file per service</h3><p>Owner and runbook, checked on merge.</p></div>
+      <div class="cv hi"><div class="tg">Week 1</div><h3>Shadow incidents</h3><p>Beacon runs beside the old process on real incidents.</p></div>
+      <div class="cv"><div class="tg">Week 2</div><h3>Switch over</h3><p>The on-call lead signs the go-live.</p></div>
+      <div class="cv"><div class="tg">Week 3</div><h3>First review</h3><p>Drafted from the record, run by the team.</p></div>
+    </div>
+    <div class="grid g3" style="margin-top:22px;margin-bottom:14px">
+      <div class="card"><div class="tg">What the team gives</div><h3>Four hours in total</h3><p>One kick-off, one file per service and a go-live sign-off.</p></div>
+      <div class="card hi"><div class="tg">Why shadowing matters</div><h3>No incident runs on trust alone</h3><p>A week beside the old process shows the timeline is complete before anyone relies on it.</p></div>
+      <div class="card"><div class="tg">What the platform team gives</div><h3>A named onboarding lead</h3><p>On the bridge for the team's first two severity 1 incidents.</p></div>
+    </div>
+  </div>
+  <footer><span class="src">Source: onboarding records for 12 teams, June – November 2026</span><span class="pg">12</span></footer>
+</section>
+
+<!-- PATTERN swimlane | Process and flow | Steps across lanes for different actors or systems, numbered in order, the handoff that matters highlighted. When who-does-what and the handoffs are the claim. -->
+<section class="slide" data-pattern="swimlane">
+  <div class="kicker">Who does what</div>
+  <h1>Three roles, five stages: <em>the only handoff left is the one a person must sign.</em></h1>
+  <div class="body">
+    <div class="lanes">
+      <div class="h" style="grid-column:1">Role</div>
+      <div class="h" style="grid-column:2">Detect</div>
+      <div class="h" style="grid-column:3">Record</div>
+      <div class="h" style="grid-column:4">Own</div>
+      <div class="h" style="grid-column:5">Fix</div>
+      <div class="h" style="grid-column:6">Review</div>
+      <div class="ln" style="grid-row:2">Monitoring</div>
+      <div class="ln" style="grid-row:3">Incident lead</div>
+      <div class="ln" style="grid-row:4">Service team</div>
+      <div class="act" style="grid-column:2;grid-row:2"><div class="num">1</div><div><h4>Alert fires</h4><p>Posted to the timeline.</p></div></div>
+      <div class="act" style="grid-column:3;grid-row:3"><div class="num">2</div><div><h4>Opens the incident</h4><p>Severity confirmed.</p></div></div>
+      <div class="act hi" style="grid-column:4;grid-row:3"><div class="num">3</div><div><h4>Signs the owner</h4><p>From the rota, one click.</p></div></div>
+      <div class="act" style="grid-column:5;grid-row:4"><div class="num">4</div><div><h4>Fixes the service</h4><p>Updates post from chat.</p></div></div>
+      <div class="act" style="grid-column:6;grid-row:3"><div class="num">5</div><div><h4>Runs the review</h4><p>Draft from the record.</p></div></div>
+      <div class="act" style="grid-column:6;grid-row:4"><div class="num">6</div><div><h4>Closes actions</h4><p>In existing tickets.</p></div></div>
+    </div>
+  </div>
+  <footer><span class="src">Source: Beacon incident process, version 3, October 2026</span><span class="pg">13</span></footer>
+</section>
+
+<!-- PATTERN decision-tree | Process and flow | A decision drawn as branches that split on explicit questions and end in outcomes, as an inline SVG, with a summary line. Triage rules, eligibility, escalation paths. -->
+<section class="slide" data-pattern="decision-tree">
+  <div class="kicker">Triage</div>
+  <h1>One question decides how an incident runs: <em>are customers affected?</em></h1>
+  <div class="body">
+    <div class="wash" style="flex:1;display:flex;flex-direction:column;justify-content:center;margin-bottom:14px">
+      <svg class="diagram dg" viewBox="0 0 1190 370" role="img" aria-label="A new incident goes to the question whether customers are affected. Yes leads to severity 1 or 2 and a full bridge. No leads to severity 3 or 4 and the team queue.">
+        <defs><marker id="ah3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path class="head" d="M0 0 L10 5 L0 10 z"/></marker></defs>
+        <rect class="box" x="0" y="140" width="200" height="90" rx="12"/>
+        <text class="lbl" x="100" y="181">New incident</text><text class="sub" x="100" y="204">Alert or report</text>
+        <rect class="box gate" x="270" y="140" width="220" height="90" rx="12"/>
+        <text class="lbl" x="380" y="181">Customers affected?</text><text class="sub" x="380" y="204">Lead decides in 5 min</text>
+        <rect class="box" x="600" y="30" width="230" height="90" rx="12"/>
+        <text class="lbl" x="715" y="71">Severity 1 or 2</text><text class="sub" x="715" y="94">Owner named from the rota</text>
+        <rect class="box solid" x="930" y="30" width="260" height="90" rx="12"/>
+        <text class="lbl inv" x="1060" y="71">Full bridge</text><text class="sub inv" x="1060" y="94">Status page drafted, sponsor told</text>
+        <rect class="box" x="600" y="250" width="230" height="90" rx="12"/>
+        <text class="lbl" x="715" y="291">Severity 3 or 4</text><text class="sub" x="715" y="314">Owning team handles it</text>
+        <rect class="box ext" x="930" y="250" width="260" height="90" rx="12"/>
+        <text class="lbl" x="1060" y="291">Team queue</text><text class="sub" x="1060" y="314">Reviewed every week</text>
+        <path class="arr" d="M202 185 H266" marker-end="url(#ah3)"/>
+        <path class="arr" d="M492 185 C548 185 548 75 596 75" marker-end="url(#ah3)"/>
+        <path class="arr" d="M492 185 C548 185 548 295 596 295" marker-end="url(#ah3)"/>
+        <path class="arr" d="M832 75 H926" marker-end="url(#ah3)"/>
+        <path class="arr" d="M832 295 H926" marker-end="url(#ah3)"/>
+        <text class="cap" x="570" y="118">Yes</text><text class="cap" x="570" y="262">No</text>
+      </svg>
+    </div>
+    <div class="note" style="margin-bottom:14px"><b>The lead can always raise the severity later.</b> Lowering it needs the sponsor's name on the timeline.</div>
+  </div>
+  <footer><span class="src">Source: incident severity policy, section 4, approved September 2026</span><span class="pg">14</span></footer>
+</section>
+
+<!-- PATTERN cycle | Process and flow | A recurring loop drawn as nodes around a ring with arrows, a centre label, beside three numbered points. Operating rhythms, feedback loops, continuous improvement. -->
+<section class="slide" data-pattern="cycle">
+  <div class="kicker">The loop</div>
+  <h1>Every incident makes the next one shorter, <em>because the review feeds detection.</em></h1>
+  <div class="body">
+    <div class="split" style="grid-template-columns:600px 1fr;gap:40px;align-items:center">
+      <svg class="diagram dg" viewBox="0 0 600 500" role="img" aria-label="A loop of five stages: Detect, Record, Own, Fix, Review, then back to Detect">
+        <defs><marker id="ah4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path class="head" d="M0 0 L10 5 L0 10 z"/></marker></defs>
+        <circle class="ring" cx="300" cy="250" r="190"/>
+        <path class="arr" d="M403.5 90.6 L411.7 96.3" marker-end="url(#ah4)"/>
+        <path class="arr" d="M483.5 299.2 L480.7 308.7" marker-end="url(#ah4)"/>
+        <path class="arr" d="M309.9 439.7 L300 440" marker-end="url(#ah4)"/>
+        <path class="arr" d="M122.6 318.1 L119.3 308.7" marker-end="url(#ah4)"/>
+        <path class="arr" d="M180.4 102.3 L188.3 96.3" marker-end="url(#ah4)"/>
+        <circle class="box solid" cx="300" cy="250" r="78"/>
+        <text class="lbl inv" x="300" y="246">Every</text><text class="lbl inv" x="300" y="268">incident</text>
+        <rect class="box" x="225" y="30" width="150" height="60" rx="12"/><text class="lbl" x="300" y="66">Detect</text>
+        <rect class="box" x="406" y="161" width="150" height="60" rx="12"/><text class="lbl" x="481" y="197">Record</text>
+        <rect class="box" x="337" y="374" width="150" height="60" rx="12"/><text class="lbl" x="412" y="410">Own</text>
+        <rect class="box" x="113" y="374" width="150" height="60" rx="12"/><text class="lbl" x="188" y="410">Fix</text>
+        <rect class="box gate" x="44" y="161" width="150" height="60" rx="12"/><text class="lbl" x="119" y="197">Review</text>
+      </svg>
+      <div class="gate-list">
+        <div class="g"><div class="num">1</div><div><h3>Reviews name a detection gap</h3><p>Each review asks which alert would have caught it sooner.</p></div></div>
+        <div class="g hi"><div class="num">2</div><div><h3>The gap becomes a rule</h3><p>The owning team adds or tunes the alert within ten working days.</p></div></div>
+        <div class="g"><div class="num">3</div><div><h3>Repeat faults show up by service</h3><p>Trends across incidents point to where the next fix pays most.</p></div></div>
+      </div>
+    </div>
+  </div>
+  <footer><span class="src">Source: review actions tracked in Beacon, June – October 2026</span><span class="pg">15</span></footer>
+</section>
+
+<!-- PATTERN annotated-screen | Product and screens | One large framed screenshot with numbered pins at % positions, explained by a legend list. Touring one real screen. -->
+<section class="slide" data-pattern="annotated-screen">
+  <div class="kicker">Beacon in practice</div>
+  <h1>Everything the incident lead needs, <em>on one screen.</em></h1>
+  <div class="body">
+    <div class="split" style="grid-template-columns:850px 1fr;align-items:start">
+      <div class="win">
+        <div class="tb"><i></i><i></i><i></i><span>INC-2041 Payments latency — Beacon</span></div>
+        <div class="shot ar">
+          <div class="ph">Screenshot · main screen at 16 : 10</div>
+          <span class="pin" style="left:18%;top:12%">1</span>
+          <span class="pin" style="left:42%;top:40%">2</span>
+          <span class="pin" style="left:78%;top:22%">3</span>
+          <span class="pin" style="left:62%;top:74%">4</span>
+          <span class="pin" style="left:8%;top:92%">5</span>
+        </div>
+      </div>
+      <div class="legend-list" style="justify-content:center">
+        <div class="it"><span class="pin">1</span><div><h3>Status at a glance</h3><p>Severity, duration and the current lead, always in the same place.</p></div></div>
+        <div class="it"><span class="pin">2</span><div><h3>One timeline</h3><p>Alerts, chat updates and decisions, merged in order.</p></div></div>
+        <div class="it"><span class="pin">3</span><div><h3>Owners per service</h3><p>Every affected service shows the team and person on call.</p></div></div>
+        <div class="it"><span class="pin">4</span><div><h3>Decisions are marked</h3><p>A decision is a timeline entry with a name on it, not a chat message.</p></div></div>
+        <div class="it"><span class="pin">5</span><div><h3>Customer impact</h3><p>The status page draft updates as the timeline does.</p></div></div>
+      </div>
+    </div>
+  </div>
+  <footer><span class="src">Screenshot: Beacon 2.4 on a demo incident</span><span class="pg">16</span></footer>
+</section>
+
+<!-- PATTERN bento | Product and screens | Feature overview as a bento grid: one tall tile and four small ones, each a screenshot crop with tag, title and one line. -->
+<section class="slide" data-pattern="bento">
+  <div class="kicker">Capabilities</div>
+  <h1>One place for the whole incident, <em>not just the chat.</em></h1>
+  <div class="body">
+    <div class="bento">
+      <div class="tile big"><div class="im"><div class="ph">Screenshot crop · timeline</div></div><div class="cap"><div class="tg">Record</div><h3>A timeline everyone shares</h3><p>Updates from chat, paging and tickets arrive in one ordered record. Type <b>/</b> to add a decision.</p></div></div>
+      <div class="tile"><div class="im"><div class="ph">Screenshot crop · owners</div></div><div class="cap"><div class="tg">Own</div><h3>Named owners</h3><p>Pulled from the on-call rota, never typed in.</p></div></div>
+      <div class="tile"><div class="im"><div class="ph">Screenshot crop · status page</div></div><div class="cap"><div class="tg">Tell</div><h3>Customer updates</h3><p>A status page draft that follows the timeline.</p></div></div>
+      <div class="tile"><div class="im"><div class="ph dk">Screenshot crop · service map</div></div><div class="cap"><div class="tg">See</div><h3>Service map</h3><p>Which services are affected, and what depends on them.</p></div></div>
+      <div class="tile"><div class="im"><div class="ph">Screenshot crop · review</div></div><div class="cap"><div class="tg">Learn</div><h3>Reviews from the record</h3><p>A first draft in one click, actions tracked to done.</p></div></div>
+    </div>
+  </div>
+  <footer><span class="src">Screens: Beacon 2.4. Source: product documentation and release notes</span><span class="pg">17</span></footer>
+</section>
+
+<!-- PATTERN spotlight | Product and screens | Dark slide on one capability in depth: main screen with an inset, three KPIs and four points. The deck's showpiece; changes the rhythm. -->
+<section class="slide dark" data-pattern="spotlight">
+  <div class="kicker">The service map</div>
+  <h1>Every service an incident touches, <em>and who owns it.</em></h1>
+  <div class="body">
+    <div class="gstage">
+      <div class="main">
+        <div class="win dk"><div class="tb"><i></i><i></i><i></i><span>Service map — INC-2041</span></div><div class="shot"><div class="ph">Screenshot · service map, full</div></div></div>
+        <div class="win dk inset"><div class="tb"><i></i><i></i><i></i><span>Detail</span></div><div class="shot"><div class="ph">Inset · one service</div></div></div>
+      </div>
+      <div class="gside">
+        <div class="k"><div><b>212</b><span>services</span></div><div><b>640</b><span>dependencies</span></div><div><b>Live</b><span>from the deploy log</span></div></div>
+        <div class="pt"><h3>Built from what is deployed</h3><p>Dependencies come from the deploy log, so the map is never a stale diagram.</p></div>
+        <div class="pt"><h3>Owners on every node</h3><p>Each service shows the team and the person on call right now.</p></div>
+        <div class="pt"><h3>Blast radius first</h3><p>Upstream and downstream services light up before anyone asks.</p></div>
+        <div class="pt"><h3>Open any service</h3><p>Runbook, recent changes and past incidents, one click away.</p></div>
+      </div>
+    </div>
+  </div>
+  <footer><span class="src">Screenshot: service map for a demo incident across 212 services</span><span class="pg">18</span></footer>
+</section>
+
+<!-- PATTERN split-image | Product and screens | Half-bleed image on the right, the claim and three points on the left. One photograph, screen or artefact that carries the slide; a calmer alternative to a framed screen. -->
+<section class="slide s-bleed" data-pattern="split-image">
+  <div class="kicker">On the bridge</div>
+  <h1>The incident lead runs the call <em>from one screen, on a laptop or a phone.</em></h1>
+  <div class="body">
+    <div class="pts">
+      <div class="pt"><h3>Nothing to set up at 3 a.m.</h3><p>The incident opens with the timeline, owners and status page already in place.</p></div>
+      <div class="pt"><h3>People join late without interrupting</h3><p>They read the timeline instead of asking the lead what happened.</p></div>
+      <div class="pt"><h3>The same view on a phone</h3><p>Leads on the move can sign decisions without a laptop.</p></div>
+    </div>
+  </div>
+  <div class="img"><div class="ph">Photo or screenshot · full height, 580 px wide</div><div class="cap">Beacon on a phone during a demo incident</div></div>
+  <footer><span class="src">Screenshot: Beacon 2.4 mobile view, demo data</span><span class="pg">19</span></footer>
+</section>
+
+<!-- PATTERN big-number | Evidence and data | The single most important result: one big number, what it means, a bar that explains it, three supporting points. -->
+<section class="slide" data-pattern="big-number">
+  <div class="kicker">Results</div>
+  <h1>Teams on Beacon <em>name an owner 41% faster.</em></h1>
+  <div class="body">
+    <div class="claim">
+      <div>
+        <div class="big">41<sup>%</sup></div>
+        <div class="say">less time from the first alert to a named owner, across 180 incidents since June.</div>
+        <div class="dayb">
+          <div class="bar"><div class="a" style="width:59%">With Beacon · 11 min</div><div class="b">Before · 19 min</div></div>
+          <div class="sc"><span>Median minutes to a named owner</span><span>19 min</span></div>
+        </div>
+      </div>
+      <div class="pts">
+        <div class="pt"><h3>Fewer handoffs</h3><p>Owners come from the rota, so nobody asks “who has this?” on the bridge.</p></div>
+        <div class="pt"><h3>Shorter bridges</h3><p>People joining late read the timeline instead of interrupting the lead.</p></div>
+        <div class="pt"><h3>Reviews within a week</h3><p>Nine in ten reviews now happen within five working days.</p></div>
+      </div>
+    </div>
+  </div>
+  <footer><span class="src">Source: incident records, June – October 2026, severity 1 and 2 only</span><span class="pg">20</span></footer>
+</section>
+
+<!-- PATTERN metric-panel | Evidence and data | Three or four headline figures, each with a label, one line of context and its change, one highlighted, closed by a note. Scorecards, status updates, quarterly results. -->
+<section class="slide" data-pattern="metric-panel">
+  <div class="kicker">Quarter in numbers</div>
+  <h1>Every measure moved the right way this quarter; <em>time to an owner moved most.</em></h1>
+  <div class="body" style="justify-content:center">
+    <div class="kpis">
+      <div class="kpi hi"><div class="n">11<small>min</small></div><h3>Median time to an owner</h3><p>From the first alert, severity 1 and 2 incidents.</p><span class="chip t">Down from 19 min</span></div>
+      <div class="kpi"><div class="n">47<small>min</small></div><h3>Median time to restore</h3><p>Across the same incidents, fix included.</p><span class="chip t">Down from 58 min</span></div>
+      <div class="kpi"><div class="n">92<small>%</small></div><h3>Reviews within five days</h3><p>Reviews held within five working days.</p><span class="chip t">Up from 61%</span></div>
+      <div class="kpi"><div class="n">3</div><h3>Repeat incidents</h3><p>Same service and cause within 90 days.</p><span class="chip g">Flat on last quarter</span></div>
+    </div>
+    <div class="note" style="margin-top:26px"><b>Repeat incidents are the measure to watch next.</b> Review actions on the three repeats close in December.</div>
+  </div>
+  <footer><span class="src">Source: Beacon incident records, Q3 against Q2 2026, severity 1 and 2</span><span class="pg">21</span></footer>
+</section>
+
+<!-- PATTERN bar-chart | Evidence and data | A comparison or trend as an inline SVG bar chart with values on the bars, the bar that proves the claim in navy, beside three takeaways. Heights computed from the real numbers. -->
+<section class="slide" data-pattern="bar-chart">
+  <div class="kicker">Trend</div>
+  <h1>The wait for an owner fell every month <em>after teams joined.</em></h1>
+  <div class="body">
+    <div class="split" style="grid-template-columns:720px 1fr;gap:44px;align-items:center">
+      <div class="wash" style="padding:22px 24px 12px">
+        <svg class="chart" viewBox="0 0 720 420" role="img" aria-label="Median minutes to a named owner: June 19, July 16, August 14, September 12, October 11">
+          <line class="gl" x1="20" y1="210" x2="700" y2="210"/><line class="gl" x1="20" y1="60" x2="700" y2="60"/>
+          <text class="ax" x="16" y="214">10</text><text class="ax" x="16" y="64">20</text>
+          <rect class="bar" x="40" y="75" width="100" height="285" rx="6"/><text class="val" x="90" y="63">19</text><text class="cat" x="90" y="388">June</text>
+          <rect class="bar" x="176" y="120" width="100" height="240" rx="6"/><text class="val" x="226" y="108">16</text><text class="cat" x="226" y="388">July</text>
+          <rect class="bar" x="312" y="150" width="100" height="210" rx="6"/><text class="val" x="362" y="138">14</text><text class="cat" x="362" y="388">August</text>
+          <rect class="bar" x="448" y="180" width="100" height="180" rx="6"/><text class="val" x="498" y="168">12</text><text class="cat" x="498" y="388">September</text>
+          <rect class="bar hi" x="584" y="195" width="100" height="165" rx="6"/><text class="val" x="634" y="183">11</text><text class="cat" x="634" y="388">October</text>
+          <line class="base" x1="20" y1="360" x2="700" y2="360"/>
+          <text class="cat" x="360" y="414">Median minutes from first alert to a named owner</text>
+        </svg>
+      </div>
+      <div class="pts">
+        <div class="pt"><h3>Eight minutes saved per incident</h3><p>From 19 in June to 11 in October, as twelve teams joined.</p></div>
+        <div class="pt"><h3>The steepest drop came first</h3><p>Owners from the rota did most of the work in the first month.</p></div>
+        <div class="pt"><h3>The curve is flattening</h3><p>The next gains come from detection, not ownership.</p></div>
+      </div>
+    </div>
+  </div>
+  <footer><span class="src">Source: Beacon incident records, June – October 2026, severity 1 and 2, median per month</span><span class="pg">22</span></footer>
+</section>
+
+<!-- PATTERN line-chart | Evidence and data | Growth or a trend over time as an inline SVG line with a shaded area, annotated events and a labelled end value, closed by a note. Adoption, volumes, balances over months. -->
+<section class="slide" data-pattern="line-chart">
+  <div class="kicker">Adoption</div>
+  <h1>Teams joined faster once the service map shipped; <em>twelve are on Beacon today.</em></h1>
+  <div class="body">
+    <div class="wash" style="flex:1;display:flex;flex-direction:column;justify-content:center;padding:18px 30px 10px">
+      <svg class="chart" viewBox="0 0 1150 360" role="img" aria-label="Teams on Beacon by month, January to November 2026: 1, 1, 2, 3, 4, 5, 6, 8, 10, 11, 12">
+        <line class="gl" x1="40" y1="232" x2="1060" y2="232"/><line class="gl" x1="40" y1="144" x2="1060" y2="144"/><line class="gl" x1="40" y1="56" x2="1060" y2="56"/>
+        <text class="ax" x="34" y="236">4</text><text class="ax" x="34" y="148">8</text><text class="ax" x="34" y="60">12</text>
+        <path class="area" d="M60 298 L160 298 L260 276 L360 254 L460 232 L560 210 L660 188 L760 144 L860 100 L960 78 L1060 56 L1060 320 L60 320 Z"/>
+        <path class="ln" d="M60 298 L160 298 L260 276 L360 254 L460 232 L560 210 L660 188 L760 144 L860 100 L960 78 L1060 56"/>
+        <circle class="dot" cx="360" cy="254" r="6"/><text class="ann" x="360" y="236">Chat import</text>
+        <circle class="dot hi" cx="660" cy="188" r="7"/><text class="ann" x="660" y="170">Service map</text>
+        <circle class="dot" cx="1060" cy="56" r="6"/><text class="end" x="1076" y="63">12</text>
+        <line class="base" x1="40" y1="320" x2="1080" y2="320"/>
+        <text class="cat" x="60" y="345">Jan</text><text class="cat" x="160" y="345">Feb</text><text class="cat" x="260" y="345">Mar</text><text class="cat" x="360" y="345">Apr</text><text class="cat" x="460" y="345">May</text><text class="cat" x="560" y="345">Jun</text><text class="cat" x="660" y="345">Jul</text><text class="cat" x="760" y="345">Aug</text><text class="cat" x="860" y="345">Sep</text><text class="cat" x="960" y="345">Oct</text><text class="cat" x="1060" y="345">Nov</text>
+      </svg>
+    </div>
+    <div class="note" style="margin-top:14px;margin-bottom:14px"><b>Six teams joined in the four months after July</b>, against six in the six months before it.</div>
+  </div>
+  <footer><span class="src">Source: Beacon onboarding records, teams live at month end, 2026</span><span class="pg">23</span></footer>
+</section>
+
+<!-- PATTERN facts-row | Evidence and data | A wide process diagram above a row of five facts and their labels. Scale, effort and method. -->
+<section class="slide" data-pattern="facts-row">
+  <div class="kicker">How it was built</div>
+  <h1>Small team, short cycles: <em>Beacon ships every two weeks.</em></h1>
+  <p class="lede">Each release goes to one team first, then to everyone once the on-call leads agree it helps.</p>
+  <div class="body">
+    <div class="wash" style="flex:1;display:flex;align-items:center;padding:18px 40px">
+      <svg class="diagram dg" viewBox="0 0 1100 230" role="img" aria-label="Build, pilot with one team for two weeks, go or no-go by the on-call leads, release to every team, looping back to build">
+        <defs><marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path class="head" d="M0 0 L10 5 L0 10 z"/></marker></defs>
+        <rect class="box" x="0" y="30" width="215" height="120" rx="12"/>
+        <text class="lbl" x="107" y="84">Build</text><text class="sub" x="107" y="108">Two-week cycle</text>
+        <rect class="box" x="295" y="30" width="215" height="120" rx="12"/>
+        <text class="lbl" x="402" y="84">Pilot</text><text class="sub" x="402" y="108">One team, real incidents</text>
+        <rect class="box gate" x="590" y="30" width="215" height="120" rx="12"/>
+        <text class="lbl" x="697" y="84">Go or no-go</text><text class="sub" x="697" y="108">Signed by the on-call leads</text>
+        <rect class="box" x="885" y="30" width="215" height="120" rx="12"/>
+        <text class="lbl" x="992" y="84">Release</text><text class="sub" x="992" y="108">Every team</text>
+        <path class="arr" d="M217 90 H291" marker-end="url(#ah2)"/><path class="arr" d="M512 90 H586" marker-end="url(#ah2)"/><path class="arr" d="M807 90 H881" marker-end="url(#ah2)"/>
+        <path class="loop" d="M992 152 V196 H107 V156" marker-end="url(#ah2)"/>
+        <text class="cap" x="550" y="222">Nothing reaches every team without that sign-off</text>
+      </svg>
+    </div>
+    <div class="facts" style="margin-top:16px;margin-bottom:14px">
+      <div class="fact"><div class="n">6</div><div class="t">engineers on the team</div></div>
+      <div class="fact"><div class="n">14</div><div class="t">releases since January</div></div>
+      <div class="fact"><div class="n">12</div><div class="t">teams using it every day</div></div>
+      <div class="fact"><div class="n">180</div><div class="t">incidents run through Beacon</div></div>
+      <div class="fact"><div class="n">99.95%</div><div class="t">availability over the last quarter</div></div>
+    </div>
+  </div>
+  <footer><span class="src">Source: release log and platform monitoring, 7 November 2026</span><span class="pg">24</span></footer>
+</section>
+
+<!-- PATTERN quote | Evidence and data | A real quote from a named person as evidence for the claim in the title, with two facts beside it. User research, stakeholder voice, customer feedback. Only quotes the person approved. -->
+<section class="slide" data-pattern="quote">
+  <div class="kicker">From the bridge</div>
+  <h1>Incident leads say the call is calmer, <em>because nobody has to ask what happened.</em></h1>
+  <div class="body">
+    <div class="qt">
+      <div>
+        <blockquote><p>The first ten minutes used to be me reading chat out loud to people who had just joined. Now I point them at the timeline and get on with the incident.</p></blockquote>
+        <div class="who"><div class="av">DM</div><div><b>Dana Moreau</b><span>Incident lead, Payments, quoted with permission</span></div></div>
+      </div>
+      <div class="ctx">
+        <div class="card"><div class="tg">Survey</div><h3>34 of 38 leads would not go back</h3><p>On-call lead survey, October 2026.</p></div>
+        <div class="card hi"><div class="tg">Bridge time</div><h3>9 minutes shorter on average</h3><p>Severity 1 bridges, June – October 2026.</p></div>
+      </div>
+    </div>
+  </div>
+  <footer><span class="src">Source: on-call lead survey, October 2026 (38 responses); bridge logs</span><span class="pg">25</span></footer>
+</section>
+
+<!-- PATTERN comparison-table | Decision | Options, before and after, or rules and who enforces them in a table of at most six rows, the recommended row highlighted, chips for ratings, closed by a recommendation line. -->
+<section class="slide" data-pattern="comparison-table">
+  <div class="kicker">Options</div>
+  <h1>Building on what we have <em>is the cheapest path that meets the need.</em></h1>
+  <p class="lede">Four options were costed with Finance and the on-call leads in October.</p>
+  <div class="body" style="justify-content:center">
+    <table class="t roomy-t">
+      <thead><tr><th>Option</th><th>What it gives us</th><th>What it costs</th><th>Time to every team</th><th>Risk</th></tr></thead>
+      <tbody>
+        <tr><td>Keep today’s chat channels</td><td>No change for anyone</td><td>The 19-minute owner gap stays</td><td>None</td><td><span class="chip r">High</span></td></tr>
+        <tr><td>Buy a commercial tool</td><td>A mature product</td><td>Licences, a migration and a second on-call rota</td><td>9–12 months</td><td><span class="chip g">Medium</span></td></tr>
+        <tr class="hi"><td>Extend Beacon</td><td>Builds on what 12 teams already use</td><td>The current team for two more quarters</td><td>2 quarters</td><td><span class="chip t">Low</span></td></tr>
+        <tr><td>Build a new platform</td><td>A clean start</td><td>A larger team, and the pilot learning lost</td><td>12+ months</td><td><span class="chip r">High</span></td></tr>
+      </tbody>
+    </table>
+    <div class="note" style="margin-top:28px"><b>Recommendation: extend Beacon.</b> It is the only option that reaches every team this financial year.</div>
+  </div>
+  <footer><span class="src">Source: options paper, Incident Platform Team, October 2026</span><span class="pg">26</span></footer>
+</section>
+
+<!-- PATTERN option-cards | Decision | Two or three options side by side, each with what it is, pros, cons and its cost, the recommended one marked. When options need more words than a table row. -->
+<section class="slide" data-pattern="option-cards">
+  <div class="kicker">Options</div>
+  <h1>Three ways to reach every team; <em>only one lands this financial year.</em></h1>
+  <div class="body">
+    <div class="opts">
+      <div class="opt"><div class="hd"><div class="tg">Option A</div></div><h3>Buy a commercial tool</h3><p>Replace Beacon with a licensed incident product.</p>
+        <ul><li class="pro">Mature product with vendor support</li><li class="con">Migration of twelve teams already live</li><li class="con">A second rota for vendor escalations</li></ul>
+        <div class="cost"><span>Cost <b>$1.4M a year</b></span><span>Lands <b>Q3 next year</b></span></div></div>
+      <div class="opt rec"><div class="hd"><div class="tg">Option B</div><span class="chip g">Recommended</span></div><h3>Extend Beacon</h3><p>Keep the current team for two quarters and bring in every team on call.</p>
+        <ul><li class="pro">Builds on what twelve teams use daily</li><li class="pro">Controls already reviewed</li><li class="con">Depends on a team of six</li></ul>
+        <div class="cost"><span>Cost <b>$480K</b></span><span>Lands <b>April</b></span></div></div>
+      <div class="opt"><div class="hd"><div class="tg">Option C</div></div><h3>Build a new platform</h3><p>Start again with a larger team and a wider scope.</p>
+        <ul><li class="pro">Room for scope beyond incidents</li><li class="con">Pilot learning is lost</li><li class="con">Needs twice the team</li></ul>
+        <div class="cost"><span>Cost <b>$2.1M</b></span><span>Lands <b>12+ months</b></span></div></div>
+    </div>
+  </div>
+  <footer><span class="src">Source: options paper costed with Finance, October 2026; costs over two years</span><span class="pg">27</span></footer>
+</section>
+
+<!-- PATTERN matrix-2x2 | Decision | Items placed on two labelled axes with named quadrants, the target quadrant highlighted, beside three numbered points. Prioritisation, risk (likelihood × impact), positioning. -->
+<section class="slide" data-pattern="matrix-2x2">
+  <div class="kicker">Joining order</div>
+  <h1>Teams with the most severe incidents and the least effort <em>join first.</em></h1>
+  <div class="body">
+    <div class="mxw">
+      <div class="mx">
+        <div class="q"><h3>Plan carefully</h3><p>High impact, hard to connect. Join in the second wave.</p></div>
+        <div class="q hi"><h3>Join first</h3><p>High impact, quick to connect. January.</p></div>
+        <div class="q"><h3>Revisit</h3><p>Low impact, hard to connect. After April.</p></div>
+        <div class="q"><h3>Self-serve</h3><p>Low impact, quick to connect. Any time.</p></div>
+        <span class="it hi" style="left:66%;top:16%"><i></i>Payments</span>
+        <span class="it hi" style="left:78%;top:34%"><i></i>Identity</span>
+        <span class="it" style="left:22%;top:24%"><i></i>Mainframe batch</span>
+        <span class="it" style="left:58%;top:44%"><i></i>Mobile</span>
+        <span class="it" style="left:16%;top:72%"><i></i>Branch kiosks</span>
+        <span class="it" style="left:70%;top:80%"><i></i>Internal wiki</span>
+        <span class="ax x">Effort to connect: hard → quick</span>
+        <span class="ax y">Incident impact: low → high</span>
+      </div>
+      <div class="gate-list" style="justify-content:center">
+        <div class="g hi"><div class="num">1</div><div><h3>Payments and Identity in January</h3><p>Behind 60% of last year’s severity 1 minutes, and each needs one file per service.</p></div></div>
+        <div class="g"><div class="num">2</div><div><h3>Mobile and batch in the second wave</h3><p>Mainframe batch needs a connector for its job scheduler.</p></div></div>
+        <div class="g"><div class="num">3</div><div><h3>Everyone else self-serves</h3><p>The guide and one file per service are enough.</p></div></div>
+      </div>
+    </div>
+  </div>
+  <footer><span class="src">Source: incident minutes by team, 2025; connection effort estimated with each team</span><span class="pg">28</span></footer>
+</section>
+
+<!-- PATTERN timeline | Plan and delivery | History or a roadmap as milestones alternating above and below an axis, the last one current. left = k × (1192 − 226) ÷ (count − 1). -->
+<section class="slide" data-pattern="timeline">
+  <div class="kicker">So far</div>
+  <h1>Beacon has grown one team at a time, <em>and every release added something people use.</em></h1>
+  <div class="body">
+    <div class="tl">
+      <div class="axis"></div>
+      <div class="m up" style="left:0px"><i class="stem"></i><i class="dot"></i><div class="c"><div class="d">Jan</div><h4>First pilot</h4><p>One team, one timeline, posted to by hand.</p></div></div>
+      <div class="m dn" style="left:193px"><i class="stem"></i><i class="dot"></i><div class="c"><div class="th"><div class="ph">Thumbnail</div></div><div class="d">Mar · v1.2</div><h4>Chat import</h4><p>Updates from the incident channel arrive on their own.</p></div></div>
+      <div class="m up" style="left:386px"><i class="stem"></i><i class="dot"></i><div class="c"><div class="d">May · v1.6</div><h4>Owners from the rota</h4><p>Every service shows who is on call.</p></div></div>
+      <div class="m dn" style="left:580px"><i class="stem"></i><i class="dot"></i><div class="c"><div class="th"><div class="ph dk">Thumbnail</div></div><div class="d">Jul · v2.0</div><h4>Service map</h4><p>Blast radius from the deploy log.</p></div></div>
+      <div class="m up" style="left:773px"><i class="stem"></i><i class="dot"></i><div class="c"><div class="d">Sep · v2.3</div><h4>Signed decisions</h4><p>Controls agreed with Operational Risk.</p></div></div>
+      <div class="m dn cur" style="left:966px"><i class="stem"></i><i class="dot"></i><div class="c"><div class="d">Nov · latest</div><h4>Reviews from the record</h4><p>A first draft in one click.</p></div></div>
+    </div>
+  </div>
+  <footer><span class="src">Source: release log, January – November 2026</span><span class="pg">29</span></footer>
+</section>
+
+<!-- PATTERN roadmap | Plan and delivery | Workstreams by quarter as bars on a grid, the current quarter marked, the critical item highlighted and external dependencies dashed. Delivery plans, programme roadmaps. -->
+<section class="slide" data-pattern="roadmap">
+  <div class="kicker">Plan</div>
+  <h1>Every team on call is on Beacon by April, <em>if the funding lands this quarter.</em></h1>
+  <div class="body">
+    <div class="rm">
+      <div class="h" style="grid-column:1">Workstream</div>
+      <div class="h now" style="grid-column:2">Q4 2026 · now</div>
+      <div class="h" style="grid-column:3">Q1 2027</div>
+      <div class="h" style="grid-column:4">Q2 2027</div>
+      <div class="h" style="grid-column:5">Q3 2027</div>
+      <div class="ws" style="grid-row:2">Funding</div>
+      <div class="ws" style="grid-row:3">Teams joining</div>
+      <div class="ws" style="grid-row:4">Product</div>
+      <div class="ws" style="grid-row:5">Controls</div>
+      <div class="b hi" style="grid-column:2;grid-row:2"><h4>Committee decision</h4><p>18 November</p></div>
+      <div class="b" style="grid-column:3 / span 2;grid-row:3"><h4>Two waves, 31 teams</h4><p>Payments and Identity first</p></div>
+      <div class="b" style="grid-column:2 / span 2;grid-row:4"><h4>Status page and reviews</h4><p>Finish what pilots asked for</p></div>
+      <div class="b ext" style="grid-column:4 / span 2;grid-row:4"><h4>Ticketing connector</h4><p>Needs the service desk upgrade</p></div>
+      <div class="b" style="grid-column:4;grid-row:5"><h4>Annual control test</h4><p>With Operational Risk</p></div>
+    </div>
+  </div>
+  <footer><span class="src">Source: rollout plan v2, November 2026; dashed items depend on other teams</span><span class="pg">30</span></footer>
+</section>
+
+<!-- PATTERN numbered-list | Plan and delivery | A screenshot crop with lettered pins and a key, beside a numbered list with one highlighted item. Controls, principles or steps next to the screen that shows them. -->
+<section class="slide" data-pattern="numbered-list">
+  <div class="kicker">Controls</div>
+  <h1>Every decision on an incident <em>has a name next to it.</em></h1>
+  <p class="lede">Controls are the default behaviour, not a setting someone has to remember to turn on.</p>
+  <div class="body">
+    <div class="split" style="grid-template-columns:600px 1fr;gap:26px">
+      <div>
+        <div class="crop" style="aspect-ratio:3/2"><div class="ph">Screenshot crop · a decision entry</div><span class="pin n" style="left:6%;top:28%">A</span><span class="pin n" style="left:6%;top:62%">B</span><span class="pin n" style="left:6%;top:88%">C</span></div>
+        <div class="pin-key"><span><b>A</b> the decision</span><span><b>B</b> who made it</span><span><b>C</b> undo or escalate</span></div>
+      </div>
+      <div class="gate-list">
+        <div class="g"><div class="num">1</div><div><h3>Severity is set by a person</h3><p>Beacon suggests a severity. The incident lead confirms it.</p></div></div>
+        <div class="g hi"><div class="num">2</div><div><h3>Decisions are signed</h3><p>Rollback, failover and customer messages are entries with a named approver.</p></div></div>
+        <div class="g"><div class="num">3</div><div><h3>The record can't be rewritten</h3><p>Entries can be corrected, never deleted. The correction shows next to the original.</p></div></div>
+        <div class="g"><div class="num">4</div><div><h3>Access follows the rota</h3><p>Only the people on call for an affected service can change its status.</p></div></div>
+      </div>
+    </div>
+  </div>
+  <footer><span class="src">Source: Beacon control design, reviewed with Operational Risk, September 2026</span><span class="pg">31</span></footer>
+</section>
+
+<!-- PATTERN code-panel | Plan and delivery | A dark code or file-tree panel beside three cards with short lists. Configuration, commands, technical depth or enablement. -->
+<section class="slide" data-pattern="code-panel">
+  <div class="kicker">Under the hood</div>
+  <h1>Teams connect in a day, <em>because Beacon reads what they already have.</em></h1>
+  <div class="body">
+    <div class="split" style="grid-template-columns:400px 1fr;gap:22px;align-items:center">
+      <div class="tree">
+        <div class="ti"><i></i><i></i><i></i>What a team adds</div>
+        <div><span class="y">beacon.yaml</span> <span class="c">· one file per service</span></div>
+        <div class="in1">owner: <span class="gr">payments-oncall</span></div>
+        <div class="in1">runbook: <span class="h">docs/runbook.md</span></div>
+        <div class="in1">depends_on: <span class="c">· from deploy log</span></div>
+        <div class="in1">status_page: <span class="gr">payments</span></div>
+        <div><span class="h">alerts/</span> <span class="c">· existing rules, unchanged</span></div>
+        <div><span class="h">chat</span> <span class="c">· existing channel, linked</span></div>
+      </div>
+      <div class="grid g3 roomy" style="margin-bottom:14px">
+        <div class="card"><div class="tg">1 · Connect</div><h3>One file per service</h3><ul>
+          <li>Owner and runbook, nothing else required</li>
+          <li>Dependencies read from the deploy log</li>
+          <li>Checked on every merge</li></ul></div>
+        <div class="card"><div class="tg">2 · Run</div><h3>No new tools on the bridge</h3><ul>
+          <li>Updates posted from chat</li>
+          <li>Paging stays where it is</li>
+          <li>Works on a phone</li></ul></div>
+        <div class="card"><div class="tg">3 · Learn</div><h3>Reviews and actions</h3><ul>
+          <li>Draft review from the timeline</li>
+          <li>Actions tracked in existing tickets</li>
+          <li>Trends across incidents, by service</li></ul></div>
+      </div>
+    </div>
+  </div>
+  <footer><span class="src">Source: Beacon onboarding guide</span><span class="pg">32</span></footer>
+</section>
+
+<!-- PATTERN checklist-path | Plan and delivery | Readiness: a checklist of what is done beside a numbered path of what remains, the next step highlighted. Before the ask. -->
+<section class="slide" data-pattern="checklist-path">
+  <div class="kicker">Rollout</div>
+  <h1>Beacon is ready to move <em>from 12 teams to every team on call.</em></h1>
+  <p class="lede">The product side is in place. What remains is agreement on funding and the order teams join.</p>
+  <div class="body">
+    <div class="split" style="grid-template-columns:1fr 1fr;gap:40px">
+      <div>
+        <div class="tg" style="margin-bottom:10px">Already in place</div>
+        <div class="ok">
+          <div>Onboarding in a day, one file per service</div>
+          <div>Controls reviewed with Operational Risk</div>
+          <div>99.95% availability last quarter</div>
+          <div>Support rota inside the platform team</div>
+          <div>Self-service guide for new teams</div>
+        </div>
+      </div>
+      <div>
+        <div class="tg" style="margin-bottom:14px">The path</div>
+        <div class="path">
+          <div class="st go"><div class="num">1</div><div><h3>Fund two quarters</h3><p>Keep the current team to finish reviews and the status page.</p></div></div>
+          <div class="st"><div class="num">2</div><div><h3>Agree the joining order</h3><p>Start with the services behind last year’s longest incidents.</p></div></div>
+          <div class="st"><div class="num">3</div><div><h3>Every team on call</h3><p>All severity 1 and 2 incidents run through Beacon.</p></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <footer><span class="src">Source: rollout plan and platform monitoring</span><span class="pg">33</span></footer>
+</section>
+
+<!-- PATTERN team | Plan and delivery | The people accountable: four cards with initials, name, role and what each owns, the sponsor or decision owner highlighted, then a note. Governance, RACI summaries, who to call. -->
+<section class="slide" data-pattern="team">
+  <div class="kicker">Accountability</div>
+  <h1>Four named people own the rollout, <em>with one sponsor who signs it off.</em></h1>
+  <div class="body" style="justify-content:center">
+    <div class="team">
+      <div class="person hi"><div class="av">AS</div><h3>Alex Stone</h3><div class="role">Executive sponsor</div><p>Agrees the joining order and signs each wave live.</p></div>
+      <div class="person"><div class="av">PK</div><h3>Priya Kaur</h3><div class="role">Product owner</div><p>Runs the platform team and the release plan.</p></div>
+      <div class="person"><div class="av">TO</div><h3>Tomás Ortiz</h3><div class="role">Onboarding lead</div><p>Brings each team in and joins their first bridges.</p></div>
+      <div class="person"><div class="av">MW</div><h3>Mei Wong</h3><div class="role">Risk partner</div><p>Reviews controls and runs the annual test.</p></div>
+    </div>
+    <div class="note" style="margin-top:24px"><b>Escalations go to the sponsor within one working day.</b> Monthly status goes to this committee.</div>
+  </div>
+  <footer><span class="src">Source: rollout governance, draft for approval, November 2026</span><span class="pg">34</span></footer>
+</section>
+
+<!-- PATTERN the-ask | Close | Dark closing slide: the ask as the h1, three numbered asks, a reassurance line, a faded screen behind. Decision, funding and approval decks; for other decks use it as the summary and next steps. -->
+<section class="slide s-ask" data-pattern="the-ask">
+  <div class="win ghost"><div class="tb"><i></i><i></i><i></i><span></span></div><div class="shot"><div class="ph"></div></div></div>
+  <div class="in">
+    <div class="kicker">The ask</div>
+    <h1>Back Beacon as the incident record for every team.</h1>
+    <div class="steps">
+      <div class="st"><div class="n">01</div><h3>Fund two more quarters</h3><p>The current team of six, to finish reviews and customer updates.</p></div>
+      <div class="st"><div class="n">02</div><h3>Name a sponsor</h3><p>One leader who agrees the order in which teams join.</p></div>
+      <div class="st"><div class="n">03</div><h3>Make it the default</h3><p>Severity 1 and 2 incidents run through Beacon from April.</p></div>
+    </div>
+    <div class="foot"><b>The Incident Platform Team will support every team that joins.</b> Beacon is built, running and in daily use.</div>
+  </div>
+  <footer><span class="src">Example Team · Project Briefing</span><span class="pg">35</span></footer>
+</section>
+
+</div></div>
+<div id="bar"></div>
+<script>
+(function () {
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var stage = document.getElementById('stage'), bar = document.getElementById('bar');
+  var i = 0;
+  function fromHash() { return (parseInt(location.hash.slice(1), 10) || 1) - 1; }
+  function show(n) {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach(function (s, k) { s.classList.toggle('active', k === i); });
+    bar.style.width = ((i + 1) / slides.length * 100) + '%';
+    if (fromHash() !== i) history.replaceState(null, '', '#' + (i + 1));
+  }
+  function fit() {
+    var s = Math.min(window.innerWidth / 1280, window.innerHeight / 720);
+    stage.style.transform = 'scale(' + s + ')';
+  }
+  window.addEventListener('resize', fit);
+  window.addEventListener('hashchange', function () { show(fromHash()); });
+  document.addEventListener('keydown', function (e) {
+    var k = e.key;
+    if (k === 'ArrowRight' || k === 'PageDown' || k === ' ' || k === 'Enter') { e.preventDefault(); show(i + 1); }
+    else if (k === 'ArrowLeft' || k === 'PageUp' || k === 'Backspace') { e.preventDefault(); show(i - 1); }
+    else if (k === 'Home') show(0);
+    else if (k === 'End') show(slides.length - 1);
+    else if (k === 'f' || k === 'F') { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); }
+    else if (k === 'p' || k === 'P') window.print();
+  });
+  document.addEventListener('click', function (e) {
+    if (e.target.closest('a')) return;
+    show(e.clientX < window.innerWidth * 0.25 ? i - 1 : i + 1);
+  });
+  fit(); show(fromHash());
+})();
+</script>
+</body>
+</html>

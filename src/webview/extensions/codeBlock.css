@@ -1,0 +1,265 @@
+/* Code: inline code, code blocks (codeBlockShikiWithUi.ts) and highlight.js
+   token colours. The block is the shared embed card; its code-specific
+   chrome (surface, language select) is in the features layer below. */
+
+@layer content {
+/* ============================================
+     Code - Inline & Blocks
+     ============================================ */
+/* Inline code is a neutral chip (review 7.5): not link-blue, so it does not
+   read as clickable. */
+.markdown-editor code {
+  background-color: var(--color-bg-controls);
+  color: var(--color-fg);
+  padding: 0 var(--space-4);
+  border-radius: var(--r-sm);
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+}
+
+/* A bare <pre> is only a code surface: no border, accent, shadow, radius or
+   margin of its own. Inside .code-block-ui the card is the one container;
+   between top-level blocks the editor's block rhythm sets the spacing. */
+.markdown-editor pre {
+  background-color: var(--code-bg);
+  padding: var(--space-12) var(--space-16);
+  overflow-x: auto;
+  line-height: var(--lh-body);
+  color: var(--code-fg);
+  position: relative;
+}
+
+.code-block-ui {
+  background: var(--code-bg);
+  cursor: text;
+  user-select: text;
+  /* Syntax colours follow the Flow theme via --code-* (themes/code.css). */
+  --hljs-color-default:     var(--code-fg);
+  --hljs-color-keyword:     var(--code-keyword);
+  --hljs-color-title:       var(--code-function);
+  --hljs-color-literal:     var(--code-number);
+  --hljs-color-string:      var(--code-string);
+  --hljs-color-symbol:      var(--code-symbol);
+  --hljs-color-comment:     var(--code-comment);
+  --hljs-color-tag:         var(--code-tag);
+  --hljs-color-subst:       var(--code-fg);
+  --hljs-color-bullet:      var(--code-symbol);
+  --hljs-color-addition-fg: var(--code-addition-fg);
+  --hljs-color-addition-bg: var(--code-addition-bg);
+  --hljs-color-deletion-fg: var(--code-deletion-fg);
+  --hljs-color-deletion-bg: var(--code-deletion-bg);
+  --md-code-bg: var(--code-bg);
+  --md-code-fg: var(--code-fg);
+}
+
+/* The one code surface: the card supplies border and radius, the pre only
+   pads the code (12×16, 13px mono, line height 1.5). */
+.code-block-ui-pre {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  padding: var(--space-12) var(--space-16);
+  background: transparent;
+  font-family: var(--font-mono);
+  font-size: var(--font-size-base);
+  line-height: var(--lh-body);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.markdown-editor .code-block-ui-pre code {
+  font-size: inherit;
+}
+
+/* TipTap injects an unlayered `.ProseMirror pre { white-space: pre-wrap }` at
+   runtime, and unlayered CSS beats every layer (shared/layers.css). */
+:root[data-code-block-wrap="disabled"] .code-block-ui-pre {
+  white-space: pre !important; /* !important: beats TipTap's runtime base CSS */
+  overflow-wrap: normal !important; /* !important: beats TipTap's runtime base CSS */
+}
+
+/* Force a persistent (non-overlay) horizontal scrollbar on no-wrap code blocks —
+   without this, overflowing content is easy to miss because the native
+   scrollbar can be invisible until hovered. */
+:root[data-code-block-wrap="disabled"] .code-block-ui-pre {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border-strong) transparent;
+}
+
+:root[data-code-block-wrap="disabled"] .code-block-ui-pre::-webkit-scrollbar {
+  height: 10px;
+}
+
+:root[data-code-block-wrap="disabled"] .code-block-ui-pre::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+:root[data-code-block-wrap="disabled"] .code-block-ui-pre::-webkit-scrollbar-thumb {
+  background: var(--color-border-strong);
+  border-radius: var(--r-sm);
+}
+
+:root[data-code-block-wrap="disabled"] .code-block-ui-pre::-webkit-scrollbar-thumb:hover {
+  background: var(--color-fg-muted);
+}
+
+.markdown-editor pre code {
+  background: none;
+  padding: 0;
+  color: inherit;
+  /* Relative unit (not calc() off the base --content-font-size token) so this
+     inherits the ancestor's computed font-size, including the presentation-mode
+     zoom override on .markdown-editor (see presentation.css --presentation-scale). */
+  font-size: 0.85em;
+}
+
+/* Syntax highlighting - Code blocks. Colours only; the box is the card. */
+.code-block-highlighted {
+  position: relative;
+  background-color: var(--code-bg);
+  font-family: var(--font-mono);
+  overflow-x: auto;
+  color: var(--code-fg);
+}
+
+/* ============================================
+     Syntax Highlighting Colors mapped to Variables
+     ============================================ */
+
+.code-block-highlighted .hljs-doctag,
+.code-block-highlighted .hljs-keyword,
+.code-block-highlighted .hljs-meta .hljs-keyword,
+.code-block-highlighted .hljs-template-tag,
+.code-block-highlighted .hljs-template-variable,
+.code-block-highlighted .hljs-type,
+.code-block-highlighted .hljs-variable.language_ {
+  color: var(--hljs-color-keyword);
+}
+
+.code-block-highlighted .hljs-title,
+.code-block-highlighted .hljs-title.class_,
+.code-block-highlighted .hljs-title.class_.inherited__,
+.code-block-highlighted .hljs-title.function_ {
+  color: var(--hljs-color-title);
+}
+
+.code-block-highlighted .hljs-attr,
+.code-block-highlighted .hljs-attribute,
+.code-block-highlighted .hljs-literal,
+.code-block-highlighted .hljs-meta,
+.code-block-highlighted .hljs-number,
+.code-block-highlighted .hljs-operator,
+.code-block-highlighted .hljs-variable,
+.code-block-highlighted .hljs-selector-attr,
+.code-block-highlighted .hljs-selector-class,
+.code-block-highlighted .hljs-selector-id {
+  color: var(--hljs-color-literal);
+}
+
+.code-block-highlighted .hljs-regexp,
+.code-block-highlighted .hljs-string,
+.code-block-highlighted .hljs-meta .hljs-string {
+  color: var(--hljs-color-string);
+}
+
+.code-block-highlighted .hljs-built_in,
+.code-block-highlighted .hljs-symbol {
+  color: var(--hljs-color-symbol);
+}
+
+.code-block-highlighted .hljs-comment,
+.code-block-highlighted .hljs-code,
+.code-block-highlighted .hljs-formula {
+  color: var(--hljs-color-comment);
+}
+
+.code-block-highlighted .hljs-name,
+.code-block-highlighted .hljs-quote,
+.code-block-highlighted .hljs-selector-tag,
+.code-block-highlighted .hljs-selector-pseudo {
+  color: var(--hljs-color-tag);
+}
+
+.code-block-highlighted .hljs-subst {
+  color: var(--hljs-color-subst);
+}
+
+.code-block-highlighted .hljs-section {
+  color: var(--hljs-color-literal);
+  font-weight: bold;
+}
+
+.code-block-highlighted .hljs-bullet {
+  color: var(--hljs-color-bullet);
+}
+
+.code-block-highlighted .hljs-emphasis {
+  color: var(--hljs-color-subst);
+  font-style: italic;
+}
+
+.code-block-highlighted .hljs-strong {
+  color: var(--hljs-color-subst);
+  font-weight: bold;
+}
+
+.code-block-highlighted .hljs-addition {
+  color: var(--hljs-color-addition-fg);
+  background-color: var(--hljs-color-addition-bg);
+}
+
+.code-block-highlighted .hljs-deletion {
+  color: var(--hljs-color-deletion-fg);
+  background-color: var(--hljs-color-deletion-bg);
+}
+
+.code-block-highlighted .hljs-char.escape_,
+.code-block-highlighted .hljs-link,
+.code-block-highlighted .hljs-params,
+.code-block-highlighted .hljs-property,
+.code-block-highlighted .hljs-punctuation,
+.code-block-highlighted .hljs-tag {
+  color: var(--hljs-color-subst);
+}
+}
+
+@layer features {
+/* Code block = the shared headerless embed card (ADR 0008,
+   shared/ui/embed-card.css) on the code surface. No vertical margin: the
+   editor's block rhythm spaces top-level blocks. */
+.code-block-ui {
+  position: relative;
+  background-color: var(--code-bg);
+  color: var(--code-fg);
+  border: 1px solid var(--code-border);
+  border-radius: var(--r-md);
+  overflow: hidden;
+  transition: border-color var(--dur-fast) var(--ease-standard);
+}
+
+.code-block-ui:hover {
+  border-color: var(--color-border-strong);
+  /* cursor / user-select stay as the content layer's text values so the code
+     body is mouse-selectable; only the toolbar is non-selectable. */
+}
+
+.code-block-ui .ui-embed-card-toolbar {
+  user-select: none;
+}
+
+/* Language select (shared combobox) at the start of the toolbar. */
+.code-block-ui-language {
+  flex: none;
+  width: 140px;
+}
+
+/* The toolbar shows on hover; keyboard entry (`block.properties`) needs it
+   visible before the select can take focus. No transition: a hidden control
+   cannot take focus and the visibility fade starts at "hidden". */
+.code-block-ui-engaged .ui-embed-card-toolbar {
+  opacity: 1;
+  visibility: visible;
+  transition: none;
+}
+}

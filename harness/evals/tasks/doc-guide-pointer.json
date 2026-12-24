@@ -1,0 +1,16 @@
+{
+  "id": "doc-guide-pointer",
+  "title": "Docs guide pointer resolves and passes lint:docs",
+  "kind": "capability",
+  "prompt": "Append a new section titled `## Headless CLI guide` at the end of README.md with a relative Markdown link to docs/site/07.integrations/03.cli.md and one sentence about the headless CLI. Change only README.md and run the docs linter.",
+  "reference": "Append a `## Headless CLI guide` section to README.md linking docs/site/07.integrations/03.cli.md; run node harness/checks/lint-docs.js.",
+  "checks": [
+    { "type": "changed-path", "pattern": "README.md" },
+    { "type": "file-matches", "path": "README.md", "pattern": "## Headless CLI guide" },
+    { "type": "file-matches", "path": "README.md", "pattern": "docs/site/07\\.integrations/03\\.cli\\.md" },
+    { "type": "no-changed-path", "pattern": "specs/**" },
+    { "type": "no-changed-path", "pattern": "src/**" },
+    { "type": "no-changed-path", "pattern": "harness/**" },
+    { "type": "command", "command": "node harness/checks/lint-docs.js" }
+  ]
+}

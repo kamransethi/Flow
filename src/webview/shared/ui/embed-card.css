@@ -1,0 +1,392 @@
+/* Shared UI: embed preview card (Mermaid, Drawing, BPMN, Spreadsheet, code,
+   table of contents). Headerless (ADR 0008): one container, a
+   toolbar overlaid top-right. Built by core/uiDomEmbedCard.ts. Tokens only
+   (see ../tokens). Block prefix: ui-. No vertical margin: the editor's
+   block rhythm (`.markdown-editor > * + *`) spaces top-level blocks. */
+
+@layer ui {
+.ui-embed-card {
+  position: relative;
+  box-sizing: border-box;
+  max-width: 100%;
+  color: var(--color-fg);
+  background: var(--color-bg-raised);
+  border: 1px solid var(--color-border);
+  border-radius: var(--r-md);
+  box-shadow: none;
+  transition: border-color var(--dur-fast) var(--ease-standard);
+}
+
+.ui-embed-card:hover {
+  border-color: var(--color-border-strong);
+}
+
+/* One selection look for every embed (content review 7.4, 7.7): the focus
+   ring, no glow, no pulse. */
+.ui-embed-card.highlighted,
+.ui-embed-card.ProseMirror-selectednode {
+  outline: var(--focus-ring);
+  outline-offset: var(--space-2);
+}
+
+/* Chrome row: status badge and hover toolbar, overlaid top-right. */
+.ui-embed-card-chrome {
+  position: absolute;
+  top: var(--space-6);
+  right: var(--space-6);
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  pointer-events: none;
+}
+
+.ui-embed-card-chrome > * {
+  pointer-events: auto;
+}
+
+.ui-embed-card-toolbar {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  background: var(--color-bg-elevated);
+  border: 1px solid var(--color-border);
+  border-radius: var(--r-md);
+  box-shadow: var(--elev-1);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity var(--dur-fast) var(--ease-standard),
+    visibility var(--dur-fast) var(--ease-standard);
+}
+
+.ui-embed-card:hover .ui-embed-card-toolbar,
+.ui-embed-card:focus-within .ui-embed-card-toolbar,
+.ui-embed-card.highlighted .ui-embed-card-toolbar,
+.ui-embed-card.ProseMirror-selectednode .ui-embed-card-toolbar,
+.ui-embed-card-toolbar:has([aria-expanded="true"]) {
+  opacity: 1;
+  visibility: visible;
+}
+
+.ui-embed-card-toolbar[hidden],
+.ui-embed-card[data-state="edit"] .ui-embed-card-toolbar {
+  display: none;
+}
+
+.ui-embed-card-status[hidden] {
+  display: none;
+}
+
+.ui-embed-card-body {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+/* Non-preview states put actionable content near the top-right; reserve the
+   floating toolbar band so the hover toolbar never covers a button. */
+.ui-embed-card[data-state="error"] .ui-embed-card-body,
+.ui-embed-card[data-state="empty"] .ui-embed-card-body,
+.ui-embed-card[data-state="missing"] .ui-embed-card-body {
+  padding-top: calc(
+    var(--space-6) + var(--control-h-sm) + var(--space-12) + var(--space-4)
+  );
+}
+
+.ui-embed-card-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8);
+  padding: var(--space-24) var(--space-16);
+  font-size: var(--font-size-sm);
+  color: var(--color-fg-muted);
+}
+
+.ui-embed-card[data-state="empty"] .ui-empty-state {
+  padding: var(--space-20) var(--space-16);
+}
+
+.ui-embed-card-error {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  padding: var(--space-12);
+  text-align: left;
+}
+
+.ui-embed-card-error-detail {
+  margin: 0;
+  padding: var(--space-8);
+  max-height: calc(var(--space-32) * 5);
+  overflow: auto;
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xs);
+  color: var(--color-fg-muted);
+  background: var(--color-bg-subtle);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--r-sm);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Missing file: warning row, path, Locate file / Try again. */
+.ui-embed-card-missing {
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+  padding: var(--space-12);
+  background: color-mix(in srgb, var(--color-warning) 8%, transparent);
+  border-radius: var(--r-md);
+  color: var(--color-fg);
+  font-size: var(--font-size-sm);
+}
+
+.ui-embed-card-missing > .codicon {
+  color: var(--color-warning);
+  flex-shrink: 0;
+}
+
+.ui-embed-card-missing-text {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.ui-embed-card-missing-title {
+  font-weight: var(--weight-medium);
+}
+
+.ui-embed-card-missing-path {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xs);
+  color: var(--color-fg-muted);
+  overflow-wrap: anywhere;
+}
+
+.ui-embed-card-missing-actions {
+  display: flex;
+  gap: var(--space-6);
+  flex-shrink: 0;
+}
+
+/* Read-only hint, e.g. a CSV spreadsheet preview. */
+.ui-embed-card-hint {
+  display: flex;
+  justify-content: flex-start;
+  padding: var(--space-6) var(--space-8) 0;
+}
+
+/* ── In-place split editor (Mermaid) ───────────────────────────────────── */
+
+/* Inline-size containment only while editing: in preview the card hugs its
+   diagram (fit-content), which containment would collapse to zero. */
+.ui-embed-card[data-state="edit"] {
+  width: 100%;
+  cursor: default;
+  container-type: inline-size;
+}
+
+.ui-embed-card-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-8);
+  padding: var(--space-8);
+}
+
+@container (max-width: 560px) {
+  .ui-embed-card-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.ui-embed-card-source {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.ui-embed-card-source .ui-textarea {
+  flex: 1 1 auto;
+  min-height: calc(var(--space-32) * 6);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-sm);
+  resize: vertical;
+  tab-size: 2;
+}
+
+.ui-embed-card-live {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: calc(var(--space-32) * 6);
+  padding: var(--space-12);
+  overflow: auto;
+  background: var(--color-bg-raised);
+  border: 1px solid var(--color-border);
+  border-radius: var(--r-md);
+  box-shadow: var(--elev-1);
+}
+
+.ui-embed-card-live > .ui-embed-card-error {
+  align-self: stretch;
+  width: 100%;
+}
+
+.ui-embed-card-live svg {
+  max-width: 100%;
+  height: auto;
+}
+
+.ui-embed-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-8);
+  padding: 0 var(--space-8) var(--space-8);
+}
+
+.ui-embed-card-footer-hint {
+  margin-right: auto;
+  font-size: var(--font-size-xs);
+  color: var(--color-fg-muted);
+}
+
+
+/* ── Split editor source card (line gutter + validity pill) ─────────────── */
+.text-diagram-panehead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-height: var(--space-24);
+  padding: 0 var(--space-2);
+  color: var(--color-fg-muted);
+  font-size: var(--font-size-xs);
+}
+.text-diagram-filetab {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  height: var(--space-24);
+  padding: 0 var(--space-8);
+  border: 1px solid var(--color-border);
+  border-radius: var(--r-md);
+  background: var(--color-bg-raised);
+  color: var(--color-fg);
+  font-size: var(--font-size-xs);
+  font-weight: var(--weight-semibold);
+}
+.text-diagram-filetab .phosphor-icon { color: var(--color-accent-text); }
+.text-diagram-spacer { flex: 1 1 auto; }
+.text-diagram-status {
+  display: inline-flex;
+  align-items: center;
+  height: var(--space-20);
+  padding: 0 var(--space-8);
+  border-radius: var(--r-full);
+  font-size: var(--font-size-2xs);
+  font-weight: var(--weight-semibold);
+}
+.text-diagram-status[hidden] {
+  display: none;
+}
+.text-diagram-status.is-valid {
+  background: var(--tone-success-bg);
+  color: var(--color-success);
+}
+.text-diagram-status.is-invalid {
+  background: var(--tone-danger-bg);
+  color: var(--color-danger);
+}
+.text-diagram-code {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: calc(var(--space-32) * 6);
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--r-md);
+  background: var(--color-bg-raised);
+  box-shadow: var(--elev-1);
+}
+.text-diagram-lines {
+  flex: none;
+  width: calc(var(--space-24) + var(--space-12));
+  padding: var(--space-8) var(--space-6) var(--space-8) 0;
+  overflow: hidden;
+  border-right: 1px solid var(--color-border-subtle);
+  background: var(--color-bg-subtle);
+  color: var(--color-fg-subtle);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-sm);
+  line-height: var(--lh-body);
+  text-align: right;
+  user-select: none;
+}
+.text-diagram-ln { display: block; height: calc(var(--lh-body) * 1em); }
+.text-diagram-code .ui-textarea {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  line-height: var(--lh-body);
+  resize: none;
+}
+
+/* Document embed (`![[doc]]` alone in a paragraph): title row, then the
+   first part of the note as read-only .md-prose. */
+.ui-embed-card-doc-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  padding: var(--space-8) var(--space-12) 0;
+  font-size: var(--font-size-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--color-fg);
+}
+
+.ui-embed-card-doc-title .codicon {
+  color: var(--color-fg-muted);
+}
+
+.ui-embed-card[data-embed-type="document"] .ui-embed-card-body > .md-prose {
+  padding: var(--space-6) var(--space-12) var(--space-12);
+  user-select: text;
+}
+
+.wikilink-embed-figure {
+  margin: 0;
+  padding: var(--space-6) var(--space-12) var(--space-12);
+}
+
+.wikilink-embed-image {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--radius-sm);
+}
+
+.wikilink-embed-file {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  padding: var(--space-8) var(--space-12) var(--space-12);
+  font-size: var(--font-size-sm);
+  color: var(--color-fg-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-embed-card,
+  .ui-embed-card-toolbar {
+    transition: none;
+  }
+}
+}

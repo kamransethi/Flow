@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="data:," />
+    <title>Review Comments Harness</title>
+    <!-- Real compiled webview CSS, copied into _css/ by build-playwright-harness.js -->
+    <link rel="stylesheet" href="_css/editor.generated.css" />
+    <link rel="stylesheet" href="_css/codicon.css" />
+    <script>
+      if (!window.flowIconAssetsBaseUri) {
+        window.flowIconAssetsBaseUri = "icons";
+      }
+    </script>
+    <style>
+      body {
+        margin: 0;
+        padding: 24px;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 320px;
+        gap: 24px;
+        background: var(--color-bg);
+        color: var(--color-fg);
+      }
+      #editor {
+        position: relative;
+        min-height: 320px;
+      }
+      #review {
+        border: 1px solid var(--color-border);
+        border-radius: var(--r-md);
+        align-self: start;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="editor"></div>
+    <div id="review"></div>
+    <script src="review-comments-harness.js"></script>
+  </body>
+</html>

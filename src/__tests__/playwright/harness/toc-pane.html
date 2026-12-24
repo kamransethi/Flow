@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Inspector Test Harness</title>
+    <link rel="stylesheet" href="_css/editor.generated.css" />
+    <link rel="stylesheet" href="_css/codicon.css" />
+    <style>
+      body {
+        font-family: var(--font-ui, system-ui, sans-serif);
+        margin: 0;
+      }
+      #layout {
+        display: flex;
+        height: 100vh;
+      }
+      #editor-surface {
+        flex: 1;
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+      }
+      /* The editor lays the mount out as a flex item that grows with the panel. */
+      #pane-mount {
+        flex-shrink: 0;
+        display: flex;
+        position: relative;
+        height: 100vh;
+        overflow: hidden;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="layout">
+      <div id="editor-surface" class="editor-surface">
+        <span>[ editor area ]</span>
+      </div>
+      <div id="pane-mount" class="toc-pane-mount"></div>
+    </div>
+    <script src="toc-pane-harness.js"></script>
+    <script>
+      // Auto-create pane so harness is immediately usable
+      window.tocPaneAPI.createPane();
+      document.dispatchEvent(new Event("harness-ready"));
+    </script>
+  </body>
+</html>

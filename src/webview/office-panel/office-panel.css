@@ -1,0 +1,192 @@
+/* Flow Office Open XML viewer — PanelShell chrome, find popup and PPTX Present stage.
+   All values use design tokens (see ../shared/tokens). Layers: shared/layers.css. */
+
+@import "../shared/layers.css";
+@import "./office-presentation.css";
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    font-size: var(--font-size-base);
+    background-color: var(--color-bg);
+    color: var(--color-fg);
+    overflow: hidden;
+  }
+}
+
+@layer features {
+  #root {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    container-type: inline-size;
+  }
+
+  .office-shell {
+    flex: 1;
+    min-height: 0;
+  }
+
+  .office-present [hidden] {
+    display: none;
+  }
+
+  .office-present kbd {
+    display: inline-grid;
+    place-items: center;
+    min-width: var(--space-20);
+    height: var(--space-20);
+    padding: 0 var(--space-4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--r-sm);
+    background: var(--color-bg-subtle);
+    color: var(--color-fg-muted);
+    font-family: var(--font-sans);
+    font-size: var(--font-size-2xs);
+    font-weight: var(--weight-medium);
+    line-height: 1;
+  }
+
+  /* Office-specific header controls in the shared PanelShell slots. */
+
+  .office-find-btn.is-active,
+  .office-find-btn[aria-pressed="true"] {
+    background: var(--color-accent-subtle);
+    color: var(--color-accent-text);
+  }
+
+  .office-zoom-readout .ui-button-label {
+    min-width: 4ch;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .office-page-input.ui-input {
+    width: calc(var(--space-32) + var(--space-8));
+    height: var(--control-h-sm);
+    padding: 0 var(--space-4);
+    text-align: center;
+    font-size: var(--font-size-sm);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .office-page-count,
+  .office-find-result {
+    color: var(--color-fg-muted);
+    font-size: var(--font-size-sm);
+    white-space: nowrap;
+  }
+
+  .office-present-btn.ui-button-primary {
+    gap: var(--space-6);
+    padding: 0 var(--space-12) 0 var(--space-8);
+    font-weight: var(--weight-semibold);
+  }
+
+  .office-present-btn .ui-button-label {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  /* Workspace and find popup */
+
+  .office-workspace {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    background: var(--color-bg-sidebar);
+  }
+
+  .office-body {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    background-color: var(--color-bg-sidebar);
+  }
+
+  .office-viewer-host {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    background-color: var(--color-bg-sidebar);
+  }
+
+  .office-status-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-24);
+    background: var(--color-bg);
+    overflow: auto;
+  }
+
+  .office-find-popup {
+    position: absolute;
+    top: var(--space-12);
+    right: var(--space-16);
+    z-index: var(--z-editor-overlay);
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    padding: var(--space-6) var(--space-8);
+    background: var(--popover-bg);
+    color: var(--color-fg);
+    border: 1px solid var(--popover-border);
+    border-radius: var(--popover-radius);
+    box-shadow: var(--popover-shadow);
+    font-family: var(--font-sans);
+    font-size: var(--font-size-sm);
+  }
+
+  .office-find-popup[hidden] {
+    display: none;
+  }
+
+  .office-find-input {
+    width: 180px;
+  }
+
+  /* Office-specific values placed in the shared Flow status bar slots. */
+
+  .office-sb-item {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-4);
+  }
+
+  .office-sb-icon {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .office-sb-find {
+    color: var(--color-fg-muted);
+  }
+
+  /* Narrow panes */
+
+  @container (max-width: 520px) {
+    .office-sb-find {
+      display: none;
+    }
+  }
+}

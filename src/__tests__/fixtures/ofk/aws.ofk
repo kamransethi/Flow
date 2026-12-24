@@ -1,0 +1,15 @@
+%% ofk 1
+architecture
+title: Test
+model {
+  u = person "User" [icon: tabler/user]
+  s = system "Shop" {
+    api = container "API" [icon: aws/lambda, tech: Node]
+    db = store "DB" [icon: aws/dynamodb]
+  }
+  u -> s.api : HTTPS
+  s.api -> s.db : reads
+}
+views {
+  view container of s
+}

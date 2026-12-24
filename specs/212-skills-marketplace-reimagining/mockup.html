@@ -1,0 +1,1141 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" data-theme-preset="obsidian-craft">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Skills Marketplace — Flow</title>
+  <style>
+    /* ============================================================
+       Flow design tokens (subset matching tokens.css + primitives.css)
+       ============================================================ */
+    @layer tokens {
+      :root {
+        /* Primitives */
+        --neutral-0:   #FFFFFF;
+        --neutral-50:  #FAFAF9;
+        --neutral-100: #F7F6F3;
+        --neutral-150: #EFEFED;
+        --neutral-200: #EBEBEA;
+        --neutral-250: #E9E9E7;
+        --neutral-300: #C9C8C6;
+        --neutral-350: #C7C6C3;
+        --neutral-400: #B5B4B1;
+        --neutral-500: #9B9A97;
+        --neutral-550: #808080;
+        --neutral-600: #787774;
+        --neutral-650: #6B6A67;
+        --neutral-700: #5F5E5A;
+        --neutral-800: #37352F;
+        --neutral-900: #1A1917;
+        --night-950: #121110;
+        --night-900: #1C1B18;
+        --night-850: #1F1E1B;
+        --night-800: #252320;
+        --night-750: #2D2B27;
+        --night-700: #34322D;
+        --night-600: #4A4740;
+        --night-550: #524E49;
+        --night-500: #6B6660;
+        --night-400: #8A847B;
+        --night-350: #A29C92;
+        --night-300: #B8B1A6;
+        --night-200: #E6E1D8;
+        --blue-100:   #DBEAFE; --blue-300:   #78A4FF; --blue-600:   #155DFF; --blue-650:   #0F56F5; --blue-700:   #0042E0;
+        --green-100:  #D1FAE5; --green-300:  #81C995; --green-600:  #1A7F37; --green-700:  #146C2E;
+        --yellow-100: #FEF3C7; --yellow-300: #FBBF24; --yellow-600: #D97706; --yellow-700: #92400E;
+        --orange-300: #FFCA28; --orange-600: #D16B0A;
+        --red-100:    #FEE2E2; --red-300:    #F28B82; --red-600:    #D32F2F; --red-700:    #B91C1C;
+        --purple-100: #EDE9FE; --purple-300: #CE9BFF; --purple-600: #7B41C1;
+
+        /* Scales */
+        --font-stack-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        --font-stack-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+        --font-size-xs: 0.70rem;  --font-size-sm: 0.8125rem; --font-size-base: 0.9375rem; --font-size-md: 1.0rem; --font-size-lg: 1.125rem; --font-size-xl: 1.25rem;
+        --weight-regular: 400; --weight-medium: 500; --weight-semibold: 600;
+        --space-0: 0; --space-2: 0.125rem; --space-4: 0.25rem; --space-6: 0.375rem; --space-8: 0.5rem; --space-10: 0.625rem; --space-12: 0.75rem; --space-16: 1rem; --space-20: 1.25rem; --space-24: 1.5rem; --space-32: 2rem; --space-40: 2.5rem;
+        --r-sm: 0.25rem; --r-md: 0.375rem; --ui-radius-lg: 0.5rem;
+        --dur-fast: 80ms; --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+        --z-sticky: 10; --z-editor-overlay: 20; --z-menu: 30; --z-popover: 40; --z-command: 50; --z-dialog: 60; --z-dialog-elevated: 70; --z-dialog-top: 80; --z-floating: 90; --z-modal: 100; --z-tooltip: 110; --z-system: 120;
+
+        /* Obsidian Craft theme (dark) */
+        --color-bg: var(--night-950);
+        --color-bg-raised: var(--night-900);
+        --color-bg-elevated: var(--night-850);
+        --color-bg-sidebar: var(--night-900);
+        --color-bg-subtle: var(--night-800);
+        --color-bg-input: var(--night-800);
+        --color-bg-button: var(--night-750);
+        --color-bg-controls: var(--night-700);
+        --color-bg-scrim: rgba(0,0,0,0.6);
+        --color-fg: var(--night-200);
+        --color-fg-muted: var(--night-400);
+        --color-fg-subtle: var(--night-500);
+        --color-fg-placeholder: var(--night-550);
+        --color-fg-inverse: var(--night-950);
+        --color-fg-link: var(--blue-300);
+        --color-fg-disabled: var(--night-600);
+        --color-fg-on-accent: var(--neutral-0);
+        --color-accent: var(--blue-600);
+        --color-accent-hover: var(--blue-650);
+        --color-accent-solid: var(--blue-300);
+        --color-accent-subtle: rgba(120,164,255,0.15);
+        --color-accent-text: var(--blue-300);
+        --color-success: var(--green-600);
+        --color-success-hover: var(--green-700);
+        --color-success-subtle: rgba(129,201,149,0.15);
+        --color-warning: var(--yellow-600);
+        --color-warning-hover: var(--yellow-700);
+        --color-warning-subtle: rgba(251,191,36,0.15);
+        --color-danger: var(--red-600);
+        --color-danger-hover: var(--red-700);
+        --color-danger-subtle: rgba(242,139,130,0.15);
+        --color-info: var(--blue-600);
+        --color-info-hover: var(--blue-650);
+        --color-info-subtle: rgba(120,164,255,0.15);
+        --accent-blue-light: var(--blue-100);
+        --accent-red-light: var(--red-100);
+        --accent-green-light: var(--green-100);
+        --accent-orange: var(--orange-600);
+        --accent-purple: var(--purple-600);
+        --accent-purple-light: var(--purple-100);
+        --border: var(--night-700);
+        --border-strong: var(--night-600);
+        --border-subtle: var(--night-750);
+        --border-danger: var(--red-600);
+        --focus-ring: 2px solid var(--color-accent-solid);
+        --color-focus: var(--color-accent-solid);
+        --color-hover: var(--night-800);
+        --color-selected: var(--color-accent-subtle);
+        --color-active: var(--night-750);
+        --color-pressed: var(--night-700);
+        --color-drag-over: var(--color-accent-subtle);
+        --elev-1: 0 1px 2px rgba(0,0,0,0.3), 0 1px 3px rgba(0,0,0,0.2);
+        --elev-2: 0 4px 8px rgba(0,0,0,0.3), 0 2px 4px rgba(0,0,0,0.2);
+        --elev-3: 0 8px 24px rgba(0,0,0,0.4), 0 4px 8px rgba(0,0,0,0.3);
+        --control-h-lg: 2.5rem;
+      }
+    }
+
+    @layer base {
+      *, *::before, *::after { box-sizing: border-box; }
+      html, body { margin: 0; height: 100%; }
+      body {
+        font-family: var(--font-sans);
+        font-size: var(--font-size-base);
+        background-color: var(--color-bg);
+        color: var(--color-fg);
+        overflow: hidden;
+      }
+      #root { height: 100%; container-type: inline-size; container-name: marketplace; }
+      a { color: var(--color-fg-link); text-decoration: none; }
+      a:hover { text-decoration: underline; }
+      button { font: inherit; }
+      input, select { font: inherit; color: inherit; background: var(--color-bg-input); border: 1px solid var(--border); border-radius: var(--r-sm); padding: var(--space-6) var(--space-10); }
+      input:focus, select:focus { outline: var(--focus-ring); outline-offset: -1px; }
+    }
+
+    @layer ui {
+      /* Shared UI components (matching page.css, side-nav.css, setting-row.css, components) */
+      .ui-page-header {
+        display: flex; align-items: center; gap: var(--space-16);
+        flex-shrink: 0; padding: var(--space-12) var(--space-24);
+        border-bottom: 1px solid var(--border);
+      }
+      .ui-page-header-title { margin: 0; font-size: var(--font-size-lg); font-weight: var(--weight-semibold); color: var(--color-fg); }
+      .ui-page-intro { padding-bottom: var(--space-4); }
+      .ui-page-intro-title { margin: 0; font-size: var(--font-size-lg); font-weight: var(--weight-semibold); color: var(--color-fg); }
+      .ui-page-intro-description { margin: var(--space-4) 0 0; font-size: var(--font-size-sm); color: var(--color-fg-muted); }
+
+      .ui-side-nav {
+        flex-shrink: 0; width: 14rem; padding: var(--space-16) var(--space-12);
+        overflow-y: auto; background: var(--color-bg-sidebar); border-right: 1px solid var(--border);
+      }
+      .ui-side-nav-list { position: sticky; top: 0; display: flex; flex-direction: column; gap: var(--space-16); }
+      .ui-side-nav-group { display: flex; flex-direction: column; gap: var(--space-4); }
+      .ui-side-nav-heading { padding: 0 var(--space-12) var(--space-4); font-size: var(--font-size-xs); font-weight: var(--weight-semibold); color: var(--color-fg-muted); }
+      .ui-side-nav-item {
+        display: flex; align-items: center; gap: var(--space-8); width: 100%; height: var(--control-h-lg);
+        padding: 0 var(--space-12); font-size: var(--font-size-md); font-weight: var(--weight-medium);
+        color: var(--color-fg-muted); text-align: left; background: transparent; border: 0; border-radius: var(--r-sm); cursor: pointer;
+        transition: background-color var(--dur-fast) var(--ease-standard);
+      }
+      .ui-side-nav-item:hover { background: var(--color-hover); }
+      .ui-side-nav-item:focus-visible { outline: var(--focus-ring); outline-offset: -1px; }
+      .ui-side-nav-item[aria-current="page"] { color: var(--color-fg); background: var(--color-selected); }
+      .ui-side-nav-item.is-muted { color: var(--color-fg-disabled); }
+      .ui-side-nav-icon { display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: var(--space-16); height: var(--space-16); }
+      .ui-side-nav-label { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .ui-side-nav-count { flex-shrink: 0; font-size: var(--font-size-sm); font-weight: var(--weight-regular); font-variant-numeric: tabular-nums; color: var(--color-fg-muted); }
+
+      .ui-setting-page { flex: 1; min-width: 0; overflow-y: auto; padding: var(--space-16) var(--space-24); }
+
+      /* Buttons */
+      .btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-6); height: var(--control-h-lg); padding: 0 var(--space-12); font-size: var(--font-size-sm); font-weight: var(--weight-medium); border-radius: var(--r-sm); border: 1px solid transparent; cursor: pointer; transition: background var(--dur-fast), border-color var(--dur-fast), color var(--dur-fast); }
+      .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+      .btn-primary { background: var(--color-accent); color: var(--color-fg-on-accent); border-color: var(--color-accent); }
+      .btn-primary:hover:not(:disabled) { background: var(--color-accent-hover); border-color: var(--color-accent-hover); }
+      .btn-secondary { background: var(--color-bg-button); color: var(--color-fg); border-color: var(--border); }
+      .btn-secondary:hover:not(:disabled) { background: var(--color-hover); border-color: var(--border-strong); }
+      .btn-ghost { background: transparent; color: var(--color-fg-muted); border-color: transparent; }
+      .btn-ghost:hover:not(:disabled) { background: var(--color-hover); color: var(--color-fg); }
+      .btn-danger { background: var(--color-danger); color: var(--color-fg-on-accent); border-color: var(--color-danger); }
+      .btn-danger:hover:not(:disabled) { background: var(--color-danger-hover); border-color: var(--color-danger-hover); }
+      .btn-sm { height: 2rem; padding: 0 var(--space-8); font-size: var(--font-size-xs); }
+      .btn-icon { width: var(--control-h-lg); padding: 0; }
+      .btn-icon svg { width: 1rem; height: 1rem; }
+
+      /* Badges */
+      .badge { display: inline-flex; align-items: center; gap: var(--space-4); padding: var(--space-2) var(--space-6); font-size: var(--font-size-xs); font-weight: var(--weight-medium); border-radius: var(--r-sm); white-space: nowrap; }
+      .badge-sm { padding: var(--space-1) var(--space-4); font-size: 0.65rem; }
+      .badge-neutral { background: var(--color-bg-subtle); color: var(--color-fg-muted); border: 1px solid var(--border-subtle); }
+      .badge-success { background: var(--color-success-subtle); color: var(--green-300); border: 1px solid rgba(129,201,149,0.3); }
+      .badge-warning { background: var(--color-warning-subtle); color: var(--yellow-300); border: 1px solid rgba(251,191,36,0.3); }
+      .badge-danger { background: var(--color-danger-subtle); color: var(--red-300); border: 1px solid rgba(242,139,130,0.3); }
+      .badge-info { background: var(--color-info-subtle); color: var(--blue-300); border: 1px solid rgba(120,164,255,0.3); }
+      .badge-accent { background: var(--color-accent-subtle); color: var(--blue-300); border: 1px solid rgba(120,164,255,0.3); }
+
+      /* Tabs */
+      .tabs { border-bottom: 1px solid var(--border); margin-bottom: var(--space-12); }
+      .tabs-list { display: flex; gap: var(--space-4); }
+      .tab { padding: var(--space-8) var(--space-12); font-size: var(--font-size-sm); font-weight: var(--weight-medium); color: var(--color-fg-muted); background: transparent; border: none; border-bottom: 2px solid transparent; cursor: pointer; }
+      .tab:hover { color: var(--color-fg); }
+      .tab[aria-selected="true"] { color: var(--color-accent-text); border-bottom-color: var(--color-accent-solid); }
+
+      /* Select */
+      .select { appearance: none; min-width: 140px; }
+      .select-sm { height: 2rem; padding: 0 var(--space-24) 0 var(--space-8); font-size: var(--font-size-xs); }
+
+      /* Search field */
+      .search-field { position: relative; flex: 1; max-width: 480px; }
+      .search-field input { width: 100%; padding-left: var(--space-36); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238A847B' stroke-width='1.5'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='M21 21l-4.35-4.35'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: var(--space-10) center; }
+      .search-field kbd { position: absolute; right: var(--space-8); top: 50%; transform: translateY(-50%); font-size: var(--font-size-xs); color: var(--color-fg-subtle); background: var(--color-bg-subtle); padding: var(--space-1) var(--space-4); border-radius: var(--r-sm); pointer-events: none; }
+
+      /* Icons (inline SVG) */
+      .icon { display: inline-flex; width: 1em; height: 1em; vertical-align: -0.125em; }
+      .icon-sm { width: 0.875em; height: 0.875em; }
+
+      /* Progress bars (mini) */
+      .mini-bar { display: inline-flex; height: 4px; width: 60px; background: var(--color-bg-subtle); border-radius: 2px; overflow: hidden; }
+      .mini-bar > span { display: block; height: 100%; border-radius: 2px; }
+      .mini-bar-trust > span { background: var(--color-success); }
+      .mini-bar-maintenance > span { background: var(--color-info); }
+      .mini-bar-momentum > span { background: var(--color-warning); }
+
+      /* Rank badge */
+      .rank-badge { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; font-size: var(--font-size-xs); font-weight: var(--weight-semibold); border-radius: var(--r-sm); flex-shrink: 0; }
+      .rank-badge.top-3 { background: linear-gradient(135deg, #FFD700, #FBBF24); color: #1A1917; }
+      .rank-badge.top-10 { background: linear-gradient(135deg, #E5E7EB, #9CA3AF); color: #1A1917; }
+      .rank-badge.other { background: var(--color-bg-subtle); color: var(--color-fg-muted); border: 1px solid var(--border-subtle); }
+
+      /* Category icons */
+      .cat-icon { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: var(--r-sm); flex-shrink: 0; }
+    }
+
+    @layer features {
+      /* Marketplace App Layout */
+      .marketplace-app {
+        display: flex; flex-direction: column; height: 100%; min-width: 0;
+      }
+
+      /* Header */
+      .marketplace-header {
+        gap: var(--space-12);
+      }
+      .marketplace-header-text { display: flex; flex: 0 1 auto; flex-wrap: wrap; align-items: baseline; gap: var(--space-8); min-width: 0; }
+      .marketplace-header-subtitle { color: var(--color-fg-muted); font-size: var(--font-size-sm); }
+
+      /* Tab Navigation */
+      .marketplace-tabs { display: flex; gap: var(--space-4); border-bottom: 1px solid var(--border); padding: 0 var(--space-24); margin-bottom: 0; }
+      .marketplace-tab { padding: var(--space-10) var(--space-12); font-size: var(--font-size-sm); font-weight: var(--weight-medium); color: var(--color-fg-muted); background: transparent; border: none; border-bottom: 2px solid transparent; cursor: pointer; display: flex; align-items: center; gap: var(--space-6); }
+      .marketplace-tab:hover { color: var(--color-fg); }
+      .marketplace-tab[aria-selected="true"] { color: var(--color-accent-text); border-bottom-color: var(--color-accent-solid); }
+      .tab-count { background: var(--color-bg-subtle); color: var(--color-fg-muted); font-size: var(--font-size-xs); font-weight: var(--weight-semibold); padding: var(--space-1) var(--space-6); border-radius: 999px; min-width: 1.5rem; text-align: center; }
+      .marketplace-tab[aria-selected="true"] .tab-count { background: var(--color-accent); color: var(--color-fg-on-accent); }
+
+      /* Body layout: three columns (rail, grid, filter rail + detail) */
+      .marketplace-body { display: flex; flex: 1; min-height: 0; }
+
+      /* Category Rail (Left) */
+      .marketplace-rail { flex-shrink: 0; width: 16rem; /* slightly wider for category icons */ }
+      .rail-section { margin-bottom: var(--space-16); }
+      .rail-section:last-child { margin-bottom: 0; }
+      .rail-heading { padding: 0 var(--space-12) var(--space-4); font-size: var(--font-size-xs); font-weight: var(--weight-semibold); color: var(--color-fg-muted); }
+      .rail-item { display: flex; align-items: center; gap: var(--space-8); width: 100%; height: var(--control-h-lg); padding: 0 var(--space-10); font-size: var(--font-size-sm); font-weight: var(--weight-medium); color: var(--color-fg-muted); text-align: left; background: transparent; border: 0; border-radius: var(--r-sm); cursor: pointer; transition: background-color var(--dur-fast) var(--ease-standard); }
+      .rail-item:hover { background: var(--color-hover); color: var(--color-fg); }
+      .rail-item:focus-visible { outline: var(--focus-ring); outline-offset: -1px; }
+      .rail-item[aria-current="true"] { color: var(--color-fg); background: var(--color-selected); }
+      .rail-item.is-muted { color: var(--color-fg-disabled); }
+      .rail-item-icon { display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: var(--space-16); height: var(--space-16); color: var(--color-fg-muted); }
+      .rail-item[aria-current="true"] .rail-item-icon { color: var(--color-accent-text); }
+      .rail-item-label { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .rail-item-count { flex-shrink: 0; font-size: var(--font-size-xs); font-weight: var(--weight-semibold); color: var(--color-fg-subtle); background: var(--color-bg-subtle); padding: var(--space-1) var(--space-6); border-radius: 999px; min-width: 1.25rem; text-align: center; }
+      .rail-item[aria-current="true"] .rail-item-count { background: var(--color-accent); color: var(--color-fg-on-accent); }
+
+      /* Main content area (grid + right sidebar) */
+      .marketplace-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+
+      /* Page intro */
+      .marketplace-intro { padding-bottom: var(--space-8); border-bottom: 1px solid var(--border); margin-bottom: var(--space-16); }
+
+      /* Filter Rail (Right) - Collapsible */
+      .filter-rail { flex-shrink: 0; width: 18rem; border-left: 1px solid var(--border); background: var(--color-bg-raised); display: flex; flex-direction: column; }
+      .filter-rail-header { display: flex; align-items: center; justify-content: space-between; padding: var(--space-12) var(--space-12); border-bottom: 1px solid var(--border); }
+      .filter-rail-title { font-size: var(--font-size-sm); font-weight: var(--weight-semibold); color: var(--color-fg); }
+      .filter-rail-toggle { background: none; border: none; color: var(--color-fg-muted); cursor: pointer; padding: var(--space-4); display: none; }
+      .filter-rail-content { flex: 1; overflow-y: auto; padding: var(--space-12); display: flex; flex-direction: column; gap: var(--space-16); }
+      .filter-section { display: flex; flex-direction: column; gap: var(--space-8); }
+      .filter-section-label { font-size: var(--font-size-xs); font-weight: var(--weight-semibold); color: var(--color-fg-muted); text-transform: uppercase; letter-spacing: 0.05em; }
+      .filter-pills { display: flex; flex-wrap: wrap; gap: var(--space-4); }
+      .filter-pill { display: inline-flex; align-items: center; gap: var(--space-4); padding: var(--space-4) var(--space-8); font-size: var(--font-size-xs); background: var(--color-bg-subtle); border: 1px solid var(--border-subtle); border-radius: 999px; color: var(--color-fg-muted); cursor: pointer; transition: all var(--dur-fast); }
+      .filter-pill:hover { background: var(--color-hover); border-color: var(--border); color: var(--color-fg); }
+      .filter-pill.selected { background: var(--color-accent-subtle); border-color: var(--color-accent-solid); color: var(--color-accent-text); }
+      .filter-pill input { position: absolute; opacity: 0; pointer-events: none; }
+      .filter-toggle { display: flex; align-items: center; gap: var(--space-8); cursor: pointer; font-size: var(--font-size-sm); color: var(--color-fg); }
+      .filter-toggle input { width: 1rem; height: 1rem; accent-color: var(--color-accent); }
+      .filter-toggle-label { flex: 1; }
+      .filter-toggle-desc { font-size: var(--font-size-xs); color: var(--color-fg-muted); margin-top: var(--space-2); display: block; }
+      .filter-select { width: 100%; }
+      .filter-actions { display: flex; gap: var(--space-8); margin-top: var(--space-8); padding-top: var(--space-12); border-top: 1px solid var(--border); }
+
+      /* Skills Grid */
+      .skills-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-12); }
+      @container marketplace (max-width: 1100px) { .skills-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+      @container marketplace (max-width: 760px) { .skills-grid { grid-template-columns: 1fr; } }
+
+      /* Skill Card */
+      .skill-card { display: flex; flex-direction: column; gap: var(--space-8); padding: var(--space-12); border: 1px solid var(--border); border-radius: var(--ui-radius-lg); background-color: var(--color-bg-raised); cursor: pointer; min-width: 0; transition: border-color var(--dur-fast), box-shadow var(--dur-fast); }
+      .skill-card:hover { border-color: var(--border-strong); box-shadow: var(--elev-1); }
+      .skill-card:focus-visible { outline: var(--focus-ring); outline-offset: -1px; }
+      .skill-card.selected { border-color: var(--color-accent-solid); box-shadow: 0 0 0 1px var(--color-accent-solid); }
+
+      .skill-card-head { display: flex; align-items: flex-start; gap: var(--space-8); }
+      .skill-rank { flex-shrink: 0; }
+      .skill-main { flex: 1; min-width: 0; }
+      .skill-name-row { display: flex; align-items: baseline; gap: var(--space-8); flex-wrap: wrap; margin-bottom: var(--space-4); }
+      .skill-name { font-weight: var(--weight-semibold); font-size: var(--font-size-md); overflow-wrap: anywhere; }
+      .skill-vendor { color: var(--color-fg-muted); font-size: var(--font-size-sm); }
+      .skill-category-badge { font-size: var(--font-size-xs); }
+      .skill-platform-badge { font-size: var(--font-size-xs); }
+      .skill-description { margin: 0; color: var(--color-fg-muted); font-size: var(--font-size-sm); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+      .skill-badges { display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: center; margin-top: var(--space-4); }
+      .skill-meta-row { display: flex; align-items: center; gap: var(--space-12); margin-top: var(--space-8); padding-top: var(--space-8); border-top: 1px solid var(--border-subtle); font-size: var(--font-size-xs); color: var(--color-fg-muted); }
+      .skill-meta-item { display: flex; align-items: center; gap: var(--space-4); }
+      .skill-meta-label { color: var(--color-fg-subtle); }
+      .skill-meta-value { font-variant-numeric: tabular-nums; }
+      .skill-action { margin-top: var(--space-8); width: 100%; }
+
+      /* Empty States */
+      .empty-state { display: flex; flex-direction: column; align-items: center; gap: var(--space-12); padding: var(--space-32) var(--space-16); text-align: center; color: var(--color-fg-muted); }
+      .empty-state-icon { width: 48px; height: 48px; color: var(--color-fg-subtle); }
+      .empty-state-title { margin: 0; font-size: var(--font-size-lg); font-weight: var(--weight-semibold); color: var(--color-fg); }
+      .empty-state-description { margin: 0; font-size: var(--font-size-sm); max-width: 320px; }
+      .empty-state-action { margin-top: var(--space-8); }
+
+      /* Detail Panel (sliding) */
+      .marketplace-detail { flex: 0 0 auto; width: var(--panel-col-5, 28rem); max-width: 50%; padding: var(--space-16); overflow-y: auto; border-left: 1px solid var(--border-subtle); background-color: var(--color-bg-elevated); display: flex; flex-direction: column; gap: var(--space-12); animation: slideIn 0.2s var(--ease-standard); }
+      @keyframes slideIn { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: translateX(0); } }
+      .detail-head { display: flex; align-items: flex-start; gap: var(--space-12); }
+      .detail-back { display: none; }
+      .detail-main { flex: 1; min-width: 0; }
+      .detail-title { margin: 0 0 var(--space-4); font-size: var(--font-size-xl); font-weight: var(--weight-semibold); }
+      .detail-badges { display: flex; flex-wrap: wrap; gap: var(--space-6); margin-bottom: var(--space-8); }
+      .detail-description { margin: 0 0 var(--space-12); color: var(--color-fg-muted); line-height: 1.6; }
+      .detail-facts { display: grid; grid-template-columns: max-content 1fr; gap: var(--space-6) var(--space-16); font-size: var(--font-size-sm); margin-bottom: var(--space-12); }
+      .detail-facts dt { color: var(--color-fg-muted); }
+      .detail-facts dd { margin: 0; overflow-wrap: anywhere; }
+      .detail-section { border-top: 1px solid var(--border-subtle); padding-top: var(--space-12); }
+      .detail-section-title { margin: 0 0 var(--space-8); font-size: var(--font-size-md); font-weight: var(--weight-semibold); }
+      .detail-meta-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-8); }
+      .detail-meta-item { display: flex; flex-direction: column; gap: var(--space-2); }
+      .detail-meta-label { font-size: var(--font-size-xs); color: var(--color-fg-subtle); text-transform: uppercase; letter-spacing: 0.05em; }
+      .detail-meta-value { font-size: var(--font-size-sm); }
+      .detail-actions { display: flex; flex-wrap: wrap; gap: var(--space-8); padding-top: var(--space-12); border-top: 1px solid var(--border-subtle); }
+      .detail-version { flex: 1; min-width: 160px; }
+
+      /* Responsive: detail panel */
+      @container marketplace (max-width: 1000px) {
+        .marketplace-detail { width: 100%; max-width: none; border-left: 0; border-top: 1px solid var(--border-subtle); }
+        .detail-back { display: inline-flex; }
+      }
+
+      /* Loading skeleton */
+      .skill-skeleton { min-height: 200px; background: var(--color-bg-subtle); border-color: var(--border-subtle); cursor: default; }
+      .skeleton-line { height: 1rem; background: linear-gradient(90deg, var(--color-bg-subtle) 25%, var(--color-bg-input) 50%, var(--color-bg-subtle) 75%); background-size: 200% 100%; animation: shimmer 1.5s infinite; border-radius: var(--r-sm); margin-bottom: var(--space-8); }
+      .skeleton-line.short { width: 60%; }
+      .skeleton-line.med { width: 80%; }
+      @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+      /* Sr-only */
+      .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    }
+  </style>
+</head>
+<body>
+<div id="root">
+  <div class="marketplace-app">
+    <!-- ===== SHARED SHELL HEADER (per spec 182) ===== -->
+    <header class="ui-page-header marketplace-header">
+      <div class="marketplace-header-text">
+        <h1 class="ui-page-header-title">Skills Marketplace</h1>
+        <span class="marketplace-header-subtitle">1,247 skills • Updated 2h ago</span>
+      </div>
+      <div class="search-field" style="flex: 1; max-width: 480px;">
+        <input type="search" id="marketplace-search" placeholder="Search skills…" aria-label="Search skills" autocomplete="off">
+        <kbd>⌘F</kbd>
+      </div>
+      <button class="btn btn-ghost btn-icon" aria-label="Refresh catalog" title="Refresh catalog (⌘R)">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+      </button>
+      <a href="https://bestskills.dev" target="_blank" rel="noopener" class="btn btn-ghost btn-sm">
+        <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+        Open Best Skills
+      </a>
+    </header>
+
+    <!-- ===== TABBED NAVIGATION ===== -->
+    <nav class="marketplace-tabs" role="tablist" aria-label="Marketplace views">
+      <button role="tab" class="marketplace-tab" aria-selected="true" aria-controls="panel-best" id="tab-best">
+        Best Skills <span class="tab-count">1,247</span>
+      </button>
+      <button role="tab" class="marketplace-tab" aria-selected="false" aria-controls="panel-sources" id="tab-sources">
+        My Sources <span class="tab-count">8</span>
+      </button>
+      <button role="tab" class="marketplace-tab" aria-selected="false" aria-controls="panel-installed" id="tab-installed">
+        Installed <span class="tab-count">23</span>
+      </button>
+    </nav>
+
+    <!-- ===== BODY: Three-column layout ===== -->
+    <div class="marketplace-body">
+      <!-- ===== CATEGORY RAIL (LEFT SIDEBAR) ===== -->
+      <nav class="ui-side-nav marketplace-rail" aria-label="Categories">
+        <div class="ui-side-nav-list">
+          <!-- Main sections -->
+          <div class="ui-side-nav-group rail-section">
+            <div class="rail-item" role="button" aria-current="true" tabindex="0">
+              <span class="rail-item-icon">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></svg>
+              </span>
+              <span class="rail-item-label">All skills</span>
+              <span class="rail-item-count">1,247</span>
+            </div>
+            <div class="rail-item" role="button" tabindex="0">
+              <span class="rail-item-icon">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              </span>
+              <span class="rail-item-label">Installed</span>
+              <span class="rail-item-count">23</span>
+            </div>
+          </div>
+
+          <!-- Categories from Best Skills data -->
+          <div class="ui-side-nav-group rail-section">
+            <div class="ui-side-nav-heading">Categories</div>
+            <div class="rail-item" role="button" tabindex="0">
+              <span class="rail-item-icon cat-icon" style="background: linear-gradient(135deg, #7B41C1, #CE9BFF);">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2a10 10 0 1 0 10 10"/><path d="M12 6v6l4 2"/></svg>
+              </span>
+              <span class="rail-item-label">AI Agents</span>
+              <span class="rail-item-count">187</span>
+            </div>
+            <div class="rail-item" role="button" tabindex="0">
+              <span class="rail-item-icon cat-icon" style="background: linear-gradient(135deg, #155DFF, #78A4FF);">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="16 18 22 12 16 6"/><polyline points="8 18 2 12 8 6"/></svg>
+              </span>
+              <span class="rail-item-label">Dev Programming</span>
+              <span class="rail-item-count">312</span>
+            </div>
+            <div class="rail-item" role="button" tabindex="0">
+              <span class="rail-item-icon cat-icon" style="background: linear-gradient(135deg, #D16B0A, #FFCA28);">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+              </span>
+              <span class="rail-item-label">Design & Media</span>
+              <span class="rail-item-count">94</span>
+            </div>
+            <div class="rail-item" role="button" tabindex="0">
+              <span class="rail-item-icon cat-icon" style="background: linear-gradient(135deg, #D32F2F, #F28B82);">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></svg>
+              </span>
+              <span class="rail-item-label">IT & Security</span>
+              <span class="rail-item-count">156</span>
+            </div>
+            <div class="rail-item" role="button" tabindex="0">
+              <span class="rail-item-icon cat-icon" style="background: linear-gradient(135deg, #1A7F37, #81C995);">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+              </span>
+              <span class="rail-item-label">Office & Efficiency</span>
+              <span class="rail-item-count">203</span>
+            </div>
+            <div class="rail-item" role="button" tabindex="0">
+              <span class="rail-item-icon cat-icon" style="background: linear-gradient(135deg, #7B41C1, #CE9BFF);">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+              </span>
+              <span class="rail-item-label">Knowledge Management</span>
+              <span class="rail-item-count">89</span>
+            </div>
+            <div class="rail-item" role="button" tabindex="0">
+              <span class="rail-item-icon cat-icon" style="background: linear-gradient(135deg, #0F56F5, #78A4FF);">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></svg>
+              </span>
+              <span class="rail-item-label">Data Analysis</span>
+              <span class="rail-item-count">112</span>
+            </div>
+            <div class="rail-item" role="button" tabindex="0">
+              <span class="rail-item-icon cat-icon" style="background: linear-gradient(135deg, #D97706, #FBBF24);">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>
+              </span>
+              <span class="rail-item-label">Content Creation</span>
+              <span class="rail-item-count">94</span>
+            </div>
+          </div>
+        </div>
+      </nav>
+
+      <!-- ===== MAIN CONTENT + RIGHT FILTER RAIL ===== -->
+      <div style="display: flex; flex: 1; min-width: 0;">
+        <!-- Main grid area -->
+        <main class="ui-setting-page marketplace-main" style="flex: 1;">
+          <!-- Page Intro -->
+          <header class="ui-page-intro marketplace-intro">
+            <h2 class="ui-page-intro-title">Best Skills</h2>
+            <p class="ui-page-intro-description">1,247 skills • Production first · Sort: WIS (Weighted Impact Score)</p>
+          </header>
+
+          <!-- Skills Grid -->
+          <div class="skills-grid" role="grid" aria-label="Best Skills catalog">
+            <!-- Skill Card 1: Rank #1 -->
+            <article class="skill-card" role="gridcell" tabindex="0" data-skill-id="flow-code-review">
+              <div class="skill-card-head">
+                <div class="skill-rank">
+                  <span class="rank-badge top-3" aria-label="Rank 1">#1</span>
+                </div>
+                <div class="skill-main">
+                  <div class="skill-name-row">
+                    <span class="skill-name">Code Review Agent</span>
+                    <span class="skill-vendor">by Flow Labs</span>
+                    <span class="badge badge-success badge-sm skill-category-badge">AI Agents</span>
+                    <span class="badge badge-info badge-sm skill-platform-badge">skills.sh</span>
+                  </div>
+                  <p class="skill-description">Automated code review with context-aware feedback, security scanning, and style enforcement. Integrates with GitHub, GitLab, and Bitbucket.</p>
+                  <div class="skill-badges">
+                    <span class="badge badge-success badge-sm"><svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Certified</span>
+                    <span class="badge badge-neutral badge-sm">Production</span>
+                    <span class="badge badge-neutral badge-sm">Low risk</span>
+                    <span class="badge badge-info badge-sm">v2.4.1</span>
+                  </div>
+                  <div class="skill-meta-row">
+                    <div class="skill-meta-item">
+                      <span class="skill-meta-label">Trust</span>
+                      <span class="skill-meta-value"><span class="mini-bar mini-bar-trust" style="--width:92%"><span style="width:92%"></span></span> 92</span>
+                    </div>
+                    <div class="skill-meta-item">
+                      <span class="skill-meta-label">Maintenance</span>
+                      <span class="skill-meta-value"><span class="mini-bar mini-bar-maintenance" style="--width:88%"><span style="width:88%"></span></span> 88</span>
+                    </div>
+                    <div class="skill-meta-item">
+                      <span class="skill-meta-label">Momentum</span>
+                      <span class="skill-meta-value"><span class="mini-bar mini-bar-momentum" style="--width:95%"><span style="width:95%"></span></span> 95</span>
+                    </div>
+                  </div>
+                  <button class="btn btn-primary skill-action" type="button">Install</button>
+                </div>
+              </div>
+            </article>
+
+            <!-- Skill Card 2: Rank #2 -->
+            <article class="skill-card" role="gridcell" tabindex="0" data-skill-id="auto-docs">
+              <div class="skill-card-head">
+                <div class="skill-rank">
+                  <span class="rank-badge top-3" aria-label="Rank 2">#2</span>
+                </div>
+                <div class="skill-main">
+                  <div class="skill-name-row">
+                    <span class="skill-name">Auto-Documentation</span>
+                    <span class="skill-vendor">by DocuFlow</span>
+                    <span class="badge badge-success badge-sm skill-category-badge">Dev Programming</span>
+                    <span class="badge badge-info badge-sm skill-platform-badge">skills.sh</span>
+                  </div>
+                  <p class="skill-description">Generate and maintain living documentation from code. Supports TypeScript, Python, Go, Rust, and 12 more languages.</p>
+                  <div class="skill-badges">
+                    <span class="badge badge-success badge-sm"><svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Certified</span>
+                    <span class="badge badge-neutral badge-sm">Production</span>
+                    <span class="badge badge-neutral badge-sm">Low risk</span>
+                    <span class="badge badge-info badge-sm">v1.8.0</span>
+                  </div>
+                  <div class="skill-meta-row">
+                    <div class="skill-meta-item">
+                      <span class="skill-meta-label">Trust</span>
+                      <span class="skill-meta-value"><span class="mini-bar mini-bar-trust" style="--width:89%"><span style="width:89%"></span></span> 89</span>
+                    </div>
+                    <div class="skill-meta-item">
+                      <span class="skill-meta-label">Maintenance</span>
+                      <span class="skill-meta-value"><span class="mini-bar mini-bar-maintenance" style="--width:85%"><span style="width:85%"></span></span> 85</span>
+                    </div>
+                    <div class="skill-meta-item">
+                      <span class="skill-meta-label">Momentum</span>
+                      <span class="skill-meta-value"><span class="mini-bar mini-bar-momentum" style="--width:78%"><span style="width:78%"></span></span> 78</span>
+                    </div>
+                  </div>
+                  <button class="btn btn-primary skill-action" type="button">Install</button>
+                </div>
+              </div>
+            </article>
+
+            <!-- Skill Card 3: Rank #3 -->
+            <article class="skill-card" role="gridcell" tabindex="0" data-skill-id="design-system-builder">
+              <div class="skill-card-head">
+                <div class="skill-rank">
+                  <span class="rank-badge top-3" aria-label="Rank 3">#3</span>
+                </div>
+                <div class="skill-main">
+                  <div class="skill-name-row">
+                    <span class="skill-name">Design System Builder</span>
+                    <span class="skill-vendor">by PixelPerfect</span>
+                    <span class="badge badge-success badge-sm skill-category-badge">Design & Media</span>
+                    <span class="badge badge-warning badge-sm skill-platform-badge">ClawHub</span>
+                  </div>
+                  <p class="skill-description">Create consistent design systems with tokens, components, and documentation. Exports to Figma, Storybook, and CSS-in-JS.</p>
+                  <div class="skill-badges">
+                    <span class="badge badge-accent badge-sm"><svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Reviewed</span>
+                    <span class="badge badge-neutral badge-sm">Production</span>
+                    <span class="badge badge-neutral badge-sm">Low risk</span>
+                    <span class="badge badge-info badge-sm">v3.1.2</span>
+                  </div>
+                  <div class="skill-meta-row">
+                    <div class="skill-meta-item">
+                      <span class="skill-meta-label">Trust</span>
+                      <span class="skill-meta-value"><span class="mini-bar mini-bar-trust" style="--width:84%"><span style="width:84%"></span></span> 84</span>
+                    </div>
+                    <div class="skill-meta-item">
+                      <span class="skill-meta-label">Maintenance</span>
+                      <span class="skill-meta-value"><span class="mini-bar mini-bar-maintenance" style="--width:82%"><span style="width:82%"></span></span> 82</span>
+                    </div>
+                    <div class="skill-meta-item">
+                      <span class="skill-meta-label">Momentum</span>
+                      <span class="skill-meta-value"><span class="mini-bar mini-bar-momentum" style="--width:71%"><span style="width:71%"></span></span> 71</span>
+                    </div>
+                  </div>
+                  <button class="btn btn-primary skill-action" type="button">Install</button>
+                </div>
+              </div>
+            </article>
+
+            <!-- Skill Card 4: Rank #7 -->
+            <article class="skill-card" role="gridcell" tabindex="0" data-skill-id="sec-scan">
+              <div class="skill-card-head">
+                <div class="skill-rank">
+                  <span class="rank-badge top-10" aria-label="Rank 7">#7</span>
+                </div>
+                <div class="skill-main">
+                  <div class="skill-name-row">
+                    <span class="skill-name">Security Scanner Pro</span>
+                    <span class="skill-vendor">by SecureDev</span>
+                    <span class="badge badge-success badge-sm skill-category-badge">IT & Security</span>
+                    <span class="badge badge-info badge-sm skill-platform-badge">skills.sh</span>
+                  </div>
+                  <p class="skill-description">Comprehensive security scanning: SAST, DAST, dependency audit, secrets detection, and compliance reporting (SOC2, ISO27001).</p>
+                  <div class="skill-badges">
+                    <span class="badge badge-success badge-sm"><svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Certified</span>
+                    <span class="badge badge-neutral badge-sm">Production</span>
+                    <span class="badge badge-warning badge-sm">Medium risk</span>
+                    <span class="badge badge-info badge-sm">v4.0.0</span>
+                  </div>
+                  <div class="skill-meta-row">
+                    <div class="skill-meta-item">
+                      <span class="skill-meta-label">Trust</span>
+                      <span class="skill-meta-value"><span class="mini-bar mini-bar-trust" style="--width:96%"><span style="width:96%"></span></span> 96</span>
+                    </div>
+                    <div class="skill-meta-item">
+                      <span class="skill-meta-label">Maintenance</span>
+                      <span class="skill-meta-value"><span class="mini-bar mini-bar-maintenance" style="--width:91%"><span style="width:91%"></span></span> 91</span>
+                    </div>
+                    <div class="skill-meta-item">
+                      <span class="skill-meta-label">Momentum</span>
+                      <span class="skill-meta-value"><span class="mini-bar mini-bar-momentum" style="--width:83%"><span style="width:83%"></span></span> 83</span>
+                    </div>
+                  </div>
+                  <button class="btn btn-primary skill-action" type="button">Install</button>
+                </div>
+              </div>
+            </article>
+
+            <!-- Skill Card 5: Rank #12 (installed) -->
+            <article class="skill-card" role="gridcell" tabindex="0" data-skill-id="git-workflow">
+              <div class="skill-card-head">
+                <div class="skill-rank">
+                  <span class="rank-badge top-10" aria-label="Rank 12">#12</span>
+                </div>
+                <div class="skill-main">
+                  <div class="skill-name-row">
+                    <span class="skill-name">Git Workflow Assistant</span>
+                    <span class="skill-vendor">by Flow Labs</span>
+                    <span class="badge badge-success badge-sm skill-category-badge">Dev Programming</span>
+                    <span class="badge badge-info badge-sm skill-platform-badge">skills.sh</span>
+                  </div>
+                  <p class="skill-description">Intelligent Git workflow automation: branch naming, commit messages, PR creation, and merge conflict resolution.</p>
+                  <div class="skill-badges">
+                    <span class="badge badge-success badge-sm"><svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Certified</span>
+                    <span class="badge badge-neutral badge-sm">Production</span>
+                    <span class="badge badge-neutral badge-sm">Low risk</span>
+                    <span class="badge badge-success badge-sm"><svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Installed (workspace)</span>
+                    <span class="badge badge-info badge-sm">v2.1.0</span>
+                  </div>
+                  <div class="skill-meta-row">
+                    <div class="skill-meta-item">
+                      <span class="skill-meta-label">Trust</span>
+                      <span class="skill-meta-value"><span class="mini-bar mini-bar-trust" style="--width:94%"><span style="width:94%"></span></span> 94</span>
+                    </div>
+                    <div class="skill-meta-item">
+                      <span class="skill-meta-label">Maintenance</span>
+                      <span class="skill-meta-value"><span class="mini-bar mini-bar-maintenance" style="--width:89%"><span style="width:89%"></span></span> 89</span>
+                    </div>
+                    <div class="skill-meta-item">
+                      <span class="skill-meta-label">Momentum</span>
+                      <span class="skill-meta-value"><span class="mini-bar mini-bar-momentum" style="--width:76%"><span style="width:76%"></span></span> 76</span>
+                    </div>
+                  </div>
+                  <button class="btn btn-secondary skill-action" type="button" disabled>Added</button>
+                </div>
+              </div>
+            </article>
+
+            <!-- Skill Card 6: Rank #15 (update available) -->
+            <article class="skill-card" role="gridcell" tabindex="0" data-skill-id="test-gen">
+              <div class="skill-card-head">
+                <div class="skill-rank">
+                  <span class="rank-badge top-10" aria-label="Rank 15">#15</span>
+                </div>
+                <div class="skill-main">
+                  <div class="skill-name-row">
+                    <span class="skill-name">Test Generator</span>
+                    <span class="skill-vendor">by TestMaster</span>
+                    <span class="badge badge-success badge-sm skill-category-badge">Dev Programming</span>
+                    <span class="badge badge-info badge-sm skill-platform-badge">SkillHub CN</span>
+                  </div>
+                  <p class="skill-description">AI-powered test generation: unit, integration, and e2e tests from source code. Supports Jest, Vitest, Playwright, Cypress.</p>
+                  <div class="skill-badges">
+                    <span class="badge badge-accent badge-sm"><svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Reviewed</span>
+                    <span class="badge badge-neutral badge-sm">Production</span>
+                    <span class="badge badge-neutral badge-sm">Low risk</span>
+                    <span class="badge badge-warning badge-sm"><svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="1"/></svg> Update to v2.3.0</span>
+                    <span class="badge badge-info badge-sm">v2.1.4</span>
+                  </div>
+                  <div class="skill-meta-row">
+                    <div class="skill-meta-item">
+                      <span class="skill-meta-label">Trust</span>
+                      <span class="skill-meta-value"><span class="mini-bar mini-bar-trust" style="--width:81%"><span style="width:81%"></span></span> 81</span>
+                    </div>
+                    <div class="skill-meta-item">
+                      <span class="skill-meta-label">Maintenance</span>
+                      <span class="skill-meta-value"><span class="mini-bar mini-bar-maintenance" style="--width:79%"><span style="width:79%"></span></span> 79</span>
+                    </div>
+                    <div class="skill-meta-item">
+                      <span class="skill-meta-label">Momentum</span>
+                      <span class="skill-meta-value"><span class="mini-bar mini-bar-momentum" style="--width:88%"><span style="width:88%"></span></span> 88</span>
+                    </div>
+                  </div>
+                  <button class="btn btn-primary skill-action" type="button">Update</button>
+                </div>
+              </div>
+            </article>
+
+            <!-- Skill Card 7: Rank #23 (Beta) -->
+            <article class="skill-card" role="gridcell" tabindex="0" data-skill-id="api-mock">
+              <div class="skill-card-head">
+                <div class="skill-rank">
+                  <span class="rank-badge other" aria-label="Rank 23">#23</span>
+                </div>
+                <div class="skill-main">
+                  <div class="skill-name-row">
+                    <span class="skill-name">API Mock Server</span>
+                    <span class="skill-vendor">by MockLab</span>
+                    <span class="badge badge-success badge-sm skill-category-badge">Dev Programming</span>
+                    <span class="badge badge-info badge-sm skill-platform-badge">skills.sh</span>
+                  </div>
+                  <p class="skill-description">Dynamic API mocking with stateful scenarios, GraphQL support, and OpenAPI/Swagger import. Great for frontend development.</p>
+                  <div class="skill-badges">
+                    <span class="badge badge-warning badge-sm"><svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/></svg> Beta</span>
+                    <span class="badge badge-neutral badge-sm">Preview</span>
+                    <span class="badge badge-neutral badge-sm">Low risk</span>
+                    <span class="badge badge-info badge-sm">v0.9.0</span>
+                  </div>
+                  <div class="skill-meta-row">
+                    <div class="skill-meta-item">
+                      <span class="skill-meta-label">Trust</span>
+                      <span class="skill-meta-value"><span class="mini-bar mini-bar-trust" style="--width:67%"><span style="width:67%"></span></span> 67</span>
+                    </div>
+                    <div class="skill-meta-item">
+                      <span class="skill-meta-label">Maintenance</span>
+                      <span class="skill-meta-value"><span class="mini-bar mini-bar-maintenance" style="--width:72%"><span style="width:72%"></span></span> 72</span>
+                    </div>
+                    <div class="skill-meta-item">
+                      <span class="skill-meta-label">Momentum</span>
+                      <span class="skill-meta-value"><span class="mini-bar mini-bar-momentum" style="--width:91%"><span style="width:91%"></span></span> 91</span>
+                    </div>
+                  </div>
+                  <button class="btn btn-primary skill-action" type="button">Install</button>
+                </div>
+              </div>
+            </article>
+
+            <!-- Skill Card 8: Rank #31 -->
+            <article class="skill-card" role="gridcell" tabindex="0" data-skill-id="db-migrate">
+              <div class="skill-card-head">
+                <div class="skill-rank">
+                  <span class="rank-badge other" aria-label="Rank 31">#31</span>
+                </div>
+                <div class="skill-main">
+                  <div class="skill-name-row">
+                    <span class="skill-name">Database Migration Tool</span>
+                    <span class="skill-vendor">by DataFlow</span>
+                    <span class="badge badge-success badge-sm skill-category-badge">Dev Programming</span>
+                    <span class="badge badge-info badge-sm skill-platform-badge">skills.sh</span>
+                  </div>
+                  <p class="skill-description">Type-safe database migrations for PostgreSQL, MySQL, SQLite. Rollback support, seed management, and CI/CD integration.</p>
+                  <div class="skill-badges">
+                    <span class="badge badge-success badge-sm"><svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Certified</span>
+                    <span class="badge badge-neutral badge-sm">Production</span>
+                    <span class="badge badge-neutral badge-sm">Low risk</span>
+                    <span class="badge badge-info badge-sm">v1.5.3</span>
+                  </div>
+                  <div class="skill-meta-row">
+                    <div class="skill-meta-item">
+                      <span class="skill-meta-label">Trust</span>
+                      <span class="skill-meta-value"><span class="mini-bar mini-bar-trust" style="--width:86%"><span style="width:86%"></span></span> 86</span>
+                    </div>
+                    <div class="skill-meta-item">
+                      <span class="skill-meta-label">Maintenance</span>
+                      <span class="skill-meta-value"><span class="mini-bar mini-bar-maintenance" style="--width:84%"><span style="width:84%"></span></span> 84</span>
+                    </div>
+                    <div class="skill-meta-item">
+                      <span class="skill-meta-label">Momentum</span>
+                      <span class="skill-meta-value"><span class="mini-bar mini-bar-momentum" style="--width:65%"><span style="width:65%"></span></span> 65</span>
+                    </div>
+                  </div>
+                  <button class="btn btn-primary skill-action" type="button">Install</button>
+                </div>
+              </div>
+            </article>
+
+            <!-- Skill Card 9: Rank #45 (high risk) -->
+            <article class="skill-card" role="gridcell" tabindex="0" data-skill-id="prod-deploy">
+              <div class="skill-card-head">
+                <div class="skill-rank">
+                  <span class="rank-badge other" aria-label="Rank 45">#45</span>
+                </div>
+                <div class="skill-main">
+                  <div class="skill-name-row">
+                    <span class="skill-name">Production Deployer</span>
+                    <span class="skill-vendor">by CloudOps</span>
+                    <span class="badge badge-success badge-sm skill-category-badge">IT & Security</span>
+                    <span class="badge badge-info badge-sm skill-platform-badge">ClawHub</span>
+                  </div>
+                  <p class="skill-description">Zero-downtime deployments to Kubernetes, ECS, Cloud Run. Canary, blue-green, and feature flag strategies.</p>
+                  <div class="skill-badges">
+                    <span class="badge badge-accent badge-sm"><svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Reviewed</span>
+                    <span class="badge badge-neutral badge-sm">Production</span>
+                    <span class="badge badge-danger badge-sm"><svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg> High risk</span>
+                    <span class="badge badge-info badge-sm">v3.0.1</span>
+                  </div>
+                  <div class="skill-meta-row">
+                    <div class="skill-meta-item">
+                      <span class="skill-meta-label">Trust</span>
+                      <span class="skill-meta-value"><span class="mini-bar mini-bar-trust" style="--width:78%"><span style="width:78%"></span></span> 78</span>
+                    </div>
+                    <div class="skill-meta-item">
+                      <span class="skill-meta-label">Maintenance</span>
+                      <span class="skill-meta-value"><span class="mini-bar mini-bar-maintenance" style="--width=81%"><span style="width=81%"></span></span> 81</span>
+                    </div>
+                    <div class="skill-meta-item">
+                      <span class="skill-meta-label">Momentum</span>
+                      <span class="skill-meta-value"><span class="mini-bar mini-bar-momentum" style="--width:73%"><span style="width:73%"></span></span> 73</span>
+                    </div>
+                  </div>
+                  <button class="btn btn-primary skill-action" type="button">Install</button>
+                </div>
+              </div>
+            </article>
+
+            <!-- Skill Card 10: Rank #52 -->
+            <article class="skill-card" role="gridcell" tabindex="0" data-skill-id="perf-profiler">
+              <div class="skill-card-head">
+                <div class="skill-rank">
+                  <span class="rank-badge other" aria-label="Rank 52">#52</span>
+                </div>
+                <div class="skill-main">
+                  <div class="skill-name-row">
+                    <span class="skill-name">Performance Profiler</span>
+                    <span class="skill-vendor">by SpeedLab</span>
+                    <span class="badge badge-success badge-sm skill-category-badge">Data Analysis</span>
+                    <span class="badge badge-info badge-sm skill-platform-badge">skills.sh</span>
+                  </div>
+                  <p class="skill-description">Continuous profiling for Node.js, Python, Go. Flame graphs, memory leaks detection, and regression alerts.</p>
+                  <div class="skill-badges">
+                    <span class="badge badge-success badge-sm"><svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Certified</span>
+                    <span class="badge badge-neutral badge-sm">Production</span>
+                    <span class="badge badge-neutral badge-sm">Low risk</span>
+                    <span class="badge badge-info badge-sm">v2.0.0</span>
+                  </div>
+                  <div class="skill-meta-row">
+                    <div class="skill-meta-item">
+                      <span class="skill-meta-label">Trust</span>
+                      <span class="skill-meta-value"><span class="mini-bar mini-bar-trust" style="--width:83%"><span style="width:83%"></span></span> 83</span>
+                    </div>
+                    <div class="skill-meta-item">
+                      <span class="skill-meta-label">Maintenance</span>
+                      <span class="skill-meta-value"><span class="mini-bar mini-bar-maintenance" style="--width:77%"><span style="width:77%"></span></span> 77</span>
+                    </div>
+                    <div class="skill-meta-item">
+                      <span class="skill-meta-label">Momentum</span>
+                      <span class="skill-meta-value"><span class="mini-bar mini-bar-momentum" style="--width:69%"><span style="width:69%"></span></span> 69</span>
+                    </div>
+                  </div>
+                  <button class="btn btn-primary skill-action" type="button">Install</button>
+                </div>
+              </div>
+            </article>
+          </div>
+        </main>
+
+        <!-- ===== FILTER RAIL (RIGHT SIDEBAR, COLLAPSIBLE) ===== -->
+        <aside class="filter-rail" aria-label="Filters">
+          <div class="filter-rail-header">
+            <h3 class="filter-rail-title">Filters</h3>
+            <button class="filter-rail-toggle" aria-label="Close filters" aria-expanded="true">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </div>
+          <div class="filter-rail-content">
+            <!-- Platform (multi-select) -->
+            <section class="filter-section">
+              <label class="filter-section-label">Platform</label>
+              <div class="filter-pills" role="group" aria-label="Platform filter">
+                <label class="filter-pill selected"><input type="checkbox" checked> <span>skills.sh</span> <span class="rail-item-count">892</span></label>
+                <label class="filter-pill"><input type="checkbox"> <span>ClawHub</span> <span class="rail-item-count">234</span></label>
+                <label class="filter-pill"><input type="checkbox"> <span>SkillHub CN</span> <span class="rail-item-count">121</span></label>
+              </div>
+            </section>
+
+            <!-- Vendor (searchable pills) -->
+            <section class="filter-section">
+              <label class="filter-section-label">Vendor</label>
+              <input type="search" class="select select-sm" placeholder="Search vendors…" aria-label="Search vendors" style="margin-bottom: var(--space-8);">
+              <div class="filter-pills" role="group" aria-label="Vendor filter">
+                <label class="filter-pill"><input type="checkbox"> <span>Flow Labs</span></label>
+                <label class="filter-pill"><input type="checkbox"> <span>DocuFlow</span></label>
+                <label class="filter-pill"><input type="checkbox"> <span>PixelPerfect</span></label>
+                <label class="filter-pill"><input type="checkbox"> <span>SecureDev</span></label>
+                <label class="filter-pill"><input type="checkbox"> <span>TestMaster</span></label>
+                <label class="filter-pill"><input type="checkbox"> <span>MockLab</span></label>
+                <label class="filter-pill"><input type="checkbox"> <span>DataFlow</span></label>
+                <label class="filter-pill"><input type="checkbox"> <span>CloudOps</span></label>
+                <label class="filter-pill"><input type="checkbox"> <span>SpeedLab</span></label>
+              </div>
+            </section>
+
+            <!-- Quality Toggles -->
+            <section class="filter-section">
+              <label class="filter-section-label">Quality</label>
+              <label class="filter-toggle"><input type="checkbox" checked> <span class="filter-toggle-label">Maintained<span class="filter-toggle-desc">Updated within 90 days</span></span></label>
+              <label class="filter-toggle"><input type="checkbox" checked> <span class="filter-toggle-label">Verified<span class="filter-toggle-desc">Passes security & quality checks</span></span></label>
+              <label class="filter-toggle"><input type="checkbox" checked> <span class="filter-toggle-label">No Anomalies<span class="filter-toggle-desc">No suspicious activity detected</span></span></label>
+            </section>
+
+            <!-- Sort Dropdown -->
+            <section class="filter-section">
+              <label class="filter-section-label">Sort</label>
+              <select class="select select-sm filter-select" aria-label="Sort by">
+                <option value="wis" selected>WIS (Weighted Impact Score)</option>
+                <option value="popularity">Popularity</option>
+                <option value="momentum">Momentum</option>
+                <option value="trust">Trust</option>
+                <option value="maintenance">Maintenance</option>
+                <option value="rank-change">Rank Change</option>
+                <option value="installs">Installs</option>
+              </select>
+            </section>
+
+            <!-- Filter Actions -->
+            <div class="filter-actions">
+              <button class="btn btn-secondary btn-sm" style="flex: 1;">Apply</button>
+              <button class="btn btn-ghost btn-sm" style="flex: 1;">Clear all</button>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <!-- ===== DETAIL PANEL (slides in on card click) ===== -->
+    <aside class="marketplace-detail" role="region" aria-label="Skill details" aria-hidden="true" style="display: none;">
+      <div class="detail-head">
+        <button class="btn btn-ghost btn-sm detail-back" aria-label="Back to catalog">
+          <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+          Back
+        </button>
+        <div class="detail-main">
+          <h2 class="detail-title">Code Review Agent</h2>
+          <div class="detail-badges">
+            <span class="badge badge-success badge-sm"><svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Certified</span>
+            <span class="badge badge-accent badge-sm">AI Agents</span>
+            <span class="badge badge-neutral badge-sm">Production</span>
+            <span class="badge badge-neutral badge-sm">Low risk</span>
+            <span class="badge badge-info badge-sm">skills.sh</span>
+            <span class="badge badge-info badge-sm">v2.4.1</span>
+          </div>
+          <p class="detail-description">Automated code review with context-aware feedback, security scanning, and style enforcement. Integrates with GitHub, GitLab, and Bitbucket. Uses LLMs trained on millions of code reviews to provide actionable, high-signal feedback that reduces review time by 60%.</p>
+
+          <!-- Facts -->
+          <dl class="detail-facts">
+            <dt>Source</dt><dd>skills.sh · flow-labs/code-review-agent</dd>
+            <dt>Owner</dt><dd>Flow Labs</dd>
+            <dt>Trust</dt><dd>Certified (92/100)</dd>
+            <dt>WIS</dt><dd>94.7</dd>
+            <dt>Popularity</dt><dd>8,432 installs</dd>
+            <dt>Momentum</dt><dd>95 (trending ↑)</dd>
+            <dt>Maintenance</dt><dd>88 (updated 3 days ago)</dd>
+            <dt>Buzz</dt><dd>1,234 stars • 89 forks • 234 watchers</dd>
+            <dt>Coverage</dt><dd>94% (unit) • 87% (integration)</dd>
+            <dt>Anomaly</dt><dd>None detected</dd>
+            <dt>Flags</dt><dd>Certified, Production, Low risk</dd>
+            <dt>Group size</dt><dd>12 skills (Flow Labs)</dd>
+            <dt>Group members</dt><dd>Code Review Agent, Git Workflow Assistant, Test Generator, Auto-Documentation, Security Scanner Pro, Database Migration Tool, Performance Profiler, API Mock Server, Production Deployer, Design System Builder, Office Automator, Data Pipeline</dd>
+          </dl>
+
+          <!-- Extended Metrics -->
+          <section class="detail-section">
+            <h3 class="detail-section-title">Quality Metrics</h3>
+            <div class="detail-meta-grid">
+              <div class="detail-meta-item"><span class="detail-meta-label">Trust Score</span><span class="detail-meta-value"><span class="mini-bar mini-bar-trust" style="width:100%"><span style="width:92%"></span></span> 92/100</span></div>
+              <div class="detail-meta-item"><span class="detail-meta-label">Maintenance Score</span><span class="detail-meta-value"><span class="mini-bar mini-bar-maintenance" style="width:100%"><span style="width:88%"></span></span> 88/100</span></div>
+              <div class="detail-meta-item"><span class="detail-meta-label">Momentum Score</span><span class="detail-meta-value"><span class="mini-bar mini-bar-momentum" style="width:100%"><span style="width:95%"></span></span> 95/100</span></div>
+              <div class="detail-meta-item"><span class="detail-meta-label">WIS Rank</span><span class="detail-meta-value">#1 of 1,247</span></div>
+              <div class="detail-meta-item"><span class="detail-meta-label">Popularity Rank</span><span class="detail-meta-value">#3 of 1,247</span></div>
+              <div class="detail-meta-item"><span class="detail-meta-label">Rank Change (30d)</span><span class="detail-meta-value" style="color: var(--green-300);">+2 ↑</span></div>
+              <div class="detail-meta-item"><span class="detail-meta-label">Total Installs</span><span class="detail-meta-value">8,432</span></div>
+              <div class="detail-meta-item"><span class="detail-meta-label">Installs (30d)</span><span class="detail-meta-value">1,234</span></div>
+            </div>
+          </section>
+
+          <!-- Version Picker & Actions -->
+          <div class="detail-actions">
+            <label class="detail-version">
+              <span style="font-size: var(--font-size-xs); color: var(--color-fg-muted);">Version</span>
+              <select class="select select-sm" style="width: 100%; margin-top: var(--space-4);" aria-label="Version">
+                <option value="v2.4.1" selected>v2.4.1 (latest)</option>
+                <option value="v2.4.0">v2.4.0</option>
+                <option value="v2.3.2">v2.3.2</option>
+                <option value="v2.3.1">v2.3.1</option>
+                <option value="v2.3.0">v2.3.0</option>
+                <option value="main">main (default branch)</option>
+              </select>
+            </label>
+            <div style="display: flex; gap: var(--space-8); flex-wrap: wrap;">
+              <button class="btn btn-primary" type="button">Install to workspace</button>
+              <button class="btn btn-secondary" type="button">Install to global…</button>
+              <button class="btn btn-ghost" type="button">
+                <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                View on GitHub
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<script>
+  // ===== INTERACTIVE DEMO LOGIC =====
+  (function() {
+    const tabs = document.querySelectorAll('.marketplace-tab');
+    const panels = { best: true, sources: false, installed: false };
+    const grid = document.querySelector('.skills-grid');
+    const detailPanel = document.querySelector('.marketplace-detail');
+    const skillCards = document.querySelectorAll('.skill-card');
+    const railItems = document.querySelectorAll('.rail-item[role="button"]');
+    const filterToggle = document.querySelector('.filter-rail-toggle');
+    const filterRail = document.querySelector('.filter-rail');
+
+    // Tab switching
+    tabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        tabs.forEach(t => { t.setAttribute('aria-selected', 'false'); });
+        tab.setAttribute('aria-selected', 'true');
+        const panel = tab.id.replace('tab-', '');
+        Object.keys(panels).forEach(p => panels[p] = false);
+        panels[panel] = true;
+        updateView();
+      });
+    });
+
+    // Rail item selection
+    railItems.forEach(item => {
+      item.addEventListener('click', () => {
+        railItems.forEach(i => i.removeAttribute('aria-current'));
+        item.setAttribute('aria-current', 'true');
+      });
+      item.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); item.click(); }
+      });
+    });
+
+    // Skill card click -> open detail
+    skillCards.forEach(card => {
+      card.addEventListener('click', () => openDetail(card.dataset.skillId));
+      card.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openDetail(card.dataset.skillId); }
+      });
+    });
+
+    // Detail panel back button
+    document.querySelector('.detail-back').addEventListener('click', closeDetail);
+
+    // Filter rail collapse
+    filterToggle?.addEventListener('click', () => {
+      const expanded = filterToggle.getAttribute('aria-expanded') === 'true';
+      filterToggle.setAttribute('aria-expanded', !expanded);
+      filterRail.classList.toggle('collapsed');
+    });
+
+    function openDetail(skillId) {
+      detailPanel.style.display = 'flex';
+      detailPanel.setAttribute('aria-hidden', 'false');
+      // Update detail content based on skillId (demo: just show first skill)
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeDetail() {
+      detailPanel.style.display = 'none';
+      detailPanel.setAttribute('aria-hidden', 'true');
+      document.body.style.overflow = '';
+    }
+
+    function updateView() {
+      // In real app, would refetch/filter data
+      console.log('Active panel:', Object.keys(panels).find(k => panels[k]));
+    }
+
+    // Responsive: hide filter rail on small screens, show toggle in header
+    const mq = window.matchMedia('(max-width: 1000px)');
+    function handleResize(e) {
+      if (e.matches) {
+        filterRail.style.display = 'none';
+      } else {
+        filterRail.style.display = 'flex';
+      }
+    }
+    mq.addEventListener('change', handleResize);
+    handleResize(mq);
+
+    // Search focus shortcut
+    document.addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'f') {
+        e.preventDefault();
+        document.getElementById('marketplace-search').focus();
+      }
+    });
+  })();
+</script>
+</body>
+</html>

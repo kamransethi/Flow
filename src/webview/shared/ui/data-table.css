@@ -1,0 +1,63 @@
+/* Shared UI primitive: compact data table (header row, truncating cells, right-aligned actions). Tokens only. Block prefix: ui-. */
+
+@layer ui {
+.ui-data-table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-size: var(--font-size-sm);
+}
+
+.ui-data-table-head {
+  padding: var(--space-4) var(--space-8);
+  border-bottom: 1px solid var(--color-border-subtle);
+  color: var(--color-fg-muted);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  text-align: start;
+  white-space: nowrap;
+}
+
+.ui-data-table-cell {
+  padding: var(--space-6) var(--space-8);
+  border-bottom: 1px solid var(--color-border-subtle);
+  vertical-align: middle;
+  overflow: hidden;
+}
+
+.ui-data-table-cell-truncate {
+  color: var(--color-fg-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ui-data-table-cell-status {
+  white-space: nowrap;
+}
+
+.ui-data-table-cell-note {
+  padding-block-start: 0;
+}
+
+.ui-data-table-align-end {
+  text-align: end;
+}
+
+.ui-data-table-actions {
+  display: inline-flex;
+  justify-content: flex-end;
+  gap: var(--space-4);
+}
+
+.ui-data-table-col-name {
+  width: 22%;
+}
+
+.ui-data-table-col-status {
+  width: 22%;
+}
+
+.ui-data-table-col-action {
+  width: 28%;
+}
+}

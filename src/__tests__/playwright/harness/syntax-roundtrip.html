@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="data:," />
+    <title>Syntax Registry Round-trip Harness</title>
+    <!-- Real compiled webview CSS, copied into _css/ by build-playwright-harness.js -->
+    <link rel="stylesheet" href="_css/editor.generated.css" />
+    <!-- @bpmn-io/form-js viewer styles in the widgets layer (live form cards) -->
+    <link rel="stylesheet" href="_css/form-js-viewer.css" />
+    <link rel="stylesheet" href="_css/codicon.css" />
+    <script>
+      // Icon assets generated into harness/icons/ by build-playwright-harness.js
+      // (the host injects the dist/icons webview URI in production).
+      if (!window.flowIconAssetsBaseUri) {
+        window.flowIconAssetsBaseUri = "icons";
+      }
+    </script>
+  </head>
+  <body>
+    <div id="editor"></div>
+    <div id="status">Loading...</div>
+    <script src="syntax-roundtrip-harness.js"></script>
+    <script>
+      document.addEventListener("editor-ready", () => {
+        document.getElementById("status").textContent = "Editor ready";
+      });
+    </script>
+  </body>
+</html>

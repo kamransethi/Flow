@@ -1,0 +1,1 @@
+| 2026-12-22 | specs/198-dmn-form-modelers (Phase D) | `npx prettier --check harness/docs/RECIPES.md harness/docs/ABSTRACTIONS.md` fails on pre-existing wide markdown tables, so `prettier --write` would churn whole docs during closeout edits. | Add `harness/docs/*.md` to `.prettierignore` (or note the docs are not Prettier-managed) so closeout edits stay surgical. |

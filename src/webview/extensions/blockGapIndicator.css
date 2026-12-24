@@ -1,0 +1,63 @@
+/* Clickable insert line between adjacent block nodes (blockGapIndicator.ts). */
+
+@layer features {
+/* -------------------------------------------------------
+   Block gap indicator — clickable insert line between
+   adjacent block nodes (alerts, tables, code blocks).
+
+   The widget itself is a zero-height block, so it takes no layout space
+   (the neighbours' margins collapse through it). Its hit area is an
+   absolutely positioned overlay centred on the gap.
+   ------------------------------------------------------- */
+
+.block-gap-indicator {
+  position: relative;
+  height: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.block-gap-hit {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--space-24) / -2);
+  height: var(--space-24);
+  z-index: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity var(--dur-base) var(--ease-standard);
+}
+
+.block-gap-hit:hover {
+  opacity: 1;
+}
+
+.block-gap-hit::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: var(--space-2);
+  transform: translateY(-50%);
+  background: var(--color-accent-solid);
+  border-radius: var(--r-full);
+}
+
+.block-gap-plus {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--space-20);
+  height: var(--space-20);
+  border-radius: var(--r-full);
+  background: var(--color-accent-solid);
+  color: var(--color-fg-on-accent);
+}
+}

@@ -1,0 +1,25 @@
+{
+  "type": "default",
+  "id": "Form_1",
+  "components": [
+    {
+      "type": "textfield",
+      "key": "fullName",
+      "label": "Full name",
+      "validate": {
+        "required": true
+      }
+    },
+    {
+      "type": "textfield",
+      "key": "email",
+      "label": "Email"
+    },
+    {
+      "type": "button",
+      "key": "submit",
+      "label": "Submit request",
+      "action": "submit"
+    }
+  ]
+}

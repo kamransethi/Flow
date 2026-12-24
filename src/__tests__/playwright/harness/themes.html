@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="data:," />
+    <title>Curated Flow themes — production editor preview</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        background: #e9e6e1;
+        font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+      }
+      .board {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+        width: 1900px;
+        box-sizing: border-box;
+        padding: 18px;
+      }
+      .pane {
+        overflow: hidden;
+        border: 1px solid #d4cec5;
+        border-radius: 14px;
+        background: #fbf9f6;
+      }
+      .pane-head {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 14px;
+        border-bottom: 1px solid #e3ddd4;
+        color: #1f1c18;
+        font-size: 13px;
+        font-weight: 650;
+      }
+      .mode {
+        padding: 2px 8px;
+        border: 1px solid #d4cec5;
+        border-radius: 999px;
+        background: #f4f0ea;
+        font-size: 11px;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+      .name {
+        font-weight: 500;
+        color: #5f5850;
+      }
+      iframe {
+        display: block;
+        width: 100%;
+        height: 600px;
+        border: 0;
+        background: #fff;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="board" id="board">
+      <section class="pane" id="light-pane" aria-label="Light editor preview">
+        <header class="pane-head">
+          <span class="mode">Light</span>
+          <span class="name" id="light-name"></span>
+        </header>
+        <iframe
+          name="light"
+          id="light-frame"
+          title="Light Flow editor preview"
+          src="/visual-editor.html"
+        ></iframe>
+      </section>
+      <section class="pane" id="dark-pane" aria-label="Dark editor preview">
+        <header class="pane-head">
+          <span class="mode">Dark</span>
+          <span class="name" id="dark-name"></span>
+        </header>
+        <iframe
+          name="dark"
+          id="dark-frame"
+          title="Dark Flow editor preview"
+          src="/visual-editor.html"
+        ></iframe>
+      </section>
+    </main>
+  </body>
+</html>

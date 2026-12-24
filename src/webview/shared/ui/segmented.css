@@ -1,0 +1,113 @@
+/* Shared UI primitives: segmented control and tabs. Tokens only (see ../tokens). Block prefix: ui-. */
+
+@layer ui {
+.ui-segmented {
+  display: inline-flex;
+  box-sizing: border-box;
+  height: var(--control-h-md);
+  padding: var(--space-2);
+  gap: var(--space-2);
+  background: var(--color-bg-controls);
+  border-radius: var(--r-md);
+}
+
+.ui-segmented-sm {
+  height: var(--control-h-sm);
+}
+
+.ui-segmented-item,
+.ui-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-6);
+  box-sizing: border-box;
+  padding: 0 var(--space-12);
+  font-family: inherit;
+  font-size: var(--control-font-size);
+  font-weight: var(--weight-medium);
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--color-fg-muted);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-fast) var(--ease-standard),
+    color var(--dur-fast) var(--ease-standard);
+}
+
+.ui-segmented-item {
+  border-radius: var(--r-sm);
+}
+
+.ui-segmented-item-icon-only {
+  padding: 0 var(--space-8);
+}
+
+.ui-segmented-item:hover:not(:disabled),
+.ui-tab:hover:not(:disabled) {
+  color: var(--color-fg);
+}
+
+.ui-segmented-item-selected {
+  color: var(--color-fg);
+  background: var(--color-bg-raised);
+  box-shadow: var(--elev-1);
+}
+
+.ui-segmented-item:focus-visible,
+.ui-tab:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: calc(var(--space-2) * -1);
+}
+
+.ui-segmented-item:disabled,
+.ui-tab:disabled {
+  cursor: not-allowed;
+  opacity: var(--state-disabled-opacity);
+}
+
+/* Tabs: underline style; the list and the panel are separate landmarks. */
+.ui-tabs {
+  display: flex;
+  gap: var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.ui-tabs-md .ui-tab {
+  height: var(--control-h-lg);
+}
+
+.ui-tabs-sm .ui-tab {
+  height: var(--control-h-md);
+}
+
+.ui-tab {
+  position: relative;
+  border-radius: var(--r-sm) var(--r-sm) 0 0;
+}
+
+.ui-tab-selected {
+  color: var(--color-fg);
+}
+
+.ui-tab-selected::after {
+  content: "";
+  position: absolute;
+  right: var(--space-4);
+  bottom: -1px;
+  left: var(--space-4);
+  height: var(--space-2);
+  background: var(--color-accent-solid);
+  border-radius: var(--r-full);
+}
+
+.ui-tab-panel {
+  padding-top: var(--space-12);
+}
+
+.ui-tab-panel[hidden] {
+  display: none;
+}
+}

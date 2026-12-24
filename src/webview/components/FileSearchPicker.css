@@ -1,0 +1,43 @@
+/* FileSearchPicker drop target (FileSearchPicker.ts). */
+
+@layer features {
+/* ============================================
+     FileSearchPicker — VS Code Explorer drop target
+     Shared by the /File Link, /Image popups and the Insert Link
+     dialog's File mode dropdown (see components/FileSearchPicker.ts).
+     Reuses the same tokens as .ProseMirror.drag-over for a consistent
+     drag/drop aesthetic across the editor.
+     ============================================ */
+
+.file-search-picker-dropzone {
+  outline: 2px dashed var(--color-focus);
+  outline-offset: -2px;
+  background-color: var(--color-drag-over);
+}
+
+.file-search-picker-dropzone.is-unsupported {
+  outline-color: var(--color-fg-muted);
+  background-color: transparent;
+}
+
+.file-search-picker-dropzone-message {
+  padding: 24px 16px;
+  text-align: center;
+  font-size: var(--font-size-base);
+  font-weight: 500;
+  color: var(--color-fg);
+}
+
+.file-search-picker-dropzone.is-unsupported
+  .file-search-picker-dropzone-message {
+  color: var(--color-fg-muted);
+  font-weight: normal;
+}
+
+.file-search-picker-dropzone-hint {
+  margin-top: 4px;
+  font-size: var(--font-size-xs);
+  font-weight: normal;
+  color: var(--color-fg-muted);
+}
+}

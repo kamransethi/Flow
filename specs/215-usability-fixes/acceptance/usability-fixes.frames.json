@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "name": "usability-fixes",
+  "mockup": "specs/215-usability-fixes/usability-mockup.html",
+  "mockupSha256": "9ca26628d80ef8ba5bdf00cbe241a3855eceaaefdf01514c00f363e2019bf49b",
+  "created": "2026-12-24",
+  "frames": [
+    {
+      "id": "wide-page-margins",
+      "label": "",
+      "item": "wide-page-margins",
+      "required": [
+        "Wide page margins",
+        "ADR 0009 — Agent documentation, recipes and doc lints"
+      ]
+    },
+    {
+      "id": "diagram-viewer",
+      "label": "",
+      "item": "diagram-viewer",
+      "required": [
+        "Diagram viewer tab",
+        "Zoom out",
+        "100%",
+        "Zoom in",
+        "Fit to window",
+        "Edit source",
+        "Cancel",
+        "Apply to note"
+      ]
+    },
+    {
+      "id": "card-placeholder",
+      "label": "",
+      "item": "card-placeholder",
+      "required": [
+        "Selected card without placeholder overlay"
+      ]
+    },
+    {
+      "id": "cli-error-download",
+      "label": "",
+      "item": "cli-error-download",
+      "required": [
+        "Download page only in the missing-CLI error",
+        "Check again",
+        "Open download page"
+      ]
+    }
+  ]
+}

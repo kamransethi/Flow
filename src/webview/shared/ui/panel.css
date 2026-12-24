@@ -1,0 +1,195 @@
+/* Shared UI primitives: panel shell. Tokens only (see ../tokens). Block prefix: ui-.
+   Slot order is documented in src/webview/core/uiDomPanels.ts. */
+
+@layer ui {
+.ui-panel-shell {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  background: var(--color-bg);
+  color: var(--color-fg);
+  font-family: var(--font-sans);
+  font-size: var(--font-size-base);
+}
+
+.ui-panel-shell [hidden] {
+  display: none;
+}
+
+.ui-panel-shell-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  grid-row: 1;
+  grid-column: 1;
+  min-width: 0;
+  min-height: calc(var(--space-24) * 2);
+  padding: var(--space-6) var(--space-12) var(--space-6) var(--space-16);
+  box-sizing: border-box;
+  background: var(--color-bg-sidebar);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.ui-panel-shell-header .ui-input,
+.ui-panel-shell-header .ui-select,
+.ui-panel-shell-header .ui-button,
+.ui-panel-shell-header .ui-icon-button {
+  height: var(--control-h-md);
+}
+
+.ui-panel-shell-primary > span:not(.ui-tooltip-anchor),
+.ui-panel-shell-group > span:not(.ui-tooltip-anchor) {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control-h-md);
+}
+
+.ui-panel-shell-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.ui-panel-shell-mark {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: var(--space-28);
+  height: var(--space-28);
+  border-radius: var(--r-md);
+  background: var(--color-accent-subtle);
+  color: var(--color-accent-text);
+}
+
+.ui-panel-shell[data-mark="file-pdf"] .ui-panel-shell-mark {
+  background: var(--color-danger-subtle);
+  color: var(--color-danger);
+}
+.ui-panel-shell[data-mark="file-ppt"] .ui-panel-shell-mark {
+  background: var(--tone-warning-bg);
+  color: var(--color-warning);
+}
+.ui-panel-shell[data-mark="file-xls"] .ui-panel-shell-mark {
+  background: var(--tone-success-bg);
+  color: var(--color-success);
+}
+.ui-panel-shell[data-mark="pen-nib"] .ui-panel-shell-mark {
+  background: color-mix(in srgb, var(--color-agent) 12%, transparent);
+  color: var(--color-agent);
+}
+
+.ui-panel-shell-tag {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  height: var(--space-20);
+  padding: 0 var(--space-8);
+  border: 1px solid var(--color-border);
+  border-radius: var(--r-full);
+  background: var(--color-bg-subtle);
+  color: var(--color-fg-muted);
+  font-size: var(--font-size-2xs);
+  font-weight: var(--weight-semibold);
+  white-space: nowrap;
+}
+.ui-panel-shell[data-tag="Offline"] .ui-panel-shell-tag,
+.ui-panel-shell[data-tag="Saved"] .ui-panel-shell-tag {
+  background: var(--tone-success-bg);
+  color: var(--color-success);
+}
+.ui-panel-shell[data-tag="Local changes"] .ui-panel-shell-tag {
+  background: var(--tone-warning-bg);
+  color: var(--color-warning);
+}
+.ui-panel-shell[data-tag="Read only"] .ui-panel-shell-tag {
+  background: var(--color-bg-controls);
+  color: var(--color-fg-muted);
+}
+
+.ui-panel-shell-header:has(> .ui-panel-shell-primary[hidden]) > .ui-panel-shell-title {
+  margin-right: auto;
+}
+
+.ui-panel-shell-name {
+  flex: none;
+  font-weight: var(--weight-semibold);
+  white-space: nowrap;
+}
+
+.ui-panel-shell-file {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--color-fg-muted);
+  font-size: var(--font-size-sm);
+}
+
+.ui-panel-shell-leading,
+.ui-panel-shell-group,
+.ui-panel-shell-overflow,
+.ui-panel-shell-actions {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: var(--space-4);
+}
+
+.ui-panel-shell-primary {
+  display: flex;
+  align-items: center;
+  flex: 1 1 0;
+  gap: var(--space-8);
+  min-width: 0;
+}
+
+.ui-panel-shell-group {
+  padding-left: var(--space-8);
+  border-left: 1px solid var(--color-border-subtle);
+}
+
+.ui-panel-shell-actions {
+  gap: var(--space-8);
+  margin-left: var(--space-4);
+  padding-left: var(--space-8);
+  border-left: 1px solid var(--color-border-subtle);
+}
+
+.ui-panel-shell-body {
+  grid-row: 2;
+  grid-column: 1;
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.ui-panel-shell-status {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  grid-row: 2;
+  grid-column: 1;
+  z-index: 1;
+  min-width: 0;
+  min-height: 0;
+  padding: var(--space-24);
+  background: var(--color-bg);
+  overflow: auto;
+}
+
+.ui-panel-shell .ui-panel-shell-status[hidden] {
+  display: none;
+}
+
+.ui-panel-shell .flow-statusbar {
+  grid-row: 3;
+  grid-column: 1;
+}
+}
