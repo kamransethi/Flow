@@ -114,9 +114,10 @@ const categories = [
 .dh-hero {
   padding: 84px 24px 142px;
   background:
-    radial-gradient(820px 440px at 88% 0%, rgba(125, 211, 252, 0.3), transparent 62%),
-    linear-gradient(135deg, #155dff 0%, #0a4de1 100%);
-  color: #ffffff;
+    radial-gradient(820px 440px at 88% 0%, rgba(41, 151, 255, 0.28), transparent 62%),
+    radial-gradient(680px 400px at 0% 100%, rgba(94, 92, 230, 0.24), transparent 65%),
+    linear-gradient(160deg, #05070f 0%, #081227 50%, #05070f 100%);
+  color: #f5f5f7;
 }
 .dh-hero-in {
   max-width: 960px;
@@ -126,26 +127,26 @@ const categories = [
   display: inline-block;
   padding: 5px 12px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.16);
-  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.16);
   font-size: 12.5px;
-  font-weight: 700;
-  color: #ffffff;
+  font-weight: 600;
+  color: #f5f5f7;
 }
 .dh h1 {
   margin-top: 16px;
   font-size: clamp(36px, 5vw, 58px);
   line-height: 1.04;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.04em;
-  color: #ffffff;
+  color: #f5f5f7;
 }
 .dh-lede {
   margin-top: 18px;
   max-width: 620px;
   font-size: 18px;
   line-height: 1.6;
-  color: rgba(255, 255, 255, 0.9);
+  color: rgba(245, 245, 247, 0.78);
 }
 .dh-actions {
   display: flex;
@@ -168,24 +169,24 @@ const categories = [
 }
 .dh-btn:focus-visible,
 .dh-card:focus-visible {
-  outline: 2px solid currentColor;
+  outline: 2px solid #64d2ff;
   outline-offset: 3px;
   border-radius: 12px;
 }
 .dh-btn-primary {
-  background: #ffffff;
-  color: #0a4de1;
+  background: #f5f5f7;
+  color: #000000;
 }
 .dh-btn-primary:hover {
-  background: #f0f5ff;
+  background: #ffffff;
 }
 .dh-btn-soft {
-  background: rgba(255, 255, 255, 0.16);
-  border: 1px solid rgba(255, 255, 255, 0.26);
-  color: #ffffff;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #f5f5f7;
 }
 .dh-btn-soft:hover {
-  background: rgba(255, 255, 255, 0.26);
+  background: rgba(255, 255, 255, 0.14);
 }
 .dh-cards {
   max-width: 1080px;
@@ -205,9 +206,9 @@ const categories = [
   align-items: flex-start;
   padding: 26px 24px;
   border-radius: 22px;
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
-  box-shadow: 0 20px 44px -28px rgba(15, 23, 42, 0.4);
+  background: #111113;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 20px 44px -28px rgba(0, 0, 0, 0.9);
   text-decoration: none !important;
   transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s, box-shadow 0.2s;
 }
@@ -217,8 +218,8 @@ const categories = [
 }
 .dh-card:hover {
   transform: translateY(-4px);
-  border-color: rgba(21, 93, 255, 0.4);
-  box-shadow: 0 26px 48px -28px rgba(15, 23, 42, 0.45);
+  border-color: rgba(41, 151, 255, 0.45);
+  box-shadow: 0 26px 52px -28px rgba(0, 0, 0, 0.95);
 }
 .dh-icon {
   display: inline-flex;
@@ -229,36 +230,36 @@ const categories = [
   border-radius: 13px;
 }
 .tone-blue {
-  background: #eaf1ff;
-  color: #155dff;
+  background: rgba(10, 132, 255, 0.16);
+  color: #64d2ff;
 }
 .tone-green {
-  background: #e8f7ef;
-  color: #16805a;
+  background: rgba(48, 209, 88, 0.16);
+  color: #30d158;
 }
 .tone-orange {
-  background: #fff3e6;
-  color: #c2410c;
+  background: rgba(255, 159, 10, 0.16);
+  color: #ff9f0a;
 }
 .tone-purple {
-  background: #f3ecff;
-  color: #7c3aed;
+  background: rgba(191, 90, 242, 0.16);
+  color: #bf5af2;
 }
 .tone-red {
-  background: #feecec;
-  color: #dc2626;
+  background: rgba(255, 69, 58, 0.16);
+  color: #ff453a;
 }
 .dh-card b {
   margin-top: 16px;
   font-size: 17px;
-  font-weight: 800;
-  color: #0f172a;
+  font-weight: 700;
+  color: #f5f5f7;
 }
 .dh-card > span:not(.dh-icon) {
   margin-top: 6px;
   font-size: 14px;
   line-height: 1.55;
-  color: #64748b;
+  color: #a1a1a6;
 }
 .dh-card i {
   position: absolute;
@@ -266,7 +267,7 @@ const categories = [
   right: 24px;
   font-style: normal;
   font-weight: 700;
-  color: #155dff;
+  color: #2997ff;
 }
 @media (prefers-reduced-motion: reduce) {
   .dh-btn,

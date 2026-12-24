@@ -68,40 +68,40 @@ const command = computed(() => {
   padding: 4px;
   margin-bottom: 10px;
   border-radius: 999px;
-  background: #f1f5f9;
-  border: 1px solid #e2e8f0;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
 }
 .ic-tabs button {
   font: inherit;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 500;
   padding: 6px 14px;
   border: 0;
   border-radius: 999px;
-  color: #64748b;
+  color: #a1a1a6;
   background: transparent;
   cursor: pointer;
   transition: background 0.15s, color 0.15s;
 }
 .ic-tabs button:hover {
-  color: #0f172a;
+  color: #f5f5f7;
 }
 .ic-tabs button.on {
-  background: #155dff;
+  background: #0a84ff;
   color: #ffffff;
 }
 .ic-tabs button:focus-visible {
-  outline: 2px solid #155dff;
+  outline: 2px solid #64d2ff;
   outline-offset: 2px;
 }
 .ic-note {
   margin: 10px 0 0;
   font-size: 13.5px;
   line-height: 1.55;
-  color: #64748b;
+  color: #a1a1a6;
 }
 .ic-note b {
-  color: #0f172a;
+  color: #f5f5f7;
   font-weight: 600;
 }
 </style>
