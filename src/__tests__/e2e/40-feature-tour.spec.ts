@@ -79,6 +79,28 @@ async function launchTour(): Promise<TourSession> {
   };
 }
 
+async function probeFrame(
+  frame: Frame,
+  probe: (frame: Frame) => Promise<boolean>,
+): Promise<boolean> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    // A disposing webview frame can keep evaluate() pending forever; do not
+    // let one stale frame block the lookup.
+    return await Promise.race([
+      probe(frame),
+      new Promise<boolean>((_, reject) => {
+        timer = setTimeout(
+          () => reject(new Error("frame probe timed out")),
+          2500,
+        );
+      }),
+    ]);
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
 async function findFrame(
   window: Page,
   probe: (frame: Frame) => Promise<boolean>,
@@ -88,9 +110,9 @@ async function findFrame(
   while (Date.now() < deadline) {
     for (const frame of window.frames()) {
       try {
-        if (await probe(frame)) return frame;
+        if (await probeFrame(frame, probe)) return frame;
       } catch {
-        // Frame is navigating or not ours.
+        // Frame is navigating, disposing or not ours.
       }
     }
     await window.waitForTimeout(400);
@@ -118,7 +140,18 @@ async function openSample(window: Page, relPath: string): Promise<void> {
 }
 
 async function closeActiveTab(window: Page): Promise<void> {
-  await window.keyboard.press(`${MOD}+w`);
+  const activeTab = window.locator(".tabs-container .tab.active").first();
+  const close = activeTab
+    .locator(".tab-actions .codicon-close, .codicon-close")
+    .first();
+  if ((await close.count()) > 0) {
+    await activeTab.hover({ timeout: 5000 }).catch(() => {});
+    await close.click({ timeout: 5000 }).catch(async () => {
+      await close.click({ force: true, timeout: 5000 });
+    });
+  } else {
+    await window.keyboard.press(`${MOD}+w`, { delay: 20 });
+  }
   await window.waitForTimeout(350);
   const dialog = window.locator(".monaco-dialog-box").first();
   if (await dialog.isVisible({ timeout: 300 }).catch(() => false)) {
@@ -688,12 +721,16 @@ test.describe("Feature tour samples", () => {
           ),
         );
         await expect(cli.locator(".cli-diagram-editor")).toBeVisible();
-        await cli.getByRole("button", { name: "Edit source" }).click();
+        await cli
+          .getByRole("button", { name: "Edit source" })
+          .click({ timeout: 10_000 });
         await expect(cli.locator(".cli-diagram-source")).toHaveValue(source);
         await expect(
           cli.locator("img.cli-diagram-svg, .ui-inline-error").first(),
         ).toBeVisible({ timeout: 25_000 });
-        await cli.getByRole("button", { name: "Show preview only" }).click();
+        await cli
+          .getByRole("button", { name: "Show preview only" })
+          .click({ timeout: 10_000 });
         await closeActiveTab(window);
       }
 
