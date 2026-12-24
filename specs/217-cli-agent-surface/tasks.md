@@ -17,3 +17,9 @@
 
 - [x] T009 Jest tests for CLI install, commands, CLI changes, note content, MCP and config (FR-001..FR-009, AC-001..AC-006)
 - [x] T010 Architecture/doc lints, `flow-review`, and `npm run gate` (FR-010, AC-007)
+
+## Phase 3: Usability follow-up (sandbox review)
+
+- [x] T011 Fix BOM frontmatter, unified MCP vault guard, implicit-cwd container guard, MCP args, missing-target errors, property filter and low findings (FR-004..FR-009, AC-003..AC-006)
+- [x] T012 Add CLI/MCP/core regression tests and keep the sandbox usability report in the spec folder (FR-004..FR-010, AC-007)
+- [x] T013 Run `flow-review`, architecture/doc lints and `npm run gate` on the follow-up (FR-010, AC-007)

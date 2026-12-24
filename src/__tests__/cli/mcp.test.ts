@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it } from "@jest/globals";
 import * as fs from "fs";
 import * as os from "os";
 import * as path from "path";
-import { handleMcpMessage, MCP_TOOL_NAMES } from "../../cli/mcp";
+import { handleMcpMessage, MCP_TOOL_NAMES, parseMcpArgs } from "../../cli/mcp";
 
 const roots: string[] = [];
 afterEach(() => {
@@ -37,11 +37,12 @@ async function rpc(
   message: Record<string, unknown>,
   ws: string,
   storageRoot: string,
-  activeVaults?: Set<string>,
+  activeVaults?: Map<string, string>,
+  env: NodeJS.ProcessEnv = {},
 ): Promise<Record<string, unknown> | null> {
   const raw = await handleMcpMessage(JSON.stringify(message), {
     cwd: ws,
-    env: {},
+    env,
     storageRoot,
     activeVaults,
   });
@@ -307,7 +308,7 @@ describe("flow mcp adapter", () => {
     const other = fs.mkdtempSync(path.join(os.tmpdir(), "flow-mcp-vault-"));
     roots.push(other);
     fs.writeFileSync(path.join(other, "note.md"), "# Other\n");
-    const activeVaults = new Set<string>([ws]);
+    const activeVaults = new Map<string, string>([[ws, path.basename(ws)]]);
     const listed = await rpc(
       {
         jsonrpc: "2.0",
@@ -343,6 +344,26 @@ describe("flow mcp adapter", () => {
       label: "Other",
     });
     expect(activeVaults.size).toBe(2);
+    const relisted = await rpc(
+      {
+        jsonrpc: "2.0",
+        id: 411,
+        method: "tools/call",
+        params: { name: "list_vaults", arguments: {} },
+      },
+      ws,
+      storageRoot,
+      activeVaults,
+    );
+    expect(JSON.parse(toolText(relisted).text)).toMatchObject({
+      vaults: [
+        expect.objectContaining({ path: ws }),
+        expect.objectContaining({
+          path: fs.realpathSync(other),
+          label: "Other",
+        }),
+      ],
+    });
     const nested = await rpc(
       {
         jsonrpc: "2.0",
@@ -413,6 +434,162 @@ describe("flow mcp adapter", () => {
       storageRoot,
     );
     expect(toolText(traversal).isError).toBe(true);
+
+    // Default cwd vault is listed and cannot be shadowed by a nested attach.
+    const defaultList = await rpc(
+      {
+        jsonrpc: "2.0",
+        id: 47,
+        method: "tools/call",
+        params: { name: "list_vaults", arguments: {} },
+      },
+      ws,
+      storageRoot,
+    );
+    expect(JSON.parse(toolText(defaultList).text)).toMatchObject({
+      vaults: [expect.objectContaining({ path: fs.realpathSync(ws) })],
+    });
+    const nestedCwd = await rpc(
+      {
+        jsonrpc: "2.0",
+        id: 48,
+        method: "tools/call",
+        params: {
+          name: "attach_vault",
+          arguments: { path: path.join(ws, "projects") },
+        },
+      },
+      ws,
+      storageRoot,
+    );
+    expect(toolText(nestedCwd).isError).toBe(true);
+  });
+
+  it("enforces the active-vault guard for Flow extras and prefers vaultPath", async () => {
+    const { ws, storageRoot } = fixture();
+    const outside = fs.mkdtempSync(path.join(os.tmpdir(), "flow-mcp-outside-"));
+    roots.push(outside);
+    fs.writeFileSync(path.join(outside, "secret.md"), "# Secret\n");
+    const other = fs.mkdtempSync(path.join(os.tmpdir(), "flow-mcp-other-"));
+    roots.push(other);
+    fs.writeFileSync(path.join(other, "note.md"), "# Other\n");
+
+    for (const call of [
+      { name: "flow_doc", arguments: { note: "secret", workspace: outside } },
+      { name: "flow_overview", arguments: { vaultPath: outside } },
+      {
+        name: "flow_add_tag",
+        arguments: { file: "secret", tag: "x", workspace: outside },
+      },
+      { name: "search_notes", arguments: { query: "x", vaultPath: outside } },
+    ]) {
+      const res = await rpc(
+        { jsonrpc: "2.0", id: 60, method: "tools/call", params: call },
+        ws,
+        storageRoot,
+      );
+      expect(toolText(res).isError).toBe(true);
+      expect(toolText(res).text).toContain("not active in this MCP session");
+    }
+
+    const both = await rpc(
+      {
+        jsonrpc: "2.0",
+        id: 61,
+        method: "tools/call",
+        params: {
+          name: "flow_doc",
+          arguments: {
+            note: "alpha",
+            workspace: other,
+            vaultPath: ws,
+          },
+        },
+      },
+      ws,
+      storageRoot,
+    );
+    expect(toolText(both).isError).toBeUndefined();
+    expect(JSON.parse(toolText(both).text)).toMatchObject({ found: true });
+  });
+
+  it("parses BOM notes and validates MCP argument types", async () => {
+    const { ws, storageRoot } = fixture();
+    fs.writeFileSync(
+      path.join(ws, "bom.md"),
+      "\uFEFF---\ntitle: BOM Note\ntags: [orig]\n---\n# BOM\n\nBody.\n",
+    );
+    const note = await rpc(
+      {
+        jsonrpc: "2.0",
+        id: 70,
+        method: "tools/call",
+        params: { name: "get_note", arguments: { path: "bom.md" } },
+      },
+      ws,
+      storageRoot,
+    );
+    const body = JSON.parse(toolText(note).text);
+    expect(body.frontmatter).toMatchObject({ title: "BOM Note" });
+    expect(body.content).toContain("# BOM");
+    expect(body.content.startsWith("---")).toBe(false);
+
+    for (const call of [
+      { name: "flow_overview", arguments: { tags: "yes" } },
+      { name: "flow_list", arguments: { limit: "2" } },
+      { name: "create_note", arguments: { path: "." } },
+    ]) {
+      const res = await rpc(
+        { jsonrpc: "2.0", id: 71, method: "tools/call", params: call },
+        ws,
+        storageRoot,
+      );
+      expect(toolText(res).isError).toBe(true);
+    }
+  });
+
+  it("uses FLOW_WORKSPACE_PATH as the default active vault", async () => {
+    const { ws, storageRoot } = fixture();
+    const other = fs.mkdtempSync(path.join(os.tmpdir(), "flow-mcp-env-"));
+    roots.push(other);
+    fs.writeFileSync(path.join(other, "note.md"), "# Env vault\n");
+    const context = await rpc(
+      {
+        jsonrpc: "2.0",
+        id: 80,
+        method: "tools/call",
+        params: { name: "get_vault_context", arguments: {} },
+      },
+      ws,
+      storageRoot,
+      undefined,
+      { FLOW_WORKSPACE_PATH: other },
+    );
+    expect(JSON.parse(toolText(context).text)).toMatchObject({
+      vaultPath: fs.realpathSync(other),
+      noteCount: 1,
+    });
+  });
+
+  it("parses mcp arguments and rejects unknown ones", () => {
+    expect(parseMcpArgs([])).toEqual({ help: false, workspace: undefined });
+    expect(parseMcpArgs(["--help"])).toEqual({
+      help: true,
+      workspace: undefined,
+    });
+    expect(parseMcpArgs(["--workspace", "vault"])).toEqual({
+      help: false,
+      workspace: "vault",
+    });
+    expect(parseMcpArgs(["--workspace=vault", "--help"])).toEqual({
+      help: true,
+      workspace: "vault",
+    });
+    expect(parseMcpArgs(["--workspace"]).error).toContain("needs a value");
+    expect(parseMcpArgs(["--workspace", "--json"]).error).toContain(
+      "needs a value",
+    );
+    expect(parseMcpArgs(["--bogus"]).error).toContain("Unknown argument");
   });
 
   it("returns isError for unknown tools and CLI failures", async () => {

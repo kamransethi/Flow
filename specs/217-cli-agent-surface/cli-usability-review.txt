@@ -1,0 +1,159 @@
+# Flow headless CLI & MCP — usability review (spec 217)
+
+Reviewer: bounded independent usability reviewer (read-only; no repo files edited).
+Date: 2026-12-24.
+Repo: `C:\Apps\GitHub\Flow` (branch `develop`, HEAD `703e675`).
+
+## Sandbox and build tested
+
+- Sandbox: `C:\Users\DK\AppData\Local\Temp\opencode\cli-review`
+  - `cli\flow.cjs` + `sql-wasm.wasm`, cache home `home\`, vault `vault\` (25 notes after writes), second vault `vault2\`, outside dir `outside\`.
+  - Logs/scripts: `f.ps1`, `mcp-test.js`, `mcp-out2.txt`, `mcp-log.txt`.
+- **Build note:** the prebuilt `dist\cli\flow.cjs` in this checkout was stale (built 13:34; `src\cli` last changed by commits at 15:31/15:48). It lacked `mcp`, `update-note`, `append-note` help and had the old `search`/`doc` help text. I built a fresh bundle from current `src/cli/main.ts` with the repo's esbuild into `cli-review\cli\flow.cjs` (repo untouched) and tested that. `dist/` is gitignored; rebuild with `npm run build:cli` before manual testing or release.
+- Vault contents: Home (inline + block `%% Alice/Bob: ... %%` comments, links, embed, broken links), notes/Alpha (aliases, tags, properties, body text), notes/Beta, projects/Gamma, notes/Dup + projects/Dup (ambiguity), Orphan Tagless, Unlinked Tagged, `Café Notes (2025)`, `--dash.md`, `templates/Meeting.md`, `assets/logo.svg`, `.vscode/settings.json` with `"flow.indexer.fullTextSearch": false`. Sample notes were written by PowerShell 5.1 (`-Encoding UTF8`), so most carried a UTF-8 BOM — this exposed finding H1. Later write tests used BOM-free notes created by the CLI.
+- All state stayed under the sandbox; `LOCALAPPDATA` was pointed at `cli-review\home` for every run.
+- Workspace clean check at end: `git -C C:\Apps\GitHub\Flow status --short` → only `?? docs/analysis/` (pre-existing).
+
+## Commands exercised
+
+- CLI (both human and `--json` where applicable): `flow`, `flow --json`, `flow help` and `flow help <cmd>` for all 20 commands + unknown/alias topics, `index` (fresh/repeat/`--force`), `overview` (`--tags`), `list` (tag/property/value combos, paging, invalid values, unknown flag), `search` (case, paging, missing/empty query, no match, dash query via `--`, `--query=`), `doc` (path, basename, title, alias, ambiguous, missing, unicode/space, `-- --dash`), `comments` (paging/missing/ambiguous), `neighbourhood`/`neighbors` (depths, paging, missing, invalid depth), `blast` (depths, missing), `issues` (default, `broken_links`, `isolated_docs`, `--kind=`, `--hints`, `diagrams`, bogus, extra positional), `orphans`/`--hints`, `unlinked`, `suggest` (space name, paging, missing), `fix-link` (dry-run, real, missing target, bad replacement, bad syntax, traversal, dash target via `--`), `add-tag` (dry-run, real, duplicate, space, missing file, read-only file, BOM file), `set-property` (dry-run, real, quoting, boolish), `new-note` (`--title`, `--type`, `--content`, `--content=--dash`, `--from-file`, `--stdin`, `--template` path/basename/missing, `--dry-run`, existing, traversal, absolute outside, template+content), `update-note` (dry-run, real, `--content`, `--from-file`, `--stdin`, fresh/stale/bad `--expected-mtime`, missing, ambiguous, traversal, dash content), `append-note` (dry-run, real, stale mtime), `link` (dry-run, real, alias+heading, idempotent, ambiguous/missing target, missing source, self, bad alias/heading, dash alias via `=`), `mcp --help`, `mcp --workspace ... --bogus`.
+- Error paths: unknown command/flag, missing required args for every command, bad numeric flags for every numeric flag, nonexistent vault, file as vault, missing `--workspace` value, `--json` error routing, malformed `settings.json`, read-only note, implicit cwd in vault and non-vault dirs, `--` handling.
+- MCP (raw newline JSON-RPC via `mcp-test.js`, cwd = sandbox vault, no `FLOW_WORKSPACE_PATH`): `initialize`, `notifications/initialized`, `ping`, `tools/list` (23 tools: 8 Tolaria + 15 `flow_*`), bad JSON, JSON array request, unknown method/tool, missing tool name, and every tool with valid and invalid inputs, including `vaultPath`/`workspace` guards, attach root, duplicate/nested attach, multi-vault resolution, expectedMtime fresh/stale, dry-run, path traversal, and dash-prefixed values.
+
+## Per-command verdict
+
+| Command / surface | Verdict | Notes |
+| --- | --- | --- |
+| `flow`, `help`, `help <cmd>` | works | Fresh build: every command has help with flags/defaults. `--json` wraps `{help}`. Stale `dist` noted above. |
+| `index` | rough | Fresh/repeat/`--force` work; repeat prints "Indexed N documents" even when cache was fresh. |
+| `overview` | works | `--tags` lists tags/properties. Undocumented `--include` accepted. |
+| `list` | rough | Tag/value filters case-insensitive; **property key is case-sensitive** despite help. Paging/invalid combos good. |
+| `search` | works | Works with `fullTextSearch:false`; case/space/unicode fine; missing query errors; dash query works only after `--`; flag value starting `--` needs `=`. |
+| `doc` | works | Path/basename/title/case/unicode/spaces/ambiguous/missing all behave and match help (exit 1 with `found:false`); aliases not resolved (not promised). |
+| `comments` | works | Inline/block parsed, paging, missing/ambiguous clean. |
+| `neighbourhood` / `neighbors` | works | Depths, paging, missing/invalid depth good; alias undocumented in overall help. |
+| `blast` | works | Depth, paging, missing good; self included as documented. |
+| `issues` | works | Kinds, `--kind=`, paging, `--hints`, `diagrams` error clear. Extra positional silently ignored. |
+| `orphans` | works | Equals `issues isolated_docs`; `--hints` present. |
+| `unlinked` | works | Correctly includes tagged unlinked note; JSON omits `limit`/`offset`. |
+| `suggest` | works | Reasons/scores/paging/missing good. |
+| `fix-link` | works | Dry-run/real/cache refresh, alias/heading preserving, traversal and syntax guards clear. |
+| `add-tag` | broken on BOM; works otherwise | Clean notes, duplicates, validation, dry-run, cache refresh good. Corrupts BOM-prefixed frontmatter (H1). |
+| `set-property` | broken on BOM; works otherwise | YAML quoting (`"Zoë"`, `'true'`) and dry-run good. Same BOM bug (H1). |
+| `new-note` | rough | All content sources, template, type/title, dry-run, overwrite/traversal guards work. Template basename fails with misleading message; `--content` starting `--` needs `=`; `--from-file` is cwd-relative while `--template` is workspace-relative. |
+| `update-note` | rough | Content sources, dry-run, fresh/stale mtime, traversal, ambiguity good. Missing note reports "must be a Markdown note" instead of "not found"; dash content needs `=`. |
+| `append-note` | works | Verbatim append, mtime guard, missing note (same confusing message path). |
+| `link` | works | Alias/heading/idempotency/ambiguous/target validation/dry-run good; missing source has same "must be a Markdown note" wording. |
+| `mcp` | rough | 23 tools work with valid inputs; JSON-RPC errors clean; guards inconsistent between tool families (H2), nested attach/aliases rough (M2), args ignored (M4), BOM `get_note` bug (H1). |
+
+## Findings
+
+### High
+
+**H1. BOM-prefixed notes: write tools corrupt frontmatter; MCP `get_note` returns empty frontmatter**
+- Repro:
+  ```powershell
+  # create a UTF-8 BOM note with frontmatter, then:
+  node flow.cjs add-tag --workspace <sandbox>\vault notes/Bom.md newtag
+  ```
+  Input: `"\uFEFF---\ntitle: Bom Note\ntags: [orig]\n---\n\nBody with [[Home]].\n"`
+  Actual file after `add-tag`:
+  `"---\ntags: [newtag]\n---\n\uFEFF---\ntitle: Bom Note\ntags: [orig]\n---\n\nBody with [[Home]].\n"`
+- Expected: `tags` edited in the existing frontmatter (`tags: [orig, newtag]`), one frontmatter block, BOM kept at start (or stripped consistently).
+- Actual: new frontmatter prepended before the BOM; original frontmatter remains in the body with the BOM mid-file; engine now indexes only `newtag`, silently dropping `title`/`tags: [orig]` from metadata. Reproduced identically with `set-property` (Café Notes). PowerShell 5.1's default `-Encoding UTF8` and many Windows editors produce BOM files.
+- Same root cause in MCP `get_note` (clean no-BOM notes work: `mcp-created.md` returned `frontmatter:{type:"meeting"}`; BOM note `notes/Alpha.md` returned `frontmatter:{}` and `content:"---\ntitle: Alpha Note\n..."` including the fences).
+- Responsible code: `src/core/graph/writeTools.ts:199-212` (`splitFrontmatter` regex `^---` at line 201; used by `addTag` line 438 and `setProperty` line 527); `src/cli/mcpTolaria.ts:125` (`parseNote` regex `^---`); engine `doc` parses BOM correctly, so CLI vs MCP disagree.
+
+**H2. MCP active-vault guard applies to Tolaria tools only; `flow_*` tools read/write any folder and disagree on `workspace` vs `vaultPath` precedence**
+- Repro (MCP `tools/call`):
+  - `search_notes {query:"a", vaultPath:"<sandbox>\\outside"}` → `[isError] Vault is not active in this MCP session: ...outside. Call attach_vault first or omit vaultPath.`
+  - `flow_doc {note:"secret", workspace:"<sandbox>\\outside"}` → succeeds, returns `secret.md` content; `flow_overview {workspace:"<sandbox>\\outside"}` → succeeds (`documents: 1`). Same for `vaultPath` on `flow_*` tools. Write tools (`flow_add_tag`, `flow_set_property`, `flow_link`, `flow_fix_link`) likewise pass any `--workspace` straight to the CLI.
+  - With both keys: `flow_doc {note:"Alpha", workspace:"<sandbox>\\vault2", vaultPath:"<sandbox>\\vault"}` → `found:false` (used `workspace`), while Tolaria tools prefer `vaultPath` (`workspaceArg` in `mcpTolaria.ts:31-33`).
+- Expected: one guard and one precedence rule for all tools (per the tool schemas and `attach_vault` contract: "Register an existing local folder as a mounted vault for this MCP session").
+- Actual: attached/allowed vault boundary is enforced only in Tolaria tools; Flow tools can index and write any path on disk (I avoided testing `C:\` after seeing an earlier incidental root scan hang; `outside\secret.md` proved the gap).
+- Responsible code: `src/cli/mcp.ts:459-487` (workspace forwarded at lines 472-484 without checking `ctx.activeVaults`) vs `src/cli/mcpTolaria.ts:50-88` (`allowedVaultPaths`/`resolveWorkspace`); precedence mismatch `src/cli/mcp.ts:472` vs `src/cli/mcpTolaria.ts:31-33`.
+
+### Medium
+
+**M1. `list --property` is case-sensitive while help promises case-insensitive filters**
+- Repro: `node flow.cjs list --workspace <sandbox>\vault --property STATUS` → `total: 0`, `results: []`; `--property status` → 2 results. `--tag PROJECT` and `--property status --value DONE` both match (tag/value are case-insensitive).
+- Expected: property key matching case-insensitive, or help corrected.
+- Responsible code: `src/core/graph/queries/workspace.ts:47` (`graph.documents[p]?.properties[property]` verbatim); help claim `src/cli/help.ts:57`.
+
+**M2. MCP `attach_vault` accepts a folder nested inside the cwd vault, hijacking the default vault; `list_vaults` drops cwd vault and ignores `label`**
+- Repro (server cwd = `<sandbox>\vault`, no env): `attach_vault {path:"<sandbox>\\vault\\notes"}` → succeeds `{label:"notes"}`; then `get_vault_context {}` returns only `notes` content (14 notes, `folders: []`) instead of the vault; `list_vaults {}` lists `vault\notes` (original cwd vault no longer listed though still accepted via `vaultPath`). After `attach_vault {path: vault2, label:"Second"}` the call returns `label:"Second"` but `list_vaults` reports `label:"vault2"`. Root/duplicate/nested-under-attached-vault are correctly refused.
+- Expected: nested-in-cwd attach refused (or cwd vault treated as active); labels persisted; `list_vaults` includes every usable vault.
+- Responsible code: `src/cli/mcpTolaria.ts:399-410` (nested check only against `ctx.activeVaults`, cwd absent), `src/cli/mcp.ts:405-419` (`defaultActiveVaults` only from `FLOW_WORKSPACE_PATH`), `src/cli/mcpTolaria.ts:343-367` (`list_vaults` recomputes basename; label never stored), `mcpTolaria.ts:412-416`.
+
+**M3. Implicit-cwd vault guard passes on any single root `.md` and then recursively indexes every subfolder**
+- Repro: in `<sandbox>` root containing `body.md`, `vault\`, `vault2\`, `outside\secret.md`: `node flow.cjs overview` (no `--workspace`, run from `<sandbox>`) → exit 0, `documents: 28`, indexing nested `vault`, separate `vault2`, and `outside\secret.md`. The CLI cache was written for that unrelated root.
+- Expected: an implicit cwd workspace should refuse unless it is a plausible single vault, or at least not silently index unrelated nested vaults/private folders; the error message promises "no indexed files, .vscode, .flow or .git".
+- Responsible code: `src/cli/workspace.ts:53-76` (`isLikelyVaultRoot` accepts any root `*.md`), recursion `workspace.ts:135-164`, guard `src/cli/program.ts:576-580`.
+
+**M4. `flow mcp` silently ignores all CLI arguments and unknown flags**
+- Repro: `node flow.cjs mcp --workspace <sandbox>\vault2 --bogus` → server starts normally, answers `tools/list`, exits 0; workspace remains cwd (not `vault2`). `flow help mcp` documents no flags.
+- Expected: either honour `--workspace`/`--json`-style args, or reject unknown args like every other command (agents/users will plausibly start `flow mcp --workspace <vault>` and silently operate on the cwd, including writes).
+- Responsible code: `src/cli/main.ts:12-40` bypasses `parseArgv`/`runCli` for `argv[0] === "mcp"`; help `src/cli/help.ts:151-158`.
+
+**M5. Resolving write commands report "must be a Markdown note" for a missing note instead of "not found"**
+- Repro: `node flow.cjs update-note --workspace <sandbox>\vault Nope --content x` → `Error: file must be a Markdown note (.md or .markdown); refusing to write Nope.`; `link Nope Beta` → `Error: source must be a Markdown note (.md or .markdown); refusing to write Nope.` (contrast `link Clean Nope` → clear "target \"Nope\" was not found in the indexed vault"). `new-note --template Meeting` → `template must be a Markdown note (.md or .markdown); refusing to write Meeting` although basenames resolve for `doc`/`link`.
+- Expected: "note \"Nope\" was not found" (or list matches) so agents do not chase extension/path issues.
+- Responsible code: `src/core/graph/writeTools.ts:131-147` (`resolveNoteDocumentPath` returns unresolved raw), then `writeTools.ts:111-121` (`resolveNoteInsideWorkspace` extension rejection); template path message in `writeTools.ts` create-from-template path.
+
+### Low
+
+**L1. `index` always says "Indexed N documents…" even on a fresh cache**
+- Repro: run `node flow.cjs index --workspace <sandbox>\vault` twice; second run prints the same "Indexed …" line though `ensureIndexed` returned early with no reindex. JSON `generated` is similarly the old timestamp. Misleading for scripts judging whether work happened.
+- Code: `src/cli/vaultCache.ts:91`, `src/cli/program.ts:255-260`.
+
+**L2. Flag values starting with `--` fail with "needs a value" and no workaround hint**
+- Repro: `new-note notes/X --content "-- not a flag"`, `link Clean Gamma --alias "--x"`, `search --query --dash` → `Error: --content needs a value.` (etc.). Workarounds `--content="-- …"` and `--alias="--x"` work (MCP uses this). Help never mentions `--flag=value` or `--`.
+- Code: `src/cli/parseArgs.ts:84-91` (rejects `next.startsWith("--")`); help text has no hint.
+
+**L3. Relative source paths disagree: `--from-file` is cwd-relative, `--template` is workspace-relative**
+- Repro from repo cwd with `--workspace <sandbox>\vault`: `update-note notes/FromContent.md --from-file templates/Meeting.md --dry-run` → `cannot read --from-file templates/Meeting.md: ENOENT … open 'C:\Apps\GitHub\Flow\templates\Meeting.md'`; `new-note notes/TplRel --template templates/Meeting.md --dry-run` succeeds (resolved inside the vault).
+- Code: `src/cli/program.ts:202-210` (`path.resolve(io.cwd, fromFile)`) vs template resolution in `src/core/graph/writeTools.ts` (`createNoteFromTemplate`).
+
+**L4. Malformed `.vscode/settings.json` is silently ignored**
+- Repro: write `{ "flow.indexer.indexedFileTypes": [ broken` to `<vault>\.vscode\settings.json`, run `overview` → exit 0, no stderr warning, defaults used. The parser collects `errors` but never reports them.
+- Code: `src/cli/workspace.ts:92-102` (`errors` array unused; catch swallows).
+
+**L5. Read-only note write leaks the raw Node error and absolute path**
+- Repro: mark `notes/ReadOnly.md` read-only (`Set-ItemProperty … IsReadOnly $true`), `add-tag notes/ReadOnly.md tag1` → `Error: EPERM: operation not permitted, open 'C:\…\notes\ReadOnly.md'`. Expected a friendly "cannot write … (read-only or locked)" message; exit 1 is right.
+- Code: write call `src/core/graph/writeTools.ts:460`/`503`/`545`; generic catch formatting `src/cli/program.ts:583-591`.
+
+**L6. Extra positionals are silently ignored on read commands**
+- Repro: `issues broken_links extra` returns `kind:"broken_links"` exit 0; `doc Alpha extra` also ignores the extra token. Only `help` rejects excess positionals (`program.ts:219-221`).
+- Code: handlers read `parsed.pos[1]` only (`src/cli/program.ts:301-424`).
+
+**L7. Undocumented flags/aliases exist and are easy to miss**
+- From source/behavior: `overview --include` (`program.ts:64`, `269-275`), `search --query` (`program.ts:69`, `302`), `issues --kind` (`program.ts:75-78`, `378`), `neighbors` alias (`program.ts:73`, `344`; only discoverable via `flow help neighbors`, not listed in overall help). Overall help lists only positional forms. Low help/code drift; no wrong behavior.
+- Code: `src/cli/program.ts:61-98` vs `src/cli/help.ts:3-42`, `49-53`, `60-64`, `91-96`.
+
+**L8. `unlinked` JSON omits paging metadata other reads include**
+- Repro: `node flow.cjs unlinked --workspace <sandbox>\vault --limit 1` returns `{total, results}` only; `list`/`issues`/`orphans` include `limit`/`offset`. Low consistency issue.
+- Code: `src/cli/program.ts:399-409` (`findUnlinkedDocs` result passthrough).
+
+**L9. MCP tool input types are not validated; silent coercions**
+- Repro: `flow_overview {tags:"yes"}` → treated as false (no error); `flow_list {limit:"2", offset:"1"}` accepted; `create_note {path:"."}` → `..md is outside the workspace; refusing to write.` (confusing "..md"). Low; MCP schema declares boolean/number, agents benefit from explicit errors.
+- Code: `src/cli/mcp.ts:56-62` (`args[key] === true` only), `valueFlag` `src/cli/mcp.ts:45-54`; `src/cli/mcpTolaria.ts:507-541` (path `.` + `.md` append).
+
+**L10. `new-note --template … --content …` silently ignores `--template`**
+- Repro: `new-note notes/TandC2 --template templates/Meeting.md --content "only content"` creates `"only content"`; `--dry-run` says only "Would create notes/TandC2.md." Help says `--content` writes supplied content instead, so arguably intended; a warning or error for the combination would avoid surprise. Low.
+
+## What worked well (do not regress)
+
+- Error text and exit codes for most error paths are clear and consistent; `--json` errors are clean JSON on stderr with empty stdout; `--json` on `found:false` prints JSON to stdout with exit 1.
+- Guards work where implemented: traversal (`../`, absolute outside), existing-note overwrite refusal, ambiguous-note listing, replacement validation, alias/heading forbidden characters, `--expected-mtime` fresh/stale with helpful stale message, dry-run previews without writing, cache refresh after writes.
+- MCP JSON-RPC basics: bad JSON → `-32700`, array → `-32600`, unknown method → `-32601`, notifications without id get no reply, unknown tool/missing name → `isError` text, `attach_vault` refuses filesystem root, duplicates and nested-under-attached vaults; Tolaria tools correctly refuse inactive `vaultPath`; `get_note`/`search_notes`/`flow_*` work on valid inputs and dash-prefixed values via `--flag=`/`--`.
+- `search` works on a vault with `"flow.indexer.fullTextSearch": false` and matches help.
+- Comments (inline + block), ambiguity, unicode/spaces filenames, dash filenames via `--` all behave.
+
+## Not tested / limits
+
+- Did not test `C:\` as MCP `flow_*` workspace (an earlier run hung scanning it; I killed it and removed the call). Guard gap confirmed on `outside\`.
+- `--hints` with non-empty `similarityHints` (sandbox had one isolated doc); no diagram `issues` (reported unavailable by design).
+- `--expected-mtime` true concurrent-write race (only fresh/stale simulated).
+- Large-vault performance, MCP cancellation/concurrency, real MCP SDK client, VS Code "Flow: Connect agents (MCP)" registration and PATH `flow` launcher (only `node flow.cjs` was exercised).
+- `--include`/`--query`/`--kind`/`neighbors` documented only from source reading; not every combination run.
+- Dist bundle staleness is environment-only (gitignored); I did not modify `dist/` or any repo file.

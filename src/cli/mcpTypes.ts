@@ -1,6 +1,11 @@
 /** Shared types/helpers for the `flow mcp` tools (spec 217). */
 
+import * as fs from "fs";
+import * as path from "path";
 import { runCli } from "./program";
+
+/** Active vaults in this MCP session: real path -> display label. */
+export type ActiveVaults = Map<string, string>;
 
 export interface McpProp {
   type: "string" | "number" | "boolean";
@@ -16,7 +21,7 @@ export interface McpCallContext {
   cwd: string;
   env: NodeJS.ProcessEnv;
   storageRoot?: string;
-  activeVaults: Set<string>;
+  activeVaults: ActiveVaults;
 }
 
 export interface McpToolSpec {
@@ -84,4 +89,81 @@ export function requireString(
     throw new Error(`${key} must be a non-empty string`);
   }
   return value;
+}
+
+export function realDir(candidate: string): string {
+  const abs = path.resolve(candidate);
+  try {
+    const real = fs.realpathSync(abs);
+    if (!fs.statSync(real).isDirectory()) {
+      throw new Error("not a directory");
+    }
+    return real;
+  } catch {
+    throw new Error(
+      `Vault folder does not exist or is not a directory: ${abs}`,
+    );
+  }
+}
+
+export function isInside(root: string, candidate: string): boolean {
+  const rel = path.relative(root, candidate);
+  return (
+    rel !== "" &&
+    rel !== ".." &&
+    !rel.startsWith(`..${path.sep}`) &&
+    !rel.startsWith("../") &&
+    !path.isAbsolute(rel)
+  );
+}
+
+function vaultLabel(vault: string): string {
+  return path.basename(vault) || vault;
+}
+
+/** Vaults a session starts with: FLOW_WORKSPACE_PATH's vault, else cwd. */
+export function defaultActiveVaults(ctx: {
+  cwd: string;
+  env: NodeJS.ProcessEnv;
+}): ActiveVaults {
+  const vaults: ActiveVaults = new Map();
+  const envPath = ctx.env.FLOW_WORKSPACE_PATH?.trim();
+  const resolved = path.resolve(ctx.cwd, envPath || ".");
+  let real = resolved;
+  try {
+    real = fs.realpathSync(resolved);
+  } catch {
+    // Missing default workspace is reported by the CLI when a command runs.
+  }
+  vaults.set(real, vaultLabel(real));
+  return vaults;
+}
+
+/**
+ * Resolve the vault for one MCP tool call: explicit vaultPath wins over its
+ * workspace alias and must be an active session vault; otherwise the single
+ * active vault is used.
+ */
+export function resolveWorkspace(
+  args: Record<string, unknown>,
+  ctx: McpCallContext,
+): string {
+  const explicit = pickString(args, "vaultPath", "workspace");
+  if (explicit) {
+    const real = realDir(path.resolve(ctx.cwd, explicit));
+    if (!ctx.activeVaults.has(real)) {
+      throw new Error(
+        `Vault is not active in this MCP session: ${real}. Call attach_vault first or omit vaultPath.`,
+      );
+    }
+    return real;
+  }
+  if (ctx.activeVaults.size === 1) return [...ctx.activeVaults.keys()][0];
+  if (ctx.activeVaults.size > 1) {
+    throw new Error(
+      "Multiple vaults are attached; pass vaultPath (or workspace).",
+    );
+  }
+  const envPath = ctx.env.FLOW_WORKSPACE_PATH?.trim();
+  return realDir(path.resolve(ctx.cwd, envPath || "."));
 }

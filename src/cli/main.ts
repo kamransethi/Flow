@@ -1,5 +1,7 @@
+import * as fs from "fs";
+import * as path from "path";
 import { runCli } from "./program";
-import { runMcpServer } from "./mcp";
+import { parseMcpArgs, runMcpServer } from "./mcp";
 
 const argv = process.argv.slice(2);
 
@@ -10,7 +12,11 @@ const finish = (promise: Promise<number>) => {
 };
 
 if (argv[0] === "mcp") {
-  if (argv.includes("--help") || argv.includes("-h")) {
+  const mcpArgs = parseMcpArgs(argv.slice(1));
+  if (mcpArgs.error) {
+    process.stderr.write(`Error: ${mcpArgs.error}\n`);
+    process.exitCode = 1;
+  } else if (mcpArgs.help) {
     finish(
       runCli(["help", "mcp"], {
         stdout: (text) => {
@@ -24,19 +30,37 @@ if (argv[0] === "mcp") {
       }),
     );
   } else {
-    finish(
-      runMcpServer({
-        stdin: process.stdin,
-        stdout: (line) => {
-          process.stdout.write(line);
-        },
-        stderr: (text) => {
-          process.stderr.write(text);
-        },
-        cwd: process.cwd(),
-        env: process.env,
-      }),
-    );
+    let env = process.env;
+    if (mcpArgs.workspace !== undefined) {
+      const abs = path.resolve(process.cwd(), mcpArgs.workspace);
+      let isDir = false;
+      try {
+        isDir = fs.statSync(abs).isDirectory();
+      } catch {
+        // Missing or unreadable workspace is reported just below.
+      }
+      if (!isDir) {
+        process.stderr.write(`Error: Workspace not found: ${abs}\n`);
+        process.exitCode = 1;
+      } else {
+        env = { ...process.env, FLOW_WORKSPACE_PATH: abs };
+      }
+    }
+    if (!process.exitCode) {
+      finish(
+        runMcpServer({
+          stdin: process.stdin,
+          stdout: (line) => {
+            process.stdout.write(line);
+          },
+          stderr: (text) => {
+            process.stderr.write(text);
+          },
+          cwd: process.cwd(),
+          env,
+        }),
+      );
+    }
   }
 } else {
   finish(

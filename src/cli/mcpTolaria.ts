@@ -12,8 +12,11 @@ import { getCliStorageRoot } from "../core/graph/storagePaths";
 import { ensureIndexed, readVaultState } from "./vaultCache";
 import { readWorkspaceSettings } from "./workspace";
 import {
+  isInside,
   pickString,
+  realDir,
   requireString,
+  resolveWorkspace,
   runCliCapture,
   textResult,
   type McpCallContext,
@@ -27,65 +30,6 @@ const VAULT: McpProp = {
   description:
     "Target vault root (Tolaria's vaultPath; workspace is an alias).",
 };
-
-function workspaceArg(args: Record<string, unknown>): string | undefined {
-  return pickString(args, "vaultPath", "workspace");
-}
-
-function realDir(candidate: string): string {
-  const abs = path.resolve(candidate);
-  try {
-    const real = fs.realpathSync(abs);
-    if (!fs.statSync(real).isDirectory()) {
-      throw new Error("not a directory");
-    }
-    return real;
-  } catch {
-    throw new Error(
-      `Vault folder does not exist or is not a directory: ${abs}`,
-    );
-  }
-}
-
-function allowedVaultPaths(ctx: McpCallContext): Set<string> {
-  const allowed = new Set<string>();
-  const add = (p: string) => {
-    try {
-      allowed.add(fs.realpathSync(p));
-    } catch {
-      allowed.add(path.resolve(p));
-    }
-  };
-  add(ctx.cwd);
-  for (const vault of ctx.activeVaults) add(vault);
-  const envPath = ctx.env.FLOW_WORKSPACE_PATH?.trim();
-  if (envPath) add(path.resolve(ctx.cwd, envPath));
-  return allowed;
-}
-
-function resolveWorkspace(
-  args: Record<string, unknown>,
-  ctx: McpCallContext,
-): string {
-  const explicit = workspaceArg(args);
-  if (explicit) {
-    const real = realDir(path.resolve(ctx.cwd, explicit));
-    if (!allowedVaultPaths(ctx).has(real)) {
-      throw new Error(
-        `Vault is not active in this MCP session: ${real}. Call attach_vault first or omit vaultPath.`,
-      );
-    }
-    return real;
-  }
-  if (ctx.activeVaults.size === 1) return [...ctx.activeVaults][0];
-  if (ctx.activeVaults.size > 1) {
-    throw new Error(
-      "Multiple vaults are attached; pass vaultPath (or workspace).",
-    );
-  }
-  const envPath = ctx.env.FLOW_WORKSPACE_PATH?.trim();
-  return realDir(envPath ? path.resolve(ctx.cwd, envPath) : ctx.cwd);
-}
 
 function workspaceFlags(workspace: string): string[] {
   return [`--workspace=${workspace}`];
@@ -107,25 +51,15 @@ function failure(code: number, out: string, err: string): McpToolResult | null {
   return textResult(out.trim() || err.trim() || "Command failed", true);
 }
 
-function isInside(root: string, candidate: string): boolean {
-  const rel = path.relative(root, candidate);
-  return (
-    rel !== "" &&
-    rel !== ".." &&
-    !rel.startsWith(`..${path.sep}`) &&
-    !rel.startsWith("../") &&
-    !path.isAbsolute(rel)
-  );
-}
-
 function parseNote(raw: string): {
   frontmatter: Record<string, unknown>;
   content: string;
 } {
+  const text = raw.startsWith("\uFEFF") ? raw.slice(1) : raw;
   const match = /^---\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)([\s\S]*)$/.exec(
-    raw,
+    text,
   );
-  if (!match) return { frontmatter: {}, content: raw.trim() };
+  if (!match) return { frontmatter: {}, content: text.trim() };
   let frontmatter: Record<string, unknown> = {};
   try {
     const loaded = yaml.load(match[1]);
@@ -341,24 +275,12 @@ export const TOLARIA_TOOLS: McpToolSpec[] = [
     properties: {},
     required: [],
     run: async (_args, ctx) => {
-      const paths =
-        ctx.activeVaults.size > 0
-          ? [...ctx.activeVaults]
-          : [
-              (() => {
-                try {
-                  return fs.realpathSync(ctx.cwd);
-                } catch {
-                  return path.resolve(ctx.cwd);
-                }
-              })(),
-            ];
-      const vaults = paths.map((vault) => {
+      const vaults = [...ctx.activeVaults.entries()].map(([vault, label]) => {
         const instructions = path.join(vault, "AGENTS.md");
         const has = fs.existsSync(instructions);
         return {
           path: vault,
-          label: path.basename(vault) || vault,
+          label,
           agentInstructionsPath: has ? instructions : null,
           hasAgentInstructions: has,
         };
@@ -396,7 +318,7 @@ export const TOLARIA_TOOLS: McpToolSpec[] = [
           true,
         );
       }
-      for (const existing of ctx.activeVaults) {
+      for (const existing of ctx.activeVaults.keys()) {
         if (
           existing === real ||
           isInside(existing, real) ||
@@ -408,11 +330,11 @@ export const TOLARIA_TOOLS: McpToolSpec[] = [
           );
         }
       }
-      ctx.activeVaults.add(real);
       const label =
         typeof args.label === "string" && args.label.trim()
           ? args.label.trim()
           : path.basename(real);
+      ctx.activeVaults.set(real, label);
       return resultJson({ path: real, label });
     },
   },

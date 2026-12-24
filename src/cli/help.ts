@@ -6,15 +6,17 @@ Index:
   index [--force]                    build/refresh the headless index
 
 Read (always print JSON):
-  overview [--tags]                  vault stats
+  overview [--tags] [--include tags,properties]
+                                     vault stats
   list [--tag x] [--property k] [--value v] [--limit n] [--offset n]
-  search <query> [--limit n] [--offset n]
+  search <query> | --query q [--limit n] [--offset n]
   doc <note>                         metadata, body, links and backlinks
   comments <note> [--limit n] [--offset n]
                                      review comments (%% Author: comment %%)
   neighbourhood <note> [--depth 1-3] [--limit n] [--offset n]
+  neighbors ...                      alias of neighbourhood
   blast <note> [--depth 1-3] [--limit n] [--offset n]
-  issues <broken_links|isolated_docs> [--limit n] [--offset n] [--hints]
+  issues <broken_links|isolated_docs> [--kind k] [--limit n] [--offset n] [--hints]
   orphans [--limit n] [--offset n] [--hints]
   unlinked [--limit n] [--offset n]
   suggest <note> [--limit n] [--offset n]
@@ -29,7 +31,7 @@ Write (support --dry-run; edit files, then refresh the cache):
   link <source-note> <target-note> [--alias a] [--heading h]
 
 Agent:
-  mcp                                run the stdio MCP server for external agents
+  mcp [--workspace <path>]           run the stdio MCP server for external agents
 
 Help:
   help [command]                     show help, or one command's help
@@ -37,6 +39,7 @@ Help:
 Global flags:
   --workspace <path>                 vault root (default FLOW_WORKSPACE_PATH or cwd)
   --json                             JSON for index, writes, help and errors; reads always print JSON
+  --flag=value                       pass values that start with -- (e.g. --content=-- dash)
 
 Run flow help <command> for options, defaults and examples.
 The CLI cache is separate from the editor's (Flow home cli-storage/).`;
@@ -46,10 +49,11 @@ export const COMMAND_HELP: Record<string, string> = {
 
 Build or refresh the CLI's index cache. Every command checks freshness first.
 --force rebuilds the index from scratch. --dry-run is not supported.`,
-  overview: `flow overview [--tags] [--workspace <path>] [--json]
+  overview: `flow overview [--tags] [--include tags,properties] [--workspace <path>] [--json]
 
 Print vault statistics: documents, links, tags, properties, orphans, broken
-links, link density and timestamp. --tags adds tagList and propertyList.
+links, link density and timestamp. --tags adds tagList and propertyList;
+--include takes a comma-separated list of tags and/or properties.
 Read commands always print JSON.`,
   list: `flow list [--tag x] [--property k] [--value v] [--limit n] [--offset n]
 
@@ -57,11 +61,12 @@ List documents, optionally filtered by tag and/or frontmatter property and
 value. Filters are ANDed and case-insensitive; --value requires --property.
 Limit defaults to 50, offset to 0. total counts every match before paging; rows
 include value when filtering by property.`,
-  search: `flow search <query> [--limit n] [--offset n]
+  search: `flow search <query> | --query <query> [--limit n] [--offset n]
 
 Search indexed body text. The CLI cache always stores note bodies, so search
-works without changing .vscode/settings.json. Limit defaults to 20, offset to
-0; total counts every match before paging.`,
+works without changing .vscode/settings.json. --query is the flag form of the
+positional query. Limit defaults to 20, offset to 0; total counts every match
+before paging.`,
   doc: `flow doc <note>
 
 Show one note's metadata, tags (with source), properties, raw content and
@@ -88,12 +93,13 @@ paging. Self-links are not returned.`,
 Reverse reachability: notes whose links reach this note, by depth. Depth
 defaults to 2 (max 3); limit defaults to 50, offset to 0; total counts every
 match before paging. A note that links to itself appears in its own results.`,
-  issues: `flow issues [kind] [--limit n] [--offset n] [--hints]
+  issues: `flow issues [kind] | --kind <kind> [--limit n] [--offset n] [--hints]
 
 List problems. kind is broken_links (the default) or isolated_docs; diagram
-issues are not available in the CLI yet. Limit defaults to 200, offset to 0;
-total counts every match before paging. --hints only affects isolated_docs and
-adds similarityHints based on matching titles or paths.`,
+issues are not available in the CLI yet. --kind is the flag form of the
+positional kind. Limit defaults to 200, offset to 0; total counts every match
+before paging. --hints only affects isolated_docs and adds similarityHints
+based on matching titles or paths.`,
   orphans: `flow orphans [--limit n] [--offset n] [--hints]
 
 Alias of issues isolated_docs: notes with no links in or out and no tags.
@@ -131,31 +137,35 @@ whitespace is trimmed. --dry-run previews without writing files.`,
 
 Create a new Markdown note. .md is appended unless the path ends in .md or
 .markdown; missing folders are created; an existing note is never overwritten.
---template copies a Markdown template and substitutes only {{title}}, using
---title or the filename stem. --content/--from-file/--stdin write the supplied
-content instead (one of the three); --type writes default frontmatter and an H1
-when no content is supplied. --dry-run previews without writing files.`,
+--template copies a Markdown template (workspace-relative path or note
+basename) and substitutes only {{title}}, using --title or the filename stem;
+it cannot be combined with content flags. --content/--from-file/--stdin write
+the supplied content instead (one of the three; --from-file is resolved
+relative to the workspace). --type writes default frontmatter and an H1 when no
+content is supplied. --dry-run previews without writing files.`,
   "update-note": `flow update-note <note> (--content t | --from-file f | --stdin) [--expected-mtime ms] [--dry-run] [--json]
 
 Replace a note's full content. <note> resolves like flow doc (path, basename
-or title). Content comes from exactly one of --content, --from-file or --stdin.
---expected-mtime refuses to write when the note's mtimeMs (from flow doc)
-changed. Writes atomically (temp file + rename) and refreshes the cache;
---dry-run previews without writing.`,
+or title). Content comes from exactly one of --content, --from-file (resolved
+relative to the workspace) or --stdin. --expected-mtime refuses to write when
+the note's mtimeMs (from flow doc) changed. Writes atomically (temp file +
+rename) and refreshes the cache; --dry-run previews without writing.`,
   "append-note": `flow append-note <note> (--content t | --from-file f | --stdin) [--expected-mtime ms] [--dry-run] [--json]
 
 Append markdown verbatim to the end of an existing note. Content comes from
-exactly one of --content, --from-file or --stdin. --expected-mtime guards
-against concurrent edits. Writes atomically (temp file + rename) and refreshes
-the cache; --dry-run previews without writing.`,
-  mcp: `flow mcp
+exactly one of --content, --from-file (resolved relative to the workspace) or
+--stdin. --expected-mtime guards against concurrent edits. Writes atomically
+(temp file + rename) and refreshes the cache; --dry-run previews without
+writing.`,
+  mcp: `flow mcp [--workspace <path>]
 
 Run a stdio MCP server (JSON-RPC 2.0 over newline-delimited stdin/stdout) with
 Tolaria-compatible primary tools (search_notes, get_vault_context, list_vaults,
 attach_vault, get_note, create_note, update_note, append_to_note) plus Flow's
-graph and linking tools. Every tool accepts an optional workspace (or vaultPath;
-defaults to FLOW_WORKSPACE_PATH or the working directory). Register it from VS
-Code with "Flow: Connect agents (MCP)".`,
+graph and linking tools. --workspace sets the initial vault (defaults to
+FLOW_WORKSPACE_PATH or the working directory); every tool also accepts an
+optional active vaultPath (or workspace alias). Unknown arguments are rejected.
+Register it from VS Code with "Flow: Connect agents (MCP)".`,
   link: `flow link <source-note> <target-note> [--alias a] [--heading h] [--dry-run] [--json]
 
 Add a wikilink under ## Related (creating the heading when missing). Idempotent

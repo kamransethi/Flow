@@ -39,12 +39,21 @@ export function listDocs(graph: GraphSnapshot, input: unknown): unknown {
   const property = text(body.property) || null;
   const value = text(body.value) || null;
 
+  const propertyKey = (props: Record<string, string>): string | undefined => {
+    if (!property) return undefined;
+    if (property in props) return property;
+    const wanted = property.toLowerCase();
+    return Object.keys(props).find((k) => k.toLowerCase() === wanted);
+  };
+
   let paths = tag
     ? docsWithTag(graph, tag).paths
     : Object.keys(graph.documents).sort();
   if (property) {
     paths = paths.filter((p) => {
-      const v = graph.documents[p]?.properties[property];
+      const props = graph.documents[p]?.properties ?? {};
+      const key = propertyKey(props);
+      const v = key === undefined ? undefined : props[key];
       return (
         v !== undefined &&
         (!value || v.toLowerCase().includes(value.toLowerCase()))
@@ -52,11 +61,17 @@ export function listDocs(graph: GraphSnapshot, input: unknown): unknown {
     });
   }
 
-  const results = paths.slice(offset, offset + limit).map((p) => ({
-    path: p,
-    title: graph.documents[p]?.title ?? "",
-    ...(property ? { value: graph.documents[p]?.properties[property] } : {}),
-  }));
+  const results = paths.slice(offset, offset + limit).map((p) => {
+    const props = graph.documents[p]?.properties ?? {};
+    const key = propertyKey(props);
+    return {
+      path: p,
+      title: graph.documents[p]?.title ?? "",
+      ...(property
+        ? { value: key === undefined ? undefined : props[key] }
+        : {}),
+    };
+  });
   return {
     total: paths.length,
     limit,

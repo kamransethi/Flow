@@ -6,7 +6,7 @@ import * as yaml from "js-yaml";
 import { addTag } from "../../../core/graph/writeTools";
 
 function frontmatter(file: string): Record<string, unknown> {
-  const text = fs.readFileSync(file, "utf8");
+  const text = fs.readFileSync(file, "utf8").replace(/^\uFEFF/, "");
   const m = /^---\n([\s\S]*?)\n---/.exec(text);
   if (!m) throw new Error("no frontmatter");
   return yaml.load(m[1]) as Record<string, unknown>;
@@ -77,5 +77,18 @@ describe("addTag", () => {
     fs.writeFileSync(file, "# Note\n");
     addTag(ws, { file: "note.md", tag: "needs:review" });
     expect(frontmatter(file).tags).toEqual(["needs:review"]);
+  });
+
+  it("keeps the UTF-8 BOM and edits existing frontmatter in place", () => {
+    fs.writeFileSync(file, "\uFEFF---\ntitle: Note\ntags: [orig]\n---\nBody\n");
+    addTag(ws, { file: "note.md", tag: "extra" });
+    const text = fs.readFileSync(file, "utf8");
+    expect(text.startsWith("\uFEFF---\n")).toBe(true);
+    expect(text.split("\uFEFF")).toHaveLength(2);
+    expect(text.slice(1).match(/^---$/gm)).toHaveLength(2);
+    expect(frontmatter(file)).toMatchObject({
+      title: "Note",
+      tags: ["orig", "extra"],
+    });
   });
 });

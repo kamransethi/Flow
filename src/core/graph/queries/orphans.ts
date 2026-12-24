@@ -13,7 +13,7 @@ export interface UnlinkedDoc {
 export function findUnlinkedDocs(
   graph: GraphSnapshot,
   input?: unknown,
-): { total: number; results: UnlinkedDoc[] } {
+): { total: number; limit: number; offset: number; results: UnlinkedDoc[] } {
   const body = (input ?? {}) as Record<string, unknown>;
   const limit = Math.max(1, Math.floor(Number(body.limit) || 200));
   const offset = Math.max(0, Math.floor(Number(body.offset) || 0));
@@ -23,6 +23,8 @@ export function findUnlinkedDocs(
     .sort((a, b) => a.path.localeCompare(b.path));
   return {
     total: results.length,
+    limit,
+    offset,
     results: results.slice(offset, offset + limit),
   };
 }
