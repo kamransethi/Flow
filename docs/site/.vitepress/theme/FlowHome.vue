@@ -55,7 +55,7 @@ const iconPaths: Record<string, string> = {
 }
 
 const facts = [
-  { title: 'Plain Markdown', text: 'Open every note in any editor, any time.' },
+  { title: 'Plain Markdown', text: 'Open notes in any editor.' },
   { title: 'Local & private', text: 'No telemetry, no account, no cloud service.' },
   { title: 'Open source', text: 'AGPL-3.0, developed in public on GitHub.' },
   { title: 'AI off by default', text: 'Nothing leaves your machine until you opt in.' },
@@ -65,8 +65,8 @@ const features = [
   {
     id: 'editor',
     tag: 'Editor',
-    title: 'Writes like a document, saves as Markdown',
-    text: 'Headings, tables, alerts, code blocks, images and slash commands in a visual editor. Untouched blocks save exactly as they were, so Git diffs stay small.',
+    title: 'Edit Markdown as a formatted document',
+    text: 'Headings, tables, alerts, code blocks, images and slash commands in a visual editor. Blocks you do not edit save as they were, so Git diffs stay small.',
     media: {
       kind: 'video',
       video: 'writing.mp4',
@@ -95,8 +95,8 @@ const features = [
   {
     id: 'diagrams',
     tag: 'Diagrams',
-    title: 'Diagrams that live in the file',
-    text: 'Mermaid, BPMN, DMN, Excalidraw, OpenFlowKit, D2, Graphviz and Draw.io render inline. Edit the text or the visual model, then zoom and pan in a full-size viewer. Every diagram stays source files in Git.',
+    title: 'Diagrams stored as source files',
+    text: 'Mermaid, BPMN, DMN, Excalidraw, OpenFlowKit, D2, Graphviz and Draw.io render inline. Edit the text or the visual model, then zoom and pan in a full-size viewer. Each diagram stays a text or JSON file in Git.',
     media: {
       kind: 'video',
       video: 'diagrams.mp4',
@@ -111,8 +111,8 @@ const features = [
   {
     id: 'knowledge',
     tag: 'Connection',
-    title: 'Notes that know how they connect',
-    text: 'Wikilinks, backlinks, tags and a 2D or 3D knowledge graph. Link Guardian repairs links when files move and flags broken links before you share.',
+    title: 'Wikilinks, backlinks and a knowledge graph',
+    text: 'Follow links between notes, open the 2D or 3D graph, and let Link Guardian repair links when files move and flag broken links before you share.',
     media: {
       kind: 'image',
       src: 'graph-3d.webp',
@@ -126,8 +126,8 @@ const features = [
   {
     id: 'ai',
     tag: 'AI & agents',
-    title: 'Your agent gets context. You keep the pen.',
-    text: 'AI is off by default. Connect VS Code agents or a local Ollama model, give them Flow’s graph tools and review every external change block by block before accepting it.',
+    title: 'Optional AI with block-by-block review',
+    text: 'AI is off by default. Connect VS Code agents or a local Ollama model, give them Flow’s graph tools and review each external change block by block before accepting it.',
     media: {
       kind: 'image',
       src: 'agent-review.webp',
@@ -141,7 +141,7 @@ const features = [
     id: 'forms',
     tag: 'Forms & outlines',
     title: 'Live forms and editable HTML decks',
-    text: 'Embed interactive forms stored as JSON, and open HTML pages or slide decks in Flow Outline to edit wording without touching markup. Preview renders the real page beside your edits.',
+    text: 'Embed interactive forms stored as JSON, and open HTML pages or slide decks in Flow Outline to edit wording without touching markup. The preview renders the page beside your edits.',
     media: {
       kind: 'images',
       images: [
@@ -164,7 +164,7 @@ const principles = [
     icon: 'file',
     tone: 'blue',
     title: 'Files-first',
-    text: 'Every note is ordinary Markdown in your workspace. Portable, readable by any editor, no export step.',
+    text: 'Each note is a Markdown file in your workspace. Open it in any editor; no export step.',
   },
   {
     icon: 'git',
@@ -188,20 +188,20 @@ const principles = [
     icon: 'heart',
     tone: 'red',
     title: 'Open source',
-    text: 'Free and open source under AGPL-3.0. Read the code, fork it, report an issue or send a pull request.',
+    text: 'AGPL-3.0. Read the code, fork it, report an issue or send a pull request.',
   },
   {
     icon: 'window',
     tone: 'blue',
     title: 'In your editor',
-    text: 'Lives inside VS Code next to your code and terminal, and hands off to the agent you already use.',
+    text: 'Runs in VS Code beside your code and terminal, and works with the agent you already use.',
   },
 ]
 
 const tourChapters = [
   { n: '01', name: 'Writing', text: 'Blocks, tables, links, backlinks and attachments' },
   { n: '02', name: 'Diagrams', text: 'Mermaid, OpenFlowKit, BPMN, DMN, Excalidraw, D2, Graphviz, Draw.io' },
-  { n: '03', name: 'Office', text: 'Real Word, PowerPoint, PDF and Excel files' },
+  { n: '03', name: 'Office', text: 'Word, PowerPoint, PDF and Excel files' },
   { n: '04', name: 'Forms', text: 'A live incident intake form and designer' },
   { n: '05', name: 'Outlines', text: 'HTML decks and pages in Flow Outline' },
 ]
@@ -218,7 +218,7 @@ const installTabs = [
     detail: 'code --install-extension kamransethi.gpt-ai-markdown-editor',
     prompt: '>',
     detailNote:
-      'Updates arrive automatically through VS Code. You can also search for Flow Markdown Editor in the Extensions view.',
+      'VS Code installs updates automatically. You can also search for Flow Markdown Editor in the Extensions view.',
   },
   {
     id: 'openvsx',
@@ -236,7 +236,7 @@ const installTabs = [
     id: 'script',
     label: 'Install script',
     icon: 'terminal',
-    title: 'One command, any desktop',
+    title: 'Install with one command',
     note: 'macOS, Windows and Linux · downloads the latest release',
     script: true,
   },
@@ -308,17 +308,17 @@ const docs = [
       <div class="fx-hero-in">
         <a class="fx-badge" :href="LINKS.tour" target="_blank" rel="noreferrer">
           <span>New</span>
-          <span class="fx-badge-text">Feature tour: five chapters, one real workspace</span>
+          <span class="fx-badge-text">Feature tour: five chapters in a sample workspace</span>
           <span aria-hidden="true">→</span>
         </a>
         <h1>
-          <span class="fx-h1-line">Markdown, made visual.</span>
-          <span class="fx-h1-line">Free and open source.</span>
+          <span class="fx-h1-line">Visual Markdown editing</span>
+          <span class="fx-h1-line">for VS Code.</span>
         </h1>
         <p class="fx-lede">
-          Flow is a WYSIWYG Markdown editor for VS Code. Write rich notes with tables, diagrams,
+          Flow is a WYSIWYG Markdown editor for VS Code. Write notes with tables, diagrams,
           documents and spreadsheets, connect them with a local knowledge graph, and give your
-          agent context it can use — every file stays plain Markdown in Git.
+          agent workspace context. Files stay plain Markdown in Git.
         </p>
         <div class="fx-hero-actions">
           <a class="fx-btn fx-btn-primary" href="#download">
@@ -368,10 +368,10 @@ const docs = [
 
     <section id="features" class="fx-section">
       <div class="fx-section-head">
-        <p class="fx-kicker">What you get</p>
-        <h2>One editor for the whole document, not just the text.</h2>
+        <p class="fx-kicker">Features</p>
+        <h2>Edit text, diagrams and documents in one editor.</h2>
         <p>
-          Real writing, real diagrams and real files, all inside the editor you already use. Your
+          Tables, diagrams, Office files and spreadsheets render and edit inside VS Code. Your
           documents stay plain Markdown in your repository.
         </p>
       </div>
@@ -424,11 +424,11 @@ const docs = [
       <div class="fx-tour-card">
         <div class="fx-tour-copy">
           <p class="fx-kicker">Try it yourself</p>
-          <h2>See it in a real workspace.</h2>
+          <h2>Try it in a sample workspace.</h2>
           <p>
-            Flow comes with a guided feature tour: five chapters of real notes, real diagrams and
-            real documents. Run <b>Flow: Open feature tour</b> from the Command Palette in VS Code,
-            or clone the tour repository and open it as a workspace.
+            Flow ships with a guided feature tour: five chapters of sample notes, diagrams and
+            documents. Run <b>Flow: Open feature tour</b> from the Command Palette in VS Code, or
+            clone the tour repository and open it as a workspace.
           </p>
           <div class="fx-tour-actions">
             <a class="fx-btn fx-btn-dark" :href="LINKS.tour" target="_blank" rel="noreferrer">
@@ -455,7 +455,7 @@ const docs = [
     <section id="principles" class="fx-section">
       <div class="fx-section-head">
         <p class="fx-kicker">Principles</p>
-        <h2>Your files belong to you, not to an app.</h2>
+        <h2>Your notes stay plain files in your workspace.</h2>
       </div>
       <ul class="fx-principles">
         <li v-for="p in principles" :key="p.title">
@@ -472,7 +472,7 @@ const docs = [
       <div class="fx-section-head">
         <p class="fx-kicker">Get started</p>
         <h2>Install Flow in your editor.</h2>
-        <p>Pick the install route that suits you. All of them deliver the same extension.</p>
+        <p>Choose an install route. Every route installs the same extension.</p>
       </div>
       <div class="fx-dl">
         <div class="fx-dl-tabs" role="tablist" aria-label="Install options">
@@ -548,16 +548,16 @@ const docs = [
       <div class="fx-open-card">
         <div class="fx-open-copy">
           <p class="fx-kicker">Open source</p>
-          <h2>Built in the open, for people who live in Markdown.</h2>
+          <h2>Open source on GitHub.</h2>
           <p>
-            Flow is AGPL-3.0 and developed in public on GitHub. The feature tour is its own
-            repository, so the examples on this site are the same notes you get with
-            <b>Flow: Open feature tour</b>.
+            Flow is licensed under AGPL-3.0. Follow development and report issues on GitHub. The
+            feature tour is its own repository, so the examples on this site are the notes
+            <b>Flow: Open feature tour</b> downloads.
           </p>
           <p>
-            A community-maintained fork of the Markdown For Humans extension, Flow adds visual
-            editing, Office viewers, spreadsheets, diagram workflows, graph tooling and agent
-            integration — and stays local-first, open and free to use.
+            Flow is a community-maintained fork of the Markdown For Humans extension. It adds
+            visual editing, Office viewers, spreadsheets, diagram workflows, graph tooling and
+            agent integration.
           </p>
           <div class="fx-open-actions">
             <a class="fx-btn fx-btn-blue" :href="LINKS.github" target="_blank" rel="noreferrer">
@@ -605,10 +605,10 @@ const docs = [
     <section id="docs" class="fx-section">
       <div class="fx-section-head">
         <p class="fx-kicker">Documentation</p>
-        <h2>Learn Flow, one Markdown file at a time.</h2>
+        <h2>Guides for writing, diagrams, documents and agents.</h2>
         <p>
-          Install the extension, write with the visual editor, then connect diagrams, documents, Git
-          and your agent.
+          Set up the extension and learn the visual editor, diagrams, Office files, Git and agent
+          tools.
         </p>
       </div>
       <div class="fx-docs-grid">
@@ -632,15 +632,15 @@ const docs = [
           <img :src="page('/favicon.svg')" alt="" width="32" height="32" />
         </span>
         <h2>
-          Free and open source.<br />
-          Markdown-first, Git-first, local.
+          Install Flow in VS Code.<br />
+          Free and open source.
         </h2>
         <div class="fx-cta-actions">
           <a class="fx-btn fx-btn-primary" href="#download">Install Flow</a>
           <a class="fx-btn fx-btn-cta-ghost" :href="page('/docs/')">Read the docs</a>
         </div>
         <p>
-          Explore the code on
+          Read the code on
           <a :href="LINKS.github" target="_blank" rel="noreferrer">GitHub</a>, try the
           <a :href="LINKS.tour" target="_blank" rel="noreferrer">feature tour</a> or report an issue
           in <a :href="LINKS.discussions" target="_blank" rel="noreferrer">Discussions</a>.
