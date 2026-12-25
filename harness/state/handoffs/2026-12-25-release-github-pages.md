@@ -1,0 +1,7 @@
+# Release GitHub Release and Pages deploy (2026-12-25)
+
+- Removed the `--no-github-release` skip path from `scripts/release.mjs`, `scripts/lib/releasePlan.js` and the flow-release skill/docs/ADR 0033; every release now pushes its tag, creates the GitHub Release with the primary VSIX attached and triggers `release-docs.yml` for the docs deploy. Release preflight now also requires GitHub Pages to serve the `gh-pages` branch.
+- Fixed `.github/workflows/release-docs.yml`: sets git identity for `git commit`, passes the release tag to `docs:deploy`, uses Node 24 and `npm install --no-save --package-lock=false` (the lockfile's optional wasm deps fail `npm ci` on the Linux runner).
+- Published the missing GitHub Release for tag `v2026.12.2401` with `releases/v2026.12.2401/gpt-ai-markdown-editor-2026.12.2401.vsix` attached and deployed the VitePress site to the `gh-pages` branch. GitHub Pages now serves `https://kamransethi.github.io/Flow/` (status built; `downloads/latest.vsix` returns 200, 38,267,498 bytes).
+- Verified `workflow_dispatch` on develop (`a2a6496`) succeeds end-to-end; future release tags include the fixed workflow. All commits through `a2a6496` are pushed to `origin/develop`.
+- Note: the automatic run triggered by publishing the release used the old workflow from tag `14d7503` and failed at `npm ci`; the site was deployed with the fixed workflow afterward. Untracked `docs/analysis/` was left untouched.
