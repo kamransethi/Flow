@@ -55,4 +55,6 @@ export interface SettingsUpdatePayload {
   aiTextEnabled: boolean;
   /** Image AI is on: `llmVisionProvider` is not Disabled (ADR 0016). */
   aiVisionEnabled: boolean;
+  /** Built-in GitHub update check; off by default because registries handle updates. */
+  autoUpdateEnabled: boolean;
 }

@@ -22,6 +22,7 @@ const dialog = () => document.querySelector(".ui-dialog") as HTMLElement;
 describe("Opening About", () => {
   beforeEach(() => {
     document.body.innerHTML = "";
+    delete document.body.dataset.autoUpdateEnabled;
   });
 
   afterEach(() => {
@@ -61,11 +62,24 @@ describe("Opening About", () => {
     expect(dialog().textContent).not.toContain("Shiki");
   });
 
-  it("asks the host for the update state through postMessage", () => {
+  it("asks the host for the update state through postMessage when the flag is on", () => {
+    document.body.dataset.autoUpdateEnabled = "true";
     const post = jest.fn();
     window.vscode = { postMessage: post } as unknown as typeof window.vscode;
     act(() => runEditorCommand("app.about", {} as Editor));
     expect(post).toHaveBeenCalledWith({ type: MessageType.CHECK_FOR_UPDATE });
+    delete (window as unknown as { vscode?: unknown }).vscode;
+  });
+
+  it("omits the Updates section when auto-update is disabled", () => {
+    const post = jest.fn();
+    window.vscode = { postMessage: post } as unknown as typeof window.vscode;
+    act(() => runEditorCommand("app.about", {} as Editor));
+    expect(dialog().textContent).not.toContain("Updates");
+    expect(dialog().textContent).not.toContain("Check for updates");
+    expect(post).not.toHaveBeenCalledWith({
+      type: MessageType.CHECK_FOR_UPDATE,
+    });
     delete (window as unknown as { vscode?: unknown }).vscode;
   });
 });
@@ -73,9 +87,14 @@ describe("Opening About", () => {
 describe("About dialog", () => {
   beforeEach(() => {
     document.body.innerHTML = "";
+    document.body.dataset.autoUpdateEnabled = "true";
     act(() => {
       emitExtensionEvent("auxToolbarShowAbout");
     });
+  });
+
+  afterEach(() => {
+    delete document.body.dataset.autoUpdateEnabled;
   });
 
   function primaryButtons(): HTMLButtonElement[] {
@@ -105,6 +124,10 @@ describe("About dialog", () => {
       dialog().querySelector(".ui-dialog-footer-end")!.children,
     ).map((b) => b.textContent?.trim());
     expect(labels).toEqual(["Close"]);
+  });
+
+  it("shows the AGPL-3.0 license", () => {
+    expect(dialog().textContent).toContain("AGPL-3.0");
   });
 
   it("shows the checking state with an inline status", () => {
@@ -165,17 +188,21 @@ describe("About dialog links", () => {
   const expected = {
     Documentation: "https://kamransethi.github.io/Flow/",
     Changelog: "https://github.com/kamransethi/Flow/blob/develop/CHANGELOG.md",
-    Features: "https://kamransethi.github.io/Flow/writing/toolbar.html",
+    Features: "https://kamransethi.github.io/Flow/docs/writing/writing",
   };
 
   it("pins the shared URLs", () => {
     expect(URLS.docs).toBe(expected.Documentation);
     expect(URLS.changelog).toBe(expected.Changelog);
     expect(URLS.features).toBe(expected.Features);
+    expect(URLS.aiFeatures).toBe(
+      "https://kamransethi.github.io/Flow/docs/ai/ai",
+    );
   });
 
   it("renders them as the Documentation, Changelog and Features links", () => {
     document.body.innerHTML = "";
+    delete document.body.dataset.autoUpdateEnabled;
     act(() => emitExtensionEvent("auxToolbarShowAbout"));
     const links = Array.from(
       dialog().querySelectorAll(".about-modal-links a"),

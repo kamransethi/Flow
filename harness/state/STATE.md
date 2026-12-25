@@ -7,6 +7,7 @@ Rolling handoff for the next session (ADR 0019). Read it first; `node harness/bi
 - Published Flow v2026.12.2401 as `kamransethi.gpt-ai-markdown-editor` (display name **Flow Markdown Editor**) to the VS Code Marketplace and Open VSX; both listings report v2026.12.2401 and serve the corrected `develop`-based README screenshots. Tag v2026.12.2401 points at `14d7503`; develop is pushed. GitHub Release v2026.12.2401 is published with the primary VSIX attached, and the docs site is live at https://kamransethi.github.io/Flow/ deployed from `gh-pages` by `release-docs.yml` (verified `latest.vsix` downloads; Pages serves `gh-pages`).
 - Release includes AGPL-3.0 license/README rewrite, README media links fixed to the `develop` branch for both listings, refined release preflight/retrospective/skill, bundle-budget refresh and feature-tour E2E hardening; see `harness/state/handoffs/2026-12-24-release-v2026.12.2401.md`. Every release now always creates the GitHub Release and deploys the docs site (no `--no-github-release` skip); `release-docs.yml` uses Node 24, non-strict install and sets git identity, and release preflight checks GitHub Pages serves `gh-pages`.
 - Docs site rewritten for an open-source audience (spec 216, `7d8dc83` + cost `0b527c2`), switched to the dark Cupertino/Apple theme (spec 218, `e8bacb9` + merge `4c36311`), and copy cleaned with `stop-slop` (spec 219, `4b5a72c`): all gate green and pushed to `origin/develop`; site deployed at https://kamransethi.github.io/Flow/.
+- README refreshed with stop-slop copy, a linked feature overview, docs-site and GitHub Discussions links; package homepage + GitHub repo homepage/topics now point at the docs site; GitHub Discussions Announcement #1 posted. About dialog now hides the GitHub update check unless `flow.autoUpdate.enabled` is on, shows AGPL-3.0 and links Features/AI help to current docs pages. Marketplace/Open VSX listings need the next VSIX release to pick up the README/homepage. See `harness/state/handoffs/2026-12-25-readme-about-announcement.md`.
 - Per-session detail: one file per session under `harness/state/handoffs/` (the recent three print in `session:start`). Add a handoff fragment on your branch before finishing; never edit an earlier fragment. The dated entries moved there on 2026-12-22 (spec 209).
 
 ## Decisions
@@ -19,6 +20,7 @@ Rolling handoff for the next session (ADR 0019). Read it first; `node harness/bi
 
 - Owner: run spec 202 Phase 6 verification (`npm run wave:next` starts `spec-202-p6-verification`: T014–T016 E2E/Playwright/flow-review + gate).
 - Owner: graduate the remaining audit findings (`specs/199-harness-session-audit/audit.md`) — `lint:docs` marker-placement ergonomics, `acceptance:verify` rerun budget, and the 7 pre-existing full-Playwright failures.
+- Cut the next VSIX release so Marketplace and Open VSX pick up the refreshed README and package homepage.
 - Continue CHANGELOG `[Unreleased]` before the next release (docs-site rewrite entry added in spec 216).
 - Owner: run the planned UX assessment to disposition the open visual-uplift acceptance rows (337 items; they moved unchanged with their specs under spec 193).
 

@@ -65,6 +65,7 @@ export function buildWebviewSettingsPayload(): SettingsUpdatePayload {
     pasteAiNameExtractedTables: cfg.pasteAiNameExtractedTables,
     aiTextEnabled: ai.text,
     aiVisionEnabled: ai.vision,
+    autoUpdateEnabled: cfg.autoUpdateEnabled,
   };
 }
 

@@ -13,8 +13,8 @@ export const URLS = {
   releases: `${REPO_BASE}/releases`,
   docs: `${DOCS_SITE}/`,
   changelog: `${REPO_BASE}/blob/develop/CHANGELOG.md`,
-  features: `${DOCS_SITE}/writing/toolbar.html`,
+  features: `${DOCS_SITE}/docs/writing/writing`,
   issues: `${REPO_BASE}/issues`,
   discussions: `${REPO_BASE}/discussions`,
-  aiFeatures: `${REPO_BASE}#ai-features`,
+  aiFeatures: `${DOCS_SITE}/docs/ai/ai`,
 } as const;

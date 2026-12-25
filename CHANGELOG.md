@@ -13,9 +13,14 @@
 
 ### Changed
 
+- README refreshed with a feature overview, current documentation-site links, a GitHub Discussions invitation and clearer copy; package homepage now points at the documentation site.
 - Docs site rewritten for an open-source audience with a dark Cupertino/Apple-style theme, a new landing page, new documentation pages, fresh screenshots and short demo videos captured from the `flow-feature-tour` workspace in Flow's dark Cupertino Crisp preset; obsolete payments and leadership-deck content and images were removed.
 - `flow search` works on a fresh vault without enabling `flow.indexer.fullTextSearch` in `.vscode/settings.json`; the CLI cache always stores search bodies.
 - Missing or ambiguous notes in `flow doc`, `comments`, `neighbourhood`, `blast` and `suggest` now exit with code 1 while still printing their JSON result.
+
+### Fixed
+
+- About dialog hides the built-in GitHub update check unless `flow.autoUpdate.enabled` is on, reports the AGPL-3.0 license, and points the Features and AI help links at the current documentation pages.
 ---
 
 ## [2026.12.2401](https://github.com/kamransethi/Flow/compare/v2026.12.2301...v2026.12.2401) — 2026-12-24

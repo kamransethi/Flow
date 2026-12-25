@@ -494,8 +494,8 @@ export class MarkdownEditorProvider implements vscode.CustomTextEditorProvider {
     const scriptUriWithVersion = `${scriptUri}${scriptUri.includes("?") ? "&" : "?"}v=${cacheBustToken}`;
     const styleUriWithVersion = `${styleUri}${styleUri.includes("?") ? "&" : "?"}v=${cacheBustToken}`;
 
-    // Read the current theme from config
-    const { theme, themePreset } = getExtensionConfig();
+    // Read the current theme and About feature flag from config
+    const { theme, themePreset, autoUpdateEnabled } = getExtensionConfig();
 
     // Use a nonce for security
     const nonce = getNonce();
@@ -504,7 +504,7 @@ export class MarkdownEditorProvider implements vscode.CustomTextEditorProvider {
       webview,
       title: PRODUCT.name,
       htmlAttrs: flowHtmlAttrs(theme, themePreset),
-      bodyAttrs: `${flowBodyThemeAttr(theme, themePreset)} data-extension-version="${this.context.extension?.packageJSON?.version || ""}"`,
+      bodyAttrs: `${flowBodyThemeAttr(theme, themePreset)} data-extension-version="${this.context.extension?.packageJSON?.version || ""}" data-auto-update-enabled="${autoUpdateEnabled ? "true" : "false"}"`,
       nonce,
       csp: {
         styles: ["'unsafe-inline'"],
