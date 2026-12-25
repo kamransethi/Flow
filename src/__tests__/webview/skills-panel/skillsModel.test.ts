@@ -44,7 +44,7 @@ describe("categoryCounts", () => {
 
 describe("filterSkills", () => {
   const skills = [
-    makeSkill({ name: "jira", tags: ["tickets"] }),
+    makeSkill({ name: "tracker", tags: ["tickets"] }),
     makeSkill({
       name: "test-plan",
       description: "Generate test plans",
@@ -72,12 +72,12 @@ describe("filterSkills", () => {
   it("keeps only installed skills when installedOnly is set", () => {
     const installed = [
       {
-        id: "/w/.opencode/skills/jira",
-        name: "jira",
+        id: "/w/.opencode/skills/tracker",
+        name: "tracker",
         location: "workspace" as const,
         folderLabel: ".opencode/skills",
         managedBy: "flow" as const,
-        skillId: "hub/jira",
+        skillId: "hub/tracker",
         version: "1.0.0",
         updateAvailable: null,
       },
@@ -87,7 +87,7 @@ describe("filterSkills", () => {
       { ...EMPTY_FILTERS, installedOnly: true },
       installed,
     );
-    expect(result.map((s) => s.name)).toEqual(["jira"]);
+    expect(result.map((s) => s.name)).toEqual(["tracker"]);
     expect(hasActiveFilters({ ...EMPTY_FILTERS, installedOnly: true })).toBe(
       true,
     );
@@ -159,7 +159,7 @@ describe("labels and copy", () => {
       "Always on, for every task",
     );
     expect(invocationLabel(makeSkill({ userInvokedOnly: true }))).toBe(
-      "Only when you call it (/jira)",
+      "Only when you call it (/tracker)",
     );
     expect(invocationLabel(makeSkill())).toBe(
       "Agent decides from the description",
@@ -175,12 +175,12 @@ describe("labels and copy", () => {
 
 describe("installedSummaryText", () => {
   const item = {
-    id: "/w/.opencode/skills/jira",
-    name: "jira",
+    id: "/w/.opencode/skills/tracker",
+    name: "tracker",
     location: "workspace" as const,
     folderLabel: ".opencode/skills",
     managedBy: "flow" as const,
-    skillId: "hub/jira",
+    skillId: "hub/tracker",
     version: "1.0.0",
     updateAvailable: null,
   };

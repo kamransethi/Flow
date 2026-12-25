@@ -18,7 +18,7 @@ describe("computeSpellCheckStatus", () => {
       computeSpellCheckStatus({
         spellCheckEnabled: false,
         spellCheckLanguage: "",
-        spellCheckUserDictionary: ["Kubernetes", "Jira"],
+        spellCheckUserDictionary: ["Kubernetes", "Tracker"],
       }),
     ).toEqual({
       spellCheckEnabled: false,

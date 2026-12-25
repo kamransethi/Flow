@@ -5,7 +5,7 @@ import {
   parseFrontmatter,
 } from "../../shared/frontmatterUtils";
 
-const ID = "confluence_page_id";
+const ID = "wiki_page_id";
 
 function edit(content: string, key = ID, value: unknown = "123"): string {
   const r = editFrontmatterField(content, key, value);
@@ -38,7 +38,7 @@ describe("editFrontmatterField", () => {
     const doc =
       "---\ntitle: 'Quoted: yes'\n\n# keep this comment\nowner:   flow\nlist: [a,   b]\n---\n\nBody\n";
     expect(edit(doc)).toBe(
-      "---\ntitle: 'Quoted: yes'\n\n# keep this comment\nowner:   flow\nlist: [a,   b]\nconfluence_page_id: '123'\n---\n\nBody\n",
+      "---\ntitle: 'Quoted: yes'\n\n# keep this comment\nowner:   flow\nlist: [a,   b]\nwiki_page_id: '123'\n---\n\nBody\n",
     );
   });
 
@@ -46,7 +46,7 @@ describe("editFrontmatterField", () => {
     const doc = "---\r\ntitle: A\r\n# c\r\n---\r\n\r\nBody\r\n";
     const out = edit(doc);
     expect(out).toBe(
-      "---\r\ntitle: A\r\n# c\r\nconfluence_page_id: '123'\r\n---\r\n\r\nBody\r\n",
+      "---\r\ntitle: A\r\n# c\r\nwiki_page_id: '123'\r\n---\r\n\r\nBody\r\n",
     );
     expect(out.replace(/\r\n/g, "")).not.toContain("\n");
   });
@@ -96,12 +96,8 @@ describe("editFrontmatterField", () => {
   });
 
   it("quotes values that need it", () => {
-    const out = edit(
-      "---\na: 1\n---\n",
-      "confluence_url",
-      "https://x/y?a=1: b",
-    );
-    expect(parseFrontmatter(out).confluence_url).toBe("https://x/y?a=1: b");
+    const out = edit("---\na: 1\n---\n", "wiki_url", "https://x/y?a=1: b");
+    expect(parseFrontmatter(out).wiki_url).toBe("https://x/y?a=1: b");
   });
 
   it("refuses a non-mapping frontmatter block", () => {

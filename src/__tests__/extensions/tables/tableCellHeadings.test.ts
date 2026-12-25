@@ -2,7 +2,7 @@
 
 /**
  * Table cells load a `#`-`######` ATX heading marker (the `<br>`-marker hack
- * an exporter like confluence-markdown-exporter's table_converter.py emits
+ * a Markdown exporter's table_converter.py emits
  * for a heading found inside an HTML `<td>`/`<th>`) as a real ProseMirror
  * `heading` node, render it prominently in the live editor, and round-trip
  * back to the identical literal `#` markers on save instead of being

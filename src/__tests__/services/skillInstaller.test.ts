@@ -21,18 +21,18 @@ let env: InstallerEnv;
 
 const provenance = (version = "1.0.0"): SkillProvenance => ({
   schema: 1,
-  skillId: "hub/jira",
+  skillId: "hub/tracker",
   source: "hub",
   repo: "o/lib",
-  path: "skills/jira",
-  ref: `jira@v${version}`,
+  path: "skills/tracker",
+  ref: `tracker@v${version}`,
   version,
   commit: "abc",
   installedAt: "2026-11-07T00:00:00.000Z",
 });
 
 const files = [
-  { path: "SKILL.md", content: Buffer.from("# jira") },
+  { path: "SKILL.md", content: Buffer.from("# tracker") },
   { path: "scripts/run.sh", content: Buffer.from("echo") },
 ];
 
@@ -123,7 +123,7 @@ describe("installSkill", () => {
       path.join(root, "home", ".config", "opencode", "skills"),
     ];
     const result = installSkill({
-      name: "jira",
+      name: "tracker",
       files,
       provenance: provenance(),
       parentDirs: dirs,
@@ -131,76 +131,76 @@ describe("installSkill", () => {
     });
     expect(result).toEqual({
       ok: true,
-      written: dirs.map((d) => path.join(d, "jira")),
+      written: dirs.map((d) => path.join(d, "tracker")),
     });
     for (const d of dirs) {
       expect(
-        fs.readFileSync(path.join(d, "jira", "scripts", "run.sh"), "utf8"),
+        fs.readFileSync(path.join(d, "tracker", "scripts", "run.sh"), "utf8"),
       ).toBe("echo");
       const saved = JSON.parse(
-        fs.readFileSync(path.join(d, "jira", PROVENANCE_FILE), "utf8"),
+        fs.readFileSync(path.join(d, "tracker", PROVENANCE_FILE), "utf8"),
       );
-      expect(saved).toMatchObject({ skillId: "hub/jira", version: "1.0.0" });
-      expect(fs.readdirSync(d)).toEqual(["jira"]); // no temp folders left
+      expect(saved).toMatchObject({ skillId: "hub/tracker", version: "1.0.0" });
+      expect(fs.readdirSync(d)).toEqual(["tracker"]); // no temp folders left
     }
   });
 
   it("replaces a folder Flow added without asking", () => {
     const dirs = [path.join(root, "repo", ".opencode", "skills")];
     installSkill({
-      name: "jira",
+      name: "tracker",
       files,
       provenance: provenance(),
       parentDirs: dirs,
       replace: false,
     });
-    fs.writeFileSync(wsSkill("jira", "stale.txt"), "old");
+    fs.writeFileSync(wsSkill("tracker", "stale.txt"), "old");
     const result = installSkill({
-      name: "jira",
+      name: "tracker",
       files,
       provenance: provenance("1.2.0"),
       parentDirs: dirs,
       replace: false,
     });
     expect(result.ok).toBe(true);
-    expect(fs.existsSync(wsSkill("jira", "stale.txt"))).toBe(false);
+    expect(fs.existsSync(wsSkill("tracker", "stale.txt"))).toBe(false);
     expect(
-      JSON.parse(fs.readFileSync(wsSkill("jira", PROVENANCE_FILE), "utf8"))
+      JSON.parse(fs.readFileSync(wsSkill("tracker", PROVENANCE_FILE), "utf8"))
         .version,
     ).toBe("1.2.0");
   });
 
   it("reports a folder Flow didn't add as a conflict until the user confirms", () => {
-    fs.mkdirSync(wsSkill("jira"), { recursive: true });
-    fs.writeFileSync(wsSkill("jira", "mine.md"), "local edit");
+    fs.mkdirSync(wsSkill("tracker"), { recursive: true });
+    fs.writeFileSync(wsSkill("tracker", "mine.md"), "local edit");
     const dirs = [path.join(root, "repo", ".opencode", "skills")];
     const first = installSkill({
-      name: "jira",
+      name: "tracker",
       files,
       provenance: provenance(),
       parentDirs: dirs,
       replace: false,
     });
-    expect(first).toEqual({ ok: false, conflicts: [wsSkill("jira")] });
-    expect(fs.readFileSync(wsSkill("jira", "mine.md"), "utf8")).toBe(
+    expect(first).toEqual({ ok: false, conflicts: [wsSkill("tracker")] });
+    expect(fs.readFileSync(wsSkill("tracker", "mine.md"), "utf8")).toBe(
       "local edit",
     );
     const second = installSkill({
-      name: "jira",
+      name: "tracker",
       files,
       provenance: provenance(),
       parentDirs: dirs,
       replace: true,
     });
     expect(second.ok).toBe(true);
-    expect(fs.existsSync(wsSkill("jira", "mine.md"))).toBe(false);
+    expect(fs.existsSync(wsSkill("tracker", "mine.md"))).toBe(false);
   });
 
   it("writes nothing when a file path would escape the skill folder", () => {
     const dirs = [path.join(root, "repo", ".opencode", "skills")];
     expect(() =>
       installSkill({
-        name: "jira",
+        name: "tracker",
         files: [
           ...files,
           { path: "../../evil.txt", content: Buffer.from("x") },
@@ -220,14 +220,14 @@ describe("installSkill", () => {
     const good = path.join(root, "repo", ".opencode", "skills");
     expect(() =>
       installSkill({
-        name: "jira",
+        name: "tracker",
         files,
         provenance: provenance(),
         parentDirs: [good, path.join(blocked, "skills")],
         replace: false,
       }),
     ).toThrow();
-    expect(fs.existsSync(path.join(good, "jira"))).toBe(false);
+    expect(fs.existsSync(path.join(good, "tracker"))).toBe(false);
     expect(fs.readdirSync(good)).toEqual([]);
   });
 
@@ -247,7 +247,7 @@ describe("installSkill", () => {
 describe("listInstalledSkills and removeSkill", () => {
   beforeEach(() => {
     installSkill({
-      name: "jira",
+      name: "tracker",
       files,
       provenance: provenance(),
       parentDirs: [path.join(root, "repo", ".opencode", "skills")],
@@ -276,13 +276,13 @@ describe("listInstalledSkills and removeSkill", () => {
       "business-logic",
       "flow-markdown",
       "hand-made",
-      "jira",
+      "tracker",
     ]);
-    expect(byName.jira).toMatchObject({
+    expect(byName.tracker).toMatchObject({
       location: "workspace",
       folderLabel: ".opencode/skills",
       managedBy: "flow",
-      skillId: "hub/jira",
+      skillId: "hub/tracker",
       version: "1.0.0",
     });
     expect(byName["flow-markdown"].managedBy).toBe("flow-builtin");
@@ -296,12 +296,12 @@ describe("listInstalledSkills and removeSkill", () => {
 
   it("removes only skills Flow added", () => {
     const installed = listInstalledSkills(env);
-    const jira = installed.find((s) => s.name === "jira");
+    const tracker = installed.find((s) => s.name === "tracker");
     const mine = installed.find((s) => s.name === "hand-made");
     expect(() => removeSkill(mine?.id ?? "", env)).toThrow(/not added by/);
     expect(() => removeSkill(path.join(root, "repo"), env)).toThrow();
-    removeSkill(jira?.id ?? "", env);
-    expect(fs.existsSync(wsSkill("jira"))).toBe(false);
+    removeSkill(tracker?.id ?? "", env);
+    expect(fs.existsSync(wsSkill("tracker"))).toBe(false);
     expect(
       fs.existsSync(
         path.join(root, "home", ".config", "opencode", "skills", "hand-made"),

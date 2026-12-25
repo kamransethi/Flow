@@ -17,11 +17,11 @@ import type { CatalogSkill } from "../../shared/skillsLibrary";
 import type { InstallerEnv } from "../../services/skillInstaller";
 
 const skill = (over: Partial<CatalogSkill> = {}): CatalogSkill => ({
-  id: "hub/jira",
+  id: "hub/tracker",
   sourceId: "hub",
   sourceLabel: "AI Hub",
-  name: "jira",
-  description: "Jira CLI",
+  name: "tracker",
+  description: "Tracker CLI",
   category: "Development",
   rawCategory: "Development",
   lifecycle: "production",
@@ -93,18 +93,18 @@ beforeEach(() => {
       })),
       findSkill: (id: string) => skills.find((s) => s.id === id),
       origin: (id: string) =>
-        id === "hub/jira"
-          ? { repo: "o/lib", path: "skills/jira", branch: "main" }
+        id === "hub/tracker"
+          ? { repo: "o/lib", path: "skills/tracker", branch: "main" }
           : undefined,
       getDetail: jest.fn(async (id: string) => ({
         skillId: id,
-        body: "# jira",
+        body: "# tracker",
         files: [],
         versions: [],
         defaultRef: "main",
       })),
       versionsFor: jest.fn(async () => [
-        { version: "1.2.0", ref: "jira@v1.2.0" },
+        { version: "1.2.0", ref: "tracker@v1.2.0" },
       ]),
       fetchFiles: jest.fn(
         async (
@@ -114,7 +114,7 @@ beforeEach(() => {
         ) => {
           onProgress?.(1, 1);
           return {
-            files: [{ path: "SKILL.md", content: Buffer.from("# jira") }],
+            files: [{ path: "SKILL.md", content: Buffer.from("# tracker") }],
             commit: "c1",
           };
         },
@@ -196,8 +196,8 @@ describe("skills library controller", () => {
     await c.handle({
       type: MessageType.SKILLS_ADD,
       requestId: "r1",
-      skillId: "hub/jira",
-      ref: "jira@v1.2.0",
+      skillId: "hub/tracker",
+      ref: "tracker@v1.2.0",
       target: { kind: "workspace", workspaceUri: "file:///repo" },
       replace: false,
     });
@@ -217,38 +217,38 @@ describe("skills library controller", () => {
           "repo",
           ".opencode",
           "skills",
-          "jira",
+          "tracker",
           ".flow-source.json",
         ),
         "utf8",
       ),
     );
     expect(prov).toMatchObject({
-      skillId: "hub/jira",
+      skillId: "hub/tracker",
       repo: "o/lib",
-      path: "skills/jira",
-      ref: "jira@v1.2.0",
+      path: "skills/tracker",
+      ref: "tracker@v1.2.0",
       version: "1.2.0",
       commit: "c1",
     });
     expect(deps.notify).toHaveBeenCalledWith(
-      expect.stringMatching(/Added jira to \.opencode\/skills\..*new chat/),
+      expect.stringMatching(/Added tracker to \.opencode\/skills\..*new chat/),
     );
     const snap = last(MessageType.SKILLS_SNAPSHOT);
     expect(
       (snap.installed as Array<{ name: string; managedBy: string }>)[0],
-    ).toMatchObject({ name: "jira", managedBy: "flow" });
+    ).toMatchObject({ name: "tracker", managedBy: "flow" });
   });
 
   it("returns conflicts for a folder Flow didn't add", async () => {
-    fs.mkdirSync(path.join(root, "repo", ".opencode", "skills", "jira"), {
+    fs.mkdirSync(path.join(root, "repo", ".opencode", "skills", "tracker"), {
       recursive: true,
     });
     const c = createSkillsLibraryController(deps);
     await c.handle({
       type: MessageType.SKILLS_ADD,
       requestId: "r2",
-      skillId: "hub/jira",
+      skillId: "hub/tracker",
       ref: "main",
       target: { kind: "workspace", workspaceUri: "file:///repo" },
       replace: false,
@@ -256,7 +256,7 @@ describe("skills library controller", () => {
     expect(last(MessageType.SKILLS_OP_RESULT)).toMatchObject({
       requestId: "r2",
       ok: false,
-      conflicts: [".opencode/skills/jira"],
+      conflicts: [".opencode/skills/tracker"],
     });
   });
 
@@ -265,7 +265,7 @@ describe("skills library controller", () => {
     await c.handle({
       type: MessageType.SKILLS_ADD,
       requestId: "r3",
-      skillId: "hub/jira",
+      skillId: "hub/tracker",
       ref: "evil@main",
       target: { kind: "global", folderIds: ["opencode"] },
       replace: false,
@@ -296,7 +296,7 @@ describe("skills library controller", () => {
     await c.handle({
       type: MessageType.SKILLS_ADD,
       requestId: "a",
-      skillId: "hub/jira",
+      skillId: "hub/tracker",
       ref: "main",
       target: { kind: "global", folderIds: ["opencode"] },
       replace: false,
@@ -307,7 +307,7 @@ describe("skills library controller", () => {
       ".config",
       "opencode",
       "skills",
-      "jira",
+      "tracker",
     );
     const prov = JSON.parse(
       fs.readFileSync(path.join(dir, ".flow-source.json"), "utf8"),
@@ -375,11 +375,11 @@ describe("skills library controller", () => {
     const c = createSkillsLibraryController(deps);
     await c.handle({
       type: MessageType.SKILLS_DETAIL_REQUEST,
-      skillId: "hub/jira",
+      skillId: "hub/tracker",
     });
     expect(last(MessageType.SKILLS_DETAIL)).toMatchObject({
-      skillId: "hub/jira",
-      body: "# jira",
+      skillId: "hub/tracker",
+      body: "# tracker",
     });
   });
 });

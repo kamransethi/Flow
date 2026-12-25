@@ -8,8 +8,8 @@
  * - Stale tool names after a rename
  * - resolveDoc silently picking the wrong doc when filenames are not unique
  *
- * Note (spec 094): JIRA/Confluence tools were removed from this surface.
- * They are now served by mcp-atlassian via "MCP: Register Atlassian MCP Server".
+ * Note (spec 094): external tracker and wiki tools were removed from this
+ * surface and are now served through an MCP server.
  * Only flow_* tools remain (spec 166 merged them to one per question).
  */
 import * as fs from "fs";
@@ -109,26 +109,6 @@ describe("languageModelTools package.json contributions", () => {
     ];
     for (const old of oldNames) {
       expect(names).not.toContain(old);
-    }
-  });
-
-  // Regression (spec 094): JIRA/Confluence tools were moved to mcp-atlassian.
-  // They must not be re-added to the LM tool surface without also re-implementing
-  // the TypeScript handlers that were deleted.
-  test("JIRA/Confluence tools are absent (served by mcp-atlassian since spec 094)", () => {
-    const names = tools.map((t) => t.name);
-    const atlassianTools = [
-      "jira_search",
-      "jira_get_projects",
-      "jira_get_issue",
-      "jira_create_issue",
-      "jira_update_issue",
-      "jira_transition_issue",
-      "confluence_fetch_page",
-      "confluence_get_child_pages",
-    ];
-    for (const tool of atlassianTools) {
-      expect(names).not.toContain(tool);
     }
   });
 
