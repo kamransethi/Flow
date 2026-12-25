@@ -170,14 +170,14 @@ const hubRepo = (): FakeRepo => ({
   files: {
     "README.md": "x",
     "skills/README.md": "not a skill",
-    "skills/jira/SKILL.md": md("jira", "Developer Tools"),
-    "skills/jira/scripts/run.sh": "echo",
+    "skills/tracker/SKILL.md": md("tracker", "Developer Tools"),
+    "skills/tracker/scripts/run.sh": "echo",
     "skills/plain/SKILL.md": md("plain"),
     "skills/plain/metadata.json": '{"triggers":["/plain"]}',
     "skills/nested/deeper/SKILL.md": md("deeper"),
     "skills/empty/notes.md": "no SKILL.md",
   },
-  tags: ["jira@v1.0.0", "jira@v1.2.0", "jiraX@v9.0.0"],
+  tags: ["tracker@v1.0.0", "tracker@v1.2.0", "trackerX@v9.0.0"],
 });
 
 describe("SkillCatalog.refresh", () => {
@@ -186,13 +186,13 @@ describe("SkillCatalog.refresh", () => {
     const result = await c.refresh();
     expect(result.status).toBe("ready");
     const skills = c.skills();
-    expect(skills.map((s) => s.name).sort()).toEqual(["jira", "plain"]);
-    const jira = skills.find((s) => s.name === "jira");
-    expect(jira).toMatchObject({
+    expect(skills.map((s) => s.name).sort()).toEqual(["plain", "tracker"]);
+    const tracker = skills.find((s) => s.name === "tracker");
+    expect(tracker).toMatchObject({
       category: "Development",
       fileCount: 2,
       trust: "certified",
-      folderUrl: "https://github.com/o/lib/tree/main/skills/jira",
+      folderUrl: "https://github.com/o/lib/tree/main/skills/tracker",
     });
     const plain = skills.find((s) => s.name === "plain");
     expect(plain).toMatchObject({
@@ -395,15 +395,15 @@ describe("SkillCatalog.getDetail", () => {
   it("returns the body, files and versions newest first", async () => {
     const c = catalog({ "o/lib": hubRepo() });
     await c.refresh();
-    const detail = await c.getDetail("hub/jira");
-    expect(detail.body.trim()).toBe("# jira");
+    const detail = await c.getDetail("hub/tracker");
+    expect(detail.body.trim()).toBe("# tracker");
     expect(detail.files.map((f) => f.path)).toEqual([
       "SKILL.md",
       "scripts/run.sh",
     ]);
     expect(detail.versions).toEqual([
-      { version: "1.2.0", ref: "jira@v1.2.0" },
-      { version: "1.0.0", ref: "jira@v1.0.0" },
+      { version: "1.2.0", ref: "tracker@v1.2.0" },
+      { version: "1.0.0", ref: "tracker@v1.0.0" },
     ]);
     expect(detail.defaultRef).toBe("main");
   });
@@ -418,11 +418,11 @@ describe("SkillCatalog.getDetail", () => {
 describe("SkillCatalog.fetchFiles", () => {
   it("downloads every file of the skill, text and binary", async () => {
     const repo = hubRepo();
-    repo.files["skills/jira/logo.png"] = Buffer.from([0, 1, 2, 255]);
+    repo.files["skills/tracker/logo.png"] = Buffer.from([0, 1, 2, 255]);
     const c = catalog({ "o/lib": repo });
     await c.refresh();
     const progress: number[] = [];
-    const result = await c.fetchFiles("hub/jira", "main", (done) =>
+    const result = await c.fetchFiles("hub/tracker", "main", (done) =>
       progress.push(done),
     );
     expect(result.files.map((f) => f.path).sort()).toEqual([

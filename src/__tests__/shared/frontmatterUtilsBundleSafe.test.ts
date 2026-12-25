@@ -27,12 +27,12 @@ describe("frontmatterUtils is safe to bundle into the webview", () => {
       "",
       "# Body",
     ].join("\n");
-    const result = editFrontmatterField(doc, "confluence_page_id", "42");
+    const result = editFrontmatterField(doc, "wiki_page_id", "42");
     expect(result.ok).toBe(true);
     if (result.ok) {
       expect(result.content).toContain("created: 2026-11-03");
       expect(result.content).toContain("  nested: {x: 1}");
-      expect(result.content).toContain("confluence_page_id");
+      expect(result.content).toContain("wiki_page_id");
     }
   });
 });

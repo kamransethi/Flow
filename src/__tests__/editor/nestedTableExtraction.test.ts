@@ -1,7 +1,7 @@
 /** @jest-environment jsdom */
 /**
  * Tests for nested-table extraction — a port of the Python algorithm in
- * the Confluence bulk-download tool (table_converter.py / test_table_converter.py).
+ * an external bulk-download tool (table_converter.py / test_table_converter.py).
  *
  * GFM pipe tables cannot contain nested tables.  extractNestedTables() lifts
  * each sub-table out of its cell, replaces it with a [Table N](#table-N) link,

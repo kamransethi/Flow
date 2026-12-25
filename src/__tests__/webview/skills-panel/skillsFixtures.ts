@@ -7,13 +7,13 @@ import type {
 import { DEFAULT_SAVED_SKILL_FILTERS } from "../../../shared/skillsLibraryFilters";
 
 export function makeSkill(overrides: Partial<CatalogSkill> = {}): CatalogSkill {
-  const name = overrides.name ?? "jira";
+  const name = overrides.name ?? "tracker";
   return {
     id: `hub/${name}`,
     sourceId: "hub",
     sourceLabel: "Best Skills",
     name,
-    description: "Full-featured Jira CLI.",
+    description: "Full-featured Tracker CLI.",
     category: "Development",
     rawCategory: "Development",
     lifecycle: "production",
