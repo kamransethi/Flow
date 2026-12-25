@@ -441,8 +441,6 @@ waits for your confirmation before running `npm run release`.
 
 - Release only the new product (default package identity):
   `npm run release`
-- Registry-only release (no GitHub Release, no docs deploy; skips the `gh` and
-  `docs:build` preflights): `npm run release -- --no-github-release`
 - Release both new and legacy identities in one cut:
   `npm run release -- --product-id kamransethi.gpt-ai-markdown-editor --product-id legacy-publisher.gpt-ai-markdown-editor`
 - `--product-id <publisher>.<name>` is repeatable and replaces the selected
@@ -490,9 +488,8 @@ patch/minor/major distinction.
   credential (`git push --dry-run --no-verify`), an icon over 1024x1024
   (`scripts/lib/releaseChecks.js`), missing relative README images, or a
   display name already used by another listing on the VS Code Marketplace or
-  Open VSX. Unless `--no-github-release` is set it also requires authenticated
-  `gh` and a passing `npm run docs:build`; that flag skips both checks and the
-  GitHub Release/docs deploy.
+  Open VSX. It also requires authenticated `gh`, a passing `npm run docs:build`
+  and GitHub Pages configured to serve the `gh-pages` branch.
 - Verifies each publisher's Marketplace and Open VSX token
   (`vsce verify-pat`, `ovsx verify-pat`) before the long gate; tokens are
   loaded by the script from `CREDENTIALS.env` (or env overrides) and passed
@@ -511,10 +508,10 @@ patch/minor/major distinction.
 - Publishes each VSIX to the VS Code Marketplace and Open VSX with
   `--packagePath --skip-duplicate`, then verifies each registry reports the
   version (Open VSX can remain inactive in moderation for a few minutes).
-- Runs `gh release create` with the primary VSIX and changelog notes unless
-  `--no-github-release` is set.
+- Runs `gh release create` with the primary VSIX and changelog notes; the
+  published release triggers the docs site deploy.
 - Ends with a `Release retrospective` block (what went wrong, how we can
-  improve, skipped steps, suggested harness feedback row). The
+  improve, follow-ups, suggested harness feedback row). The
   `flow-release` skill writes that row under `harness/state/feedback/` and
   reports it to the owner, like the rest of the harness.
 - On a partial failure prints exact retry commands without token values; a

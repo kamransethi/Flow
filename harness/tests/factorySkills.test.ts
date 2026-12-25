@@ -258,9 +258,12 @@ describe("factory skill contracts", () => {
     ).toBe(true);
   });
 
-  it("keeps the release skill's preflight, fast path and retrospective lessons", () => {
+  it("keeps the release skill's preflight, GitHub Release, docs deploy and retrospective lessons", () => {
     const release = read(".agents", "skills", "flow-release", "SKILL.md");
-    expect(release).toMatch(/--no-github-release/);
+    expect(release).not.toMatch(/--no-github-release/);
+    expect(release).toMatch(/GitHub Release/);
+    expect(release).toMatch(/GitHub Pages/);
+    expect(release).toMatch(/gh-pages/);
     expect(release).toMatch(/1024x1024/);
     expect(release).toMatch(/display name/i);
     expect(release).toMatch(/Flow Markdown Editor/);

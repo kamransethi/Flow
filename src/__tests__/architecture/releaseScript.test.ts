@@ -76,9 +76,10 @@ describe("release.mjs", () => {
     expect(source).toContain("What went wrong:");
     expect(source).toContain("How we can improve:");
     expect(source).toContain("verifyOpenVsxVersion");
-    expect(source).toMatch(
-      /if \(opts\.skipGithubRelease\) \{[\s\S]*?Skipping GitHub CLI and docs site checks/,
-    );
+    expect(source).toContain("checkGh();\ncheckDocs();");
+    expect(source).toContain("gh release create");
+    expect(source).not.toContain("no-github-release");
+    expect(source).toContain("pages.source?.branch !== 'gh-pages'");
   });
 });
 

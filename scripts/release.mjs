@@ -12,14 +12,12 @@
  * — see scripts/lib/dateVersion.mjs.
  *
  * Usage:
- *   npm run release [-- [--dry-run | --gate-only] [--no-github-release] [--product-id <publisher>.<name>]...]
+ *   npm run release [-- [--dry-run | --gate-only] [--product-id <publisher>.<name>]...]
  *
  *   --dry-run          validate preflight, print version, commits since the
  *                      last release tag, notes, product IDs and VSIX paths;
  *                      write nothing and publish nothing.
  *   --gate-only        run the release gate and stamp this commit.
- *   --no-github-release publish the VSIXs to the registries but skip creating
- *                      the GitHub Release (and so skip the docs site deploy).
  *   --product-id <id>  repeatable set of `<publisher>.<name>` identities to
  *                      build and auto-publish in this release (omit for the
  *                      package.json identity). Example legacy ID:
@@ -68,7 +66,6 @@ const pushEnv = {
 };
 
 const secrets = [];
-const skippedActions = [];
 const frictionNotes = [];
 const followUps = [];
 
@@ -285,6 +282,21 @@ function checkDocs() {
   } catch (err) {
     const detail = tail(`${err.stdout || ''}\n${err.stderr || ''}`);
     fail(`Docs site build failed; update docs before releasing.${detail ? `\n${detail}` : ''}`);
+  }
+  const repoSlug = REPO_URL.replace('https://github.com/', '');
+  try {
+    const pages = JSON.parse(capture(`gh api repos/${repoSlug}/pages`));
+    if (pages.source?.branch !== 'gh-pages') {
+      throw new Error(
+        `expected source branch gh-pages, got ${pages.source?.branch ?? 'unknown'}`,
+      );
+    }
+    console.log('✓ GitHub Pages serves the gh-pages branch.');
+  } catch (err) {
+    const detail = tail(`${err.stdout || ''}\n${err.stderr || ''}\n${err.message}`);
+    fail(
+      `GitHub Pages is not configured to serve gh-pages for ${repoSlug}; enable Pages from the gh-pages branch before releasing.${detail ? `\n${detail}` : ''}`,
+    );
   }
 }
 
@@ -514,17 +526,8 @@ checkPackagingAssets(pkgBefore);
 checkGitPushAccess();
 verifyTokens();
 await checkListingIdentity(pkgBefore, products);
-if (opts.skipGithubRelease) {
-  skippedActions.push(
-    'GitHub Release and docs site deploy skipped (--no-github-release); GitHub CLI and docs build preflights were skipped too.',
-  );
-  console.log(
-    'Skipping GitHub CLI and docs site checks (--no-github-release).',
-  );
-} else {
-  checkGh();
-  checkDocs();
-}
+checkGh();
+checkDocs();
 
 // --- Gate, bump, build -----------------------------------------------------
 
@@ -734,18 +737,16 @@ for (const item of outputs) {
     retryCommand: `npx ovsx publish --packagePath "${item.rel}" --skip-duplicate`,
   });
 }
-if (!opts.skipGithubRelease) {
-  steps.push({
-    label: `GitHub Release v${nextVersion}`,
-    run: () =>
-      run(
-        `gh release create v${nextVersion} "${primary.abs}" --title "v${nextVersion}" --notes-file "${notesPath}"`,
-        { stdio: 'inherit' },
-      ),
-    retryNote: null,
-    retryCommand: `gh release create v${nextVersion} "${primary.rel}" --title "v${nextVersion}" --notes-file "tmp/release-notes-v${nextVersion}.md"`,
-  });
-}
+steps.push({
+  label: `GitHub Release v${nextVersion}`,
+  run: () =>
+    run(
+      `gh release create v${nextVersion} "${primary.abs}" --title "v${nextVersion}" --notes-file "${notesPath}"`,
+      { stdio: 'inherit' },
+    ),
+  retryNote: null,
+  retryCommand: `gh release create v${nextVersion} "${primary.rel}" --title "v${nextVersion}" --notes-file "tmp/release-notes-v${nextVersion}.md"`,
+});
 
 for (let index = 0; index < steps.length; index++) {
   const step = steps[index];
@@ -770,16 +771,10 @@ for (let index = 0; index < steps.length; index++) {
 
 console.log(`\n✓ Released v${nextVersion}.`);
 for (const item of outputs) console.log(`  ${item.product.id}: ${item.rel}`);
-if (opts.skipGithubRelease) {
-  console.log(
-    '  GitHub Release skipped (--no-github-release); docs site was not deployed.',
-  );
-} else {
-  console.log(
-    `  GitHub Release: ${REPO_URL}/releases/tag/v${nextVersion}\n` +
-      '  release-docs.yml will deploy the docs site when the release is published.',
-  );
-}
+console.log(
+  `  GitHub Release: ${REPO_URL}/releases/tag/v${nextVersion}\n` +
+    '  release-docs.yml deploys the docs site when the release is published.',
+);
 
 console.log('\nRegistry verification:');
 for (const item of outputs) {
@@ -809,9 +804,6 @@ const improvement = frictionNotes.length
 console.log('\nRelease retrospective:');
 console.log(`  What went wrong: ${friction}`);
 console.log(`  How we can improve: ${improvement}`);
-if (skippedActions.length > 0) {
-  console.log(`  Skipped: ${skippedActions.join(' ')}`);
-}
 if (followUps.length > 0) {
   console.log(`  Follow-up: ${followUps.join(' ')}`);
 }
