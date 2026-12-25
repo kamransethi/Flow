@@ -10,14 +10,12 @@ function parseReleaseArgs(args) {
   const opts = {
     dryRun: false,
     gateOnly: false,
-    skipGithubRelease: false,
     productIds: [],
   };
   for (let i = 0; i < args.length; i++) {
     const arg = args[i];
     if (arg === "--dry-run") opts.dryRun = true;
     else if (arg === "--gate-only") opts.gateOnly = true;
-    else if (arg === "--no-github-release") opts.skipGithubRelease = true;
     else if (arg === "--product-id") {
       const value = args[++i];
       if (!value || value.startsWith("--")) {

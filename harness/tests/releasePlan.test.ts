@@ -15,7 +15,6 @@ const plan = createRequire(__filename)(
   parseReleaseArgs(args: string[]): {
     dryRun: boolean;
     gateOnly: boolean;
-    skipGithubRelease: boolean;
     productIds: string[];
   };
   packageProductId(pkg: { publisher: string; name: string }): string;
@@ -45,12 +44,11 @@ describe("parseReleaseArgs", () => {
     expect(plan.parseReleaseArgs([])).toEqual({
       dryRun: false,
       gateOnly: false,
-      skipGithubRelease: false,
       productIds: [],
     });
   });
 
-  it("parses dry-run, gate-only, no-github-release and repeatable product ids", () => {
+  it("parses dry-run, gate-only and repeatable product ids", () => {
     expect(
       plan.parseReleaseArgs([
         "--dry-run",
@@ -61,7 +59,6 @@ describe("parseReleaseArgs", () => {
     ).toEqual({
       dryRun: true,
       gateOnly: false,
-      skipGithubRelease: false,
       productIds: [
         "kamransethi.gpt-ai-markdown-editor",
         "legacy-publisher.gpt-ai-markdown-editor",
@@ -70,15 +67,11 @@ describe("parseReleaseArgs", () => {
     expect(plan.parseReleaseArgs(["--gate-only"])).toEqual({
       dryRun: false,
       gateOnly: true,
-      skipGithubRelease: false,
       productIds: [],
     });
-    expect(plan.parseReleaseArgs(["--no-github-release"])).toEqual({
-      dryRun: false,
-      gateOnly: false,
-      skipGithubRelease: true,
-      productIds: [],
-    });
+    expect(() => plan.parseReleaseArgs(["--no-github-release"])).toThrow(
+      /Unknown argument/,
+    );
   });
 
   it("rejects missing values and unknown flags", () => {
