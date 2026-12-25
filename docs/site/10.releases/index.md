@@ -5,7 +5,7 @@ description: Flow releases, downloads and update notes.
 
 # Releases
 
-Flow releases, downloadable `.vsix` files and release notes live on [GitHub Releases](https://github.com/kamransethi/Flow/releases).
+Flow releases, downloadable `.vsix` files and release notes are on [GitHub Releases](https://github.com/kamransethi/Flow/releases).
 
 - [Download the latest `.vsix`](/downloads/latest.vsix)
 - [Installation guide](/docs/start/get-started#install)

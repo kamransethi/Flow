@@ -64,10 +64,10 @@ const categories = [
     <section class="dh-hero">
       <div class="dh-hero-in">
         <p class="dh-badge">Documentation</p>
-        <h1>Learn Flow.<br />One Markdown file at a time.</h1>
+        <h1>How to use Flow</h1>
         <p class="dh-lede">
-          Install the extension, learn how the visual editor, diagrams and documents work, then
-          connect your graph, your Git repository and your agent.
+          Install the extension, learn the visual editor, diagrams, Office files and agent tools, and
+          check the settings and shortcuts reference.
         </p>
         <div class="dh-actions">
           <a class="dh-btn dh-btn-primary" :href="page('/docs/start/get-started')">

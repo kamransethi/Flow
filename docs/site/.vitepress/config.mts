@@ -11,7 +11,7 @@ const ASSETS_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '.
 const BASE = '/Flow/'
 
 const SITE_URL = 'https://kamransethi.github.io/Flow/'
-const SITE_TITLE = 'Flow — Visual Markdown Editor for VS Code'
+const SITE_TITLE = 'Flow: Visual Markdown Editor for VS Code'
 const SITE_DESCRIPTION =
   'Flow is a free, open-source visual Markdown editor for VS Code with live tables, Mermaid, BPMN, DMN, Excalidraw, D2 and Graphviz diagrams, Word, PowerPoint, PDF and spreadsheet viewers, live forms, HTML outlines, a local knowledge graph and optional AI agent tools.'
 const SITE_IMAGE =
@@ -148,8 +148,8 @@ export default defineConfig({
     lastUpdated: { text: 'Updated' },
     footer: {
       message:
-        'Flow is free and open source under AGPL-3.0. A community-maintained fork of Markdown For Humans.',
-      copyright: 'Built in the open on GitHub',
+        'Flow is licensed under AGPL-3.0. A community-maintained fork of Markdown For Humans.',
+      copyright: 'Open source on GitHub',
     },
   },
 })
