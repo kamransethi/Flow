@@ -295,7 +295,7 @@ describe("indexer: frontmatter title extraction", () => {
     expect(doc.title).toBe("Contributing to Flow");
   });
 
-  it("decodes literal HTML entities in an H1 title (e.g. Confluence exports writing &amp;)", () => {
+  it("decodes literal HTML entities in an H1 title (e.g. HTML exports writing &amp;)", () => {
     const doc = parseMarkdownFile(
       "# Technical Architecture &amp; Constraints\n\nBody.",
       "source.md",

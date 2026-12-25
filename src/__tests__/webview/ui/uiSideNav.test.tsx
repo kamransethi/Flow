@@ -99,7 +99,7 @@ describe("SearchField", () => {
     act(() =>
       root.render(
         <SearchField
-          value="jira"
+          value="tracker"
           onChange={onChange}
           placeholder="Search skills"
         />,

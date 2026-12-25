@@ -30,7 +30,7 @@ beforeEach(() => {
     root = createRoot(container);
     root.render(<SkillsLibraryApp now={() => 1_000_000} />);
   });
-  snapshot({ skills: [makeSkill({ name: "jira" })] });
+  snapshot({ skills: [makeSkill({ name: "tracker" })] });
 });
 
 afterEach(() => {
@@ -180,7 +180,7 @@ describe("Manage sources dialog", () => {
           removable: true,
         },
       ],
-      skills: [makeSkill({ name: "jira" })],
+      skills: [makeSkill({ name: "tracker" })],
     });
     const select = container.querySelector<HTMLSelectElement>(
       'select[aria-label="Source"]',

@@ -141,7 +141,7 @@ describe("SkillsLibraryApp", () => {
   it("filters the grid by search after the debounce", () => {
     jest.useFakeTimers();
     snapshot({
-      skills: [makeSkill({ name: "jira" }), makeSkill({ name: "confluence" })],
+      skills: [makeSkill({ name: "tracker" }), makeSkill({ name: "wiki" })],
     });
     expect(container.querySelectorAll("[role=gridcell]")).toHaveLength(2);
     const input = container.querySelector<HTMLInputElement>(
@@ -152,13 +152,13 @@ describe("SkillsLibraryApp", () => {
       "value",
     )!.set!;
     act(() => {
-      setValue.call(input, "confl");
+      setValue.call(input, "wik");
       input.dispatchEvent(new Event("input", { bubbles: true }));
     });
     act(() => jest.advanceTimersByTime(200));
     const cards = container.querySelectorAll("[role=gridcell]");
     expect(cards).toHaveLength(1);
-    expect(cards[0].getAttribute("data-skill-id")).toBe("hub/confluence");
+    expect(cards[0].getAttribute("data-skill-id")).toBe("hub/wiki");
     expect(container.querySelector("[aria-live=polite]")?.textContent).toBe(
       "1 skill",
     );
@@ -235,20 +235,20 @@ describe("SkillsLibraryApp", () => {
 
   it("adds to the workspace with Cancel before the primary", () => {
     snapshot({ skills: [makeSkill()] });
-    openCard("hub/jira");
+    openCard("hub/tracker");
     expect(sent(MessageType.SKILLS_DETAIL_REQUEST)[0]).toMatchObject({
-      skillId: "hub/jira",
+      skillId: "hub/tracker",
     });
     click("Add to workspace");
     const dialog = openDialog()!;
-    expect(dialog.textContent).toContain("Add jira");
+    expect(dialog.textContent).toContain("Add tracker");
     const footer = buttons(dialog.querySelector(".ui-dialog-footer")!).map(
       (b) => b.textContent?.trim(),
     );
     expect(footer).toEqual(["Cancel", "Add skill"]);
     click("Add skill", dialog);
     expect(sent(MessageType.SKILLS_ADD)[0]).toMatchObject({
-      skillId: "hub/jira",
+      skillId: "hub/tracker",
       ref: "main",
       replace: false,
       target: { kind: "workspace", workspaceUri: "file:///work/notes" },
@@ -257,7 +257,7 @@ describe("SkillsLibraryApp", () => {
 
   it("adds to the pre-ticked global folders", () => {
     snapshot({ skills: [makeSkill()] });
-    openCard("hub/jira");
+    openCard("hub/tracker");
     click("Add to workspace");
     const radio = openDialog()!.querySelector<HTMLInputElement>(
       'input[type=radio][value="global"]',
@@ -271,18 +271,18 @@ describe("SkillsLibraryApp", () => {
 
   it("confirms a high-risk skill before the Add dialog", () => {
     snapshot({ skills: [makeSkill({ risk: "high", allowedTools: "Bash" })] });
-    openCard("hub/jira");
+    openCard("hub/tracker");
     click("Add to workspace");
     expect(openDialog()!.textContent).toContain("Add a high-risk skill?");
     expect(openDialog()!.textContent).toContain("Bash");
     expect(sent(MessageType.SKILLS_ADD)).toHaveLength(0);
     click("Add skill", openDialog()!);
-    expect(openDialog()!.textContent).toContain("Add jira");
+    expect(openDialog()!.textContent).toContain("Add tracker");
   });
 
   it("asks to replace a conflicting folder and resends with replace", () => {
     snapshot({ skills: [makeSkill()] });
-    openCard("hub/jira");
+    openCard("hub/tracker");
     click("Add to workspace");
     click("Add skill", openDialog()!);
     const first = sent(MessageType.SKILLS_ADD)[0];
@@ -290,7 +290,7 @@ describe("SkillsLibraryApp", () => {
       requestId: first.requestId,
       ok: false,
       message: "Folder exists",
-      conflicts: [".opencode/skills/jira/"],
+      conflicts: [".opencode/skills/tracker/"],
     });
     const dialog = openDialog()!;
     expect(dialog.textContent).toContain("Replace existing folder?");
@@ -301,7 +301,7 @@ describe("SkillsLibraryApp", () => {
     click("Replace folder", dialog);
     const adds = sent(MessageType.SKILLS_ADD);
     expect(adds).toHaveLength(2);
-    expect(adds[1]).toMatchObject({ replace: true, skillId: "hub/jira" });
+    expect(adds[1]).toMatchObject({ replace: true, skillId: "hub/tracker" });
     host(MessageType.SKILLS_OP_RESULT, {
       requestId: adds[1].requestId,
       ok: true,
@@ -312,7 +312,7 @@ describe("SkillsLibraryApp", () => {
 
   it("shows the failure dialog with Show output for other errors", () => {
     snapshot({ skills: [makeSkill()] });
-    openCard("hub/jira");
+    openCard("hub/tracker");
     click("Add to workspace");
     click("Add skill", openDialog()!);
     host(MessageType.SKILLS_OP_RESULT, {
@@ -320,19 +320,19 @@ describe("SkillsLibraryApp", () => {
       ok: false,
       message: "Downloaded 7 of 11 files, then the connection dropped.",
     });
-    expect(openDialog()!.textContent).toContain("Couldn't add jira");
+    expect(openDialog()!.textContent).toContain("Couldn't add tracker");
     click("Show output", openDialog()!);
     expect(sent(MessageType.SKILLS_SHOW_OUTPUT)).toHaveLength(1);
   });
 
   it("removes a Flow-added skill after a destructive confirm", () => {
     const item: InstalledSkill = {
-      id: "/w/.opencode/skills/jira",
-      name: "jira",
+      id: "/w/.opencode/skills/tracker",
+      name: "tracker",
       location: "workspace",
       folderLabel: ".opencode/skills",
       managedBy: "flow",
-      skillId: "hub/jira",
+      skillId: "hub/tracker",
       version: "1.0.0",
       updateAvailable: null,
     };
@@ -345,9 +345,9 @@ describe("SkillsLibraryApp", () => {
     snapshot({ skills: [makeSkill()], installed: [item, cli] });
     click("Installed, 2 skills");
     expect(container.textContent).toContain("Not managed by Flow");
-    click("Remove jira");
+    click("Remove tracker");
     const dialog = openDialog()!;
-    expect(dialog.textContent).toContain("Remove jira?");
+    expect(dialog.textContent).toContain("Remove tracker?");
     click("Remove skill", dialog);
     expect(sent(MessageType.SKILLS_REMOVE)[0]).toMatchObject({
       installedId: item.id,

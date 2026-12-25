@@ -47,11 +47,11 @@ test.describe("table cell serializer — link marks (regression)", () => {
     const input = [
       "| Level | Rationale |",
       "| --- | --- |",
-      "| Foundational | [JIABDEMO-127 \u2014 Introduce all roles to GitHub](https://jira.example.com/browse/JIABDEMO-127) |",
+      "| Foundational | [DEMO-127 \u2014 Introduce all roles to GitHub](https://tracker.example.com/browse/DEMO-127) |",
     ].join("\n");
     const result = await roundTrip(page, input);
     expect(result).toContain(
-      "[JIABDEMO-127 \u2014 Introduce all roles to GitHub](https://jira.example.com/browse/JIABDEMO-127)",
+      "[DEMO-127 \u2014 Introduce all roles to GitHub](https://tracker.example.com/browse/DEMO-127)",
     );
   });
 
@@ -145,18 +145,18 @@ test("exact bug-report scenario: issue link in training plan table", async ({
   const bugMd = [
     "| Level | Training Need | Rationale |",
     "| --- | --- | --- |",
-    "| Foundational | **Git Principles and GitHub Workflows** | [JIABDEMO-127 \u2014 Introduce all roles to GitHub](https://jira.example.com/browse/JIABDEMO-127) It Creates auditability and safer collaboration for AI-generated artifacts. |",
+    "| Foundational | **Git Principles and GitHub Workflows** | [DEMO-127 \u2014 Introduce all roles to GitHub](https://tracker.example.com/browse/DEMO-127) It Creates auditability and safer collaboration for AI-generated artifacts. |",
   ].join("\n");
 
   const result = await roundTrip(page, bugMd);
 
   // The issue link must survive serialization as a markdown link
   expect(result).toContain(
-    "[JIABDEMO-127 \u2014 Introduce all roles to GitHub](https://jira.example.com/browse/JIABDEMO-127)",
+    "[DEMO-127 \u2014 Introduce all roles to GitHub](https://tracker.example.com/browse/DEMO-127)",
   );
   // Must NOT be bare text stripped of the link
   expect(result).not.toMatch(
-    /(?<!\[)JIABDEMO-127 \u2014 Introduce all roles to GitHub(?!\])/,
+    /(?<!\[)DEMO-127 \u2014 Introduce all roles to GitHub(?!\])/,
   );
   // Other cell content must survive intact
   expect(result).toContain("Git Principles and GitHub Workflows");

@@ -61,8 +61,8 @@ const SNAPSHOT = {
     },
   ],
   skills: [
-    skill("jira"),
-    skill("confluence-fetch"),
+    skill("tracker"),
+    skill("wiki-fetch"),
     skill("generate-test-plan", {
       category: "Content Creation",
       rawCategory: "Documentation",
@@ -75,7 +75,7 @@ const SNAPSHOT = {
         "https://github.com/acme/skills/tree/main/skills/generate-test-plan",
       triggers: ["/generate-test-plan"],
     }),
-    skill("integrate-confluence", {
+    skill("integrate-wiki", {
       risk: "high",
       allowedTools: "Bash(pathfinder:*)",
     }),
@@ -159,7 +159,7 @@ test.describe("Skills Library panel", () => {
     await expect(rail).toContainText("Uncategorized");
     const options = await rail.getByRole("button").allInnerTexts();
     expect(options[options.length - 1]).toMatch(/Uncategorized/);
-    await expect(page.getByText("jira", { exact: true })).toBeVisible();
+    await expect(page.getByText("tracker", { exact: true })).toBeVisible();
     await expect(page.getByText(/No access to example\/skills/)).toBeVisible();
   });
 
@@ -169,13 +169,11 @@ test.describe("Skills Library panel", () => {
     await expect(
       page.getByText("generate-test-plan", { exact: true }).first(),
     ).toBeVisible();
-    await expect(page.getByText("jira", { exact: true })).toHaveCount(0);
+    await expect(page.getByText("tracker", { exact: true })).toHaveCount(0);
     await page.getByRole("button", { name: /^All skills,/ }).click();
-    await page.getByRole("searchbox").fill("confluence");
-    await expect(
-      page.getByText("confluence-fetch", { exact: true }),
-    ).toBeVisible();
-    await expect(page.getByText("jira", { exact: true })).toHaveCount(0);
+    await page.getByRole("searchbox").fill("wiki");
+    await expect(page.getByText("wiki-fetch", { exact: true })).toBeVisible();
+    await expect(page.getByText("tracker", { exact: true })).toHaveCount(0);
   });
 
   test("restores the remembered category on reopen and saves a change (spec 162)", async ({
@@ -188,10 +186,10 @@ test.describe("Skills Library panel", () => {
     await expect(
       page.getByText("generate-test-plan", { exact: true }).first(),
     ).toBeVisible();
-    await expect(page.getByText("jira", { exact: true })).toHaveCount(0);
+    await expect(page.getByText("tracker", { exact: true })).toHaveCount(0);
     await expect(page.getByText(/filters from last time/)).toBeVisible();
     await page.getByRole("button", { name: "Clear filters" }).click();
-    await expect(page.getByText("jira", { exact: true })).toBeVisible();
+    await expect(page.getByText("tracker", { exact: true })).toBeVisible();
     await expect
       .poll(async () =>
         (await posted(page)).filter((m) => m.type === "skillsSetFilters"),
@@ -332,6 +330,6 @@ test.describe("Skills Library panel", () => {
     await open(page);
     await send(page, { type: "flow.themeUpdate", theme: "dark" });
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-    await expect(page.getByText("jira", { exact: true })).toBeVisible();
+    await expect(page.getByText("tracker", { exact: true })).toBeVisible();
   });
 });
