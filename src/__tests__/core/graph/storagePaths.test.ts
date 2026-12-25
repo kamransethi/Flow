@@ -2,8 +2,8 @@
  * Spec 105 (webview-architecture-consolidation) User Story 5:
  * `readJsonCacheFile`/`writeJsonCacheFile` are the single generic
  * implementation replacing the near-identical `readCacheFile`/
- * `writeCacheFile` pairs that used to be duplicated in
- * `jiraCacheHandler.ts` and `confluenceDownloadCache.ts`.
+ * `writeCacheFile` pairs that used to be duplicated in legacy download
+ * cache handlers.
  */
 import * as fsPromises from "fs/promises";
 import * as path from "path";

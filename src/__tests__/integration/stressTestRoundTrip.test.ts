@@ -390,7 +390,7 @@ describe("STRESS_TEST_DOC.md roundtrip", () => {
       "```bpmn",
       "```spreadsheet",
       "```drawing",
-      "```jira-filter",
+      "```tracker-filter",
       "[[Architecture]]",
       "- [x] Completed task",
       "- [ ] Incomplete task",

@@ -2,7 +2,7 @@
  * @jest-environment jsdom
  *
  * T-11: an arrow key at the edge of a block selects a neighbouring block that
- * shows no editable text (Mermaid, Jira filter, drawings) as a node, instead
+ * shows no editable text (Mermaid, custom filter blocks, drawings) as a node, instead
  * of moving an invisible caret into its hidden source.
  *
  * Code blocks stand in for those blocks here, through the `isOpaque` test.

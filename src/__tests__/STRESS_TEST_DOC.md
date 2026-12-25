@@ -189,11 +189,11 @@ Drawing fenced block:
 {"type":"excalidraw","version":2,"source":"https://excalidraw.com","elements":[],"appState":{"gridSize":null},"files":{}}
 ```
 
-Jira filter fenced block:
+Tracker filter fenced block:
 
-```jira-filter
+```tracker-filter
 title: Open Stories
-jql: project = TEST ORDER BY created DESC
+query: project = TEST ORDER BY created DESC
 columns: issueType, key, status, summary, assignee
 maxResults: 3
 lastRefreshed: 2026-08-22T12:00:00.000Z
