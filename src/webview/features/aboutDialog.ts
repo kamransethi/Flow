@@ -101,20 +101,21 @@ export function showAboutDialog(): void {
     aboutLink("comment-discussion", "Community discussions", URLS.discussions),
   );
 
+  const updatesEnabled = document.body.dataset.autoUpdateEnabled === "true";
+
   const body = document.createElement("div");
   body.append(
     aboutSection("About"),
     aboutRow("Version", version),
     aboutRow("Build date", buildDate),
-    aboutRow("License", "MIT"),
+    aboutRow("License", "AGPL-3.0"),
     aboutSpan(
       "about-modal-label",
       "Built with ❤️ for Markdown lovers, by Flux Software and the Flow contributors",
     ),
-    aboutDivider(),
-    aboutSection("Updates"),
-    updateSlot,
-    releasesLink,
+    ...(updatesEnabled
+      ? [aboutDivider(), aboutSection("Updates"), updateSlot, releasesLink]
+      : []),
     aboutDivider(),
     aboutSection("Dependencies"),
     ...getDependencyVersions().map((dep) => aboutRow(dep.name, dep.version)),
@@ -205,6 +206,7 @@ export function showAboutDialog(): void {
     }
   }
 
+  if (!updatesEnabled) return;
   renderUpdate({ state: "checking" });
   window.addEventListener("message", messageHandler);
   checkForUpdate();

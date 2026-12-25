@@ -20,7 +20,7 @@
   "bugs": {
     "url": "https://github.com/kamransethi/Flow/issues"
   },
-  "homepage": "https://github.com/kamransethi/Flow#readme",
+  "homepage": "https://kamransethi.github.io/Flow/",
   "engines": {
     "vscode": "^1.95.0"
   },

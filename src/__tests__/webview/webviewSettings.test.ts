@@ -45,10 +45,27 @@ function makeMessage(
 describe("applyWebviewSettings — EditorState.settings (spec 105 US4)", () => {
   afterEach(() => {
     setConfiguredMediaSettings({});
+    delete document.body.dataset.autoUpdateEnabled;
     for (const prop of ["--font-heading", "--font-sans", "--font-mono"]) {
       document.documentElement.style.removeProperty(prop);
       document.body.style.removeProperty(prop);
     }
+  });
+
+  it("mirrors autoUpdateEnabled onto body data-auto-update-enabled", () => {
+    const state = createEditorState();
+    applyWebviewSettings(
+      makeMessage({ autoUpdateEnabled: true }),
+      state,
+      makeDeps(),
+    );
+    expect(document.body.dataset.autoUpdateEnabled).toBe("true");
+    applyWebviewSettings(
+      makeMessage({ autoUpdateEnabled: false }),
+      state,
+      makeDeps(),
+    );
+    expect(document.body.dataset.autoUpdateEnabled).toBe("false");
   });
 
   it("writes imagePath/mediaPath/mediaPathBase/imagePathBase into state.settings", () => {

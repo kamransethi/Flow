@@ -89,6 +89,11 @@ function applyStateSettings(
   if (typeof message.spellCheckEnabled === "boolean") {
     state.spellCheckEnabled = message.spellCheckEnabled;
   }
+  if (typeof message.autoUpdateEnabled === "boolean") {
+    document.body.dataset.autoUpdateEnabled = message.autoUpdateEnabled
+      ? "true"
+      : "false";
+  }
 }
 
 /** Global look and feel: layout width, fonts, code-block wrap flag, theme. */
