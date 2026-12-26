@@ -22,3 +22,9 @@
 - [x] T010 Commit implementation, spec, verification, handoff and feedback; run `npm run gate` and fix any failure (FR-012, AC-012)
 - [x] T011 Run `npm run feature:finish`, confirm `develop` 0 ahead/behind and push (FR-012, AC-012)
 - [x] T012 Deploy docs via `release-docs` workflow_dispatch, live-verify sitemap 200 and homepage meta, then record live evidence and mark the spec Implemented (FR-012, AC-012)
+
+## Phase 4: GoatCounter activation follow-up (2026-12-26)
+
+- [x] T013 Set `GOATCOUNTER_CODE = 'flowdocs'` for the production GoatCounter standard async embed; link `website-privacy` from sidebar/footer and update its live cookieless counting + install-click wording; keep the 16-URL sitemap (FR-009, FR-010, AC-009, AC-010)
+- [x] T014 Run `npm run docs:build` and built-site assertions: home + docs pages contain the GoatCounter count script exactly once, install links retain `data-goatcounter-event`, GSC verification meta unchanged, privacy linked/wording live, sitemap still 16 valid URLs (FR-009, FR-010, FR-012, AC-009, AC-010, AC-012)
+- [ ] T015 Commit, run gate, finish through the lifecycle queue, merge/push develop, deploy docs via `release-docs` workflow_dispatch, live-verify `flowdocs.goatcounter.com/count` on home + docs page and sitemap 200, then record evidence and residuals in `verification.md` (FR-012, AC-012)

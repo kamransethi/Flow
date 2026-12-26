@@ -3,7 +3,7 @@
 **Mockup**: `(manual)`
 **Spec**: `225-docs-seo-analytics`
 **Created**: 2026-12-26
-**Status**: Implemented (2026-12-26)
+**Status**: In validation
 **Workflow**: spec-kit
 
 ## Sections
@@ -22,9 +22,10 @@
 ## Understanding
 
 - **Goal**: Give the Flow VitePress docs site a truthful technical SEO foundation and analytics-ready hooks for the owner-approved free stack (Google Search Console + GoatCounter), without creating accounts, inventing tokens or emitting placeholder tracking.
-- **Scope**: `docs/site/` VitePress config, theme install links/click helper, page frontmatter/titles/H1s/internal links, one unlinked website privacy draft page, a 1200x630 on-site OG image, and the spec/verification evidence. Docs deploy uses the existing `release-docs` workflow_dispatch after merge/push.
+- **Scope**: `docs/site/` VitePress config, theme install links/click helper, page frontmatter/titles/H1s/internal links, one website privacy page, a 1200x630 on-site OG image, and the spec/verification evidence. Docs deploy uses the existing `release-docs` workflow_dispatch after merge/push.
 - **Assumptions / exclusions**: No new landing/comparison/tutorial pages, marketplace metadata, icon, custom domain, account creation, extension publish/release, or `/Flow/robots.txt`. No secrets or `CREDENTIALS.env` reads. Word/PowerPoint stay read-only; CLI/MCP described only as shipped.
 - **Confirmed paraphrase**: Owner Kamran approved the free stack on 2026-12-26 and asked for technical SEO fixes plus analytics-ready hooks that emit nothing until real GSC/GoatCounter values are set; validate the built site, gate, finish through the queue, push develop, deploy docs via workflow_dispatch and record live evidence.
+- **Follow-up (2026-12-26)**: GoatCounter signup completed by Kamran (site code `flowdocs`, dashboard `flowdocs.goatcounter.com`, timezone America/Toronto). Enable the production embed for `flowdocs`, link the website privacy page and make its wording describe live cookieless counting plus install-click events, verify built HTML/sitemap, gate/finish/merge/push, deploy via `release-docs` workflow_dispatch and live-verify. Email verification and the GoatCounter API token remain owner-side; no credentials or email links touched.
 
 ## Approaches considered
 
@@ -53,10 +54,10 @@ The docs site at `https://kamransethi.github.io/Flow/` has no sitemap (404), rep
 - **FR-006**: Emit truthful `SoftwareApplication` JSON-LD on the homepage (name, category, OS, free offer, download URL, licence) and `BreadcrumbList`/`TechArticle` JSON-LD on docs pages; no `FAQPage` without a visible FAQ and no invented ratings.
 - **FR-007**: Render Marketplace, Open VSX and GitHub install routes as crawlable anchors in the homepage SSR HTML without tab/JS state; make the get-started Marketplace mention a link.
 - **FR-008**: Add low-risk in-body cross-links with descriptive anchors; verify every content image has meaningful alt text and fix only real gaps.
-- **FR-009**: Add `GOOGLE_SITE_VERIFICATION` and `GOATCOUNTER_CODE` config constants; emit verification meta or GoatCounter script only when non-empty and only in production builds. Owner supplied the exact Search Console URL-prefix verification value on 2026-12-26 (`5rgalADCgoumRJycCzCCaBg8PsuD6pjJSmER9DIwo_4`); `GOATCOUNTER_CODE` stays empty because signup is not confirmed. Add install-click data attributes and a guarded click helper that no-ops when `window.goatcounter` is absent. Built HTML must contain the exact `google-site-verification` meta and no GoatCounter script while `GOATCOUNTER_CODE` is empty.
-- **FR-010**: Add a short website privacy draft page naming GoatCounter cookieless aggregate counting, no cookies/personal data/sale/ads, GitHub Pages hosting and opt-out by blocking; wording must not claim analytics is live before a code is set; leave the page unlinked and record the owner placement decision in verification.
+- **FR-009**: Add `GOOGLE_SITE_VERIFICATION` and `GOATCOUNTER_CODE` config constants; emit verification meta or GoatCounter script only when non-empty and only in production builds. Owner supplied the exact Search Console URL-prefix verification value on 2026-12-26 (`5rgalADCgoumRJycCzCCaBg8PsuD6pjJSmER9DIwo_4`). Follow-up 2026-12-26: GoatCounter signup is confirmed with site code `flowdocs`; set `GOATCOUNTER_CODE = 'flowdocs'` so production builds emit GoatCounter's standard async embed (`async`, `src="https://gc.zgo.at/count.js"`, `data-goatcounter="https://flowdocs.goatcounter.com/count"`) exactly once per page, with no other tracking or added cookies. Add install-click data attributes and a guarded click helper that no-ops when `window.goatcounter` is absent; install links must retain `data-goatcounter-event`.
+- **FR-010**: Add a short website privacy page naming GoatCounter cookieless aggregate page views and install-link click events, no cookies/personal data/sale/ads, GitHub Pages hosting and opt-out by blocking. Follow-up 2026-12-26: now that analytics is live, link the page from the docs sidebar, the VitePress footer and the homepage footer, keep its wording truthful as live analytics (no conditional "when enabled" draft wording), and keep it in the 16-URL sitemap.
 - **FR-011**: Do not add `/Flow/robots.txt`; document the host-root limitation and the root user-site/custom-domain decision in verification.
-- **FR-012**: Validate `docs:build`, built HTML (home + docs samples), sitemap mapping, hero lines/reduced-motion unchanged, no placeholder tracking; run the appropriate gate tier, finish through the lifecycle queue, merge/push develop, deploy docs via `release-docs` workflow_dispatch, live-verify sitemap/meta and record evidence in `verification.md`.
+- **FR-012**: Validate `docs:build`, built HTML (home + docs samples), sitemap mapping, hero lines/reduced-motion unchanged, no placeholder tracking; run the appropriate gate tier, finish through the lifecycle queue, merge/push develop, deploy docs via `release-docs` workflow_dispatch, live-verify sitemap/meta/analytics and record evidence in `verification.md`.
 
 ## Clarifications
 
@@ -72,10 +73,10 @@ The docs site at `https://kamransethi.github.io/Flow/` has no sitemap (404), rep
 - **AC-006** (FR-006): Homepage JSON-LD is a truthful `SoftwareApplication` with free offer, licence, download URL, OS and category and no rating; docs pages include `BreadcrumbList` and `TechArticle`; no `FAQPage`.
 - **AC-007** (FR-007): Homepage SSR HTML contains anchors for Marketplace, Open VSX and GitHub install routes; get-started contains a Marketplace link.
 - **AC-008** (FR-008): New in-body cross-links resolve in the build; every content image has non-empty alt text (decorative logo/favicon `alt=""` allowed).
-- **AC-009** (FR-009): Built HTML contains the exact `google-site-verification` meta (`5rgalADCgoumRJycCzCCaBg8PsuD6pjJSmER9DIwo_4`) and no GoatCounter script while `GOATCOUNTER_CODE` is empty; install links carry `data-goatcounter-event`; the click helper guards `window.goatcounter`; head injection is gated to production builds.
-- **AC-010** (FR-010): `docs/site/07.reference/03.website-privacy.md` builds at `/Flow/docs/reference/website-privacy` with conditional analytics wording, is not in nav/sidebar, and verification records the owner placement decision.
+- **AC-009** (FR-009): Built HTML contains the exact `google-site-verification` meta (`5rgalADCgoumRJycCzCCaBg8PsuD6pjJSmER9DIwo_4`) on every page and, with `GOATCOUNTER_CODE = 'flowdocs'`, exactly one GoatCounter standard async embed (`https://flowdocs.goatcounter.com/count`, `https://gc.zgo.at/count.js`) on the homepage and every docs page; install links carry `data-goatcounter-event`; the click helper guards `window.goatcounter`; head injection is gated to production builds (dev/preview emit neither).
+- **AC-010** (FR-010): `docs/site/07.reference/03.website-privacy.md` builds at `/Flow/docs/reference/website-privacy`, describes live cookieless GoatCounter page-view and install-click counting with no cookies/personal data/sale/ads, is linked from the docs sidebar, VitePress footer and homepage footer, and remains in the 16-URL sitemap.
 - **AC-011** (FR-011): No `robots.txt` exists in the built site; verification records the host-root limitation and root/custom-domain decision.
-- **AC-012** (FR-012): Verification records build/HTML/sitemap checks, hero/reduced-motion unchanged, gate/finish results, deploy run and live sitemap/meta checks.
+- **AC-012** (FR-012): Verification records build/HTML/sitemap checks, hero/reduced-motion unchanged, gate/finish results, deploy run and live sitemap/meta/analytics checks (homepage and a docs page contain `flowdocs.goatcounter.com/count`, sitemap 200, exact GSC meta unchanged).
 
 ## Out of scope
 
@@ -84,16 +85,16 @@ The docs site at `https://kamransethi.github.io/Flow/` has no sitemap (404), rep
 ## Testing
 
 - Layer: docs site build + scripted built-HTML/sitemap assertions + browser/live checks (`harness/docs/TESTING.md § Which layer verifies your change?`).
-- Proof: `npm run docs:build`; an assert-based built-site check of all pages, sitemap, JSON-LD, SSR install links, alt text and no placeholder tracking; `npm run gate`; live checks after `release-docs` workflow_dispatch; evidence in `specs/225-docs-seo-analytics/verification.md`.
+- Proof: `npm run docs:build`; an assert-based built-site check of all pages, sitemap, JSON-LD, SSR install links, alt text, exact GSC meta, single GoatCounter embed per page and privacy links/wording; `npm run gate`; live checks after `release-docs` workflow_dispatch; evidence in `specs/225-docs-seo-analytics/verification.md`.
 
 ## Files
 
 | File | Role |
 | --- | --- |
-| `docs/site/.vitepress/config.mts` | Sitemap, cleanUrls, per-page meta/OG/Twitter/canonical, JSON-LD, analytics constants and production-only head injection, privacy rewrite |
+| `docs/site/.vitepress/config.mts` | Sitemap, cleanUrls, per-page meta/OG/Twitter/canonical, JSON-LD, analytics constants (`GOATCOUNTER_CODE = 'flowdocs'`) and production-only head injection, sidebar/footer privacy links, privacy rewrite |
 | `docs/site/.vitepress/theme/index.ts` | Guarded install-click analytics helper |
-| `docs/site/.vitepress/theme/FlowHome.vue` | SSR install route links and install-click data attributes |
+| `docs/site/.vitepress/theme/FlowHome.vue` | SSR install route links, install-click data attributes and homepage footer privacy link |
 | `docs/site/.vitepress/theme/DocsHome.vue` | Keyword docs-index H1 |
-| `docs/site/**/*.md` | Per-page titles/descriptions/H1s, cross-links, Marketplace link, website privacy draft |
+| `docs/site/**/*.md` | Per-page titles/descriptions/H1s, cross-links, Marketplace link, live website privacy page |
 | `docs/site/public/og-image.png` | On-site 1200x630 OG image |
 | `specs/225-docs-seo-analytics/*` | Spec, plan, tasks, checklist and verification evidence |

@@ -757,6 +757,7 @@ const docs = [
           <a :href="LINKS.github" target="_blank" rel="noreferrer">GitHub</a>
           <a :href="page('/docs/')">Docs</a>
           <a :href="page('/releases/')">Releases</a>
+          <a :href="page('/docs/reference/website-privacy')">Website privacy</a>
           <a :href="LINKS.tour" target="_blank" rel="noreferrer">Feature tour</a>
           <a :href="LINKS.license" target="_blank" rel="noreferrer">License</a>
           <a :href="LINKS.contributing" target="_blank" rel="noreferrer">Contributing</a>

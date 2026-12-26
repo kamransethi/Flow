@@ -66,3 +66,20 @@ Pepper relayed Kamran's follow-up before finish/merge/push/deploy: the Search Co
 | `https://kamransethi.github.io/Flow/docs/reference/website-privacy` | 200 (unlinked draft) |
 
 GoatCounter remains off: `GOATCOUNTER_CODE` is empty, no account/password was created, and no GoatCounter script is emitted. Search Console verification meta is live; owner still needs to click Verify in Search Console.
+
+## GoatCounter activation follow-up (2026-12-26)
+
+Owner brief: Kamran completed GoatCounter signup (site code `flowdocs`, dashboard `flowdocs.goatcounter.com`, timezone America/Toronto); email verification link was sent to the owner and awaits his click. No email links clicked, no credentials/secrets handled and `CREDENTIALS.env` never read.
+
+Fact-check before edits: `docs/site/.vitepress/config.mts` had `GOATCOUNTER_CODE = ''`; its production-only head injection already emitted the standard async embed when non-empty (`async`, `src="https://gc.zgo.at/count.js"`, `data-goatcounter="https://${code}.goatcounter.com/count"`). Install links in `FlowHome.vue` already carried `data-goatcounter-event` and `theme/index.ts` already had the guarded click helper. `docs/site/07.reference/03.website-privacy.md` existed with conditional draft wording and was unlinked. The VitePress sitemap already emitted 16 URLs including `/Flow/docs/reference/website-privacy`, so linking the page does not change the URL count.
+
+Changes:
+- `docs/site/.vitepress/config.mts`: `GOATCOUNTER_CODE = 'flowdocs'`; added `Website privacy` to the Reference sidebar group and a VitePress footer message link to `/Flow/docs/reference/website-privacy`.
+- `docs/site/.vitepress/theme/FlowHome.vue`: added the homepage footer nav link to `/Flow/docs/reference/website-privacy`; install links and `data-goatcounter-event` attributes unchanged.
+- `docs/site/07.reference/03.website-privacy.md`: updated title/description/body for live analytics — GoatCounter cookieless aggregate page views and install-link clicks (Marketplace, Open VSX, GitHub, `.vsix`), no cookies/personal data/sale/ads, GitHub Pages hosting, opt-out by blocking.
+- `specs/225-docs-seo-analytics/{spec,plan,tasks,verification}.md`: amended follow-up requirements/criteria, tasks and evidence.
+
+Pre-gate checks:
+- `npm run docs:build`: pass.
+- Built-site assertions: pass — 16 built pages each contain exactly one exact GSC meta (`5rgalADCgoumRJycCzCCaBg8PsuD6pjJSmER9DIwo_4`) and exactly one `<script async data-goatcounter="https://flowdocs.goatcounter.com/count" src="https://gc.zgo.at/count.js"></script>`; no other third-party tracking; homepage install events (`install-marketplace`, `install-openvsx`, `install-github`, `install-vsix`) present; privacy link present on homepage and docs sample; privacy wording live with no conditional draft phrase; sitemap still 16 valid URLs including `/Flow/docs/reference/website-privacy`; no `robots.txt`.
+- `npm run acceptance:verify -- specs/224-docs-hero-alive-lines/acceptance/docs-hero-alive-lines.md`: pass; refreshed spec 224 evidence for the `FlowHome.vue` footer link (screenshots unchanged, hero lines/reduced-motion unchanged).

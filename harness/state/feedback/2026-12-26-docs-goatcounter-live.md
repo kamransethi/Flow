@@ -1,0 +1,1 @@
+| 2026-12-26 | specs/225-docs-seo-analytics | None: the spec process and docs build worked smoothly; the existing production-only analytics injection needed only the owner's site code plus privacy page linking and wording updates. | None |

@@ -19,10 +19,10 @@ const SITE_IMAGE = `${SITE_URL}og-image.png`
 const SITE_IMAGE_ALT = 'Flow: visual Markdown editor for VS Code'
 
 // Search Console URL-prefix property https://kamransethi.github.io/Flow/.
-// GoatCounter stays off until the owner sets a real site code: leave empty and
-// no GoatCounter script is emitted.
+// GoatCounter site code for the owner's flowdocs dashboard; an empty value
+// keeps the count script out of production builds.
 const GOOGLE_SITE_VERIFICATION = '5rgalADCgoumRJycCzCCaBg8PsuD6pjJSmER9DIwo_4'
-const GOATCOUNTER_CODE = ''
+const GOATCOUNTER_CODE = 'flowdocs'
 
 const SOFTWARE_APPLICATION_LD = {
   '@context': 'https://schema.org',
@@ -232,6 +232,7 @@ export default ({ command }: ConfigEnv) => {
             items: [
               { text: 'Settings & privacy', link: '/docs/reference/settings-and-privacy' },
               { text: 'Keyboard shortcuts', link: '/docs/reference/keyboard-shortcuts' },
+              { text: 'Website privacy', link: '/docs/reference/website-privacy' },
               { text: 'Releases', link: '/releases/' },
             ],
           },
@@ -244,8 +245,7 @@ export default ({ command }: ConfigEnv) => {
       outline: { level: [2, 3], label: 'On this page' },
       lastUpdated: { text: 'Updated' },
       footer: {
-        message:
-          'Flow is licensed under AGPL-3.0. A community-maintained fork of Markdown For Humans.',
+        message: `Flow is licensed under AGPL-3.0. A community-maintained fork of Markdown For Humans. <a href="${BASE}docs/reference/website-privacy">Website privacy</a>`,
         copyright: 'Open source on GitHub',
       },
     },
