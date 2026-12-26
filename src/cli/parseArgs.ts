@@ -1,3 +1,5 @@
+import { closestMatch, suggestionSuffix } from "./didYouMean";
+
 export interface ParsedArgs {
   pos: string[];
   flags: Record<string, string | boolean>;
@@ -6,6 +8,7 @@ export interface ParsedArgs {
 
 export const BOOLEAN_FLAGS = new Set([
   "help",
+  "version",
   "dry-run",
   "force",
   "tags",
@@ -34,6 +37,15 @@ export const VALUE_FLAGS = new Set([
   "type",
 ]);
 
+const ALL_FLAGS = [...BOOLEAN_FLAGS, ...VALUE_FLAGS, "json"];
+
+export function unknownFlagMessage(key: string): string {
+  const suggestion = closestMatch(key, ALL_FLAGS);
+  return `Unknown flag "--${key}".${suggestionSuffix(
+    suggestion ? `--${suggestion}` : undefined,
+  )} Run flow help.`;
+}
+
 /**
  * Parse argv: positionals, `--flag`, `--flag value`, `--flag=value`, `--` to
  * end flags. Boolean flags never consume the next token; unknown flags and
@@ -58,6 +70,10 @@ export function parseArgv(argv: string[]): ParsedArgs {
       flags.help = true;
       continue;
     }
+    if (arg === "-V") {
+      flags.version = true;
+      continue;
+    }
     if (arg === "--json") {
       json = true;
       continue;
@@ -68,14 +84,14 @@ export function parseArgv(argv: string[]): ParsedArgs {
     }
     const eq = arg.indexOf("=");
     const key = eq > 0 ? arg.slice(2, eq) : arg.slice(2);
-    if (!key) throw new Error(`Invalid flag "${arg}". Run flow help.`);
+    if (!key) throw new Error(`Unknown flag "${arg}". Run flow help.`);
     if (key === "json" || BOOLEAN_FLAGS.has(key)) {
       if (eq > 0) throw new Error(`--${key} does not take a value.`);
       flags[key] = true;
       continue;
     }
     if (!VALUE_FLAGS.has(key)) {
-      throw new Error(`Unknown flag "--${key}". Run flow help.`);
+      throw new Error(unknownFlagMessage(key));
     }
     if (eq > 0) {
       const value = arg.slice(eq + 1);

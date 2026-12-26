@@ -152,10 +152,11 @@ AI in Flow is optional and human-gated. Leave it disabled and no note data leave
 
 ## Headless CLI and MCP
 
-The vault engine behind Flow also runs as a headless CLI for terminal workflows and automation. Flow installs `flow` on your PATH automatically; open a new terminal and run `flow help`. Query the graph, search notes, read a note's body, inspect backlinks, traverse neighbourhoods and blast radius, find broken links or orphans, and make safe, dry-run and path-checked edits including atomic note updates and appends.
+The vault engine behind Flow also runs as a headless CLI for terminal workflows and automation. Flow installs `flow` on your PATH automatically and refreshes the installed copy whenever the bundled CLI changes; open a new terminal and run `flow help`. Query the graph, search notes, read a note's body, inspect backlinks, traverse neighbourhoods and blast radius, find broken links or orphans, and make safe, dry-run and path-checked edits including atomic note updates and appends. `flow --version` (or `flow -V`) prints the version and build identity, and `flow help <command>` or `flow <command> --help` shows options, defaults and usage.
 
 ```bash
 flow help
+flow --version
 flow doc onboarding --workspace .
 flow update-note onboarding --from-file draft.md --expected-mtime <ms> --workspace .
 ```

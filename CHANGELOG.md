@@ -8,19 +8,23 @@
 
 - Flow installs the `flow` CLI on your user PATH automatically (with `Flow: Install flow CLI` to repair and a Doctor check), copies the bundle to a stable Flow folder refreshed on updates, and adds a launcher that uses Node.js 20+ or the editor runtime.
 - Added `flow mcp` — a stdio MCP server matching Tolaria's core tool names and contracts (`search_notes`, `get_vault_context`, `list_vaults`, `attach_vault`, `get_note`, `create_note`, `update_note`, `append_to_note`) plus Flow's graph/linking tools — and **Flow: Connect agents (MCP)** to register it with consent in Claude Code, Cursor, OpenCode and a generic `mcpServers` config.
-- Added `flow update-note` and `flow append-note` with atomic writes, `--content`/`--from-file`/`--stdin`, `--dry-run` and `--expected-mtime` conflict guards.
+- Added `flow update-note` and `flow append-note` with atomic writes, `--content`/`--from-file`/`--stdin`, `--dry-run` and `--expected-mtime` conflict guards; `flow new-note` accepts `--content`/`--from-file`/`--stdin`/`--type`.
 - `flow doc` now returns the note's raw `content` and `mtimeMs`.
+- `flow --version` (and `flow -V`) prints the CLI version and build identity (`--json` returns `{ version, build }`); `flow help --help` shows the help command, and per-command help lists every working flag.
 
 ### Changed
 
+- Flow refreshes the installed `flow` CLI when the bundled CLI content changes even at the same extension version (content hash marker alongside the version marker); unknown CLI commands and flags suggest the closest match with a usage hint and consistent error output.
+
 - README refreshed with a feature overview, current documentation-site links, a GitHub Discussions invitation and clearer copy; package homepage now points at the documentation site.
-- Docs site rewritten for an open-source audience with a dark Cupertino/Apple-style theme, a new landing page, new documentation pages, fresh screenshots and short demo videos captured from the `flow-feature-tour` workspace in Flow's dark Cupertino Crisp preset; obsolete internal content and images were removed.
+- Docs site rewritten for an open-source audience with a dark Cupertino/Apple-style theme, a new landing page, new documentation pages, fresh screenshots and short demo videos captured from the `flow-feature-tour` workspace in Flow's dark Cupertino Crisp preset; obsolete internal content and images were removed. The site adds SEO metadata, Search Console verification and GoatCounter traffic analytics with a website privacy page.
 - `flow search` works on a fresh vault without enabling `flow.indexer.fullTextSearch` in `.vscode/settings.json`; the CLI cache always stores search bodies.
 - Missing or ambiguous notes in `flow doc`, `comments`, `neighbourhood`, `blast` and `suggest` now exit with code 1 while still printing their JSON result.
 
 ### Fixed
 
 - About dialog hides the built-in GitHub update check unless `flow.autoUpdate.enabled` is on, reports the AGPL-3.0 license, and points the Features and AI help links at the current documentation pages.
+- CLI: a fresh `flow index` reports that the index is up to date, and `flow comments` uses the same `file` key for found, missing and ambiguous notes. Errors keep exit code 1 and return stable `{ "error": ... }` JSON on stderr with `--json`.
 ---
 
 ## [2026.12.2401](https://github.com/kamransethi/Flow/compare/v2026.12.2301...v2026.12.2401) — 2026-12-24

@@ -3,7 +3,14 @@ import { afterEach, describe, expect, it } from "@jest/globals";
 import * as fs from "fs";
 import * as os from "os";
 import * as path from "path";
-import { handleMcpMessage, MCP_TOOL_NAMES, parseMcpArgs } from "../../cli/mcp";
+import { Readable } from "stream";
+import {
+  handleMcpMessage,
+  MCP_TOOL_NAMES,
+  parseMcpArgs,
+  runMcpServer,
+} from "../../cli/mcp";
+import { CLI_VERSION } from "../../cli/version";
 
 const roots: string[] = [];
 afterEach(() => {
@@ -81,7 +88,7 @@ describe("flow mcp adapter", () => {
       result: {
         protocolVersion: "2024-11-05",
         capabilities: { tools: {} },
-        serverInfo: { name: "flow" },
+        serverInfo: { name: "flow", version: CLI_VERSION },
       },
     });
     expect(
@@ -687,6 +694,52 @@ describe("flow mcp adapter", () => {
     );
     expect(toolText(context).isError).toBeUndefined();
     expect(warnings).toContain("malformed workspace settings");
+  });
+
+  it("runs the stdio handshake and tools over newline-delimited JSON-RPC", async () => {
+    const { ws, storageRoot } = fixture();
+    const lines = [
+      {
+        jsonrpc: "2.0",
+        id: 1,
+        method: "initialize",
+        params: { protocolVersion: "2024-11-05" },
+      },
+      { jsonrpc: "2.0", method: "notifications/initialized" },
+      { jsonrpc: "2.0", id: 2, method: "tools/list" },
+      {
+        jsonrpc: "2.0",
+        id: 3,
+        method: "tools/call",
+        params: { name: "flow_doc", arguments: { note: "alpha" } },
+      },
+    ].map((message) => `${JSON.stringify(message)}\n`);
+    const output: string[] = [];
+    const code = await runMcpServer({
+      stdin: Readable.from(lines),
+      stdout: (line) => {
+        output.push(line);
+      },
+      stderr: () => undefined,
+      cwd: ws,
+      env: {},
+      storageRoot,
+    });
+    expect(code).toBe(0);
+    expect(output).toHaveLength(3);
+    const replies = output.map(
+      (line) =>
+        JSON.parse(line) as { id: number; result: Record<string, unknown> },
+    );
+    expect(replies[0]).toMatchObject({
+      id: 1,
+      result: { serverInfo: { name: "flow", version: CLI_VERSION } },
+    });
+    expect(
+      (replies[1].result.tools as Array<{ name: string }>).map((t) => t.name),
+    ).toEqual(MCP_TOOL_NAMES);
+    expect(replies[2].id).toBe(3);
+    expect(replies[2].result.isError).toBeUndefined();
   });
 
   it("parses mcp arguments and rejects unknown ones", () => {

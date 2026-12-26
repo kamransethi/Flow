@@ -1,11 +1,14 @@
 # Flow growth — Phase 1 status
 
 Date: 2026-12-26 (America/Toronto)
-Status: Phase 1 complete for the safe scope. Icon C (2026-12-26) and display
+Status: Phase 1 complete for the safe scope. Icon C (2026-12-26), display
 name **Flow Studio - Markdown, Drawing and Knowledge Management** (2026-12-26)
-were chosen and recorded; Icon C production assets are stored in
+and the CLI/MCP decision (2026-12-26: ship in the next release, then the
+listing fix) were chosen and recorded; Icon C production assets are stored in
 `specs/227-tier1-listing-fix/assets/`. No public posting, publishing, deploy,
 packaged icon replacement, rename or social-preview upload was performed.
+Release steps and blockers live in one checklist:
+`specs/229-cli-mcp-release-readiness/release-checklist.md`.
 Source record: [seo-analytics-and-growth.md](seo-analytics-and-growth.md).
 
 ## 1. GitHub repo metadata audit and live changes
@@ -28,8 +31,8 @@ Topic notes:
 - `excalidraw` is verified by the README and docs diagram formats.
 - `wikilinks` is verified by `docs/site/02.writing/01.writing.md` and
   `README.md`.
-- `mcp` was already present; note that `flow mcp` is still `[Unreleased]` in
-  `CHANGELOG.md`.
+- `mcp` was already present; `flow mcp` is `[Unreleased]` in `CHANGELOG.md`
+  and Kamran decided on 2026-12-26 to ship it in the next release.
 
 ### Audit only — no change made
 
@@ -43,8 +46,9 @@ Topic notes:
 ## 2. Draft / spec only (not implemented or published)
 
 - **Tier 1 listing fix spec**: `specs/227-tier1-listing-fix/spec.md` (Draft,
-  blocked on four remaining owner decisions; icon C and display name resolved
-  2026-12-26) with `plan.md`, `tasks.md` and `checklist.md`.
+  blocked on three remaining owner decisions; icon C, display name and the
+  CLI/MCP decision resolved 2026-12-26) with `plan.md`, `tasks.md` and
+  `checklist.md`.
   Covers README install-first layout, 2-minute try, honest comparison,
   ≤30 keywords, specific categories, differentiator description,
   qna/pricing, gallery banner, provenance/hygiene follow-ups, clean-profile
@@ -77,6 +81,11 @@ Resolved 2026-12-26:
   `specs/227-tier1-listing-fix/assets/` (not yet packaged; `icon.png` not
   replaced). Exact replacement patch plan:
   `specs/227-tier1-listing-fix/plan.md` § Icon replacement patch plan.
+- **CLI/MCP ship-or-strip**: Kamran decided on 2026-12-26 to ship `flow`
+  auto-PATH and `flow mcp` in the next release, then do the listing fix.
+  Publish is not approved: it waits for the release gate, the remaining
+  listing decisions and Kamran's explicit approval. CLI quick wins and the
+  release checklist live in `specs/229-cli-mcp-release-readiness/`.
 - **Display name**: Kamran chose, verbatim, **Flow Studio - Markdown, Drawing
   and Knowledge Management** (56 chars; current `Flow Markdown Editor`,
   20 chars; earlier candidate `Flow — WYSIWYG Markdown & Knowledge
@@ -111,15 +120,11 @@ Awaiting Kamran:
    `Flow contributors`, and the README fork credit to Markdown For Humans
    from concretios is unlinked with no entry in `THIRD_PARTY_LICENSES.md` or
    `LICENSE.md`. Needs an owner/legal decision on canonical name and wording.
-2. **CLI/MCP ship-or-strip**: `flow` auto-PATH and `flow mcp` are in
-   `CHANGELOG.md` `[Unreleased]`, not in published v2026.12.2401. Ship them
-   in the next release or strip the README claims and keep the new guide
-   free of them.
-3. **Comparison-table comfort**: approve an honest comparison table in the
+2. **Comparison-table comfort**: approve an honest comparison table in the
    README (and the short table in the guide), or prose only.
-4. **Listing fields**: approve specific categories (not Other-first),
+3. **Listing fields**: approve specific categories (not Other-first),
    description wording, qna link and gallery banner colour/theme.
-5. **Optional Diagrams keyword tweak**: accept or reject (not approved; only
+4. **Optional Diagrams keyword tweak**: accept or reject (not approved; only
    with explicit OK) "Flow Studio - Visual Markdown, Diagrams and Knowledge
    Management" (62 chars) or "Flow Studio - WYSIWYG Markdown, Diagrams &
    Knowledge" (52 chars); otherwise ship the chosen name verbatim.
@@ -136,10 +141,13 @@ Outside spec 227, still awaiting Kamran:
 
 ## 4. Exact next steps
 
-1. Kamran answers the four remaining decisions above (plus the optional
+1. Kamran answers the three remaining decisions above (plus the optional
    Diagrams keyword tweak) and approves or edits the guide draft and
    social-preview draft.
-2. Implement `specs/227-tier1-listing-fix` after decisions are recorded:
+2. Ship CLI/MCP in the next release through spec 229 and its release
+   checklist (`specs/229-cli-mcp-release-readiness/release-checklist.md`),
+   after the release gate and explicit publish approval.
+3. Implement `specs/227-tier1-listing-fix` after decisions are recorded:
    README install-first layout, metadata edits using the chosen display name
    **Flow Studio - Markdown, Drawing and Knowledge Management** verbatim,
    provenance/licence wording, Icon C `icon.png` replacement per the patch

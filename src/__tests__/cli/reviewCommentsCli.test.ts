@@ -83,10 +83,27 @@ describe("flow comments CLI", () => {
     expect(comments.map((c) => c.id)).toEqual(["R2"]);
   });
 
-  it("prints found:false with exit 1 for a missing note", async () => {
+  it("prints file and found:false with exit 1 for a missing note", async () => {
     const result = await run(["comments", "missing"]);
     expect(result.code).toBe(1);
-    expect(result.body).toMatchObject({ found: false });
+    expect(result.body).toMatchObject({ found: false, file: "missing" });
+    expect(result.body).not.toHaveProperty("doc");
+  });
+
+  it("reports ambiguous notes with the same file key", async () => {
+    fs.mkdirSync(path.join(ws, "sub"), { recursive: true });
+    fs.writeFileSync(path.join(ws, "sub", "plan.md"), "# Other plan\n");
+    const result = await run(["comments", "sub/plan"]);
+    expect(result.code).toBe(0);
+    expect(result.body).toMatchObject({ file: "sub/plan.md" });
+    const ambiguous = await run(["comments", "plan"]);
+    expect(ambiguous.code).toBe(1);
+    expect(ambiguous.body).toMatchObject({
+      found: false,
+      ambiguous: true,
+      file: "plan",
+    });
+    expect(ambiguous.body).not.toHaveProperty("doc");
   });
 
   it("lists comments in the CLI help", async () => {

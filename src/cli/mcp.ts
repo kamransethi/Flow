@@ -17,6 +17,7 @@ import {
   type McpToolSpec,
 } from "./mcpTypes";
 import { TOLARIA_TOOLS } from "./mcpTolaria";
+import { CLI_VERSION } from "./version";
 
 export interface McpServerIo {
   stdin: NodeJS.ReadableStream & {
@@ -576,7 +577,7 @@ export async function handleMcpMessage(
           ? params.protocolVersion
           : "2024-11-05",
       capabilities: { tools: {} },
-      serverInfo: { name: "flow", version: "1.0.0" },
+      serverInfo: { name: "flow", version: CLI_VERSION },
     });
   } else if (method === "ping") {
     result = response(id, {});

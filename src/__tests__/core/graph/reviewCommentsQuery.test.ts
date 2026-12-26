@@ -115,15 +115,16 @@ describe("queryReviewComments", () => {
     expect(page.comments[0].author).toBe("B");
   });
 
-  it("returns found:false for a missing doc", () => {
+  it("returns found:false with the file key for a missing doc", () => {
     const result = queryReviewComments(makeGraph(["a.md"]), {
       doc: "nope.md",
       workspace: root,
     });
-    expect(result).toMatchObject({ found: false });
+    expect(result).toMatchObject({ found: false, file: "nope.md" });
+    expect(result).not.toHaveProperty("doc");
   });
 
-  it("reports ambiguous docs with matches", () => {
+  it("reports ambiguous docs with matches and the file key", () => {
     const graph = makeGraph(["a/note.md", "b/note.md"]);
     const result = queryReviewComments(graph, {
       doc: "note.md",
@@ -132,6 +133,7 @@ describe("queryReviewComments", () => {
     expect(result).toMatchObject({
       found: false,
       ambiguous: true,
+      file: "note.md",
       matches: ["a/note.md", "b/note.md"],
     });
   });

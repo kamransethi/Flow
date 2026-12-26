@@ -31,17 +31,27 @@ Write (support --dry-run; edit files, then refresh the cache):
   link <source-note> <target-note> [--alias a] [--heading h]
 
 Agent:
-  mcp [--workspace <path>]           run the stdio MCP server for external agents
+  mcp [--workspace <path>] [--help]  run the stdio MCP server for external agents
 
 Help:
   help [command]                     show help, or one command's help
+  help --help                        show this help command's help
 
-Global flags:
+Global flags (all commands except mcp):
   --workspace <path>                 vault root (default FLOW_WORKSPACE_PATH or cwd)
-  --json                             JSON for index, writes, help and errors; reads always print JSON
+  --json                             JSON for index, writes, help, version and errors; reads always print JSON
   --flag=value                       pass values that start with -- (e.g. --content=-- dash)
+  --                                 treat the rest of the arguments as positionals
+  --help, -h                         show help for the command
+  --version, -V                      print CLI version and build identity
 
-Run flow help <command> for options, defaults and examples.
+Examples:
+  flow doc onboarding --workspace .
+  flow new-note ideas/plan.md --title "Plan" --type Project
+  flow update-note onboarding --from-file draft.md --expected-mtime 1760000000000
+  flow --version
+
+Run flow help <command> for options, defaults and usage.
 The CLI cache is separate from the editor's (Flow home cli-storage/).`;
 
 export const COMMAND_HELP: Record<string, string> = {
@@ -157,15 +167,16 @@ exactly one of --content, --from-file (resolved relative to the workspace) or
 --stdin. --expected-mtime guards against concurrent edits. Writes atomically
 (temp file + rename) and refreshes the cache; --dry-run previews without
 writing.`,
-  mcp: `flow mcp [--workspace <path>]
+  mcp: `flow mcp [--workspace <path>] [--help]
 
 Run a stdio MCP server (JSON-RPC 2.0 over newline-delimited stdin/stdout) with
 Tolaria-compatible primary tools (search_notes, get_vault_context, list_vaults,
 attach_vault, get_note, create_note, update_note, append_to_note) plus Flow's
 graph and linking tools. --workspace sets the initial vault (defaults to
 FLOW_WORKSPACE_PATH or the working directory); every tool also accepts an
-optional active vaultPath (or workspace alias). Unknown arguments are rejected.
-Register it from VS Code with "Flow: Connect agents (MCP)".`,
+optional active vaultPath (or workspace alias). --help (-h) prints this help.
+Unknown arguments are rejected. Register it from VS Code with
+"Flow: Connect agents (MCP)".`,
   link: `flow link <source-note> <target-note> [--alias a] [--heading h] [--dry-run] [--json]
 
 Add a wikilink under ## Related (creating the heading when missing). Idempotent
@@ -177,10 +188,16 @@ the link.`,
   help: `flow help [command] [--json]
 
 Show the overall command list, or options, defaults and usage for one command.
-With --json the output is {"help":"..."}.`,
+flow help --help shows this help command. With --json the output is
+{"help":"..."}.`,
 };
+
+const GLOBAL_FLAGS_FOOTER =
+  "Global flags: --workspace <path>, --json, --help (-h), --version (-V); --flag=value passes values that start with --.";
 
 export function commandHelp(topic: string): string | undefined {
   const key = topic === "neighbors" ? "neighbourhood" : topic;
-  return COMMAND_HELP[key];
+  const text = COMMAND_HELP[key];
+  if (!text || key === "mcp") return text;
+  return `${text}\n\n${GLOBAL_FLAGS_FOOTER}`;
 }

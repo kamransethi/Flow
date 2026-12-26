@@ -12,9 +12,10 @@ amends: ["0016", "0023"]
 
 **CLI on PATH.** The extension installs the bundled CLI and a launcher shim on the user's PATH so `flow` works from any terminal after installation, and refreshes it when the extension updates.
 
-- `src/services/cliInstall.ts` copies `dist/cli/flow.cjs` and `dist/cli/sql-wasm.wasm` from the extension into `<Flow home>/cli/` (guarded by a `version` marker), writes `flow` (and `flow.cmd` on Windows) into `<Flow home>/bin/`, and adds that folder to the user PATH once. The POSIX launcher runs `node` when it is version 20 or newer and falls back to the editor runtime with `ELECTRON_RUN_AS_NODE=1`; the Windows launcher does the same.
+- `src/services/cliInstall.ts` copies `dist/cli/flow.cjs` and `dist/cli/sql-wasm.wasm` from the extension into `<Flow home>/cli/` (guarded by a `version` marker plus a sha256 `bundle-hash` marker so same-version bundle changes refresh too), writes `flow` (and `flow.cmd` on Windows) into `<Flow home>/bin/`, and adds that folder to the user PATH once. The POSIX launcher runs `node` when it is version 20 or newer and falls back to the editor runtime with `ELECTRON_RUN_AS_NODE=1`; the Windows launcher does the same.
 - Windows reads and writes the user Path registry value directly through PowerShell and `captureStdout`, preserving the raw value and its `REG_EXPAND_SZ`/`REG_SZ` kind, then broadcasts `WM_SETTINGCHANGE`; macOS and Linux append one marked `# Flow CLI` line to the existing shell profiles (including `.bash_profile`/`.bash_login` and the fish config using `fish_add_path`-compatible `set -gx PATH` syntax), or `~/.profile` when none exist. A failed PATH edit never fails the install: the shim is written and the result explains the manual step.
 - `cliCommandsActivator` runs `installCli` on activation and logs only; `Flow: Install flow CLI` repairs and reports; the `flow-cli` Doctor check reports installed/on-PATH status.
+- `scripts/build-cli.js` injects `__FLOW_CLI_VERSION__` (package version) and `__FLOW_CLI_BUILD__` (git short SHA, `FLOW_CLI_BUILD` override, fallback `dev`); `flow --version`/`-V` prints `flow <version> (build <build>)` (or `{ version, build }` with `--json`) and `flow mcp` initialize reports the same CLI version. Help documents working flags and examples, `flow help --help` works, unknown commands/flags get did-you-mean plus usage hints with one consistent `Unknown flag` wording, errors exit 1 with `{ error }` JSON on stderr, and `flow comments` uses the `file` key for found, missing and ambiguous results (spec 229).
 - The CLI cache always stores full-text bodies, `flow doc` includes raw `content` and `mtimeMs`, `new-note` accepts full content or type defaults, `update-note`/`append-note` live in `src/core/graph/noteContent.ts` (atomic temp+rename preserving the file mode, optional `expectedMtime` re-checked immediately before the rename), and missing/ambiguous note reads exit 1 while still printing JSON.
 - `inspectCli` requires `flow.cjs`, `sql-wasm.wasm` and the shim before reporting installed.
 
@@ -27,7 +28,7 @@ amends: ["0016", "0023"]
 
 ## Enforcement
 
-- Jest: `src/__tests__/services/cliInstall.test.ts` (shims, PATH planning, idempotent install, status), `src/__tests__/features/cliCommands.test.ts` (command registration, install, consent-gated connect), `src/__tests__/services/mcpClientConfig.test.ts` (entry shapes, JSONC preservation, invalid-config refusal), `src/__tests__/cli/mcp.test.ts` (initialize/list/call/errors), `src/__tests__/cli/cli.test.ts` (doc content, status semantics, update/append, search default), `src/__tests__/core/graph/noteContent.test.ts` (atomic writes, mtime guard, path refusal).
+- Jest: `src/__tests__/services/cliInstall.test.ts` (shims, PATH planning, idempotent install, same-version bundle refresh, repair, status), `src/__tests__/features/cliCommands.test.ts` (command registration, install, consent-gated connect), `src/__tests__/services/mcpClientConfig.test.ts` (entry shapes, JSONC preservation, invalid-config refusal), `src/__tests__/cli/mcp.test.ts` (initialize/list/call/errors/stdio handshake), `src/__tests__/cli/cli.test.ts` (doc content, status semantics, update/append, search default), `src/__tests__/core/graph/noteContent.test.ts` (atomic writes, mtime guard, path refusal), `src/__tests__/cli/quickWins.test.ts` (version/build, help/flags, did-you-mean/usage, JSON errors, fresh index wording, docs parity), `src/__tests__/cli/reviewCommentsCli.test.ts` and `src/__tests__/core/graph/reviewCommentsQuery.test.ts` (consistent `file` key).
 - `src/__tests__/extension.activatorOrder.test.ts` keeps `cli-commands` in the activation order; `packageNls.test.ts` and `commandContributions.test.ts` cover the command contributions; `lint:arch` keeps `src/cli/` vscode-free.
 - Trust boundary: writing outside the workspace (PATH/profile and other apps' MCP configs) is limited to Flow's own bin folder, its own profile marker line and its own `flow` entry; changes route through `flow-review`.
 
@@ -37,7 +38,7 @@ Flow's headless CLI shipped as a developer build: not on PATH, no way for Claude
 
 ## Consequences
 
-- `flow` updates with the extension; the stable copy lives under `<Flow home>/cli/`, separate from the per-workspace cache.
+- `flow` updates with the extension and on same-version bundle changes (hash match); the stable copy lives under `<Flow home>/cli/`, separate from the per-workspace cache.
 - PATH changes affect new terminals; `inspectCli` also reads the persisted user PATH/profile so Doctor does not demand a restart when the edit already landed.
 - MCP clients must be restarted after `Flow: Connect agents (MCP)`; the registered command points at the IDE runtime path, and re-running the command rewrites it after a VS Code move.
 - Semantic search, diagram validation/rendering, icon search, editor context and npm publishing stay out of the CLI/MCP surface for now.

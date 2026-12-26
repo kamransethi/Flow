@@ -120,6 +120,111 @@ describe("CLI install service", () => {
     );
   });
 
+  it("refreshes the installed copy at the same version when the bundle changes", async () => {
+    const extensionPath = makeExtension();
+    const flowHome = fs.mkdtempSync(path.join(os.tmpdir(), "flow-cli-home-"));
+    roots.push(flowHome);
+    const opts = {
+      extensionPath,
+      version: "1.2.3",
+      platform: "linux" as const,
+      home: flowHome,
+      env: { PATH: "/usr/bin" },
+      flowHome,
+      editorPath: "/opt/code",
+      applyUserPath: async () => ({ changed: false, method: "test" }),
+    };
+    const first = await installCli(opts);
+    expect(first.changed).toBe(true);
+    expect(fs.readFileSync(first.cliPath, "utf8")).toBe("// cli\n");
+
+    fs.writeFileSync(
+      path.join(extensionPath, "dist", "cli", "flow.cjs"),
+      "// cli new build\n",
+    );
+    const refreshed = await installCli(opts);
+    expect(refreshed.changed).toBe(true);
+    expect(fs.readFileSync(refreshed.cliPath, "utf8")).toBe(
+      "// cli new build\n",
+    );
+    expect(
+      fs.readFileSync(path.join(refreshed.cliDir, "version"), "utf8"),
+    ).toBe("1.2.3\n");
+
+    const unchanged = await installCli(opts);
+    expect(unchanged.changed).toBe(false);
+
+    fs.writeFileSync(
+      path.join(extensionPath, "dist", "cli", "sql-wasm.wasm"),
+      "wasm new build",
+    );
+    const wasmRefresh = await installCli(opts);
+    expect(wasmRefresh.changed).toBe(true);
+    expect(
+      fs.readFileSync(path.join(wasmRefresh.cliDir, "sql-wasm.wasm"), "utf8"),
+    ).toBe("wasm new build");
+
+    // Legacy install with only a version marker refreshes once and recovers.
+    fs.rmSync(path.join(wasmRefresh.cliDir, "bundle-hash"), { force: true });
+    const legacy = await installCli(opts);
+    expect(legacy.changed).toBe(true);
+    expect(
+      legacy.changed && fs.existsSync(path.join(legacy.cliDir, "bundle-hash")),
+    ).toBe(true);
+  });
+
+  it("repairs missing installed files and supports macOS PATH/shims", async () => {
+    const extensionPath = makeExtension();
+    const home = fs.mkdtempSync(path.join(os.tmpdir(), "flow-cli-mac-"));
+    roots.push(home);
+    fs.writeFileSync(path.join(home, ".zshrc"), "export EDITOR=vim\n");
+    const flowHome = path.join(home, "flow-home");
+    const result = await installCli({
+      extensionPath,
+      version: "1.0.0",
+      platform: "darwin",
+      home,
+      env: { PATH: "/usr/bin" },
+      flowHome,
+      editorPath: "/Applications/Code.app/Contents/MacOS/Electron",
+    });
+    expect(result.shimPath.endsWith(path.join("bin", "flow"))).toBe(true);
+    expect(fs.existsSync(path.join(result.binDir, "flow.cmd"))).toBe(false);
+    expect(fs.readFileSync(path.join(home, ".zshrc"), "utf8")).toContain(
+      "# Flow CLI",
+    );
+    expect(fs.readFileSync(result.shimPath, "utf8")).toContain(
+      "ELECTRON_RUN_AS_NODE",
+    );
+
+    fs.rmSync(path.join(result.cliDir, "sql-wasm.wasm"));
+    fs.rmSync(result.shimPath);
+    const repaired = await installCli({
+      extensionPath,
+      version: "1.0.0",
+      platform: "darwin",
+      home,
+      env: { PATH: "/usr/bin" },
+      flowHome,
+      editorPath: "/Applications/Code.app/Contents/MacOS/Electron",
+    });
+    expect(repaired.changed).toBe(true);
+    expect(fs.existsSync(path.join(repaired.cliDir, "sql-wasm.wasm"))).toBe(
+      true,
+    );
+    expect(fs.existsSync(repaired.shimPath)).toBe(true);
+    const again = await installCli({
+      extensionPath,
+      version: "1.0.0",
+      platform: "darwin",
+      home,
+      env: { PATH: "/usr/bin" },
+      flowHome,
+      editorPath: "/Applications/Code.app/Contents/MacOS/Electron",
+    });
+    expect(again.changed).toBe(false);
+  });
+
   it("writes a marked profile line to real profile files and fish config", async () => {
     const extensionPath = makeExtension();
     const home = fs.mkdtempSync(path.join(os.tmpdir(), "flow-cli-profile-"));

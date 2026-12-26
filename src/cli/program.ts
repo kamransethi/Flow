@@ -32,8 +32,10 @@ import {
   createNoteWithContent,
   updateNoteContent,
 } from "../core/graph/noteContent";
+import { closestMatch, suggestionSuffix } from "./didYouMean";
 import { commandHelp, HELP } from "./help";
 import { parseArgv, type ParsedArgs } from "./parseArgs";
+import { CLI_BUILD, CLI_VERSION, formatCliVersion } from "./version";
 import { ensureIndexed, readVaultState } from "./vaultCache";
 import {
   isLikelyVaultRoot,
@@ -120,16 +122,30 @@ const MAX_ARGS_AFTER_COMMAND: Record<string, number> = {
   link: 2,
 };
 
+function unknownCommandMessage(command: string): string {
+  const suggestion = closestMatch(command, Object.keys(COMMAND_FLAGS));
+  return `Unknown command "${command}".${suggestionSuffix(suggestion)} Run flow help.`;
+}
+
+function commandUsage(command: string): string | undefined {
+  const text = commandHelp(command);
+  return text?.split("\n")[0]?.trim();
+}
+
 function validateCommandFlags(parsed: ParsedArgs, command: string): void {
   const spec = COMMAND_FLAGS[command];
   if (!spec) {
-    throw new Error(`Unknown command "${command}". Run flow help.`);
+    throw new Error(unknownCommandMessage(command));
   }
   for (const key of Object.keys(parsed.flags)) {
-    if (key === "workspace" || key === "help") continue;
+    if (key === "workspace" || key === "help" || key === "version") continue;
     if (spec.values.includes(key) || spec.booleans.includes(key)) continue;
+    const suggestion = closestMatch(key, [...spec.values, ...spec.booleans]);
+    const usage = commandUsage(command);
     throw new Error(
-      `Flag --${key} is not valid for "${command}". Run flow help ${command}.`,
+      `Unknown flag "--${key}" for "${command}".${suggestionSuffix(
+        suggestion ? `--${suggestion}` : undefined,
+      )}${usage ? ` Usage: ${usage}.` : ""} Run flow help ${command}.`,
     );
   }
 }
@@ -238,14 +254,21 @@ async function readWriteContent(
 }
 
 function printHelp(parsed: ParsedArgs, command: string, io: CliIo): void {
-  const topic = command === "help" ? parsed.pos[1] : parsed.pos[0];
+  const topic =
+    command === "help"
+      ? parsed.flags.help === true
+        ? (parsed.pos[1] ?? "help")
+        : parsed.pos[1]
+      : parsed.pos[0];
   const maxPositionals = command === "help" ? 2 : 1;
   if (parsed.pos.length > maxPositionals) {
-    throw new Error("help accepts one command name.");
+    throw new Error(
+      "help accepts one command name. Usage: flow help [command].",
+    );
   }
   const text = topic ? commandHelp(topic) : HELP;
   if (!text) {
-    throw new Error(`Unknown command "${topic}". Run flow help.`);
+    throw new Error(unknownCommandMessage(topic));
   }
   if (parsed.json) io.stdout(`${JSON.stringify({ help: text }, null, 2)}\n`);
   else io.stdout(`${text}\n`);
@@ -261,8 +284,9 @@ async function runCommand(
   const command = parsed.pos[0] ?? "help";
   const maxArgs = MAX_ARGS_AFTER_COMMAND[command];
   if (maxArgs !== undefined && parsed.pos.length - 1 > maxArgs) {
+    const usage = commandUsage(command);
     throw new Error(
-      `Too many arguments for "${command}". Run flow help ${command}.`,
+      `Too many arguments for "${command}".${usage ? ` Usage: ${usage}.` : ""} Run flow help ${command}.`,
     );
   }
   const refresh = () => ensureIndexed(workspace, settings, storageRoot);
@@ -608,7 +632,7 @@ async function runCommand(
     return 0;
   }
 
-  throw new Error(`Unknown command "${command}". Run flow help.`);
+  throw new Error(unknownCommandMessage(command));
 }
 
 export async function runCli(argv: string[], io: CliIo): Promise<number> {
@@ -618,6 +642,16 @@ export async function runCli(argv: string[], io: CliIo): Promise<number> {
     parsed = parseArgv(argv);
     const rawCommand = parsed.pos[0] ?? "help";
     validateCommandFlags(parsed, rawCommand);
+    if (parsed.flags.version === true) {
+      if (parsed.json) {
+        io.stdout(
+          `${JSON.stringify({ version: CLI_VERSION, build: CLI_BUILD }, null, 2)}\n`,
+        );
+      } else {
+        io.stdout(`${formatCliVersion()}\n`);
+      }
+      return 0;
+    }
     if (parsed.flags.help === true || rawCommand === "help") {
       printHelp(parsed, rawCommand, io);
       return 0;

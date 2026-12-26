@@ -16,6 +16,6 @@ github-social-preview-1280x640.png (draft, no upload yet), make_production.py
 (regenerates everything).
 
 Not yet published: packaged `icon.png` replacement waits for spec 227
-Tier 1 listing-fix implementation approval (entity/provenance, CLI/MCP
-ship-or-strip, comparison, listing fields still pending; icon C and display
-name resolved 2026-12-26).
+Tier 1 listing-fix implementation approval (entity/provenance, comparison,
+listing fields still pending; icon C, display name and CLI/MCP ship decision
+resolved 2026-12-26).

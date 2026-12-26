@@ -66,14 +66,14 @@ export function queryReviewComments(
   const resolved = resolveDoc(graph, docParam);
   if (resolved.status === "not_found") {
     return {
-      doc: docParam,
+      file: docParam,
       found: false,
       ...(resolved.message ? { message: resolved.message } : {}),
     };
   }
   if (resolved.status === "ambiguous") {
     return {
-      doc: docParam,
+      file: docParam,
       found: false,
       ambiguous: true,
       matches: resolved.matches,
@@ -86,7 +86,7 @@ export function queryReviewComments(
     content = fs.readFileSync(path.join(workspace, resolved.path), "utf8");
   } catch {
     return {
-      doc: docParam,
+      file: docParam,
       found: false,
       message: "The note could not be read.",
     };

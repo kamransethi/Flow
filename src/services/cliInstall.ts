@@ -8,6 +8,7 @@
  * subprocess) and a marked profile line on POSIX.
  */
 
+import { createHash } from "crypto";
 import * as fs from "fs";
 import * as os from "os";
 import * as path from "path";
@@ -302,6 +303,17 @@ function writeIfChanged(
   return true;
 }
 
+/** Content hash of the bundled CLI pair; catches same-version rebuilds. */
+function bundleHash(files: string[]): string {
+  const hash = createHash("sha256");
+  for (const file of files) {
+    hash.update(path.basename(file));
+    hash.update("\0");
+    hash.update(fs.readFileSync(file));
+  }
+  return hash.digest("hex");
+}
+
 /** Install or refresh the stable CLI copy, shims and user PATH entry. */
 export async function installCli(
   options: CliInstallOptions,
@@ -325,16 +337,21 @@ export async function installCli(
   const cliPath = path.join(cliDir, "flow.cjs");
   const wasmPath = path.join(cliDir, "sql-wasm.wasm");
   const versionPath = path.join(cliDir, "version");
+  const hashPath = path.join(cliDir, "bundle-hash");
   let cliChanged = false;
   const marker = readTextOrNull(versionPath)?.trim() ?? "";
+  const installedHash = readTextOrNull(hashPath)?.trim() ?? "";
+  const sourceHash = bundleHash([sourceCli, sourceWasm]);
   if (
     marker !== options.version ||
+    installedHash !== sourceHash ||
     !fs.existsSync(cliPath) ||
     !fs.existsSync(wasmPath)
   ) {
     fs.copyFileSync(sourceCli, cliPath);
     fs.copyFileSync(sourceWasm, wasmPath);
     fs.writeFileSync(versionPath, `${options.version}\n`, "utf8");
+    fs.writeFileSync(hashPath, `${sourceHash}\n`, "utf8");
     cliChanged = true;
   }
   const editorPath = options.editorPath ?? process.execPath;
