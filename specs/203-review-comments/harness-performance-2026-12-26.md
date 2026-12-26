@@ -27,9 +27,10 @@ Verification feature run on branch `verify-review-comments` (base `f1b2d33`, wor
 | Spec gap edit + commit `b1efd9e` | 11:09:27 | 11:09:43.35 | ~16.4s | 5 lines changed in 3 spec docs |
 | Standalone queued `npm run gate` (doc tier) | 11:09:45.32 | 11:10:50.02 | 64.7s | Green; HEAD `b1efd9e` stamped (tier `documentation`) |
 | Full levels run manually on same clean HEAD (stamp-miss doc branch; not queued) | 11:10:55.53 | 11:18:07.06 | 7m12s | All 5 levels green |
-| Measurement artifact + feedback + handoff commit | 11:18:16 | see tail update | — | Commit invalidates doc stamp; finish reruns doc-tier gate |
-| `feature:finish` queued (finish hold, internal gate rerun) | see tail update | see tail update | — | See tail update |
-| Merge/push + tail artifact update/verification | see tail update | see tail update | — | See tail update |
+| Measurement artifact + feedback + handoff write + commit `5a7916d` | 11:18:16 | 11:19:00.50 | 44.5s | Commit invalidates doc stamp; finish reruns doc-tier gate |
+| `feature:finish` queued (finish hold, internal gate rerun) | 11:19:02.77 | 11:20:16.56 | 73.8s | Green; fast-forward merged, cost row `506ac86`, worktree removed, pushed `develop` |
+| Finish-state verification (clean tree, ahead/behind, queue, worktree/branch) | 11:20:16.56 | 11:20:19.39 | 2.8s | Clean, 0/0 vs `origin/develop`, queue 0, only main worktree/develop branch |
+| Develop tail artifact update + docs-tier checks + commit/push | see tail section | see tail section | — | Measurement-only develop tail commit |
 
 ## Focused acceptance evidence
 
@@ -83,7 +84,7 @@ Logs: worktree job scratch `full-build.log`, `full-lint.log`, `full-test.log`, `
 | Playwright smoke | 128.4s | 119.4s | Faster by 9.0s |
 | E2E smoke | 189.9s | 153.5s | Faster by 36.4s; E2E timing variance |
 | Queued gate | Full gate on code commit, stamped HEAD | Doc-tier gate queued 64.7s; full levels manual and unqueued | Flow tier rule for doc-only branch; not a like-for-like queued full gate |
-| Finish rerun | User brief: fa7e1cd build 34.0s, lint 32.4s; `specs/223-gate-queue/review.md` does not list separate finish stage timings | See tail update | Finish rerun here is doc-tier gate on artifact commit |
+| Finish rerun | User brief: fa7e1cd build 34.0s, lint 32.4s; `specs/223-gate-queue/review.md` does not list separate finish stage timings | 73.8s finish wall (doc-tier gate rerun stages 61.2s + merge/cost/cleanup/push) | Finish rerun here is doc-tier gate on artifact commit `5a7916d` |
 
 Confounders: single sample; machine load; cache warmth (focused build warmed `dist`/harness before full levels); doc-only vs code change; standalone gate vs manual full-level execution; different validation tier; baseline full gate was on a harness/test code change, this branch is documentation-only.
 
@@ -92,9 +93,9 @@ Confounders: single sample; machine load; cache warmth (focused build warmed `di
 | Run | Command | Ticket position | Holder | Wait | Holder duration | Contention | Stale reclamations | Owner interventions |
 | --- | --- | ---: | --- | ---: | ---: | --- | ---: | --- |
 | Standalone gate | `gate` | 1 (queue empty) | self (pid 9344) | 0.0s | 64.7s | None | 0 | 2 cards before work (1 unanswered follow-up) |
-| Finish | `feature:finish` | see tail update | self | see tail update | see tail update | See tail update | See tail update | None during finish |
+| Finish | `feature:finish` | 1 (queue empty) | self (pid 5252) | 0.0s | 73.8s | None | 0 | None during finish |
 
-Queue ended clean before start (tickets 0) and will be re-verified in the tail update. Queue directory: `.git/flow-lifecycle-queue/v1/`.
+Queue ended clean before start (tickets 0), after standalone gate (tickets 0), and after finish (tickets 0, quarantine 0). Queue directory: `.git/flow-lifecycle-queue/v1/`.
 
 ## Failures, retries, and contention
 
@@ -118,4 +119,13 @@ Proposed separate minimal spec (no production code, no new dependency): append o
 - Historical residual risks from `specs/203-review-comments/review.md` remain unchanged: CRLF round-trip asserts line structure rather than full byte equality; blank-editor recovery covered through non-empty comment-node rendering rather than a dedicated recovery test.
 - Queue contention/stale-reclamation/signal paths were not exercised by this run (queue was empty throughout).
 - Flow's validation manifest intentionally runs documentation tier for doc-only branches; a true queued full-gate measurement needs a code change or the proposed explicit full-tier verification path.
-- Finish/tail results are appended below after finish.
+## Finish, merge, and push (completed after finish; develop tail update)
+
+- **Finish** (`npm run feature:finish -- verify-review-comments` run from main checkout, alone): `finish-queue: acquired for verify-review-comments into develop after 0.0s (pid 5252).` Finish hold included doc-tier gate rerun on artifact commit `5a7916d`: lint:docs 1.5s, lint:specs 0.4s, lint:acceptance 0.7s, lint:evals 0.4s, lint:adr-catalog 0.4s, test:harness 57.8s (stages 61.2s); HEAD `5a7916d` stamped. Total finish wall **73.8s**.
+- **Merge**: fast-forward `verify-review-comments` into `develop` at `5a7916d`. Duplicate `npm test` on `develop` skipped per fast-forward rule. Cost row appended in commit `506ac86` (`chore(state): record the cost of verify-review-comments`).
+- **Cleanup**: removed worktree `verify-review-comments`; deleted branch `verify-review-comments`; main checkout only worktree, `develop` only local branch.
+- **Push**: `Pushed develop to origin.` Verified `origin/develop...develop` ahead/behind **0/0** at `506ac86`; working tree clean; queue tickets 0; quarantine 0.
+- **Total cycle through finish verification**: 10:52:42.3 → 11:20:19.4 = **27m37s** (including 14m11s card wait).
+- **Finish queue row**: ticket position 1, queue empty, wait 0.0s, holder self (pid 5252), holder duration 73.8s, contention none, stale reclamations 0, owner interventions 0 during finish.
+- Log: main checkout job scratch `finish-verify-review-comments.log`.
+- **Develop tail commit**: a measurement-only commit after finish updates this artifact with the finish/merge/push timings above (subject `docs(spec): record review-comments verification finish timings`); documentation-tier checks were run on `develop` before committing and pushing it. The final `origin/develop...develop` remains 0/0 after the tail push.
