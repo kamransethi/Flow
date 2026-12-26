@@ -59,9 +59,7 @@ function afterFinish({
     log(`Pushed ${base} to origin.`);
     return true;
   } catch (err) {
-    error(
-      `The worktree was finished locally, but push failed: ${err.message}`,
-    );
+    error(`The worktree was finished locally, but push failed: ${err.message}`);
     return false;
   }
 }
@@ -100,8 +98,12 @@ async function runFinishCli(args = [], deps = {}) {
 
   let featurePath;
   try {
-    featurePath = preflight({ repo: mainCheckout, branch, base, spec })
-      .featurePath;
+    featurePath = preflight({
+      repo: mainCheckout,
+      branch,
+      base,
+      spec,
+    }).featurePath;
   } catch (err) {
     error(err.message);
     return 1;
@@ -118,6 +120,9 @@ async function runFinishCli(args = [], deps = {}) {
     deps.queueToken !== undefined
       ? deps.queueToken
       : process.env.FLOW_LIFECYCLE_QUEUE_TOKEN;
+  // Do not leak the internal re-entrancy token to gate/test descendants.
+  if (deps.queueToken === undefined)
+    delete process.env.FLOW_LIFECYCLE_QUEUE_TOKEN;
 
   const abort = new AbortController();
   let handle = null;

@@ -268,6 +268,40 @@ describe("lifecycle queue primitive", () => {
     await handle.release();
   });
 
+  it("retries the mkdir-to-owner.json window instead of calling it corrupt", async () => {
+    fs.mkdirSync(path.join(dir, "owner.lock"), { recursive: true });
+    let continued = false;
+    const q = queueFor(dir, 101, {
+      isAlive: () => true,
+      sleep: async () => {
+        await new Promise((resolve) => setImmediate(resolve));
+        if (!continued) {
+          continued = true;
+          fs.writeFileSync(
+            path.join(dir, "owner.lock", "owner.json"),
+            JSON.stringify(
+              record({
+                pid: 999,
+                branch: "feat/other",
+                worktree: "/tmp/other",
+              }),
+            ),
+          );
+        }
+      },
+    });
+    const controller = new AbortController();
+    const p = q.acquire({
+      branch: "feat/a",
+      command: "test",
+      signal: controller.signal,
+    });
+    await waitFor(() => ticketFiles(dir).length === 1, "waiter ticket");
+    controller.abort();
+    await expect(p).rejects.toMatchObject({ code: "QUEUE_ABORTED" });
+    expect(continued).toBe(true);
+  });
+
   it("fails closed on corrupt owner metadata and on unknown PID liveness", async () => {
     fs.mkdirSync(path.join(dir, "owner.lock"), { recursive: true });
     fs.writeFileSync(path.join(dir, "owner.lock", "owner.json"), "{ not json");
