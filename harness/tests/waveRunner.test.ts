@@ -85,7 +85,11 @@ interface RunDeps {
     opts: LaunchOptions,
   ) => Promise<number>;
   findOpencode?: () => string;
-  finish?: (main: string, wave: Wave) => number | Promise<number>;
+  finish?: (
+    main: string,
+    wave: Wave,
+    queueToken?: string,
+  ) => number | Promise<number>;
 }
 
 interface Runner {
@@ -93,7 +97,16 @@ interface Runner {
   isAlive(pid: number): boolean;
   assertBaseCheckout(main: string, base: string): void;
   commitManifest(main: string, message: string): boolean;
-  withQueueLock<T>(main: string, fn: () => T | Promise<T>): Promise<T>;
+  withLifecycleQueue<T>(
+    main: string,
+    meta: {
+      branch?: string;
+      base?: string;
+      worktree?: string;
+      command?: string;
+    },
+    fn: (token: string) => T | Promise<T>,
+  ): Promise<T>;
   findOpencode(opts?: {
     env?: Record<string, string | undefined>;
     platform?: NodeJS.Platform;
@@ -283,41 +296,46 @@ describe("mainCheckout and liveness", () => {
   });
 });
 
-describe("queue lock", () => {
-  it("runs under the lock and releases it", async () => {
+describe("lifecycle queue wrapper", () => {
+  it("runs under the shared queue, passes a token and releases it", async () => {
     setupRepo();
-    const file = path.join(root, "tmp", "wave-chain.lock");
-    const result = await runner.withQueueLock(root, async () => {
-      expect(fs.existsSync(file)).toBe(true);
-      return 7;
-    });
-    expect(result).toBe(7);
-    expect(fs.existsSync(file)).toBe(false);
-  });
-
-  it("refuses a lock held by a live process", async () => {
-    setupRepo();
-    const file = path.join(root, "tmp", "wave-chain.lock");
-    fs.mkdirSync(path.dirname(file), { recursive: true });
-    fs.writeFileSync(file, JSON.stringify({ pid: process.pid }));
-    await expect(runner.withQueueLock(root, () => 1)).rejects.toThrow(
-      /Another wave chain command is running/,
+    const owner = path.join(
+      root,
+      ".git",
+      "flow-lifecycle-queue",
+      "v1",
+      "owner.lock",
     );
-    fs.rmSync(file, { force: true });
+    const result = await runner.withLifecycleQueue(
+      root,
+      { branch: "feat/a" },
+      async (token) => {
+        expect(typeof token).toBe("string");
+        expect(token.length).toBeGreaterThan(0);
+        expect(fs.existsSync(owner)).toBe(true);
+        return 7;
+      },
+    );
+    expect(result).toBe(7);
+    expect(fs.existsSync(owner)).toBe(false);
   });
 
-  it("reclaims a stale lock and releases the lock when the work throws", async () => {
+  it("releases the queue when the work throws", async () => {
     setupRepo();
-    const file = path.join(root, "tmp", "wave-chain.lock");
-    fs.mkdirSync(path.dirname(file), { recursive: true });
-    fs.writeFileSync(file, JSON.stringify({ pid: 2147483646 }));
+    const owner = path.join(
+      root,
+      ".git",
+      "flow-lifecycle-queue",
+      "v1",
+      "owner.lock",
+    );
     await expect(
-      runner.withQueueLock(root, () => {
-        expect(fs.existsSync(file)).toBe(true);
+      runner.withLifecycleQueue(root, { branch: "feat/a" }, async () => {
+        expect(fs.existsSync(owner)).toBe(true);
         throw new Error("boom");
       }),
     ).rejects.toThrow("boom");
-    expect(fs.existsSync(file)).toBe(false);
+    expect(fs.existsSync(owner)).toBe(false);
   });
 });
 

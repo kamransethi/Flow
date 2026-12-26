@@ -23,17 +23,8 @@ const { ledgerRow, costFileHeader } = require("./agentCost");
 const { branchSlug } = require("./sessionState");
 const { normalizeSpecDir, readSpecAssociation } = require("./featureSpec");
 
-function finishFeature({
-  repo,
-  branch,
-  base = "develop",
-  spec,
-  runTests,
-  measure,
-  today = new Date().toISOString().slice(0, 10),
-  log = () => {},
-  gate = () => true,
-}) {
+/** Cheap finish checks; run before enqueue and authoritatively inside the queue lock. */
+function preflightFinish({ repo, branch, base = "develop", spec }) {
   const worktrees = parseWorktreeList(
     git(repo, ["worktree", "list", "--porcelain"]),
   );
@@ -67,6 +58,26 @@ function finishFeature({
       `No spec is associated with ${branch}; feature:finish records the run's cost row in the owning spec's cost.md. Create or name the spec (npm run spec:new -- <name>) and run feature:finish again with --spec specs/<NNN>-<name>.`,
     );
   }
+  return { worktrees, feature, featurePath, baseCheckout, basePath, specRel };
+}
+
+function finishFeature({
+  repo,
+  branch,
+  base = "develop",
+  spec,
+  runTests,
+  measure,
+  today = new Date().toISOString().slice(0, 10),
+  log = () => {},
+  gate = () => true,
+}) {
+  const { featurePath, baseCheckout, basePath, specRel } = preflightFinish({
+    repo,
+    branch,
+    base,
+    spec,
+  });
 
   if (!gate(featurePath)) {
     throw new Error(
@@ -202,4 +213,4 @@ function finishFeature({
   return { removed, row, worktree: featurePath, spec: specRel };
 }
 
-module.exports = { finishFeature };
+module.exports = { finishFeature, preflightFinish };

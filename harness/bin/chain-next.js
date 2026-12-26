@@ -13,7 +13,11 @@
 
 const queue = require("../lib/waveQueue");
 const { pushBranch } = require("../lib/gitPush");
-const { mainCheckout, withQueueLock, runNext } = require("../lib/waveRunner");
+const {
+  mainCheckout,
+  withLifecycleQueue,
+  runNext,
+} = require("../lib/waveRunner");
 
 function parseMaxWaves(value, label = "--max-waves") {
   if (!/^[1-9]\d*$/.test(String(value ?? "").trim())) {
@@ -63,26 +67,35 @@ function resolveMain(start = process.cwd()) {
 }
 
 async function runChainNext(mainDir, opts, deps = {}) {
-  const lock = deps.withQueueLock || withQueueLock;
+  const lock = deps.withQueueLock || withLifecycleQueue;
   const next = deps.runNext || runNext;
   const push = deps.push || pushBranch;
   const baseOf =
     deps.baseOf || ((dir) => queue.readManifest(dir).base || "develop");
-  return lock(mainDir, async () => {
-    await next({
-      main: mainDir,
-      dryRun: opts.dryRun,
-      only: opts.only,
-      maxWaves: opts.maxWaves,
-      noInstall: opts.noInstall,
-    });
-    if (!opts.dryRun) {
-      const base = baseOf(mainDir);
-      push(mainDir, base);
-      console.log(`Pushed ${base} to origin.`);
-    }
-    return 0;
-  });
+  return lock(
+    mainDir,
+    {
+      branch: "wave:next",
+      base: "develop",
+      worktree: mainDir,
+      command: "wave:next",
+    },
+    async () => {
+      await next({
+        main: mainDir,
+        dryRun: opts.dryRun,
+        only: opts.only,
+        maxWaves: opts.maxWaves,
+        noInstall: opts.noInstall,
+      });
+      if (!opts.dryRun) {
+        const base = baseOf(mainDir);
+        push(mainDir, base);
+        console.log(`Pushed ${base} to origin.`);
+      }
+      return 0;
+    },
+  );
 }
 
 async function main() {

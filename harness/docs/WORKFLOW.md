@@ -238,7 +238,7 @@ cleanup, so nothing depends on remembering a step:
 | ------ | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Start  | `npm run feature:start -- <name>` | Worktree `.opencode/worktrees/<name>` from `develop`, records the owning spec (`--spec specs/<NNN>-<name>` or a matching spec folder), links the main checkout's `node_modules` when `package-lock.json` matches else `npm ci` (`--no-reuse-deps` forces `npm ci`). Then `cd` into it |
 | Gate   | `npm run gate`                    | Runs the required levels from `harness/config/validation.json` into one log in the job `tmp/`, prints a line per level and the last 40 lines of a failure, and stamps the clean HEAD with per-level results, tier and platform                                                        |
-| Finish | `npm run feature:finish`          | Gate unless the stamp matches HEAD, merges into `develop`, adds the cost row to the owning spec's `cost.md` and removes branch notes on `develop`, `npm test` on `develop` when the base moved, pushes `develop` to `origin`, removes the worktree and its branch |
+| Finish | `npm run feature:finish`          | Waits in the repo-wide FIFO finish queue, gates unless the stamp matches HEAD, merges into `develop`, adds the cost row to the owning spec's `cost.md` and removes branch notes on `develop`, `npm test` on `develop` when the base moved, removes the worktree and its branch, pushes `develop` to `origin`; releases the queue even on failure |
 
 After the finish, leave the worktree: it is gone already, so `cd` back to the
 main checkout. On Windows a worktree whose directory is the shell's cwd cannot
@@ -264,8 +264,21 @@ candidates. When a change kills a recorded friction, the owning spec's
 the row it closes. A commit after the gate invalidates its stamp, and
 `finish-feature.js` itself does not write that row.
 
-`finish-feature.js` in detail:
+`finish-feature.js` in detail (ADR 0038):
 
+0. Cheap preflight (branch worktree, clean feature/base, spec association) runs
+   before enqueue; the same checks rerun authoritatively inside the queue lock.
+   Finishes wait FIFO in `<git-common-dir>/flow-lifecycle-queue/v1/` (tickets
+   in `tickets`, atomic owner claim in `owner.lock/owner.json`<!-- lint-docs-ignore -->, dead state
+   moved atomically to `quarantine/`). Waiters log queue position, holder
+   branch/PID/elapsed and their own wait; acquisition logs the wait duration.
+   A duplicate live branch+base fails fast. A live holder is never stolen from
+   (liveness is PID-based; PID reuse fails safe by waiting); corrupt metadata,
+   unknown PID state and unwritable queue paths fail closed. The queue is held
+   from before the gate through the push and released in `finally`, including
+   failures. Ctrl-C while waiting removes the ticket; while running it releases
+   only after the finish/push work stops. There is no timeout, bypass, daemon
+   or new dependency.
 1. Refuses if the worktree has any change, if `develop` has uncommitted
    tracked changes, or if no spec is associated with the branch (the fix:
    `npm run spec:new -- <name>`, then finish with `--spec specs/<NNN>-<name>`).
@@ -275,6 +288,8 @@ the row it closes. A commit after the gate invalidates its stamp, and
    for exactly this HEAD. A failure stops it before anything is merged.
 3. `git merge --no-edit <branch>` in the `develop` checkout (not `--ff-only`,
    not a rebase); when no checkout has `develop`, fast-forwards it instead.
+   The merge base is recomputed inside the lock, so a finish that waited for
+   another release revalidates the moved base.
 4. Appends the run's cost row to the owning spec's `cost.md` and deletes
    `harness/state/branches/<branch>.md`, in one commit on the `develop`
    checkout (on the branch when no checkout has `develop`), after the merge.
@@ -295,6 +310,21 @@ the row it closes. A commit after the gate invalidates its stamp, and
    pushes its start/failed manifest commits too, and a wave agent pushes
    direct develop-side tail commits itself.
 
+Recovery of a stuck or corrupt queue: inspect
+`<git-common-dir>/flow-lifecycle-queue/v1/owner.lock/owner.json`<!-- lint-docs-ignore --> and
+`tickets`; a live PID is never taken over (wait for it), and a force-killed
+owner/ticket is reclaimed automatically on the next attempt only when its PID
+is dead. Corrupt metadata or an unknown PID fails closed: confirm the PID is
+not a Flow finish before moving that `owner.lock` or ticket directory/file
+into `quarantine/` (`quarantine/` keeps the evidence), then rerun finish.
+Old pre-fix worktrees still run their old unqueued `finish-feature.js`; during
+the transition update the worktree or finish that branch from the updated main
+checkout. Force-killing a finish can leave orphaned `npm`/Playwright children
+after the lock is released; kill those manually (Phase 1 residual risk).
+After rollout, record the first 10 finishes' queued count, wait p50/max, holder
+duration, gate first-pass rate, contention failures, stale reclamations and
+owner interventions; retire the log once the queue is steady.
+
 `node harness/bin/session-start.js` also removes finished worktrees of earlier
 sessions (never its own; `--no-clean` reports only) and clears the main
 checkout's `tmp/` scratch except `tmp/waves/` (logs of `done` waves are pruned)
@@ -314,9 +344,9 @@ npm run wave:next              # start the next pending wave (add -- --dry-run t
 npm run wave:finish -- wave-0  # run from the wave worktree after committing and gating
 ```
 
-- `npm run wave:next` takes `tmp/wave-chain.lock` in the main checkout, requires the main checkout on `develop`, marks the next wave `running` in the manifest (committed), creates its worktree through `start-feature`, and launches `opencode run` detached with the wave plan attached. Output goes to `tmp/waves/<id>.log`. `--only <wave-id>` refuses to start anything other than the next wave; `--max-waves <n>` stops once `n` waves are `done`; `--dry-run` prints the command without touching state.
+- `npm run wave:next` holds the shared lifecycle queue (ADR 0038) only for its manifest/start/push critical section, not while the detached agent runs; it requires the main checkout on `develop`, marks the next wave `running` in the manifest (committed), creates its worktree through `start-feature`, and launches `opencode run` detached with the wave plan attached. Output goes to `tmp/waves/<id>.log`. `--only <wave-id>` refuses to start anything other than the next wave; `--max-waves <n>` stops once `n` waves are `done`; `--dry-run` prints the command without touching state.
 - The wave agent implements only its plan, commits, runs `npm run gate` until green, then runs `npm run wave:finish -- <wave-id>` once. A spec-phase agent implements and checks off only its listed task ids, appends its review as a `## <phase id>` section of the owning spec's `review.md`, advances `spec.md` status only when no unchecked task remains, and may dispatch one bounded `flow-review` reviewer when a mandatory trigger applies. A final phase whose tasks include `develop`-side runs completes them from the main checkout after `wave:finish`, committing directly on `develop`; it must be the last queued entry so auto-next starts nothing while the tail runs. A phase boundary never ends the work while later-phase tasks remain unchecked.
-- `npm run wave:finish -- <wave-id>` runs `harness/bin/finish-feature.js` (gate check, merge into `develop`, cost row and branch-note removal on `develop`, tests there when the base moved, worktree cleanup). Exit 0 marks the wave `done` and auto-starts the next pending wave unless `--no-next` or `--max-waves` stops it; exit non-zero marks it `failed`, keeps the worktree, and stops without retrying. Fix the worktree and rerun `wave:finish` to resume. `wave:finish` reads the wave id from its argument, `FLOW_WAVE_ID`, or the checked-out wave branch.
+- `npm run wave:finish -- <wave-id>` holds the same lifecycle queue across `harness/bin/finish-feature.js` (gate check, merge into `develop`, cost row and branch-note removal on `develop`, tests there when the base moved, worktree cleanup), the manifest commit and the push. It passes its random ownership token to the child finish; the child honours it only when it matches the owner record (same branch/base), and a wrong or missing token never bypasses the queue. Exit 0 marks the wave `done` and auto-starts the next pending wave unless `--no-next` or `--max-waves` stops it; exit non-zero marks it `failed`, keeps the worktree, and stops without retrying. Fix the worktree and rerun `wave:finish` to resume. `wave:finish` reads the wave id from its argument, `FLOW_WAVE_ID`, or the checked-out wave branch.
 - Never edit `harness/config/waves.json` statuses by hand during a run and never bypass `finish-feature`; the wrappers commit manifest changes on `develop` so its clean-base check holds.
 
 Agent guidance (`AGENTS.md`, `harness/docs/*.md`, the Flow skills under

@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 /**
  * Finishes a feature branch built in a worktree (ADR 0019, ADR 0029; AGENTS.md
- * gate 7): runs the gate unless this HEAD already passed it, merges into
- * develop, records the cost row in the owning spec's cost.md (the spec recorded
- * by feature:start or passed with --spec) and removes the branch notes there,
- * runs `npm install` and `npm test` there when the merge brought in new base
- * commits (a fast-forward reuses the gate's test run), then removes every
- * finished worktree and its branch — the feature's own worktree too, even when
- * the agent session locked it.
+ * gate 7): waits in the repo-wide finish queue, runs the gate unless this HEAD
+ * already passed it, merges into develop, records the cost row in the owning
+ * spec's cost.md (the spec recorded by feature:start or passed with --spec) and
+ * removes the branch notes there, runs `npm install` and `npm test` there when
+ * the merge brought in new base commits (a fast-forward reuses the gate's test
+ * run), removes every finished worktree and its branch, then pushes. The queue
+ * is held from before the gate through the push and released in finally.
  *
  * Run it from the feature worktree or, with the branch name, from anywhere:
  *   node harness/bin/finish-feature.js                 the current branch
@@ -25,7 +25,11 @@ const fs = require("fs");
 const os = require("os");
 const path = require("path");
 const { spawnSync } = require("child_process");
-const { finishFeature } = require("../lib/finishFeature");
+const { finishFeature, preflightFinish } = require("../lib/finishFeature");
+const {
+  createLifecycleQueue,
+  resolveQueueDir,
+} = require("../lib/lifecycleQueue");
 const { pushBranch } = require("../lib/gitPush");
 const { measure } = require("./agent-cost");
 const { gate } = require("./gate");
@@ -62,20 +66,23 @@ function afterFinish({
   }
 }
 
-function main() {
-  const args = process.argv.slice(2);
+async function runFinishCli(args = [], deps = {}) {
+  const log = deps.log || ((line) => console.log(line));
+  const error = deps.error || ((line) => console.error(line));
   const noPush = args.includes("--no-push");
   const baseIndex = args.indexOf("--base");
   const base = baseIndex >= 0 ? args[baseIndex + 1] : "develop";
   const specIndex = args.indexOf("--spec");
   const spec = specIndex >= 0 ? args[specIndex + 1] : undefined;
-  const cwd = fs.realpathSync(process.cwd());
-  const here = git(cwd, ["rev-parse", "--show-toplevel"]);
-  const mainCheckout = git(here, [
-    "rev-parse",
-    "--path-format=absolute",
-    "--git-common-dir",
-  ]).replace(/[\\/]\.git$/, "");
+  const cwd = fs.realpathSync(deps.cwd || process.cwd());
+  const here = deps.here || git(cwd, ["rev-parse", "--show-toplevel"]);
+  const mainCheckout =
+    deps.mainCheckout ||
+    git(here, [
+      "rev-parse",
+      "--path-format=absolute",
+      "--git-common-dir",
+    ]).replace(/[\\/]\.git$/, "");
   const branchArg = args.find(
     (a, i) =>
       !a.startsWith("--") &&
@@ -84,16 +91,83 @@ function main() {
   );
   const branch = branchArg || git(here, ["branch", "--show-current"]);
 
+  const finish = deps.finishFeature || finishFeature;
+  const preflight = deps.preflight || preflightFinish;
+  const measureFn = deps.measure || measure;
+  const gateFn = deps.gate || ((dir) => gate(dir, { base }));
+  const runTestsFn = deps.runTests || ((dir) => runTests(dir, branch));
+  const pushFn = deps.push || pushBranch;
+
+  let featurePath;
   try {
-    const { removed, worktree } = finishFeature({
+    featurePath = preflight({ repo: mainCheckout, branch, base, spec })
+      .featurePath;
+  } catch (err) {
+    error(err.message);
+    return 1;
+  }
+
+  const queue =
+    deps.queue ||
+    createLifecycleQueue({
+      queueDir: deps.queueDir || resolveQueueDir(cwd),
+      log: (line) => log(`finish-queue: ${line}`),
+      ...(deps.queueOptions || {}),
+    });
+  const token =
+    deps.queueToken !== undefined
+      ? deps.queueToken
+      : process.env.FLOW_LIFECYCLE_QUEUE_TOKEN;
+
+  const abort = new AbortController();
+  let handle = null;
+  let interruptedSignal = null;
+  const onSignal = (signal) => {
+    interruptedSignal = signal;
+    if (!handle) abort.abort();
+  };
+  const sigint = () => onSignal("SIGINT");
+  const sigterm = () => onSignal("SIGTERM");
+  if (!deps.noSignals) {
+    process.on("SIGINT", sigint);
+    process.on("SIGTERM", sigterm);
+  }
+  const detachSignals = () => {
+    if (deps.noSignals) return;
+    process.off("SIGINT", sigint);
+    process.off("SIGTERM", sigterm);
+  };
+
+  try {
+    handle = await queue.acquire({
+      branch,
+      base,
+      worktree: featurePath,
+      command: "feature:finish",
+      token,
+      signal: abort.signal,
+    });
+  } catch (err) {
+    detachSignals();
+    if (err.code === "QUEUE_ABORTED") {
+      error("Interrupted while waiting for the finish queue.");
+      return interruptedSignal === "SIGTERM" ? 143 : 130;
+    }
+    error(err.message);
+    return 1;
+  }
+
+  let code = 0;
+  try {
+    const { removed, worktree } = finish({
       repo: mainCheckout,
       branch,
       base,
       spec,
-      runTests: (dir) => runTests(dir, branch),
-      measure,
-      gate: (dir) => gate(dir, { base }),
-      log: (line) => console.log(line),
+      runTests: runTestsFn,
+      measure: measureFn,
+      gate: gateFn,
+      log,
     });
     const ok = afterFinish({
       mainCheckout,
@@ -103,12 +177,30 @@ function main() {
       worktree,
       cwd,
       noPush,
+      push: pushFn,
+      log,
+      error,
     });
-    if (!ok) process.exit(1);
+    code = ok ? 0 : 1;
+    if (interruptedSignal && code === 0)
+      code = interruptedSignal === "SIGTERM" ? 143 : 130;
   } catch (err) {
-    console.error(err.message);
-    process.exit(1);
+    error(err.message);
+    code = 1;
+  } finally {
+    try {
+      await handle.release();
+    } catch (releaseErr) {
+      error(`finish-queue: could not release queue: ${releaseErr.message}`);
+      if (code === 0) code = 1;
+    }
+    detachSignals();
   }
+  return code;
+}
+
+async function main(args = process.argv.slice(2), deps = {}) {
+  return runFinishCli(args, deps);
 }
 
 function runTests(dir, branch) {
@@ -138,5 +230,13 @@ function runTests(dir, branch) {
   return r.status === 0;
 }
 
-module.exports = { afterFinish };
-if (require.main === module) main();
+module.exports = { afterFinish, runFinishCli, main };
+if (require.main === module) {
+  main().then(
+    (code) => process.exit(code),
+    (err) => {
+      console.error(err instanceof Error ? err.message : err);
+      process.exit(1);
+    },
+  );
+}
