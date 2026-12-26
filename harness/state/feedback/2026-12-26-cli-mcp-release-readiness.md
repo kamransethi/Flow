@@ -1,5 +1,1 @@
-# Harness feedback — cli-mcp-release-readiness
-
-| Date | Spec | Friction | Proposed fix |
-| --- | --- | --- | --- |
-| 2026-12-26 | specs/229-cli-mcp-release-readiness | None: focused tests, local VSIX package check, lint:all, flow-review and the serialized gate/finish queue worked cleanly; only minor Windows PowerShell quoting needed temp scripts in tmp/. | None |
+| 2026-12-26 | specs/229-cli-mcp-release-readiness | Gate caught two harness bookkeeping misses (bundle-budget ratchet commit reason and feedback fragment needing exactly one row, no table header); local focused checks passed before the gate. | Feedback README already states one row; add a ratchet check reminder to WORKFLOW gate docs. |
