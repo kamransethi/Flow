@@ -18,9 +18,10 @@ const SITE_DESCRIPTION =
 const SITE_IMAGE = `${SITE_URL}og-image.png`
 const SITE_IMAGE_ALT = 'Flow: visual Markdown editor for VS Code'
 
-// Analytics and Search Console stay off until the owner sets real values.
-// Leave these empty: no verification meta and no GoatCounter script are emitted.
-const GOOGLE_SITE_VERIFICATION = ''
+// Search Console URL-prefix property https://kamransethi.github.io/Flow/.
+// GoatCounter stays off until the owner sets a real site code: leave empty and
+// no GoatCounter script is emitted.
+const GOOGLE_SITE_VERIFICATION = '5rgalADCgoumRJycCzCCaBg8PsuD6pjJSmER9DIwo_4'
 const GOATCOUNTER_CODE = ''
 
 const SOFTWARE_APPLICATION_LD = {
