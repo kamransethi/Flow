@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "name": "docs-hero-alive-lines",
+  "mockup": "(manual)",
+  "mockupSha256": "",
+  "created": "2026-12-26",
+  "frames": [
+    {
+      "id": "desktop-hero-1440",
+      "label": "",
+      "item": "Desktop hero 1440",
+      "required": []
+    },
+    {
+      "id": "tablet-hero-768",
+      "label": "",
+      "item": "Tablet hero 768",
+      "required": []
+    },
+    {
+      "id": "mobile-hero-390",
+      "label": "",
+      "item": "Mobile hero 390",
+      "required": []
+    },
+    {
+      "id": "reduced-motion-static-hero",
+      "label": "",
+      "item": "Reduced-motion static hero",
+      "required": []
+    }
+  ]
+}

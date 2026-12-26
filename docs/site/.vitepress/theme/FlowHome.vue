@@ -305,6 +305,70 @@ const docs = [
 <template>
   <div class="fx">
     <section class="fx-hero">
+      <svg
+        class="fx-lines"
+        viewBox="0 0 1440 900"
+        preserveAspectRatio="xMaxYMin slice"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <defs>
+          <linearGradient id="fxLineGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#64d2ff" stop-opacity=".15" />
+            <stop offset=".45" stop-color="#7cc7ff" />
+            <stop offset=".78" stop-color="#2997ff" />
+            <stop offset="1" stop-color="#5e5ce6" stop-opacity=".25" />
+          </linearGradient>
+        </defs>
+        <path style="--o: 0.2" d="M620,-10 C900,-30 1220,10 1460,90" />
+        <path
+          style="--o: 0.26"
+          d="M760,-20 C980,40 1180,30 1330,120 C1430,180 1460,300 1445,470"
+        />
+        <path
+          style="--o: 0.3"
+          d="M860,-20 C1040,55 1210,55 1345,150 C1440,215 1465,340 1440,560"
+        />
+        <path
+          style="--o: 0.24"
+          d="M960,-20 C1110,70 1250,85 1360,190 C1445,270 1455,410 1425,650"
+        />
+        <path
+          class="line-extra"
+          style="--o: 0.2"
+          d="M1060,-20 C1180,80 1290,120 1375,235 C1440,325 1440,480 1400,720"
+        />
+        <path
+          class="line-extra"
+          style="--o: 0.18"
+          d="M700,90 C920,70 1120,95 1260,190 C1370,265 1410,390 1390,600"
+        />
+        <path
+          style="--o: 0.22"
+          d="M820,150 C1010,130 1170,165 1290,270 C1380,350 1405,500 1370,760"
+        />
+        <path
+          class="line-extra"
+          style="--o: 0.18"
+          d="M900,-30 C1120,10 1320,70 1460,190"
+        />
+        <path
+          class="pulse"
+          d="M860,-20 C1040,55 1210,55 1345,150 C1440,215 1465,340 1440,560"
+        />
+        <path
+          class="pulse d1"
+          d="M960,-20 C1110,70 1250,85 1360,190 C1445,270 1455,410 1425,650"
+        />
+        <path
+          class="pulse d2 line-extra"
+          d="M760,-20 C980,40 1180,30 1330,120 C1430,180 1460,300 1445,470"
+        />
+        <path
+          class="pulse d3"
+          d="M820,150 C1010,130 1170,165 1290,270 C1380,350 1405,500 1370,760"
+        />
+      </svg>
       <div class="fx-hero-in">
         <a class="fx-badge" :href="LINKS.tour" target="_blank" rel="noreferrer">
           <span>New</span>
@@ -735,6 +799,94 @@ const docs = [
   background-size: 24px 24px;
   mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.65), transparent 82%);
   pointer-events: none;
+}
+.fx-hero::after {
+  content: '';
+  position: absolute;
+  inset: -12% -6%;
+  background: linear-gradient(
+    112deg,
+    transparent 6%,
+    rgba(110, 200, 235, 0.55) 26%,
+    rgba(70, 145, 225, 0.48) 40%,
+    transparent 56%,
+    rgba(105, 102, 205, 0.52) 72%,
+    rgba(70, 145, 225, 0.32) 85%,
+    transparent 97%
+  );
+  filter: blur(48px) saturate(0.65);
+  opacity: 0.06;
+  mask-image: linear-gradient(180deg, #000 0%, #000 38%, transparent 76%);
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 38%, transparent 76%);
+  pointer-events: none;
+  will-change: transform;
+  animation: fx-stripes-drift 42s ease-in-out infinite alternate;
+}
+@keyframes fx-stripes-drift {
+  from {
+    transform: translate3d(-10px, -5px, 0) rotate(-0.3deg);
+  }
+  to {
+    transform: translate3d(10px, 5px, 0) rotate(0.3deg);
+  }
+}
+.fx svg.fx-lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  stroke: none;
+  filter: drop-shadow(0 0 6px rgba(80, 170, 255, 0.3));
+  -webkit-mask-image: linear-gradient(
+    102deg,
+    transparent 26%,
+    #000 52%,
+    #000 84%,
+    transparent 108%
+  );
+  mask-image: linear-gradient(102deg, transparent 26%, #000 52%, #000 84%, transparent 108%);
+  animation: fx-lines-drift 38s ease-in-out infinite alternate;
+  will-change: transform;
+}
+.fx-lines path {
+  fill: none;
+  stroke: url(#fxLineGrad);
+  stroke-width: 1.3;
+  stroke-linecap: round;
+  opacity: var(--o, 0.22);
+}
+.fx-lines path.pulse {
+  stroke: #cfeeff;
+  stroke-width: 1.5;
+  opacity: 0.34;
+  stroke-dasharray: 140 1600;
+  animation: fx-line-travel 34s linear infinite;
+}
+.fx-lines path.pulse.d1 {
+  animation-delay: -9s;
+  animation-duration: 38s;
+}
+.fx-lines path.pulse.d2 {
+  animation-delay: -21s;
+  animation-duration: 30s;
+}
+.fx-lines path.pulse.d3 {
+  animation-delay: -15s;
+  animation-duration: 42s;
+}
+@keyframes fx-lines-drift {
+  from {
+    transform: translate3d(-8px, -4px, 0);
+  }
+  to {
+    transform: translate3d(8px, 5px, 0);
+  }
+}
+@keyframes fx-line-travel {
+  to {
+    stroke-dashoffset: -1740;
+  }
 }
 .fx-hero-in {
   position: relative;
@@ -1659,7 +1811,11 @@ const docs = [
   .fx-h1-line,
   .fx-btn,
   .fx-feature,
-  .fx-doc-card {
+  .fx-doc-card,
+  .fx-hero::after,
+  .fx svg.fx-lines,
+  .fx-lines path,
+  .fx-lines path.pulse {
     animation: none;
     transition: none;
   }
@@ -1703,6 +1859,18 @@ const docs = [
 @media (max-width: 680px) {
   .fx-hero {
     padding: 64px 20px 150px;
+  }
+  .fx-hero::after {
+    opacity: 0.04;
+  }
+  .fx-lines {
+    opacity: 0.62;
+  }
+  .fx-lines path {
+    stroke-width: 1;
+  }
+  .fx-lines .line-extra {
+    display: none;
   }
   .fx-hero-stage {
     margin-top: -112px;

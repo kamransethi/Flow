@@ -1,0 +1,71 @@
+{
+  "version": 2,
+  "checklist": "specs/224-docs-hero-alive-lines/acceptance/docs-hero-alive-lines.md",
+  "spec": "specs/224-docs-hero-alive-lines/spec.md",
+  "verifiedAt": "2026-12-26T16:38:56.382Z",
+  "items": {
+    "Desktop hero 1440": {
+      "check": "npm run docs:build",
+      "screenshot": "specs/224-docs-hero-alive-lines/acceptance/docs-hero-alive-lines/desktop-1440.png",
+      "sha256": "c80b53bd12b2731fa6c75dcf89725fbe85df6c41ba3e7340a3ce85fe91492bc8",
+      "change": "Original subtle alive curved SVG lines top/right with glow, 4 travelling pulses, 38s drift, 0.06 wash and diagonal mask, hero-only",
+      "surface": "docs/site/.vitepress/theme/FlowHome.vue",
+      "surfaceHashes": {
+        "docs/site/.vitepress/theme/FlowHome.vue": "fcee203d501d088211c4b30b00e74d2e8e4b4a1c6a755265ce237c41abb30a46"
+      },
+      "required": [
+        "8 curved SVG paths concentrated top/right, stroke 1.3px, opacity 0.18–0.30, gradient #64d2ff → #7cc7ff → #2997ff → #5e5ce6, glow drop-shadow(0 0 6px rgba(80,170,255,.30))",
+        "4 travelling pulse segments dash 140/1600 opacity 0.34, 30–42s; whole-layer drift 38s alternate ±8px/±5px; wash opacity 0.06; diagonal mask away from headline/lede",
+        "`.fx svg.fx-lines` beats generic 18px `.fx svg` icon rule; full-bleed, pointer-events none, aria-hidden true, focusable false, no cursor interaction",
+        "Hero-only: no lines or wash echo in the bottom CTA",
+        "Headline, lede, badge, buttons and note keep unchanged contrast/readability with no overlap, clipping or horizontal overflow; fresh real docs build screenshot"
+      ],
+      "exitCode": 0
+    },
+    "Tablet hero 768": {
+      "check": "npm run docs:build",
+      "screenshot": "specs/224-docs-hero-alive-lines/acceptance/docs-hero-alive-lines/tablet-768.png",
+      "sha256": "9c4a4f6110132ac58d769568b072ec5fde23be187bbfa7944d946035bdc69aaf",
+      "change": "Same subtle lines and wash at 768px with right-edge slice, unchanged text contrast and no overflow",
+      "surface": "docs/site/.vitepress/theme/FlowHome.vue",
+      "surfaceHashes": {
+        "docs/site/.vitepress/theme/FlowHome.vue": "fcee203d501d088211c4b30b00e74d2e8e4b4a1c6a755265ce237c41abb30a46"
+      },
+      "required": [
+        "Subtle lines layer and wash visible top/right at 768px with preserveAspectRatio xMaxYMin slice keeping lines on the right edge",
+        "Text contrast/readability unchanged; no overlap, clipping or horizontal overflow; fresh real docs build screenshot"
+      ],
+      "exitCode": 0
+    },
+    "Mobile hero 390": {
+      "check": "npm run docs:build",
+      "screenshot": "specs/224-docs-hero-alive-lines/acceptance/docs-hero-alive-lines/mobile-390.png",
+      "sha256": "9dae95cae9ac5b3052475ec0203f49b7e1929ed9e3df9725ae6ab084e3f9ee32",
+      "change": "Mobile layer opacity 0.62, 1px stroke, extra lines hidden, wash 0.04, right-edge slice and readable text",
+      "surface": "docs/site/.vitepress/theme/FlowHome.vue",
+      "surfaceHashes": {
+        "docs/site/.vitepress/theme/FlowHome.vue": "fcee203d501d088211c4b30b00e74d2e8e4b4a1c6a755265ce237c41abb30a46"
+      },
+      "required": [
+        "Layer opacity 0.62, stroke 1px, `.line-extra` paths hidden (8 visible paths), wash opacity 0.04",
+        "preserveAspectRatio xMaxYMin slice keeps lines on the right edge; text readable, no overlap, clipping or horizontal overflow; fresh real docs build screenshot"
+      ],
+      "exitCode": 0
+    },
+    "Reduced-motion static hero": {
+      "check": "npm run docs:build",
+      "screenshot": "specs/224-docs-hero-alive-lines/acceptance/docs-hero-alive-lines/reduced-motion-1440.png",
+      "sha256": "682354d22b8cddb3a7aa9620c41cf100d57e909e77b2bc62c6ecc11a2c37710c",
+      "change": "All wash, layer and pulse animations off under prefers-reduced-motion; static lines remain visible",
+      "surface": "docs/site/.vitepress/theme/FlowHome.vue",
+      "surfaceHashes": {
+        "docs/site/.vitepress/theme/FlowHome.vue": "fcee203d501d088211c4b30b00e74d2e8e4b4a1c6a755265ce237c41abb30a46"
+      },
+      "required": [
+        "prefers-reduced-motion: reduce sets animation-name none on wash, `.fx-lines` layer, base paths and pulse paths",
+        "Static glowing lines remain visible; no drift or pulse motion; fresh real docs build screenshot under reduced motion"
+      ],
+      "exitCode": 0
+    }
+  }
+}
