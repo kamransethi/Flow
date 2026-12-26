@@ -21,4 +21,4 @@
 - [x] T009 Run `npm run docs:build` and assert built HTML/sitemap/meta/JSON-LD/SSR links/alt/exact GSC meta/no GoatCounter script; confirm hero lines and reduced-motion unchanged; record evidence in `verification.md` (FR-001, FR-002, FR-003, FR-004, FR-005, FR-006, FR-007, FR-008, FR-009, FR-010, FR-011, AC-001, AC-002, AC-003, AC-004, AC-005, AC-006, AC-007, AC-008, AC-009, AC-010, AC-011)
 - [x] T010 Commit implementation, spec, verification, handoff and feedback; run `npm run gate` and fix any failure (FR-012, AC-012)
 - [x] T011 Run `npm run feature:finish`, confirm `develop` 0 ahead/behind and push (FR-012, AC-012)
-- [ ] T012 Deploy docs via `release-docs` workflow_dispatch, live-verify sitemap 200 and homepage meta, then record live evidence and mark the spec Implemented (FR-012, AC-012)
+- [x] T012 Deploy docs via `release-docs` workflow_dispatch, live-verify sitemap 200 and homepage meta, then record live evidence and mark the spec Implemented (FR-012, AC-012)

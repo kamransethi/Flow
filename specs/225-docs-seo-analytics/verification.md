@@ -48,6 +48,21 @@ Owner approval: Kamran, 2026-12-26 — free stack Google Search Console + GoatCo
 
 Pepper relayed Kamran's follow-up before finish/merge/push/deploy: the Search Console URL-prefix property `https://kamransethi.github.io/Flow/` was added (Verify not yet clicked), with exact public embed value `5rgalADCgoumRJycCzCCaBg8PsuD6pjJSmER9DIwo_4`. Set only `GOOGLE_SITE_VERIFICATION` to that value; `GOATCOUNTER_CODE` remains empty because GoatCounter signup is not confirmed and no account/password was created. Rebuilt docs and re-ran the built-site assertions: every page now contains the exact verification meta and still no GoatCounter script.
 
+## Gate, finish and deploy evidence
+
+- Gate tier: **full** (`docs/site/.vitepress/config.mts` is not in the documentation tier). Final gate on `62f62c4`: `build:debug` 27.5s, `lint:all` 23.1s, `test` 75.2s, `test:playwright:smoke` 113.8s, `test:e2e:smoke` 152.1s — all passed, HEAD stamped. (An earlier run failed `lint:acceptance` because `FlowHome.vue` changed the spec 224 production-surface hash; `npm run acceptance:verify -- specs/224-docs-hero-alive-lines/acceptance/docs-hero-alive-lines.md` refreshed the evidence with screenshots unchanged, then the gate passed.)
+- Finish: `npm run feature:finish -- --spec specs/225-docs-seo-analytics` merged `docs-seo-analytics` into `develop` (fast-forward), recorded `specs/225-docs-seo-analytics/cost.md`, and pushed `develop`. `develop` was 0 ahead / 0 behind `origin/develop` at `0d6af08` (merge plus cost commit).
+- Docs deploy: `gh workflow run release-docs.yml --ref develop` → run `51990946052` (`https://github.com/kamransethi/Flow/actions/runs/51990946052`), conclusion `success`, head `0d6af088b577153e1b4ef13990153daa4c2a5db7`, 1m11s; `gh-pages` updated to `e02cc15` and GitHub Pages build reached `built`.
+
 ## Live verification (post-deploy)
 
-Pending: merge/push `develop`, run `release-docs` workflow_dispatch, then record sitemap 200 and homepage meta checks here.
+| Check | Result |
+| --- | --- |
+| `https://kamransethi.github.io/Flow/sitemap.xml` | 200; 16 `<loc>` URLs, each contains `/Flow/` once, extensionless, canonical-aligned |
+| `https://kamransethi.github.io/Flow/` | 200; contains exact `<meta name="google-site-verification" content="5rgalADCgoumRJycCzCCaBg8PsuD6pjJSmER9DIwo_4">`; no GoatCounter script; no `raw.githubusercontent.com`; per-page OG/Twitter title/description, on-site `og-image.png` (1200x630), canonical `https://kamransethi.github.io/Flow/`, `SoftwareApplication` JSON-LD |
+| `https://kamransethi.github.io/Flow/og-image.png` | 200 |
+| `https://kamransethi.github.io/Flow/docs/writing/writing` | 200; title `Markdown Editor for VS Code: Writing Guide \| Flow`; canonical `https://kamransethi.github.io/Flow/docs/writing/writing`; exact GSC meta present |
+| `https://kamransethi.github.io/Flow/docs/writing/writing.html` | 200 (extensionless and `.html` both served) |
+| `https://kamransethi.github.io/Flow/docs/reference/website-privacy` | 200 (unlinked draft) |
+
+GoatCounter remains off: `GOATCOUNTER_CODE` is empty, no account/password was created, and no GoatCounter script is emitted. Search Console verification meta is live; owner still needs to click Verify in Search Console.
