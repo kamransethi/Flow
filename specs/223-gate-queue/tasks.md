@@ -15,5 +15,5 @@
 - [x] T006 Add and run failure-injection tests: step failure release, release failure, corrupt/unwritable queue, dead holder/waiter, wrong token, env-token no bypass, deterministic SIGINT/abort ticket cleanup (FR-007, AC-006)
 - [x] T007 Run focused harness tests and record exact commands/results (FR-008, AC-001, AC-002, AC-003, AC-004, AC-005, AC-006, AC-007)
 - [x] T008 Run `lint:docs`, `lint:specs`, `lint:adr-catalog`, `lint:all`, mandatory `flow-review` and record results in `review.md` (FR-008, FR-009, AC-007, AC-008)
-- [ ] T009 Run full `npm run gate` on committed HEAD and record results (FR-008, AC-007)
-- [ ] T010 Write handoff/feedback fragments, check all tasks/checklist, set Status, finish Phase 2 alone preserving local commits, record cost.md (FR-009, AC-008)
+- [x] T009 Run full `npm run gate` on committed HEAD and record results (FR-008, AC-007)
+- [x] T010 Write handoff/feedback fragments, check all tasks/checklist, set Status, finish Phase 2 alone preserving local commits, record cost.md (FR-009, AC-008)

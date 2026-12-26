@@ -1,6 +1,6 @@
 # Review — spec 223 gate-queue
 
-- **Scope**: branch `gate-queue` against base `develop` `bd49485` (reviewed implementation commit `deae33e`, plus bounded fix pass for the review findings).
+- **Scope**: branch `gate-queue` against base `develop` `bd49485` (reviewed implementation commit `deae33e`, plus bounded fix pass `65f876f` and deterministic test timing fix `fb72ee0`).
 - **Reviewer**: independent read-only general subagent (bounded ~35 calls); no edits or nested agents.
 - **Files inspected**: `harness/bin/gate.js`, `harness/bin/finish-feature.js`, `harness/lib/finishFeature.js`, `harness/lib/lifecycleQueue.js`, `harness/tests/gate.test.ts`, `harness/tests/gateQueueIntegration.test.ts`, queue test helpers, `harness/tests/finishFeature.test.ts`, `harness/tests/lifecycleQueue.test.ts`, `harness/tests/waveRunner.test.ts`, `docs/adr/0038-finish-queue.md` (+ generated index/catalog), `harness/README.md`, `harness/docs/WORKFLOW.md`, `harness/HARNESS.md`, `specs/223-gate-queue/*`.
 
@@ -24,7 +24,7 @@ No critical/high findings. No stale sync `finishFeature`/`gate`/`lifecycleQueue`
 - Failure-injection evidence: step failure releases the queue; release failure makes gate return failure; corrupt owner, unwritable queue path and wrong token all return failure with zero steps run; env `FLOW_LIFECYCLE_QUEUE_TOKEN` and a `--no-queue` CLI flag do not bypass; `SIGINT`/`SIGTERM` waiting remove the ticket and exit 130/143; a running-step signal releases after the step and exits 143; existing lifecycleQueue tests still cover dead holder/waiter reclaim, live-holder protection, corrupt/unknown PID fail closed and token-checked release.
 - Docs/ADR: `lint:docs` OK (275 files), `lint:specs` OK (44 specs), `lint:adr-catalog` up to date (38 ADRs).
 - `npm run lint:all` — passed after the review fix pass (typecheck, eslint, css/tokens, ADR catalog, arch/cycles/contracts/commands, docs/specs/acceptance, untracked/encoding, dead-code).
-- Full `npm run gate` — pending on the committed implementation HEAD; results appended below before finish.
+- Full `npm run gate` on commit `fb72ee0` — passed all levels: `build:debug` 27.8s, `lint:all` 24.0s, `test` 78.4s (849 suites / 9377 tests, 1 skipped suite / 40 skipped tests, 3 todo), `test:playwright:smoke` 128.4s, `test:e2e:smoke` 189.9s; HEAD stamped. Log: `C:\Users\DK\AppData\Local\Temp\flow-gate-gate-queue.log`. The first full-gate run on `65f876f` exposed a timing-sensitive same-branch gate contention test under full Jest load; fixed by releasing the first gate and triggering waiter signals through files in `fb72ee0`, then the full gate passed. After this doc-only evidence commit, `feature:finish` reruns the gate on the final HEAD before merging.
 
 ## Residual risk
 
