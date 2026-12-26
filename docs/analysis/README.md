@@ -11,6 +11,8 @@ nothing here is a rule until it graduates into `AGENTS.md` or
 | [self-healing-harness-analysis.md](self-healing-harness-analysis.md) | What ways exist, what the example session actually proved, and the honest viability verdict |
 | [self-healing-harness-plan.md](self-healing-harness-plan.md) | What to do, in what order, what it costs, and what to refuse to build |
 | [seo-analytics-and-growth.md](seo-analytics-and-growth.md) | What SEO, analytics and free-growth work exists, what is measured, and what to do next |
+| [phase-1-growth-status.md](phase-1-growth-status.md) | What Phase 1 applied live on GitHub, what is draft/spec only, decisions awaiting Kamran, and next steps |
+| [obsidian-alternative-in-vs-code-guide-draft.md](obsidian-alternative-in-vs-code-guide-draft.md) | Internal review draft of the first SEO comparison guide, with link and indexing plans |
 
 The self-healing harness analysis and plan (2026-12-24) were written after
 mining session `ses_d5badd0afffdH3Kt7YEFzd9w3D`

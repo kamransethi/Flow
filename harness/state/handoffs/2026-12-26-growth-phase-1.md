@@ -1,0 +1,6 @@
+# 2026-12-26 — Growth Phase 1
+
+- Applied reversible GitHub metadata on `kamransethi/Flow`: new About description (`Visual Markdown & knowledge workspace for VS Code — Office files, diagrams, graph, agents, plain Markdown in Git`), homepage already matched, topics 10 → 17 (added `knowledge-base`, `wikilinks`, `excalidraw`, `git`, `documentation`, `note-taking`, `ai-agents`, kept accurate `vscode`; omitted `obsidian-alternative` as not honest for a VS Code-only extension). No social preview upload, Discussions/release changes, icon replacement, publish, post or docs deploy.
+- Landed internal artifacts: `docs/analysis/phase-1-growth-status.md` (before/after metadata, applied vs draft-only, decisions, next steps), `docs/analysis/obsidian-alternative-in-vs-code-guide-draft.md` (guide preview with SEO proposal, honest comparison, link/indexing plan, Obsidian recheck markers), and index rows in `docs/analysis/README.md`.
+- Prepared Tier 1 listing spec `specs/227-tier1-listing-fix/spec.md` (Draft, blocked on six owner decisions) with plan/tasks/checklist; no README/package/icon changes. Spec 228 holds this record; gate/finish evidence in the session report and cost row.
+- No secrets handled; `CREDENTIALS.env` never read.

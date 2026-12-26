@@ -1,0 +1,1 @@
+| 2026-12-26 | specs/228-growth-phase-1 | None: the record workflow worked smoothly; GitHub metadata edits via REST/gh were clean and reversible, and the fact-check matched repo claims without corrections. | None |
