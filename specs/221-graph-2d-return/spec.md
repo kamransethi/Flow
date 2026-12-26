@@ -318,5 +318,6 @@ the open force layout and label-pill strategy replacing the cluster layout.
 | `specs/221-graph-2d-return/flow-repo-samples/prototype-a-flow-repo.html` | Variant A on the Flow repo docs vault. |
 | `specs/221-graph-2d-return/flow-repo-samples/prototype-b-flow-repo.html` | Variant B on the Flow repo docs vault. |
 | `specs/221-graph-2d-return/flow-repo-samples/prototype-c-flow-repo.html` | Variant C on the Flow repo docs vault. |
+| `specs/221-graph-2d-return/flow-repo-samples/foam-reference.html` | Exact upstream Foam `foam-graph` component on the same Flow repo docs vault (reference baseline). |
 | `specs/221-graph-2d-return/acceptance/graph-2d-return.frames.json` | Extracted frame manifest. |
 | `specs/221-graph-2d-return/acceptance/graph-2d-return.md` | Frame acceptance checklist (all rows `todo`). |

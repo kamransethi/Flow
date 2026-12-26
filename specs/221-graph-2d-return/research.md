@@ -34,6 +34,17 @@ versions (v0.14–v0.26) built on `force-graph` and d3-force.
   data delta in place so existing nodes keep their positions and reshape
   smoothly rather than relaying out from scratch.
 
+## Exact Foam reference
+
+`flow-repo-samples/foam-reference.html` is Foam's own shipped graph webview
+(`@foam/graph-view` 0.40.0, built from the upstream repository at
+`foambubble/foam`, `main.js` and `main.css` inlined) fed the exact same graph
+data: 101 nodes (93 notes, 7 tag nodes, 1 placeholder) and 280 links, with
+VS Code Dark+ theme variables and default Foam settings. It is the baseline
+showing what Foam users see today alongside variants A, B and C. A small mock
+`acquireVsCodeApi` stands in for the VS Code host and posts the graph/style
+messages the extension sends.
+
 ## What the 2D prototypes borrow
 
 All three prototypes in this spec (`spec.md`) now share:

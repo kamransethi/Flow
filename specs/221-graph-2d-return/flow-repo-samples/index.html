@@ -39,7 +39,7 @@
         <h1>2D direction round — real Flow repo docs vault</h1>
       </header>
       <p class="intro">
-        Three standalone prototypes of the 2D Knowledge Graph using the earlier <strong>force-graph</strong> library, now fed the Flow repo&rsquo;s own docs vault (93 notes, 7 derived topic tags, 1 broken link as a missing note) with the same panel shell. Each differs in layout, entrance choreography and focus behaviour. Open a prototype in its own window, press <strong>Replay entrance</strong> in the bottom-left strip to watch the opening again, hover a node for neighbourhood focus, and click any node to focus it. Pick the letter to take forward.
+        Three standalone prototypes of the 2D Knowledge Graph using the earlier <strong>force-graph</strong> library, fed the Flow repo&rsquo;s own docs vault (93 notes, 7 derived topic tags, 1 broken link as a missing note), plus the exact upstream Foam graph component on the same vault as a reference. Each prototype differs in layout, entrance choreography and focus behaviour. Open a prototype in its own window, press <strong>Replay entrance</strong> in the bottom-left strip to watch the opening again, hover a node for neighbourhood focus, and click any node to focus it. Pick the letter to take forward.
       </p>
       <section class="card" data-screen="2d-variant-a" aria-label="Constellation Bloom">
         <div class="card-head">
@@ -73,6 +73,17 @@
         </div>
         <p class="card-hook">No cluster pull: an open, generously spaced force layout with the clearest labels of the three — 13px label pills that stay crisp at any zoom. The entrance starts from a tight aligned grid under a 1.6× camera, sweeps the nodes out diagonally to the atlas layout, pulls back to fit, then fades the pills in. Focus frames the note and its neighbours with more room and gentler curvatures.</p>
         <iframe src="prototype-c-flow-repo.html" title="Live preview of prototype C — Reading Atlas" loading="lazy"></iframe>
+      </section>
+      <section class="card" data-screen="2d-foam-reference" aria-label="Foam reference">
+        <div class="card-head">
+          <div>
+            <h2>Foam reference — exact upstream component</h2>
+            <p class="card-sum">Unmodified @foam/graph-view 0.40.0 webview (force-graph + Lit control panel) — what Foam users see today</p>
+          </div>
+          <a class="open-link" href="foam-reference.html" target="_blank" rel="noopener" title="Open the Foam reference in a full window">Open Foam reference</a>
+        </div>
+        <p class="card-hook">The same 93 notes, 7 tags and 1 missing note fed into Foam&rsquo;s own shipped graph component (built from foambubble/foam at the cloned commit, VS Code Dark+ theme variables, default settings). Use it as the baseline: hover a node for Foam&rsquo;s neighbourhood dimming, drag to feel its force simulation, and compare its control panel, labels and colouring against A, B and C.</p>
+        <iframe src="foam-reference.html" title="Live preview of the upstream Foam graph reference" loading="lazy"></iframe>
       </section>
     </div>
   </body>
