@@ -1,0 +1,1 @@
+| 2026-12-26 | specs/225-docs-seo-analytics | None: the spec process and docs build worked smoothly; VitePress `sitemap` + `cleanUrls` + `transformHead` covered the audit without new dependencies. | None |

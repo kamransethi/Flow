@@ -1,0 +1,48 @@
+# Verification — docs-seo-analytics
+
+Date: 2026-12-26
+Branch/worktree: `docs-seo-analytics` (`.opencode/worktrees/docs-seo-analytics`, base `develop` `ec6b414`)
+Owner approval: Kamran, 2026-12-26 — free stack Google Search Console + GoatCounter; technical foundation only.
+
+## Fact-check of audit findings against code
+
+| # | Finding | Fact-check result |
+| --- | --- | --- |
+| 1 | No `sitemap.xml` (404) | Confirmed: `docs/site/.vitepress/config.mts` had no `sitemap`; live `/Flow/sitemap.xml` returned 404. `release-docs.yml` already has `fetch-depth: 0` (no workflow change needed). |
+| 2 | Same 265-char global description on all 15 pages; frontmatter only reached `og:description` | Confirmed: global `SITE_DESCRIPTION` was 265 chars, `head` emitted one `meta name="description"`, and `transformHead` only set `og:description`. |
+| 3 | Generic titles/H1s ("Writing \| Flow") | Confirmed: pages had no frontmatter `title` and generic H1s; homepage `og:title` also got a duplicate `\| Flow` suffix. |
+| 4 | Canonical absolute URLs incl `/Flow/` | Partially present: canonical existed and was extensionless, but internal links and built files used `.html` (`cleanUrls` off). Live GitHub Pages returned 200 for both `/Flow/docs/writing/writing` and `/Flow/docs/writing/writing.html`. |
+| 5 | OG/Twitter global only; mutable `develop` raw image | Confirmed: `og:image`/`twitter:image` pointed at `raw.githubusercontent.com/.../develop/.../hero.webp`; no image width/height/alt/type; Twitter title/description were global. |
+| 6 | No JSON-LD | Confirmed: no `application/ld+json` in built HTML; no visible FAQ exists. |
+| 7 | Install links hidden behind tab state | Confirmed: only the active Marketplace tab rendered in SSR; Open VSX was not in the homepage SSR HTML; get-started Marketplace mention was plain text. |
+| 8 | Internal linking and image alt | Confirmed: cross-links existed in "Next steps"; content images already had descriptive alt text. Added a few in-body links; no alt gaps found (decorative logo/favicon use `alt=""`). |
+| 9 | Analytics-ready hooks | Confirmed absent; added empty constants, production-only head injection, SSR install data attributes and guarded click helper. |
+| 10 | Privacy note | Confirmed absent; added unlinked draft page. |
+| 11 | Robots | Confirmed no `robots.txt`; deliberately not added (see below). |
+
+## Implementation notes
+
+- `cleanUrls: true` aligns internal links, canonical and sitemap on extensionless URLs. GitHub Pages serves the built `.html` files at extensionless paths; `.html` paths also still return 200 (tested live before deploy).
+- `sitemap: { hostname: 'https://kamransethi.github.io/Flow/' }` emits 16 URLs, each containing `/Flow/` once, extensionless and canonical-aligned. `lastUpdated: true` supplies `lastmod` from git history; `release-docs.yml` already uses `fetch-depth: 0`.
+- Per-page frontmatter `title`/`description` drive `<title>`, meta description, `og:title`/`og:description`, `twitter:title`/`twitter:description`, canonical and JSON-LD. Global default description is 136 chars; all page descriptions are ≤160 chars.
+- OG/Twitter image is on-site `https://kamransethi.github.io/Flow/og-image.png` (1200x630 PNG generated from `docs/site/public/landing/hero.webp` with a dark overlay and title text). Width, height, type and alt are emitted; no `raw.githubusercontent.com` URL remains.
+- JSON-LD: `SoftwareApplication` on the homepage (name, `DeveloperApplication`, macOS/Windows/Linux, free `Offer` price 0 USD, GitHub latest release `downloadUrl`, AGPL-3.0 licence, `softwareRequirements` VS Code 1.95+, `sameAs` GitHub/Marketplace/Open VSX; no ratings). Docs pages emit `BreadcrumbList` + `TechArticle`; no `FAQPage` because no visible FAQ exists.
+- SSR install links: homepage `#download` now has a visible "Direct links" row with Marketplace, Open VSX, GitHub repository and `.vsix` anchors plus `data-goatcounter-event` attributes; the active install button also carries a data attribute. Get-started Marketplace mention is a link.
+- Analytics constants in `docs/site/.vitepress/config.mts`: `GOOGLE_SITE_VERIFICATION = ''` and `GOATCOUNTER_CODE = ''`. Head entries are added only when non-empty and only when `command === 'build'` (dev/preview never emit them). `theme/index.ts` listens for `[data-goatcounter-event]` clicks and calls `window.goatcounter?.count?.({ path: 'event:<name>', title, event: true })`; without the script it is a no-op.
+- Privacy draft: `docs/site/07.reference/03.website-privacy.md` builds at `/Flow/docs/reference/website-privacy`. It is **not** linked in nav, sidebar or footer. Wording is conditional ("Analytics runs only when a site code is configured. When enabled, ...") and names cookieless aggregate counting, no cookies/personal data/sale/ads, GitHub Pages hosting and opt-out by blocking. **Owner placement decision:** keep unlinked until analytics is enabled, then decide whether to link it from the footer or the Settings & privacy page.
+- Robots: no `/Flow/robots.txt` was added. Crawlers read `https://kamransethi.github.io/robots.txt` (host root), not a project-subpath file, so a `/Flow/robots.txt` would have no effect. **Owner decision:** if crawl directives are needed, add a root user-site `robots.txt` or move to a custom domain; both are out of scope here.
+- Hero lines/reduced-motion: `FlowHome.vue` changes are limited to the install section markup/CSS and data attributes; the hero SVG, keyframes and reduced-motion rules are unchanged.
+
+## Pre-gate checks
+
+| Check | Result |
+| --- | --- |
+| `npm run docs:build` | Pass (Vitepress build complete, sitemap generated) |
+| Built-site assertion script (all 16 pages + sitemap + JSON-LD + SSR links + alt + no placeholder tracking) | Pass: 16 pages, 16 sitemap URLs; unique titles/descriptions/canonicals; all descriptions ≤160; canonical == `og:url`; OG/Twitter match per page; on-site 1200x630 OG image; homepage `SoftwareApplication`; docs `BreadcrumbList` + `TechArticle`; no `google-site-verification` meta; no GoatCounter script; no `raw.githubusercontent.com`; no `.html` internal links; no `robots.txt` |
+| Built HTML sample (home + writing + get-started + website-privacy) | Inspected: per-page title/meta/canonical/OG/Twitter/JSON-LD; homepage SSR install anchors present; get-started Marketplace link present |
+| Live GitHub Pages before deploy | `/Flow/docs/writing/writing` 200, `/Flow/docs/writing/writing.html` 200, `/Flow/sitemap.xml` 404 (expected before deploy) |
+| `npm run lint:docs` / `npm run lint:specs` | Pending final run before commit |
+
+## Live verification (post-deploy)
+
+Pending: merge/push `develop`, run `release-docs` workflow_dispatch, then record sitemap 200 and homepage meta checks here.

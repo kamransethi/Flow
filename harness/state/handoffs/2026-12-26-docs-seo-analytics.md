@@ -1,0 +1,7 @@
+# 2026-12-26 — Docs SEO + analytics foundation (spec 225)
+
+- Implemented technical SEO foundation in `docs/site/.vitepress/config.mts`: VitePress sitemap with hostname `https://kamransethi.github.io/Flow/`, `cleanUrls: true`, per-page frontmatter titles/descriptions driving meta/OG/Twitter/canonical, truthful `SoftwareApplication` homepage JSON-LD and `BreadcrumbList`/`TechArticle` docs JSON-LD, and on-site 1200x630 `docs/site/public/og-image.png`.
+- Added empty `GOOGLE_SITE_VERIFICATION` / `GOATCOUNTER_CODE` constants with production-only head injection; SSR Marketplace/Open VSX/GitHub install links + `data-goatcounter-event` attributes in `FlowHome.vue`; guarded click helper in `theme/index.ts` that no-ops without `window.goatcounter`.
+- Updated all docs pages with unique keyword titles/H1s/descriptions ≤160 chars, descriptive in-body cross-links, get-started Marketplace link; added unlinked website privacy draft at `docs/site/07.reference/03.website-privacy.md` (owner placement decision noted in verification). No `/Flow/robots.txt`; host-root limitation documented.
+- Verified `docs:build` + 16-page built HTML/sitemap assertions; hero lines/reduced-motion untouched. Details and evidence: `specs/225-docs-seo-analytics/verification.md`.
+- Next: commit, run `npm run gate` (full tier), `npm run feature:finish -- --spec specs/225-docs-seo-analytics`, deploy docs via `release-docs` workflow_dispatch, live-verify sitemap/meta, then update verification.md and mark spec Implemented.

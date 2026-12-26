@@ -4,6 +4,33 @@ import FlowHome from "./FlowHome.vue";
 import DocsHome from "./DocsHome.vue";
 import "./custom.css";
 
+type GoatCounter = {
+  count?: (options: { path: string; title?: string; event?: boolean }) => void;
+};
+
+declare global {
+  interface Window {
+    goatcounter?: GoatCounter;
+  }
+}
+
+// Install clicks are only counted when the owner has configured GoatCounter;
+// without the script window.goatcounter is undefined and this is a no-op.
+function enableInstallEvents(): void {
+  document.addEventListener("click", (event) => {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    const el = target.closest<HTMLElement>("[data-goatcounter-event]");
+    const name = el?.dataset.goatcounterEvent;
+    if (!name) return;
+    window.goatcounter?.count?.({
+      path: `event:${name}`,
+      title: name,
+      event: true,
+    });
+  });
+}
+
 // Clicking a screenshot in the docs opens it full size in a lightbox.
 function enableLightbox(): void {
   document.addEventListener("click", (event) => {
@@ -34,6 +61,9 @@ export default {
   enhanceApp({ app }) {
     app.component("FlowHome", FlowHome);
     app.component("DocsHome", DocsHome);
-    if (typeof document !== "undefined") enableLightbox();
+    if (typeof document !== "undefined") {
+      enableLightbox();
+      enableInstallEvents();
+    }
   },
 } satisfies Theme;

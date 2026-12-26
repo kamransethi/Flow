@@ -1,11 +1,11 @@
 ---
-title: Releases
-description: Flow releases, downloads and update notes.
+title: "Flow Releases and VSIX Downloads"
+description: "Download Flow releases, the latest .vsix, installation guide and update notes for the Flow Markdown editor for VS Code."
 ---
 
-# Releases
+# Flow releases and downloads
 
-Flow releases, downloadable `.vsix` files and release notes are on [GitHub Releases](https://github.com/kamransethi/Flow/releases).
+Flow releases, downloadable `.vsix` files and release notes are on [GitHub Releases](https://github.com/kamransethi/Flow/releases). Read the [Flow documentation](/docs/) for setup and feature guides.
 
 - [Download the latest `.vsix`](/downloads/latest.vsix)
 - [Installation guide](/docs/start/get-started#install)

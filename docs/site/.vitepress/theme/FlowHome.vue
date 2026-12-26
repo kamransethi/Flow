@@ -579,6 +579,7 @@ const docs = [
                 :target="activeInstall().primary.external ? '_blank' : undefined"
                 :rel="activeInstall().primary.external ? 'noreferrer' : undefined"
                 :download="activeInstall().primary.download || undefined"
+                :data-goatcounter-event="`install-${activeInstall().id}`"
               >
                 {{ activeInstall().primary.label }}
               </a>
@@ -599,6 +600,36 @@ const docs = [
           </div>
         </div>
       </div>
+      <p class="fx-dl-routes">
+        <span>Direct links:</span>
+        <a
+          :href="LINKS.marketplace"
+          target="_blank"
+          rel="noreferrer"
+          data-goatcounter-event="install-marketplace"
+          >VS Code Marketplace</a
+        >
+        <a
+          :href="LINKS.openVsx"
+          target="_blank"
+          rel="noreferrer"
+          data-goatcounter-event="install-openvsx"
+          >Open VSX</a
+        >
+        <a
+          :href="LINKS.github"
+          target="_blank"
+          rel="noreferrer"
+          data-goatcounter-event="install-github"
+          >GitHub repository</a
+        >
+        <a
+          :href="page('/downloads/latest.vsix')"
+          download
+          data-goatcounter-event="install-vsix"
+          >Download .vsix</a
+        >
+      </p>
       <p class="fx-dl-foot">
         <a :href="page('/releases/')">All releases</a>
         <span aria-hidden="true">·</span>
@@ -1566,7 +1597,8 @@ const docs = [
 .fx-dl-detail > .fx-dl-note:first-child {
   margin-top: 0;
 }
-.fx-dl-foot {
+.fx-dl-foot,
+.fx-dl-routes {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
@@ -1575,11 +1607,17 @@ const docs = [
   font-size: 13.5px;
   color: var(--muted);
 }
-.fx-dl-foot a {
+.fx-dl-routes {
+  margin-top: 14px;
+  font-size: 13px;
+}
+.fx-dl-foot a,
+.fx-dl-routes a {
   font-weight: 500;
   color: var(--blue-bright);
 }
-.fx-dl-foot a:hover {
+.fx-dl-foot a:hover,
+.fx-dl-routes a:hover {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
