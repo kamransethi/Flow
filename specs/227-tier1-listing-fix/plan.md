@@ -1,14 +1,15 @@
 # Implementation Plan: tier1-listing-fix
 
 Spec: `specs/227-tier1-listing-fix/spec.md`
-Status: Draft, blocked on the six owner decisions in the spec.
+Status: Draft, blocked on the five remaining owner decisions in the spec; icon C direction resolved 2026-12-26.
 
 ## Approach
 
-1. Record the owner's answers to the decisions gate (display name, entity/
-   copyright/provenance owner, icon direction, CLI/MCP ship-or-strip,
-   comparison-table comfort, listing fields) in the spec or a verification
-   note. Do not edit implementation files before this.
+1. Record the owner's answers to the remaining decisions gate (display name,
+   entity/copyright/provenance owner, CLI/MCP ship-or-strip, comparison-table
+   comfort, listing fields) in the spec or a verification note; icon direction
+   is resolved (Icon C — Knowledge wave, 2026-12-26). Do not edit
+   implementation files before the five remaining answers.
 2. README: move install links and a 2-minute try above the feature overview,
    keep the contents list accurate, replace feature claims with claims true
    of the published build, add the approved dated comparison if approved, and
@@ -19,7 +20,7 @@ Status: Draft, blocked on the six owner decisions in the spec.
 4. Provenance and hygiene: update `THIRD_PARTY_LICENSES.md` and/or
    `LICENSE.md` per owner/legal decision, align `SECURITY.md`, fix the chat
    participant mention, replace/compress `media/readme/graph.gif` if approved;
-   leave `icon.png` to the separate icon track unless explicitly folded in.
+   replace `icon.png` with the approved Icon C asset per the patch plan below.
 5. Checks: manifest assertions, README link/media check, clean-profile
    install smoke, gate. Then release and publish to Marketplace and Open VSX
    only with explicit approval, and verify live listings and record evidence.
@@ -39,6 +40,31 @@ checks plus clean-profile VS Code install smoke and live registry
 verification. No unit-test layer is needed for copy/metadata, but the gate
 still runs per `harness/config/validation.json`.
 
+## Icon replacement patch plan
+
+Not applied yet: packaged `icon.png` stays unchanged until Tier 1
+implementation is approved.
+
+- **Source and sizes**: replace root `icon.png` with
+  `specs/227-tier1-listing-fix/assets/flow-icon-c-1024.png` (1024×1024,
+  square, RGBA); keep the `package.json` `"icon": "icon.png"` path unchanged.
+  The same folder also holds the 512/256/128/64/32 exports
+  (`flow-icon-c-512.png`, `flow-icon-c-256.png`, `flow-icon-c-128.png`,
+  `flow-icon-c-64.png`, `flow-icon-c-32.png`) and `preview-sheet.png`.
+  Regenerate all assets with
+  `python specs/227-tier1-listing-fix/assets/make_production.py` (Pillow;
+  font fallback affects only preview/social text, not the icon master).
+- **Validation**: square 1024×1024; legible at actual 32px on dark and light
+  listing backgrounds via `specs/227-tier1-listing-fix/assets/preview-sheet.png`;
+  `npm run package:smoke` / `vsce` package check confirms the VSIX contains the
+  new `icon.png`; clean-profile install smoke per FR-010/AC-010 (install the
+  VSIX in a clean VS Code profile, open a Markdown file, run the feature tour,
+  check export/open paths); then live listing verification after the approved
+  release publish.
+- **Social-preview draft**: `specs/227-tier1-listing-fix/assets/github-social-preview-1280x640.png`
+  (1280×640, Icon C + promise line) is a draft awaiting Kamran approval; no
+  upload without that approval.
+
 ## Risks
 
 - Publishing stale claims or provenance wording has legal/trust impact; the
@@ -52,5 +78,6 @@ still runs per `harness/config/validation.json`.
 
 ## Out of scope
 
-- Phase 1 implementation; icon redesign; social preview upload; demo
-  script/video; public posts; docs-site deploy; secrets.
+- Phase 1 implementation; further icon redesign; packaged `icon.png`
+  replacement before listing-fix implementation approval; social preview
+  upload; demo script/video; public posts; docs-site deploy; secrets.
