@@ -15,11 +15,13 @@
 | low      | `lifecycleQueue.defaultIsAlive` treated any `process.kill` error other than `EPERM` as dead.                                                                                            | Fixed: only `ESRCH` is dead and `EPERM` is alive; unexpected liveness errors throw and fail closed.                                                                              |
 | low      | The internal ownership token env var could be inherited by gate/test descendants.                                                                                                       | Fixed: `finish-feature` deletes `FLOW_LIFECYCLE_QUEUE_TOKEN` after reading it when not injected by a test.                                                                       |
 
-## Tests run
+## Tests run and evidence
 
-- Focused harness tests: `npm test -- harness/tests/lifecycleQueue.test.ts harness/tests/lifecycleQueueProcess.test.ts harness/tests/finishQueueIntegration.test.ts harness/tests/waveRunner.test.ts harness/tests/wavePush.test.ts harness/tests/finishFeature.test.ts harness/tests/waveCli.test.ts` — see final task/evidence record for pass counts after the fix pass.
-- `npm run lint:all` — passed before review; re-run after fixes and before gate.
-- Full gate and stamp: recorded after final commit; see `tasks.md`.
+- Focused harness tests: `npm test -- harness/tests/lifecycleQueue.test.ts harness/tests/lifecycleQueueProcess.test.ts harness/tests/finishQueueIntegration.test.ts harness/tests/waveRunner.test.ts harness/tests/wavePush.test.ts harness/tests/finishFeature.test.ts harness/tests/waveCli.test.ts` — **7 suites passed, 76 tests passed** after the fix pass.
+- Real-process concurrency evidence (`harness/tests/lifecycleQueueProcess.test.ts`): 4 Node children contended on one queue with staggered ticket creation; acquired order `w1,w2,w3,w4` (FIFO); swept intervals **max concurrency = 1**; every child exited 0. Unit/integration tests additionally prove FIFO ticket ordering, non-overlapping finish intervals, and the second finish revalidating the base after waiting.
+- `npm run lint:all` — passed after the fix pass (typecheck, eslint, css/tokens, ADR catalog, arch/cycles/contracts/commands, docs/specs/acceptance, untracked/encoding, dead-code).
+- Full `npm run gate` on commit `f2767ae` — passed all levels: `build:debug` 28.1s, `lint:all` 25.4s, `test` 95.0s, `test:playwright:smoke` 122.7s, `test:e2e:smoke` 160.1s; HEAD stamped. Log: `C:\Users\DK\AppData\Local\Temp\flow-gate-finish-queue.log`.
+- After the final doc-only task/evidence commit, `feature:finish` runs the queued finish (and the documentation-tier gate stamp if needed), merges and pushes alone.
 
 ## Residual risk
 
