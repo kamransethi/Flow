@@ -19,6 +19,10 @@ const path = require("path");
 const { spawn, spawnSync } = require("child_process");
 const { git } = require("./worktreeCleanup");
 const queue = require("./waveQueue");
+const {
+  createLifecycleQueue,
+  resolveQueueDir,
+} = require("./lifecycleQueue");
 
 function errorText(err) {
   return err instanceof Error ? err.message : String(err);
@@ -55,50 +59,26 @@ function isAlive(pid) {
   }
 }
 
-/** One wave-chain command at a time, with stale locks from dead processes reclaimed. */
-async function withQueueLock(main, fn) {
-  const file = path.join(main, "tmp", "wave-chain.lock");
-  fs.mkdirSync(path.dirname(file), { recursive: true });
-  const acquire = () => {
-    try {
-      const fd = fs.openSync(file, "wx");
-      fs.writeSync(
-        fd,
-        JSON.stringify({ pid: process.pid, at: new Date().toISOString() }),
-      );
-      fs.closeSync(fd);
-      return true;
-    } catch (err) {
-      if (err && err.code === "EEXIST") return false;
-      throw err;
-    }
-  };
-  if (!acquire()) {
-    let holder = null;
-    try {
-      holder = JSON.parse(fs.readFileSync(file, "utf8"));
-    } catch {
-      // unreadable lock is treated as stale
-    }
-    if (holder && isAlive(holder.pid)) {
-      throw new Error(
-        `Another wave chain command is running (pid ${holder.pid}); wait for it to finish.`,
-      );
-    }
-    fs.rmSync(file, { force: true });
-    if (!acquire()) {
-      throw new Error(`Could not take the wave chain lock at ${file}.`);
-    }
-  }
+/** One lifecycle command at a time through the shared FIFO finish queue. */
+async function withLifecycleQueue(
+  main,
+  { branch = "wave-chain", base = "develop", worktree = main, command = "wave:finish" } = {},
+  fn,
+) {
+  const lifecycle = createLifecycleQueue({
+    queueDir: resolveQueueDir(main),
+    log: (line) => console.log(`finish-queue: ${line}`),
+  });
+  const handle = await lifecycle.acquire({
+    branch,
+    base,
+    worktree,
+    command,
+  });
   try {
-    return await fn();
+    return await fn(handle.token);
   } finally {
-    try {
-      const holder = JSON.parse(fs.readFileSync(file, "utf8"));
-      if (holder.pid === process.pid) fs.rmSync(file, { force: true });
-    } catch {
-      // already released or replaced
-    }
+    await handle.release();
   }
 }
 
@@ -215,11 +195,14 @@ function spawnOpencode(opencodeBin, args, { cwd, logFile, env }) {
   });
 }
 
-function defaultFinish(main, wave) {
+function defaultFinish(main, wave, queueToken) {
   const script = path.join(__dirname, "..", "bin", "finish-feature.js");
   const result = spawnSync(process.execPath, [script, wave.branch, "--no-push"], {
     cwd: main,
     stdio: "inherit",
+    env: queueToken
+      ? { ...process.env, FLOW_LIFECYCLE_QUEUE_TOKEN: queueToken }
+      : process.env,
   });
   if (result.error) {
     console.error(
@@ -403,6 +386,7 @@ async function runFinish({
   autoNext = true,
   maxWaves = null,
   noInstall = false,
+  queueToken,
   deps = {},
   now = () => new Date().toISOString(),
 }) {
@@ -426,7 +410,7 @@ async function runFinish({
   const logRel = wave.log || queue.waveLogRel(wave);
   let code = 1;
   try {
-    code = await finish(main, wave);
+    code = await finish(main, wave, queueToken);
   } catch (err) {
     log(`waves: finish-feature did not complete: ${errorText(err)}`);
     code = 1;
@@ -484,7 +468,7 @@ module.exports = {
   mainCheckout,
   isAlive,
   assertBaseCheckout,
-  withQueueLock,
+  withLifecycleQueue,
   findOpencode,
   defaultStartFeature,
   commitManifest,

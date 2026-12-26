@@ -19,7 +19,11 @@
 const { git } = require("../lib/worktreeCleanup");
 const { pushBranch } = require("../lib/gitPush");
 const queue = require("../lib/waveQueue");
-const { mainCheckout, withQueueLock, runFinish } = require("../lib/waveRunner");
+const {
+  mainCheckout,
+  withLifecycleQueue,
+  runFinish,
+} = require("../lib/waveRunner");
 
 const USAGE =
   "Usage: node harness/bin/wave-finish.js [<wave-id>] [--no-next] [--max-waves <n>] [--no-install]";
@@ -97,7 +101,7 @@ function resolveWaveId(
 }
 
 async function runWaveFinish(mainDir, opts, deps = {}) {
-  const lock = deps.withQueueLock || withQueueLock;
+  const lock = deps.withQueueLock || withLifecycleQueue;
   const finish = deps.runFinish || runFinish;
   const push = deps.push || pushBranch;
   const baseOf =
@@ -111,26 +115,45 @@ async function runWaveFinish(mainDir, opts, deps = {}) {
         process.env,
         deps.cwd || process.cwd(),
       ));
-  return lock(mainDir, async () => {
-    const waveId = resolveId();
-    const result = await finish({
-      main: mainDir,
-      waveId,
-      autoNext: opts.autoNext,
-      maxWaves: opts.maxWaves,
-      noInstall: opts.noInstall,
-    });
-    if (!result.ok) return 1;
-    const base = baseOf(mainDir);
-    try {
-      push(mainDir, base);
-      console.log(`Pushed ${base} to origin.`);
-    } catch (err) {
-      console.error(`wave:finish: push failed: ${err.message}`);
-      return 1;
-    }
-    return result.nextError ? 1 : 0;
-  });
+  const waveId = resolveId();
+  let branch = waveId;
+  let base = "develop";
+  try {
+    const manifest = queue.readManifest(mainDir);
+    branch = queue.findWave(manifest, waveId).branch;
+    base = manifest.base || "develop";
+  } catch {
+    // Injected test runs may not have a real checkout on disk.
+  }
+  return lock(
+    mainDir,
+    {
+      branch,
+      base,
+      worktree: deps.worktree || mainDir,
+      command: "wave:finish",
+    },
+    async (queueToken) => {
+      const result = await finish({
+        main: mainDir,
+        waveId,
+        autoNext: opts.autoNext,
+        maxWaves: opts.maxWaves,
+        noInstall: opts.noInstall,
+        queueToken,
+      });
+      if (!result.ok) return 1;
+      const pushBase = baseOf(mainDir);
+      try {
+        push(mainDir, pushBase);
+        console.log(`Pushed ${pushBase} to origin.`);
+      } catch (err) {
+        console.error(`wave:finish: push failed: ${err.message}`);
+        return 1;
+      }
+      return result.nextError ? 1 : 0;
+    },
+  );
 }
 
 async function main() {

@@ -42,8 +42,13 @@ describe("runChainNext push wiring", () => {
   it("pushes develop inside the queue lock after a successful run", async () => {
     const order: string[] = [];
     const code = await chain.runChainNext("/main", opts, {
-      withQueueLock: async (_main: string, fn: () => Promise<number>) => {
+      withQueueLock: async (
+        _main: string,
+        meta: { command?: string },
+        fn: () => Promise<number>,
+      ) => {
         order.push("lock-start");
+        expect(meta.command).toBe("wave:next");
         const result = await fn();
         order.push("lock-end");
         return result;
@@ -65,7 +70,11 @@ describe("runChainNext push wiring", () => {
     const push = jest.fn();
     await expect(
       chain.runChainNext("/main", opts, {
-        withQueueLock: async (_main: string, fn: () => Promise<number>) => fn(),
+        withQueueLock: async (
+          _main: string,
+          _meta: unknown,
+          fn: () => Promise<number>,
+        ) => fn(),
         runNext: async () => {
           throw new Error("launch failed");
         },
@@ -83,7 +92,11 @@ describe("runChainNext push wiring", () => {
       "/main",
       { ...opts, dryRun: true },
       {
-        withQueueLock: async (_main: string, fn: () => Promise<number>) => fn(),
+        withQueueLock: async (
+          _main: string,
+          _meta: unknown,
+          fn: () => Promise<number>,
+        ) => fn(),
         runNext: next,
         push,
         baseOf: () => "develop",
@@ -104,23 +117,44 @@ describe("runWaveFinish push wiring", () => {
   };
   const resolveWaveId = () => "wave-0";
 
-  it("pushes develop after a successful finish", async () => {
+  it("pushes develop after a successful finish and passes the queue token", async () => {
     const push = jest.fn();
+    const runFinish = jest.fn(async () => ({ ok: true, wave: {}, next: null }));
+    let metaSeen: Record<string, unknown> | null = null;
     const code = await finish.runWaveFinish("/main", opts, {
-      withQueueLock: async (_main: string, fn: () => Promise<number>) => fn(),
+      withQueueLock: async (
+        _main: string,
+        meta: Record<string, unknown>,
+        fn: (token: string) => Promise<number>,
+      ) => {
+        metaSeen = meta;
+        return fn("queue-token");
+      },
       resolveWaveId,
-      runFinish: async () => ({ ok: true, wave: {}, next: null }),
+      runFinish,
       push,
       baseOf: () => "develop",
     });
     expect(code).toBe(0);
     expect(push).toHaveBeenCalledWith("/main", "develop");
+    expect(metaSeen).toMatchObject({
+      branch: "wave-0",
+      base: "develop",
+      command: "wave:finish",
+    });
+    expect(runFinish).toHaveBeenCalledWith(
+      expect.objectContaining({ queueToken: "queue-token" }),
+    );
   });
 
   it("does not push when finish reports failure", async () => {
     const push = jest.fn();
     const code = await finish.runWaveFinish("/main", opts, {
-      withQueueLock: async (_main: string, fn: () => Promise<number>) => fn(),
+      withQueueLock: async (
+        _main: string,
+        _meta: unknown,
+        fn: () => Promise<number>,
+      ) => fn(),
       resolveWaveId,
       runFinish: async () => ({ ok: false, wave: {}, code: 1 }),
       push,
@@ -132,7 +166,11 @@ describe("runWaveFinish push wiring", () => {
 
   it("returns 1 when push fails after a successful finish", async () => {
     const code = await finish.runWaveFinish("/main", opts, {
-      withQueueLock: async (_main: string, fn: () => Promise<number>) => fn(),
+      withQueueLock: async (
+        _main: string,
+        _meta: unknown,
+        fn: () => Promise<number>,
+      ) => fn(),
       resolveWaveId,
       runFinish: async () => ({ ok: true, wave: {}, next: null }),
       push: () => {
@@ -146,7 +184,11 @@ describe("runWaveFinish push wiring", () => {
   it("pushes even when the next wave failed to start, but exits 1", async () => {
     const push = jest.fn();
     const code = await finish.runWaveFinish("/main", opts, {
-      withQueueLock: async (_main: string, fn: () => Promise<number>) => fn(),
+      withQueueLock: async (
+        _main: string,
+        _meta: unknown,
+        fn: () => Promise<number>,
+      ) => fn(),
       resolveWaveId,
       runFinish: async () => ({
         ok: true,

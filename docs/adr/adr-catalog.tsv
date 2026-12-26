@@ -36,3 +36,4 @@ id	title	status	date	path	amends	amendedBy	related
 0035	Assess First Spec Writing	active	2026-12-22	docs/adr/0035-assess-first-spec-writing.md	0009,0019,0029		0025
 0036	Three-mode theme: Daylight, Evening, Night	active	2026-12-22	docs/adr/0036-theme-modes.md			
 0037	CLI on PATH and stdio MCP adapter	active	2026-12-24	docs/adr/0037-cli-path-and-mcp.md	0016,0023		
+0038	Finish queue	active	2026-12-26	docs/adr/0038-finish-queue.md	0019		

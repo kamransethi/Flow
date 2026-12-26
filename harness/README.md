@@ -9,7 +9,7 @@ Everything that guides, constrains or records AI agent work on Flow lives here (
 | Start session | `npm run session:start` | Prints `state/STATE.md`, branch notes and the `state/feedback/` digest (recent rows, repeated check-ids as graduation candidates), then removes finished worktrees from earlier sessions |
 | Start feature | `npm run feature:start -- <name>` | Creates `.opencode/worktrees/<name>` from `develop`, records the owning spec (`--spec` or a matching spec folder), links or installs `node_modules`; then `cd` into it |
 | Gate | `npm run gate` | Runs the required validation levels for the changed paths (documentation tier for docs-only changes) into one log in `tmp/` and stamps the clean HEAD with results, tier and platform |
-| Finish | `npm run feature:finish` | Runs the gate if HEAD is unstamped, merges into `develop`, appends the cost row to the owning spec's `cost.md`, tests there and cleans up the worktree/branch |
+| Finish | `npm run feature:finish` | Waits in the repo-wide FIFO finish queue, runs the gate if HEAD is unstamped, merges into `develop`, appends the cost row to the owning spec's `cost.md`, tests there, cleans up the worktree/branch and pushes; queue state lives in `<git-common-dir>/flow-lifecycle-queue/v1/` (ADR 0038) |
 | Leave | `cd` to the main checkout | The finish already removed the directory |
 | End session | Write `state/handoffs/<date>-<branch>.md` on the branch; curate `state/STATE.md` on `develop` only when live Now/Next changes | Leaves the handoff the next session reads |
 
@@ -17,7 +17,7 @@ Flags, hook details and failure handling: `WORKFLOW.md § Branching and worktree
 
 ## Refactor wave chain
 
-Ordered architecture refactor waves and multi-phase spec phases live in `harness/config/waves.json`; an entry with a `tasks` list is a spec phase restricted to those task ids. They run one at a time in fresh worktrees through `npm run wave:next` / `npm run wave:finish -- <wave-id>` with `.opencode/agents/flow-wave.md` (ADR 0019), chained without the owner so a phase boundary never pauses the work. Commands, flags, statuses and failure handling: `WORKFLOW.md § Refactor wave chain`.
+Ordered architecture refactor waves and multi-phase spec phases live in `harness/config/waves.json`; an entry with a `tasks` list is a spec phase restricted to those task ids. They run one at a time in fresh worktrees through `npm run wave:next` / `npm run wave:finish -- <wave-id>` with `.opencode/agents/flow-wave.md` (ADR 0019), chained without the owner so a phase boundary never pauses the work. `wave:finish` holds the same repo-wide FIFO finish queue (`git-common-dir/flow-lifecycle-queue/v1/`, ADR 0038) through its child finish, manifest commit and push, and hands its random ownership token to the child; `wave:next` holds it only for the manifest/start/push critical section. Commands, flags, statuses and failure handling: `WORKFLOW.md § Refactor wave chain`.
 
 ## Layout
 
