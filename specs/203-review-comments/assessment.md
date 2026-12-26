@@ -92,7 +92,7 @@ state, and any second document model.
 - CLI: `src/cli/program.ts` (`COMMAND_FLAGS`), `src/cli/help.ts` (`HELP`,
   `COMMAND_HELP`), `src/cli/parseArgs.ts`, tested by
   `src/__tests__/cli/cli.test.ts`. Read commands print JSON; a missing
-  note prints `found: false` and exits 0.
+  note prints `found: false` and exits 1.
 - Agent-facing syntax: `SYNTAX_FEATURES` in
   `src/services/markdownSyntax/syntaxRegistry.ts` feeds the generated
   flow-markdown skill (`npm run generate:skills`) and the validate tool.
@@ -257,7 +257,7 @@ Output (LM tool result and CLI stdout share the shape):
   comment is a different comment.
 - `context` is truncated to 160 characters, a hint for orientation, not
   evidence.
-- Missing doc: `{ "found": false }` (CLI exits 0, like `flow doc`).
+- Missing doc: `{ "found": false }` (CLI exits 1, like `flow doc`).
   Ambiguous: `{ "found": false, "ambiguous": true, "matches": [...] }`.
 - CLI: `flow comments <note> [--limit n] [--offset n]`; limit defaults to
   50, offset 0, `total` counts before paging.

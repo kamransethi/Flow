@@ -76,7 +76,7 @@ inventory. This plan does not repeat them.
 - **CLI**: `comments` joins `COMMAND_FLAGS`
   (`{ values: ["limit", "offset"], booleans: [] }`), `HELP` and
   `COMMAND_HELP`; `program.ts` calls the same query. Read commands print
-  JSON; a missing note prints `found: false` with exit 0.
+  JSON; a missing note prints `found: false` with exit 1.
 - **Prompt**: `buildReviewHandoffPrompt(vaultRelativePath)` in
   `src/shared/reviewComments.ts` returns the fixed text; <!-- lint-docs-ignore --> nothing else
   constructs it.

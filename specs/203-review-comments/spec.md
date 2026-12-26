@@ -177,7 +177,7 @@ a clone and are invisible to workspace-unaware agents.
   matches. Package contributions are regenerated from the catalog.
 - **FR-009**: CLI command `flow comments <note> [--limit n] [--offset n]`
   prints the same JSON shape from the same query implementation, resolves
-  notes like `flow doc`, prints `found: false` with exit 0 for a missing
+  notes like `flow doc`, prints `found: false` with exit 1 for a missing
   note, and is listed in the CLI help.
 - **FR-010**: A pure builder produces the fixed, provider-neutral handoff
   prompt in [assessment.md](assessment.md), naming the document path.
@@ -244,7 +244,7 @@ a clone and are invisible to workspace-unaware agents.
   `found: false` for a missing doc and lists matches for an ambiguous
   one; regenerated contributions and the parity tests stay green.
 - **AC-008** (FR-009): The CLI test proves `flow comments <note>` prints
-  the same shape, honors paging, prints `found: false` with exit 0 for a
+  the same shape, honors paging, prints `found: false` with exit 1 for a
   missing note, and the help lists the command.
 - **AC-009** (FR-010): A unit test proves the prompt builder output equals
   the fixed text with the path substituted, and a browser test proves the
