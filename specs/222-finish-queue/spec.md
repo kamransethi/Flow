@@ -3,7 +3,7 @@
 **Spec**: `222-finish-queue`
 **Mockup**: `(manual)`
 **Created**: 2026-12-26
-**Status**: In progress
+**Status**: Implemented (2026-12-25)
 **Workflow**: spec-kit
 
 ## Sections
