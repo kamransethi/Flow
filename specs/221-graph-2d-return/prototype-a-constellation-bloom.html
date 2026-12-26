@@ -1478,6 +1478,34 @@ let fitCam = { x: 0, y: 0, k: 1 };
 let layout = null;
 const cam = { tween: null };
 const intro = { active: false, hasRun: false, finished: false, t0: 0, plan: null, linkAlpha: 0, total: 0 };
+/* Live spring layer for dragging: nodes stay tethered to their settled home
+   (_tx/_ty) while links stretch and pull neighbours along, like Foam's d3
+   graph responded to drag. The static entrance still owns positions at rest. */
+const live = { active: false, dragging: null, last: 0 };
+const LIVE_KHOME = 36;
+const LIVE_KLINK = 32;
+const LIVE_DAMP = 10;
+const LIVE_EPS = 0.05;
+
+function focusOrigins() {
+  const list = [];
+  if (hoverId != null) list.push(hoverId);
+  if (selectedId != null && selectedId !== hoverId) list.push(selectedId);
+  return list;
+}
+function recomputeFocus() {
+  const origins = focusOrigins();
+  if (!origins.length) { focusSet = null; return; }
+  const set = new Set();
+  for (const id of origins) {
+    set.add(id);
+    for (const other of neighboursOf(id)) set.add(other);
+  }
+  focusSet = set;
+}
+function focusAnchor() {
+  return selectedId != null ? selectedId : hoverId;
+}
 
 const el = (tag, cls, text) => {
   const node = document.createElement(tag);
@@ -1525,7 +1553,8 @@ const G = ForceGraph()(host)
   .onNodeHover(handleHover)
   .onNodeClick((n) => focusNode(n.id))
   .onBackgroundClick(() => { if (selectedId != null) clearFocus(); })
-  .onNodeDragEnd((n) => { n.fx = null; n.fy = null; n._tx = n.x; n._ty = n.y; updateFit(); })
+  .onNodeDrag((n) => startDrag(n))
+  .onNodeDragEnd((n) => endDrag(n))
   .onZoom(() => {
     if (!applyingCam) cam.tween = null;
     updateReadout();
@@ -1628,6 +1657,7 @@ function updateReadout(k) {
 
 /* ===== intro ===== */
 function replayIntro() {
+  stopLive(true);
   if (selectedId != null) clearFocus({ silent: true, keepCam: true });
   if (intro.hasRun) for (const n of nodes) { n._tx = n.x; n._ty = n.y; }
   intro.hasRun = true;
@@ -1701,7 +1731,7 @@ function drawNode(node, ctx, globalScale) {
   const k = globalScale || G.zoom() || 1;
   const r = baseRadius(node) / k;
   let alpha = node._reveal ?? 1;
-  if (selectedId != null && focusSet && !focusSet.has(node.id)) alpha *= VARIANT.dimNode ?? 0.13;
+  if (focusSet && !focusSet.has(node.id)) alpha *= VARIANT.dimNode ?? 0.13;
   if (alpha <= 0.01) return;
   ctx.save();
   ctx.globalAlpha = alpha;
@@ -1751,11 +1781,15 @@ function paintPointerArea(node, color, ctx, globalScale) {
   ctx.fill();
 }
 function linkKind(link) {
-  if (selectedId == null) return 'base';
+  if (!focusSet) return 'base';
   const s = idOf(link.source);
   const t = idOf(link.target);
-  if (s === selectedId) return 'out';
-  if (t === selectedId) return 'in';
+  const anchor = focusAnchor();
+  if (anchor == null) return 'base';
+  if (s === anchor) return 'out';
+  if (t === anchor) return 'in';
+  if (hoverId != null && s === hoverId) return 'out';
+  if (hoverId != null && t === hoverId) return 'in';
   return 'base';
 }
 function linkColor(link) {
@@ -1763,7 +1797,7 @@ function linkColor(link) {
   if (kind === 'out') return 'rgba(120, 164, 255, 0.95)';
   if (kind === 'in') return 'rgba(251, 191, 36, 0.95)';
   const a = intro.active ? intro.linkAlpha : 1;
-  const base = selectedId != null ? 0.05 : (VARIANT.linkAlpha ?? 0.2);
+  const base = focusSet ? 0.05 : (VARIANT.linkAlpha ?? 0.2);
   return `rgba(160, 155, 146, ${(base * a).toFixed(3)})`;
 }
 function linkWidth(link) {
@@ -1796,14 +1830,15 @@ function textWidth(text, font) {
 function drawLabels(ctx, now) {
   if (stage.clientWidth !== W || stage.clientHeight !== H) return;
   const scale = dpr();
-  const focusActive = selectedId != null;
+  const focusActive = focusSet != null;
   const candidates = [];
   if (hoverId != null) candidates.push({ n: byId.get(hoverId), prio: 1000 });
+  if (selectedId != null) candidates.push({ n: byId.get(selectedId), prio: 900 });
   if (focusActive) {
-    candidates.push({ n: byId.get(selectedId), prio: 900 });
-    for (const id of neighboursOf(selectedId)) {
+    for (const id of focusSet) {
+      if (id === hoverId || id === selectedId) continue;
       const n = byId.get(id);
-      if (n) candidates.push({ n, prio: 400 + n.degree });
+      if (n) candidates.push({ n, prio: 500 + n.degree });
     }
   } else {
     for (const n of nodes) {
@@ -1848,7 +1883,7 @@ function drawLabels(ctx, now) {
     if (!isFocus && boxes.some((b) => !(box.x2 < b.x1 || box.x1 > b.x2 || box.y2 < b.y1 || box.y1 > b.y2))) continue;
     boxes.push(box);
     let alpha = labelAlpha;
-    if (selectedId != null && focusSet && !focusSet.has(n.id)) alpha *= 0.15;
+    if (focusSet && !focusSet.has(n.id)) alpha *= 0.15;
     const fill = isFocus ? '#fff8ea' : focusActive ? '#ece5d8' : isTag ? '#f2d99b' : isMissing ? '#f5aaa2' : '#d9d3c8';
     ctx.globalAlpha = alpha;
     const ty = ly + (boxH - size * 1.2) / 2;
@@ -1871,11 +1906,93 @@ function drawLabels(ctx, now) {
   ctx.restore();
 }
 
+/* ===== live drag physics ===== */
+function stopLive(snap) {
+  live.active = false;
+  live.dragging = null;
+  for (const n of nodes) {
+    n.__dragging = false;
+    n._vx = 0;
+    n._vy = 0;
+    if (snap) { n.x = n._tx; n.y = n._ty; }
+  }
+}
+function startDrag(node) {
+  if (intro.active) finishIntro();
+  for (const n of nodes) { if (n._vx === undefined) { n._vx = 0; n._vy = 0; } }
+  live.dragging = node;
+  live.active = true;
+  node.__dragging = true;
+  live.last = performance.now();
+}
+function endDrag(node) {
+  node.__dragging = false;
+  live.dragging = null;
+  node._tx = node.x;
+  node._ty = node.y;
+  node._vx = 0;
+  node._vy = 0;
+  live.active = true;
+  live.last = performance.now();
+  updateFit();
+}
+function livePeak() {
+  let peak = 0;
+  for (const n of nodes) {
+    const d = Math.abs(n.x - n._tx) + Math.abs(n.y - n._ty) + Math.abs(n._vx || 0) + Math.abs(n._vy || 0);
+    if (d > peak) peak = d;
+  }
+  return peak;
+}
+function stepLive(now) {
+  if (!live.active) return;
+  const dt = Math.min(0.034, Math.max(0.0001, (now - (live.last || now)) / 1000));
+  live.last = now;
+  const sub = dt / 2;
+  for (let s = 0; s < 2; s++) liveSubstep(sub);
+  if (live.dragging) return;
+  if (livePeak() < LIVE_EPS) {
+    for (const n of nodes) { n.x = n._tx; n.y = n._ty; n._vx = 0; n._vy = 0; }
+    live.active = false;
+  }
+}
+function liveSubstep(dt) {
+  for (const n of nodes) {
+    if (n.__dragging) { n._ax = 0; n._ay = 0; continue; }
+    n._ax = -LIVE_KHOME * (n.x - n._tx) - LIVE_DAMP * (n._vx || 0);
+    n._ay = -LIVE_KHOME * (n.y - n._ty) - LIVE_DAMP * (n._vy || 0);
+  }
+  for (const l of links) {
+    const a = byId.get(idOf(l.source));
+    const b = byId.get(idOf(l.target));
+    if (!a || !b) continue;
+    const dx = b.x - a.x;
+    const dy = b.y - a.y;
+    const len = Math.hypot(dx, dy);
+    if (len < 0.001) continue;
+    const rest = Math.hypot(b._tx - a._tx, b._ty - a._ty) || 1;
+    const f = (LIVE_KLINK * (len - rest)) / len;
+    const fx = dx * f;
+    const fy = dy * f;
+    a._ax += fx;
+    a._ay += fy;
+    b._ax -= fx;
+    b._ay -= fy;
+  }
+  for (const n of nodes) {
+    if (n.__dragging) { n._vx = 0; n._vy = 0; continue; }
+    n._vx = (n._vx || 0) + n._ax * dt;
+    n._vy = (n._vy || 0) + n._ay * dt;
+    n.x += n._vx * dt;
+    n.y += n._vy * dt;
+  }
+}
+
 /* ===== frame hooks ===== */
 function variantEnv(now) {
   return {
     dpr: dpr(), now, graph: G, nodes, links, layout, intro, W, H,
-    selectedId, focusActive: selectedId != null,
+    selectedId, hoverId, focusActive: focusSet != null,
     linkAlpha: intro.active ? intro.linkAlpha : 1,
     ease, clamp, lerp, smooth, baseRadius,
   };
@@ -1884,6 +2001,7 @@ function framePre(ctx) {
   const now = performance.now();
   stepCam(now);
   if (intro.active) stepIntro(now);
+  else stepLive(now);
   if (VARIANT.drawUnder) VARIANT.drawUnder(ctx, variantEnv(now));
 }
 function framePost(ctx) {
@@ -1900,6 +2018,8 @@ function handleHover(node) {
   const id = node ? node.id : null;
   if (id === hoverId) return;
   hoverId = id;
+  recomputeFocus();
+  G.linkDirectionalParticles(particleCount);
   if (canvasEl) canvasEl.style.cursor = node ? 'pointer' : 'grab';
   if (!node) { hoverTip.hidden = true; return; }
   hoverTip.replaceChildren();
@@ -1934,7 +2054,7 @@ function focusNode(id) {
   if (!n) return;
   if (intro.active) finishIntro();
   selectedId = id;
-  focusSet = new Set([id, ...neighboursOf(id)]);
+  recomputeFocus();
   hoverTip.hidden = true;
   renderDetail(n);
   focusChipText.textContent = `Focused: ${displayTitle(n)}`;
@@ -1949,7 +2069,7 @@ function clearFocus(opts) {
   opts = opts || {};
   if (selectedId == null) return;
   selectedId = null;
-  focusSet = null;
+  recomputeFocus();
   detailCard.hidden = true;
   focusChip.hidden = true;
   body.classList.remove('is-focused');
@@ -2255,12 +2375,46 @@ window.__graphProto = {
       nodes: nodes.length,
       links: links.length,
       selected: selectedId,
+      hover: hoverId,
+      focusCount: focusSet ? focusSet.size : 0,
+      sparks: links.filter((l) => particleCount(l) > 0).length,
+      live: live.active,
+      livePeak: +livePeak().toFixed(4),
+      dragging: live.dragging ? live.dragging.id : null,
       introActive: intro.active,
       introDone: intro.finished,
       zoom: +G.zoom().toFixed(3),
       center: G.centerAt(),
       labels: fitCam.k,
     };
+  },
+  hoverByTitle(title) {
+    const q = String(title).toLowerCase();
+    const n = nodes.find((x) => x.title.toLowerCase().includes(q));
+    if (!n) return null;
+    handleHover(n);
+    return n.title;
+  },
+  hoverOut() { handleHover(null); },
+  nodePos(title) {
+    const q = String(title).toLowerCase();
+    const n = nodes.find((x) => x.title.toLowerCase().includes(q));
+    return n ? { x: n.x, y: n.y, tx: n._tx, ty: n._ty } : null;
+  },
+  nodeAt(title) {
+    const q = String(title).toLowerCase();
+    const n = nodes.find((x) => x.title.toLowerCase() === q) || nodes.find((x) => x.title.toLowerCase().includes(q));
+    return n ? { id: n.id, title: n.title, kind: n.kind, neighbours: neighboursOf(n.id).map((i) => byId.get(i).title) } : null;
+  },
+  screenById(id) {
+    const n = byId.get(id);
+    if (!n) return null;
+    const p = G.graph2ScreenCoords(n.x, n.y);
+    return { x: p.x, y: p.y };
+  },
+  posById(id) {
+    const n = byId.get(id);
+    return n ? { x: n.x, y: n.y, tx: n._tx, ty: n._ty } : null;
   },
   selectByTitle(title) {
     const q = String(title).toLowerCase();
