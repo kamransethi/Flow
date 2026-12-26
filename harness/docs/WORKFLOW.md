@@ -67,7 +67,7 @@ The cheat-sheet. Gates and which one to run when: [TESTING.md](TESTING.md)
 
 | Command                                             | Use for                                                                                                                                                                                                                                    |
 | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `npm run gate`                                      | Required levels from `harness/config/validation.json`: `build:debug`, `lint:all`, Jest, Playwright `@smoke`, E2E `@smoke`, plus `test:visual` for `src/webview/` or `src/shared/` changes. Stamps HEAD with per-level results and platform |
+| `npm run gate`                                      | Stamped clean HEAD returns without the queue; otherwise waits in the repo-wide FIFO lifecycle queue, rechecks the stamp inside and runs required levels from `harness/config/validation.json`: `build:debug`, `lint:all`, Jest, Playwright `@smoke`, E2E `@smoke`, plus `test:visual` for `src/webview/` or `src/shared/` changes, stamping HEAD with per-level results and platform |
 | `npm run precommit`                                 | `lint:all` + all Jest (the lint/Jest part of the gate)                                                                                                                                                                                     |
 | `npm run precommit:fast`                            | `lint:all` only, no Jest (iterating on lint/arch/CSS)                                                                                                                                                                                      |
 | `npm test -- path/to/file.test.ts`                  | One Jest file                                                                                                                                                                                                                              |
@@ -237,8 +237,8 @@ cleanup, so nothing depends on remembering a step:
 | Step   | Command                           | Does                                                                                                                                                                                                                                                                                  |
 | ------ | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Start  | `npm run feature:start -- <name>` | Worktree `.opencode/worktrees/<name>` from `develop`, records the owning spec (`--spec specs/<NNN>-<name>` or a matching spec folder), links the main checkout's `node_modules` when `package-lock.json` matches else `npm ci` (`--no-reuse-deps` forces `npm ci`). Then `cd` into it |
-| Gate   | `npm run gate`                    | Runs the required levels from `harness/config/validation.json` into one log in the job `tmp/`, prints a line per level and the last 40 lines of a failure, and stamps the clean HEAD with per-level results, tier and platform                                                        |
-| Finish | `npm run feature:finish`          | Waits in the repo-wide FIFO finish queue, gates unless the stamp matches HEAD, merges into `develop`, adds the cost row to the owning spec's `cost.md` and removes branch notes on `develop`, `npm test` on `develop` when the base moved, removes the worktree and its branch, pushes `develop` to `origin`; releases the queue even on failure |
+| Gate   | `npm run gate`                    | Checks the stamp first without the queue; on a miss waits in the same repo-wide FIFO lifecycle queue as finish, rechecks the stamp inside, then runs the required levels from `harness/config/validation.json` into one log in the job `tmp/`, prints a line per level and the last 40 lines of a failure, and stamps the clean HEAD with per-level results, tier and platform, releasing the queue in `finally` |
+| Finish | `npm run feature:finish`          | Waits in the repo-wide FIFO lifecycle queue, gates unless the stamp matches HEAD (the internal gate reuses the finish hold through its matching token), merges into `develop`, adds the cost row to the owning spec's `cost.md` and removes branch notes on `develop`, `npm test` on `develop` when the base moved, removes the worktree and its branch, pushes `develop` to `origin`; releases the queue even on failure |
 
 After the finish, leave the worktree: it is gone already, so `cd` back to the
 main checkout. On Windows a worktree whose directory is the shell's cwd cannot
@@ -264,28 +264,39 @@ candidates. When a change kills a recorded friction, the owning spec's
 the row it closes. A commit after the gate invalidates its stamp, and
 `finish-feature.js` itself does not write that row.
 
-`finish-feature.js` in detail (ADR 0038):
+`finish-feature.js` and standalone `gate.js` in detail (ADR 0038):
 
 0. Cheap preflight (branch worktree, clean feature/base, spec association) runs
    before enqueue; the same checks rerun authoritatively inside the queue lock.
-   Finishes wait FIFO in `<git-common-dir>/flow-lifecycle-queue/v1/` (tickets
+   Gate and finishes wait FIFO in `<git-common-dir>/flow-lifecycle-queue/v1/` (tickets
    in `tickets`, atomic owner claim in `owner.lock/owner.json`<!-- lint-docs-ignore -->, dead state
    moved atomically to `quarantine/`). Waiters log queue position, holder
-   branch/PID/elapsed and their own wait; acquisition logs the wait duration.
-   A duplicate live branch+base fails fast. A live holder is never stolen from
+   command/branch/PID/elapsed and their own wait; acquisition logs the wait
+   duration. A duplicate live finish branch+base fails fast; a gate queues
+   behind a finish or another gate on the same branch+base, and a finish queues
+   behind a gate rather than duplicate-failing. A live holder is never stolen from
    (liveness is PID-based; PID reuse fails safe by waiting); corrupt metadata,
-   unknown PID state and unwritable queue paths fail closed. The queue is held
-   from before the gate through the push and released in `finally`, including
-   failures. Ctrl-C while waiting removes the ticket; while running it releases
-   only after the finish/push work stops. There is no timeout, bypass, daemon
-   or new dependency.
+   unknown PID state and unwritable queue paths fail closed. The finish queue is
+   held from before the gate through the push, and a standalone gate holds it
+   from before its steps through release, both released in `finally` including
+   failures. Ctrl-C while waiting removes the ticket and exits 130/143; while
+   running it releases only after the work stops. Standalone gate checks the
+   stamp before touching the queue (a valid stamp returns immediately without
+   queue state) and rechecks it inside the queue, skipping steps if the HEAD
+   became stamped while waiting. Its internal finish→gate call passes the
+   acquired token/branch/base programmatically and reuses the hold only when it
+   matches the live owner record; wrong or missing tokens never bypass.
+   Standalone gate does not honour `FLOW_LIFECYCLE_QUEUE_TOKEN` or any bypass
+   flag. There is no timeout, bypass, daemon or new dependency.
 1. Refuses if the worktree has any change, if `develop` has uncommitted
    tracked changes, or if no spec is associated with the branch (the fix:
    `npm run spec:new -- <name>`, then finish with `--spec specs/<NNN>-<name>`).
    Then tell the user; commit those (message matching the
    diff) only if they agree. Never stash silently.
 2. Runs the gate in the worktree unless `harness/lib/gate.js` finds a stamp
-   for exactly this HEAD. A failure stops it before anything is merged.
+   for exactly this HEAD; when steps must run, the gate reuses the finish's
+   queue hold through the matching owner token. A failure stops it before
+   anything is merged.
 3. `git merge --no-edit <branch>` in the `develop` checkout (not `--ff-only`,
    not a rebase); when no checkout has `develop`, fast-forwards it instead.
    The merge base is recomputed inside the lock, so a finish that waited for
@@ -315,15 +326,20 @@ Recovery of a stuck or corrupt queue: inspect
 `tickets`; a live PID is never taken over (wait for it), and a force-killed
 owner/ticket is reclaimed automatically on the next attempt only when its PID
 is dead. Corrupt metadata or an unknown PID fails closed: confirm the PID is
-not a Flow finish before moving that `owner.lock` or ticket directory/file
-into `quarantine/` (`quarantine/` keeps the evidence), then rerun finish.
-Old pre-fix worktrees still run their old unqueued `finish-feature.js`; during
-the transition update the worktree or finish that branch from the updated main
-checkout. Force-killing a finish can leave orphaned `npm`/Playwright children
-after the lock is released; kill those manually (Phase 1 residual risk).
-After rollout, record the first 10 finishes' queued count, wait p50/max, holder
-duration, gate first-pass rate, contention failures, stale reclamations and
-owner interventions; retire the log once the queue is steady.
+not a Flow gate/finish before moving that `owner.lock` or ticket directory/file
+into `quarantine/` (`quarantine/` keeps the evidence), then rerun the command.
+Old pre-Phase-2 worktrees still run their old unqueued `gate.js` and
+`finish-feature.js`; during the transition update the worktree's harness or run
+gate/finish from the updated main checkout, and never start an old unqueued
+gate beside a queued finish. Force-killing a gate/finish can leave orphaned
+`npm`/Playwright children after the lock is released; kill those manually
+(residual risk). `npm run gate:release`/`npm run release` keep their separate
+full-suite validation and `flow-release-gate` stamp and are not queued
+(follow-up); `session:start` cleanup, `feature:start` and `clean-worktrees` do
+not check this queue or stamp (follow-up if a direct race is later shown).
+After rollout, record the first 10 queued gate/finish runs' queued count, wait
+p50/max, holder duration, gate first-pass rate, contention failures, stale
+reclamations and owner interventions; retire the log once the queue is steady.
 
 `node harness/bin/session-start.js` also removes finished worktrees of earlier
 sessions (never its own; `--no-clean` reports only) and clears the main
@@ -346,7 +362,7 @@ npm run wave:finish -- wave-0  # run from the wave worktree after committing and
 
 - `npm run wave:next` holds the shared lifecycle queue (ADR 0038) only for its manifest/start/push critical section, not while the detached agent runs; it requires the main checkout on `develop`, marks the next wave `running` in the manifest (committed), creates its worktree through `start-feature`, and launches `opencode run` detached with the wave plan attached. Output goes to `tmp/waves/<id>.log`. `--only <wave-id>` refuses to start anything other than the next wave; `--max-waves <n>` stops once `n` waves are `done`; `--dry-run` prints the command without touching state.
 - The wave agent implements only its plan, commits, runs `npm run gate` until green, then runs `npm run wave:finish -- <wave-id>` once. A spec-phase agent implements and checks off only its listed task ids, appends its review as a `## <phase id>` section of the owning spec's `review.md`, advances `spec.md` status only when no unchecked task remains, and may dispatch one bounded `flow-review` reviewer when a mandatory trigger applies. A final phase whose tasks include `develop`-side runs completes them from the main checkout after `wave:finish`, committing directly on `develop`; it must be the last queued entry so auto-next starts nothing while the tail runs. A phase boundary never ends the work while later-phase tasks remain unchecked.
-- `npm run wave:finish -- <wave-id>` holds the same lifecycle queue across `harness/bin/finish-feature.js` (gate check, merge into `develop`, cost row and branch-note removal on `develop`, tests there when the base moved, worktree cleanup), the manifest commit and the push. It passes its random ownership token to the child finish; the child honours it only when it matches the owner record (same branch/base), and a wrong or missing token never bypasses the queue. Exit 0 marks the wave `done` and auto-starts the next pending wave unless `--no-next` or `--max-waves` stops it; exit non-zero marks it `failed`, keeps the worktree, and stops without retrying. Fix the worktree and rerun `wave:finish` to resume. `wave:finish` reads the wave id from its argument, `FLOW_WAVE_ID`, or the checked-out wave branch.
+- `npm run wave:finish -- <wave-id>` holds the same lifecycle queue across `harness/bin/finish-feature.js` (gate check, merge into `develop`, cost row and branch-note removal on `develop`, tests there when the base moved, worktree cleanup), the manifest commit and the push. It passes its random ownership token to the child finish; the child honours it only when it matches the owner record (same branch/base), and the child passes that same token to its internal gate so finish→gate reuses the hold without a nested ticket; a wrong or missing token never bypasses the queue. Exit 0 marks the wave `done` and auto-starts the next pending wave unless `--no-next` or `--max-waves` stops it; exit non-zero marks it `failed`, keeps the worktree, and stops without retrying. Fix the worktree and rerun `wave:finish` to resume. `wave:finish` reads the wave id from its argument, `FLOW_WAVE_ID`, or the checked-out wave branch.
 - Never edit `harness/config/waves.json` statuses by hand during a run and never bypass `finish-feature`; the wrappers commit manifest changes on `develop` so its clean-base check holds.
 
 Agent guidance (`AGENTS.md`, `harness/docs/*.md`, the Flow skills under

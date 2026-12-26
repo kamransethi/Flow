@@ -1,0 +1,1 @@
+| 2026-12-26 | specs/223-gate-queue | None: the spec process worked smoothly; the fact-check confirmed standalone gate had no queue, gate:release is a separate release-gate script/stamp and cleanup/start paths do not race the gate stamp, so both stayed documented follow-ups instead of scope creep. | None |

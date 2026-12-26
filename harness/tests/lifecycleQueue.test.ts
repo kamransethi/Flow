@@ -205,7 +205,7 @@ describe("lifecycle queue primitive", () => {
       "wait log",
     );
     expect(logs.join("\n")).toMatch(
-      /waiting at position 1: holder feat\/a \(pid 101\) for .*; waited .*/,
+      /waiting at position 1: holder test feat\/a \(pid 101\) for .*; waited .*/,
     );
     controller.abort();
     await expect(pB).rejects.toMatchObject({ code: "QUEUE_ABORTED" });
@@ -220,6 +220,50 @@ describe("lifecycle queue primitive", () => {
       /acquired for feat\/c into develop after .*s \(pid 103\)/,
     );
     await c.release();
+  });
+
+  it("aborts before claiming the owner lock when the signal fires during a retry sleep", async () => {
+    const controller = new AbortController();
+    let busy = 0;
+    const proxyFs = new Proxy(fs, {
+      get(target, prop) {
+        if (prop === "mkdirSync") {
+          return (...args: unknown[]) => {
+            if (String(args[0]).endsWith("owner.lock") && busy++ === 0) {
+              const err = new Error("busy") as NodeJS.ErrnoException;
+              err.code = "EPERM";
+              throw err;
+            }
+            return fs.mkdirSync(
+              args[0] as fs.PathLike,
+              args[1] as fs.MakeDirectoryOptions | undefined,
+            );
+          };
+        }
+        const value = (target as Record<PropertyKey, unknown>)[prop];
+        return typeof value === "function"
+          ? (value as (...args: unknown[]) => unknown).bind(target)
+          : value;
+      },
+    });
+    const q = queueFor(dir, 101, {
+      fs: proxyFs,
+      isAlive: () => true,
+      sleep: async () => {
+        await new Promise((resolve) => setImmediate(resolve));
+        controller.abort();
+      },
+    });
+    await expect(
+      q.acquire({
+        branch: "feat/a",
+        command: "gate",
+        signal: controller.signal,
+      }),
+    ).rejects.toMatchObject({ code: "QUEUE_ABORTED" });
+    expect(busy).toBe(1);
+    expect(fs.existsSync(path.join(dir, "owner.lock"))).toBe(false);
+    expect(ticketFiles(dir)).toHaveLength(0);
   });
 
   it("removes the waiter's ticket on abort (Ctrl-C while waiting)", async () => {
@@ -369,6 +413,47 @@ describe("lifecycle queue primitive", () => {
     controller.abort();
     await expect(pB).rejects.toMatchObject({ code: "QUEUE_ABORTED" });
     await a.release();
+  });
+
+  it("queues gates behind finishes and other gates, and finishes behind gates", async () => {
+    const q = queueFor(dir, 101, { isAlive: () => true });
+    const finish = await q.acquire({
+      branch: "feat/a",
+      command: "feature:finish",
+    });
+    await expect(
+      q.acquire({ branch: "feat/a", command: "feature:finish" }),
+    ).rejects.toThrow(/already running/);
+
+    const gateWait = queueFor(dir, 102, { isAlive: () => true }).acquire({
+      branch: "feat/a",
+      command: "gate",
+    });
+    await waitFor(() => ticketFiles(dir).length === 2, "gate waiter ticket");
+    await finish.release();
+    const gate = await gateWait;
+    expect(gate.token).toBeTruthy();
+
+    const queuedFinish = queueFor(dir, 103, { isAlive: () => true }).acquire({
+      branch: "feat/a",
+      command: "feature:finish",
+    });
+    await waitFor(() => ticketFiles(dir).length === 2, "finish waiter ticket");
+    await gate.release();
+    const nextFinish = await queuedFinish;
+    await nextFinish.release();
+
+    const gateHolder = await queueFor(dir, 104, {
+      isAlive: () => true,
+    }).acquire({ branch: "feat/b", command: "gate" });
+    const secondGate = queueFor(dir, 105, { isAlive: () => true }).acquire({
+      branch: "feat/b",
+      command: "gate",
+    });
+    await waitFor(() => ticketFiles(dir).length === 2, "second gate ticket");
+    await gateHolder.release();
+    const second = await secondGate;
+    await second.release();
   });
 
   it("orders same-millisecond tickets deterministically and never admits two", async () => {

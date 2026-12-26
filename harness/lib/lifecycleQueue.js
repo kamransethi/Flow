@@ -1,6 +1,6 @@
 "use strict";
 /**
- * Repo-wide FIFO lifecycle queue for the finish boundary (ADR 0038).
+ * Repo-wide FIFO lifecycle queue for the gate and finish boundaries (ADR 0038).
  *
  * State lives in `<git-common-dir>/flow-lifecycle-queue/v1/` so every linked
  * worktree shares it and worktree cleanup/tmp cleanup cannot remove it:
@@ -443,6 +443,10 @@ function createLifecycleQueue({
       throw new Error("lifecycle queue worktree must be a string");
     if (typeof command !== "string" || !command)
       throw new Error("lifecycle queue acquire needs a command");
+    // Standalone gate waits behind any same-branch holder; duplicate fail-fast
+    // protects finishes from another finish, not a gate from the work it queues for.
+    const duplicateBlocked = (otherCommand) =>
+      command !== "gate" && otherCommand !== "gate";
 
     await ensureDirs();
     let ticket = null;
@@ -458,6 +462,13 @@ function createLifecycleQueue({
       return err;
     };
 
+    const throwIfAborted = async () => {
+      if (signal && signal.aborted) {
+        if (ticket) await removeTicket(ticket.file);
+        throw abortError();
+      }
+    };
+
     const maybeLogWait = (ownerRecord, waitingTickets) => {
       const at = nowMs(now);
       if (lastLogAtMs !== null && at - lastLogAtMs < logEveryMs) return;
@@ -469,7 +480,7 @@ function createLifecycleQueue({
       if (ownerRecord) {
         const held = formatDuration(at - ownerRecord.startedAtMs);
         log(
-          `waiting at position ${position}: holder ${ownerRecord.branch} (pid ${ownerRecord.pid}) for ${held}; waited ${waited}.`,
+          `waiting at position ${position}: holder ${ownerRecord.command} ${ownerRecord.branch} (pid ${ownerRecord.pid}) for ${held}; waited ${waited}.`,
         );
       } else {
         log(
@@ -479,10 +490,7 @@ function createLifecycleQueue({
     };
 
     while (true) {
-      if (signal && signal.aborted) {
-        if (ticket) await removeTicket(ticket.file);
-        throw abortError();
-      }
+      await throwIfAborted();
       await ensureDirs();
       const owner = await readOwner();
       if (owner) {
@@ -495,7 +503,16 @@ function createLifecycleQueue({
             }
             return makeHandle(owner.record.token, null, true);
           }
-          if (owner.record.branch === branch && owner.record.base === base) {
+          if (providedToken && command === "gate") {
+            throw new Error(
+              `Lifecycle queue token does not match holder ${owner.record.command} ${owner.record.branch} into ${owner.record.base} (pid ${owner.record.pid}); refusing to proceed.`,
+            );
+          }
+          if (
+            duplicateBlocked(owner.record.command) &&
+            owner.record.branch === branch &&
+            owner.record.base === base
+          ) {
             throw new Error(
               `A finish for ${branch} into ${base} is already running (pid ${owner.record.pid}, started ${formatDuration(nowMs(now) - owner.record.startedAtMs)} ago). Wait for it instead of starting a duplicate.`,
             );
@@ -503,6 +520,7 @@ function createLifecycleQueue({
           const all = await reclaimDeadTickets(await readTickets());
           const duplicate = all.find(
             (t) =>
+              duplicateBlocked(t.record.command) &&
               t.record.branch === branch &&
               t.record.base === base &&
               (!ticket || t.file !== ticket.file),
@@ -531,6 +549,7 @@ function createLifecycleQueue({
       const live = await reclaimDeadTickets(await readTickets());
       const duplicate = live.find(
         (t) =>
+          duplicateBlocked(t.record.command) &&
           t.record.branch === branch &&
           t.record.base === base &&
           (!ticket || t.file !== ticket.file),
@@ -564,6 +583,7 @@ function createLifecycleQueue({
       let won = false;
       let winnerErr = null;
       for (let attempt = 0; attempt <= maxFsRetries; attempt++) {
+        await throwIfAborted();
         try {
           fs.mkdirSync(ownerDir);
           won = true;
