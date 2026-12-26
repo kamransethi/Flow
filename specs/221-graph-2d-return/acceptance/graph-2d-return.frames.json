@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "name": "graph-2d-return",
+  "mockup": "specs/221-graph-2d-return/graph-2d-return.html",
+  "mockupSha256": "ada5fd02468bb6434723d8e9def0fa5a1444f5b853f102f308943e5a587d58ee",
+  "created": "2026-12-26",
+  "frames": [
+    {
+      "id": "2d-variant-a",
+      "label": "Constellation Bloom",
+      "item": "2d-variant-a — Constellation Bloom",
+      "required": [
+        "A — Constellation Bloom",
+        "Open A — Constellation Bloom in a full window",
+        "Live preview of prototype A — Constellation Bloom"
+      ]
+    },
+    {
+      "id": "2d-variant-b",
+      "label": "Folder Orbits",
+      "item": "2d-variant-b — Folder Orbits",
+      "required": [
+        "B — Folder Orbits",
+        "Open B — Folder Orbits in a full window",
+        "Live preview of prototype B — Folder Orbits"
+      ]
+    },
+    {
+      "id": "2d-variant-c",
+      "label": "Reading Atlas",
+      "item": "2d-variant-c — Reading Atlas",
+      "required": [
+        "C — Reading Atlas",
+        "Open C — Reading Atlas in a full window",
+        "Live preview of prototype C — Reading Atlas"
+      ]
+    }
+  ]
+}

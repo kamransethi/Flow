@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en" data-theme="dark" style="color-scheme: dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Flow — 2D Graph Direction Round</title>
+    <style>
+      :root {
+        --bg: #0a0c12;
+        --panel: #13151c;
+        --border: rgba(255, 255, 255, 0.09);
+        --fg: #ece7dd;
+        --muted: #9c958b;
+        --gold: #ffd166;
+        --font: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", sans-serif;
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font); }
+      body { padding: 28px 22px 44px; }
+      .wrap { max-width: 1320px; margin: 0 auto; }
+      header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px 18px; margin-bottom: 6px; }
+      h1 { margin: 0; font-size: 21px; font-weight: 650; letter-spacing: -0.01em; }
+      .kicker { color: var(--gold); font-size: 10px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; }
+      .intro { margin: 6px 0 22px; max-width: 880px; color: var(--muted); font-size: 13px; line-height: 1.55; }
+      .card { margin-top: 22px; padding: 16px 16px 14px; background: var(--panel); border: 1px solid var(--border); border-radius: 14px; }
+      .card-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 10px 18px; }
+      h2 { margin: 0; font-size: 16px; font-weight: 650; }
+      .card-sum { margin: 3px 0 0; color: #d5cfc4; font-size: 12px; }
+      .card-hook { margin: 10px 0 12px; color: var(--muted); font-size: 12.5px; line-height: 1.55; max-width: 1000px; }
+      .open-link { flex: none; display: inline-flex; align-items: center; height: 30px; padding: 0 12px; border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 8px; color: #ece7dd; font-size: 12px; font-weight: 600; text-decoration: none; }
+      .open-link:hover { background: rgba(255, 255, 255, 0.07); color: #fff; }
+      iframe { display: block; width: 100%; height: 640px; border: 1px solid var(--border); border-radius: 10px; background: #0a0c12; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <span class="kicker">Flow · Knowledge Graph</span>
+        <h1>2D direction round — force-graph prototypes</h1>
+      </header>
+      <p class="intro">
+        Three standalone prototypes of the 2D Knowledge Graph using the earlier <strong>force-graph</strong> library, the same
+        sample vault (64 notes, 7 tags, 4 missing notes) and the current panel shell. Each differs in layout, entrance
+        choreography and focus behaviour. Open a prototype in its own window, press <strong>Replay entrance</strong> in the
+        bottom-left strip to watch the opening again, and click any node to focus it. Pick the letter to take forward.
+      </p>
+      <section class="card" data-screen="2d-variant-a" aria-label="Constellation Bloom">
+        <div class="card-head">
+          <div>
+            <h2>A — Constellation Bloom</h2>
+            <p class="card-sum">Clustered folder constellations · bloom-out entrance from a zoomed-in hub · focus frames the neighbourhood with curved arcs</p>
+          </div>
+          <a class="open-link" href="prototype-a-constellation-bloom.html" target="_blank" rel="noopener" title="Open A — Constellation Bloom in a full window">Open prototype A ↗</a>
+        </div>
+        <p class="card-hook">Folders cluster into constellations around a tag hub. The entrance collapses every cluster onto its hub while the camera starts zoomed into the busiest folder, then notes fan out cluster by cluster as the camera pulls back and labels fade in. Focus keeps the neighbourhood lit and bows highlighted links into blue outbound / amber backlink arcs with travelling sparks.</p>
+        <iframe src="prototype-a-constellation-bloom.html" title="Live preview of prototype A — Constellation Bloom" loading="lazy"></iframe>
+      </section>
+      <section class="card" data-screen="2d-variant-b" aria-label="Folder Orbits">
+        <div class="card-head">
+          <div>
+            <h2>B — Folder Orbits</h2>
+            <p class="card-sum">Ring of folder hubs with note orbits · align-then-orbit entrance from one line · folder pills and orbit guides in overview</p>
+          </div>
+          <a class="open-link" href="prototype-b-folder-orbits.html" target="_blank" rel="noopener" title="Open B — Folder Orbits in a full window">Open prototype B ↗</a>
+        </div>
+        <p class="card-hook">Each folder becomes a hub with its notes orbiting on two guide rings, tags orbit the centre. The entrance lines every note up as a single horizontal row of beads under a close camera, then the row peels out to its folder orbits while the camera pulls back and folder pills appear. Focus keeps straight blue outbound / amber backlink links with travelling sparks.</p>
+        <iframe src="prototype-b-folder-orbits.html" title="Live preview of prototype B — Folder Orbits" loading="lazy"></iframe>
+      </section>
+      <section class="card" data-screen="2d-variant-c" aria-label="Reading Atlas">
+        <div class="card-head">
+          <div>
+            <h2>C — Reading Atlas</h2>
+            <p class="card-sum">Open spaced force layout · grid-to-atlas entrance · 13px label pills tuned for reading</p>
+          </div>
+          <a class="open-link" href="prototype-c-reading-atlas.html" target="_blank" rel="noopener" title="Open C — Reading Atlas in a full window">Open prototype C ↗</a>
+        </div>
+        <p class="card-hook">No cluster pull: an open, generously spaced force layout with the clearest labels of the three — 13px label pills that stay crisp at any zoom. The entrance starts from a tight aligned grid under a 1.6× camera, sweeps the nodes out diagonally to the atlas layout, pulls back to fit, then fades the pills in. Focus frames the note and its neighbours with more room and gentler curvatures.</p>
+        <iframe src="prototype-c-reading-atlas.html" title="Live preview of prototype C — Reading Atlas" loading="lazy"></iframe>
+      </section>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,6 @@
+# 2026-12-25 — 2D graph direction prototypes (`force-graph`)
+
+- Added `specs/221-graph-2d-return/` with a chooser mockup (`graph-2d-return.html`) and three standalone Flow-dark 2D Knowledge Graph prototypes using inlined `force-graph` 1.52.1 (not added to `package.json`): A Constellation Bloom (folder clusters around a tag hub, bloom-out entrance from the busiest hub), B Folder Orbits (folder hubs with deterministic note orbits, bead-line-to-orbits entrance), C Reading Atlas (open force layout, 13px label pills, grid-to-atlas entrance).
+- All share a 64-note / 7-tag / 4-missing deterministic sample vault (75 nodes, 218 links), header/search/legend/detail card/toolbar shell, focus framing with curved or straight highlighted links and particles, Replay entrance, reduced motion, export PNG and Folders/3D toasts.
+- Verified each prototype and the chooser in headless Chromium: entrances settle, search and node clicks focus, detail-card rows navigate, hover tips, Esc/background clear, zoom/fit/reset, settings, replay, PNG download and toasts pass with no console errors. Screenshots were inspected locally (scratch only).
+- Spec is `Draft` with all acceptance rows `todo`; `lint:specs`, `lint:acceptance`, `lint:docs`, `lint:encoding` pass. Owner to open the chooser and pick A, B or C before any production change.
