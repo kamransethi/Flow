@@ -1,0 +1,1 @@
+| 2026-12-26 | specs/227-tier1-listing-fix | None: final display-name decision update landed cleanly across analysis docs and spec mirrors; recorded the measured 64-char length vs the 62 in the request. | None |

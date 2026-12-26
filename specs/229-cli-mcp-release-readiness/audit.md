@@ -136,7 +136,9 @@ whether CLI/editor discovery excludes build outputs (`dist/`, `out/`,
 
 1. Remaining spec 227 decisions: entity/copyright/provenance owner,
    comparison-table comfort, listing fields (categories/description/qna/
-   gallery banner); optional Diagrams keyword tweak.
+   gallery banner). Final display name recorded 2026-12-26: Flow Studio -
+   Visual Markdown, Diagrams and Knowledge Management (verbatim; supersedes
+   Flow Studio - Markdown, Drawing and Knowledge Management).
 2. Listing-fix implementation for the approved display name, Icon C,
    metadata and README layout after those decisions.
 3. Clean-profile install smoke on the release VSIX; `gate:release`.

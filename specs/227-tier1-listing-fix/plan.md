@@ -1,18 +1,19 @@
 # Implementation Plan: tier1-listing-fix
 
 Spec: `specs/227-tier1-listing-fix/spec.md`
-Status: Draft, blocked on the three remaining owner decisions in the spec; icon C direction, display name and CLI/MCP ship decision resolved 2026-12-26.
+Status: Draft, blocked on the three remaining owner decisions in the spec; icon C direction, final display name and CLI/MCP ship decision resolved 2026-12-26.
 
 ## Approach
 
 1. Record the owner's answers to the remaining decisions gate
    (entity/copyright/provenance owner, comparison-table comfort, listing
-   fields, optional Diagrams keyword tweak) in the spec or a verification
-   note; icon direction (Icon C — Knowledge wave), display name (Flow Studio -
-   Markdown, Drawing and Knowledge Management, verbatim) and CLI/MCP (ship in
-   the next release, then this listing fix; publish gate unchanged) are
-   resolved (2026-12-26). Do not edit implementation files before the three
-   remaining answers.
+   fields) in the spec or a verification note; icon direction (Icon C —
+   Knowledge wave), final display name (Flow Studio - Visual Markdown,
+   Diagrams and Knowledge Management, verbatim, 64 chars measured; supersedes
+   Flow Studio - Markdown, Drawing and Knowledge Management) and CLI/MCP
+   (ship in the next release, then this listing fix; publish gate unchanged)
+   are resolved (2026-12-26). Do not edit implementation files before the
+   three remaining answers.
 2. README: ship CLI/MCP in the next release first (spec 229), then move
    install links and a 2-minute try above the feature overview, keep the
    contents list accurate, replace feature claims with claims true of the
@@ -20,10 +21,11 @@ Status: Draft, blocked on the three remaining owner decisions in the spec; icon 
    the provenance credit.
 3. Metadata: trim `package.json` keywords to <=30 accurate terms, set
    specific categories, add `galleryBanner` and `qna`, update
-   `package.nls.json` description/display name using the resolved display
-   name verbatim (**Flow Studio - Markdown, Drawing and Knowledge
+   `package.nls.json` description/display name using the final display name
+   verbatim (**Flow Studio - Visual Markdown, Diagrams and Knowledge
    Management**) and the approved description; description + keywords
-   compensate for the display name's missing SEO terms per the spec.
+   compensate for the display name's remaining missing SEO terms (WYSIWYG,
+   VS Code, editor, etc.) per the spec.
 4. Provenance and hygiene: update `THIRD_PARTY_LICENSES.md` and/or
    `LICENSE.md` per owner/legal decision, align `SECURITY.md`, fix the chat
    participant mention, replace/compress `media/readme/graph.gif` if approved;

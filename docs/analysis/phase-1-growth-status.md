@@ -1,9 +1,10 @@
 # Flow growth — Phase 1 status
 
 Date: 2026-12-26 (America/Toronto)
-Status: Phase 1 complete for the safe scope. Icon C (2026-12-26), display
-name **Flow Studio - Markdown, Drawing and Knowledge Management** (2026-12-26)
-and the CLI/MCP decision (2026-12-26: ship in the next release, then the
+Status: Phase 1 complete for the safe scope. Icon C (2026-12-26), final
+display name **Flow Studio - Visual Markdown, Diagrams and Knowledge
+Management** (2026-12-26; supersedes the earlier same-day wording) and the
+CLI/MCP decision (2026-12-26: ship in the next release, then the
 listing fix) were chosen and recorded; Icon C production assets are stored in
 `specs/227-tier1-listing-fix/assets/`. No public posting, publishing, deploy,
 packaged icon replacement, rename or social-preview upload was performed.
@@ -46,8 +47,8 @@ Topic notes:
 ## 2. Draft / spec only (not implemented or published)
 
 - **Tier 1 listing fix spec**: `specs/227-tier1-listing-fix/spec.md` (Draft,
-  blocked on three remaining owner decisions; icon C, display name and the
-  CLI/MCP decision resolved 2026-12-26) with `plan.md`, `tasks.md` and
+  blocked on three remaining owner decisions; icon C, final display name and
+  the CLI/MCP decision resolved 2026-12-26) with `plan.md`, `tasks.md` and
   `checklist.md`.
   Covers README install-first layout, 2-minute try, honest comparison,
   ≤30 keywords, specific categories, differentiator description,
@@ -86,31 +87,29 @@ Resolved 2026-12-26:
   Publish is not approved: it waits for the release gate, the remaining
   listing decisions and Kamran's explicit approval. CLI quick wins and the
   release checklist live in `specs/229-cli-mcp-release-readiness/`.
-- **Display name**: Kamran chose, verbatim, **Flow Studio - Markdown, Drawing
-  and Knowledge Management** (56 chars; current `Flow Markdown Editor`,
-  20 chars; earlier candidate `Flow — WYSIWYG Markdown & Knowledge
-  Workspace`, 45 chars). Not renamed yet: `package.json`/`package.nls.json`
-  displayName, README, listings and publish stay unchanged. Collision verdict
-  (web search 2026-12-26; not a trademark clearance): no exact match for the
-  full string and no exact Marketplace/Open VSX/GitHub collision; bare "Flow
-  Studio" is crowded/generic (`FlowStudio.flowstudio-mcp` on Marketplace and
-  Open VSX, `Agent Flow Studio`, `GapFlow Flow Studio`, `DevFlow Studio`,
-  `MoveFlow Studio`, GitHub `cofin/flow`, Autodesk/Microsoft/Crosser/MorphOS
-  Flow Studio), so the subtitle does the differentiating work — do not
-  shorten to bare "Flow Studio". SEO notes: 56 chars truncates sooner in
-  narrow rows ("Flow Studio - Markdown, Draw…"); has Markdown/Drawing/
-  Knowledge Management; missing WYSIWYG, visual, VS Code, diagrams, editor,
-  workspace, Office, graph, wikilinks, Git/local-first, agents/MCP;
-  "Drawing" is weaker than "Diagrams" as a search term and "Knowledge
-  Management" is less typed than knowledge base/notes/PKM. Optional tweak
-  only with explicit OK (not approved): "Flow Studio - Visual Markdown,
-  Diagrams and Knowledge Management" (62 chars) or "Flow Studio - WYSIWYG
-  Markdown, Diagrams & Knowledge" (52 chars); absent that OK, implementation
-  ships his exact wording and compensates in description + ≤30 keywords
-  (`wysiwyg`, `visual markdown editor`, `diagrams`, `mermaid`, `excalidraw`,
-  `drawio`, `knowledge base`, `wikilinks`, `knowledge graph`, `office`,
-  `pdf`, `spreadsheet`, `git`, `local-first`, `ai agents`); description first
-  line carries "visual/WYSIWYG Markdown editor for VS Code". Full record:
+- **Display name (final)**: Kamran chose, verbatim, **Flow Studio - Visual
+  Markdown, Diagrams and Knowledge Management** (64 chars measured; the
+  request noted 62; current `Flow Markdown Editor`, 20 chars). It supersedes
+  the earlier same-day choice "Flow Studio - Markdown, Drawing and Knowledge
+  Management" (56 chars) and accepts the Visual + Diagrams SEO tweak. Not
+  renamed yet: `package.json`/`package.nls.json` displayName, README,
+  listings and publish stay unchanged. Collision verdict (web search
+  2026-12-26; not a trademark clearance): no exact match for the full string
+  and no exact Marketplace/Open VSX/GitHub collision; bare "Flow Studio" is
+  crowded/generic (`FlowStudio.flowstudio-mcp` on Marketplace and Open VSX,
+  `Agent Flow Studio`, `GapFlow Flow Studio`, `DevFlow Studio`, `MoveFlow
+  Studio`, GitHub `cofin/flow`, Autodesk/Microsoft/Crosser/MorphOS Flow
+  Studio), so the subtitle does the differentiating work — do not shorten to
+  bare "Flow Studio". SEO notes: 64 chars truncates sooner in narrow rows
+  ("Flow Studio - Visual Markdown, Diag…"); keywords present: Visual,
+  Markdown, Diagrams, Knowledge Management; still missing WYSIWYG, VS Code,
+  editor (also workspace, Office, graph, wikilinks, Git/local-first,
+  agents/MCP). Implementation keeps the full subtitle and compensates in
+  description + ≤30 keywords at listing-fix time (`wysiwyg`, `visual markdown
+  editor`, `diagrams`, `mermaid`, `excalidraw`, `drawio`, `knowledge base`,
+  `wikilinks`, `knowledge graph`, `office`, `pdf`, `spreadsheet`, `git`,
+  `local-first`, `ai agents`); description first line carries
+  "visual/WYSIWYG Markdown editor for VS Code". Full record:
   `docs/analysis/seo-analytics-and-growth.md` § Display-name decision.
 
 Awaiting Kamran:
@@ -124,10 +123,6 @@ Awaiting Kamran:
    README (and the short table in the guide), or prose only.
 3. **Listing fields**: approve specific categories (not Other-first),
    description wording, qna link and gallery banner colour/theme.
-4. **Optional Diagrams keyword tweak**: accept or reject (not approved; only
-   with explicit OK) "Flow Studio - Visual Markdown, Diagrams and Knowledge
-   Management" (62 chars) or "Flow Studio - WYSIWYG Markdown, Diagrams &
-   Knowledge" (52 chars); otherwise ship the chosen name verbatim.
 
 Outside spec 227, still awaiting Kamran:
 
@@ -141,16 +136,15 @@ Outside spec 227, still awaiting Kamran:
 
 ## 4. Exact next steps
 
-1. Kamran answers the three remaining decisions above (plus the optional
-   Diagrams keyword tweak) and approves or edits the guide draft and
-   social-preview draft.
+1. Kamran answers the three remaining decisions above and approves or edits
+   the guide draft and social-preview draft.
 2. Ship CLI/MCP in the next release through spec 229 and its release
    checklist (`specs/229-cli-mcp-release-readiness/release-checklist.md`),
    after the release gate and explicit publish approval.
 3. Implement `specs/227-tier1-listing-fix` after decisions are recorded:
-   README install-first layout, metadata edits using the chosen display name
-   **Flow Studio - Markdown, Drawing and Knowledge Management** verbatim,
-   provenance/licence wording, Icon C `icon.png` replacement per the patch
+   README install-first layout, metadata edits using the final display name
+   **Flow Studio - Visual Markdown, Diagrams and Knowledge Management**
+   verbatim, provenance/licence wording, Icon C `icon.png` replacement per the patch
    plan, clean-profile install smoke, next release publish to Marketplace and
    Open VSX only with explicit approval.
 4. On guide approval: run a docs-site spec to add the cleared page (frontmatter,

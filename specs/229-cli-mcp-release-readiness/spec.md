@@ -60,7 +60,7 @@ Kamran's CLI check on 2026-12-26 found the installed `flow` CLI stale at the sam
 
 ## Clarifications
 
-- Kamran's decision is recorded 2026-12-26: CLI/MCP ship next release, then listing fix; extension publish is not approved in this session. Remaining listing decisions stay open: entity/copyright/provenance, comparison-table comfort, listing fields, optional Diagrams keyword tweak. Icon C and display name **Flow Studio - Markdown, Drawing and Knowledge Management** are resolved but not applied.
+- Kamran's decision is recorded 2026-12-26: CLI/MCP ship next release, then listing fix; extension publish is not approved in this session. Remaining listing decisions stay open: entity/copyright/provenance, comparison-table comfort, listing fields. Icon C and final display name **Flow Studio - Visual Markdown, Diagrams and Knowledge Management** (2026-12-26, verbatim, 64 chars measured; supersedes Flow Studio - Markdown, Drawing and Knowledge Management) are resolved but not applied; the Visual + Diagrams SEO tweak is accepted.
 - CLI/MCP is unreleased (`v2026.12.2401` does not include it), so the missing-comments key alignment is non-breaking for released users; success keeps `{ file, total, comments }` per spec 203/217.
 
 ## Acceptance criteria
