@@ -368,7 +368,7 @@ describe("gate queue integration", () => {
       env: {
         FLOW_TEST_EVENTS: events,
         FLOW_TEST_SLOW_SCRIPT: "build:debug",
-        FLOW_TEST_SLOW_MS: "600",
+        FLOW_TEST_SLOW_MS: "1500",
       },
     });
     await waitFor(
@@ -468,7 +468,11 @@ describe("gate queue integration", () => {
   it("queues two gates on the same branch+base FIFO instead of failing duplicate", async () => {
     const root = newRepo();
     const events = path.join(root, "events.jsonl");
-    const p1 = spawnWorker(root, "g1", events, 250);
+    const releaseFile = path.join(root, "release-g1");
+    const p1 = spawnWorker(root, "g1", events, 20, [
+      "--release-file",
+      releaseFile,
+    ]);
     await waitFor(
       () =>
         parseEvents(events).some(
@@ -477,8 +481,9 @@ describe("gate queue integration", () => {
       "first gate step start",
     );
     await new Promise((resolve) => setTimeout(resolve, 30));
-    const p2 = spawnWorker(root, "g2", events, 100);
+    const p2 = spawnWorker(root, "g2", events, 20);
     await waitFor(() => ticketCount(root) === 2, "second gate ticket");
+    fs.writeFileSync(releaseFile, "go\n");
     const [r1, r2] = await Promise.all([p1, p2]);
     expect(r1.code).toBe(0);
     expect(r2.code).toBe(0);
@@ -579,14 +584,16 @@ describe("gate queue integration", () => {
       const root = newRepo();
       const events = path.join(root, "events.jsonl");
       const holder = await holdQueue(root, { branch: "feat/holder" });
+      const trigger = path.join(root, `trigger-${signal}`);
       try {
         const child = spawnWorker(root, `sig-${signal}`, events, 20, [
           "--emit-signal",
           signal,
-          "--emit-after",
-          "500",
+          "--emit-signal-file",
+          trigger,
         ]);
         await waitFor(() => ticketCount(root) === 2, "gate waiter ticket");
+        fs.writeFileSync(trigger, "go\n");
         const result = await child;
         expect(result.code).toBe(code);
         expect(result.stderr).toContain(

@@ -24,7 +24,9 @@ let base = "develop";
 let alreadyPassed = false;
 let emitSignal = null;
 let emitAfterMs = 400;
+let emitSignalFile = null;
 let signalInStep = null;
+let releaseFile = null;
 for (let i = 4; i < args.length; i++) {
   if (args[i] === "--fail") fail = true;
   else if (args[i] === "--passed") alreadyPassed = true;
@@ -33,7 +35,9 @@ for (let i = 4; i < args.length; i++) {
   else if (args[i] === "--base") base = args[++i];
   else if (args[i] === "--emit-signal") emitSignal = args[++i];
   else if (args[i] === "--emit-after") emitAfterMs = Number(args[++i]);
+  else if (args[i] === "--emit-signal-file") emitSignalFile = args[++i];
   else if (args[i] === "--signal-in-step") signalInStep = args[++i];
+  else if (args[i] === "--release-file") releaseFile = args[++i];
 }
 const holdMs = Number(holdRaw || 0);
 
@@ -52,7 +56,13 @@ function event(type, extra = {}) {
   );
 }
 
-if (emitSignal) {
+if (emitSignal && emitSignalFile) {
+  const timer = setInterval(() => {
+    if (!fs.existsSync(emitSignalFile)) return;
+    clearInterval(timer);
+    process.emit(emitSignal);
+  }, 20);
+} else if (emitSignal) {
   setTimeout(() => process.emit(emitSignal), emitAfterMs);
 }
 
@@ -71,6 +81,10 @@ gate(worktree, {
     event("step-start");
     opts.log("gate: npm run fake");
     if (signalInStep) process.emit(signalInStep);
+    if (releaseFile) {
+      const deadline = Date.now() + 20000;
+      while (!fs.existsSync(releaseFile) && Date.now() < deadline) sleepSync(20);
+    }
     sleepSync(holdMs);
     event("step-end");
     const logFile = path.join(
