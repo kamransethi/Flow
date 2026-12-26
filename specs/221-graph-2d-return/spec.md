@@ -31,6 +31,11 @@ This spec captures three standalone prototypes of the 2D Knowledge Graph built
 on `force-graph` 1.52.1 with the same Flow dark shell, sample vault, detail
 card and control surface. They differ only in layout, entrance choreography
 and focus behaviour so the owner can pick one (A, B or C) to take forward.
+All three also recover the "alive" feel of Foam's original graph plugin:
+hovering lights a node's neighbourhood (dims the rest, highlights incident
+links and flows sparks along them), and dragging a node pulls linked
+neighbours along springs before they settle home. Foam feature learnings for
+Flow are recorded in `specs/221-graph-2d-return/research.md`.
 Nothing here is implemented in the extension yet; the spec stays Draft until a
 variant is chosen and the acceptance rows are worked.
 
@@ -63,13 +68,21 @@ Concrete requirements for the prototype `specs/221-graph-2d-return/prototype-a-c
   halo rings expand; notes bloom outward cluster by cluster with an ease-out
   stagger as the camera pulls back to the fit view, labels fade in and links
   fade up. `Replay entrance` repeats it from the current targets.
-- **Focus**: clicking a node (or choosing a search result) opens the detail
-  card and focus chip, dims unrelated notes, highlights the selected node plus
-  neighbours with curved arcs (blue outbound, amber backlink) and travelling
-  particles, and eases the camera to frame the neighbourhood. Background
-  click, `Esc`, `Reset` or `F` clears focus and returns to the fit view.
+- **Focus**: hovering a node is a focus gesture (adapted from Foam): the
+  hovered node and its neighbours stay lit, all other nodes dim, incident
+  links highlight blue outbound / amber backlink with travelling particles,
+  and the tooltip follows the pointer; leaving clears it. Clicking a node (or
+  choosing a search result) opens the detail card and focus chip, dims
+  unrelated notes, highlights the selected node plus neighbours with curved
+  arcs (blue outbound, amber backlink) and travelling particles, and eases the
+  camera to frame the neighbourhood. Background click, `Esc`, `Reset` or `F`
+  clears focus and returns to the fit view.
+- **Alive drag**: dragging a node moves it under the pointer while linked
+  neighbours follow on damped springs tethered to their home positions; on
+  release the dropped node keeps its new home, neighbours spring back and the
+  overview fit updates. Replay snaps all nodes home before replaying.
 - **Controls**: zoom in/out, Fit, Reset, `Ctrl`/`Cmd`+`F` search with keyboard
-  navigation, hover tooltip, node dragging, settings popover (`Link spark
+  navigation, hover tooltip, live spring drag, settings popover (`Link spark
   flow`, `Reduced motion`), Export PNG and the Folders / 3D toggles showing a
   "stays as shipped" toast.
 
@@ -106,14 +119,20 @@ Concrete requirements for the prototype `specs/221-graph-2d-return/prototype-b-f
   line under a close camera; notes peel out to their folder orbits from the
   centre outward while the camera pulls back to fit, then guide rings, folder
   pills and links fade in. `Replay entrance` repeats it.
-- **Focus**: clicking a node or search result opens the detail card and focus
-  chip, dims unrelated notes and guide rings, highlights the selected node
-  plus neighbours with straight blue outbound / amber backlink links and
-  travelling particles, hides folder pills and eases the camera to frame the
-  neighbourhood. Background click, `Esc`, `Reset` or `F` returns to the fit
-  view.
+- **Focus**: hovering a note lights its neighbourhood exactly as in variant A
+  (dimmed others, highlighted straight blue outbound / amber backlink links
+  with particles, folder pills hidden while focused, cleared on leave). Clicking
+  a node or search result opens the detail card and focus chip, dims unrelated
+  notes and guide rings, highlights the selected node plus neighbours with
+  straight blue outbound / amber backlink links and travelling particles, hides
+  folder pills and eases the camera to frame the neighbourhood. Background
+  click, `Esc`, `Reset` or `F` returns to the fit view.
+- **Alive drag**: dragging a node moves it under the pointer while linked
+  neighbours follow on damped springs tethered to their orbit homes; on release
+  the dropped node keeps its new home, neighbours spring back to their orbit
+  positions and the overview fit updates.
 - **Controls**: zoom in/out, Fit, Reset, `Ctrl`/`Cmd`+`F` search with keyboard
-  navigation, hover tooltip, node dragging, settings popover (`Link spark
+  navigation, hover tooltip, live spring drag, settings popover (`Link spark
   flow`, `Reduced motion`), Export PNG and the Folders / 3D toggles showing a
   "stays as shipped" toast.
 
@@ -147,13 +166,20 @@ Concrete requirements for the prototype `specs/221-graph-2d-return/prototype-c-r
   they sweep diagonally from the grid to the atlas layout while the camera
   pulls back to fit, labels and links fade in after the nodes. `Replay
   entrance` repeats it.
-- **Focus**: clicking a node or search result opens the detail card and focus
-  chip, dims unrelated notes, highlights the selected node and neighbours
-  with curved blue outbound / amber backlink links, travelling particles and
-  13px pill labels, and eases the camera to frame the neighbourhood. Background
-  click, `Esc`, `Reset` or `F` returns to the fit view.
+- **Focus**: hovering a note lights its neighbourhood (dimmed others,
+  highlighted curved blue outbound / amber backlink links with particles and
+  13px pill labels, cleared on leave). Clicking a node or search result opens
+  the detail card and focus chip, dims unrelated notes, highlights the selected
+  node and neighbours with curved blue outbound / amber backlink links,
+  travelling particles and 13px pill labels, and eases the camera to frame the
+  neighbourhood. Background click, `Esc`, `Reset` or `F` returns to the fit
+  view.
+- **Alive drag**: dragging a node moves it under the pointer while linked
+  neighbours follow on damped springs tethered to their atlas positions; on
+  release the dropped node keeps its new home, neighbours spring back and the
+  overview fit updates.
 - **Controls**: zoom in/out, Fit, Reset, `Ctrl`/`Cmd`+`F` search with keyboard
-  navigation, hover tooltip, node dragging, settings popover (`Link spark
+  navigation, hover tooltip, live spring drag, settings popover (`Link spark
   flow`, `Reduced motion`), Export PNG and the Folders / 3D toggles showing a
   "stays as shipped" toast.
 
@@ -179,11 +205,22 @@ the open force layout and label-pill strategy replacing the cluster layout.
   links and larger collision radii for breathing room. Labels are 13px pills
   in screen space; comparison against A/B tests whether label-first typography
   is the clearest reading experience.
-- **Shared focus model**: one selected node at a time. Neighbours stay lit,
-  other nodes dim; outbound links are blue and backlinks amber, with curved
-  arcs (A/C, gentler in C) or straight lines (B) and travelling particles
-  unless flow is off or reduced motion is on. The detail card lists outbound
-  and backlinks (first four clickable) with copy/open actions.
+- **Shared focus model**: selection and hover union into one focus set, as in
+  Foam. One node is selected at a time; hovering another node adds its
+  neighbourhood to the focus set. Origin nodes stay lit, their neighbours stay
+  regular, other nodes dim; links incident to an origin are blue outbound /
+  amber backlink, with curved arcs (A/C, gentler in C) or straight lines (B)
+  and travelling particles unless flow is off or reduced motion is on. Hovering
+  shows no detail card or camera move; clicking still opens the card, chip and
+  camera framing. The detail card lists outbound and backlinks (first four
+  clickable) with copy/open actions.
+- **Alive mechanics (Foam-inspired)**: hover-neighbourhood focus and sparks
+  follow Foam's graph model; drag uses a light damped spring layer over the
+  settled layout (home springs plus link springs) so neighbours respond while
+  dragging and return home on release, while the dragged node's home becomes
+  its drop position. This keeps the deterministic entrance targets intact
+  without re-running the force simulation. Reduced motion disables particles
+  and snaps entrances/camera, as before.
 - **Motion**: entrances are choreographed procedurally with per-node easing
   and a camera tween calculated against node bounds; every variant supports
   `Replay entrance` and a `Reduced motion` setting that snaps to the end state
@@ -204,14 +241,14 @@ the open force layout and label-pill strategy replacing the cluster layout.
 | Open `graph-2d-return.html` | Chooser page shows the three cards (A/B/C), each with its summary, full-window link and live preview iframe. |
 | Open any prototype | Flow-dark shell loads, sample vault warms the layout, then that variant's entrance plays and settles at the fit view with `100%` readout. |
 | Click `Replay entrance` | Clears focus, keeps current node positions as targets, resets the variant's start pose and replays the entrance (snaps when reduced motion is on). |
-| Hover a node | Pointer cursor, hover ring, highlighted label and a compact tooltip with title, folder/path or tag/missing note context follow the pointer. |
+| Hover a node | Lights the hovered node and its neighbours: other nodes dim, incident links highlight blue outbound / amber backlink with travelling sparks (unless flow is off or reduced motion is on), labels focus on the neighbourhood, and a hover ring plus compact tooltip with title, folder/path or tag/missing note context follow the pointer. Leaving restores the overview. |
 | Click a node | Focuses the note: detail card, focus chip, dimmed non-neighbours, highlighted links and snap-framed camera. Clicking during an entrance settles it first. |
 | Click a detail-card link row | Re-focuses that target note/tag and updates the card, chip, links and camera. |
 | Click background / press `Esc` | Clears focus, closes popovers/search first, and eases back to the fit view. |
 | Click `Copy link` / `Copy tag` / `Open note` | Copies the wiki link or tag to the clipboard and shows a toast; `Open note` shows a prototype toast instead of opening the editor. |
 | Type in search / `Ctrl`+`F` | Shows matching notes, tags and missing notes in a dropdown; arrow keys move the active row, `Enter` focuses it, `Esc` closes. |
 | Zoom buttons / `Fit` / `Reset` / `F` / `0` | Eased camera zoom by 1.3× (clamped); Fit and Reset ease to the fit/focus bounds; `F` or `0` clears focus to fit when not typing. |
-| Drag a node | Moves the node under the pointer; its new position becomes part of the overview fit on release. |
+| Drag a node | Moves the node under the pointer while linked neighbours follow on damped springs from their home positions, with no focus change. On release the dropped node keeps its new home position, neighbours return home, the overview fit updates, and the live state stops once settled. |
 | Toggle `Link spark flow` / `Reduced motion` | Spark particles turn off/on; reduced motion snaps entrance/camera transitions and disables particles. |
 | `Export` | Downloads the current canvas as `graph-2d.png` (or the selected note's slug). |
 | `Folders` / `3D` | Show a toast that those views stay as shipped in Flow; the prototypes compare 2D directions only. |
@@ -250,7 +287,13 @@ the open force layout and label-pill strategy replacing the cluster layout.
 - Prototype checks already exercised in a headless browser: all three HTML
   files load from disk, finish their entrances, focus via search and node
   click, clear focus via background click/Esc, replay, export a PNG, and load
-  inside the chooser iframes with no console errors.
+  inside the chooser iframes with no console errors. Alive checks: hover lights
+  the neighbourhood with sparks (off under flow-off and reduced motion), drag
+  pulls linked neighbours and settles them home while keeping the dropped node,
+  drag does not focus, and replay still runs from the new home.
+- Foam learnings and candidate Flow features are listed in
+  `specs/221-graph-2d-return/research.md`; no production feature is committed
+  until the owner chooses a direction.
 - Once a variant is implemented: Playwright webview/panel tests for the
   Knowledge Graph (entrance/reduced-motion, focus framing, search, hover,
   detail card, toolbar toggles, export, links/folders behaviour) on each
@@ -266,6 +309,7 @@ the open force layout and label-pill strategy replacing the cluster layout.
 | File | Role |
 | --- | --- |
 | `specs/221-graph-2d-return/spec.md` | This specification (Draft). |
+| `specs/221-graph-2d-return/research.md` | Foam graph learnings and candidate Flow features. |
 | `specs/221-graph-2d-return/graph-2d-return.html` | Chooser mockup with three frame cards and live previews. |
 | `specs/221-graph-2d-return/prototype-a-constellation-bloom.html` | Self-contained variant A prototype (`force-graph` inlined). |
 | `specs/221-graph-2d-return/prototype-b-folder-orbits.html` | Self-contained variant B prototype (`force-graph` inlined). |
