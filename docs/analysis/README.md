@@ -1,9 +1,6 @@
-# Analysis — a self-healing, self-aware harness
+# Analysis — records and plans
 
-Written 2026-12-24 after mining session `ses_d5badd0afffdH3Kt7YEFzd9w3D`
-("Release readiness and beta feature flags": 481 messages, ~1,160 tool calls,
-~4.2M input tokens, two releases, one rewrite of the release skill) and the
-existing harness machinery in `harness/`.
+Internal analysis and plans kept in the repo so they are not lost.
 
 This folder is analysis, not agent guidance: `lint:docs` does not scan it, and
 nothing here is a rule until it graduates into `AGENTS.md` or
@@ -13,6 +10,13 @@ nothing here is a rule until it graduates into `AGENTS.md` or
 | --- | --- |
 | [self-healing-harness-analysis.md](self-healing-harness-analysis.md) | What ways exist, what the example session actually proved, and the honest viability verdict |
 | [self-healing-harness-plan.md](self-healing-harness-plan.md) | What to do, in what order, what it costs, and what to refuse to build |
+| [seo-analytics-and-growth.md](seo-analytics-and-growth.md) | What SEO, analytics and free-growth work exists, what is measured, and what to do next |
+
+The self-healing harness analysis and plan (2026-12-24) were written after
+mining session `ses_d5badd0afffdH3Kt7YEFzd9w3D`
+("Release readiness and beta feature flags": 481 messages, ~1,160 tool calls,
+~4.2M input tokens, two releases, one rewrite of the release skill) and the
+existing harness machinery in `harness/`.
 
 ## The verdict in five lines
 
