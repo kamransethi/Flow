@@ -22,7 +22,7 @@ const BUNDLE_BUDGETS = {
   "webview.css": 493568, // 448060 measured 2026-12-22
   "extension.js": 3298304, // 2998259 measured 2026-12-22
   "semantic-worker.js": 65536, // 58782 measured 2026-12-22 (semantic index worker; spec 165)
-  "cli/flow.cjs": 321536, // 291617 measured 2026-12-26 (spec 217/229 CLI/MCP and quick wins)
+  "cli/flow.cjs": 321536, // 291687 measured 2026-12-26 (spec 217/229 CLI/MCP and quick wins)
   "side-bundles/mermaid-parse.js": 5801984, // 5273749 measured 2026-12-22 (spec 166, ADR 0020)
   "side-bundles/ofk-engine.js": 2808832, // 2552651 measured 2026-12-22 (spec 168, ADR 0020)
   "side-bundles/ofk-data": 11332608, // 10301834 bytes of copied package data/ (icon art, grammar)

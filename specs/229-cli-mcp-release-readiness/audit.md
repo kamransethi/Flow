@@ -88,11 +88,13 @@ It stamped a temporary date version `2026.12.2601` and restored
   symbols present, `vsce ls` forbidden-file check passed (no scratch,
   credentials or `.env`), no release sourcemaps, all bundle byte budgets
   passed.
-- The `dist/cli/flow.cjs` release size measured **291617 bytes**; its old budget
+- The `dist/cli/flow.cjs` release size measured **291687 bytes**; its old budget
   (280576) was stale from before spec 217 grew the CLI. Updated deliberately
   in `scripts/lib/bundleBudgets.js` to **321536** bytes (measured + 10%,
   rounded up to the next KiB) with the measured comment.
-- VSIX: **1003 files, 36.51 MB** (`releases/gpt-ai-markdown-editor-2026.12.2601.vsix`);
+- VSIX: **1003 files, 36.51 MB** (`releases/gpt-ai-markdown-editor-2026.12.2602.vsix`,
+  final committed branch HEAD `9fc902e`; an earlier local check on `fc17038`
+  produced 2026.12.2601 with identical contents/size);
   contents are `package.json`, `package.nls.json`, `README.md`,
   `CHANGELOG.md`, `LICENSE.md`, `THIRD_PARTY_LICENSES.md`, `icon.png`,
   `media/` and `dist/` (987 files). `.vscodeignore` keeps source, specs,
@@ -100,10 +102,10 @@ It stamped a temporary date version `2026.12.2601` and restored
 - Extracted VSIX inspection: `extension/dist/cli/flow.cjs` and
   `extension/dist/cli/sql-wasm.wasm` present; 0 `.map` files; 0
   `CREDENTIALS.env`/`.env` files. Running the extracted bundle:
-  `flow 2026.12.2601 (build fc17038)`, `--version --json` gives
-  `{"version":"2026.12.2601","build":"fc17038"}`, and a piped
+  `flow 2026.12.2602 (build 9fc902e)`, `--version --json` gives
+  `{"version":"2026.12.2602","build":"9fc902e"}`, and a piped
   `flow mcp` initialize/tools/list session returns `serverInfo` version
-  `2026.12.2601` and 23 tools with exit 0.
+  `2026.12.2602` and 23 tools with exit 0.
 - Clean-profile install smoke is planned in
   [release-checklist.md](release-checklist.md) § 4. Local/CI checks and clean-profile smoke plan; not run
   against a live VS Code profile here because this session must not publish
