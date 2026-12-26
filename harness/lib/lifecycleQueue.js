@@ -43,7 +43,9 @@ function defaultIsAlive(pid) {
     process.kill(pid, 0);
     return true;
   } catch (err) {
-    return Boolean(err) && err.code === "EPERM";
+    if (err && err.code === "EPERM") return true;
+    if (err && err.code === "ESRCH") return false;
+    throw err;
   }
 }
 
@@ -82,8 +84,7 @@ function validateRecord(record, file) {
     if (typeof record[key] !== "string" || record[key].length === 0)
       fail(`missing ${key}`);
   if (typeof record.worktree !== "string") fail("missing worktree");
-  if (!Number.isInteger(record.pid) || record.pid <= 0)
-    fail("invalid pid");
+  if (!Number.isInteger(record.pid) || record.pid <= 0) fail("invalid pid");
   for (const key of ["createdAtMs", "startedAtMs"])
     if (typeof record[key] !== "number" || !Number.isFinite(record[key]))
       fail(`invalid ${key}`);
@@ -130,9 +131,7 @@ function createLifecycleQueue({
   async function ensureDirs() {
     try {
       for (const dir of [root, ticketsDir, quarantineDir]) {
-        await withRetry("mkdir", () =>
-          fs.mkdirSync(dir, { recursive: true }),
-        );
+        await withRetry("mkdir", () => fs.mkdirSync(dir, { recursive: true }));
       }
     } catch (err) {
       throw new Error(
@@ -213,7 +212,16 @@ function createLifecycleQueue({
       throw corrupt(ownerDir, new Error("owner.lock is not a directory"));
     }
     const file = path.join(ownerDir, "owner.json");
-    const text = await readText(file, { missingIsCorrupt: true });
+    let text = null;
+    for (let attempt = 0; attempt <= maxFsRetries; attempt++) {
+      text = await readText(file);
+      if (text !== null) break;
+      if (attempt === maxFsRetries) {
+        throw corrupt(file, new Error("file is missing"));
+      }
+      // The winner creates owner.lock before renaming owner.json into it.
+      await sleep(retryDelayMs * (attempt + 1));
+    }
     const record = parsedRecord(text, file);
     return { dir: ownerDir, file, record, alive: liveness(record, file) };
   }
@@ -233,7 +241,12 @@ function createLifecycleQueue({
       const text = await readText(file);
       if (text === null) continue; // removed between list and read
       const record = parsedRecord(text, file);
-      tickets.push({ id: name.slice(0, -".json".length), file, path: file, record });
+      tickets.push({
+        id: name.slice(0, -".json".length),
+        file,
+        path: file,
+        record,
+      });
     }
     return tickets;
   }
@@ -438,7 +451,9 @@ function createLifecycleQueue({
     const acquiredAtMs = nowMs(now);
 
     const abortError = () => {
-      const err = new Error("Interrupted while waiting in the lifecycle queue.");
+      const err = new Error(
+        "Interrupted while waiting in the lifecycle queue.",
+      );
       err.code = "QUEUE_ABORTED";
       return err;
     };
@@ -457,7 +472,9 @@ function createLifecycleQueue({
           `waiting at position ${position}: holder ${ownerRecord.branch} (pid ${ownerRecord.pid}) for ${held}; waited ${waited}.`,
         );
       } else {
-        log(`waiting at position ${position} for an earlier queue ticket; waited ${waited}.`);
+        log(
+          `waiting at position ${position} for an earlier queue ticket; waited ${waited}.`,
+        );
       }
     };
 
@@ -471,20 +488,14 @@ function createLifecycleQueue({
       if (owner) {
         if (owner.alive) {
           if (providedToken && owner.record.token === providedToken) {
-            if (
-              owner.record.branch !== branch ||
-              owner.record.base !== base
-            ) {
+            if (owner.record.branch !== branch || owner.record.base !== base) {
               throw new Error(
                 `Lifecycle queue token matches holder ${owner.record.branch} into ${owner.record.base}, not ${branch} into ${base}.`,
               );
             }
             return makeHandle(owner.record.token, null, true);
           }
-          if (
-            owner.record.branch === branch &&
-            owner.record.base === base
-          ) {
+          if (owner.record.branch === branch && owner.record.base === base) {
             throw new Error(
               `A finish for ${branch} into ${base} is already running (pid ${owner.record.pid}, started ${formatDuration(nowMs(now) - owner.record.startedAtMs)} ago). Wait for it instead of starting a duplicate.`,
             );
@@ -506,7 +517,9 @@ function createLifecycleQueue({
             ticket = await createTicket({ branch, base, worktree, command });
             waitStartedAtMs = nowMs(now);
           }
-          const waiting = all.filter((t) => t.record.token !== owner.record.token);
+          const waiting = all.filter(
+            (t) => t.record.token !== owner.record.token,
+          );
           maybeLogWait(owner.record, waiting);
           await sleep(waitPollMs);
           continue;

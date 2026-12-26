@@ -19,10 +19,7 @@ const path = require("path");
 const { spawn, spawnSync } = require("child_process");
 const { git } = require("./worktreeCleanup");
 const queue = require("./waveQueue");
-const {
-  createLifecycleQueue,
-  resolveQueueDir,
-} = require("./lifecycleQueue");
+const { createLifecycleQueue, resolveQueueDir } = require("./lifecycleQueue");
 
 function errorText(err) {
   return err instanceof Error ? err.message : String(err);
@@ -62,23 +59,40 @@ function isAlive(pid) {
 /** One lifecycle command at a time through the shared FIFO finish queue. */
 async function withLifecycleQueue(
   main,
-  { branch = "wave-chain", base = "develop", worktree = main, command = "wave:finish" } = {},
+  {
+    branch = "wave-chain",
+    base = "develop",
+    worktree = main,
+    command = "wave:finish",
+  } = {},
   fn,
 ) {
   const lifecycle = createLifecycleQueue({
     queueDir: resolveQueueDir(main),
     log: (line) => console.log(`finish-queue: ${line}`),
   });
-  const handle = await lifecycle.acquire({
-    branch,
-    base,
-    worktree,
-    command,
-  });
+  const abort = new AbortController();
+  let handle = null;
+  const onSignal = () => {
+    if (!handle) abort.abort();
+  };
+  const onSigint = () => onSignal();
+  const onSigterm = () => onSignal();
+  process.on("SIGINT", onSigint);
+  process.on("SIGTERM", onSigterm);
   try {
+    handle = await lifecycle.acquire({
+      branch,
+      base,
+      worktree,
+      command,
+      signal: abort.signal,
+    });
     return await fn(handle.token);
   } finally {
-    await handle.release();
+    if (handle) await handle.release();
+    process.off("SIGINT", onSigint);
+    process.off("SIGTERM", onSigterm);
   }
 }
 
@@ -115,7 +129,10 @@ function defaultStartFeature(main, wave, base, { noInstall = false } = {}) {
   const args = [script, wave.name, "--branch", wave.branch, "--base", base];
   // Record the wave's spec on the worktree so feature:finish writes its cost
   // row to that spec (ADR 0029).
-  args.push("--spec", path.posix.dirname(String(wave.spec).replace(/\\/g, "/")));
+  args.push(
+    "--spec",
+    path.posix.dirname(String(wave.spec).replace(/\\/g, "/")),
+  );
   // Wave worktrees reuse the main checkout's node_modules (start-feature links
   // it) instead of running npm ci per wave; fall back to installing when the
   // main checkout has none.
@@ -195,15 +212,19 @@ function spawnOpencode(opencodeBin, args, { cwd, logFile, env }) {
   });
 }
 
-function defaultFinish(main, wave, queueToken) {
+function defaultFinish(main, wave, queueToken, base = "develop") {
   const script = path.join(__dirname, "..", "bin", "finish-feature.js");
-  const result = spawnSync(process.execPath, [script, wave.branch, "--no-push"], {
-    cwd: main,
-    stdio: "inherit",
-    env: queueToken
-      ? { ...process.env, FLOW_LIFECYCLE_QUEUE_TOKEN: queueToken }
-      : process.env,
-  });
+  const result = spawnSync(
+    process.execPath,
+    [script, wave.branch, "--base", base, "--no-push"],
+    {
+      cwd: main,
+      stdio: "inherit",
+      env: queueToken
+        ? { ...process.env, FLOW_LIFECYCLE_QUEUE_TOKEN: queueToken }
+        : process.env,
+    },
+  );
   if (result.error) {
     console.error(
       `waves: could not run finish-feature: ${result.error.message}`,
@@ -394,6 +415,7 @@ async function runFinish({
   const commit = deps.commitManifest || commitManifest;
   const finish = deps.finish || defaultFinish;
   const manifest = queue.readManifest(main);
+  const base = manifest.base || "develop";
   const wave = queue.findWave(manifest, waveId);
   if (wave.status === "done") {
     log(`waves: ${wave.id} is already done; nothing to finish.`);
@@ -410,7 +432,7 @@ async function runFinish({
   const logRel = wave.log || queue.waveLogRel(wave);
   let code = 1;
   try {
-    code = await finish(main, wave, queueToken);
+    code = await finish(main, wave, queueToken, base);
   } catch (err) {
     log(`waves: finish-feature did not complete: ${errorText(err)}`);
     code = 1;
