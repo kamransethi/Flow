@@ -1,14 +1,15 @@
 # Tasks: tier1-listing-fix
 
 Spec: `specs/227-tier1-listing-fix/spec.md`
-Status: Draft, blocked on owner decisions.
+Status: Draft, blocked on four remaining owner decisions.
 
 - [x] T000 Record Icon C — Knowledge wave decision (2026-12-26) and store production assets in `specs/227-tier1-listing-fix/assets/` (FR-001, AC-001)
-- [ ] T001 Record Kamran's answers to all six decisions-gate items before any implementation edit (FR-001, AC-001)
+- [x] T011 Record display-name decision (2026-12-26): Flow Studio - Markdown, Drawing and Knowledge Management verbatim with collision/SEO verdict (FR-001, AC-001)
+- [ ] T001 Record Kamran's answers to all six decisions-gate items before any implementation edit (icon direction and display name recorded 2026-12-26; four remaining) (FR-001, AC-001)
 - [ ] T002 Rewrite README opening with Marketplace/Open VSX/GitHub Releases/.vsix install links and a 2-minute try; keep docs and media links valid (FR-002, AC-002)
 - [ ] T003 Align README claims with the published build: CLI/MCP per decision, read-only Office viewers, no banned hype or unverified metrics, approved dated comparison only (FR-003, AC-003)
 - [ ] T004 Trim package.json keywords to <=30 accurate terms and set specific categories with a non-Other primary category (FR-004, FR-005, AC-004, AC-005)
-- [ ] T005 Update package.nls.json description and display name per approved decision (FR-005, AC-005)
+- [ ] T005 Update package.nls.json description and display name to the resolved verbatim name "Flow Studio - Markdown, Drawing and Knowledge Management" (FR-005, AC-005)
 - [ ] T006 Add qna and galleryBanner to package.json, confirm free pricing in publisher settings and record the result (FR-006, FR-007, AC-006, AC-007)
 - [ ] T007 Implement approved provenance wording in README/THIRD_PARTY_LICENSES.md/LICENSE.md; align SECURITY.md versions and chat-participant mention; replace/compress graph.gif if approved; replace root icon.png with the approved Icon C 1024×1024 asset per plan.md patch plan and validate square, 32px legibility, vsce package check and clean-profile install smoke (FR-008, AC-008)
 - [ ] T008 Assert manifest fields, check README links and media, and run a clean-profile install smoke (FR-010, AC-010)

@@ -1,22 +1,27 @@
 # Implementation Plan: tier1-listing-fix
 
 Spec: `specs/227-tier1-listing-fix/spec.md`
-Status: Draft, blocked on the five remaining owner decisions in the spec; icon C direction resolved 2026-12-26.
+Status: Draft, blocked on the four remaining owner decisions in the spec; icon C direction and display name resolved 2026-12-26.
 
 ## Approach
 
-1. Record the owner's answers to the remaining decisions gate (display name,
-   entity/copyright/provenance owner, CLI/MCP ship-or-strip, comparison-table
-   comfort, listing fields) in the spec or a verification note; icon direction
-   is resolved (Icon C — Knowledge wave, 2026-12-26). Do not edit
-   implementation files before the five remaining answers.
+1. Record the owner's answers to the remaining decisions gate (entity/copyright/
+   provenance owner, CLI/MCP ship-or-strip, comparison-table comfort, listing
+   fields, optional Diagrams keyword tweak) in the spec or a verification note;
+   icon direction (Icon C — Knowledge wave) and display name (Flow Studio -
+   Markdown, Drawing and Knowledge Management, verbatim) are resolved
+   (2026-12-26). Do not edit implementation files before the four remaining
+   answers.
 2. README: move install links and a 2-minute try above the feature overview,
    keep the contents list accurate, replace feature claims with claims true
    of the published build, add the approved dated comparison if approved, and
    link the provenance credit.
 3. Metadata: trim `package.json` keywords to <=30 accurate terms, set
    specific categories, add `galleryBanner` and `qna`, update
-   `package.nls.json` description/display name per decision.
+   `package.nls.json` description/display name using the resolved display
+   name verbatim (**Flow Studio - Markdown, Drawing and Knowledge
+   Management**) and the approved description; description + keywords
+   compensate for the display name's missing SEO terms per the spec.
 4. Provenance and hygiene: update `THIRD_PARTY_LICENSES.md` and/or
    `LICENSE.md` per owner/legal decision, align `SECURITY.md`, fix the chat
    participant mention, replace/compress `media/readme/graph.gif` if approved;

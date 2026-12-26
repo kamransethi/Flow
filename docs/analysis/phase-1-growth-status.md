@@ -1,10 +1,11 @@
 # Flow growth — Phase 1 status
 
 Date: 2026-12-26 (America/Toronto)
-Status: Phase 1 complete for the safe scope. Icon C was chosen on 2026-12-26
-and its production assets stored in `specs/227-tier1-listing-fix/assets/`;
-no public posting, publishing, deploy, packaged icon replacement or
-social-preview upload was performed.
+Status: Phase 1 complete for the safe scope. Icon C (2026-12-26) and display
+name **Flow Studio - Markdown, Drawing and Knowledge Management** (2026-12-26)
+were chosen and recorded; Icon C production assets are stored in
+`specs/227-tier1-listing-fix/assets/`. No public posting, publishing, deploy,
+packaged icon replacement, rename or social-preview upload was performed.
 Source record: [seo-analytics-and-growth.md](seo-analytics-and-growth.md).
 
 ## 1. GitHub repo metadata audit and live changes
@@ -42,8 +43,8 @@ Topic notes:
 ## 2. Draft / spec only (not implemented or published)
 
 - **Tier 1 listing fix spec**: `specs/227-tier1-listing-fix/spec.md` (Draft,
-  blocked on five remaining owner decisions; icon C resolved 2026-12-26) with
-  `plan.md`, `tasks.md` and `checklist.md`.
+  blocked on four remaining owner decisions; icon C and display name resolved
+  2026-12-26) with `plan.md`, `tasks.md` and `checklist.md`.
   Covers README install-first layout, 2-minute try, honest comparison,
   ≤30 keywords, specific categories, differentiator description,
   qna/pricing, gallery banner, provenance/hygiene follow-ups, clean-profile
@@ -76,34 +77,74 @@ Resolved 2026-12-26:
   `specs/227-tier1-listing-fix/assets/` (not yet packaged; `icon.png` not
   replaced). Exact replacement patch plan:
   `specs/227-tier1-listing-fix/plan.md` § Icon replacement patch plan.
+- **Display name**: Kamran chose, verbatim, **Flow Studio - Markdown, Drawing
+  and Knowledge Management** (56 chars; current `Flow Markdown Editor`,
+  20 chars; earlier candidate `Flow — WYSIWYG Markdown & Knowledge
+  Workspace`, 45 chars). Not renamed yet: `package.json`/`package.nls.json`
+  displayName, README, listings and publish stay unchanged. Collision verdict
+  (web search 2026-12-26; not a trademark clearance): no exact match for the
+  full string and no exact Marketplace/Open VSX/GitHub collision; bare "Flow
+  Studio" is crowded/generic (`FlowStudio.flowstudio-mcp` on Marketplace and
+  Open VSX, `Agent Flow Studio`, `GapFlow Flow Studio`, `DevFlow Studio`,
+  `MoveFlow Studio`, GitHub `cofin/flow`, Autodesk/Microsoft/Crosser/MorphOS
+  Flow Studio), so the subtitle does the differentiating work — do not
+  shorten to bare "Flow Studio". SEO notes: 56 chars truncates sooner in
+  narrow rows ("Flow Studio - Markdown, Draw…"); has Markdown/Drawing/
+  Knowledge Management; missing WYSIWYG, visual, VS Code, diagrams, editor,
+  workspace, Office, graph, wikilinks, Git/local-first, agents/MCP;
+  "Drawing" is weaker than "Diagrams" as a search term and "Knowledge
+  Management" is less typed than knowledge base/notes/PKM. Optional tweak
+  only with explicit OK (not approved): "Flow Studio - Visual Markdown,
+  Diagrams and Knowledge Management" (62 chars) or "Flow Studio - WYSIWYG
+  Markdown, Diagrams & Knowledge" (52 chars); absent that OK, implementation
+  ships his exact wording and compensates in description + ≤30 keywords
+  (`wysiwyg`, `visual markdown editor`, `diagrams`, `mermaid`, `excalidraw`,
+  `drawio`, `knowledge base`, `wikilinks`, `knowledge graph`, `office`,
+  `pdf`, `spreadsheet`, `git`, `local-first`, `ai agents`); description first
+  line carries "visual/WYSIWYG Markdown editor for VS Code". Full record:
+  `docs/analysis/seo-analytics-and-growth.md` § Display-name decision.
 
 Awaiting Kamran:
 
-1. **Display name**: keep `Flow Markdown Editor` or change to
-   `Flow — WYSIWYG Markdown & Knowledge Workspace` (or another identity).
-2. **Entity / copyright / provenance owner**: `LICENSE.md` says
+1. **Entity / copyright / provenance owner**: `LICENSE.md` says
    `Copyright (C) 2026 Flux Software`, `package.json` author is
    `Flow contributors`, and the README fork credit to Markdown For Humans
    from concretios is unlinked with no entry in `THIRD_PARTY_LICENSES.md` or
    `LICENSE.md`. Needs an owner/legal decision on canonical name and wording.
-3. **CLI/MCP ship-or-strip**: `flow` auto-PATH and `flow mcp` are in
+2. **CLI/MCP ship-or-strip**: `flow` auto-PATH and `flow mcp` are in
    `CHANGELOG.md` `[Unreleased]`, not in published v2026.12.2401. Ship them
    in the next release or strip the README claims and keep the new guide
    free of them.
-4. **Comparison-table comfort**: approve an honest comparison table in the
+3. **Comparison-table comfort**: approve an honest comparison table in the
    README (and the short table in the guide), or prose only.
-5. **Listing fields**: approve specific categories (not Other-first),
+4. **Listing fields**: approve specific categories (not Other-first),
    description wording, qna link and gallery banner colour/theme.
+5. **Optional Diagrams keyword tweak**: accept or reject (not approved; only
+   with explicit OK) "Flow Studio - Visual Markdown, Diagrams and Knowledge
+   Management" (62 chars) or "Flow Studio - WYSIWYG Markdown, Diagrams &
+   Knowledge" (52 chars); otherwise ship the chosen name verbatim.
+
+Outside spec 227, still awaiting Kamran:
+
+- GoatCounter email verification click.
+- GoatCounter API token via secure flow.
+- SEO guide draft approval
+  (`docs/analysis/obsidian-alternative-in-vs-code-guide-draft.md`).
+- Social-preview draft approval
+  (`specs/227-tier1-listing-fix/assets/github-social-preview-1280x640.png`);
+  no upload.
 
 ## 4. Exact next steps
 
-1. Kamran answers the five remaining decisions above and approves or edits
-   the guide draft and social-preview draft.
+1. Kamran answers the four remaining decisions above (plus the optional
+   Diagrams keyword tweak) and approves or edits the guide draft and
+   social-preview draft.
 2. Implement `specs/227-tier1-listing-fix` after decisions are recorded:
-   README install-first layout, metadata edits, provenance/licence wording,
-   Icon C `icon.png` replacement per the patch plan, clean-profile install
-   smoke, next release publish to Marketplace and Open VSX only with explicit
-   approval.
+   README install-first layout, metadata edits using the chosen display name
+   **Flow Studio - Markdown, Drawing and Knowledge Management** verbatim,
+   provenance/licence wording, Icon C `icon.png` replacement per the patch
+   plan, clean-profile install smoke, next release publish to Marketplace and
+   Open VSX only with explicit approval.
 3. On guide approval: run a docs-site spec to add the cleared page (frontmatter,
    internal/install links, sitemap grows 16 → 17), deploy docs after merge/push,
    live-verify, then request indexing in Google Search Console and confirm Bing

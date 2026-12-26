@@ -1,0 +1,1 @@
+| 2026-12-26 | specs/227-tier1-listing-fix | None: display-name decision recording worked smoothly; collision/SEO notes and remaining decisions landed in the analysis docs and owning spec without touching implementation files. | None |
