@@ -4,6 +4,7 @@
 
 - What made Foam's graph feel alive
 - What the 2D prototypes borrow
+- d3-force versions of the options
 - Candidate features for Flow
 - Already covered in Flow
 - Sources
@@ -65,6 +66,18 @@ All three prototypes in this spec (`spec.md`) now share:
   reheating the layout forces.
 - Degree-scaled nodes and reduced-motion behaviour (already present) stay.
 
+## d3-force versions of the options
+
+`flow-repo-samples/prototype-{a,b,c}-flow-repo-d3-force.html` rebuild the three
+Flow repo samples on `d3-force` 3.0.0 directly, without the `force-graph`
+wrapper. `force-graph` itself is a canvas/zoom wrapper around `d3-force`; these
+files inline the `d3-force` UMD bundle from Flow's existing `node_modules` and
+add a small local canvas engine for camera, pointer hover/click/drag, curved
+links, travelling particles, node drawing and frame hooks. The app code keeps
+its `G.d3Force(...)` setup, warmup ticks, entrances, labels and spring drag, so
+they are a library-to-library comparison against the `force-graph` versions on
+the same 101-node / 280-link vault and titles.
+
 ## Candidate features for Flow
 
 Candidates to consider after the owner picks a 2D direction; none is committed
@@ -108,7 +121,10 @@ CLI page in the docs site) appears as a missing note. The docs
 carry no frontmatter tags, so the 7 tags (`graph`, `harness`, `testing`,
 `design`, `agents`, `docs`, `release`) are derived from note titles and paths
 to exercise the tag hub. Code fences and inline code are ignored when
-extracting links and titles.
+extracting links. Node titles use Flow's own document title rule
+(`parseMarkdownFile`: frontmatter `title`, else first H1 outside code/comments,
+else file basename) in all three variants and the Foam reference, matching how
+Flow's production graph labels notes.
 
 ## Sources
 

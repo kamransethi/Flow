@@ -39,6 +39,12 @@ Flow are recorded in `specs/221-graph-2d-return/research.md`.
 Nothing here is implemented in the extension yet; the spec stays Draft until a
 variant is chosen and the acceptance rows are worked.
 
+`flow-repo-samples/` also carries the same A / B / C options rebuilt directly on
+`d3-force` 3.0.0 with a local canvas renderer instead of the `force-graph`
+wrapper (the library underneath Foam and `force-graph`), so the owner can
+compare both 2D libraries on the Flow repo docs vault with the same titles,
+layouts, entrances and focus model.
+
 ## Frame requirements
 
 ### 2d-variant-a — Constellation Bloom
@@ -192,6 +198,15 @@ the open force layout and label-pill strategy replacing the cluster layout.
   bundle) is inlined in each standalone HTML so files open from disk offline.
   It is not added to `package.json`; only the chosen variant would restore the
   dependency (and its lockfile entry).
+- **d3-force versions (no wrapper)**: the `flow-repo-samples` A / B / C options
+  also exist on `d3-force` 3.0.0 directly
+  (`prototype-{a,b,c}-flow-repo-d3-force.html`). The `d3-force` UMD bundle is
+  inlined beside a local canvas engine that keeps the prototype contract the
+  app code uses (`G.d3Force`, `graphData`, `zoom`, `centerAt`,
+  `graph2ScreenCoords`, hover/click/drag callbacks, curved links, particles,
+  node draw callback and frame hooks). Same Flow repo vault and titles, same
+  warmup ticks on load, same entrances, labels and spring drag; no
+  `force-graph` code remains in those files.
 - **A — clustered constellation**: folder hubs on a ring driven by a custom
   cluster force, tags at the centre as the hub. The bloom starts on the folder
   hubs and the camera opens on the busiest folder hub (`k` 2.55) before easing
@@ -275,6 +290,8 @@ the open force layout and label-pill strategy replacing the cluster layout.
 
 - Building any of the three variants into the extension, or restoring
   `force-graph` in `package.json` / the lockfile, until the owner picks one.
+- Rebuilding the synthetic-vault originals on `d3-force`; the d3-force
+  versions use the Flow repo docs vault samples.
 - Changes to the 3D renderer, Folders view, host messages, commands, settings
   registry, export pipeline or sample-vault generation.
 - Production-level large-vault performance tuning, keyboard arrow navigation
@@ -291,6 +308,12 @@ the open force layout and label-pill strategy replacing the cluster layout.
   the neighbourhood with sparks (off under flow-off and reduced motion), drag
   pulls linked neighbours and settles them home while keeping the dropped node,
   drag does not focus, and replay still runs from the new home.
+- The `d3-force` versions (`flow-repo-samples/prototype-{a,b,c}-flow-repo-d3-force.html`)
+  pass the same headless smoke on the Flow repo vault: 101 nodes / 280 links,
+  natural entrance completes, hover focuses the neighbourhood with sparks,
+  click focuses the card and empty-canvas click clears it, drag runs the live
+  spring layer, wheel zoom changes the camera, replay re-runs the entrance,
+  and they load inside the chooser with no console errors.
 - Foam learnings and candidate Flow features are listed in
   `specs/221-graph-2d-return/research.md`; no production feature is committed
   until the owner chooses a direction.
@@ -318,6 +341,9 @@ the open force layout and label-pill strategy replacing the cluster layout.
 | `specs/221-graph-2d-return/flow-repo-samples/prototype-a-flow-repo.html` | Variant A on the Flow repo docs vault. |
 | `specs/221-graph-2d-return/flow-repo-samples/prototype-b-flow-repo.html` | Variant B on the Flow repo docs vault. |
 | `specs/221-graph-2d-return/flow-repo-samples/prototype-c-flow-repo.html` | Variant C on the Flow repo docs vault. |
+| `specs/221-graph-2d-return/flow-repo-samples/prototype-a-flow-repo-d3-force.html` | Variant A on the Flow repo docs vault using `d3-force` directly with the local canvas engine. |
+| `specs/221-graph-2d-return/flow-repo-samples/prototype-b-flow-repo-d3-force.html` | Variant B on the Flow repo docs vault using `d3-force` directly with the local canvas engine. |
+| `specs/221-graph-2d-return/flow-repo-samples/prototype-c-flow-repo-d3-force.html` | Variant C on the Flow repo docs vault using `d3-force` directly with the local canvas engine. |
 | `specs/221-graph-2d-return/flow-repo-samples/foam-reference.html` | Exact upstream Foam `foam-graph` component on the same Flow repo docs vault (reference baseline). |
 | `specs/221-graph-2d-return/acceptance/graph-2d-return.frames.json` | Extracted frame manifest. |
 | `specs/221-graph-2d-return/acceptance/graph-2d-return.md` | Frame acceptance checklist (all rows `todo`). |

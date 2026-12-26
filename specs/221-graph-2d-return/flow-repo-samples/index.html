@@ -30,6 +30,8 @@
       .open-link { flex: none; display: inline-flex; align-items: center; height: 30px; padding: 0 12px; border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 8px; color: #ece7dd; font-size: 12px; font-weight: 600; text-decoration: none; }
       .open-link:hover { background: rgba(255, 255, 255, 0.07); color: #fff; }
       iframe { display: block; width: 100%; height: 640px; border: 1px solid var(--border); border-radius: 10px; background: #0a0c12; }
+      .group-title { margin: 42px 0 0; font-size: 18px; font-weight: 650; }
+      .group-sub { margin: 5px 0 0; color: var(--muted); font-size: 12.5px; line-height: 1.55; max-width: 900px; }
     </style>
   </head>
   <body>
@@ -39,7 +41,7 @@
         <h1>2D direction round — real Flow repo docs vault</h1>
       </header>
       <p class="intro">
-        Three standalone prototypes of the 2D Knowledge Graph using the earlier <strong>force-graph</strong> library, fed the Flow repo&rsquo;s own docs vault (93 notes, 7 derived topic tags, 1 broken link as a missing note), plus the exact upstream Foam graph component on the same vault as a reference. Each prototype differs in layout, entrance choreography and focus behaviour. Open a prototype in its own window, press <strong>Replay entrance</strong> in the bottom-left strip to watch the opening again, hover a node for neighbourhood focus, and click any node to focus it. Pick the letter to take forward.
+        Three standalone prototypes of the 2D Knowledge Graph using the earlier <strong>force-graph</strong> library, plus the same three rebuilt on <strong>d3-force</strong> directly with our own canvas renderer (the simulation library underneath Foam and force-graph, already a Flow dependency), all fed the Flow repo&rsquo;s own docs vault (93 notes, 7 derived topic tags, 1 broken link as a missing note), plus the exact upstream Foam graph component on the same vault as a reference. Each prototype differs in layout, entrance choreography and focus behaviour. Open a prototype in its own window, press <strong>Replay entrance</strong> in the bottom-left strip to watch the opening again, hover a node for neighbourhood focus, and click any node to focus it. Pick the letter and library to take forward.
       </p>
       <section class="card" data-screen="2d-variant-a" aria-label="Constellation Bloom">
         <div class="card-head">
@@ -84,6 +86,41 @@
         </div>
         <p class="card-hook">The same 93 notes, 7 tags and 1 missing note fed into Foam&rsquo;s own shipped graph component (built from foambubble/foam at the cloned commit, VS Code Dark+ theme variables, default settings). Use it as the baseline: hover a node for Foam&rsquo;s neighbourhood dimming, drag to feel its force simulation, and compare its control panel, labels and colouring against A, B and C.</p>
         <iframe src="foam-reference.html" title="Live preview of the upstream Foam graph reference" loading="lazy"></iframe>
+      </section>
+      <h2 class="group-title">d3-force versions — same A / B / C without the force-graph wrapper</h2>
+      <p class="group-sub">Each option rebuilt with d3-force 3.0.0 driving the simulation and a small canvas renderer handling zoom, pan, hover, drag, links, particles, nodes and labels. Same Flow repo docs vault, titles, focus model and entrance choreography as its force-graph counterpart.</p>
+      <section class="card" data-screen="2d-variant-a-d3-force" aria-label="Constellation Bloom (d3-force)">
+        <div class="card-head">
+          <div>
+            <h2>A — Constellation Bloom · d3-force</h2>
+            <p class="card-sum">Same clustered constellations and bloom entrance · d3-force simulation + custom canvas renderer</p>
+          </div>
+          <a class="open-link" href="prototype-a-flow-repo-d3-force.html" target="_blank" rel="noopener" title="Open A — Constellation Bloom (d3-force) in a full window">Open prototype A (d3-force) ↗</a>
+        </div>
+        <p class="card-hook">A rebuild of the Constellation Bloom prototype with the force-graph wrapper removed: d3-force 3.0.0 runs the layout, clusters and collision once on load, and a small canvas renderer draws links, particles, nodes, labels and the camera. Layout, entrance, focus, hover sparks and spring drag match the force-graph version.</p>
+        <iframe src="prototype-a-flow-repo-d3-force.html" title="Live preview of prototype A — Constellation Bloom (d3-force)" loading="lazy"></iframe>
+      </section>
+      <section class="card" data-screen="2d-variant-b-d3-force" aria-label="Folder Orbits (d3-force)">
+        <div class="card-head">
+          <div>
+            <h2>B — Folder Orbits · d3-force</h2>
+            <p class="card-sum">Same folder hubs, orbits and align-then-orbit entrance · d3-force simulation + custom canvas renderer</p>
+          </div>
+          <a class="open-link" href="prototype-b-flow-repo-d3-force.html" target="_blank" rel="noopener" title="Open B — Folder Orbits (d3-force) in a full window">Open prototype B (d3-force) ↗</a>
+        </div>
+        <p class="card-hook">A rebuild of the Folder Orbits prototype with the force-graph wrapper removed: d3-force 3.0.0 drives the orbit and collision forces once on load, and a small canvas renderer draws the links, particles, nodes, labels, guide rings and camera. Layout, entrance, focus, hover sparks and spring drag match the force-graph version.</p>
+        <iframe src="prototype-b-flow-repo-d3-force.html" title="Live preview of prototype B — Folder Orbits (d3-force)" loading="lazy"></iframe>
+      </section>
+      <section class="card" data-screen="2d-variant-c-d3-force" aria-label="Reading Atlas (d3-force)">
+        <div class="card-head">
+          <div>
+            <h2>C — Reading Atlas · d3-force</h2>
+            <p class="card-sum">Same open spaced layout, grid-to-atlas entrance and 13px label pills · d3-force simulation + custom canvas renderer</p>
+          </div>
+          <a class="open-link" href="prototype-c-flow-repo-d3-force.html" target="_blank" rel="noopener" title="Open C — Reading Atlas (d3-force) in a full window">Open prototype C (d3-force) ↗</a>
+        </div>
+        <p class="card-hook">A rebuild of the Reading Atlas prototype with the force-graph wrapper removed: d3-force 3.0.0 runs the open layout and collision once on load, and a small canvas renderer draws the links, particles, nodes, label pills and the camera. Layout, entrance, focus, hover sparks and spring drag match the force-graph version.</p>
+        <iframe src="prototype-c-flow-repo-d3-force.html" title="Live preview of prototype C — Reading Atlas (d3-force)" loading="lazy"></iframe>
       </section>
     </div>
   </body>
