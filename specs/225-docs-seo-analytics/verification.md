@@ -41,7 +41,8 @@ Owner approval: Kamran, 2026-12-26 — free stack Google Search Console + GoatCo
 | Built-site assertion script (all 16 pages + sitemap + JSON-LD + SSR links + alt + no placeholder tracking) | Pass: 16 pages, 16 sitemap URLs; unique titles/descriptions/canonicals; all descriptions ≤160; canonical == `og:url`; OG/Twitter match per page; on-site 1200x630 OG image; homepage `SoftwareApplication`; docs `BreadcrumbList` + `TechArticle`; no `google-site-verification` meta; no GoatCounter script; no `raw.githubusercontent.com`; no `.html` internal links; no `robots.txt` |
 | Built HTML sample (home + writing + get-started + website-privacy) | Inspected: per-page title/meta/canonical/OG/Twitter/JSON-LD; homepage SSR install anchors present; get-started Marketplace link present |
 | Live GitHub Pages before deploy | `/Flow/docs/writing/writing` 200, `/Flow/docs/writing/writing.html` 200, `/Flow/sitemap.xml` 404 (expected before deploy) |
-| `npm run lint:docs` / `npm run lint:specs` | Pending final run before commit |
+| `npm run lint:docs` / `npm run lint:specs` | Pass |
+| `npm run acceptance:verify -- specs/224-docs-hero-alive-lines/acceptance/docs-hero-alive-lines.md` | Pass; refreshed spec 224 evidence production-surface hash for `FlowHome.vue` (screenshots unchanged, hero lines/reduced-motion unchanged) |
 
 ## Live verification (post-deploy)
 
