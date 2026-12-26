@@ -14,7 +14,7 @@
 
 ### Changed
 
-- Flow refreshes the installed `flow` CLI when the bundled CLI content changes even at the same extension version (content hash marker alongside the version marker); unknown CLI commands and flags suggest the closest match with a usage hint and consistent error output.
+- Flow refreshes the installed `flow` CLI when the bundled CLI content changes even at the same extension version (installed and bundled hashes are compared alongside the version marker); unknown CLI commands and flags suggest the closest match with a usage hint and consistent error output.
 
 - README refreshed with a feature overview, current documentation-site links, a GitHub Discussions invitation and clearer copy; package homepage now points at the documentation site.
 - Docs site rewritten for an open-source audience with a dark Cupertino/Apple-style theme, a new landing page, new documentation pages, fresh screenshots and short demo videos captured from the `flow-feature-tour` workspace in Flow's dark Cupertino Crisp preset; obsolete internal content and images were removed. The site adds SEO metadata, Search Console verification and GoatCounter traffic analytics with a website privacy page.

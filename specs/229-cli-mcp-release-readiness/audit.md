@@ -39,18 +39,19 @@ intentionally not in the extension changelog.
 Focused suites: `src/__tests__/cli/{cli,usability,quickWins,mcp,reviewCommentsCli}.test.ts`,
 `src/__tests__/core/graph/{noteContent,reviewCommentsQuery}.test.ts`,
 `src/__tests__/services/{cliInstall,mcpClientConfig}.test.ts`,
-`src/__tests__/features/cliCommands.test.ts` — 8 focused suites / 62 tests
-passed before the gate (see final gate stamp in the merge commit).
+`src/__tests__/features/cliCommands.test.ts`,
+`src/__tests__/architecture/cliBuildIdentity.test.ts` — 11 focused suites /
+75 tests passed before the gate (see final gate stamp in the merge commit).
 
 | Area | Coverage |
 | --- | --- |
 | Write commands | `cli.test.ts` / `usability.test.ts`: `fix-link`, `add-tag`, `set-property`, `new-note` (content/type/template/dry-run/traversal), `update-note`/`append-note` (`--content`/`--from-file`/`--stdin`, `--expected-mtime`, dry-run, path refusal), `link`, implicit-cwd refusal, BOM frontmatter |
 | MCP | `mcp.test.ts`: initialize/ping/tools list/call, Tolaria contracts + Flow extras, session vault guards, argument validation, error results, and a new end-to-end newline-delimited stdio loop test (`runMcpServer`) covering initialize, notification, tools/list and tools/call; `mcpClientConfig.test.ts` covers client entry shapes, JSONC preservation, permissions and invalid-config refusal |
 | `cliInstall` PATH/shims | `cliInstall.test.ts`: POSIX + Windows launcher scripts (Node 20 check + editor fallback), PATH planning for `:`/`;`, case/quotes/raw Windows value, POSIX profile marker and fish syntax, real `.bash_profile`/`.zshrc`/fish writes, Windows `flow.cmd` shim, Linux/macOS/Windows platform paths, `inspectCli` status |
-| Same-version refresh | New test: changing `dist/cli/flow.cjs` at the same version refreshes the installed copy, identical rerun is unchanged, wasm-only change refreshes, legacy install with only `version` marker refreshes once and writes `bundle-hash` |
+| Same-version refresh | New test: changing `dist/cli/flow.cjs` at the same version refreshes the installed copy, identical rerun is unchanged, wasm-only change refreshes, a stale/corrupt installed `flow.cjs` at the same version is repaired from the bundle |
 | Repair | New test: deleting installed wasm and shim then reinstalling repairs both (`changed: true`), next install is idempotent; `Flow: Install flow CLI` command/activation/Doctor covered in `cliCommands.test.ts` |
 | Uninstall | **No uninstall feature exists** (spec 217 only shipped install/repair; activation re-installs and `Flow: Install flow CLI` repairs). Not added here to avoid new command surface; follow-up only if product wants an uninstall command. |
-| Version/help/errors | `quickWins.test.ts`: `--version`/`-V` text + JSON, build formula, `help --help`, every command help lists flags, docs parity, did-you-mean/usage for commands and flags, unified `Unknown flag` wording, exit 1 + JSON error shape, fresh human index wording; `mcp.test.ts` asserts `serverInfo.version` is `CLI_VERSION`, not `1.0.0` |
+| Version/help/errors | `quickWins.test.ts`: `--version`/`-V` text + JSON, build formula, `help --help`/`--help`, every command help lists flags, docs parity, did-you-mean/usage for commands (including `mcp`) and flags, unified `Unknown flag` wording, exit 1 + JSON error shape, fresh human index wording; `mcp.test.ts` asserts `serverInfo.version` is `CLI_VERSION`, not `1.0.0`; `architecture/cliBuildIdentity.test.ts` proves build-cli defines/`FLOW_CLI_BUILD`/git-SHA/`dev` identity (release-script builds stamp the pre-release parent commit because the release commit is created after packaging) |
 | Comments key | `reviewCommentsQuery.test.ts` + `reviewCommentsCli.test.ts`: success, missing and ambiguous all use `file` (the spec 203/217 success contract); missing/ambiguous no longer emit `doc` |
 
 Residual risk (same as spec 217): the live Windows registry write plus
@@ -69,7 +70,7 @@ against temp home files.
   `flow --version`, help forms and same-version bundle refresh; examples
   match working flags. `quickWins.test.ts` asserts README/docs contain the
   new flags.
-- ADR 0037 records the bundle-hash refresh and version/build injection;
+- ADR 0037 records the installed-vs-bundled hash refresh and version/build injection;
   CHANGELOG lists the quick wins.
 - Fact-check on "index says Indexed when fresh": current source already
   printed `Index up to date` (fixed in the spec 217 follow-up); the installed

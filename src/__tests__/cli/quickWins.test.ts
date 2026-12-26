@@ -75,6 +75,9 @@ describe("CLI quick wins", () => {
 
   it("serves help --help and documents working global flags", async () => {
     const { ws, storageRoot } = makeVault();
+    const overall = await run(["--help"], ws, storageRoot);
+    expect(overall.code).toBe(0);
+    expect(overall.out).toContain("flow <command>");
     const res = await run(["help", "--help"], ws, storageRoot);
     expect(res.code).toBe(0);
     expect(res.out).toContain("flow help [command]");
@@ -109,6 +112,10 @@ describe("CLI quick wins", () => {
     expect(command.err).toContain('Unknown command "dco"');
     expect(command.err).toContain('Did you mean "doc"');
     expect(command.err).toContain("flow help");
+    const mcp = await run(["mc", "--workspace", ws], ws, storageRoot);
+    expect(mcp.code).toBe(1);
+    expect(mcp.err).toContain('Unknown command "mc"');
+    expect(mcp.err).toContain('Did you mean "mcp"');
 
     const flag = await run(["doc", "note", "--workspce", ws], ws, storageRoot);
     expect(flag.code).toBe(1);

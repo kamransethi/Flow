@@ -14,7 +14,7 @@
 const esbuild = require("esbuild");
 const fs = require("fs");
 const path = require("path");
-const { execSync } = require("child_process");
+const { buildIdentity, cliDefines } = require("./lib/cliBuild");
 
 const args = process.argv.slice(2);
 const isProduction =
@@ -25,20 +25,6 @@ const outDir = path.join(root, "dist", "cli");
 const pkg = JSON.parse(
   fs.readFileSync(path.join(root, "package.json"), "utf8"),
 );
-
-function buildIdentity() {
-  if (process.env.FLOW_CLI_BUILD) return process.env.FLOW_CLI_BUILD;
-  try {
-    const sha = execSync("git rev-parse --short HEAD", {
-      cwd: root,
-      encoding: "utf8",
-      stdio: ["ignore", "pipe", "ignore"],
-    }).trim();
-    return sha || "dev";
-  } catch {
-    return "dev";
-  }
-}
 
 async function build() {
   fs.mkdirSync(outDir, { recursive: true });
@@ -54,10 +40,7 @@ async function build() {
     target: "node20",
     minify: isProduction,
     sourcemap: !noSourcemap && !isProduction,
-    define: {
-      __FLOW_CLI_VERSION__: JSON.stringify(pkg.version),
-      __FLOW_CLI_BUILD__: JSON.stringify(buildIdentity()),
-    },
+    define: cliDefines(pkg.version, buildIdentity({ cwd: root })),
     // jsonc-parser's default (UMD) build loads parts with a runtime
     // `require("./impl/…")` esbuild cannot bundle; use its ESM build as the
     // extension build does (ADR 0016).

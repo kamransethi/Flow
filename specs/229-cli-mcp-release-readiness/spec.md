@@ -3,7 +3,7 @@
 **Spec**: `229-cli-mcp-release-readiness`
 **Mockup**: `(manual)`
 **Created**: 2026-12-26
-**Status**: In progress
+**Status**: Implemented (2026-12-26)
 **Workflow**: spec-kit
 
 ## Sections
@@ -30,7 +30,7 @@
 
 - **Chosen**: one spec (`229`) in one feature worktree for the decision record, audit, CLI quick wins and release checklist, with focused Jest tests first and one gate/finish cycle. The changes share one release-readiness theme and one review boundary (CLI install/PATH trust boundary).
 - **Separate specs per task**: rejected — docs/list/fix/audit are small and coupled to one release decision; splitting adds finish cycles without reducing risk.
-- **Bundle install refresh by mtime only**: rejected — copied extension files can keep mtimes or vary across package extraction; a content hash plus version marker is deterministic. Store a separate hash marker so existing `version` files stay compatible.
+- **Bundle install refresh by mtime only**: rejected — copied extension files can keep mtimes or vary across package extraction; comparing sha256 of the installed and bundled files is deterministic and self-heals a stale copy without adding a second marker file. The existing `version` marker stays compatible.
 - **Rename the `comments` success key `file` to `doc`**: rejected — breaks spec 203/217 FR-008/FR-009 contract and existing consumers; align the missing/ambiguous shape to the documented `file` key instead.
 - **Apply `linkGuardianIgnore` or a fixed build-output exclusion to CLI indexing**: deferred — changes which user notes are searchable and diverges from the editor index; record as a follow-up with the measured `dist/**` finding instead of mixing it into quick wins.
 
@@ -49,7 +49,7 @@ Kamran's CLI check on 2026-12-26 found the installed `flow` CLI stale at the sam
 
 - **FR-001**: Record Kamran's 2026-12-26 decision (ship CLI/MCP in the next release, then the listing fix; no publish now; publish waits for release gate + remaining listing decisions + explicit approval) in `docs/analysis/seo-analytics-and-growth.md`, `docs/analysis/phase-1-growth-status.md`, and `specs/227-tier1-listing-fix/{spec,plan,tasks,checklist}.md`; keep spec 227 Draft with the four remaining decisions open.
 - **FR-002**: Audit Unreleased completeness against specs/commits since `v2026.12.2401`; add any missing user-facing CHANGELOG entries (including the CLI quick wins); audit CLI/MCP test coverage (write commands, MCP stdio handshake/tools, cliInstall PATH/shim Windows/macOS/Linux, same-version refresh, repair/uninstall) and record gaps/fixes; audit README + docs-site parity with help/flags and update docs for the new flags; audit VSIX contents (CLI + MCP assets, `.vscodeignore`, `verify-build`, no secrets, bundle size/budget); record the audit in this spec folder and run a local VSIX package check without publishing.
-- **FR-003**: `installCli` refreshes the installed CLI copy when the bundled CLI content changes even if the extension `version` is unchanged; keep the existing `version` marker compatible and use a bundle hash marker; add a same-version activation/install test proving the copy updates and a second install is idempotent. Preserve PATH/shim behavior for Windows/macOS/Linux and add repair/uninstall coverage where missing.
+- **FR-003**: `installCli` refreshes the installed CLI copy when the bundled CLI content changes even if the extension `version` is unchanged (compare sha256 of installed vs bundled files, keeping the existing `version` marker compatible); add a same-version activation/install test proving the copy updates and a second install is idempotent. Preserve PATH/shim behavior for Windows/macOS/Linux and add repair coverage (no uninstall feature exists).
 - **FR-004**: `flow --version` and `flow -V` print the CLI version and build identity (`flow <package version> (build <git short sha|dev>)`; `--json` prints `{ version, build }`), injected by `scripts/build-cli.js`; `flow mcp` `initialize` reports the CLI version instead of hardcoded `1.0.0`.
 - **FR-005**: Help matches working behavior: remove the false examples promise or add real examples, document all global/working flags (`--workspace`, `--json`, `--help`/`-h`, `--version`/`-V`, `--flag=value`), make `flow help --help` work, and show global flags/usage in per-command help where accepted; README and docs site stay in sync with help and CHANGELOG.
 - **FR-006**: Unknown commands and flags produce a did-you-mean suggestion when close and a usage hint; all invalid/unknown flag errors use one consistent wording; errors exit 1 and `--json` errors print stable JSON on stderr (`{ "error": ... }`).
@@ -86,7 +86,7 @@ Kamran's CLI check on 2026-12-26 found the installed `flow` CLI stale at the sam
 ## Testing
 
 - Layer: Jest service/CLI/feature tests plus packaging/local VSIX checks (`harness/docs/TESTING.md § Which layer verifies your change?`).
-- Proof: `npm test -- src/__tests__/cli/cli.test.ts src/__tests__/cli/usability.test.ts src/__tests__/cli/mcp.test.ts src/__tests__/cli/reviewCommentsCli.test.ts src/__tests__/core/graph/reviewCommentsQuery.test.ts src/__tests__/services/cliInstall.test.ts src/__tests__/features/cliCommands.test.ts`; `flow-review`; `npm run lint:all`; `npm run gate`; local VSIX package check (no publish); AC-001..AC-010 mapped to these checks and `audit.md`/`release-checklist.md`.
+- Proof: `npm test -- src/__tests__/cli/cli.test.ts src/__tests__/cli/usability.test.ts src/__tests__/cli/quickWins.test.ts src/__tests__/cli/mcp.test.ts src/__tests__/cli/reviewCommentsCli.test.ts src/__tests__/core/graph/reviewCommentsQuery.test.ts src/__tests__/core/graph/noteContent.test.ts src/__tests__/services/cliInstall.test.ts src/__tests__/services/mcpClientConfig.test.ts src/__tests__/features/cliCommands.test.ts src/__tests__/architecture/cliBuildIdentity.test.ts`; `flow-review`; `npm run lint:all`; `npm run gate`; local VSIX package check (no publish); AC-001..AC-010 mapped to these checks and `audit.md`/`release-checklist.md`.
 - `npm run gate`.
 
 ## Files

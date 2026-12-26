@@ -164,13 +164,16 @@ describe("CLI install service", () => {
       fs.readFileSync(path.join(wasmRefresh.cliDir, "sql-wasm.wasm"), "utf8"),
     ).toBe("wasm new build");
 
-    // Legacy install with only a version marker refreshes once and recovers.
-    fs.rmSync(path.join(wasmRefresh.cliDir, "bundle-hash"), { force: true });
-    const legacy = await installCli(opts);
-    expect(legacy.changed).toBe(true);
-    expect(
-      legacy.changed && fs.existsSync(path.join(legacy.cliDir, "bundle-hash")),
-    ).toBe(true);
+    // A stale installed copy at the same version is repaired from the bundle.
+    fs.writeFileSync(
+      path.join(wasmRefresh.cliDir, "flow.cjs"),
+      "// stale copy\n",
+    );
+    const repairedCopy = await installCli(opts);
+    expect(repairedCopy.changed).toBe(true);
+    expect(fs.readFileSync(repairedCopy.cliPath, "utf8")).toBe(
+      "// cli new build\n",
+    );
   });
 
   it("repairs missing installed files and supports macOS PATH/shims", async () => {

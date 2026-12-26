@@ -33,7 +33,7 @@ import {
   updateNoteContent,
 } from "../core/graph/noteContent";
 import { closestMatch, suggestionSuffix } from "./didYouMean";
-import { commandHelp, HELP } from "./help";
+import { commandHelp, COMMAND_HELP, HELP } from "./help";
 import { parseArgv, type ParsedArgs } from "./parseArgs";
 import { CLI_BUILD, CLI_VERSION, formatCliVersion } from "./version";
 import { ensureIndexed, readVaultState } from "./vaultCache";
@@ -123,7 +123,11 @@ const MAX_ARGS_AFTER_COMMAND: Record<string, number> = {
 };
 
 function unknownCommandMessage(command: string): string {
-  const suggestion = closestMatch(command, Object.keys(COMMAND_FLAGS));
+  const commands = new Set([
+    ...Object.keys(COMMAND_FLAGS),
+    ...Object.keys(COMMAND_HELP),
+  ]);
+  const suggestion = closestMatch(command, commands);
   return `Unknown command "${command}".${suggestionSuffix(suggestion)} Run flow help.`;
 }
 
@@ -254,11 +258,14 @@ async function readWriteContent(
 }
 
 function printHelp(parsed: ParsedArgs, command: string, io: CliIo): void {
+  const explicitHelp = parsed.pos[0] === "help";
   const topic =
     command === "help"
-      ? parsed.flags.help === true
-        ? (parsed.pos[1] ?? "help")
-        : parsed.pos[1]
+      ? explicitHelp
+        ? parsed.flags.help === true
+          ? (parsed.pos[1] ?? "help")
+          : parsed.pos[1]
+        : undefined
       : parsed.pos[0];
   const maxPositionals = command === "help" ? 2 : 1;
   if (parsed.pos.length > maxPositionals) {
@@ -268,7 +275,7 @@ function printHelp(parsed: ParsedArgs, command: string, io: CliIo): void {
   }
   const text = topic ? commandHelp(topic) : HELP;
   if (!text) {
-    throw new Error(unknownCommandMessage(topic));
+    throw new Error(unknownCommandMessage(topic ?? ""));
   }
   if (parsed.json) io.stdout(`${JSON.stringify({ help: text }, null, 2)}\n`);
   else io.stdout(`${text}\n`);

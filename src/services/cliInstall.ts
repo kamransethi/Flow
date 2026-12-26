@@ -337,21 +337,21 @@ export async function installCli(
   const cliPath = path.join(cliDir, "flow.cjs");
   const wasmPath = path.join(cliDir, "sql-wasm.wasm");
   const versionPath = path.join(cliDir, "version");
-  const hashPath = path.join(cliDir, "bundle-hash");
   let cliChanged = false;
   const marker = readTextOrNull(versionPath)?.trim() ?? "";
-  const installedHash = readTextOrNull(hashPath)?.trim() ?? "";
   const sourceHash = bundleHash([sourceCli, sourceWasm]);
-  if (
-    marker !== options.version ||
-    installedHash !== sourceHash ||
-    !fs.existsSync(cliPath) ||
-    !fs.existsSync(wasmPath)
-  ) {
+  let installedHash = "";
+  if (fs.existsSync(cliPath) && fs.existsSync(wasmPath)) {
+    try {
+      installedHash = bundleHash([cliPath, wasmPath]);
+    } catch {
+      installedHash = "";
+    }
+  }
+  if (marker !== options.version || installedHash !== sourceHash) {
     fs.copyFileSync(sourceCli, cliPath);
     fs.copyFileSync(sourceWasm, wasmPath);
     fs.writeFileSync(versionPath, `${options.version}\n`, "utf8");
-    fs.writeFileSync(hashPath, `${sourceHash}\n`, "utf8");
     cliChanged = true;
   }
   const editorPath = options.editorPath ?? process.execPath;

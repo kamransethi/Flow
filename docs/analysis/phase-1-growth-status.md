@@ -153,16 +153,16 @@ Outside spec 227, still awaiting Kamran:
    provenance/licence wording, Icon C `icon.png` replacement per the patch
    plan, clean-profile install smoke, next release publish to Marketplace and
    Open VSX only with explicit approval.
-3. On guide approval: run a docs-site spec to add the cleared page (frontmatter,
+4. On guide approval: run a docs-site spec to add the cleared page (frontmatter,
    internal/install links, sitemap grows 16 → 17), deploy docs after merge/push,
    live-verify, then request indexing in Google Search Console and confirm Bing
    picks it up; update `docs/analysis/seo-analytics-and-growth.md` and the
    weekly report.
-4. After Kamran approves the 1280×640 Icon C social-preview draft
+5. After Kamran approves the 1280×640 Icon C social-preview draft
    (`specs/227-tier1-listing-fix/assets/github-social-preview-1280x640.png`),
    upload the GitHub social preview.
-5. After the demo video exists, open and pin the demo discussion; add
+6. After the demo video exists, open and pin the demo discussion; add
    GoatCounter install-click tracking on the new guide when published.
-6. Keep Phase 1 free of secrets: no passwords, API tokens or CREDENTIALS.env
+7. Keep Phase 1 free of secrets: no passwords, API tokens or CREDENTIALS.env
    reads; the record holds only public embed values, account emails and site
    codes.
