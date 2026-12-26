@@ -84,6 +84,21 @@ These Foam ideas were checked and are not new work:
 - **Link sparks / flow direction and neighbour depth**: existing
   `linkFlow` (`forward` / `off` / `reverse`) and `neighborDepth` settings.
 
+## Flow repo sample vault
+
+`flow-repo-samples/` repeats the three prototypes with the Flow repository's
+own documentation instead of the synthetic vault: all markdown under `docs/`,
+`harness/docs/`, `.agents/skills/`, plus root docs and harness README files
+(93 notes, 6 folder clusters: ADR 39, Skills 21, Docs site 15, Harness 10,
+Analysis 3, Overview 5). Links are real markdown links between those notes,
+ADR frontmatter `amends` / `amendedBy` / `related` relations, and resolved
+wikilinks (280 links). The one unresolved link in `CHANGELOG.md` (an old
+`docs/site/07.integrations/` CLI page) appears as a missing note. The docs
+carry no frontmatter tags, so the 7 tags (`graph`, `harness`, `testing`,
+`design`, `agents`, `docs`, `release`) are derived from note titles and paths
+to exercise the tag hub. Code fences and inline code are ignored when
+extracting links and titles.
+
 ## Sources
 
 - Foambubble Foam repository (upstream Foam graph package and older graph.js

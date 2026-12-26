@@ -314,5 +314,9 @@ the open force layout and label-pill strategy replacing the cluster layout.
 | `specs/221-graph-2d-return/prototype-a-constellation-bloom.html` | Self-contained variant A prototype (`force-graph` inlined). |
 | `specs/221-graph-2d-return/prototype-b-folder-orbits.html` | Self-contained variant B prototype (`force-graph` inlined). |
 | `specs/221-graph-2d-return/prototype-c-reading-atlas.html` | Self-contained variant C prototype (`force-graph` inlined). |
+| `specs/221-graph-2d-return/flow-repo-samples/index.html` | Chooser for the same three prototypes fed the Flow repo docs vault (93 notes, 7 derived tags, 1 missing note). |
+| `specs/221-graph-2d-return/flow-repo-samples/prototype-a-flow-repo.html` | Variant A on the Flow repo docs vault. |
+| `specs/221-graph-2d-return/flow-repo-samples/prototype-b-flow-repo.html` | Variant B on the Flow repo docs vault. |
+| `specs/221-graph-2d-return/flow-repo-samples/prototype-c-flow-repo.html` | Variant C on the Flow repo docs vault. |
 | `specs/221-graph-2d-return/acceptance/graph-2d-return.frames.json` | Extracted frame manifest. |
 | `specs/221-graph-2d-return/acceptance/graph-2d-return.md` | Frame acceptance checklist (all rows `todo`). |
