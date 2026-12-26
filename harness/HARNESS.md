@@ -123,8 +123,8 @@ rule for new work. AI/agent behaviour is documented by artifact evals under
 | `npm run spec:new -- <name>`                                          | Scaffold `spec.md`, `plan.md`, `tasks.md`, `checklist.md`                                                                                                                  |
 | `npm run adr:new -- <name>`                                           | Scaffold the next free `docs/adr/` record and refresh the index and catalog                                                                                                |
 | `npm run mockup:new -- <name> --html <path>`                          | Create mockup spec, frame manifest, checklist and copy mockup into the spec's `acceptance/` folder                                                                         |
-| `npm run gate`                                                        | Run required levels from `harness/config/validation.json` (documentation tier for docs-only changes) and stamp clean HEAD with the tier                                    |
-| `npm run feature:finish`                                              | Gate check, merge, cost row in the owning spec's `cost.md` and notes on `develop`, test on `develop`, cleanup                                                              |
+| `npm run gate`                                                        | Stamp fast path without the queue; otherwise queue FIFO, recheck the stamp, run required levels from `harness/config/validation.json` (documentation tier for docs-only changes) and stamp clean HEAD with the tier |
+| `npm run feature:finish`                                              | Wait in the lifecycle queue, gate check (internal gate reuses the hold via matching token), merge, cost row in the owning spec's `cost.md` and notes on `develop`, test on `develop`, cleanup |
 | `npm run lint:all`                                                    | All guardrail lints and generators' `--check` modes                                                                                                                        |
 | `npm run lint:docs` / `lint:specs` / `lint:acceptance` / `lint:evals` | Focused documentation, spec, acceptance and eval validation                                                                                                                |
 | `npm run test -- harness/tests` / `test:harness`                      | Harness Jest suite (the `test:harness` level runs in the documentation tier)                                                                                               |
@@ -192,9 +192,11 @@ the fast subset.
 
 - **Cost rows are recorded after the merge.** `feature:finish` merges the
   branch first and then appends the cost row on `develop`, so parallel
-  finished features do not conflict on the append-only ledger. Two sessions
-  finishing at the exact same moment still contend for the shared `develop`
-  checkout.
+  finished features do not conflict on the append-only ledger. Gate and finish
+  share the repo-wide FIFO lifecycle queue (ADR 0038); a stamped clean HEAD's
+  gate skips the queue. `npm run gate:release` stays separate (follow-up), and
+  old pre-Phase-2 worktrees must update or run gate/finish from the updated
+  main checkout.
 - **Artifact evals prove artifacts, not behaviour.** They cannot prove a
   review was independent or that a reproduction happened before a fix.
 - **The gate stamp is per worktree and per clean HEAD.** Any commit after the

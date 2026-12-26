@@ -205,7 +205,7 @@ describe("lifecycle queue primitive", () => {
       "wait log",
     );
     expect(logs.join("\n")).toMatch(
-      /waiting at position 1: holder feat\/a \(pid 101\) for .*; waited .*/,
+      /waiting at position 1: holder test feat\/a \(pid 101\) for .*; waited .*/,
     );
     controller.abort();
     await expect(pB).rejects.toMatchObject({ code: "QUEUE_ABORTED" });
@@ -369,6 +369,47 @@ describe("lifecycle queue primitive", () => {
     controller.abort();
     await expect(pB).rejects.toMatchObject({ code: "QUEUE_ABORTED" });
     await a.release();
+  });
+
+  it("queues gates behind finishes and other gates, and finishes behind gates", async () => {
+    const q = queueFor(dir, 101, { isAlive: () => true });
+    const finish = await q.acquire({
+      branch: "feat/a",
+      command: "feature:finish",
+    });
+    await expect(
+      q.acquire({ branch: "feat/a", command: "feature:finish" }),
+    ).rejects.toThrow(/already running/);
+
+    const gateWait = queueFor(dir, 102, { isAlive: () => true }).acquire({
+      branch: "feat/a",
+      command: "gate",
+    });
+    await waitFor(() => ticketFiles(dir).length === 2, "gate waiter ticket");
+    await finish.release();
+    const gate = await gateWait;
+    expect(gate.token).toBeTruthy();
+
+    const queuedFinish = queueFor(dir, 103, { isAlive: () => true }).acquire({
+      branch: "feat/a",
+      command: "feature:finish",
+    });
+    await waitFor(() => ticketFiles(dir).length === 2, "finish waiter ticket");
+    await gate.release();
+    const nextFinish = await queuedFinish;
+    await nextFinish.release();
+
+    const gateHolder = await queueFor(dir, 104, {
+      isAlive: () => true,
+    }).acquire({ branch: "feat/b", command: "gate" });
+    const secondGate = queueFor(dir, 105, { isAlive: () => true }).acquire({
+      branch: "feat/b",
+      command: "gate",
+    });
+    await waitFor(() => ticketFiles(dir).length === 2, "second gate ticket");
+    await gateHolder.release();
+    const second = await secondGate;
+    await second.release();
   });
 
   it("orders same-millisecond tickets deterministically and never admits two", async () => {

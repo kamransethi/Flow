@@ -44,8 +44,14 @@ const binGate = createRequire(__filename)(
     worktree: string,
     opts?: {
       base?: string;
+      branch?: string;
+      queueToken?: string;
+      signal?: AbortSignal;
+      noSignals?: boolean;
+      queue?: { acquire(opts: Record<string, unknown>): Promise<unknown> };
       log?: (line: string) => void;
-      gatePassed?: () => boolean;
+      error?: (line: string) => void;
+      gatePassed?: (worktree: string, steps?: string[]) => boolean;
       runGate?: () => {
         ok: boolean;
         failed: string | null;
@@ -54,7 +60,7 @@ const binGate = createRequire(__filename)(
         results: unknown[];
       };
     },
-  ): boolean;
+  ): Promise<boolean>;
 };
 
 const ENV = {
@@ -144,7 +150,7 @@ describe("gate", () => {
     expect(lib.gatePassed(root)).toBe(false);
   });
 
-  it("does not stamp a dirty tree even when the steps pass", () => {
+  it("does not stamp a dirty tree even when the steps pass", async () => {
     fs.writeFileSync(path.join(root, "b.txt"), "b");
     expect(lib.runGate(root, { run: () => 0 })).toMatchObject({
       ok: true,
@@ -156,7 +162,15 @@ describe("gate", () => {
     expect(refusal).toContain("?? b.txt");
 
     const lines: string[] = [];
-    binGate.gate(root, {
+    const queue = {
+      acquire: jest.fn(async () => ({
+        token: "t",
+        release: async () => {},
+      })),
+    };
+    await binGate.gate(root, {
+      noSignals: true,
+      queue,
       log: (line) => lines.push(line),
       gatePassed: () => false,
       runGate: () => ({
@@ -168,6 +182,7 @@ describe("gate", () => {
       }),
     });
     expect(lines.join("\n")).toContain("?? b.txt");
+    expect(queue.acquire).toHaveBeenCalledTimes(1);
   });
 
   it("adds test:visual to the required steps for UI changes on the branch", () => {
@@ -203,5 +218,157 @@ describe("gate", () => {
     expect(stamp.tier).toBe("documentation");
     expect(stamp.steps).toEqual(docsLevels);
     expect(lib.gatePassed(root)).toBe(true);
+  });
+
+  it("returns immediately without touching the queue when the stamp passes", async () => {
+    const lines: string[] = [];
+    const queue = { acquire: jest.fn() };
+    const runGate = jest.fn();
+    const ok = await binGate.gate(root, {
+      noSignals: true,
+      queue,
+      log: (line: string) => lines.push(line),
+      gatePassed: () => true,
+      runGate,
+    });
+    expect(ok).toBe(true);
+    expect(queue.acquire).not.toHaveBeenCalled();
+    expect(runGate).not.toHaveBeenCalled();
+    expect(lines).toContain("gate: already passed on this HEAD.");
+  });
+
+  it("acquires the queue with gate command and internal token, rechecks inside and releases", async () => {
+    const order: string[] = [];
+    const acquireCalls: Array<Record<string, unknown>> = [];
+    const queue = {
+      acquire: jest.fn(async (opts: Record<string, unknown>) => {
+        order.push("acquire");
+        acquireCalls.push(opts);
+        return {
+          token: "t",
+          release: async () => {
+            order.push("release");
+          },
+        };
+      }),
+    };
+    let checks = 0;
+    const runGate = jest.fn(() => {
+      order.push("run");
+      return {
+        ok: true,
+        failed: null,
+        stamped: true,
+        log: "gate.log",
+        results: [],
+      };
+    });
+    const logs: string[] = [];
+    const ok = await binGate.gate(root, {
+      base: "develop",
+      branch: "feat/x",
+      queueToken: "tok",
+      noSignals: true,
+      queue,
+      log: (line: string) => logs.push(line),
+      gatePassed: () => {
+        checks++;
+        return false;
+      },
+      runGate,
+    });
+    expect(ok).toBe(true);
+    expect(checks).toBe(2);
+    expect(acquireCalls[0]).toMatchObject({
+      branch: "feat/x",
+      base: "develop",
+      worktree: root,
+      command: "gate",
+      token: "tok",
+    });
+    expect(order).toEqual(["acquire", "run", "release"]);
+    expect(runGate).toHaveBeenCalledTimes(1);
+    expect(logs).toContain("gate: passed, HEAD stamped. Log: gate.log");
+  });
+
+  it("rechecks inside the queue and skips steps when the stamp became valid", async () => {
+    let checks = 0;
+    const runGate = jest.fn();
+    const released = jest.fn();
+    const queue = {
+      acquire: jest.fn(async () => ({
+        token: "t",
+        release: async () => {
+          released();
+        },
+      })),
+    };
+    const logs: string[] = [];
+    const ok = await binGate.gate(root, {
+      noSignals: true,
+      queue,
+      log: (line: string) => logs.push(line),
+      gatePassed: () => {
+        checks++;
+        return checks > 1;
+      },
+      runGate,
+    });
+    expect(ok).toBe(true);
+    expect(checks).toBe(2);
+    expect(runGate).not.toHaveBeenCalled();
+    expect(released).toHaveBeenCalledTimes(1);
+    expect(logs).toContain("gate: already passed on this HEAD.");
+  });
+
+  it("releases the queue on step failure and fails closed when release fails", async () => {
+    const release = jest.fn(async () => {});
+    const queue = { acquire: jest.fn(async () => ({ token: "t", release })) };
+    const logs: string[] = [];
+    const errors: string[] = [];
+    fs.writeFileSync(path.join(root, "gate.log"), "boom\n");
+    const failed = await binGate.gate(root, {
+      noSignals: true,
+      queue,
+      log: (line: string) => logs.push(line),
+      error: (line: string) => errors.push(line),
+      gatePassed: () => false,
+      runGate: () => ({
+        ok: false,
+        failed: "test",
+        stamped: false,
+        log: path.join(root, "gate.log"),
+        results: [],
+      }),
+    });
+    expect(failed).toBe(false);
+    expect(release).toHaveBeenCalledTimes(1);
+    expect(errors.join("\n")).toContain("gate: npm run test failed");
+
+    const badReleaseQueue = {
+      acquire: jest.fn(async () => ({
+        token: "t",
+        release: async () => {
+          throw new Error("release denied");
+        },
+      })),
+    };
+    const badErrors: string[] = [];
+    const badOk = await binGate.gate(root, {
+      noSignals: true,
+      queue: badReleaseQueue,
+      log: () => {},
+      error: (line: string) => badErrors.push(line),
+      gatePassed: () => false,
+      runGate: () => ({
+        ok: true,
+        failed: null,
+        stamped: true,
+        log: "gate.log",
+        results: [],
+      }),
+    });
+    expect(badOk).toBe(false);
+    expect(badErrors.join("\n")).toContain("could not release queue");
   });
 });

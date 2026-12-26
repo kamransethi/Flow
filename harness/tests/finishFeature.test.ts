@@ -38,8 +38,13 @@ const { finishFeature } = createRequire(__filename)(
     }) => { summary: unknown; commits: number };
     today?: string;
     log?: (line: string) => void;
-    gate?: (dir: string) => boolean;
-  }): { removed: string[]; row: string; worktree: string; spec: string };
+    gate?: (dir: string) => boolean | Promise<boolean>;
+  }): Promise<{
+    removed: string[];
+    row: string;
+    worktree: string;
+    spec: string;
+  }>;
 };
 const { writeSpecAssociation, associationPath } = createRequire(__filename)(
   path.join(REPO, "harness/lib/featureSpec.js"),
@@ -121,10 +126,10 @@ function advanceDevelop(): void {
 }
 
 describe("finishFeature", () => {
-  it("records the cost, merges, tests on the base and removes the worktree", () => {
+  it("records the cost, merges, tests on the base and removes the worktree", async () => {
     advanceDevelop();
     const tested: string[] = [];
-    const result = finishFeature({
+    const result = await finishFeature({
       repo: root,
       branch: "feat/x",
       runTests: (dir) => (tested.push(dir), true),
@@ -153,10 +158,10 @@ describe("finishFeature", () => {
     expect(git(["status", "--porcelain"])).toBe("");
   });
 
-  it("fast-forwards the base when no checkout has it", () => {
+  it("fast-forwards the base when no checkout has it", async () => {
     git(["switch", "-q", "--detach"]);
     const tested: string[] = [];
-    finishFeature({
+    await finishFeature({
       repo: root,
       branch: "feat/x",
       runTests: (dir) => (tested.push(dir), true),
@@ -177,9 +182,9 @@ describe("finishFeature", () => {
     );
   });
 
-  it("skips the duplicate test run when the merge is a fast-forward", () => {
+  it("skips the duplicate test run when the merge is a fast-forward", async () => {
     const tested: string[] = [];
-    const result = finishFeature({
+    const result = await finishFeature({
       repo: root,
       branch: "feat/x",
       runTests: (dir) => (tested.push(dir), true),
@@ -194,7 +199,7 @@ describe("finishFeature", () => {
     expect(git(["status", "--porcelain"])).toBe("");
   });
 
-  it("keeps another spec's cost row when develop gained it after the branch started", () => {
+  it("keeps another spec's cost row when develop gained it after the branch started", async () => {
     write(
       root,
       "specs/002-other/cost.md",
@@ -203,7 +208,7 @@ describe("finishFeature", () => {
     git(["add", "specs/002-other"]);
     git(["commit", "-q", "-m", "other feature cost"]);
 
-    const result = finishFeature({
+    const result = await finishFeature({
       repo: root,
       branch: "feat/x",
       runTests: () => true,
@@ -223,7 +228,7 @@ describe("finishFeature", () => {
     expect(git(["status", "--porcelain"])).toBe("");
   });
 
-  it("names the conflicted files and base status when the merge fails (spec 209)", () => {
+  it("names the conflicted files and base status when the merge fails (spec 209)", async () => {
     write(wt, "shared.txt", "feature\n");
     git(["add", "shared.txt"], wt);
     git(["commit", "-q", "-m", "feature side"], wt);
@@ -233,7 +238,7 @@ describe("finishFeature", () => {
 
     let message = "";
     try {
-      finishFeature({
+      await finishFeature({
         repo: root,
         branch: "feat/x",
         runTests: () => true,
@@ -250,23 +255,23 @@ describe("finishFeature", () => {
     expect(git(["status", "--porcelain"])).toBe("");
   });
 
-  it("refuses a branch without an associated spec and names the fix", () => {
+  it("refuses a branch without an associated spec and names the fix", async () => {
     fs.rmSync(associationPath(wt));
-    expect(() =>
+    await expect(
       finishFeature({
         repo: root,
         branch: "feat/x",
         runTests: () => true,
         measure,
       }),
-    ).toThrow(/No spec is associated with feat\/x[\s\S]*--spec/);
+    ).rejects.toThrow(/No spec is associated with feat\/x[\s\S]*--spec/);
     expect(fs.existsSync(path.join(root, "feature.txt"))).toBe(false);
     expect(fs.existsSync(wt)).toBe(true);
   });
 
-  it("accepts an explicit spec override when the worktree has no association", () => {
+  it("accepts an explicit spec override when the worktree has no association", async () => {
     fs.rmSync(associationPath(wt));
-    const result = finishFeature({
+    const result = await finishFeature({
       repo: root,
       branch: "feat/x",
       spec: SPEC,
@@ -280,36 +285,36 @@ describe("finishFeature", () => {
     );
   });
 
-  it("refuses to merge when the base checkout has uncommitted tracked changes", () => {
+  it("refuses to merge when the base checkout has uncommitted tracked changes", async () => {
     write(root, `${SPEC}/spec.md`, "local edit");
-    expect(() =>
+    await expect(
       finishFeature({
         repo: root,
         branch: "feat/x",
         runTests: () => true,
         measure,
       }),
-    ).toThrow(/develop.*uncommitted/);
+    ).rejects.toThrow(/develop.*uncommitted/);
     expect(fs.existsSync(path.join(root, "feature.txt"))).toBe(false);
     expect(fs.existsSync(wt)).toBe(true);
   });
 
-  it("refuses when the feature worktree has changes", () => {
+  it("refuses when the feature worktree has changes", async () => {
     write(wt, "stray.txt", "x");
-    expect(() =>
+    await expect(
       finishFeature({
         repo: root,
         branch: "feat/x",
         runTests: () => true,
         measure,
       }),
-    ).toThrow(/feat\/x.*changes/);
+    ).rejects.toThrow(/feat\/x.*changes/);
     expect(fs.existsSync(path.join(root, "feature.txt"))).toBe(false);
   });
 
-  it("keeps a worktree locked for another reason", () => {
+  it("keeps a worktree locked for another reason", async () => {
     git(["worktree", "lock", "--reason", "owner is testing", wt]);
-    finishFeature({
+    await finishFeature({
       repo: root,
       branch: "feat/x",
       runTests: () => true,
@@ -318,24 +323,26 @@ describe("finishFeature", () => {
     expect(fs.existsSync(wt)).toBe(true);
   });
 
-  it("reports a clear recovery error when the spec is missing after the merge", () => {
+  it("reports a clear recovery error when the spec is missing after the merge", async () => {
     git(["rm", "-q", "-r", SPEC]);
     git(["commit", "-q", "-m", "remove demo spec"]);
-    expect(() =>
+    await expect(
       finishFeature({
         repo: root,
         branch: "feat/x",
         runTests: () => true,
         measure,
       }),
-    ).toThrow(/Merged feat\/x into develop, but recording the cost row/);
+    ).rejects.toThrow(
+      /Merged feat\/x into develop, but recording the cost row/,
+    );
     expect(fs.existsSync(path.join(root, "feature.txt"))).toBe(true);
     expect(fs.existsSync(wt)).toBe(true);
   });
 
-  it("runs the gate in the feature worktree before merging and stops when it fails", () => {
+  it("runs the gate in the feature worktree before merging and stops when it fails", async () => {
     const gated: string[] = [];
-    expect(() =>
+    await expect(
       finishFeature({
         repo: root,
         branch: "feat/x",
@@ -343,7 +350,7 @@ describe("finishFeature", () => {
         measure,
         gate: (dir) => (gated.push(dir), false),
       }),
-    ).toThrow(/gate failed/);
+    ).rejects.toThrow(/gate failed/);
     expect(gated).toEqual([wt]);
     expect(fs.existsSync(path.join(root, "feature.txt"))).toBe(false);
   });
@@ -363,7 +370,7 @@ describe("finishFeature", () => {
       | { removed: string[]; row: string; worktree: string; spec: string }
       | undefined;
     try {
-      result = finishFeature({
+      result = await finishFeature({
         repo: root,
         branch: "feat/x",
         runTests: () => true,
@@ -394,16 +401,16 @@ describe("finishFeature", () => {
     }
   }, 15000);
 
-  it("keeps the worktree and reports when the tests fail after the merge", () => {
+  it("keeps the worktree and reports when the tests fail after the merge", async () => {
     advanceDevelop();
-    expect(() =>
+    await expect(
       finishFeature({
         repo: root,
         branch: "feat/x",
         runTests: () => false,
         measure,
       }),
-    ).toThrow(/tests failed/);
+    ).rejects.toThrow(/tests failed/);
     expect(fs.existsSync(path.join(root, "feature.txt"))).toBe(true);
     expect(fs.existsSync(wt)).toBe(true);
   });

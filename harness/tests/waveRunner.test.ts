@@ -28,7 +28,7 @@ const { finishFeature } = createRequire(__filename)(
     runTests: (dir: string) => boolean;
     measure: (opts: unknown) => { summary: unknown; commits: number };
     today?: string;
-  }): { removed: string[]; spec: string };
+  }): Promise<{ removed: string[]; spec: string }>;
 };
 
 interface Wave {
@@ -575,7 +575,7 @@ describe("runNext", () => {
       },
     });
     const worktree = path.join(root, ".opencode", "worktrees", "arch-wave-0");
-    const result = finishFeature({
+    const result = await finishFeature({
       repo: root,
       branch: "arch-wave-0",
       runTests: () => true,

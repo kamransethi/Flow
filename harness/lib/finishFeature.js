@@ -61,7 +61,7 @@ function preflightFinish({ repo, branch, base = "develop", spec }) {
   return { worktrees, feature, featurePath, baseCheckout, basePath, specRel };
 }
 
-function finishFeature({
+async function finishFeature({
   repo,
   branch,
   base = "develop",
@@ -79,7 +79,7 @@ function finishFeature({
     spec,
   });
 
-  if (!gate(featurePath)) {
+  if (!(await gate(featurePath))) {
     throw new Error(
       `The gate failed in ${featurePath}; nothing was merged. Fix it and run finish-feature again.`,
     );

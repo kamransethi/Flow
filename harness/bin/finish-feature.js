@@ -92,7 +92,6 @@ async function runFinishCli(args = [], deps = {}) {
   const finish = deps.finishFeature || finishFeature;
   const preflight = deps.preflight || preflightFinish;
   const measureFn = deps.measure || measure;
-  const gateFn = deps.gate || ((dir) => gate(dir, { base }));
   const runTestsFn = deps.runTests || ((dir) => runTests(dir, branch));
   const pushFn = deps.push || pushBranch;
 
@@ -164,7 +163,16 @@ async function runFinishCli(args = [], deps = {}) {
 
   let code = 0;
   try {
-    const { removed, worktree } = finish({
+    const gateFn =
+      deps.gate ||
+      ((dir) =>
+        gate(dir, {
+          base,
+          branch,
+          queueToken: handle.token,
+          noSignals: true,
+        }));
+    const { removed, worktree } = await finish({
       repo: mainCheckout,
       branch,
       base,
