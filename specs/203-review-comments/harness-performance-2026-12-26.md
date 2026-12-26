@@ -119,6 +119,7 @@ Proposed separate minimal spec (no production code, no new dependency): append o
 - Historical residual risks from `specs/203-review-comments/review.md` remain unchanged: CRLF round-trip asserts line structure rather than full byte equality; blank-editor recovery covered through non-empty comment-node rendering rather than a dedicated recovery test.
 - Queue contention/stale-reclamation/signal paths were not exercised by this run (queue was empty throughout).
 - Flow's validation manifest intentionally runs documentation tier for doc-only branches; a true queued full-gate measurement needs a code change or the proposed explicit full-tier verification path.
+
 ## Finish, merge, and push (completed after finish; develop tail update)
 
 - **Finish** (`npm run feature:finish -- verify-review-comments` run from main checkout, alone): `finish-queue: acquired for verify-review-comments into develop after 0.0s (pid 5252).` Finish hold included doc-tier gate rerun on artifact commit `5a7916d`: lint:docs 1.5s, lint:specs 0.4s, lint:acceptance 0.7s, lint:evals 0.4s, lint:adr-catalog 0.4s, test:harness 57.8s (stages 61.2s); HEAD `5a7916d` stamped. Total finish wall **73.8s**.
