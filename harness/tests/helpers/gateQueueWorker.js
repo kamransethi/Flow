@@ -22,12 +22,18 @@ let token;
 let branch;
 let base = "develop";
 let alreadyPassed = false;
+let emitSignal = null;
+let emitAfterMs = 400;
+let signalInStep = null;
 for (let i = 4; i < args.length; i++) {
   if (args[i] === "--fail") fail = true;
   else if (args[i] === "--passed") alreadyPassed = true;
   else if (args[i] === "--token") token = args[++i];
   else if (args[i] === "--branch") branch = args[++i];
   else if (args[i] === "--base") base = args[++i];
+  else if (args[i] === "--emit-signal") emitSignal = args[++i];
+  else if (args[i] === "--emit-after") emitAfterMs = Number(args[++i]);
+  else if (args[i] === "--signal-in-step") signalInStep = args[++i];
 }
 const holdMs = Number(holdRaw || 0);
 
@@ -46,11 +52,15 @@ function event(type, extra = {}) {
   );
 }
 
+if (emitSignal) {
+  setTimeout(() => process.emit(emitSignal), emitAfterMs);
+}
+
 gate(worktree, {
   base,
   branch,
   queueToken: token,
-  noSignals: true,
+  noSignals: !emitSignal && !signalInStep,
   log: (line) => {
     console.log(line);
     if (line.startsWith("gate-queue:")) event("queue-log", { line });
@@ -60,6 +70,7 @@ gate(worktree, {
   runGate: (wt, opts) => {
     event("step-start");
     opts.log("gate: npm run fake");
+    if (signalInStep) process.emit(signalInStep);
     sleepSync(holdMs);
     event("step-end");
     const logFile = path.join(

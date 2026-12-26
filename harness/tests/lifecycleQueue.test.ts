@@ -222,6 +222,50 @@ describe("lifecycle queue primitive", () => {
     await c.release();
   });
 
+  it("aborts before claiming the owner lock when the signal fires during a retry sleep", async () => {
+    const controller = new AbortController();
+    let busy = 0;
+    const proxyFs = new Proxy(fs, {
+      get(target, prop) {
+        if (prop === "mkdirSync") {
+          return (...args: unknown[]) => {
+            if (String(args[0]).endsWith("owner.lock") && busy++ === 0) {
+              const err = new Error("busy") as NodeJS.ErrnoException;
+              err.code = "EPERM";
+              throw err;
+            }
+            return fs.mkdirSync(
+              args[0] as fs.PathLike,
+              args[1] as fs.MakeDirectoryOptions | undefined,
+            );
+          };
+        }
+        const value = (target as Record<PropertyKey, unknown>)[prop];
+        return typeof value === "function"
+          ? (value as (...args: unknown[]) => unknown).bind(target)
+          : value;
+      },
+    });
+    const q = queueFor(dir, 101, {
+      fs: proxyFs,
+      isAlive: () => true,
+      sleep: async () => {
+        await new Promise((resolve) => setImmediate(resolve));
+        controller.abort();
+      },
+    });
+    await expect(
+      q.acquire({
+        branch: "feat/a",
+        command: "gate",
+        signal: controller.signal,
+      }),
+    ).rejects.toMatchObject({ code: "QUEUE_ABORTED" });
+    expect(busy).toBe(1);
+    expect(fs.existsSync(path.join(dir, "owner.lock"))).toBe(false);
+    expect(ticketFiles(dir)).toHaveLength(0);
+  });
+
   it("removes the waiter's ticket on abort (Ctrl-C while waiting)", async () => {
     const qA = queueFor(dir, 101, { isAlive: () => true });
     const a = await qA.acquire({ branch: "feat/a", command: "test" });

@@ -3,7 +3,7 @@
 **Spec**: `223-gate-queue`
 **Mockup**: `(manual)`
 **Created**: 2026-12-26
-**Status**: Draft
+**Status**: In validation
 **Workflow**: spec-kit
 
 ## Sections

@@ -1,6 +1,6 @@
 "use strict";
 /**
- * Repo-wide FIFO lifecycle queue for the finish boundary (ADR 0038).
+ * Repo-wide FIFO lifecycle queue for the gate and finish boundaries (ADR 0038).
  *
  * State lives in `<git-common-dir>/flow-lifecycle-queue/v1/` so every linked
  * worktree shares it and worktree cleanup/tmp cleanup cannot remove it:
@@ -462,6 +462,13 @@ function createLifecycleQueue({
       return err;
     };
 
+    const throwIfAborted = async () => {
+      if (signal && signal.aborted) {
+        if (ticket) await removeTicket(ticket.file);
+        throw abortError();
+      }
+    };
+
     const maybeLogWait = (ownerRecord, waitingTickets) => {
       const at = nowMs(now);
       if (lastLogAtMs !== null && at - lastLogAtMs < logEveryMs) return;
@@ -483,10 +490,7 @@ function createLifecycleQueue({
     };
 
     while (true) {
-      if (signal && signal.aborted) {
-        if (ticket) await removeTicket(ticket.file);
-        throw abortError();
-      }
+      await throwIfAborted();
       await ensureDirs();
       const owner = await readOwner();
       if (owner) {
@@ -579,6 +583,7 @@ function createLifecycleQueue({
       let won = false;
       let winnerErr = null;
       for (let attempt = 0; attempt <= maxFsRetries; attempt++) {
+        await throwIfAborted();
         try {
           fs.mkdirSync(ownerDir);
           won = true;

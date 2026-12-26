@@ -382,6 +382,11 @@ describe("gate queue integration", () => {
     expect(owner.command).toBe("feature:finish");
     expect(owner.branch).toBe("feat/x");
     expect(ticketCount(root)).toBe(1);
+    await new Promise((resolve) => setTimeout(resolve, 120));
+    const ownerAgain = ownerRecord(root);
+    expect(ownerAgain.token).toBe(owner.token);
+    expect(ownerAgain.command).toBe("feature:finish");
+    expect(ticketCount(root)).toBe(1);
     const result = await child;
     expect(result.code).toBe(0);
     expect(result.stderr).toBe("");
@@ -564,6 +569,52 @@ describe("gate queue integration", () => {
     }
     expect(runGate).not.toHaveBeenCalled();
     expectQueueClean(root);
+  });
+
+  it("hands SIGINT/SIGTERM waiting exits 130/143 with ticket cleanup and releases after a running-step signal", async () => {
+    for (const [signal, code] of [
+      ["SIGINT", 130],
+      ["SIGTERM", 143],
+    ] as const) {
+      const root = newRepo();
+      const events = path.join(root, "events.jsonl");
+      const holder = await holdQueue(root, { branch: "feat/holder" });
+      try {
+        const child = spawnWorker(root, `sig-${signal}`, events, 20, [
+          "--emit-signal",
+          signal,
+          "--emit-after",
+          "500",
+        ]);
+        await waitFor(() => ticketCount(root) === 2, "gate waiter ticket");
+        const result = await child;
+        expect(result.code).toBe(code);
+        expect(result.stderr).toContain(
+          "Interrupted while waiting for the gate queue.",
+        );
+        expect(parseEvents(events).some((e) => e.type === "step-start")).toBe(
+          false,
+        );
+        expect(ticketCount(root)).toBe(1);
+      } finally {
+        await holder.release();
+      }
+      expectQueueClean(root);
+    }
+
+    const runRoot = newRepo();
+    const runEvents = path.join(runRoot, "events.jsonl");
+    const result = await spawnWorker(runRoot, "sig-run", runEvents, 300, [
+      "--signal-in-step",
+      "SIGTERM",
+    ]);
+    expect(result.code).toBe(143);
+    expect(
+      parseEvents(runEvents).some(
+        (e) => e.type === "step-end" && e.id === "sig-run",
+      ),
+    ).toBe(true);
+    expectQueueClean(runRoot);
   });
 
   it("releases the queue when a gate step fails", async () => {
