@@ -83,3 +83,19 @@ Pre-gate checks:
 - `npm run docs:build`: pass.
 - Built-site assertions: pass — 16 built pages each contain exactly one exact GSC meta (`5rgalADCgoumRJycCzCCaBg8PsuD6pjJSmER9DIwo_4`) and exactly one `<script async data-goatcounter="https://flowdocs.goatcounter.com/count" src="https://gc.zgo.at/count.js"></script>`; no other third-party tracking; homepage install events (`install-marketplace`, `install-openvsx`, `install-github`, `install-vsix`) present; privacy link present on homepage and docs sample; privacy wording live with no conditional draft phrase; sitemap still 16 valid URLs including `/Flow/docs/reference/website-privacy`; no `robots.txt`.
 - `npm run acceptance:verify -- specs/224-docs-hero-alive-lines/acceptance/docs-hero-alive-lines.md`: pass; refreshed spec 224 evidence for the `FlowHome.vue` footer link (screenshots unchanged, hero lines/reduced-motion unchanged).
+
+Gate, finish and deploy evidence (follow-up):
+- Gate tier: **full** (`docs/site/.vitepress/config.mts` is not in the documentation tier). Gate on `ffc342b`: queue wait 0.0s; `build:debug` 27.4s, `lint:all` 23.3s, `test` 89.4s, `test:playwright:smoke` 116.7s, `test:e2e:smoke` 153.4s — all passed, HEAD stamped.
+- Finish: `npm run feature:finish -- --spec specs/225-docs-seo-analytics` acquired the queue after 0.0s, reused the gate stamp, merged `docs-goatcounter-live` into `develop` (fast-forward to `ffc342b`), appended the `docs-goatcounter-live` cost row to `specs/225-docs-seo-analytics/cost.md` (`0e529f8`), and pushed `develop`; `develop` was 0 ahead / 0 behind `origin/develop` at `0e529f8`. The worktree stayed registered in use for later `session:start` cleanup; local commits/worktrees preserved.
+- Docs deploy: `gh workflow run release-docs.yml --ref develop` → run `52004385514` (`https://github.com/kamransethi/Flow/actions/runs/52004385514`), conclusion `success`, head `0e529f89c6afb88e8008fe4bf2e2c73d4e77d20a`, job 1m22s; `gh-pages` updated to `38296a5110c322de1f0fe41e2d59136015d68cdb` and GitHub Pages build reached `built`.
+
+Live verification (follow-up post-deploy):
+
+| Check | Result |
+| --- | --- |
+| `https://kamransethi.github.io/Flow/` | 200; exactly one `<script async data-goatcounter="https://flowdocs.goatcounter.com/count" src="https://gc.zgo.at/count.js"></script>`; exact GSC meta unchanged; install events `install-marketplace`/`install-openvsx`/`install-github`/`install-vsix` present; footer links to website privacy |
+| `https://kamransethi.github.io/Flow/docs/writing/writing` | 200; exactly one GoatCounter count script and one `/Flow/docs/reference/website-privacy` link present; exact GSC meta present |
+| `https://kamransethi.github.io/Flow/docs/reference/website-privacy` | 200; live cookieless GoatCounter + install-click privacy wording; count script present; linked |
+| `https://kamransethi.github.io/Flow/sitemap.xml` | 200; 16 `<loc>` URLs, still includes `/Flow/docs/reference/website-privacy` |
+
+Residuals: GoatCounter email verification link still awaits Kamran's click; GoatCounter API token remains owner-side (not created or handled here); Search Console Verify click still owner-side. No credentials/secrets handled, `CREDENTIALS.env` never read, no extension publish or release performed.
