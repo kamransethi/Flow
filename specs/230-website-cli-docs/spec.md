@@ -3,7 +3,7 @@
 **Spec**: `230-website-cli-docs`
 **Mockup**: `(manual)`
 **Created**: 2026-12-26
-**Status**: In validation
+**Status**: Implemented (2026-12-26)
 **Workflow**: spec-kit
 
 ## Sections

@@ -62,8 +62,12 @@ spec 227; `package.json` itself was not modified (`homepage` verified as
 
 ## Commits
 
-- Feature branch commit(s): recorded on `develop` after `feature:finish`
-  (see the final evidence section and `git log`).
+- Feature branch commit `5d6b490` (`docs(site): put website front and center
+  and add CLI guide`), fast-forward merged into `develop`.
+- Finish cost commit `ca02c92` (`chore(state): record the cost of
+  website-cli-docs`), pushed to `origin/develop`.
+- Docs deploy workflow run `52043481166` on `ca02c92` → `gh-pages` commit
+  `29c23b5`.
 - `package.json` unchanged: `homepage` already `https://kamransethi.github.io/Flow/`;
   pending spec 227 listing fields (`qna`, categories, description, keywords,
   icon, displayName) intentionally deferred.
@@ -114,7 +118,34 @@ spec 227; `package.json` itself was not modified (`homepage` verified as
 | Marketplace / Open VSX README | Still the 2026.12.2401 listing README | New README/CTAs appear when the next VSIX is published (no publish in this task) |
 | `package.json` homepage | Already website; unchanged | Unchanged |
 
-## Final evidence
+## Final evidence (2026-12-26)
 
-Pending merge, docs deploy and live verification (filled on `develop` after
-`feature:finish`).
+- **Gate:** `npm run gate` green on `5d6b490` — `build:debug` 27.5s,
+  `lint:all` 22.8s, `test` 90.2s, `test:playwright:smoke` 116.5s,
+  `test:e2e:smoke` 153.2s; HEAD stamped, queue acquired 0.0s. Finish reused
+  the stamp, held the finish queue alone (0.0s wait), fast-forward merged into
+  `develop`, recorded the cost row in `specs/230-website-cli-docs/cost.md`,
+  and pushed `develop` to `origin` (0/0).
+- **Docs deploy:** `gh workflow run release-docs.yml --ref develop` → run
+  `52043481166` concluded `success` on `ca02c92`; Pages build for `gh-pages`
+  `29c23b5` reached status `built`.
+- **Live verification (HTTP 200 + content assertions ALL LIVE PASS):**
+  - `https://kamransethi.github.io/Flow/` — top-nav CLI link, 5
+    `data-goatcounter-event` install links.
+  - `https://kamransethi.github.io/Flow/docs/ai/cli` — title
+    `Flow CLI: Headless Markdown CLI for VS Code | Flow`, meta description 146
+    chars, canonical and `og:url`
+    `https://kamransethi.github.io/Flow/docs/ai/cli`, one GoatCounter script,
+    spec 229 content (23 tools, `flow --version`, troubleshooting).
+  - `.../docs/ai/cli?ref=readme` — canonical still strip query; page 200.
+  - `https://kamransethi.github.io/Flow/docs/` and `.../docs/ai/agent-tools-and-cli`
+    — 200, link CLI guide.
+  - `https://kamransethi.github.io/Flow/sitemap.xml` — 17 URLs including
+    `https://kamransethi.github.io/Flow/docs/ai/cli`.
+  - GitHub raw README on `develop` (`https://raw.githubusercontent.com/kamransethi/Flow/develop/README.md`)
+    — 200, contains `?ref=readme` CTA and CLI guide link (README is live on
+    GitHub immediately after push).
+- **Not published:** Marketplace and Open VSX still render the 2026.12.2401
+  listing README until the next extension publish; no extension publish, tag,
+  GitHub Release or public post happened; `CREDENTIALS.env` was never read.
+  FlowHome hero was left untouched so spec 224 acceptance hashes stay current.
