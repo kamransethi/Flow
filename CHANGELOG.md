@@ -2,7 +2,13 @@
 
 ---
 
-## [Unreleased](https://github.com/kamransethi/Flow/compare/v2026.12.2401...HEAD)
+## [Unreleased](https://github.com/kamransethi/Flow/compare/v2026.12.2701...HEAD)
+
+_Nothing yet._
+
+---
+
+## [2026.12.2701](https://github.com/kamransethi/Flow/compare/v2026.12.2401...v2026.12.2701) — 2026-12-27
 
 ### Added
 
@@ -11,13 +17,15 @@
 - Added `flow update-note` and `flow append-note` with atomic writes, `--content`/`--from-file`/`--stdin`, `--dry-run` and `--expected-mtime` conflict guards; `flow new-note` accepts `--content`/`--from-file`/`--stdin`/`--type`.
 - `flow doc` now returns the note's raw `content` and `mtimeMs`.
 - `flow --version` (and `flow -V`) prints the CLI version and build identity (`--json` returns `{ version, build }`); `flow help --help` shows the help command, and per-command help lists every working flag.
+- VS Code Marketplace and Open VSX listing polish: Icon C (Knowledge wave), the display name **Flow Studio - Visual Markdown, Diagrams and Knowledge Management**, a differentiator description, 30 focused keywords, specific Programming Languages and Visualization categories, a dark brand gallery banner, Q&A linked to GitHub Discussions and free pricing.
+- README adds a **Try Flow in 2 minutes** quick start and a support section with the website, GitHub Discussions/Q&A, issue reporter, security policy, changelog and a linked Markdown For Humans (concretios) credit; the upstream MIT notice is recorded in `THIRD_PARTY_LICENSES.md`.
 
 ### Changed
 
 - Flow refreshes the installed `flow` CLI when the bundled CLI content changes even at the same extension version (installed and bundled hashes are compared alongside the version marker); unknown CLI commands and flags suggest the closest match with a usage hint and consistent error output.
 
 - README refreshed with a feature overview, current documentation-site links, a GitHub Discussions invitation and clearer copy; package homepage now points at the documentation site.
-- README now puts the [Flow website](https://kamransethi.github.io/Flow/) first directly under the lede, with VS Code Marketplace, Open VSX and GitHub links beside it, repeats website CTAs after the hero, in the CLI section, FAQ/support and Documentation footer, and links the dedicated Flow CLI guide. README website CTA links carry `?ref=readme` for GoatCounter attribution; the site's canonical URLs stay query-free. CLI auto-PATH and `flow mcp` availability is marked as shipping in the next release after 2026.12.2401.
+- README now puts the [Flow website](https://kamransethi.github.io/Flow/) first directly under the lede, with VS Code Marketplace, Open VSX and GitHub links beside it, repeats website CTAs after the hero, in the CLI section, FAQ/support and Documentation footer, and links the dedicated Flow CLI guide. README website CTA links carry `?ref=readme` for GoatCounter attribution; the site's canonical URLs stay query-free. CLI auto-PATH and `flow mcp` ship in this release.
 - The documentation site adds a dedicated Flow CLI guide at `/docs/ai/cli` covering `flow --version`, PATH install and repair, every read and write command, exit codes, JSON errors, MCP (`flow mcp`, **Flow: Connect agents (MCP)**, 23 tools) and troubleshooting; the agent-tools page now focuses on the 19 `flow_*` Language Model tools and links to the CLI guide.
 - Docs site rewritten for an open-source audience with a dark Cupertino/Apple-style theme, a new landing page, new documentation pages, fresh screenshots and short demo videos captured from the `flow-feature-tour` workspace in Flow's dark Cupertino Crisp preset; obsolete internal content and images were removed. The site adds SEO metadata, Search Console verification and GoatCounter traffic analytics with a website privacy page.
 - `flow search` works on a fresh vault without enabling `flow.indexer.fullTextSearch` in `.vscode/settings.json`; the CLI cache always stores search bodies.
@@ -27,6 +35,7 @@
 
 - About dialog hides the built-in GitHub update check unless `flow.autoUpdate.enabled` is on, reports the AGPL-3.0 license, and points the Features and AI help links at the current documentation pages.
 - CLI: a fresh `flow index` reports that the index is up to date, and `flow comments` uses the same `file` key for found, missing and ambiguous notes. Errors keep exit code 1 and return stable `{ "error": ... }` JSON on stderr with `--json`.
+- The `@flow` chat participant contribution now uses the name `flow`; `SECURITY.md` lists calendar-version support instead of the old 3.x table.
 ---
 
 ## [2026.12.2401](https://github.com/kamransethi/Flow/compare/v2026.12.2301...v2026.12.2401) — 2026-12-24

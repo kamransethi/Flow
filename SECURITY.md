@@ -3,17 +3,17 @@
 ## Supported Versions
 
 
-| Version       | Supported |
-| ------------- | --------- |
-| 3.x (current) | ✅         |
-| < 3.0         | ❌         |
+| Version                          | Supported |
+| -------------------------------- | --------- |
+| Latest 2026 calendar release     | ✅         |
+| Older calendar releases          | ❌         |
 
 
 ## Reporting a Vulnerability
 
 **Do not open a public GitHub issue for security vulnerabilities.**
 
-Report security vulnerabilities by opening a confidential security advisory in the [Flow GitHub repository](https://github.com/kamransethi/Flow/security/advisories/new), or contact the maintainer directly.
+Report security vulnerabilities by opening a confidential security advisory in the [Flow GitHub repository](https://github.com/kamransethi/Flow/security/advisories/new). For non-sensitive security questions, contact the maintainers through [GitHub Discussions](https://github.com/kamransethi/Flow/discussions).
 
 Please include:
 

@@ -6,10 +6,10 @@ Flow is a WYSIWYG Markdown editor for Visual Studio Code. It brings visual docum
 
 See Flow in action — feature tour, guides, CLI reference and downloads on the website.
 
-[![License: AGPL-3.0](https://img.shields.io/badge/License-AGPL--3.0-blue.svg)](LICENSE.md)
+[![License: AGPL-3.0](https://img.shields.io/badge/License-AGPL--3.0-blue.svg)](https://github.com/kamransethi/Flow/blob/develop/LICENSE.md)
 [![VS Code](https://img.shields.io/badge/VS%20Code-1.95%2B-2F6BFF.svg)](https://code.visualstudio.com/)
 [![Docs](https://img.shields.io/badge/Docs-kamransethi.github.io%2FFlow-2F6BFF.svg)](https://kamransethi.github.io/Flow/)
-[![VS Code Marketplace](https://img.shields.io/badge/VS%20Code%20Marketplace-Flow%20Markdown%20Editor-007ACC.svg)](https://marketplace.visualstudio.com/items?itemName=kamransethi.gpt-ai-markdown-editor)
+[![VS Code Marketplace](https://img.shields.io/badge/VS%20Code%20Marketplace-Flow%20Studio-007ACC.svg)](https://marketplace.visualstudio.com/items?itemName=kamransethi.gpt-ai-markdown-editor)
 [![Open VSX](https://img.shields.io/badge/Open%20VSX-compatible-5C2D91.svg)](https://open-vsx.org/extension/kamransethi/gpt-ai-markdown-editor)
 [![Discussions](https://img.shields.io/badge/GitHub-Discussions-181717.svg)](https://github.com/kamransethi/Flow/discussions)
 
@@ -17,8 +17,15 @@ See Flow in action — feature tour, guides, CLI reference and downloads on the 
 
 **See Flow in action:** take the [feature tour](https://kamransethi.github.io/Flow/docs/start/feature-tour?ref=readme) or browse [guides, CLI reference and downloads](https://kamransethi.github.io/Flow/?ref=readme) on the website. Questions, ideas and show-and-tell posts belong in [GitHub Discussions](https://github.com/kamransethi/Flow/discussions).
 
+## Try Flow in 2 minutes
+
+1. Install Flow from the [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=kamransethi.gpt-ai-markdown-editor) or [Open VSX](https://open-vsx.org/extension/kamransethi/gpt-ai-markdown-editor), or download the latest `.vsix` from [GitHub Releases](https://github.com/kamransethi/Flow/releases).
+2. Open any `.md` file — Flow opens it in the visual editor automatically. Switch to the raw Markdown at any time with **Open as text**.
+3. Run **Flow: Open feature tour** to explore a guided sample workspace, or follow the [feature tour](https://kamransethi.github.io/Flow/docs/start/feature-tour?ref=readme) on the website.
+
 ## Contents
 
+- [Try Flow in 2 minutes](#try-flow-in-2-minutes)
 - [Feature overview](#feature-overview)
 - [Visual writing with clean source](#visual-writing-with-clean-source)
 - [Office documents inside VS Code](#office-documents-inside-vs-code)
@@ -165,9 +172,9 @@ flow doc onboarding --workspace .
 flow update-note onboarding --from-file draft.md --expected-mtime <ms> --workspace .
 ```
 
-`flow` is already bundled with Flow 2026.12.2401; automatic PATH installation, `flow --version`, same-version CLI refresh, the new write-command flags and `flow mcp` ship in the next release after 2026.12.2401. On 2026.12.2401 you can run the bundled CLI directly with `node <extension-folder>/dist/cli/flow.cjs`.
+Flow installs `flow` on your PATH automatically and refreshes the installed copy whenever the bundled CLI changes; open a new terminal and run `flow help`. `flow --version` (or `flow -V`) prints the version and build identity (`--json` returns `{ "version", "build" }`), and `flow help <command>` or `flow <command> --help` shows options, defaults and usage. Run **Flow: Connect agents (MCP)** to register `flow mcp` with Claude Code, Cursor, OpenCode or a generic MCP config.
 
-After you update, Flow installs `flow` on your PATH automatically and refreshes the installed copy whenever the bundled CLI changes; open a new terminal and run `flow help`. `flow --version` (or `flow -V`) prints the version and build identity (`--json` returns `{ "version", "build" }`), and `flow help <command>` or `flow <command> --help` shows options, defaults and usage. Run **Flow: Connect agents (MCP)** to register `flow mcp` with Claude Code, Cursor, OpenCode or a generic MCP config.
+Flow 2026.12.2401 bundled the CLI without automatic PATH installation or `flow mcp`; on that version run the bundled CLI directly with `node <extension-folder>/dist/cli/flow.cjs`.
 
 Read the [Flow CLI guide](https://kamransethi.github.io/Flow/docs/ai/cli?ref=readme) for every command, flag, exit code, the 23 MCP tools, troubleshooting and limits.
 
@@ -220,8 +227,8 @@ Updates come from the VS Code Marketplace or Open VSX.
 | **AI** | Disabled by default. When enabled, requests go only to the connection you chose: your IDE's agent or an Ollama-compatible endpoint you operate. |
 | **Telemetry** | Flow has no telemetry. |
 | **Updates** | Handled by the VS Code Marketplace or Open VSX. The built-in GitHub update check sits behind the off-by-default `flow.autoUpdate.enabled` feature flag. |
-| **Vulnerability reports** | See the [security policy](SECURITY.md). |
-| **Licence** | GNU Affero General Public License v3.0 (AGPL-3.0). See [LICENSE.md](LICENSE.md). |
+| **Vulnerability reports** | See the [security policy](https://github.com/kamransethi/Flow/blob/develop/SECURITY.md). |
+| **Licence** | GNU Affero General Public License v3.0 (AGPL-3.0). See [LICENSE.md](https://github.com/kamransethi/Flow/blob/develop/LICENSE.md). |
 
 ## Frequently asked questions
 
@@ -251,10 +258,10 @@ The [Flow website](https://kamransethi.github.io/Flow/?ref=readme) has the featu
 
 ## Documentation and community
 
-- **[Website and live docs](https://kamransethi.github.io/Flow/?ref=readme)** for the feature tour, guides, [Flow CLI guide](https://kamransethi.github.io/Flow/docs/ai/cli?ref=readme) and downloads. Run **Flow: Open feature tour** to download the guided tour in a new window.
-- [GitHub Discussions](https://github.com/kamransethi/Flow/discussions) for questions, workflows, feature ideas and show-and-tell posts. Share how you use Flow or ask the community for help.
-- [Report an issue](https://github.com/kamransethi/Flow/issues) for bugs and concrete feature requests.
-- [Contributing](CONTRIBUTING.md), [security policy](SECURITY.md) and [license](LICENSE.md).
+- **[Website and live docs](https://kamransethi.github.io/Flow/?ref=readme)** for the feature tour, guides, [Flow CLI guide](https://kamransethi.github.io/Flow/docs/ai/cli?ref=readme), settings reference and downloads. Run **Flow: Open feature tour** to download the guided tour in a new window.
+- **[GitHub Discussions](https://github.com/kamransethi/Flow/discussions)** is the support and contact channel for Flow: ask questions in the [Q&A category](https://github.com/kamransethi/Flow/discussions/categories/q-a), share workflows and feature ideas, or post show-and-tell.
+- **[Report an issue](https://github.com/kamransethi/Flow/issues/new)** for bugs and concrete feature requests.
+- [Changelog](https://github.com/kamransethi/Flow/blob/develop/CHANGELOG.md), [contributing](https://github.com/kamransethi/Flow/blob/develop/CONTRIBUTING.md), [security policy](https://github.com/kamransethi/Flow/blob/develop/SECURITY.md), [third-party licences](https://github.com/kamransethi/Flow/blob/develop/THIRD_PARTY_LICENSES.md) and [license](https://github.com/kamransethi/Flow/blob/develop/LICENSE.md).
 - [Architecture](https://github.com/kamransethi/Flow/blob/develop/harness/docs/ARCHITECTURE.md) and [development workflow](https://github.com/kamransethi/Flow/blob/develop/harness/docs/WORKFLOW.md).
 
-Flow is a community-maintained fork of the **Markdown For Humans** extension from concretios. It extends that foundation with visual editing, Office viewers, spreadsheet and diagram workflows, knowledge graph tooling, export, a headless CLI and agent integration. Flow remains open, local-first and free to use.
+Flow is a community-maintained fork of the [Markdown For Humans](https://github.com/concretios/markdown-for-humans) extension from [concretios](https://github.com/concretios). Its upstream MIT licence notice is recorded in [THIRD_PARTY_LICENSES.md](https://github.com/kamransethi/Flow/blob/develop/THIRD_PARTY_LICENSES.md). Flow extends that foundation with visual editing, Office viewers, spreadsheet and diagram workflows, knowledge graph tooling, export, a headless CLI and agent integration. Flow remains open, local-first and free to use.

@@ -1,6 +1,6 @@
 {
-  "displayName": "Flow Markdown Editor",
-  "description": "Visual WYSIWYG Markdown editor for VS Code with live tables, Mermaid/D2/Graphviz/BPMN diagrams, Word/PDF viewers, spreadsheets, knowledge graph and AI agent tools.",
+  "displayName": "Flow Studio - Visual Markdown, Diagrams and Knowledge Management",
+  "description": "Visual/WYSIWYG Markdown editor for VS Code that saves plain Markdown in Git. Local-first with tables, Mermaid/Excalidraw/draw.io/D2/Graphviz/BPMN diagrams, Office/PDF viewers, spreadsheets, wikilinks, knowledge graph, CLI/MCP and AI agents.",
   "category.flow": "Flow",
   "chat.fullName": "Flow",
   "customEditor.editor.displayName": "Flow Editor",

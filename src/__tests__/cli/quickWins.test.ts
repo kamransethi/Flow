@@ -224,7 +224,7 @@ describe("CLI quick wins", () => {
       "- **[Website and live docs](https://kamransethi.github.io/Flow/?ref=readme)**",
     );
     expect(readme).toContain("## Install Flow");
-    expect(readme).toMatch(/next release after 2026\.12\.2401/);
+    expect(readme).toContain("Flow 2026.12.2401 bundled the CLI");
   });
 
   it("ships a dedicated CLI guide wired into the docs site", () => {
@@ -297,6 +297,6 @@ describe("CLI quick wins", () => {
       fs.readFileSync(path.join(root, "package.json"), "utf8"),
     ) as { homepage?: string; qna?: unknown };
     expect(pkg.homepage).toBe("https://kamransethi.github.io/Flow/");
-    expect(pkg.qna).toBeUndefined();
+    expect(pkg.qna).toBe("https://github.com/kamransethi/Flow/discussions");
   });
 });

@@ -32,7 +32,9 @@ describe("package.nls.json", () => {
   });
 
   it("matches the product identity", () => {
-    expect(nls.displayName).toBe(`${PRODUCT.name} Markdown Editor`);
+    expect(nls.displayName).toBe(
+      "Flow Studio - Visual Markdown, Diagrams and Knowledge Management",
+    );
     expect(nls["category.flow"]).toBe(PRODUCT.commandCategory);
   });
 
