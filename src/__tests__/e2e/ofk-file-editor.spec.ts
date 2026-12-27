@@ -66,14 +66,13 @@ test.describe("OFK file editor", () => {
         .poll(() => session.window.locator(".tab.dirty").count())
         .toBeGreaterThan(0);
       const input = session.window.locator(".quick-input-widget input");
-      for (let attempt = 0; attempt < 3; attempt++) {
-        await session.window.locator(".tab.active").click();
-        await session.window.keyboard.press("F1");
-        if (await input.isVisible({ timeout: 1_500 }).catch(() => false)) {
-          break;
-        }
-      }
-      await expect(input).toBeVisible({ timeout: 5_000 });
+      // Move focus out of the OFK iframe into the workbench before opening the
+      // command palette; F1 sent while the iframe has focus can be swallowed.
+      await session.window
+        .locator(".statusbar")
+        .click({ position: { x: 80, y: 10 } });
+      await session.window.keyboard.press("ControlOrMeta+Shift+P");
+      await expect(input).toBeVisible({ timeout: 15_000 });
       await input.fill(">Revert File");
       await session.window
         .locator(".quick-input-list .monaco-list-row", {
