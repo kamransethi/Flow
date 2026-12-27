@@ -1,7 +1,10 @@
 # Publish readiness — spec 227 listing update (v2026.12.2701)
 
-**Status:** READY FOR APPROVAL — NOT PUBLISHED. No publish command, registry
-upload, tag push or GitHub Release was run. `CREDENTIALS.env` was never read.
+**Status:** **PUBLISHED AND LIVE-VERIFIED (2026-12-27).** Kamran approved
+publishing v2026.12.2701 at 14:14 EST; the tag, both registry uploads, GitHub
+Release and docs deploy completed, and both listings now report
+`2026.12.2701`. See Live publish record below. No secret value was printed or
+logged.
 
 ## Artifact
 
@@ -21,40 +24,37 @@ upload, tag push or GitHub Release was run. `CREDENTIALS.env` was never read.
   `https://github.com/kamransethi/Flow/issues`, repository
   `https://github.com/kamransethi/Flow`.
 
-## Exact decision Kamran must make
+## Approval record and exact decision
 
-Approve or decline publishing **v2026.12.2701** of
+Kamran approved publishing **v2026.12.2701** of
 `kamransethi.gpt-ai-markdown-editor` to **both** the VS Code Marketplace and
-Open VSX, plus creating tag/GitHub Release `v2026.12.2701` (the GitHub Release
-triggers the docs-site deploy). Until Kamran explicitly approves, do not run
-any command in the Publish commands section.
+Open VSX, including tag/GitHub Release `v2026.12.2701` and the docs-site
+deploy, on **2026-12-27 at 14:14 EST**. The commands in the Publish commands
+section below were then executed in order with the verified artifact; no
+republish was needed. Any future release needs its own explicit approval.
 
-## Blockers
+## Pre-publish blockers (resolution record)
 
-1. Explicit publish approval from Kamran (the only required decision).
-2. Registry credentials are assumed present under the repository's normal key
-   names (`VSCODE_MARKETPLACE_PAT_KAMRANSETHI` / fallback
-   `VSCODE_MARKETPLACE_PAT`; `OPEN_VSX_PAT_KAMRANSETHI` / fallback
-   `OPEN_VSX_PAT`); availability was not checked without reading
-   `CREDENTIALS.env`.
-3. The release-time display-name conflict check still runs at publish time
-   (the 2026-12-26 collision verdict found no exact match; not a trademark
-   clearance).
+1. Explicit publish approval from Kamran — **resolved** 2026-12-27 14:14 EST.
+2. Registry credentials — present and resolved programmatically at publish time
+   from `CREDENTIALS.env` fallback keys (`VSCODE_MARKETPLACE_PAT`,
+   `OPEN_VSX_PAT`); no value printed or passed on a command line.
+3. Display-name conflict — both registries accepted and published the verbatim
+   display name; no conflict encountered (2026-12-26 collision verdict was not a
+   trademark clearance).
 4. `npm run release` is intentionally not the command for this tree: it expects
    an uncut `## [Unreleased]` section and recomputes/bumps the version. This
-   release is already versioned, changelog-cut, gated and packaged, so publish
-   the verified prebuilt VSIX with the commands below.
+   release was already versioned, changelog-cut, gated and packaged, so the
+   verified prebuilt VSIX was published with the commands recorded below.
 5. Canonical copyright/entity owner is unchanged as instructed
    (`LICENSE.md`: `Copyright (C) 2026 Flux Software`; `package.json` author:
    `Flow contributors`; upstream MIT notice added to `THIRD_PARTY_LICENSES.md`).
-   If Kamran wants the canonical owner changed, that is a separate owner/legal
-   decision before publishing.
 6. Deferred/not approved, not blocking this listing publish: `graph.gif`
    (3.4 MB) compression was not approved; comparison table and Obsidian guide
    were not approved (guide stays draft); GitHub social preview upload awaits
    approval; GoatCounter API token/email verification is separate.
 
-## Publish commands (only after Kamran's explicit approval)
+## Publish commands used (2026-12-27; recorded for reproducibility/fix-forward)
 
 Run from the repository root on `develop`, synced with `origin/develop` and
 clean. Load token values from `CREDENTIALS.env` into the environment without
@@ -137,6 +137,39 @@ gh release create v2026.12.2701 `
 - GitHub Release `v2026.12.2701` exists with the primary VSIX; docs site serves
   the new `latest.vsix`; run the clean-profile install smoke from the published
   registry or VSIX.
+
+## Live publish record (2026-12-27)
+
+- **Tag:** `v2026.12.2701` at `853fdfa88ccfa3f18015105fc4d2202ca27d7397`,
+  pushed to `origin`; `develop` synced 0/0.
+- **Marketplace:** published with `vsce publish --packagePath ... --skip-duplicate`
+  (credential loaded from `CREDENTIALS.env` fallback key `VSCODE_MARKETPLACE_PAT`
+  into `VSCE_PAT` without printing it). Uploaded at
+  `2026-12-27T19:24:25Z`; pending validation until `19:42:47Z` (`flags:
+  validated`). Live page/API verified: version `2026.12.2701`, verbatim display
+  name, new description, Free, banner `#161617`, Icon C from the `2026.12.2701`
+  path (SHA-256 `FF5773…83EB`), 11 README images HTTP 200, website
+  `?ref=readme` first with install links, support/issue/Discussions links,
+  `Try Flow in 2 minutes`, `flow --version` and `flow mcp`.
+- **Open VSX:** published with `ovsx publish --packagePath ... --skip-duplicate`
+  (credential loaded from `CREDENTIALS.env` fallback key `OPEN_VSX_PAT` into
+  `OVSX_PAT` without printing it). Live API timestamp
+  `2026-12-27T19:24:33.410844Z`; version/latest `2026.12.2701`; display name,
+  description, homepage, qna, bugs, repository, categories, gallery colour
+  `#161617`/dark, 31 tags (30 keywords + `__ext_ofk`), Icon C byte-identical,
+  download size `37917425`, SHA-256 file matches
+  `fd9cc010595ddd822a280212031a2dc525d79b06382ee89dd84c5e16641cbf68`;
+  README checks and 11 image URLs all HTTP 200.
+- **GitHub Release:** https://github.com/kamransethi/Flow/releases/tag/v2026.12.2701
+  published `2026-12-27T19:24:56Z`; asset
+  `gpt-ai-markdown-editor-2026.12.2701.vsix`, 37917425 bytes, digest
+  `sha256:fd9cc010…bf68`.
+- **Docs deploy:** workflow run
+  https://github.com/kamransethi/Flow/actions/runs/52159382470 succeeded at
+  `2026-12-27T19:26:16Z`; `gh-pages` commit `702e562`; live
+  `https://kamransethi.github.io/Flow/downloads/latest.vsix` downloaded and
+  hashed to `fd9cc010…bf68` (verified VSIX); homepage HTTP 200.
+- **No republish, no unpublish, no token in output.**
 
 ## Rollback plan
 
