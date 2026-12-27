@@ -76,6 +76,9 @@ const categories = [
           <a class="dh-btn dh-btn-soft" :href="page('/docs/start/feature-tour')">
             Feature tour
           </a>
+          <a class="dh-btn dh-btn-soft" :href="page('/docs/ai/cli')">
+            Flow CLI guide
+          </a>
         </div>
       </div>
     </section>

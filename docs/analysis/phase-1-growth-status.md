@@ -12,6 +12,23 @@ Release steps and blockers live in one checklist:
 `specs/229-cli-mcp-release-readiness/release-checklist.md`.
 Source record: [seo-analytics-and-growth.md](seo-analytics-and-growth.md).
 
+**Spec 230 (2026-12-26) — website prominence + CLI docs:** README now puts
+the website CTA first under the lede with Install Marketplace/Open VSX beside
+it and repeats website CTAs after the hero, in the CLI section, FAQ/support
+and Documentation footer. A dedicated CLI guide page (`/docs/ai/cli`) replaces
+the combined page's CLI section for search and documents spec 229 behavior.
+Funnel design, attribution decision (`?ref=readme` on README CTA links only;
+GoatCounter `ref` campaign source + canonical path; no `?ref=marketplace`
+because all registries share root README) and live-vs-after-publish status are
+recorded under "Spec 230" in the source record.
+
+| Surface | Now (after spec 230 merge/push + docs deploy) | After next extension publish |
+| --- | --- | --- |
+| GitHub README | New CTA row/links and CLI guide link visible | Unchanged |
+| Docs site | `/docs/ai/cli`, sitemap 17 URLs, homepage/AI links live | Unchanged |
+| Marketplace / Open VSX README | Still shows the 2026.12.2401 README | New README appears after publish |
+| `package.json` homepage | Already website; unchanged | Unchanged |
+
 ## 1. GitHub repo metadata audit and live changes
 
 Applied live on `kamransethi/Flow` (reversible repo metadata only):

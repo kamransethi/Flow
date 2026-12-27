@@ -1,0 +1,1 @@
+| 2026-12-26 | specs/230-website-cli-docs | Editing FlowHome.vue for a homepage link invalidated spec 224 hero acceptance hashes; avoided by using the VitePress top-nav CLI link instead, leaving the hero surface untouched. | None. |

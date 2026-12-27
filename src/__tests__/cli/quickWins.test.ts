@@ -173,12 +173,130 @@ describe("CLI quick wins", () => {
     const root = path.resolve(__dirname, "..", "..", "..");
     const readme = fs.readFileSync(path.join(root, "README.md"), "utf8");
     const docs = fs.readFileSync(
-      path.join(root, "docs", "site", "04.ai", "02.agent-tools-and-cli.md"),
+      path.join(root, "docs", "site", "04.ai", "03.cli.md"),
       "utf8",
     );
     for (const text of [readme, docs]) {
       expect(text).toContain("flow --version");
       expect(text).toContain("flow help");
     }
+  });
+
+  it("puts the website and install CTAs first in README", () => {
+    const root = path.resolve(__dirname, "..", "..", "..");
+    const readme = fs.readFileSync(path.join(root, "README.md"), "utf8");
+    const ledeEnd = readme.indexOf("Your documents stay plain Markdown");
+    const cta = readme.indexOf(
+      "**🌐 [Website & live docs](https://kamransethi.github.io/Flow/?ref=readme)**",
+    );
+    const badges = readme.indexOf("[![License: AGPL-3.0]");
+    const hero = readme.indexOf("![Flow editor showing");
+    const installMkt = readme.indexOf(
+      "**[Install: VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=kamransethi.gpt-ai-markdown-editor)**",
+    );
+    const installVsx = readme.indexOf(
+      "**[Install: Open VSX](https://open-vsx.org/extension/kamransethi/gpt-ai-markdown-editor)**",
+    );
+    const github = readme.indexOf(
+      "**[GitHub](https://github.com/kamransethi/Flow)**",
+    );
+    expect(ledeEnd).toBeGreaterThan(-1);
+    expect(cta).toBeGreaterThan(ledeEnd);
+    expect(cta).toBeLessThan(badges);
+    expect(badges).toBeLessThan(hero);
+    expect(cta).toBeLessThan(installMkt);
+    expect(installMkt).toBeLessThan(installVsx);
+    expect(installVsx).toBeLessThan(github);
+    expect(readme).toContain(
+      "feature tour, guides, CLI reference and downloads",
+    );
+    // Website CTAs repeat after the hero, in CLI, FAQ and Documentation sections.
+    expect(readme).toContain(
+      "**See Flow in action:** take the [feature tour](https://kamransethi.github.io/Flow/docs/start/feature-tour?ref=readme)",
+    );
+    expect(readme).toContain(
+      "Read the [Flow CLI guide](https://kamransethi.github.io/Flow/docs/ai/cli?ref=readme)",
+    );
+    expect(readme).toContain(
+      "The [Flow website](https://kamransethi.github.io/Flow/?ref=readme)",
+    );
+    expect(readme).toContain(
+      "- **[Website and live docs](https://kamransethi.github.io/Flow/?ref=readme)**",
+    );
+    expect(readme).toContain("## Install Flow");
+    expect(readme).toMatch(/next release after 2026\.12\.2401/);
+  });
+
+  it("ships a dedicated CLI guide wired into the docs site", () => {
+    const root = path.resolve(__dirname, "..", "..", "..");
+    const cli = fs.readFileSync(
+      path.join(root, "docs", "site", "04.ai", "03.cli.md"),
+      "utf8",
+    );
+    const title = /^title: "(.+)"$/m.exec(cli)?.[1] ?? "";
+    const description = /^description: "(.+)"$/m.exec(cli)?.[1] ?? "";
+    expect(title.length).toBeGreaterThan(0);
+    expect(title.length).toBeLessThanOrEqual(160);
+    expect(description.length).toBeGreaterThan(0);
+    expect(description.length).toBeLessThanOrEqual(160);
+    for (const text of [
+      "flow --version",
+      "flow -V",
+      "flow help",
+      "Flow: Install flow CLI",
+      "Flow: Connect agents (MCP)",
+      "flow mcp",
+      "23 tools",
+      "--dry-run",
+      "--expected-mtime",
+      "reindexed",
+      "Unknown flag",
+      "Did you mean",
+      "next release after 2026.12.2401",
+      "sha256",
+      "dist/",
+      "found: false",
+      "Node.js 20",
+      "FLOW_WORKSPACE_PATH",
+      "workspace",
+      "vaultPath",
+      "flow update-note",
+      "flow append-note",
+      "flow new-note",
+      "flow fix-link",
+      "flow add-tag",
+      "flow set-property",
+      "flow link",
+    ]) {
+      expect(cli).toContain(text);
+    }
+    const config = fs.readFileSync(
+      path.join(root, "docs", "site", ".vitepress", "config.mts"),
+      "utf8",
+    );
+    expect(config).toContain("'04.ai/03.cli.md': 'docs/ai/cli.md'");
+    expect(config).toContain("{ text: 'CLI & MCP', link: '/docs/ai/cli' }");
+    expect(config.match(/data-goatcounter/g)?.length).toBe(1);
+    const agentPage = fs.readFileSync(
+      path.join(root, "docs", "site", "04.ai", "02.agent-tools-and-cli.md"),
+      "utf8",
+    );
+    expect(agentPage).toContain("/docs/ai/cli");
+    const aiPage = fs.readFileSync(
+      path.join(root, "docs", "site", "04.ai", "01.ai.md"),
+      "utf8",
+    );
+    expect(aiPage).toContain("/docs/ai/cli");
+    const docsHome = fs.readFileSync(
+      path.join(root, "docs", "site", ".vitepress", "theme", "DocsHome.vue"),
+      "utf8",
+    );
+    expect(docsHome).toContain("page('/docs/ai/cli')");
+    expect(config).toContain("{ text: 'CLI', link: '/docs/ai/cli' }");
+    const pkg = JSON.parse(
+      fs.readFileSync(path.join(root, "package.json"), "utf8"),
+    ) as { homepage?: string; qna?: unknown };
+    expect(pkg.homepage).toBe("https://kamransethi.github.io/Flow/");
+    expect(pkg.qna).toBeUndefined();
   });
 });

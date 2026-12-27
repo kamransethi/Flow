@@ -2,6 +2,10 @@
 
 Flow is a WYSIWYG Markdown editor for Visual Studio Code. It brings visual document editing, diagrams-as-code, Word, PowerPoint, PDF and spreadsheet viewers, a local knowledge graph, a headless CLI and optional AI agent tools into one extension. Your documents stay plain Markdown on disk, so Git tracks every change and your notes remain portable.
 
+**🌐 [Website & live docs](https://kamransethi.github.io/Flow/?ref=readme)** · **[Install: VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=kamransethi.gpt-ai-markdown-editor)** · **[Install: Open VSX](https://open-vsx.org/extension/kamransethi/gpt-ai-markdown-editor)** · **[GitHub](https://github.com/kamransethi/Flow)**
+
+See Flow in action — feature tour, guides, CLI reference and downloads on the website.
+
 [![License: AGPL-3.0](https://img.shields.io/badge/License-AGPL--3.0-blue.svg)](LICENSE.md)
 [![VS Code](https://img.shields.io/badge/VS%20Code-1.95%2B-2F6BFF.svg)](https://code.visualstudio.com/)
 [![Docs](https://img.shields.io/badge/Docs-kamransethi.github.io%2FFlow-2F6BFF.svg)](https://kamransethi.github.io/Flow/)
@@ -11,7 +15,7 @@ Flow is a WYSIWYG Markdown editor for Visual Studio Code. It brings visual docum
 
 ![Flow editor showing a visual Markdown document with alerts, panels, diagrams, tables and the Properties panel](media/readme/hero.png)
 
-Read the [Flow documentation](https://kamransethi.github.io/Flow/) for guides, the feature tour, settings reference and downloads. Questions, ideas and show-and-tell posts belong in [GitHub Discussions](https://github.com/kamransethi/Flow/discussions).
+**See Flow in action:** take the [feature tour](https://kamransethi.github.io/Flow/docs/start/feature-tour?ref=readme) or browse [guides, CLI reference and downloads](https://kamransethi.github.io/Flow/?ref=readme) on the website. Questions, ideas and show-and-tell posts belong in [GitHub Discussions](https://github.com/kamransethi/Flow/discussions).
 
 ## Contents
 
@@ -38,7 +42,7 @@ Read the [Flow documentation](https://kamransethi.github.io/Flow/) for guides, t
 | **[Office and PDF files](https://kamransethi.github.io/Flow/docs/documents/office-files)** | Open Word, PowerPoint and PDF files in read-only Flow viewers, edit spreadsheets in the Flow Spreadsheet Editor, and edit HTML page or slide text in Flow Outline. |
 | **[Knowledge graph and links](https://kamransethi.github.io/Flow/docs/knowledge/knowledge-and-views)** | Index the workspace locally, browse 2D and 3D graphs, follow backlinks and wikilinks, search notes, and let Link Guardian repair or report links. |
 | **[AI and agents](https://kamransethi.github.io/Flow/docs/ai/ai)** | Keep AI disabled or connect VS Code's chat models or an Ollama-compatible endpoint. Use selection and document actions, image prompts, `flow_*` language model tools, a `@flow` chat participant and MCP. |
-| **[CLI and automation](https://kamransethi.github.io/Flow/docs/ai/agent-tools-and-cli)** | Query and edit vaults from a terminal with the headless `flow` CLI, or connect agents through `flow mcp`. |
+| **[CLI and automation](https://kamransethi.github.io/Flow/docs/ai/cli)** | Query and edit vaults from a terminal with the headless `flow` CLI, or connect agents through `flow mcp`. |
 | **[Git and export](https://kamransethi.github.io/Flow/docs/integrations/git-and-export)** | Commit, pull and push from the toolbar, paste content from browsers or Office apps, and export to Word (`.docx`) or PDF with diagrams and tables intact. |
 
 ## Visual writing with clean source
@@ -152,7 +156,7 @@ AI in Flow is optional and human-gated. Leave it disabled and no note data leave
 
 ## Headless CLI and MCP
 
-The vault engine behind Flow also runs as a headless CLI for terminal workflows and automation. Flow installs `flow` on your PATH automatically and refreshes the installed copy whenever the bundled CLI changes; open a new terminal and run `flow help`. Query the graph, search notes, read a note's body, inspect backlinks, traverse neighbourhoods and blast radius, find broken links or orphans, and make safe, dry-run and path-checked edits including atomic note updates and appends. `flow --version` (or `flow -V`) prints the version and build identity, and `flow help <command>` or `flow <command> --help` shows options, defaults and usage.
+The vault engine behind Flow also runs as a headless CLI for terminal workflows and automation. Query the graph, search notes, read a note's body (including raw `content` and `mtimeMs`), inspect backlinks, traverse neighbourhoods and blast radius, find broken links or orphans, and make safe, dry-run and path-checked edits including atomic note updates and appends.
 
 ```bash
 flow help
@@ -161,7 +165,11 @@ flow doc onboarding --workspace .
 flow update-note onboarding --from-file draft.md --expected-mtime <ms> --workspace .
 ```
 
-Run **Flow: Connect agents (MCP)** to register `flow mcp` with Claude Code, Cursor, OpenCode or a generic MCP config. See the [Headless CLI and MCP guide](https://kamransethi.github.io/Flow/docs/ai/agent-tools-and-cli) for commands, settings and limits.
+`flow` is already bundled with Flow 2026.12.2401; automatic PATH installation, `flow --version`, same-version CLI refresh, the new write-command flags and `flow mcp` ship in the next release after 2026.12.2401. On 2026.12.2401 you can run the bundled CLI directly with `node <extension-folder>/dist/cli/flow.cjs`.
+
+After you update, Flow installs `flow` on your PATH automatically and refreshes the installed copy whenever the bundled CLI changes; open a new terminal and run `flow help`. `flow --version` (or `flow -V`) prints the version and build identity (`--json` returns `{ "version", "build" }`), and `flow help <command>` or `flow <command> --help` shows options, defaults and usage. Run **Flow: Connect agents (MCP)** to register `flow mcp` with Claude Code, Cursor, OpenCode or a generic MCP config.
+
+Read the [Flow CLI guide](https://kamransethi.github.io/Flow/docs/ai/cli?ref=readme) for every command, flag, exit code, the 23 MCP tools, troubleshooting and limits.
 
 ## Install Flow
 
@@ -238,9 +246,12 @@ Word (`.docx`), PowerPoint (`.pptx`), PDF (`.pdf`), Excel, CSV and TSV (`.xlsx`,
 **Is Flow free and open source?**
 Yes. Flow is licensed under AGPL-3.0. If you modify Flow and make it available to users over a network, the licence requires you to offer those users the complete source of your modified version.
 
+**Where can I find guides, the CLI reference and downloads?**
+The [Flow website](https://kamransethi.github.io/Flow/?ref=readme) has the feature tour, guides, the [Flow CLI guide](https://kamransethi.github.io/Flow/docs/ai/cli?ref=readme), settings reference and downloads. Questions and feature ideas belong in [GitHub Discussions](https://github.com/kamransethi/Flow/discussions).
+
 ## Documentation and community
 
-- [Documentation](https://kamransethi.github.io/Flow/) and [feature tour](https://kamransethi.github.io/Flow/docs/start/feature-tour). Run **Flow: Open feature tour** to download the guided tour in a new window.
+- **[Website and live docs](https://kamransethi.github.io/Flow/?ref=readme)** for the feature tour, guides, [Flow CLI guide](https://kamransethi.github.io/Flow/docs/ai/cli?ref=readme) and downloads. Run **Flow: Open feature tour** to download the guided tour in a new window.
 - [GitHub Discussions](https://github.com/kamransethi/Flow/discussions) for questions, workflows, feature ideas and show-and-tell posts. Share how you use Flow or ask the community for help.
 - [Report an issue](https://github.com/kamransethi/Flow/issues) for bugs and concrete feature requests.
 - [Contributing](CONTRIBUTING.md), [security policy](SECURITY.md) and [license](LICENSE.md).

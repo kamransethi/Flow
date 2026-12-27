@@ -176,6 +176,7 @@ export default ({ command }: ConfigEnv) => {
       '03.diagrams/03.forms-and-outlines.md': 'docs/documents/forms-and-outlines.md',
       '04.ai/01.ai.md': 'docs/ai/ai.md',
       '04.ai/02.agent-tools-and-cli.md': 'docs/ai/agent-tools-and-cli.md',
+      '04.ai/03.cli.md': 'docs/ai/cli.md',
       '05.knowledge/01.knowledge-and-views.md': 'docs/knowledge/knowledge-and-views.md',
       '06.integrations/01.git-and-export.md': 'docs/integrations/git-and-export.md',
       '07.reference/01.settings-and-privacy.md': 'docs/reference/settings-and-privacy.md',
@@ -189,6 +190,7 @@ export default ({ command }: ConfigEnv) => {
       nav: [
         { text: 'Features', link: '/#features' },
         { text: 'Docs', link: '/docs/' },
+        { text: 'CLI', link: '/docs/ai/cli' },
         { text: 'Releases', link: '/releases/' },
         { text: 'Install', link: '/#download' },
       ],
@@ -217,7 +219,8 @@ export default ({ command }: ConfigEnv) => {
             text: 'AI & agents',
             items: [
               { text: 'AI', link: '/docs/ai/ai' },
-              { text: 'Agent tools & CLI', link: '/docs/ai/agent-tools-and-cli' },
+              { text: 'Agent tools', link: '/docs/ai/agent-tools-and-cli' },
+              { text: 'CLI & MCP', link: '/docs/ai/cli' },
             ],
           },
           {
