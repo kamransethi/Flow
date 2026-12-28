@@ -20,6 +20,7 @@ Rolling handoff for the next session (ADR 0019). Read it first; `node harness/bi
 - Owner: graduate the remaining audit findings (`specs/199-harness-session-audit/audit.md`) — `lint:docs` marker-placement ergonomics, `acceptance:verify` rerun budget, and the 7 pre-existing full-Playwright failures.
 - Owner: no release action pending for v2026.12.2701 (published/live-verified); fix-forward only for future listing findings via the next date version.
 - Owner: approve `specs/232-mcp-tool-hints` plan (D1 `attach_vault` idempotent=false recommended; D2 catalog-side hints only; D3 shared constants + parity test); implementation, publish, M8ven GitHub App and badge are not approved yet.
+- Owner: approve `specs/233-vega-lite` plan (D1 `vega-lite` + `vegalite`/`vl` aliases; D2 JSONC; D3 Flow theme wins safety keys, palette overridable; D4 remote data blocked in MVP); spike evidence in the spec folder; no implementation, publish or M8ven work yet.
 - Continue CHANGELOG `[Unreleased]` before the next release (docs-site rewrite entry added in spec 216).
 - Owner: run the planned UX assessment to disposition the open visual-uplift acceptance rows (337 items; they moved unchanged with their specs under spec 193).
 

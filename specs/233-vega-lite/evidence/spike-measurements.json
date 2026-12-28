@@ -1,0 +1,1049 @@
+{
+  "date": "2026-12-28",
+  "environment": {
+    "probeNode": "v24.12.0",
+    "extensionHostTargetNode": "node20 (scripts/build-side-bundles.js target); tested on Node 20.20.2 via npx node@20",
+    "browser": "Chrome (Playwright channel executablePath system Chrome)"
+  },
+  "bundles": {
+    "engine-direct": {
+      "file": "dist/engine-direct.js",
+      "raw": {
+        "bytes": 848828,
+        "kb": 828.9
+      },
+      "gzip": {
+        "bytes": 295652,
+        "kb": 288.7
+      },
+      "brotli": {
+        "bytes": 249947,
+        "kb": 244.1
+      }
+    },
+    "engine-embed": {
+      "file": "dist/engine-embed.js",
+      "raw": {
+        "bytes": 913024,
+        "kb": 891.6
+      },
+      "gzip": {
+        "bytes": 318145,
+        "kb": 310.7
+      },
+      "brotli": {
+        "bytes": 268985,
+        "kb": 262.7
+      }
+    },
+    "browser-direct": {
+      "file": "dist/browser-direct.js",
+      "raw": {
+        "bytes": 851404,
+        "kb": 831.4
+      },
+      "gzip": {
+        "bytes": 296700,
+        "kb": 289.7
+      },
+      "brotli": {
+        "bytes": 251065,
+        "kb": 245.2
+      }
+    },
+    "browser-embed": {
+      "file": "dist/browser-embed.js",
+      "raw": {
+        "bytes": 914321,
+        "kb": 892.9
+      },
+      "gzip": {
+        "bytes": 318741,
+        "kb": 311.3
+      },
+      "brotli": {
+        "bytes": 269328,
+        "kb": 263
+      }
+    },
+    "headless-twin": {
+      "file": "dist/headless-twin.cjs",
+      "raw": {
+        "bytes": 848561,
+        "kb": 828.7
+      },
+      "gzip": {
+        "bytes": 295561,
+        "kb": 288.6
+      },
+      "brotli": {
+        "bytes": 250032,
+        "kb": 244.2
+      }
+    }
+  },
+  "vsixDelta": {
+    "baselineVsix": "releases/v2026.12.2701/gpt-ai-markdown-editor-2026.12.2701.vsix",
+    "webviewChunkRaw": 851404,
+    "sideBundleRaw": 848561,
+    "webviewOnly": {
+      "baseline": 37917425,
+      "withExtra": 38197533,
+      "delta": 280108
+    },
+    "both": {
+      "baseline": 37917425,
+      "withExtra": 38492537,
+      "delta": 575112
+    },
+    "embedWebviewOnly": {
+      "baseline": 37917425,
+      "withExtra": 38219491,
+      "delta": 302066
+    }
+  },
+  "headless": {
+    "node24": {
+      "node": "v24.12.0",
+      "globals": {
+        "document": "undefined",
+        "window": "undefined",
+        "OffscreenCanvas": "undefined",
+        "HTMLCanvasElement": "undefined"
+      },
+      "renders": {
+        "bar": {
+          "timings": {
+            "compile": 22.45,
+            "parse": 16.49,
+            "render": 26.9,
+            "total": 65.86
+          },
+          "svgBytes": 8653,
+          "hasSvgRoot": true,
+          "hasAriaLabel": false,
+          "pathCount": 14,
+          "rectCount": 0
+        },
+        "line": {
+          "timings": {
+            "compile": 3.96,
+            "parse": 3.98,
+            "render": 12.02,
+            "total": 19.97
+          },
+          "svgBytes": 10686,
+          "hasSvgRoot": true,
+          "hasAriaLabel": false,
+          "pathCount": 11,
+          "rectCount": 0
+        },
+        "scatter": {
+          "timings": {
+            "compile": 3.16,
+            "parse": 5.19,
+            "render": 15.2,
+            "total": 23.55
+          },
+          "svgBytes": 28625,
+          "hasSvgRoot": true,
+          "hasAriaLabel": false,
+          "pathCount": 83,
+          "rectCount": 0
+        },
+        "csvFromHost": {
+          "timings": {
+            "compile": 3.61,
+            "parse": 5.15,
+            "render": 11.43,
+            "total": 20.21
+          },
+          "svgBytes": 18159,
+          "hasSvgRoot": true,
+          "hasAriaLabel": false,
+          "pathCount": 50,
+          "rectCount": 0
+        }
+      },
+      "validation": {
+        "valid": {
+          "ok": true,
+          "warnings": [],
+          "vegaSpecBytes": 2072
+        },
+        "notObject": {
+          "ok": false,
+          "error": {
+            "code": "invalid-spec",
+            "message": "Spec must be a JSON object."
+          }
+        },
+        "badEncoding": {
+          "ok": false,
+          "error": {
+            "code": "invalid-spec",
+            "message": "Invalid field type \"undefined\"."
+          }
+        }
+      },
+      "functionCalls": 0
+    },
+    "node20": {
+      "node": "v20.20.2",
+      "globals": {
+        "document": "undefined",
+        "window": "undefined",
+        "OffscreenCanvas": "undefined",
+        "HTMLCanvasElement": "undefined"
+      },
+      "renders": {
+        "bar": {
+          "timings": {
+            "compile": 20.36,
+            "parse": 13.89,
+            "render": 19.83,
+            "total": 54.1
+          },
+          "svgBytes": 8653,
+          "hasSvgRoot": true,
+          "hasAriaLabel": false,
+          "pathCount": 14,
+          "rectCount": 0
+        },
+        "line": {
+          "timings": {
+            "compile": 3.81,
+            "parse": 3.92,
+            "render": 10.97,
+            "total": 18.71
+          },
+          "svgBytes": 10686,
+          "hasSvgRoot": true,
+          "hasAriaLabel": false,
+          "pathCount": 11,
+          "rectCount": 0
+        },
+        "scatter": {
+          "timings": {
+            "compile": 2.72,
+            "parse": 5.42,
+            "render": 17.07,
+            "total": 25.22
+          },
+          "svgBytes": 28625,
+          "hasSvgRoot": true,
+          "hasAriaLabel": false,
+          "pathCount": 83,
+          "rectCount": 0
+        },
+        "csvFromHost": {
+          "timings": {
+            "compile": 4.84,
+            "parse": 6.19,
+            "render": 15.32,
+            "total": 26.36
+          },
+          "svgBytes": 18159,
+          "hasSvgRoot": true,
+          "hasAriaLabel": false,
+          "pathCount": 50,
+          "rectCount": 0
+        }
+      },
+      "validation": {
+        "valid": {
+          "ok": true,
+          "warnings": [],
+          "vegaSpecBytes": 2072
+        },
+        "notObject": {
+          "ok": false,
+          "error": {
+            "code": "invalid-spec",
+            "message": "Spec must be a JSON object."
+          }
+        },
+        "badEncoding": {
+          "ok": false,
+          "error": {
+            "code": "invalid-spec",
+            "message": "Invalid field type \"undefined\"."
+          }
+        }
+      },
+      "functionCalls": 0
+    }
+  },
+  "esmInterop": {
+    "node24": {
+      "node": "v24.12.0",
+      "ok": true,
+      "svgBytes": 7061,
+      "vegaVersion": "6.4.5",
+      "vegaLiteVersion": "6.5.0",
+      "nodeCanvasEval": "null (no canvas)",
+      "pngError": "CanvasRenderer is missing a valid canvas or context"
+    },
+    "node20": {
+      "node": "v20.20.2",
+      "ok": true,
+      "svgBytes": 7061,
+      "vegaVersion": "6.4.5",
+      "vegaLiteVersion": "6.5.0",
+      "nodeCanvasEval": "null (no canvas)",
+      "pngError": "CanvasRenderer is missing a valid canvas or context"
+    }
+  },
+  "hostData": {
+    "caps": {
+      "MAX_DATA_BYTES": 5242880,
+      "MAX_DATA_ROWS": 50000
+    },
+    "resolved": [
+      {
+        "url": "../data/sales.csv",
+        "bytes": 221,
+        "rows": 6,
+        "realPath": "data/sales.csv"
+      }
+    ],
+    "resolvedSpecRows": [
+      {
+        "month": "2026-01",
+        "revenue": 125000,
+        "units": 42,
+        "active": true,
+        "note": "North, East"
+      },
+      {
+        "month": "2026-02",
+        "revenue": 138500,
+        "units": 47,
+        "active": true,
+        "note": "West"
+      },
+      {
+        "month": "2026-03",
+        "revenue": 121000,
+        "units": 39,
+        "active": false,
+        "note": "South"
+      },
+      {
+        "month": "2026-04",
+        "revenue": 149750.5,
+        "units": 52,
+        "active": true,
+        "note": "Central"
+      },
+      {
+        "month": "2026-05",
+        "revenue": null,
+        "units": 48,
+        "active": true,
+        "note": "Unknown"
+      },
+      {
+        "month": "2026-06",
+        "revenue": 162300,
+        "units": 58,
+        "active": false,
+        "note": "East"
+      }
+    ],
+    "rejections": [
+      {
+        "label": "remote https",
+        "url": "https://example.com/data.csv",
+        "outcome": "data-blocked",
+        "message": "Remote data URL is blocked in this workspace: https://example.com/data.csv"
+      },
+      {
+        "label": "remote http",
+        "url": "http://example.com/data.csv",
+        "outcome": "data-blocked",
+        "message": "Remote data URL is blocked in this workspace: http://example.com/data.csv"
+      },
+      {
+        "label": "protocol-relative",
+        "url": "//example.com/data.csv",
+        "outcome": "data-blocked",
+        "message": "Absolute path is blocked; use a workspace-relative path: //example.com/data.csv"
+      },
+      {
+        "label": "file: URL",
+        "url": "file:///C:/secret.csv",
+        "outcome": "data-blocked",
+        "message": "file: URL is blocked; use a workspace-relative path: file:///C:/secret.csv"
+      },
+      {
+        "label": "data: URL",
+        "url": "data:text/csv;base64,bW9udGgsdmFsdWUKMjAyNi0wMSwx",
+        "outcome": "data-blocked",
+        "message": "data: URL is blocked; use inline data.values: data:text/csv;base64,bW9udGgsdmFsdWUKMjAyNi0wMSwx"
+      },
+      {
+        "label": "javascript: scheme",
+        "url": "javascript:alert(1)",
+        "outcome": "data-blocked",
+        "message": "Unsupported URL scheme is blocked: javascript:alert(1)"
+      },
+      {
+        "label": "absolute Windows path",
+        "url": "C:\\secret\\data.csv",
+        "outcome": "data-blocked",
+        "message": "Absolute path is blocked; use a workspace-relative path: C:\\secret\\data.csv"
+      },
+      {
+        "label": "absolute posix path",
+        "url": "/etc/passwd",
+        "outcome": "data-blocked",
+        "message": "Absolute path is blocked; use a workspace-relative path: /etc/passwd"
+      },
+      {
+        "label": "parent escape",
+        "url": "../../outside-workspace.csv",
+        "outcome": "data-blocked",
+        "message": "Data path escapes the workspace: ../../outside-workspace.csv"
+      },
+      {
+        "label": "missing local",
+        "url": "../data/missing.csv",
+        "outcome": "data-not-found",
+        "message": "Data file not found: ../data/missing.csv"
+      },
+      {
+        "label": "row cap (>50k)",
+        "url": "../data/many.csv",
+        "outcome": "data-too-large",
+        "message": "Data file has 50001 rows; the cap is 50000 rows: ../data/many.csv"
+      },
+      {
+        "label": "byte cap (>5MB)",
+        "url": "../data/huge.csv",
+        "outcome": "data-too-large",
+        "message": "Data file is 5442927 bytes; the cap is 5242880 bytes: ../data/huge.csv"
+      },
+      {
+        "label": "unsupported extension",
+        "url": "../data/plain.txt",
+        "outcome": "data-blocked",
+        "message": "Unsupported data file type \".txt\": ../data/plain.txt"
+      }
+    ],
+    "tsvRows": [
+      {
+        "quarter": "Q1",
+        "total": 400
+      },
+      {
+        "quarter": "Q2",
+        "total": 450
+      }
+    ],
+    "jsonRows": [
+      {
+        "x": 1,
+        "y": 10
+      },
+      {
+        "x": 2,
+        "y": 20
+      }
+    ],
+    "remoteSpecError": {
+      "ok": false,
+      "error": {
+        "code": "data-blocked",
+        "message": "Remote data URL is blocked in this workspace: https://evil.example/data.csv"
+      },
+      "resolved": []
+    }
+  },
+  "browser": {
+    "cspSelf": {
+      "results": {
+        "eval": "EvalError: Evaluating a string as JavaScript violates the following Content Security Policy directive because 'unsafe-eval' is not an allowed source of",
+        "functionCtor": "EvalError: Evaluating a string as JavaScript violates the following Content Security Policy directive because 'unsafe-eval' is not an allowed source of",
+        "injectedInlineRan": false,
+        "fetchResult": "REJECTED: Failed to fetch"
+      },
+      "csp": [
+        "script-src eval",
+        "script-src eval",
+        "script-src-elem inline",
+        "script-src-elem https://example.com/x.js",
+        "connect-src https://example.com/data.csv"
+      ],
+      "foreign": [
+        "https://example.com/x.js"
+      ],
+      "consoleErrors": [
+        "console: Executing inline script violates the following Content Security Policy directive 'script-src 'nonce-spikeNonce233''. Either the 'unsafe-inline' keyword, a hash ('sha256-13xnuuk76DPjJidn+ilS1uDRDJmW7YrDCjNBitU3Y1w='), or a nonce ('nonce-...') is required to enable inline execution. The action has been blocked.",
+        "console: Loading the script 'https://example.com/x.js' violates the following Content Security Policy directive: \"script-src 'nonce-spikeNonce233'\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback. The action has been blocked.",
+        "console: Connecting to 'https://example.com/data.csv' violates the following Content Security Policy directive: \"default-src 'none'\". Note that 'connect-src' was not explicitly set, so 'default-src' is used as a fallback. The action has been blocked.",
+        "console: Fetch API cannot load https://example.com/data.csv. Refused to connect because it violates the document's Content Security Policy."
+      ],
+      "elapsedMs": 334
+    },
+    "cspRender": {
+      "native": {
+        "functionCalls": 0,
+        "csp": []
+      },
+      "renders": {
+        "bar": {
+          "svg": true,
+          "svgWidth": "173",
+          "svgHeight": "359",
+          "markMarks": 7,
+          "ariaLabel": "Quarterly revenue in USD by month",
+          "role": "graphics-document",
+          "ariaRoleDescription": "visualization",
+          "timings": {
+            "compile": 14,
+            "parse": 9.4,
+            "render": 25.4,
+            "total": 48.8
+          }
+        },
+        "line": {
+          "svg": true,
+          "svgWidth": "356",
+          "svgHeight": "349",
+          "markMarks": 33,
+          "ariaLabel": "Daily active users over 30 days",
+          "role": "graphics-document",
+          "ariaRoleDescription": "visualization",
+          "timings": {
+            "compile": 5,
+            "parse": 2.5,
+            "render": 6.5,
+            "total": 14
+          }
+        },
+        "scatter": {
+          "svg": true,
+          "svgWidth": "419",
+          "svgHeight": "349",
+          "markMarks": 27,
+          "ariaLabel": "Spend versus conversions by channel",
+          "role": "graphics-document",
+          "ariaRoleDescription": "visualization",
+          "timings": {
+            "compile": 2.4,
+            "parse": 3.8,
+            "render": 11.1,
+            "total": 17.3
+          }
+        }
+      },
+      "spike": {
+        "functionCalls": 0,
+        "functionThrows": 0,
+        "csp": []
+      },
+      "foreign": [],
+      "consoleErrors": [],
+      "elapsedMs": 383
+    },
+    "theme": {
+      "switchMs": 12.5,
+      "labelFillLight": "#3b4048",
+      "labelFillDark": "#c9d1d9",
+      "barFillLight": "#009E73",
+      "barFillDark": "#00C29A",
+      "paletteBar": "#CC79A7",
+      "appliedBackground": "transparent",
+      "appliedFont": "Inter, \"Segoe UI\", Arial, sans-serif",
+      "spike": {
+        "functionCalls": 0,
+        "csp": []
+      },
+      "foreign": [],
+      "consoleErrors": [],
+      "elapsedMs": 363
+    },
+    "tooltipAndBrush": {
+      "tooltip": {
+        "visible": true,
+        "innerHTML": "<table><tbody><tr><td class=\"key\">month</td><td class=\"value\">&lt;img src=x onerror=window.__xss=1&gt;</td></tr><tr><td class=\"key\">revenue</td><td class=\"value\">125,000</td></tr></tbody></table>",
+        "text": "month<img src=x onerror=window.__xss=1>revenue125,000",
+        "imgChildren": 0,
+        "boldChildren": 0,
+        "xss": false,
+        "tooltipStyles": 1
+      },
+      "brush": {
+        "before": {},
+        "after": {
+          "spend": [
+            14.333333333333334,
+            100
+          ],
+          "conv": [
+            13.666666666666671,
+            73.66666666666667
+          ]
+        },
+        "selectedBefore": 0,
+        "selectedAfter": 1,
+        "brushRects": 2,
+        "svgHasSelection": true
+      },
+      "spike": {
+        "functionCalls": 0,
+        "csp": []
+      },
+      "foreign": [],
+      "consoleErrors": [],
+      "elapsedMs": 936
+    },
+    "resize": {
+      "beforeWidth": "606",
+      "beforeViewWidth": 533,
+      "changed": {
+        "ms": 5.3,
+        "width": 273
+      },
+      "afterWidth": "346",
+      "resizeCount": 9,
+      "widthEvents": 18,
+      "eventsAfter350": 2,
+      "eventsAfterQuiet": 2,
+      "quiet": true,
+      "burst": {
+        "resizes": 8,
+        "widthEventsDuring": 16,
+        "elapsedMs": 804.9,
+        "finalViewWidth": 313,
+        "finalSvgWidth": "386"
+      },
+      "spike": {
+        "functionCalls": 0,
+        "csp": []
+      },
+      "foreign": [],
+      "consoleErrors": [],
+      "elapsedMs": 2028
+    },
+    "leak": {
+      "cycles": 25,
+      "before": {
+        "listenersAll": 3,
+        "listenersConnected": 0,
+        "listenersDetached": 3,
+        "listenersConnectedByType": {},
+        "timers": 0,
+        "intervals": 0,
+        "rafs": 0,
+        "resizeObservers": 0,
+        "domNodes": 16,
+        "adoptedStyleSheets": 1,
+        "tooltipDivs": 1,
+        "vegaBodies": 0
+      },
+      "after": {
+        "listenersAll": 78,
+        "listenersConnected": 0,
+        "listenersDetached": 78,
+        "listenersConnectedByType": {},
+        "timers": 0,
+        "intervals": 0,
+        "rafs": 0,
+        "resizeObservers": 0,
+        "domNodes": 16,
+        "adoptedStyleSheets": 1,
+        "tooltipDivs": 1,
+        "vegaBodies": 0
+      },
+      "delta": {
+        "listenersAll": 75,
+        "listenersConnected": 0,
+        "listenersDetached": 75,
+        "timers": 0,
+        "intervals": 0,
+        "rafs": 0,
+        "resizeObservers": 0,
+        "domNodes": 0,
+        "adoptedStyleSheets": 0,
+        "tooltipDivs": 0,
+        "vegaBodies": 0
+      },
+      "detachedPerCycle": 3,
+      "addCount": 104,
+      "removeCount": 26,
+      "cycleMs": {
+        "min": 5,
+        "max": 11.5,
+        "avg": 6.7
+      },
+      "spike": {
+        "functionCalls": 0,
+        "csp": []
+      },
+      "foreign": [],
+      "consoleErrors": [],
+      "elapsedMs": 568
+    },
+    "bench": {
+      "results": [
+        {
+          "label": "Line 10,000 rows — SVG",
+          "renderer": "svg",
+          "rows": 10000,
+          "timings": {
+            "compile": 11.6,
+            "parse": 7,
+            "render": 84.2,
+            "total": 102.8
+          },
+          "svgBytes": 150253,
+          "domNodes": 104,
+          "symbolMarks": 0,
+          "svgWidth": "355",
+          "canvasPixels": null,
+          "totalMs": 103.3
+        },
+        {
+          "label": "Scatter 1,000 marks — SVG",
+          "renderer": "svg",
+          "rows": 1000,
+          "timings": {
+            "compile": 3,
+            "parse": 4.1,
+            "render": 26,
+            "total": 33.1
+          },
+          "svgBytes": 252930,
+          "domNodes": 1154,
+          "symbolMarks": 1004,
+          "svgWidth": "392",
+          "canvasPixels": null,
+          "totalMs": 33.9
+        },
+        {
+          "label": "Scatter 5,000 marks — SVG",
+          "renderer": "svg",
+          "rows": 5000,
+          "timings": {
+            "compile": 2.7,
+            "parse": 2.8,
+            "render": 65.9,
+            "total": 71.4
+          },
+          "svgBytes": 1202788,
+          "domNodes": 5154,
+          "symbolMarks": 5004,
+          "svgWidth": "392",
+          "canvasPixels": null,
+          "totalMs": 75.2
+        },
+        {
+          "label": "Scatter 5,000 marks — Canvas",
+          "renderer": "canvas",
+          "rows": 5000,
+          "timings": {
+            "compile": 2.9,
+            "parse": 2.1,
+            "render": 50,
+            "total": 55
+          },
+          "svgBytes": null,
+          "domNodes": 2,
+          "symbolMarks": 0,
+          "svgWidth": null,
+          "canvasPixels": [
+            392,
+            349
+          ],
+          "totalMs": 55
+        },
+        {
+          "label": "Scatter 10,000 marks — SVG",
+          "renderer": "svg",
+          "rows": 10000,
+          "timings": {
+            "compile": 5.2,
+            "parse": 2.9,
+            "render": 173.5,
+            "total": 181.6
+          },
+          "svgBytes": 2389778,
+          "domNodes": 10154,
+          "symbolMarks": 10004,
+          "svgWidth": "392",
+          "canvasPixels": null,
+          "totalMs": 189.6
+        },
+        {
+          "label": "Scatter 10,000 marks — Canvas",
+          "renderer": "canvas",
+          "rows": 10000,
+          "timings": {
+            "compile": 3.3,
+            "parse": 1.7,
+            "render": 75.9,
+            "total": 80.9
+          },
+          "svgBytes": null,
+          "domNodes": 2,
+          "symbolMarks": 0,
+          "svgWidth": null,
+          "canvasPixels": [
+            392,
+            349
+          ],
+          "totalMs": 80.9
+        },
+        {
+          "label": "Scatter 20,000 marks — Canvas",
+          "renderer": "canvas",
+          "rows": 20000,
+          "timings": {
+            "compile": 7.1,
+            "parse": 2.1,
+            "render": 175.2,
+            "total": 184.4
+          },
+          "svgBytes": null,
+          "domNodes": 2,
+          "symbolMarks": 0,
+          "svgWidth": null,
+          "canvasPixels": [
+            392,
+            349
+          ],
+          "totalMs": 184.4
+        }
+      ],
+      "spike": {
+        "functionCalls": 0,
+        "csp": []
+      },
+      "foreign": [],
+      "consoleErrors": [],
+      "elapsedMs": 2312
+    },
+    "security": {
+      "results": [
+        {
+          "label": "usermeta.embedOptions override",
+          "ok": true,
+          "svg": true,
+          "canvas": false,
+          "vegaActions": 0,
+          "anchors": [],
+          "images": 0,
+          "markElements": 5,
+          "containsJavascript": false,
+          "containsEvil": false,
+          "embedOptionsRemoved": true,
+          "configKeys": [],
+          "dataLengths": {
+            "source_0": 5,
+            "data_0": 5,
+            "table": "err: Unrecognized data set: table"
+          }
+        },
+        {
+          "label": "href javascript: value",
+          "ok": true,
+          "svg": true,
+          "canvas": false,
+          "vegaActions": 0,
+          "anchors": [],
+          "images": 0,
+          "markElements": 5,
+          "containsJavascript": false,
+          "containsEvil": false,
+          "embedOptionsRemoved": true,
+          "configKeys": [],
+          "dataLengths": {
+            "source_0": 5,
+            "data_0": 5,
+            "table": "err: Unrecognized data set: table"
+          }
+        },
+        {
+          "label": "mark.href javascript:",
+          "ok": true,
+          "svg": true,
+          "canvas": false,
+          "vegaActions": 0,
+          "anchors": [],
+          "images": 0,
+          "markElements": 5,
+          "containsJavascript": false,
+          "containsEvil": false,
+          "embedOptionsRemoved": true,
+          "configKeys": [],
+          "dataLengths": {
+            "source_0": 5,
+            "data_0": 5,
+            "table": "err: Unrecognized data set: table"
+          }
+        },
+        {
+          "label": "href field javascript:",
+          "ok": true,
+          "svg": true,
+          "canvas": false,
+          "vegaActions": 0,
+          "anchors": [],
+          "images": 0,
+          "markElements": 5,
+          "containsJavascript": true,
+          "containsEvil": false,
+          "embedOptionsRemoved": true,
+          "configKeys": [],
+          "dataLengths": {
+            "source_0": 5,
+            "data_0": 5,
+            "table": "err: Unrecognized data set: table"
+          }
+        },
+        {
+          "label": "remote image mark",
+          "ok": true,
+          "svg": true,
+          "canvas": false,
+          "vegaActions": 0,
+          "anchors": [],
+          "images": 1,
+          "markElements": 0,
+          "containsJavascript": false,
+          "containsEvil": false,
+          "embedOptionsRemoved": true,
+          "configKeys": [],
+          "dataLengths": {
+            "source_0": 1,
+            "data_0": 1,
+            "table": "err: Unrecognized data set: table"
+          }
+        },
+        {
+          "label": "expression: Function('...')",
+          "ok": false,
+          "error": "Illegal callee type: CallExpression"
+        },
+        {
+          "label": "expression: window.location",
+          "ok": false,
+          "error": "Unrecognized signal name: \"window\""
+        },
+        {
+          "label": "remote data.url with deny-all loader",
+          "ok": true,
+          "svg": true,
+          "canvas": false,
+          "vegaActions": 0,
+          "anchors": [],
+          "images": 0,
+          "markElements": 0,
+          "containsJavascript": false,
+          "containsEvil": false,
+          "embedOptionsRemoved": true,
+          "configKeys": [],
+          "dataLengths": {
+            "source_0": 0,
+            "data_0": "err: Unrecognized data set: data_0",
+            "table": "err: Unrecognized data set: table"
+          }
+        },
+        {
+          "label": "config.loader/expression keys",
+          "ok": true,
+          "svg": true,
+          "canvas": false,
+          "vegaActions": 0,
+          "anchors": [],
+          "images": 0,
+          "markElements": 5,
+          "containsJavascript": false,
+          "containsEvil": false,
+          "embedOptionsRemoved": true,
+          "configKeys": [],
+          "dataLengths": {
+            "source_0": 5,
+            "data_0": 5,
+            "table": "err: Unrecognized data set: table"
+          }
+        }
+      ],
+      "functionCalls": 0,
+      "tooltipXss": {
+        "innerHTML": "<table><tbody><tr><td class=\"key\">month</td><td class=\"value\">&lt;img src=x onerror=window.__xss=1&gt;</td></tr><tr><td class=\"key\">revenue</td><td class=\"value\">1,234</td></tr></tbody></table>",
+        "imgChildren": 0,
+        "xss": false
+      },
+      "hrefClick": {
+        "itemHrefs": [
+          "javascript:window.__hrefXss=1"
+        ],
+        "hrefXssBefore": false,
+        "hrefXssAfter": false,
+        "url": "http://127.0.0.1:63342/direct.html",
+        "anchors": 0
+      },
+      "spike": {
+        "functionCalls": 0,
+        "csp": []
+      },
+      "foreign": [],
+      "consoleErrors": [],
+      "elapsedMs": 523
+    },
+    "csv": {
+      "bars": 5,
+      "svg": true,
+      "rowsSent": 6,
+      "hasUrlInSpec": false,
+      "blockedCode": "data-blocked",
+      "blockedMessage": "Remote data URL is blocked in this workspace: https://evil.example/data.csv",
+      "timings": {
+        "compile": 12.1,
+        "parse": 9.5,
+        "render": 30,
+        "total": 51.6
+      },
+      "dataValuesSample": [
+        {
+          "month": "2026-01",
+          "revenue": 125000,
+          "units": 42,
+          "active": true,
+          "note": "North, East"
+        },
+        {
+          "month": "2026-02",
+          "revenue": 138500,
+          "units": 47,
+          "active": true,
+          "note": "West"
+        }
+      ],
+      "spike": {
+        "functionCalls": 0,
+        "csp": []
+      },
+      "foreign": [],
+      "consoleErrors": [],
+      "elapsedMs": 284
+    },
+    "embedSanity": {
+      "ok": true,
+      "ms": 46.4,
+      "svg": true,
+      "vegaActions": 0,
+      "viewPresent": true,
+      "spike": {
+        "functionCalls": 0,
+        "csp": []
+      },
+      "foreign": [],
+      "consoleErrors": [],
+      "elapsedMs": 205
+    }
+  }
+}
