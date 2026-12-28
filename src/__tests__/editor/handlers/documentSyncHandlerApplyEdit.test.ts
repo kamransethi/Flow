@@ -45,11 +45,17 @@ function makeDoc(text: string, eol: number) {
 
 type Replace = { range: { start: Pos; end: Pos }; text: string };
 
-async function run(oldText: string, webviewText: string, eol: number) {
+async function run(
+  oldText: string,
+  webviewText: string,
+  eol: number,
+  setup?: (sync: DocumentSync) => void,
+) {
   (vscode.workspace.applyEdit as jest.Mock).mockClear();
   (vscode.workspace.applyEdit as jest.Mock).mockResolvedValue(true);
   const { doc, offsetAt } = makeDoc(oldText, eol);
   const sync = new DocumentSync(() => ({}) as never);
+  setup?.(sync);
   await sync.applyEdit(webviewText, doc);
   const calls = (vscode.workspace.applyEdit as jest.Mock).mock.calls;
   if (calls.length === 0) return { calls: 0, replaces: [] as Replace[] };
@@ -101,6 +107,37 @@ describe("AC13: minimal host edit", () => {
   it("text that differs only by EOL style issues no edit", async () => {
     const r = await run("a\r\nb\r\n", "a\nb\n", CRLF);
     expect(r.calls).toBe(0);
+  });
+});
+
+describe("pending image reconciliation (spec 235 P0)", () => {
+  it("completes a persisted token on the next edit, escaping whitespace", async () => {
+    const r = await run(
+      "note\n",
+      "note\n\n![alt](flow-pending-image:img-1)\n",
+      LF,
+      (sync) => sync.recordPendingImageResult("img-1", "./my images/x.png"),
+    );
+    expect(r.applied).toBe("note\n\n![alt](<./my images/x.png>)\n");
+  });
+
+  it("removes a persisted token for a failed upload", async () => {
+    const r = await run(
+      "note\n",
+      "note\n\n![alt](flow-pending-image:img-2)\n",
+      LF,
+      (sync) => sync.recordPendingImageResult("img-2", null),
+    );
+    expect(r.applied).toBe("note\n\n");
+  });
+
+  it("leaves an unknown token untouched", async () => {
+    const r = await run(
+      "note\n",
+      "note\n\n![alt](flow-pending-image:other)\n",
+      LF,
+    );
+    expect(r.applied).toBe("note\n\n![alt](flow-pending-image:other)\n");
   });
 });
 

@@ -17,7 +17,22 @@ export function replacePendingImagePlaceholder(
   finalSrc: string,
 ): string {
   const token = pendingImagePlaceholder(placeholderId);
-  return markdown.split(token).join(finalSrc);
+  // Match customImage renderMarkdown: whitespace destinations use <...>.
+  const destination = /\s/.test(finalSrc) ? `<${finalSrc}>` : finalSrc;
+  return markdown.split(token).join(destination);
+}
+
+export function removePendingImagePlaceholder(
+  markdown: string,
+  placeholderId: string,
+): string {
+  const token = pendingImagePlaceholder(placeholderId);
+  const escapedToken = token.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const image = new RegExp(
+    `!\\[(?:\\\\.|[^\\]\\\\])*\\]\\(\\s*${escapedToken}\\s*\\)[ \\t]*\\n?`,
+    "g",
+  );
+  return markdown.replace(image, "");
 }
 
 export function hasPendingImagePlaceholder(

@@ -2,6 +2,7 @@
 import { buildPanelsTestEditor } from "../../extensions/panels/testEditorHelper";
 import {
   pendingImagePlaceholder,
+  removePendingImagePlaceholder,
   replacePendingImagePlaceholder,
 } from "../../../shared/pendingImage";
 
@@ -44,5 +45,14 @@ describe("pending image placeholder serialization (spec 235 P0)", () => {
       editor.destroy();
       element.remove();
     }
+  });
+
+  it("escapes whitespace destinations and removes failed uploads", () => {
+    const token = pendingImagePlaceholder("img-9");
+    const markdown = `# Note\n\n![pasted](${token})\n`;
+    expect(
+      replacePendingImagePlaceholder(markdown, "img-9", "./my images/a.png"),
+    ).toBe("# Note\n\n![pasted](<./my images/a.png>)\n");
+    expect(removePendingImagePlaceholder(markdown, "img-9")).toBe("# Note\n\n");
   });
 });

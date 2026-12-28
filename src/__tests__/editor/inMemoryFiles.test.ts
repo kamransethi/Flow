@@ -1073,11 +1073,15 @@ describe("MarkdownEditorProvider - In-Memory File Support", () => {
       const applyEdit = jest.fn(
         async (_content: string, _document: unknown) => true,
       );
+      const recordPendingImageResult = jest.fn();
+      const updateWebview = jest.fn(async () => undefined);
       const sync = {
         enqueueEdit: jest.fn(async (_uri: string, fn: () => Promise<void>) => {
           await fn();
         }),
         applyEdit,
+        recordPendingImageResult,
+        updateWebview,
       } as unknown as DocumentSync;
       const message = {
         type: "saveImage",
@@ -1092,11 +1096,83 @@ describe("MarkdownEditorProvider - In-Memory File Support", () => {
         sync,
       );
       expect(sync.enqueueEdit).toHaveBeenCalledTimes(1);
+      expect(recordPendingImageResult).toHaveBeenCalledWith(
+        "img-hidden-1",
+        "./images/test.jpg",
+      );
       expect(applyEdit).toHaveBeenCalledWith(
         expect.not.stringContaining(token),
         document,
       );
       expect(String(applyEdit.mock.calls[0][0])).toContain("./images/test.jpg");
+      expect(updateWebview).toHaveBeenCalledWith(document, mockWebview, true);
+    });
+
+    it("removes a persisted placeholder when the upload fails", async () => {
+      const token = pendingImagePlaceholder("img-failed-1");
+      const document = createMockTextDocument(
+        `# Note\n\n![pasted](${token})\n`,
+      );
+      document.uri = {
+        scheme: "file",
+        fsPath: "/workspace/docs/document.md",
+        toString: () => "file:/workspace/docs/document.md",
+      } as unknown as vscode.Uri;
+      (vscode.workspace.workspaceFolders as unknown as
+        vscode.WorkspaceFolder[] | undefined) = [
+        {
+          uri: { fsPath: "/workspace" } as vscode.Uri,
+        } as vscode.WorkspaceFolder,
+      ];
+      (vscode.workspace.getWorkspaceFolder as jest.Mock).mockReturnValue({
+        uri: { fsPath: "/workspace" },
+      });
+      (vscode.workspace.getConfiguration as jest.Mock).mockReturnValue({
+        get: jest.fn((key: string, defaultValue?: unknown) => {
+          if (key === "flow.mediaPathBase") return "relativeToDocument";
+          return defaultValue;
+        }),
+        update: jest.fn(),
+      });
+      (vscode.workspace.fs.createDirectory as jest.Mock).mockResolvedValue(
+        undefined,
+      );
+      (vscode.workspace.fs.stat as jest.Mock).mockRejectedValue(
+        new Error("ENOENT"),
+      );
+      (vscode.workspace.fs.writeFile as jest.Mock).mockRejectedValue(
+        new Error("disk full"),
+      );
+      const applyEdit = jest.fn(
+        async (_content: string, _document: unknown) => true,
+      );
+      const recordPendingImageResult = jest.fn();
+      const updateWebview = jest.fn(async () => undefined);
+      const sync = {
+        enqueueEdit: jest.fn(async (_uri: string, fn: () => Promise<void>) => {
+          await fn();
+        }),
+        applyEdit,
+        recordPendingImageResult,
+        updateWebview,
+      } as unknown as DocumentSync;
+      await imageHandlers.handleSaveImage(
+        {
+          type: "saveImage",
+          placeholderId: "img-failed-1",
+          name: "test.jpg",
+          data: [1, 2, 3],
+          targetFolder: "images",
+        },
+        makeCtx(document as unknown as vscode.TextDocument),
+        sync,
+      );
+      expect(recordPendingImageResult).toHaveBeenCalledWith(
+        "img-failed-1",
+        null,
+      );
+      expect(String(applyEdit.mock.calls[0][0])).not.toContain(token);
+      expect(updateWebview).toHaveBeenCalledWith(document, mockWebview, true);
     });
   });
 

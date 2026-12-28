@@ -16,6 +16,11 @@ import { logError } from "../../core/logger";
 import { enqueueDocumentEdit } from "../../core/documentEditQueue";
 import { toErrorMessage } from "../../shared/errorUtils";
 import { computeMinimalTextEdit } from "../../shared/minimalTextEdit";
+import {
+  hasPendingImagePlaceholder,
+  removePendingImagePlaceholder,
+  replacePendingImagePlaceholder,
+} from "../../shared/pendingImage";
 
 /**
  * The settings snapshot sent alongside document content on the initial
@@ -40,8 +45,30 @@ export interface WebviewSettings {
 export class DocumentSync {
   private pendingEdits = new Map<string, number>();
   private lastWebviewContent = new Map<string, string>();
+  /** placeholderId -> final relative path, or null when the upload failed. */
+  private pendingImageResults = new Map<string, string | null>();
 
   constructor(private readonly getWebviewSettings: () => WebviewSettings) {}
+
+  /** Remember the outcome of SAVE_IMAGE so late/hidden edits reconcile. */
+  recordPendingImageResult(
+    placeholderId: string,
+    finalSrc: string | null,
+  ): void {
+    this.pendingImageResults.set(placeholderId, finalSrc);
+  }
+
+  private reconcilePendingImages(content: string): string {
+    let out = content;
+    for (const [id, result] of this.pendingImageResults) {
+      if (!hasPendingImagePlaceholder(out, id)) continue;
+      out =
+        result === null
+          ? removePendingImagePlaceholder(out, id)
+          : replacePendingImagePlaceholder(out, id, result);
+    }
+    return out;
+  }
 
   /**
    * Send document content to webview.
@@ -151,6 +178,7 @@ export class DocumentSync {
   ): Promise<boolean> {
     const docUri = document.uri.toString();
     const oldText = document.getText();
+    content = this.reconcilePendingImages(content);
     const eol = document.eol === vscode.EndOfLine.CRLF ? "\r\n" : "\n";
 
     // Spec 146: replace only the changed range (common prefix and suffix

@@ -6,11 +6,11 @@
 
 ## Findings (round 1)
 
-1. **High - `src/editor/htmlOutlineEditor.ts:124-145,239-241,426`**: `sentSignature` survived webview destruction; with retain off a recreated Outline webview received `HTML_OUTLINE_LOAD` without `previewHtml`, leaving the preview blank.
+1. **High - `src/editor/htmlOutlineEditor.ts` (dispatch, READY and preview send)**: `sentSignature` survived webview destruction; with retain off a recreated Outline webview received `HTML_OUTLINE_LOAD` without `previewHtml`, leaving the preview blank.
    - **Resolution**: reset `sentSignature = null` on `HTML_OUTLINE_READY` in `dispatch`; added unit test (`htmlOutlineEditor.test.ts` recreated-webview READY) and real VS Code E2E test `@smoke HTML Outline retain-off re-sends its preview to a recreated webview`.
-2. **High - `src/webview/core/editorSync.ts:293-337,364-369`**: hiding while an image save was pending rescheduled the edit by 300 ms; retain-off destroyed the webview and could lose the edit.
+2. **High - `src/webview/core/editorSync.ts` (`sendPendingEdit`, `flushPendingEdit`)**: hiding while an image save was pending rescheduled the edit by 300 ms; retain-off destroyed the webview and could lose the edit.
    - **Resolution**: `sendPendingEdit(force)` sends the current document on flush even when `hasPendingImageSaves()`; normal debounce still defers. Added `editorSyncFlush.test.ts` covering both normal flush and pending-image flush.
-3. **Medium - `src/webview/core/editorViewState.ts:178-230,382-384`**: persisted undo/redo snapshots could restore against a document changed externally while hidden; the doc equality check was tautological.
+3. **Medium - `src/webview/core/editorViewState.ts` (history tracking and fingerprint)**: persisted undo/redo snapshots could restore against a document changed externally while hidden; the doc equality check was tautological.
    - **Resolution**: persisted `docFingerprint` (canonical node JSON with generated heading `id`/`data-toc-id` excluded, double-hash + length) on each view-state write; `setupEditorViewPersistence` discards history and selection restore when the current document fingerprint differs. Added fingerprint stability/mismatch tests through `setupEditorViewPersistence`.
 4. **Medium - tests/spec claims**: no browser CSP/relay or cache-reuse proof; read-mostly HTML Outline only option-tested; T012/checklist claimed gate/flow-review done early.
    - **Resolution**: added `src/__tests__/playwright/mermaid-lazy-csp.spec.ts` (`@smoke`: strict nonce CSP relay injection + render with 0 violations; stable URL cached on reload, timestamped URLs refetch); added HTML Outline live hide/show E2E; checked T012/checklist only at the final commit after review + gate are run.
@@ -25,9 +25,18 @@
 - Prior 4 mostly resolved; low residual: browser CSP test is synthetic and skips without dist; gate/flow-review claims still pending at that commit.
 - Prior 5 (Settings token) resolved.
 
-## Round 3 fix (`fb44c54..HEAD`)
+## Round 3 fix (`fb44c54..c4ac2aa`)
 
-Pending-image completion moved to a **small placeholder token**: `src/shared/pendingImage.ts` defines `flow-pending-image:<id>`; `dragDrop.ts` inserts it as `markdown-src` (the image card keeps displaying base64 while pending); `customImage.ts` uses `src` only for pending node-view display; `src/editor/saveImage.ts` (extracted from `imageHandlers.ts` to respect line/raw-post baselines) replaces the token with the final relative path in the TextDocument through `DocumentSync` when `SAVE_IMAGE` completes. Tests: `pendingImagePlaceholder.test.ts` proves serialization is the token and never base64; `customImageStates.test.ts` proves the pending DOM preview stays base64; `inMemoryFiles.test.ts` proves host replacement of the token. Re-review pending.
+Pending-image completion moved to a **small placeholder token**: `src/shared/pendingImage.ts` defines `flow-pending-image:<id>`; `dragDrop.ts` inserts it as `markdown-src` (the image card keeps displaying base64 while pending); `customImage.ts` uses `src` only for pending node-view display; `src/editor/saveImage.ts` (extracted from `imageHandlers.ts` to respect line/raw-post baselines) replaces the token with the final relative path in the TextDocument through `DocumentSync` when `SAVE_IMAGE` completes. Tests: `pendingImagePlaceholder.test.ts` proves serialization is the token and never base64; `customImageStates.test.ts` proves the pending DOM preview stays base64; `inMemoryFiles.test.ts` proves host replacement of the token.
+
+Round 3 re-review: main path resolved (no Blocker/High). Medium requested lifecycle hardening: SAVE_IMAGE finishing before a hide-time EDIT applies the token, reopening the webview before the save finishes, failed uploads leaving a token, and whitespace path escaping.
+
+## Round 4 fixes (`c4ac2aa..HEAD`)
+
+- `src/shared/pendingImage.ts`: whitespace destinations wrapped in `<...>` (matching `customImage.ts`), plus `removePendingImagePlaceholder`.
+- `src/editor/handlers/documentSyncHandler.ts`: `DocumentSync.recordPendingImageResult(id, finalSrc | null)` and `applyEdit` reconciliation before diffing, so any edit containing a resolved token (late hide flush, reopened tab) gets the final path or drops a failed upload.
+- `src/editor/saveImage.ts`: success records the result before replacing and force-updates the webview when the document changed (reopened visible tab); both failure paths call `failPendingImage` (record null, remove persisted token, force-update if changed).
+- Tests: `documentSyncHandlerApplyEdit.test.ts` (late completion with whitespace escaping, failed token removal, unknown token untouched), `pendingImagePlaceholder.test.ts` (whitespace + removal), `inMemoryFiles.test.ts` (record + replacement + force update; failed upload cleanup).
 
 ## Tests run
 

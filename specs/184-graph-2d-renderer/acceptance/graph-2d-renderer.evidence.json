@@ -2,7 +2,7 @@
   "version": 2,
   "checklist": "specs/184-graph-2d-renderer/acceptance/graph-2d-renderer.md",
   "spec": "specs/184-graph-2d-renderer/spec.md",
-  "verifiedAt": "2026-12-24T13:45:20.383Z",
+  "verifiedAt": "2026-12-28T23:43:01.828Z",
   "items": {
     "graph-2d — GPU 2D graph": {
       "check": "npx playwright test src/__tests__/playwright/graph-webview.spec.ts",
@@ -24,7 +24,7 @@
         "src/webview/shared/flowTheme.ts": "466d7580470b58fc159f47db2375aac77fea72273e26d2a56e70e99148af1319",
         "src/webview/shared/flowStatusbar.ts": "e3556e30b5d36d619195eee958cada05c05e70386b6b0c731642165cb941b4fd",
         "src/webview/core/uiDomPanels.ts": "9a0ef7507fd8e1b4a86ebe7219bcde7141908dc7cf09f3b70a26261a509b9a53",
-        "src/features/flow/graphPanel.ts": "c4c3c2c58e7ea64e5a2d1b7ee8063a4277832a7ee99f4af18a0fc90709728285"
+        "src/features/flow/graphPanel.ts": "1191727ef2ccd47ee838941f0ae45bfcec3677cdbe1dae2ce7afdd58517f9d2a"
       },
       "required": [
         "**1. GPU 2D renderer** — Replace the `force-graph` wrapper with a bespoke three.js orthographic WebGL renderer: instanced node discs/rings, additive halo points, instanced links, curved focus arcs and sparks. Keep node sizing by degree, existing category colours, missing coral dashed rings/links, Labels modes, export PNG and the existing shell.",

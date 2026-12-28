@@ -20,10 +20,32 @@ import { logError, logInfo } from "../core/logger";
 import { showError } from "../features/notifications";
 import {
   hasPendingImagePlaceholder,
+  removePendingImagePlaceholder,
   replacePendingImagePlaceholder,
 } from "../shared/pendingImage";
 
 const SCOPE = "[Flow][Images]";
+
+/** Persisted placeholder cleanup for a failed upload (hidden/reopened tabs). */
+async function failPendingImage(
+  placeholderId: string,
+  ctx: HandlerContext,
+  sync?: DocumentSync,
+): Promise<void> {
+  if (!sync) return;
+  const { document, webview } = ctx;
+  sync.recordPendingImageResult(placeholderId, null);
+  if (!hasPendingImagePlaceholder(document.getText(), placeholderId)) return;
+  await sync.enqueueEdit(document.uri.toString(), async () => {
+    const latest = document.getText();
+    if (!hasPendingImagePlaceholder(latest, placeholderId)) return;
+    const applied = await sync.applyEdit(
+      removePendingImagePlaceholder(latest, placeholderId),
+      document,
+    );
+    if (applied) await sync.updateWebview(document, webview, true);
+  });
+}
 
 export async function handleSaveImage(
   message: { type: string; [key: string]: unknown },
@@ -50,6 +72,7 @@ export async function handleSaveImage(
   );
   if (!imagesDir) {
     const errorMessage = "Cannot save image: no base directory available";
+    await failPendingImage(placeholderId, ctx, sync);
     void showError(errorMessage);
     await postToWebview(webview, MessageType.IMAGE_ERROR, {
       placeholderId,
@@ -79,14 +102,18 @@ export async function handleSaveImage(
 
     // A retain-off tab hidden mid-upload persisted the pending-image token
     // instead of base64 bytes; complete the reference in the TextDocument.
+    // Record first so a hide-time EDIT queued after this task reconciles too.
+    sync?.recordPendingImageResult(placeholderId, relativePath);
     if (sync && hasPendingImagePlaceholder(document.getText(), placeholderId)) {
       await sync.enqueueEdit(document.uri.toString(), async () => {
         const latest = document.getText();
         if (!hasPendingImagePlaceholder(latest, placeholderId)) return;
-        await sync.applyEdit(
+        const applied = await sync.applyEdit(
           replacePendingImagePlaceholder(latest, placeholderId, relativePath),
           document,
         );
+        // A webview reopened before the save finished still shows the token.
+        if (applied) await sync.updateWebview(document, webview, true);
       });
     }
 
@@ -96,6 +123,7 @@ export async function handleSaveImage(
     });
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error);
+    await failPendingImage(placeholderId, ctx, sync);
     void showError(error, "Failed to save image");
     logError(SCOPE, `Failed to save image: ${errorMessage}`, { toast: false });
     await postToWebview(webview, MessageType.IMAGE_ERROR, {
