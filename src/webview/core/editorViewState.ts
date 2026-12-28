@@ -32,6 +32,8 @@ export interface PersistedEditorViewState {
   scrollY?: number;
   selection?: unknown;
   history?: PersistedHistoryState;
+  /** Fingerprint of the document the history snapshots belong to. */
+  docFingerprint?: string;
 }
 
 export interface EditorViewStateApi {
@@ -93,6 +95,44 @@ function sanitizeHistory(value: unknown): PersistedHistoryState {
 
 function docFromJson(schema: Schema, json: JSONContent): ProseMirrorNode {
   return ProseMirrorNode.fromJSON(schema, json);
+}
+
+function canonicalNode(node: JSONContent): JSONContent {
+  const attrs =
+    node.attrs && typeof node.attrs === "object"
+      ? Object.fromEntries(
+          Object.entries(node.attrs).filter(
+            ([key]) =>
+              !(
+                node.type === "heading" &&
+                (key === "id" || key === "data-toc-id")
+              ),
+          ),
+        )
+      : node.attrs;
+  return {
+    ...node,
+    ...(attrs !== undefined ? { attrs } : {}),
+    ...(node.content
+      ? { content: node.content.map((child) => canonicalNode(child)) }
+      : {}),
+  };
+}
+
+/**
+ * Stable document fingerprint for history restore safety. Heading ids are
+ * generated per parse, so they are excluded; all text and other attrs count.
+ */
+export function docFingerprint(doc: ProseMirrorNode): string {
+  const text = JSON.stringify(canonicalNode(doc.toJSON() as JSONContent));
+  let h1 = 0x811c9dc5;
+  let h2 = 0x9e3779b1;
+  for (let i = 0; i < text.length; i++) {
+    const code = text.charCodeAt(i);
+    h1 = Math.imul(h1 ^ code, 16777619);
+    h2 = Math.imul(h2 ^ (code + 31), 2246822519);
+  }
+  return `${text.length}:${(h1 >>> 0).toString(36)}:${(h2 >>> 0).toString(36)}`;
 }
 
 function selectionFromJson(doc: ProseMirrorNode, json: unknown): Selection {
@@ -354,6 +394,18 @@ export function setupEditorViewPersistence(
   let ready = false;
   let timer: number | null = null;
   let tracker: EditorHistoryTracker | null = null;
+  let fpDoc: ProseMirrorNode | null = null;
+  let fpValue = "";
+  const fingerprint = (): string => {
+    if (editor.state.doc !== fpDoc) {
+      fpDoc = editor.state.doc;
+      fpValue = docFingerprint(fpDoc);
+    }
+    return fpValue;
+  };
+  const sameDocument =
+    saved?.docFingerprint === undefined ||
+    saved.docFingerprint === fingerprint();
 
   const persistNow = (): void => {
     if (!ready) return;
@@ -365,6 +417,7 @@ export function setupEditorViewPersistence(
       scrollY: window.scrollY,
       selection: editor.state.selection.toJSON(),
       history: tracker?.getHistory() ?? saved?.history,
+      docFingerprint: fingerprint(),
     };
     saved = next;
     writeEditorViewState(api, next);
@@ -379,11 +432,13 @@ export function setupEditorViewPersistence(
     }, 150);
   };
 
-  const restored = restorePersistedHistory(editor, saved?.history, {
-    currentSelection: saved?.selection,
-  });
+  const restored = restorePersistedHistory(
+    editor,
+    sameDocument ? saved?.history : undefined,
+    { currentSelection: sameDocument ? saved?.selection : undefined },
+  );
   tracker = createEditorHistoryTracker(editor, restored.history, persistNow);
-  restoreEditorSelection(editor, saved?.selection);
+  if (sameDocument) restoreEditorSelection(editor, saved?.selection);
   const restoredScrollY = saved?.scrollY;
   if (typeof restoredScrollY === "number") {
     requestAnimationFrame(() =>

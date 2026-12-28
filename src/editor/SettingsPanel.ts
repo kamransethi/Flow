@@ -34,6 +34,7 @@ import { semanticSettingsHandlers } from "./handlers/settings/semanticSettingsHa
 import { quickPromptsSettingsHandlers } from "./handlers/settings/quickPromptsSettingsHandler";
 import { PRODUCT } from "../shared/productIdentity";
 import { escapeAttr, getNonce, webviewHtml } from "./webviewShell";
+import { webviewAssetVersion } from "./assetVersion";
 
 export {
   setSettingsPanelCallbacks,
@@ -163,7 +164,7 @@ function getSettingsHtml(
     title: `${PRODUCT.shortName} settings`,
     extensionUri: context.extensionUri,
     assets: ["settings.css", "settings.js"],
-    assetVersion: String(Date.now()),
+    assetVersion: webviewAssetVersion(context.extension?.packageJSON?.version),
     htmlAttrs: flowHtmlAttrs(theme, themePreset),
     bodyAttrs: flowBodyThemeAttr(theme, themePreset),
     nonce,

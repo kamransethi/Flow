@@ -43,6 +43,12 @@ describe("SettingsPanel HTML — characterization (spec 177)", () => {
     );
   });
 
+  it("versions assets with the build token, not Date.now()", () => {
+    const html = settingsHtml();
+    expect(html).toMatch(/settings\.js\?v=/);
+    expect(html).not.toMatch(/settings\.js\?v=\d{13}/);
+  });
+
   it("puts one nonce on the CSP and the script tag", () => {
     const html = settingsHtml();
     const nonce = cspNonce(html);

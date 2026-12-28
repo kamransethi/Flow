@@ -102,6 +102,29 @@ async function loadedScripts(frame: Frame): Promise<string[]> {
   );
 }
 
+async function findAnyFrameWith(
+  window: Page,
+  selector: string,
+  timeoutMs = 20_000,
+): Promise<Frame> {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    for (const frame of window.frames()) {
+      try {
+        if (
+          await frame.evaluate((sel) => !!document.querySelector(sel), selector)
+        ) {
+          return frame;
+        }
+      } catch {
+        // Frame closed/navigating.
+      }
+    }
+    await window.waitForTimeout(250);
+  }
+  throw new Error(`No frame with "${selector}" within ${timeoutMs}ms`);
+}
+
 test.describe("Spec 235 P0: Mermaid lazy + retain-off state", () => {
   test("@smoke plain Markdown tab loads no Mermaid; mermaid/linked notes load and render it", async () => {
     test.setTimeout(150_000);
@@ -188,6 +211,64 @@ test.describe("Spec 235 P0: Mermaid lazy + retain-off state", () => {
       ).toBe(true);
     } finally {
       await session.teardown("p0-mermaid-lazy");
+      fs.rmSync(workspaceDir, { recursive: true, force: true });
+    }
+  });
+
+  test("@smoke HTML Outline retain-off re-sends its preview to a recreated webview", async () => {
+    test.setTimeout(150_000);
+    const workspaceDir = makeWorkspace({
+      "deck.html":
+        '<!doctype html><html><head><title>Deck</title></head><body><section class="slide"><h1>Outline heading</h1><p>Preview body text.</p></section></body></html>',
+      "other.md": "# Other\n\nHide the outline tab.\n",
+    });
+    const session = await launchVSCode("other.md", {}, { workspaceDir });
+    try {
+      const openDeck = async () => {
+        await session.window
+          .locator(".explorer-folders-view .monaco-list-row", {
+            hasText: "deck.html",
+          })
+          .first()
+          .click();
+        const panel = await findAnyFrameWith(session.window, ".ho-group");
+        const preview = await findAnyFrameWith(
+          session.window,
+          "[data-flow-outline-seg]",
+        );
+        await expect(panel.locator(".ho-group").first()).toBeAttached();
+        await expect(preview.locator("body")).toContainText(
+          "Preview body text.",
+        );
+      };
+      await openDeck();
+
+      // Hide with retain off: the outline + preview frames are destroyed.
+      await quickOpen(session.window, "other.md");
+      await waitForEditor(session.window);
+      await expect
+        .poll(async () => {
+          for (const frame of session.window.frames()) {
+            try {
+              if (
+                await frame.evaluate(
+                  () => !!document.querySelector(".ho-group"),
+                )
+              ) {
+                return true;
+              }
+            } catch {
+              // closed
+            }
+          }
+          return false;
+        })
+        .toBe(false);
+
+      // Reopen the existing outline tab: READY must deliver a fresh preview.
+      await openDeck();
+    } finally {
+      await session.teardown("p0-html-outline-retain");
       fs.rmSync(workspaceDir, { recursive: true, force: true });
     }
   });

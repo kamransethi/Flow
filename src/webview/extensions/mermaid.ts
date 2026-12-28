@@ -211,10 +211,12 @@ async function renderMermaid(
   scopeEl?: Element | null,
 ): Promise<MermaidRenderResult> {
   const content = code.trim();
-  try {
-    await ensureMermaid();
-  } catch (loadError) {
-    return { kind: "error", error: describeMermaidError(loadError) };
+  if (!hasMermaidRuntime()) {
+    try {
+      await ensureMermaid();
+    } catch (loadError) {
+      return { kind: "error", error: describeMermaidError(loadError) };
+    }
   }
   try {
     await mermaid.parse(content);
@@ -248,10 +250,12 @@ async function renderMermaid(
 async function renderMermaidLight(code: string): Promise<string | null> {
   const content = code.trim();
   if (!content) return null;
-  try {
-    await ensureMermaid();
-  } catch {
-    return null;
+  if (!hasMermaidRuntime()) {
+    try {
+      await ensureMermaid();
+    } catch {
+      return null;
+    }
   }
   if (!hasMermaidRuntime()) return null;
   const id = newRenderId();

@@ -237,6 +237,8 @@ export class HtmlOutlineSession {
   ): Promise<void> {
     switch (msg?.type) {
       case MessageType.HTML_OUTLINE_READY:
+        // A fresh webview (retain off after hide/show) has no preview DOM yet.
+        this.sentSignature = null;
         await this.load();
         break;
       case MessageType.HTML_OUTLINE_EDIT: {

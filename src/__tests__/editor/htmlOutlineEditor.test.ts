@@ -101,6 +101,16 @@ describe("HtmlOutlineSession", () => {
     );
   });
 
+  it("re-sends the preview page to a recreated webview on READY (spec 235 retain-off)", async () => {
+    const { session, posted } = setup(`<h1>Hello</h1>`);
+    await session.handleMessage({ type: MessageType.HTML_OUTLINE_READY });
+    expect(posted[0].previewHtml).toContain("Hello");
+    // Hide/show with retain off creates a fresh webview that must get its
+    // preview page even though the document markup has not changed.
+    await session.handleMessage({ type: MessageType.HTML_OUTLINE_READY });
+    expect(posted[1].previewHtml).toContain("Hello");
+  });
+
   it("posts HTML_OUTLINE_ERROR when the document cannot be read", async () => {
     const { session, posted, deps } = setup("<p>Hello</p>");
     jest.spyOn(deps.document, "getText").mockImplementationOnce(() => {

@@ -5,8 +5,10 @@ import { buildPanelsTestEditor } from "../../extensions/panels/testEditorHelper"
 import { setMarkdownContentWithoutHistory } from "../../../webview/core/editorExtensions";
 import {
   createEditorHistoryTracker,
+  docFingerprint,
   restoreEditorSelection,
   restorePersistedHistory,
+  setupEditorViewPersistence,
   type EditorHistoryTracker,
 } from "../../../webview/core/editorViewState";
 
@@ -114,6 +116,64 @@ describe("editor view state: undo/redo persistence (spec 235 P0)", () => {
     setMarkdownContentWithoutHistory(original, "reloaded");
     expect(tracker.getHistory().undo).toEqual([]);
     expect(tracker.getHistory().redo).toEqual([]);
+  });
+
+  it("fingerprints document content while ignoring generated heading ids", () => {
+    const first = mount("# Title\n\nsame body");
+    const second = mount("# Title\n\nsame body");
+    expect(docFingerprint(first.state.doc)).toBe(
+      docFingerprint(second.state.doc),
+    );
+    appendEdit(second, " changed");
+    expect(docFingerprint(second.state.doc)).not.toBe(
+      docFingerprint(first.state.doc),
+    );
+  });
+
+  it("discards stale persisted history when the document changed while hidden", () => {
+    const original = mount("base");
+    const tracker = track(original);
+    appendEdit(original, " one");
+    const stateStore: { value: unknown } = { value: null };
+    const api = {
+      getState: () => stateStore.value,
+      setState: (next: unknown) => {
+        stateStore.value = next;
+      },
+    };
+    const stale = mount("base EDITED EXTERNALLY");
+    setupEditorViewPersistence({
+      editor: stale,
+      api,
+      initial: {
+        history: tracker.getHistory(),
+        docFingerprint: docFingerprint(original.state.doc),
+      },
+      flushPendingEdit: jest.fn(),
+    });
+    expect(text(stale)).toBe("base EDITED EXTERNALLY");
+    expect(stale.can().undo()).toBe(false);
+  });
+
+  it("restores a matching fingerprint through setupEditorViewPersistence", () => {
+    const original = mount("base");
+    const tracker = track(original);
+    appendEdit(original, " one");
+    const api = { getState: () => null, setState: jest.fn() };
+    const restored = mount("base one");
+    setupEditorViewPersistence({
+      editor: restored,
+      api,
+      initial: {
+        history: tracker.getHistory(),
+        selection: original.state.selection.toJSON(),
+        docFingerprint: docFingerprint(original.state.doc),
+      },
+      flushPendingEdit: jest.fn(),
+    });
+    expect(restored.can().undo()).toBe(true);
+    restored.commands.undo();
+    expect(text(restored)).toBe("base");
   });
 
   it("returns an empty history when persisted snapshots do not match the schema", () => {

@@ -5,7 +5,7 @@ status: active
 date: 2026-12-28
 ---
 
-# ADR 0040 - Lazy loading, retained webview state and the eager-JS budget
+# ADR 0040 — Lazy loading, retained webview state and the eager-JS budget
 
 ## Rule
 

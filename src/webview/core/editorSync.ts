@@ -290,7 +290,7 @@ export function createEditorSync(state: EditorState, deps: EditorSyncDeps) {
     void saveDocument();
   }
 
-  function sendPendingEdit(): void {
+  function sendPendingEdit(force = false): void {
     try {
       if (!state.editor) return;
 
@@ -322,7 +322,7 @@ export function createEditorSync(state: EditorState, deps: EditorSyncDeps) {
         return;
       }
 
-      if (hasPendingImageSaves()) {
+      if (hasPendingImageSaves() && !force) {
         const count = getPendingImageCount();
         log(
           `[Flow] Delaying document sync - ${count} image(s) still being saved`,
@@ -330,6 +330,9 @@ export function createEditorSync(state: EditorState, deps: EditorSyncDeps) {
         debouncedUpdate();
         return;
       }
+      // On hide (force) send the current document even with image saves in
+      // flight: retain-off destroys the webview, and losing the whole edit is
+      // worse than persisting the image node until IMAGE_SAVED replaces it.
 
       const withFrontmatter = restoreFrontmatter(
         markdown,
@@ -357,7 +360,7 @@ export function createEditorSync(state: EditorState, deps: EditorSyncDeps) {
       clearTimeout(state.updateTimeout);
     }
 
-    state.updateTimeout = window.setTimeout(sendPendingEdit, 300);
+    state.updateTimeout = window.setTimeout(() => sendPendingEdit(), 300);
   }
 
   /** Flush a queued EDIT now (hide/pagehide) so retain-off keeps recent keys. */
@@ -365,7 +368,7 @@ export function createEditorSync(state: EditorState, deps: EditorSyncDeps) {
     if (state.updateTimeout === null) return;
     clearTimeout(state.updateTimeout);
     state.updateTimeout = null;
-    sendPendingEdit();
+    sendPendingEdit(true);
   }
 
   return {
