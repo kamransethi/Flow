@@ -1,0 +1,48 @@
+{
+  "node": "v24.12.0",
+  "platform": "win32",
+  "results": [
+    {
+      "notes": 1000,
+      "openMs": 33.6,
+      "kgFullIndexMs": 1392.8,
+      "kgCpuUserMs": 1188,
+      "kgCpuSystemMs": 594,
+      "wikilinkIndexMs": 1099.5,
+      "wikilinkCpuUserMs": 1125,
+      "wikilinkCpuSystemMs": 157,
+      "warmReindexMs": 185.2,
+      "eventLoopLagSamples": 342,
+      "eventLoopLagMedianMs": 0,
+      "eventLoopLagP95Ms": 0.6,
+      "eventLoopLagMaxMs": 530.4,
+      "persistenceBytes": 1995256,
+      "saveMs": 0,
+      "heap": {
+        "rssMb": 174.6,
+        "heapUsedMb": 22
+      }
+    },
+    {
+      "notes": 10000,
+      "openMs": 3.5,
+      "kgFullIndexMs": 10906.7,
+      "kgCpuUserMs": 11860,
+      "kgCpuSystemMs": 1422,
+      "wikilinkIndexMs": 10432.8,
+      "wikilinkCpuUserMs": 10844,
+      "wikilinkCpuSystemMs": 1672,
+      "warmReindexMs": 1717.9,
+      "eventLoopLagSamples": 2971,
+      "eventLoopLagMedianMs": 0,
+      "eventLoopLagP95Ms": 0.5,
+      "eventLoopLagMaxMs": 4191.9,
+      "persistenceBytes": 20238272,
+      "saveMs": 0,
+      "heap": {
+        "rssMb": 312.6,
+        "heapUsedMb": 90.6
+      }
+    }
+  ]
+}

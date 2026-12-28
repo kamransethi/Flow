@@ -1,0 +1,398 @@
+{
+  "generatedAt": "2026-12-28T21:24:24.335Z",
+  "machine": {
+    "platform": "win32",
+    "arch": "x64",
+    "node": "v24.12.0",
+    "chrome": "159.0.8154.113"
+  },
+  "assetBytes": {
+    "webviewJs": 4610766,
+    "webviewCss": 451284,
+    "mermaidMinJs": 5494801
+  },
+  "expected": {
+    "beforePlainJs": 10105567,
+    "afterPlainJs": 4610766,
+    "savedBytes": 5494801,
+    "savedPercent": 54.4
+  },
+  "pages": {
+    "before": {
+      "url": "http://127.0.0.1:59130/before",
+      "loadMs": 456,
+      "jsBytes": 10105567,
+      "jsFiles": [
+        {
+          "name": "http://127.0.0.1:59130/dist/mermaid.min.js",
+          "decodedBodySize": 5494801
+        },
+        {
+          "name": "http://127.0.0.1:59130/dist/webview.js?v=1798493059166",
+          "decodedBodySize": 4610766
+        }
+      ],
+      "totalTransfer": 10597032,
+      "marks": {
+        "start": 25.400000005960464,
+        "afterWebview": 447.40000000596046
+      },
+      "violations": [],
+      "hasMermaid": true,
+      "resources": [
+        {
+          "name": "http://127.0.0.1:59130/dist/webview.css?v=1798493059166",
+          "initiatorType": "link",
+          "transferSize": 451584,
+          "encodedBodySize": 451284,
+          "decodedBodySize": 451284,
+          "durationMs": 8.1
+        },
+        {
+          "name": "http://127.0.0.1:59130/dist/mermaid.min.js",
+          "initiatorType": "script",
+          "transferSize": 5495101,
+          "encodedBodySize": 5494801,
+          "decodedBodySize": 5494801,
+          "durationMs": 68.2
+        },
+        {
+          "name": "http://127.0.0.1:59130/dist/webview.js?v=1798493059166",
+          "initiatorType": "script",
+          "transferSize": 4611066,
+          "encodedBodySize": 4610766,
+          "decodedBodySize": 4610766,
+          "durationMs": 59.7
+        },
+        {
+          "name": "http://127.0.0.1:59130/dist/inter-latin-400-normal-55WT6UWF.woff2",
+          "initiatorType": "css",
+          "transferSize": 23964,
+          "encodedBodySize": 23664,
+          "decodedBodySize": 23664,
+          "durationMs": 7.6
+        },
+        {
+          "name": "http://127.0.0.1:59130/dist/ibm-plex-mono-latin-400-normal-A2WATXFY.woff2",
+          "initiatorType": "css",
+          "transferSize": 15008,
+          "encodedBodySize": 14708,
+          "decodedBodySize": 14708,
+          "durationMs": 1.5
+        },
+        {
+          "name": "http://127.0.0.1:59130/favicon.ico",
+          "initiatorType": "other",
+          "transferSize": 309,
+          "encodedBodySize": 9,
+          "decodedBodySize": 9,
+          "durationMs": 0.9
+        }
+      ],
+      "relay": null,
+      "render": {
+        "rendered": true,
+        "svgBytes": 29979
+      },
+      "errors": []
+    },
+    "afterPlain": {
+      "url": "http://127.0.0.1:59130/after-plain",
+      "loadMs": 344,
+      "jsBytes": 4610766,
+      "jsFiles": [
+        {
+          "name": "http://127.0.0.1:59130/dist/webview.js?v=spike235-build",
+          "decodedBodySize": 4610766
+        }
+      ],
+      "totalTransfer": 5086614,
+      "marks": {
+        "start": 12,
+        "afterWebview": 340.59999999403954
+      },
+      "violations": [],
+      "hasMermaid": false,
+      "resources": [
+        {
+          "name": "http://127.0.0.1:59130/dist/webview.css?v=spike235-build",
+          "initiatorType": "link",
+          "transferSize": 451584,
+          "encodedBodySize": 451284,
+          "decodedBodySize": 451284,
+          "durationMs": 3
+        },
+        {
+          "name": "http://127.0.0.1:59130/dist/webview.js?v=spike235-build",
+          "initiatorType": "script",
+          "transferSize": 4611066,
+          "encodedBodySize": 4610766,
+          "decodedBodySize": 4610766,
+          "durationMs": 44.3
+        },
+        {
+          "name": "http://127.0.0.1:59130/dist/inter-latin-400-normal-55WT6UWF.woff2",
+          "initiatorType": "css",
+          "transferSize": 23964,
+          "encodedBodySize": 23664,
+          "decodedBodySize": 23664,
+          "durationMs": 7.6
+        }
+      ],
+      "relay": null,
+      "render": {
+        "rendered": false,
+        "reason": "mermaid absent"
+      },
+      "errors": [
+        "Cannot read properties of undefined (reading 'initialize')"
+      ]
+    },
+    "afterMermaid": {
+      "url": "http://127.0.0.1:59130/after-mermaid",
+      "loadMs": 402,
+      "jsBytes": 10105567,
+      "jsFiles": [
+        {
+          "name": "http://127.0.0.1:59130/dist/mermaid.min.js",
+          "decodedBodySize": 5494801
+        },
+        {
+          "name": "http://127.0.0.1:59130/dist/webview.js?v=spike235-build",
+          "decodedBodySize": 4610766
+        }
+      ],
+      "totalTransfer": 10596723,
+      "marks": {
+        "start": 15.299999982118607,
+        "afterWebview": 395.7999999821186
+      },
+      "violations": [],
+      "hasMermaid": true,
+      "resources": [
+        {
+          "name": "http://127.0.0.1:59130/dist/webview.css?v=spike235-build",
+          "initiatorType": "link",
+          "transferSize": 451584,
+          "encodedBodySize": 451284,
+          "decodedBodySize": 451284,
+          "durationMs": 5.2
+        },
+        {
+          "name": "http://127.0.0.1:59130/dist/mermaid.min.js",
+          "initiatorType": "script",
+          "transferSize": 5495101,
+          "encodedBodySize": 5494801,
+          "decodedBodySize": 5494801,
+          "durationMs": 58.8
+        },
+        {
+          "name": "http://127.0.0.1:59130/dist/webview.js?v=spike235-build",
+          "initiatorType": "script",
+          "transferSize": 4611066,
+          "encodedBodySize": 4610766,
+          "decodedBodySize": 4610766,
+          "durationMs": 55.3
+        },
+        {
+          "name": "http://127.0.0.1:59130/dist/inter-latin-400-normal-55WT6UWF.woff2",
+          "initiatorType": "css",
+          "transferSize": 23964,
+          "encodedBodySize": 23664,
+          "decodedBodySize": 23664,
+          "durationMs": 8.6
+        },
+        {
+          "name": "http://127.0.0.1:59130/dist/ibm-plex-mono-latin-400-normal-A2WATXFY.woff2",
+          "initiatorType": "css",
+          "transferSize": 15008,
+          "encodedBodySize": 14708,
+          "decodedBodySize": 14708,
+          "durationMs": 1.6
+        }
+      ],
+      "relay": null,
+      "render": {
+        "rendered": true,
+        "svgBytes": 29979
+      },
+      "errors": []
+    },
+    "afterRelay": {
+      "url": "http://127.0.0.1:59130/after-relay",
+      "loadMs": 343,
+      "jsBytes": 4610766,
+      "jsFiles": [
+        {
+          "name": "http://127.0.0.1:59130/dist/webview.js?v=spike235-build",
+          "decodedBodySize": 4610766
+        }
+      ],
+      "totalTransfer": 5086614,
+      "marks": {
+        "start": 11.099999994039536,
+        "afterWebview": 339
+      },
+      "violations": [],
+      "hasMermaid": false,
+      "resources": [
+        {
+          "name": "http://127.0.0.1:59130/dist/webview.css?v=spike235-build",
+          "initiatorType": "link",
+          "transferSize": 451584,
+          "encodedBodySize": 451284,
+          "decodedBodySize": 451284,
+          "durationMs": 2.4
+        },
+        {
+          "name": "http://127.0.0.1:59130/dist/webview.js?v=spike235-build",
+          "initiatorType": "script",
+          "transferSize": 4611066,
+          "encodedBodySize": 4610766,
+          "decodedBodySize": 4610766,
+          "durationMs": 42.1
+        },
+        {
+          "name": "http://127.0.0.1:59130/dist/inter-latin-400-normal-55WT6UWF.woff2",
+          "initiatorType": "css",
+          "transferSize": 23964,
+          "encodedBodySize": 23664,
+          "decodedBodySize": 23664,
+          "durationMs": 7.1
+        }
+      ],
+      "relay": {
+        "injected": true,
+        "hasMermaid": true
+      },
+      "render": {
+        "rendered": true,
+        "svgBytes": 29979
+      },
+      "errors": [
+        "Cannot read properties of undefined (reading 'initialize')"
+      ]
+    }
+  },
+  "cacheBust": {
+    "stable": {
+      "route": "/cache-stable",
+      "loads": [
+        {
+          "load": 1,
+          "wallMs": 509,
+          "assetRequestsSinceStart": [
+            "/dist/webview.css?v=spike235-build",
+            "/dist/webview.js?v=spike235-build"
+          ],
+          "resources": [
+            {
+              "name": "/dist/webview.css?v=spike235-build",
+              "transferSize": 451584,
+              "decodedBodySize": 451284,
+              "durationMs": 2.9
+            },
+            {
+              "name": "/dist/webview.js?v=spike235-build",
+              "transferSize": 4611066,
+              "decodedBodySize": 4610766,
+              "durationMs": 45.8
+            },
+            {
+              "name": "/dist/inter-latin-400-normal-55WT6UWF.woff2",
+              "transferSize": 23964,
+              "decodedBodySize": 23664,
+              "durationMs": 7.9
+            }
+          ]
+        },
+        {
+          "load": 2,
+          "wallMs": 213,
+          "assetRequestsSinceStart": [],
+          "resources": [
+            {
+              "name": "/dist/webview.css?v=spike235-build",
+              "transferSize": 0,
+              "decodedBodySize": 451284,
+              "durationMs": 0
+            },
+            {
+              "name": "/dist/webview.js?v=spike235-build",
+              "transferSize": 0,
+              "decodedBodySize": 4610766,
+              "durationMs": 0
+            },
+            {
+              "name": "/dist/inter-latin-400-normal-55WT6UWF.woff2",
+              "transferSize": 0,
+              "decodedBodySize": 23664,
+              "durationMs": 0
+            }
+          ]
+        }
+      ]
+    },
+    "bust": {
+      "route": "/cache-bust",
+      "loads": [
+        {
+          "load": 1,
+          "wallMs": 492,
+          "assetRequestsSinceStart": [
+            "/dist/webview.css?v=1798493063358",
+            "/dist/webview.js?v=1798493063358"
+          ],
+          "resources": [
+            {
+              "name": "/dist/webview.css?v=1798493063358",
+              "transferSize": 451584,
+              "decodedBodySize": 451284,
+              "durationMs": 2.8
+            },
+            {
+              "name": "/dist/webview.js?v=1798493063358",
+              "transferSize": 4611066,
+              "decodedBodySize": 4610766,
+              "durationMs": 41.8
+            },
+            {
+              "name": "/dist/inter-latin-400-normal-55WT6UWF.woff2",
+              "transferSize": 23964,
+              "decodedBodySize": 23664,
+              "durationMs": 7.6
+            }
+          ]
+        },
+        {
+          "load": 2,
+          "wallMs": 483,
+          "assetRequestsSinceStart": [
+            "/dist/webview.css?v=1798493063850",
+            "/dist/webview.js?v=1798493063850"
+          ],
+          "resources": [
+            {
+              "name": "/dist/webview.css?v=1798493063850",
+              "transferSize": 451584,
+              "decodedBodySize": 451284,
+              "durationMs": 2
+            },
+            {
+              "name": "/dist/webview.js?v=1798493063850",
+              "transferSize": 4611066,
+              "decodedBodySize": 4610766,
+              "durationMs": 41.8
+            },
+            {
+              "name": "/dist/inter-latin-400-normal-55WT6UWF.woff2",
+              "transferSize": 0,
+              "decodedBodySize": 23664,
+              "durationMs": 0
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

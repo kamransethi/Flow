@@ -1,0 +1,274 @@
+{
+  "generatedAt": "2026-12-28T21:31:41.235Z",
+  "runs": {
+    "retainOn": {
+      "label": "retainOn",
+      "startedAt": "2026-12-28T21:34:25.504Z",
+      "beforeHide": {
+        "selectionBefore": {
+          "text": "SELECTION_MARKER_PARAGRAPH",
+          "scrollY": 1400
+        },
+        "selectionAfter": {
+          "text": "SELECTION_MARKER_PARAGRAPH",
+          "scrollY": 1400,
+          "hasEdit": true
+        },
+        "beforeTextDebug": {
+          "len": 91813,
+          "hasMarker": true,
+          "hasMarkerNoUnderscore": false,
+          "around130": "Paragraph 130 contains SELECTION_MARKER_PARAGRAPH words for a stable selection target across reloads.Paragraph 131. This is a long markdown note used to measure",
+          "index130": 34115
+        },
+        "diskHasEdit": false,
+        "activeTabDirtyHint": {
+          "className": "tab tab-actions-right sizing-fit active selected tab-border-top last-tab connected-tab-last connected-tab-top-row has-icon tab-border-bottom dirty connected-tab-left-edge",
+          "title": "long.md"
+        },
+        "frames": 1
+      },
+      "hidden": {
+        "frames": 2,
+        "frameSummaries": [
+          {
+            "url": "vscode-webview://0988eh7vkf06q0481l4rorgcafnlamee7vsirvbpb78gcsjfu936/fake.html?",
+            "text": "Retention test noteParagraph 0. This is a long markdown note used to measure scroll, selection, undo",
+            "len": 91813,
+            "hasMarker": true,
+            "hasEdit": true
+          },
+          {
+            "url": "vscode-webview://0988eh7vkf06q0481l4rorgcafnlamee7vsirvbpb78gcsjfu936/fake.html?",
+            "text": "Other noteAnother note to switch tabs.",
+            "len": 38,
+            "hasMarker": false,
+            "hasEdit": false
+          }
+        ],
+        "longFramePresent": true,
+        "otherFramePresent": true,
+        "activeTab": "other.md"
+      },
+      "afterReopenDebug": {
+        "activeTab": "long.md",
+        "frameSummaries": [
+          {
+            "url": "vscode-webview://0988eh7vkf06q0481l4rorgcafnlamee7vsirvbpb78gcsjfu936/fake.html?",
+            "text": "Retention test noteParagraph 0. This is a long markdown note used to measure scroll, selection, undo",
+            "len": 91813,
+            "hasMarker": true,
+            "hasEdit": true
+          },
+          {
+            "url": "vscode-webview://0988eh7vkf06q0481l4rorgcafnlamee7vsirvbpb78gcsjfu936/fake.html?",
+            "text": "Other noteAnother note to switch tabs.",
+            "len": 38,
+            "hasMarker": false,
+            "hasEdit": false
+          }
+        ]
+      },
+      "afterReopen": {
+        "scrollY": 1400,
+        "selectionText": "SELECTION_MARKER_PARAGRAPH",
+        "hasEdit": true,
+        "hasMarker": true,
+        "visibleFirstParagraph": "Paragraph 0. This is a long markdown note used to measure scroll, selection, und",
+        "frames": 2,
+        "diskHasEdit": false,
+        "activeTabDirtyHint": {
+          "className": "tab tab-actions-right sizing-fit connected-tab-top-row has-icon tab-border-bottom dirty active selected tab-border-top connected-tab-left-edge",
+          "title": "long.md"
+        }
+      },
+      "undoAfterReopen": {
+        "hasEdit": false,
+        "selectionText": ""
+      },
+      "sameViewUndoBaseline": {
+        "beforeUndo": true,
+        "afterUndo": false
+      },
+      "diskUnchangedOverall": true
+    },
+    "retainOffBaseline": {
+      "label": "retainOffBaseline",
+      "startedAt": "2026-12-28T21:34:49.053Z",
+      "beforeHide": {
+        "selectionBefore": {
+          "text": "SELECTION_MARKER_PARAGRAPH",
+          "scrollY": 1400
+        },
+        "selectionAfter": {
+          "text": "SELECTION_MARKER_PARAGRAPH",
+          "scrollY": 1400,
+          "hasEdit": true
+        },
+        "beforeTextDebug": {
+          "len": 91813,
+          "hasMarker": true,
+          "hasMarkerNoUnderscore": false,
+          "around130": "Paragraph 130 contains SELECTION_MARKER_PARAGRAPH words for a stable selection target across reloads.Paragraph 131. This is a long markdown note used to measure",
+          "index130": 34115
+        },
+        "diskHasEdit": false,
+        "activeTabDirtyHint": {
+          "className": "tab tab-actions-right sizing-fit active selected tab-border-top last-tab connected-tab-last connected-tab-top-row has-icon tab-border-bottom dirty connected-tab-left-edge",
+          "title": "long.md"
+        },
+        "frames": 1
+      },
+      "hidden": {
+        "frames": 1,
+        "frameSummaries": [
+          {
+            "url": "vscode-webview://1v6c30hrfu0sni2q3sk1h4ge8iukd2rvc484kk91npdhbi7pheur/fake.html?",
+            "text": "Other noteAnother note to switch tabs.",
+            "len": 38,
+            "hasMarker": false,
+            "hasEdit": false
+          }
+        ],
+        "longFramePresent": false,
+        "otherFramePresent": true,
+        "activeTab": "other.md"
+      },
+      "afterReopenDebug": {
+        "activeTab": "long.md",
+        "frameSummaries": [
+          {
+            "url": "vscode-webview://1v6c30hrfu0sni2q3sk1h4ge8iukd2rvc484kk91npdhbi7pheur/fake.html?",
+            "text": "Retention test noteParagraph 0. This is a long markdown note used to measure scroll, selection, undo",
+            "len": 91812,
+            "hasMarker": true,
+            "hasEdit": true
+          }
+        ]
+      },
+      "afterReopen": {
+        "scrollY": 0,
+        "selectionText": "",
+        "hasEdit": true,
+        "hasMarker": true,
+        "visibleFirstParagraph": "Paragraph 0. This is a long markdown note used to measure scroll, selection, und",
+        "frames": 1,
+        "diskHasEdit": false,
+        "activeTabDirtyHint": {
+          "className": "tab tab-actions-right sizing-fit connected-tab-top-row has-icon tab-border-bottom dirty active selected tab-border-top connected-tab-left-edge",
+          "title": "long.md"
+        }
+      },
+      "undoAfterReopen": {
+        "hasEdit": true,
+        "selectionText": ""
+      },
+      "sameViewUndoBaseline": {
+        "beforeUndo": true,
+        "afterUndo": false
+      },
+      "diskUnchangedOverall": true
+    },
+    "retainOffPrototypeRestore": {
+      "label": "retainOffPrototypeRestore",
+      "startedAt": "2026-12-28T21:37:04.029Z",
+      "beforeHide": {
+        "selectionBefore": {
+          "text": "SELECTION_MARKER_PARAGRAPH",
+          "scrollY": 1400
+        },
+        "selectionAfter": {
+          "text": "SELECTION_MARKER_PARAGRAPH",
+          "scrollY": 1400,
+          "hasEdit": true
+        },
+        "beforeTextDebug": {
+          "len": 91813,
+          "hasMarker": true,
+          "hasMarkerNoUnderscore": false,
+          "around130": "Paragraph 130 contains SELECTION_MARKER_PARAGRAPH words for a stable selection target across reloads.Paragraph 131. This is a long markdown note used to measure",
+          "index130": 34115
+        },
+        "spikeDebugBefore": {
+          "saved": {
+            "scrollY": 1400,
+            "anchor": 34401,
+            "head": 34427
+          },
+          "saveError": null
+        },
+        "diskHasEdit": false,
+        "activeTabDirtyHint": {
+          "className": "tab tab-actions-right sizing-fit active selected tab-border-top last-tab connected-tab-last connected-tab-top-row has-icon tab-border-bottom dirty connected-tab-left-edge",
+          "title": "long.md"
+        },
+        "frames": 1
+      },
+      "hidden": {
+        "frames": 1,
+        "frameSummaries": [
+          {
+            "url": "vscode-webview://0h3p7mqsvjsn8nsu0e7u7emvc0s9gtutp356e01ngfvgsd4418t5/fake.html?",
+            "text": "Other noteAnother note to switch tabs.",
+            "len": 38,
+            "hasMarker": false,
+            "hasEdit": false
+          }
+        ],
+        "longFramePresent": false,
+        "otherFramePresent": true,
+        "activeTab": "other.md"
+      },
+      "afterReopenDebug": {
+        "activeTab": "long.md",
+        "frameSummaries": [
+          {
+            "url": "vscode-webview://0h3p7mqsvjsn8nsu0e7u7emvc0s9gtutp356e01ngfvgsd4418t5/fake.html?",
+            "text": "Retention test noteParagraph 0. This is a long markdown note used to measure scroll, selection, undo",
+            "len": 91812,
+            "hasMarker": true,
+            "hasEdit": true
+          }
+        ]
+      },
+      "afterReopen": {
+        "scrollY": 1400,
+        "selectionText": "ELECTION_MARKER_PARAGRAPH ",
+        "hasEdit": true,
+        "hasMarker": true,
+        "visibleFirstParagraph": "Paragraph 0. This is a long markdown note used to measure scroll, selection, und",
+        "spikeDebugAfter": {
+          "saved": {
+            "scrollY": 1400,
+            "anchor": 34401,
+            "head": 34427
+          },
+          "restoreRaw": {
+            "spikeView": {
+              "scrollY": 1400,
+              "anchor": 34401,
+              "head": 34427
+            }
+          },
+          "restoreError": null,
+          "saveError": null
+        },
+        "frames": 1,
+        "diskHasEdit": false,
+        "activeTabDirtyHint": {
+          "className": "tab tab-actions-right sizing-fit connected-tab-top-row has-icon tab-border-bottom dirty active selected tab-border-top connected-tab-left-edge",
+          "title": "long.md"
+        }
+      },
+      "undoAfterReopen": {
+        "hasEdit": true,
+        "selectionText": ""
+      },
+      "sameViewUndoBaseline": {
+        "beforeUndo": true,
+        "afterUndo": false
+      },
+      "diskUnchangedOverall": true
+    }
+  }
+}

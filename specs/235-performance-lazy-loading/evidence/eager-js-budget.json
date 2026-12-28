@@ -1,0 +1,36 @@
+{
+  "generatedAt": "2026-12-28T21:39:08.021Z",
+  "measuredReleaseAssets": {
+    "extensionJs": 3074252,
+    "webviewJs": 4610766,
+    "mermaidMinJs": 5494801,
+    "webviewCss": 451284
+  },
+  "currentEagerJsBytes": 13179819,
+  "currentEagerJsMb": 13.18,
+  "afterP0MermaidLazyEagerJsBytes": 7685018,
+  "afterP0EagerJsMb": 7.69,
+  "proposedSingleGatedBudgetBytes": 6000000,
+  "proposedSingleGatedBudgetMb": 6,
+  "currentOverBudgetBytes": 7179819,
+  "afterP0OverBudgetBytes": 1685018,
+  "p1Target": {
+    "extensionEagerTargetMb": 1.2,
+    "webviewMeasuredMb": 4.61,
+    "totalTargetMb": 5.81,
+    "underBudget": true
+  },
+  "enforcement": {
+    "where": "scripts/lib/bundleBudgets.js EAGER_JS_BUDGET + scripts/verify-build.js release build check",
+    "eagerBundlesNow": [
+      "extension.js",
+      "webview.js",
+      "mermaid.min.js"
+    ],
+    "eagerBundlesAfterP0": [
+      "extension.js",
+      "webview.js"
+    ],
+    "rationale": "webview.js is per Markdown tab; mermaid.min.js is counted only while the HTML tag is unconditional. Lazy panel/lazy chunks keep their own per-bundle budgets and are excluded from the eager sum."
+  }
+}

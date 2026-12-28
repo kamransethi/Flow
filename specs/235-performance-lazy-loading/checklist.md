@@ -1,0 +1,17 @@
+# Requirements checklist: performance-lazy-loading
+
+- [x] Phase 0 spike evidence (metafile audit, Mermaid on-demand prototype, cache-bust assessment, retain state proof, activation/index/tab heap measurements) is tracked under this spec folder with harness scripts and JSON.
+- [x] Spec 235 is provisional; 234 reserved for D2 hybrid was not created; specs 232 and 233 untouched; local commits `3e6bbb5`, `97a1002`, `c2e186e` preserved; no publish, no M8ven email/GitHub App/badge, no credential/env reads, model unchanged.
+- [x] G1-G4 recommendations with evidence are recorded in `spec.md`; owner approval and plan are pending; no implementation landed.
+- [x] Plan names Phase 1 P0 / Phase 2 P1 / Phase 3 P2, gates G1-G4, test layers and files/areas touched.
+- [x] Eager-JS budget proposal records single gated number (6,000,000 bytes), current measured value, P0/P1 projection and enforcement point.
+- [ ] Owner answers G1-G4 and approves the plan before Phase 1 starts.
+- [ ] FR-001/AC-001 Mermaid lazy loading: plain tab loads no Mermaid, fence/linked .mmd/relay works under CSP nonce, lazy init + skeleton/error tests green.
+- [ ] FR-002/AC-002 Build-versioned asset token replaces Date.now(); cache reuse test green.
+- [ ] FR-003/AC-003 Retain policy implemented: Markdown state/undo proof, read-mostly drop, unsaved-transient keep, tests green.
+- [ ] FR-004/AC-004 Host side-bundle split with thin registrations/progress, eager extension <=1.2 MB, budgets/presence checks green.
+- [ ] FR-005/AC-005 Deferred indexing with idle start/cache/yield and 1k/10k measurements green.
+- [ ] FR-006/AC-006 Webview barrel removed/lazy loaders added, metafile reduction verified, budgets green.
+- [ ] FR-007/AC-007 Eager-JS 6 MB gate enforced in verify-build with tests and approved staging.
+- [ ] FR-008/AC-008 Phase 3 VSIX prune/dedupe, Graphviz WASM, D2 ADR decision, budgets/tests green.
+- [ ] Docs/changelog/ADR updated, `flow-review` completed for shared/host/build surfaces, full `npm run gate` green before `Status: Implemented`.

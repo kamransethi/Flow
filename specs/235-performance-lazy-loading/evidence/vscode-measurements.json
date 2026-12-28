@@ -1,0 +1,411 @@
+{
+  "generatedAt": "2026-12-28T21:26:28.550Z",
+  "machine": {
+    "platform": "win32",
+    "arch": "x64",
+    "node": "v24.12.0"
+  },
+  "firstOpen": {
+    "coldActivation": {
+      "launchToSettledMs": 7489,
+      "runningExtensionsActivationText": "1434ms",
+      "activationLogLine": "2026-12-28 16:26:31.192 [info] ExtensionService#_doActivateExtension kamransethi.gpt-ai-markdown-editor, startup: false, activationEvent: 'onCustomEditor:flow.editor'",
+      "exthostActivationToFirstFlowLogMs": 274,
+      "flowLogPath": "C:\\Users\\DK\\AppData\\Local\\Temp\\flow-spike235-zfZUue\\.vscode-user\\logs\\20261228T162628\\window1\\exthost\\output_logging_20261228T162631\\1-Flow.log",
+      "flowFirstLines": [
+        "2026-12-28 16:26:31.466 [info] [Flow][LLM] LM tool already registered by another extension, skipping: flow_search_docs",
+        "2026-12-28 16:26:31.466 [info] [Flow][LLM] LM tool already registered by another extension, skipping: flow_semantic_search",
+        "2026-12-28 16:26:31.466 [info] [Flow][LLM] LM tool already registered by another extension, skipping: flow_list_docs",
+        "2026-12-28 16:26:31.466 [info] [Flow][LLM] LM tool already registered by another extension, skipping: flow_get_vault_overview",
+        "2026-12-28 16:26:31.466 [info] [Flow][LLM] LM tool already registered by another extension, skipping: flow_get_doc",
+        "2026-12-28 16:26:31.466 [info] [Flow][LLM] LM tool already registered by another extension, skipping: flow_list_review_comments",
+        "2026-12-28 16:26:31.466 [info] [Flow][LLM] LM tool already registered by another extension, skipping: flow_get_neighbourhood",
+        "2026-12-28 16:26:31.466 [info] [Flow][LLM] LM tool already registered by another extension, skipping: flow_get_blast_radius"
+      ],
+      "frameHeap": {
+        "used": 28490516,
+        "total": 34996952
+      }
+    },
+    "plain": {
+      "launchToWindowReturnMs": 383,
+      "launchToEditorReadyMs": 5656,
+      "editorReadyToBlockReadyMs": null,
+      "launchToBlockReadyMs": null,
+      "frameHeap": {
+        "used": 29052943,
+        "total": 35590563
+      },
+      "indexCompleteLine": "2026-12-28 16:26:44.518 [info] [Flow][Graph] Index complete: 1 files in 1204ms (1 files/sec)",
+      "flowLogLines": [
+        "2026-12-28 16:26:41.898 [info] [Flow][LLM] LM tool already registered by another extension, skipping: flow_search_docs",
+        "2026-12-28 16:26:41.898 [info] [Flow][LLM] LM tool already registered by another extension, skipping: flow_semantic_search",
+        "2026-12-28 16:26:41.898 [info] [Flow][LLM] LM tool already registered by another extension, skipping: flow_list_docs",
+        "2026-12-28 16:26:41.898 [info] [Flow][LLM] LM tool already registered by another extension, skipping: flow_get_vault_overview",
+        "2026-12-28 16:26:41.898 [info] [Flow][LLM] LM tool already registered by another extension, skipping: flow_get_doc",
+        "2026-12-28 16:26:41.898 [info] [Flow][LLM] LM tool already registered by another extension, skipping: flow_list_review_comments",
+        "2026-12-28 16:26:41.898 [info] [Flow][LLM] LM tool already registered by another extension, skipping: flow_get_neighbourhood",
+        "2026-12-28 16:26:41.898 [info] [Flow][LLM] LM tool already registered by another extension, skipping: flow_get_blast_radius",
+        "2026-12-28 16:26:41.898 [info] [Flow][LLM] LM tool already registered by another extension, skipping: flow_get_editor_context",
+        "2026-12-28 16:26:41.898 [info] [Flow][LLM] LM tool already registered by another extension, skipping: flow_validate_markdown",
+        "2026-12-28 16:26:41.898 [info] [Flow][LLM] LM tool already registered by another extension, skipping: flow_find_issues",
+        "2026-12-28 16:26:41.898 [info] [Flow][LLM] LM tool already registered by another extension, skipping: flow_get_diagram"
+      ]
+    },
+    "mermaid": {
+      "launchToWindowReturnMs": 386,
+      "launchToEditorReadyMs": 5804,
+      "editorReadyToBlockReadyMs": 4,
+      "launchToBlockReadyMs": 5808,
+      "frameHeap": {
+        "used": 34432064,
+        "total": 48765272
+      },
+      "indexCompleteLine": "2026-12-28 16:26:50.519 [info] [Flow][Graph] Index complete: 1 files in 1328ms (1 files/sec)",
+      "flowLogLines": [
+        "2026-12-28 16:26:47.767 [info] [Flow][LLM] LM tool already registered by another extension, skipping: flow_search_docs",
+        "2026-12-28 16:26:47.767 [info] [Flow][LLM] LM tool already registered by another extension, skipping: flow_semantic_search",
+        "2026-12-28 16:26:47.767 [info] [Flow][LLM] LM tool already registered by another extension, skipping: flow_list_docs",
+        "2026-12-28 16:26:47.767 [info] [Flow][LLM] LM tool already registered by another extension, skipping: flow_get_vault_overview",
+        "2026-12-28 16:26:47.767 [info] [Flow][LLM] LM tool already registered by another extension, skipping: flow_get_doc",
+        "2026-12-28 16:26:47.767 [info] [Flow][LLM] LM tool already registered by another extension, skipping: flow_list_review_comments",
+        "2026-12-28 16:26:47.767 [info] [Flow][LLM] LM tool already registered by another extension, skipping: flow_get_neighbourhood",
+        "2026-12-28 16:26:47.767 [info] [Flow][LLM] LM tool already registered by another extension, skipping: flow_get_blast_radius",
+        "2026-12-28 16:26:47.767 [info] [Flow][LLM] LM tool already registered by another extension, skipping: flow_get_editor_context",
+        "2026-12-28 16:26:47.767 [info] [Flow][LLM] LM tool already registered by another extension, skipping: flow_validate_markdown",
+        "2026-12-28 16:26:47.767 [info] [Flow][LLM] LM tool already registered by another extension, skipping: flow_find_issues",
+        "2026-12-28 16:26:47.767 [info] [Flow][LLM] LM tool already registered by another extension, skipping: flow_get_diagram"
+      ]
+    },
+    "ofk": {
+      "launchToWindowReturnMs": 391,
+      "launchToEditorReadyMs": 5686,
+      "editorReadyToBlockReadyMs": 35,
+      "launchToBlockReadyMs": 5721,
+      "frameHeap": {
+        "used": 28918153,
+        "total": 35332001
+      },
+      "indexCompleteLine": null,
+      "flowLogLines": [
+        "2026-12-28 16:26:53.877 [info] [Flow][LLM] LM tool already registered by another extension, skipping: flow_search_docs",
+        "2026-12-28 16:26:53.877 [info] [Flow][LLM] LM tool already registered by another extension, skipping: flow_semantic_search",
+        "2026-12-28 16:26:53.877 [info] [Flow][LLM] LM tool already registered by another extension, skipping: flow_list_docs",
+        "2026-12-28 16:26:53.877 [info] [Flow][LLM] LM tool already registered by another extension, skipping: flow_get_vault_overview",
+        "2026-12-28 16:26:53.877 [info] [Flow][LLM] LM tool already registered by another extension, skipping: flow_get_doc",
+        "2026-12-28 16:26:53.877 [info] [Flow][LLM] LM tool already registered by another extension, skipping: flow_list_review_comments",
+        "2026-12-28 16:26:53.877 [info] [Flow][LLM] LM tool already registered by another extension, skipping: flow_get_neighbourhood",
+        "2026-12-28 16:26:53.877 [info] [Flow][LLM] LM tool already registered by another extension, skipping: flow_get_blast_radius",
+        "2026-12-28 16:26:53.877 [info] [Flow][LLM] LM tool already registered by another extension, skipping: flow_get_editor_context",
+        "2026-12-28 16:26:53.877 [info] [Flow][LLM] LM tool already registered by another extension, skipping: flow_validate_markdown",
+        "2026-12-28 16:26:53.877 [info] [Flow][LLM] LM tool already registered by another extension, skipping: flow_find_issues",
+        "2026-12-28 16:26:53.877 [info] [Flow][LLM] LM tool already registered by another extension, skipping: flow_get_diagram"
+      ]
+    }
+  },
+  "indexing": {
+    "1000": {
+      "notes": 1000,
+      "editorReadyAtMs": 5861,
+      "indexStartLine": "2026-12-28 16:29:29.203 [info] [Flow][Graph] Starting full index for: c:\\Users\\DK\\AppData\\Local\\Temp\\flow-spike235-Fh8WWk",
+      "noteIndexReadyLine": "2026-12-28 16:29:29.206 [info] [Flow][Activation] Note index ready",
+      "indexCompleteLine": "2026-12-28 16:29:34.058 [info] [Flow][Graph] Index complete: 1001 files in 4855ms (206 files/sec)",
+      "waitUntilIndexCompleteMs": 3608,
+      "flowLogLines": [
+        "2026-12-28 16:29:29.203 [info] [Flow][Graph] Starting full index for: c:\\Users\\DK\\AppData\\Local\\Temp\\flow-spike235-Fh8WWk",
+        "2026-12-28 16:29:29.206 [info] [Flow][Activation] Note index ready",
+        "2026-12-28 16:29:29.696 [info] [Flow][Graph] Found 1001 files for pattern **/*.md",
+        "2026-12-28 16:29:30.661 [info] [Flow][Graph] Total files to index: 1001",
+        "2026-12-28 16:29:34.058 [info] [Flow][Graph] Index complete: 1001 files in 4855ms (206 files/sec)"
+      ],
+      "heap": {
+        "used": 26573687,
+        "total": 35852499
+      },
+      "extensionHostWorkingSetKb": 318704,
+      "appSumByType": {
+        "Browser": 197180,
+        "GPU": 123408,
+        "Utility:Network Service": 54452,
+        "Tab": 815824,
+        "Utility:agentHost-1": 212104,
+        "Utility:extensionHost-2": 318704,
+        "Utility:shared-process-3": 257824,
+        "Utility:fileWatcher-4": 152740
+      }
+    },
+    "10000": {
+      "notes": 10000,
+      "editorReadyAtMs": 8611,
+      "indexStartLine": "2026-12-28 16:29:43.826 [info] [Flow][Graph] Starting full index for: c:\\Users\\DK\\AppData\\Local\\Temp\\flow-spike235-a208pt",
+      "noteIndexReadyLine": "2026-12-28 16:29:43.830 [info] [Flow][Activation] Note index ready",
+      "indexCompleteLine": "2026-12-28 16:30:56.974 [info] [Flow][Graph] Index complete: 10001 files in 73148ms (137 files/sec)",
+      "waitUntilIndexCompleteMs": 70456,
+      "flowLogLines": [
+        "2026-12-28 16:29:43.826 [info] [Flow][Graph] Starting full index for: c:\\Users\\DK\\AppData\\Local\\Temp\\flow-spike235-a208pt",
+        "2026-12-28 16:29:43.830 [info] [Flow][Activation] Note index ready",
+        "2026-12-28 16:29:44.596 [info] [Flow][Graph] Found 10001 files for pattern **/*.md",
+        "2026-12-28 16:29:47.936 [info] [Flow][Graph] Total files to index: 10001",
+        "2026-12-28 16:30:56.974 [info] [Flow][Graph] Index complete: 10001 files in 73148ms (137 files/sec)"
+      ],
+      "heap": {
+        "used": 28648552,
+        "total": 31289888
+      },
+      "extensionHostWorkingSetKb": 406252,
+      "appSumByType": {
+        "Browser": 159820,
+        "GPU": 124996,
+        "Utility:Network Service": 54432,
+        "Tab": 534584,
+        "Utility:agentHost-1": 191600,
+        "Utility:extensionHost-2": 406252,
+        "Utility:shared-process-3": 136732,
+        "Utility:fileWatcher-4": 122844
+      },
+      "typingDuringIndex": [
+        {
+          "roundTripMs": 10.5,
+          "rafMs": 8.2,
+          "indexComplete": false
+        },
+        {
+          "roundTripMs": 4.5,
+          "rafMs": 8.5,
+          "indexComplete": false
+        },
+        {
+          "roundTripMs": 3.5,
+          "rafMs": 26.2,
+          "indexComplete": false
+        },
+        {
+          "roundTripMs": 5.8,
+          "rafMs": 3.5,
+          "indexComplete": false
+        },
+        {
+          "roundTripMs": 4.3,
+          "rafMs": 14.5,
+          "indexComplete": false
+        },
+        {
+          "roundTripMs": 4.4,
+          "rafMs": 14.2,
+          "indexComplete": false
+        },
+        {
+          "roundTripMs": 5.2,
+          "rafMs": 13.9,
+          "indexComplete": false
+        },
+        {
+          "roundTripMs": 4.2,
+          "rafMs": 14.4,
+          "indexComplete": false
+        },
+        {
+          "roundTripMs": 4.2,
+          "rafMs": 14.4,
+          "indexComplete": false
+        },
+        {
+          "roundTripMs": 3.8,
+          "rafMs": 14.5,
+          "indexComplete": false
+        },
+        {
+          "roundTripMs": 4.6,
+          "rafMs": 14.1,
+          "indexComplete": false
+        },
+        {
+          "roundTripMs": 4.2,
+          "rafMs": 14.5,
+          "indexComplete": false
+        },
+        {
+          "roundTripMs": 3.6,
+          "rafMs": 14.7,
+          "indexComplete": false
+        },
+        {
+          "roundTripMs": 4.2,
+          "rafMs": 14.4,
+          "indexComplete": false
+        },
+        {
+          "roundTripMs": 4.5,
+          "rafMs": 13.8,
+          "indexComplete": false
+        },
+        {
+          "roundTripMs": 3.6,
+          "rafMs": 14.3,
+          "indexComplete": false
+        },
+        {
+          "roundTripMs": 4.2,
+          "rafMs": 14.8,
+          "indexComplete": false
+        },
+        {
+          "roundTripMs": 4.2,
+          "rafMs": 7.4,
+          "indexComplete": false
+        },
+        {
+          "roundTripMs": 4.4,
+          "rafMs": 7.2,
+          "indexComplete": false
+        },
+        {
+          "roundTripMs": 4.1,
+          "rafMs": 14.1,
+          "indexComplete": false
+        }
+      ]
+    }
+  },
+  "retainOn": {
+    "snapshots": [
+      {
+        "label": "x1",
+        "editorFrameCount": 1,
+        "rendererHeapUsedMb": 24.9,
+        "frameHeapReadingsMb": [
+          24.9
+        ],
+        "note": "performance.memory is per renderer process; all webview frames in one window share it, so readings repeat and must not be summed.",
+        "extensionHostWorkingSetKb": 305780,
+        "appSumByType": {
+          "Browser": 195052,
+          "GPU": 126884,
+          "Utility:Network Service": 55384,
+          "Tab": 808868,
+          "Utility:agentHost-1": 211636,
+          "Utility:extensionHost-2": 305780,
+          "Utility:shared-process-3": 242180,
+          "Utility:fileWatcher-4": 152768
+        }
+      },
+      {
+        "label": "x5",
+        "editorFrameCount": 5,
+        "rendererHeapUsedMb": 127.3,
+        "frameHeapReadingsMb": [
+          127.3,
+          127.3,
+          127.3,
+          127.3,
+          127.3
+        ],
+        "note": "performance.memory is per renderer process; all webview frames in one window share it, so readings repeat and must not be summed.",
+        "extensionHostWorkingSetKb": 303120,
+        "appSumByType": {
+          "Browser": 224748,
+          "GPU": 143252,
+          "Utility:Network Service": 55412,
+          "Tab": 964392,
+          "Utility:agentHost-1": 211896,
+          "Utility:extensionHost-2": 303120,
+          "Utility:shared-process-3": 213044,
+          "Utility:fileWatcher-4": 152908
+        }
+      },
+      {
+        "label": "x10",
+        "editorFrameCount": 10,
+        "rendererHeapUsedMb": 233.9,
+        "frameHeapReadingsMb": [
+          233.9,
+          233.9,
+          233.9,
+          233.9,
+          233.9,
+          233.9,
+          233.9,
+          233.9,
+          233.9,
+          233.9
+        ],
+        "note": "performance.memory is per renderer process; all webview frames in one window share it, so readings repeat and must not be summed.",
+        "extensionHostWorkingSetKb": 299812,
+        "appSumByType": {
+          "Browser": 240512,
+          "GPU": 151996,
+          "Utility:Network Service": 55764,
+          "Tab": 1339272,
+          "Utility:agentHost-1": 211880,
+          "Utility:extensionHost-2": 299812,
+          "Utility:shared-process-3": 213044,
+          "Utility:fileWatcher-4": 153064
+        }
+      }
+    ]
+  },
+  "retainOff": {
+    "snapshots": [
+      {
+        "label": "x1",
+        "editorFrameCount": 1,
+        "rendererHeapUsedMb": 24.9,
+        "frameHeapReadingsMb": [
+          24.9
+        ],
+        "note": "performance.memory is per renderer process; all webview frames in one window share it, so readings repeat and must not be summed.",
+        "extensionHostWorkingSetKb": 299916,
+        "appSumByType": {
+          "Browser": 194968,
+          "GPU": 130444,
+          "Utility:Network Service": 54348,
+          "Tab": 802592,
+          "Utility:agentHost-1": 211696,
+          "Utility:extensionHost-2": 299916,
+          "Utility:shared-process-3": 244752,
+          "Utility:fileWatcher-4": 152552
+        }
+      },
+      {
+        "label": "x5",
+        "editorFrameCount": 1,
+        "rendererHeapUsedMb": 98,
+        "frameHeapReadingsMb": [
+          98
+        ],
+        "note": "performance.memory is per renderer process; all webview frames in one window share it, so readings repeat and must not be summed.",
+        "extensionHostWorkingSetKb": 301028,
+        "appSumByType": {
+          "Browser": 215840,
+          "GPU": 142912,
+          "Utility:Network Service": 54376,
+          "Tab": 954120,
+          "Utility:agentHost-1": 211912,
+          "Utility:extensionHost-2": 301028,
+          "Utility:shared-process-3": 211768,
+          "Utility:fileWatcher-4": 152772
+        }
+      },
+      {
+        "label": "x10",
+        "editorFrameCount": 1,
+        "rendererHeapUsedMb": 184.1,
+        "frameHeapReadingsMb": [
+          184.1
+        ],
+        "note": "performance.memory is per renderer process; all webview frames in one window share it, so readings repeat and must not be summed.",
+        "extensionHostWorkingSetKb": 237384,
+        "appSumByType": {
+          "Browser": 227200,
+          "GPU": 151808,
+          "Utility:Network Service": 54308,
+          "Tab": 1160812,
+          "Utility:agentHost-1": 194860,
+          "Utility:extensionHost-2": 237384,
+          "Utility:shared-process-3": 143640,
+          "Utility:fileWatcher-4": 126332
+        }
+      }
+    ]
+  }
+}
