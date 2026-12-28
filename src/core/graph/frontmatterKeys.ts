@@ -4,7 +4,44 @@
  * provenance (`links.property_key`).
  */
 
-const KEY_LINE_RE = /^(?:"([^"]+)"|'([^']+)'|([^\s#][^:]*?))[ \t]*:(?:[ \t]|$)/;
+export interface FrontmatterKeyLine {
+  /** Lower-case key used by the index. */
+  key: string;
+  /** Original key spelling (without quotes). */
+  rawKey: string;
+  /** Index of the mapping colon in the line. */
+  colon: number;
+}
+
+/** Parse one top-level `key: value` line; null for continuations/comments. */
+export function parseFrontmatterKeyLine(
+  line: string,
+): FrontmatterKeyLine | null {
+  const bare = line.replace(/\r$/, "");
+  if (
+    !bare ||
+    /^\s/.test(bare) ||
+    bare.startsWith("#") ||
+    bare.startsWith("-")
+  ) {
+    return null;
+  }
+  if (bare.startsWith('"') || bare.startsWith("'")) {
+    const quote = bare[0];
+    const end = bare.indexOf(quote, 1);
+    if (end < 1) return null;
+    let i = end + 1;
+    while (i < bare.length && (bare[i] === " " || bare[i] === "\t")) i++;
+    if (bare[i] !== ":") return null;
+    const rawKey = bare.slice(1, end);
+    return { key: rawKey.toLowerCase(), rawKey, colon: i };
+  }
+  const colon = bare.indexOf(":");
+  if (colon <= 0) return null;
+  const rawKey = bare.slice(0, colon).trim();
+  if (!rawKey || rawKey.startsWith("#")) return null;
+  return { key: rawKey.toLowerCase(), rawKey, colon };
+}
 
 export interface FrontmatterKeyInfo {
   /** 1-based file line -> lower-case key inside the frontmatter block. */
@@ -41,18 +78,11 @@ export function buildFrontmatterKeyInfo(content: string): FrontmatterKeyInfo {
   for (let i = 1; i < close; i++) {
     const line = lines[i];
     const bare = line.replace(/\r$/, "");
-    const keyMatch = /^[^\s#-]/.test(bare) ? KEY_LINE_RE.exec(bare) : null;
-    if (keyMatch) {
-      const key = (
-        keyMatch[1] ??
-        keyMatch[2] ??
-        keyMatch[3] ??
-        ""
-      ).toLowerCase();
-      const colon = bare.indexOf(":");
-      const firstTail = bare.slice(colon + 1).trim();
+    const parsed = parseFrontmatterKeyLine(bare);
+    if (parsed) {
+      const firstTail = bare.slice(parsed.colon + 1).trim();
       current = {
-        key,
+        key: parsed.key,
         start: i,
         end: i,
         valueEmpty: firstTail === "" || firstTail.startsWith("#"),
@@ -72,14 +102,14 @@ export function buildFrontmatterKeyInfo(content: string): FrontmatterKeyInfo {
     ) {
       current.end = i;
     } else {
-      // A top-level scalar continuation line that is not a new key: keep it
-      // with the current key so multi-line values stay attributable.
       current.end = i;
     }
   }
 
   for (const range of ranges) {
     for (let i = range.start; i <= range.end; i++) {
+      const bare = lines[i].replace(/\r$/, "");
+      if (!bare.trim() || bare.trim().startsWith("#")) continue;
       const lineNo = i + 1;
       if (!keyByLine.has(lineNo)) keyByLine.set(lineNo, range.key);
     }
@@ -89,8 +119,9 @@ export function buildFrontmatterKeyInfo(content: string): FrontmatterKeyInfo {
     ]
       .map((part) => part.trim())
       .filter((part, index) => index === 0 || part !== "");
-    if (!rawByKey.has(range.key))
+    if (!rawByKey.has(range.key)) {
       rawByKey.set(range.key, parts.join("\n").trim());
+    }
   }
 
   return { keyByLine, rawByKey };

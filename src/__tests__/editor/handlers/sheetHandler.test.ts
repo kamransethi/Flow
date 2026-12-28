@@ -291,6 +291,23 @@ describe("spec 231 sheet host controller", () => {
     ).toBe("In progress");
   });
 
+  it("AC-014 refuses a change with no expected mtime instead of writing unguarded", async () => {
+    const ctx = await setup();
+    const aPath = path.join(ctx.ws, "notes/a.md");
+    const before = fs.readFileSync(aPath, "utf8");
+    await ctx.controller.handleMessage({
+      type: MessageType.SHEET_APPLY,
+      changes: [{ notePath: "notes/a.md", key: "status", value: "Done" }],
+    });
+    const apply = messagesOf<SheetApplyResult>(
+      ctx.sent,
+      MessageType.SHEET_APPLY_RESULT,
+    )[0];
+    expect(apply.results[0]).toMatchObject({ ok: false, conflict: true });
+    expect(apply.summary.conflictsStopped).toBe(1);
+    expect(fs.readFileSync(aPath, "utf8")).toBe(before);
+  });
+
   it("AC-015 undo stops when the file changed after the write", async () => {
     const ctx = await setup();
     const aPath = path.join(ctx.ws, "notes/a.md");

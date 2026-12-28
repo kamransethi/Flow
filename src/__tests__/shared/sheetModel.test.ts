@@ -221,4 +221,39 @@ describe("spec 231 sheet model", () => {
     expect(lines[2]).toContain("Alpha,Blocked,1,,Unassigned");
     expect(rows[0].values.owner).toBe("");
   });
+
+  it("neutralizes spreadsheet formulas in exported snapshot cells", () => {
+    const rows = [
+      row(
+        "a.md",
+        { status: "Blocked", owner: "@mal", priority: 1 },
+        { title: "=SUM(A1:A2)" },
+      ),
+    ];
+    const cols = columns(rows);
+    const snapshot: SheetSnapshot = {
+      columns: cols,
+      rows,
+      me: null,
+      generatedAt: "2026-12-27T00:00:00.000Z",
+    };
+    const { csv } = buildSheetSnapshotCsv(snapshot, rows, cols);
+    expect(csv).toContain("'=SUM(A1:A2)");
+    expect(csv).toContain("'@mal");
+  });
+
+  it("keeps Status as the fixed-option string column even with mixed data", () => {
+    const cols = columns([
+      row("a.md", { status: 42 }),
+      row("b.md", { status: "Blocked" }),
+    ]);
+    const status = cols.find((c) => c.key === "status");
+    expect(status?.kind).toBe("string");
+    expect(status?.options).toEqual([
+      "Not started",
+      "In progress",
+      "Blocked",
+      "Done",
+    ]);
+  });
 });

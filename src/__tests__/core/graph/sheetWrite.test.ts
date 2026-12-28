@@ -106,6 +106,55 @@ describe("spec 231 surgical sheet writer", () => {
     expect(changed2[1]).toMatch(/^\+owner: '?\[\[Bob\]\]'?/);
   });
 
+  it("edits capitalized frontmatter keys in place without adding a duplicate", () => {
+    const { ws, file, rel } = tempNote(
+      '---\nStatus: In progress\r\nPriority: 3\r\nOwner: "[[Alice]]"\r\n---\r\n\r\n# Task\r\n',
+    );
+    const mtime = fs.statSync(file).mtimeMs;
+    const status = writeSheetProperty(ws, {
+      notePath: rel,
+      key: "status",
+      value: "Done",
+      kind: "string",
+      options: ["Not started", "In progress", "Blocked", "Done"],
+      expectedMtime: mtime,
+    });
+    expect(status.ok).toBe(true);
+    const afterStatus = fs.readFileSync(file, "utf8");
+    expect(afterStatus).toContain("Status: Done");
+    expect((afterStatus.match(/^status:/gim) ?? []).length).toBe(1);
+
+    git(ws, "add", ".");
+    git(ws, "commit", "-q", "-m", "status");
+    const priority = writeSheetProperty(ws, {
+      notePath: rel,
+      key: "priority",
+      value: 9,
+      kind: "number",
+      expectedMtime: fs.statSync(file).mtimeMs,
+    });
+    expect(priority.ok).toBe(true);
+    const afterPriority = fs.readFileSync(file, "utf8");
+    expect(afterPriority).toContain("Priority: 9");
+    expect((afterPriority.match(/^priority:/gim) ?? []).length).toBe(1);
+    expect(afterPriority).toContain('Owner: "[[Alice]]"');
+  });
+
+  it("requires an mtime guard and never writes with a missing/zero mtime", () => {
+    const { ws, file, rel, content } = tempNote();
+    for (const expectedMtime of [0, Number.NaN, -1]) {
+      const result = writeSheetProperty(ws, {
+        notePath: rel,
+        key: "priority",
+        value: 7,
+        kind: "number",
+        expectedMtime,
+      });
+      expect(result).toMatchObject({ ok: false, conflict: true });
+      expect(fs.readFileSync(file, "utf8")).toBe(content);
+    }
+  });
+
   it("AC-013 rejects wrong kind and disallowed option without changing bytes", () => {
     const { ws, file, rel } = tempNote();
     const before = fs.readFileSync(file, "utf8");
@@ -170,11 +219,12 @@ describe("spec 231 surgical sheet writer", () => {
     });
     expect(result.ok).toBe(true);
     expect(git(ws, "diff", "--", rel)).not.toBe("");
+    expect(result.mtimeMs).toBeGreaterThan(0);
     const restored = restoreSheetBytes(
       ws,
       rel,
       result.previousContent ?? "",
-      result.mtimeMs,
+      result.mtimeMs ?? 0,
     );
     expect(restored.ok).toBe(true);
     expect(fs.readFileSync(file, "utf8")).toBe(content);
@@ -196,6 +246,7 @@ describe("spec 231 surgical sheet writer", () => {
       value: "Done",
       kind: "string",
       options: ["Not started", "In progress", "Blocked", "Done"],
+      expectedMtime: fs.statSync(path.join(ws, "bad.md")).mtimeMs,
     });
     expect(malformed.ok).toBe(false);
     expect(fs.readFileSync(path.join(ws, "bad.md"), "utf8")).toBe(before);
@@ -204,6 +255,7 @@ describe("spec 231 surgical sheet writer", () => {
       key: "status",
       value: "Done",
       kind: "string",
+      expectedMtime: 1,
     });
     expect(escaped.ok).toBe(false);
   });

@@ -877,6 +877,16 @@ test.describe("Flow Sheets — polish, accessibility, themes and performance", (
       430,
     );
 
+    await page.locator(".sheet-presets button", { hasText: "Blocked" }).focus();
+    await page.keyboard.press("Enter");
+    await expect(
+      page.locator(".sheet-presets button", { hasText: "Blocked" }),
+    ).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator(".sheet-panel-body")).toHaveAttribute(
+      "data-sheet-row-count",
+      "1",
+    );
+
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - window.innerWidth,
     );

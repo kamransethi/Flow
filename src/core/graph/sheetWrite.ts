@@ -9,6 +9,7 @@ import { editFrontmatterField } from "../../shared/frontmatterUtils";
 import type { SheetColumn } from "../../shared/payloads/sheetPayloads";
 import type { GraphPropertyValue } from "../../shared/propertyTypes";
 import { validateSheetValue } from "../../shared/sheetModel";
+import { parseFrontmatterKeyLine } from "./frontmatterKeys";
 import { updateNoteContent } from "./noteContent";
 import { resolveNoteInsideWorkspace } from "./writeTools";
 
@@ -18,7 +19,7 @@ export interface SheetPropertyWriteInput {
   value: GraphPropertyValue;
   kind: SheetColumn["kind"];
   options?: readonly string[];
-  expectedMtime?: number;
+  expectedMtime: number;
 }
 
 export interface SheetPropertyWriteResult {
@@ -53,6 +54,19 @@ function splitBom(source: string): { bom: string; rest: string } {
     : { bom: "", rest: source };
 }
 
+/** Existing top-level key spelling, so capitalized frontmatter edits in place. */
+function existingKeySpelling(source: string, key: string): string {
+  const lines = source.split(/\r?\n/);
+  if (lines[0]?.trim() !== "---") return key;
+  const wanted = key.toLowerCase();
+  for (let i = 1; i < lines.length; i++) {
+    if (lines[i].trim() === "---") break;
+    const parsed = parseFrontmatterKeyLine(lines[i]);
+    if (parsed && parsed.key === wanted) return parsed.rawKey;
+  }
+  return key;
+}
+
 export function writeSheetProperty(
   workspacePath: string,
   input: SheetPropertyWriteInput,
@@ -60,6 +74,9 @@ export function writeSheetProperty(
   const validated = validateSheetValue(input.kind, input.options, input.value);
   if (!validated.ok) {
     return { ok: false, invalid: true, reason: validated.reason };
+  }
+  if (!Number.isFinite(input.expectedMtime) || input.expectedMtime <= 0) {
+    return { ok: false, conflict: true, reason: SHEET_CONFLICT_REASON };
   }
   if (!input.key.trim() || /[:\r\n]/.test(input.key)) {
     return {
@@ -91,16 +108,13 @@ export function writeSheetProperty(
     };
   }
 
-  if (
-    input.expectedMtime !== undefined &&
-    Number.isFinite(input.expectedMtime) &&
-    mtimeMs !== input.expectedMtime
-  ) {
+  if (mtimeMs !== input.expectedMtime) {
     return { ok: false, conflict: true, reason: SHEET_CONFLICT_REASON };
   }
 
   const { bom, rest } = splitBom(source);
-  const edited = editFrontmatterField(rest, input.key, validated.value);
+  const targetKey = existingKeySpelling(rest, input.key);
+  const edited = editFrontmatterField(rest, targetKey, validated.value);
   if (!edited.ok) {
     return {
       ok: false,
@@ -150,8 +164,11 @@ export function restoreSheetBytes(
   workspacePath: string,
   file: string,
   content: string,
-  expectedMtime?: number,
+  expectedMtime: number,
 ): SheetPropertyWriteResult {
+  if (!Number.isFinite(expectedMtime) || expectedMtime <= 0) {
+    return { ok: false, conflict: true, reason: SHEET_CONFLICT_REASON };
+  }
   let abs: string;
   try {
     abs = resolveNoteInsideWorkspace(workspacePath, file, "notePath");
@@ -167,7 +184,7 @@ export function restoreSheetBytes(
       {
         file: relativePath(workspacePath, abs),
         content,
-        ...(expectedMtime !== undefined ? { expectedMtime } : {}),
+        expectedMtime,
       },
       {},
     );

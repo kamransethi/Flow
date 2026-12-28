@@ -305,7 +305,9 @@ export function SheetApp({ wasmUri, theme }: Props) {
     if (!wrap || !model) return;
     const onPointerUp = (event: PointerEvent) => {
       const target = event.target as Element | null;
-      if (target?.closest?.("[data-sheet-cell-editor]")) return;
+      if (!target) return;
+      if (target.closest("[data-sheet-cell-editor]")) return;
+      if (!target.closest(".ic-worksheet-sheet-container")) return;
       openNoteAtSelection();
     };
     wrap.addEventListener("pointerup", onPointerUp);
@@ -317,6 +319,11 @@ export function SheetApp({ wasmUri, theme }: Props) {
     const onKeyDown = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement | null;
       if (target?.closest?.("[data-sheet-cell-editor]")) return;
+      if (
+        target?.closest?.("button, select, input, textarea, a, [role='button']")
+      ) {
+        return;
+      }
       const view = model.getSelectedView();
       if (view.row < 2 || view.column < 1) return;
       const row = rows[view.row - 2];

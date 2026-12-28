@@ -8,9 +8,9 @@
 | Check | Files / command | Result |
 | --- | --- | --- |
 | Typed properties, schema bump, legacy marker, unparseable marker, typed queries, property_key provenance/index, SQL+JSON round-trip | `npm test -- src/__tests__/core/graph/sheetTypedProperties.test.ts` | 7 passed |
-| Surgical typed writer, one-line real Git diff, BOM/EOL/comments preserved, invalid kind/option, stale mtime conflict, exact-byte undo, malformed/escape refusal | `npm test -- src/__tests__/core/graph/sheetWrite.test.ts` | 5 passed |
-| Shared sheet model: columns, six presets, identity matching, typed sort, validation, labelled snapshot CSV | `npm test -- src/__tests__/shared/sheetModel.test.ts` | 8 passed |
-| Host controller: snapshot, derived/title rejection, mixed bulk summary, conflict/error/invalid counts, index refresh, undo conflict, export seam, open-note validation | `npm test -- src/__tests__/editor/handlers/sheetHandler.test.ts` | 7 passed |
+| Surgical typed writer, one-line real Git diff, BOM/EOL/comments preserved, capitalized-key in-place edit, required mtime guard, invalid kind/option, stale mtime conflict, exact-byte undo, malformed/escape refusal | `npm test -- src/__tests__/core/graph/sheetWrite.test.ts` | 7 passed |
+| Shared sheet model: columns, fixed Status options, six presets, identity matching, typed sort, validation, labelled snapshot CSV incl formula neutralization | `npm test -- src/__tests__/shared/sheetModel.test.ts` | 10 passed |
+| Host controller: snapshot, derived/title rejection, mixed bulk summary, missing-mtime refusal, conflict/error/invalid counts, index refresh, undo conflict, export seam, open-note validation | `npm test -- src/__tests__/editor/handlers/sheetHandler.test.ts` | 8 passed |
 | Identity setting registry/parity and Use Git name routing | `npm test -- src/__tests__/editor/handlers/settings/sheetIdentity.test.ts src/__tests__/editor/handlers/settings/reviewCommentAuthor.test.ts src/__tests__/webview/settings/settingsPageDefs.test.ts src/__tests__/config/settingsRegistry.test.ts` | passed |
 | Existing graph/flow suite regression | `npm test -- src/__tests__/core/graph src/__tests__/features/flow/database.test.ts src/__tests__/features/flow/graphJsonCodec.test.ts src/__tests__/features/flow/indexer.comprehensive.test.ts src/__tests__/features/flow/indexerTags.test.ts src/__tests__/features/flow/indexer.pipeline.test.ts` | 418 passed |
 | Real `@ironcalc/workbook` panel: typed cells, columns, freeze, widths, formula CF, non-colour cues, presets, identity unresolved default, sort regeneration, Title open-note, read-only derived/no row delete, overlay apply/invalid revert, conflict reload, undo/export messages, light/dark, accessibility/narrow, 10k | `npx playwright test src/__tests__/playwright/sheet-panel.spec.ts` | 12 passed |
@@ -43,6 +43,16 @@ The Playwright AC-006 test asserts row count 10,000, header/columns, typed cells
 - [x] Light/dark themes and shared Flow chrome/status bar: asserted in Playwright; theme tokens drive IronCalc palette and CF fills.
 - [x] Narrow split layout (420×800): presets/sort/actions remain visible/wrapped; overlay clamps inside the grid viewport; no horizontal page overflow; test asserts overlay bounds and dialog copy.
 - [x] In-panel help explains ephemeral sheet, source-of-truth rule, read-only cells, title open, conflicts/invalid revert/undo, labelled snapshot export, identity and ownership rules.
+
+## Independent review resolutions
+
+`review.md` records the bounded fresh review of the first implementation commit. Resolved before gate:
+
+- **High** — capitalized frontmatter keys (`Status:`, `Priority:`, `Owner:`) now edit the existing key line in place via case-insensitive key lookup instead of appending a duplicate lowercase key; regression test added.
+- **High** — a missing/non-finite/zero `expectedMtime` is now rejected as a conflict stop instead of skipping the guard; controller payload validation and writer/restore both enforce it; tests added.
+- **Medium** — grid Enter/F2 shortcut is scoped away from toolbar buttons/selects/inputs so Enter still activates focused controls; Playwright keyboard test covers it.
+- **Low fixes** — read-only text cells starting `=` render as text (leading apostrophe); snapshot CSV neutralizes formula-leading cells; Title pointer-up ignores non-cell/scrollbar clicks; `cellsUpdated` counts changed writes only; Status remains the fixed-option string column even with mixed data; frontmatter key parsing handles quoted keys/colons and comment lines.
+- **Deferred (low, rationale)** — host snapshot still uses synchronous `statSync` per note; the 10k cost was measured in the harness not on 10k on-disk files (acceptable for MVP; profile before async paging). Rejected derived/data read-only attempts are reported as invalid reverts in the summary (conservative; no bytes written). Multi-line raw YAML text is trimmed per line rather than byte-exact source (typed value remains exact).
 
 ## Notes / residual risk
 

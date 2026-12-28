@@ -219,6 +219,7 @@ export function createSheetPanelController(
     const conflictedNotes = new Set<string>();
     const written = new Map<string, UndoFile>();
     const touchedFiles: string[] = [];
+    let cellsUpdated = 0;
 
     for (const change of changes) {
       const column = columnForKey(columns, change.key);
@@ -245,10 +246,8 @@ export function createSheetPanelController(
         continue;
       }
       const expectedMtime = currentExpected.has(change.notePath)
-        ? currentExpected.get(change.notePath)
-        : change.expectedMtime > 0
-          ? change.expectedMtime
-          : undefined;
+        ? currentExpected.get(change.notePath)!
+        : change.expectedMtime;
       const outcome = writeSheetProperty(deps.workspacePath, {
         notePath: change.notePath,
         key: column.key,
@@ -259,6 +258,7 @@ export function createSheetPanelController(
       });
       if (outcome.ok) {
         if (outcome.changed) {
+          cellsUpdated++;
           if (!written.has(change.notePath)) {
             written.set(change.notePath, {
               file: change.notePath,
@@ -319,7 +319,7 @@ export function createSheetPanelController(
     }
     const counts = {
       notesChanged: written.size,
-      cellsUpdated: results.filter((r) => r.ok).length,
+      cellsUpdated,
       invalidValuesReverted: results.filter((r) => r.invalid).length,
       conflictsStopped: results.filter((r) => r.conflict).length,
       errors: results.filter((r) => r.error).length,

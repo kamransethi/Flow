@@ -218,11 +218,8 @@ export function buildSheetColumns(rows: readonly SheetRow[]): SheetColumn[] {
         width: columnWidth(def.label, "derived"),
       };
     }
-    const discoveredKind =
-      def.key === "priority" || def.key === "due" || def.key === "blocked_by"
-        ? (kindFor(def.key) ?? def.fallbackKind)
-        : (kindFor(def.key) ?? def.fallbackKind);
-    const kind = discoveredKind === "null" ? def.fallbackKind : discoveredKind;
+    const inferred = def.key === "blocked_by" ? kindFor(def.key) : null;
+    const kind = inferred && inferred !== "null" ? inferred : def.fallbackKind;
     return {
       key: def.key,
       label: def.label,
@@ -567,6 +564,10 @@ function csvEscape(value: string): string {
   return /[",\r\n]/.test(value) ? `"${value.replace(/"/g, '""')}"` : value;
 }
 
+function safeCsvCell(value: string): string {
+  return /^[=+\-@\t\r]/.test(value) ? `'${value}` : value;
+}
+
 /** Labelled snapshot CSV: first line states it is not the source of truth. */
 export function buildSheetSnapshotCsv(
   snapshot: SheetSnapshot,
@@ -580,7 +581,9 @@ export function buildSheetSnapshotCsv(
   ];
   for (const row of rows) {
     lines.push(
-      columns.map((column) => csvEscape(sheetCellText(column, row))).join(","),
+      columns
+        .map((column) => csvEscape(safeCsvCell(sheetCellText(column, row))))
+        .join(","),
     );
   }
   return {

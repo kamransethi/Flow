@@ -40,8 +40,12 @@ function isNumericInput(value: unknown): boolean {
   return typeof value === "number" && Number.isFinite(value);
 }
 
+function safeTextInput(value: string): string {
+  return value.startsWith("=") ? `'${value}` : value;
+}
+
 function cellInputFor(column: SheetColumn, row: SheetRow): string {
-  if (column.key === "title") return row.title;
+  if (column.key === "title") return safeTextInput(row.title);
   if (column.key === "links") return String(row.linkCount);
   const raw = row.values[column.key];
   if (column.key === "due" && typeof raw === "string") {
@@ -54,7 +58,7 @@ function cellInputFor(column: SheetColumn, row: SheetRow): string {
   }
   if (typeof raw === "boolean") return raw ? "TRUE" : "FALSE";
   if (isNumericInput(raw)) return String(raw);
-  return sheetCellText(column, row);
+  return safeTextInput(sheetCellText(column, row));
 }
 
 function styleCell(
