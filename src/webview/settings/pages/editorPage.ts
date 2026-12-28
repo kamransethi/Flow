@@ -303,6 +303,28 @@ export const editorPage: PageDef = {
       ],
     },
     {
+      title: "Flow Sheets",
+      items: [
+        {
+          key: "sheet.identity",
+          label: "Sheet identity",
+          description:
+            "Your name for the Mine and Needs my decision presets. Leave empty to open on Team.",
+          type: "text",
+          placeholder: "e.g. Dana",
+        },
+        {
+          key: "sheet.identity.useGitName",
+          label: "Use Git name",
+          description:
+            "Fill the sheet identity from git config user.name in this workspace.",
+          type: "action",
+          actionLabel: "Use Git name",
+          actionType: MessageType.SETTINGS_USE_GIT_NAME,
+        },
+      ],
+    },
+    {
       title: "PDF viewer",
       items: [
         {

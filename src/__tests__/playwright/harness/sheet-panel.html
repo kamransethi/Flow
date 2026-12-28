@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en" data-theme="light" data-theme-preset="flow" data-flow-mode="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Flow Sheets Harness</title>
+    <link rel="stylesheet" href="./_css/webview.css" />
+    <link rel="stylesheet" href="./_css/sheet-panel.css" />
+    <style>
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        height: 100%;
+        overflow: hidden;
+      }
+    </style>
+    <script>
+      window.FLOW_SHEET_HARNESS = true;
+      window.__sheetMessages = [];
+      window.__sheetHostSnapshot = null;
+      window.__sheetReady = false;
+
+      function makeSyntheticSnapshot(count, me) {
+        const columns = [
+          { key: "title", label: "Title", kind: "derived", editable: false, derived: true, width: 240 },
+          { key: "status", label: "Status", kind: "string", editable: true, derived: false, options: ["Not started", "In progress", "Blocked", "Done"], width: 120 },
+          { key: "priority", label: "Priority", kind: "number", editable: true, derived: false, width: 96 },
+          { key: "due", label: "Due", kind: "date", editable: true, derived: false, width: 118 },
+          { key: "owner", label: "Owner", kind: "string", editable: true, derived: false, width: 140 },
+          { key: "blocked_by", label: "Blocked by", kind: "string", editable: true, derived: false, width: 170 },
+          { key: "links", label: "Links", kind: "derived", editable: false, derived: true, width: 72 },
+          { key: "decision_owner", label: "Decision owner", kind: "string", editable: true, derived: false, width: 160 },
+          { key: "done", label: "Done", kind: "boolean", editable: true, derived: false, width: 84 },
+          { key: "estimate", label: "Estimate", kind: "number", editable: true, derived: false, width: 90 },
+          { key: "reviewers", label: "Reviewers", kind: "array", editable: false, derived: false, width: 170 },
+          { key: "tags", label: "Tags", kind: "array", editable: false, derived: false, width: 170 }
+        ];
+        const statuses = ["Blocked", "In progress", "Done", "Not started"];
+        const now = new Date();
+        const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
+        const iso = (d) => {
+          const p = (n) => String(n).padStart(2, "0");
+          return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+        };
+        const rows = [];
+        for (let i = 0; i < count; i++) {
+          const mod5 = i % 5;
+          const owner = mod5 === 0 ? "" : mod5 === 1 ? "[[Alice]]" : `[[Person ${i % 40}]]`;
+          const dueDate = new Date(monday);
+          dueDate.setDate(monday.getDate() + (i % 7));
+          const due = i < 2000 ? iso(dueDate) : "2027-01-15";
+          rows.push({
+            path: `notes/note-${String(i).padStart(5, "0")}.md`,
+            title: `Note ${i + 1}`,
+            mtimeMs: 1700000000000 + i,
+            values: {
+              status: statuses[i % 4],
+              priority: (i % 5) + 1,
+              due,
+              owner,
+              blocked_by: i % 4 === 0 ? ["[[Note 1]]"] : [],
+              decision_owner: i % 10 === 2 ? "[[Alice]]" : "[[Person 7]]",
+              done: i % 4 === 2,
+              estimate: i % 9,
+              reviewers: i % 3 === 0 ? ["[[Bob]]"] : ["[[Alice]]", "[[Bob]]"],
+              tags: ["work", `team-${i % 5}`]
+            },
+            linkCount: i % 6
+          });
+        }
+        return {
+          columns,
+          rows,
+          me: me === undefined ? "alice" : me,
+          generatedAt: new Date().toISOString()
+        };
+      }
+      window.makeSyntheticSnapshot = makeSyntheticSnapshot;
+
+      function dispatchHost(message) {
+        window.dispatchEvent(new MessageEvent("message", { data: message }));
+      }
+      window.dispatchHost = dispatchHost;
+
+      window.acquireVsCodeApi = function () {
+        return {
+          postMessage(msg) {
+            window.__sheetMessages.push(msg);
+            if (msg.type === "sheetReady" || msg.type === "sheetReload") {
+              const snapshot =
+                window.__sheetHostSnapshot ||
+                window.__sheetInitialSnapshot ||
+                makeSyntheticSnapshot(window.__sheetSyntheticCount || 6);
+              window.__sheetHostSnapshot = snapshot;
+              window.__sheetReady = true;
+              setTimeout(() => dispatchHost(Object.assign({ type: "sheetSnapshot" }, snapshot)), 0);
+            }
+            if (msg.type === "sheetApply") {
+              window.__lastApply = msg;
+            }
+            if (msg.type === "sheetUndo") {
+              window.__lastUndo = msg;
+            }
+            if (msg.type === "sheetExportSnapshot") {
+              window.__lastExport = msg;
+            }
+            if (msg.type === "sheetOpenNote") {
+              window.__lastOpenNote = msg;
+            }
+          }
+        };
+      };
+
+      window.sheetHarness = {
+        getMessages() {
+          return window.__sheetMessages;
+        },
+        getLast(type) {
+          const matches = window.__sheetMessages.filter((m) => m.type === type);
+          return matches.length ? matches[matches.length - 1] : null;
+        },
+        reset() {
+          window.__sheetMessages = [];
+          window.__lastApply = null;
+          window.__lastUndo = null;
+          window.__lastExport = null;
+          window.__lastOpenNote = null;
+        },
+        setSnapshot(snapshot) {
+          window.__sheetHostSnapshot = snapshot;
+        },
+        dispatch(message) {
+          dispatchHost(message);
+        },
+        getModel() {
+          return window.__flowSheetModel || null;
+        },
+        getBuildMs() {
+          return window.__flowSheetBuildMs || 0;
+        },
+        isModelReady() {
+          return !!window.__flowSheetModel;
+        },
+        isReady() {
+          return !!document.querySelector(".sheet-grid-wrap .ic-widget");
+        }
+      };
+
+      if (!window.FLOW_WASM_URI) {
+        window.FLOW_WASM_URI = "ironcalc_bg.wasm";
+      }
+      if (!window.FLOW_SHEETS_INIT) {
+        const params = new URLSearchParams(window.location.search);
+        const theme = params.get("theme") === "dark" ? "dark" : "light";
+        window.FLOW_SHEETS_INIT = { title: "Flow Sheets", theme };
+      }
+    </script>
+  </head>
+  <body data-theme="light" data-theme-preset="flow" data-flow-mode="light">
+    <div id="root"></div>
+    <script src="sheet-panel-harness.js"></script>
+  </body>
+</html>

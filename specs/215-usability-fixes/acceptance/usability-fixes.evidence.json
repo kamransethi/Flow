@@ -2,7 +2,7 @@
   "version": 2,
   "checklist": "specs/215-usability-fixes/acceptance/usability-fixes.md",
   "spec": "specs/215-usability-fixes/spec.md",
-  "verifiedAt": "2026-12-24T13:55:04.355Z",
+  "verifiedAt": "2026-12-28T04:53:23.479Z",
   "items": {
     "wide-page-margins": {
       "check": "npx playwright test src/__tests__/playwright/usability-fixes.spec.ts",
@@ -13,8 +13,8 @@
       "surfaceHashes": {
         "src/webview/utils/pageMargins.ts": "22a5737e620bf727f75d0ce0706fc84d9656a60070f93fe1323c25ec627052ee",
         "src/webview/editorChrome.css": "d0bc11f81eee4000b2d3f5e8f73345a67edfc3f50f6f0780245dfc4eb85c0b1d",
-        "src/config/settingsRegistry.ts": "6301178af60810e555602f1f9541401496720d7cdb1717a76df663bfdb4e4a58",
-        "src/webview/settings/pages/editorPage.ts": "463b828ba739f7f7c45597368268c13b1f07aee2ce0c8db8b12c71e04a779f67"
+        "src/config/settingsRegistry.ts": "c57bb312722901ed58274182fda9f0fa3d4d021f0b207d8eef1d99fa66887a4a",
+        "src/webview/settings/pages/editorPage.ts": "05e48b87835b3bd7b2cb1d0f7c5d799fb5e0bd8757bfa20e3c1626dae7bcbca5"
       },
       "required": [
         "Wide page margins: `.editor-paper` gets `data-page-margins=\"wide\"` and 96px side / 64px top and bottom padding when the page is wider than the threshold",
@@ -25,7 +25,7 @@
     "diagram-viewer": {
       "check": "npx playwright test src/__tests__/playwright/diagram-viewer.spec.ts",
       "screenshot": "specs/215-usability-fixes/acceptance/usability-fixes/diagram-viewer.png",
-      "sha256": "e84b81b05af63fd7252e6cb959d8728de8f6a2d916ac95dcbf0a17bc5d187c4a",
+      "sha256": "c0645a20da338a251aead5c1ccd05a26e2047f0aa636e144d250dbbcd08e7355",
       "change": "Viewer gets native scrollbars, zoom/fit controls and an Edit source pane with Cancel and Apply to note",
       "surface": "src/webview/diagram-viewer-panel/diagramViewerApp.ts`, `src/webview/diagram-viewer-panel/diagram-viewer.css`, `src/editor/diagramViewerPanel.ts",
       "surfaceHashes": {
@@ -48,7 +48,7 @@
     "card-placeholder": {
       "check": "npx playwright test src/__tests__/playwright/usability-fixes.spec.ts",
       "screenshot": "specs/215-usability-fixes/acceptance/usability-fixes/card-placeholder.png",
-      "sha256": "d5ed7fbd6daa61320d80e3d00d017f9b174b08f5dc8385754c1e3238bac5c87d",
+      "sha256": "b030b110e79a874f787448f24e867f741fd960c6f40414669d1b5d94a4227ff6",
       "change": "Only paragraph and heading textblocks receive the placeholder class, so cards never show “Type / for blocks”",
       "surface": "src/webview/core/editorExtensions.ts`, `src/webview/extensions/contentRenderers/dmnRenderer.ts",
       "surfaceHashes": {

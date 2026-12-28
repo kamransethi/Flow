@@ -2,7 +2,7 @@
 
 **Spec**: [spec.md](spec.md)
 **Created**: 2026-12-27
-**Status**: Draft for approval; implementation starts only after the owner approves this plan and the decision gates in [spec.md](spec.md).
+**Status**: Approved (2026-12-27 23:24 EST) and implemented (2026-12-28); D1-D5 recommended options.
 
 ## Approach
 

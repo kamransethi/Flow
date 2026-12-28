@@ -22,7 +22,7 @@ interface IronCalcModelState {
 
 let wasmInitPromise: Promise<void> | null = null;
 
-function ensureWasmInitialised(wasmUri: string): Promise<void> {
+export function ensureWasmInitialised(wasmUri: string): Promise<void> {
   if (!wasmInitPromise) {
     wasmInitPromise = (init as unknown as (input: string) => Promise<void>)(
       wasmUri,

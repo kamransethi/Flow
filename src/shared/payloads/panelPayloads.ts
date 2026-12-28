@@ -18,6 +18,7 @@ import * as OfkCanvas from "./ofkCanvasPayloads";
 import * as FlowStatus from "./flowStatusPayloads";
 import * as CliDiagram from "./cliDiagramPayloads";
 import * as Spreadsheet from "./spreadsheetPayloads";
+import * as Sheet from "./sheetPayloads";
 import * as Modeler from "./modelerPayloads";
 import * as Excalidraw from "./excalidrawPayloads";
 
@@ -29,6 +30,7 @@ export const PANEL_MESSAGE_TYPES = {
   ...Ofk.OFK_MESSAGE_TYPES,
   ...CliDiagram.CLI_DIAGRAM_MESSAGE_TYPES,
   ...Spreadsheet.SPREADSHEET_MESSAGE_TYPES,
+  ...Sheet.SHEET_MESSAGE_TYPES,
   ...Modeler.MODELER_MESSAGE_TYPES,
   ...Excalidraw.EXCALIDRAW_MESSAGE_TYPES,
   ...DiagramViewer.DIAGRAM_VIEWER_MESSAGE_TYPES,
@@ -42,6 +44,7 @@ export type PanelToHostPayloads = FlowStatus.FlowStatusWebviewToHostPayloads &
   Ofk.OfkWebviewToHostPayloads &
   CliDiagram.CliDiagramWebviewToHostPayloads &
   Spreadsheet.SpreadsheetWebviewToHostPayloads &
+  Sheet.SheetWebviewToHostPayloads &
   Modeler.ModelerWebviewToHostPayloads &
   Excalidraw.ExcalidrawWebviewToHostPayloads &
   DiagramViewer.DiagramViewerWebviewToHostPayloads &
@@ -49,6 +52,7 @@ export type PanelToHostPayloads = FlowStatus.FlowStatusWebviewToHostPayloads &
 
 export type PanelToWebviewPayloads =
   FlowStatus.FlowStatusHostToWebviewPayloads &
+    Sheet.SheetHostToWebviewPayloads &
     Skills.SkillsHostToWebviewPayloads &
     Home.HomeHostToWebviewPayloads &
     Semantic.SemanticHostToWebviewPayloads &

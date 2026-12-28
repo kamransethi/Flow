@@ -10,8 +10,9 @@ import type { GraphDatabase } from "../../core/graph/database";
 import { resolveGraphJsonPath } from "../../core/graph/storagePaths";
 import { getExtensionConfig } from "../../config/extensionConfig";
 import { flashSuccess } from "../notifications";
-import { _state } from "./flowState";
+import { _state, wikilinkDatabases } from "./flowState";
 import { fullIndex } from "./flowIndexer";
+import { openSheetPanel } from "../../editor/sheetPanel";
 import {
   getScopedProjectionContexts,
   getOpenWorkspacePaths,
@@ -265,6 +266,21 @@ export function registerCommands(context: vscode.ExtensionContext): void {
         context,
         () => getScopedProjectionContexts(),
         () => getOpenWorkspacePaths(),
+      );
+    }),
+  );
+
+  context.subscriptions.push(
+    vscode.commands.registerCommand("flow.openSheets", () => {
+      openSheetPanel(
+        context,
+        () => {
+          const ws = _state.currentWorkspacePath;
+          return (
+            _state.database ?? (ws ? (wikilinkDatabases.get(ws) ?? null) : null)
+          );
+        },
+        () => _state.currentWorkspacePath,
       );
     }),
   );

@@ -3,7 +3,7 @@
 **Spec**: `231-sheet-first`
 **Mockup**: `(manual)`
 **Created**: 2026-12-27
-**Status**: Draft (awaiting Kamran's plan approval and decision-gate answers)
+**Status**: Implemented (2026-12-28)
 **Workflow**: spec-kit
 
 ## Sections
@@ -84,7 +84,7 @@ The Knowledge Graph index currently stores every frontmatter value as one string
 
 ## Decision gates
 
-Implementation is blocked until Kamran answers each gate; the recommended option is listed first.
+Kamran approved all five recommended decisions on 2026-12-27 23:24 EST (D1 Flow-owned overlay/read-only grid, D2 sort by regenerating, D3 `people.yaml` later, D4 Title read-only opens note, D5 dedicated sheet identity setting with the git-name helper). The approved recommendations are implemented as listed below.
 
 1. **D1 - Dropdown / mapped-cell editing approach**: (recommended) Flow-owned overlay editor/dropdown for mapped cells, with the IronCalc grid read-only so derived/formula cells can never be edited and only mapped cells can write; alternative: allow native IronCalc inline edits and validate/revert from snapshot diff. The overlay also supplies per-cell capture directly.
 2. **D2 - Sort approach**: (recommended) regenerate the ephemeral sheet sorted from the typed index; alternative: read-only `SORT` formula spill view; native in-place IronCalc sort does not exist in `0.9.1`.

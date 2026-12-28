@@ -17,6 +17,11 @@ import { run, getRow, getAll, type SqlJsDatabase } from "./sqlEngine";
 import { foldTags } from "./tags";
 import { isFullTextPath } from "./graphFileTypes";
 import { allStoredHeadings, replaceStoredHeadings } from "./graphHeadings";
+import type {
+  GraphPropertyKind,
+  GraphPropertyRecord,
+  GraphPropertyValue,
+} from "../../shared/propertyTypes";
 
 /**
  * Increment this whenever the link-normalisation logic changes in a way that
@@ -39,12 +44,14 @@ import { allStoredHeadings, replaceStoredHeadings } from "./graphHeadings";
  *        before still hold those phantom links
  *   v10 — documents store frontmatter aliases; wikilink rows store their
  *        `#heading`/`#^block` fragment, display alias and embed flag
+ *   v12 — typed properties (raw/kind/value) plus malformed-frontmatter marker,
+ *        and `links.property_key` provenance with a property-key index
  *
  * Note: switching the in-process engine to sql.js (docs/adr/0003) did not bump
  * this version — link normalisation/ranking semantics are unchanged, and the
  * on-disk graph.json/search.json format is byte-for-byte identical.
  */
-export const GRAPH_SCHEMA_VERSION = 11;
+export const GRAPH_SCHEMA_VERSION = 12;
 
 // ── Row shapes returned by sql.js ────────────────────────────────────────────
 
@@ -55,6 +62,8 @@ export interface DocRow {
   hash: string;
   indexed_at: number;
   aliases?: string;
+  legacy_properties?: number;
+  frontmatter_parse?: string;
 }
 
 export interface LinkRow {
@@ -69,6 +78,32 @@ export interface LinkRow {
   line_number: number;
   context: string;
   resolved_id: number | null;
+  property_key?: string;
+}
+
+function parseTypedJson(raw: string): GraphPropertyValue {
+  try {
+    return JSON.parse(raw) as GraphPropertyValue;
+  } catch {
+    return null;
+  }
+}
+
+function legacyValueString(value: unknown): string {
+  if (typeof value === "string") return value;
+  if (
+    value === null ||
+    value === undefined ||
+    typeof value === "number" ||
+    typeof value === "boolean"
+  ) {
+    return String(value ?? "");
+  }
+  try {
+    return JSON.stringify(value);
+  } catch {
+    return String(value);
+  }
 }
 
 /** Parse a doc row's JSON alias list defensively. */
@@ -124,10 +159,16 @@ export function importGraphSnapshot(
       : data.indexed
         ? new Date(data.indexed).getTime()
         : Date.now();
+    const typed = data.typedProperties;
+    const hasTyped =
+      !!typed && typeof typed === "object" && !Array.isArray(typed);
+    const legacy = !hasTyped;
+    const frontmatterParse =
+      data.frontmatterParse === "unparseable" ? "unparseable" : "ok";
     run(
       sql,
-      `INSERT INTO documents (path, path_lower, title, title_lower, aliases, stem_lower, basename_lower, hash, indexed_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO documents (path, path_lower, title, title_lower, aliases, stem_lower, basename_lower, hash, indexed_at, legacy_properties, frontmatter_parse)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         docPath,
         docPath.toLowerCase(),
@@ -138,6 +179,8 @@ export function importGraphSnapshot(
         basenameOf(docPath),
         hash,
         indexedAt,
+        legacy ? 1 : 0,
+        frontmatterParse,
       ],
     );
     const row = getRow<{ id: number }>(sql, "SELECT last_insert_rowid() as id");
@@ -159,12 +202,39 @@ export function importGraphSnapshot(
         [row!.id, t, t.toLowerCase(), data.tagSources?.[t] ?? "inline"],
       );
     }
-    for (const [key, value] of Object.entries(data.properties ?? {})) {
-      run(sql, "INSERT INTO properties (doc_id, key, value) VALUES (?, ?, ?)", [
-        row!.id,
-        key,
-        value,
-      ]);
+    if (hasTyped && typed) {
+      const compat = data.properties ?? {};
+      for (const [key, record] of Object.entries(typed)) {
+        const stringValue = compat[key] ?? legacyValueString(record.value);
+        run(
+          sql,
+          "INSERT INTO properties (doc_id, key, value, raw, kind, typed_json) VALUES (?, ?, ?, ?, ?, ?)",
+          [
+            row!.id,
+            key,
+            stringValue,
+            record.raw ?? stringValue,
+            record.kind ?? "string",
+            JSON.stringify(record.value ?? null),
+          ],
+        );
+      }
+      for (const [key, value] of Object.entries(compat)) {
+        if (Object.prototype.hasOwnProperty.call(typed, key)) continue;
+        run(
+          sql,
+          "INSERT INTO properties (doc_id, key, value, raw, kind, typed_json) VALUES (?, ?, ?, ?, ?, ?)",
+          [row!.id, key, value, value, "legacy", JSON.stringify(value)],
+        );
+      }
+    } else {
+      for (const [key, value] of Object.entries(data.properties ?? {})) {
+        run(
+          sql,
+          "INSERT INTO properties (doc_id, key, value, raw, kind, typed_json) VALUES (?, ?, ?, ?, ?, ?)",
+          [row!.id, key, value, value, "legacy", JSON.stringify(value)],
+        );
+      }
     }
   }
 
@@ -177,8 +247,8 @@ export function importGraphSnapshot(
       const resolvedId = l.to !== null ? (idByPath.get(l.to) ?? null) : null;
       run(
         sql,
-        `INSERT INTO links (source_id, target_title, raw_target, link_type, fragment, alias, embedded, line_number, context, resolved_id)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        `INSERT INTO links (source_id, target_title, raw_target, link_type, fragment, alias, embedded, line_number, context, resolved_id, property_key)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [
           sourceId,
           l.target,
@@ -190,6 +260,7 @@ export function importGraphSnapshot(
           l.line,
           l.text,
           resolvedId,
+          l.propertyKey ?? "",
         ],
       );
     }
@@ -225,7 +296,7 @@ export function computeGraphSnapshot(
 
   const docRows = getAll<DocRow>(
     sql,
-    "SELECT id, path, title, hash, indexed_at, aliases FROM documents",
+    "SELECT id, path, title, hash, indexed_at, aliases, legacy_properties, frontmatter_parse FROM documents",
   );
   const pathById = new Map(docRows.map((d) => [d.id, d.path]));
   const headingsByDocId = allStoredHeadings(sql);
@@ -241,7 +312,7 @@ export function computeGraphSnapshot(
 
   const linkRows = getAll<LinkRow>(
     sql,
-    "SELECT id, source_id, target_title, raw_target, link_type, fragment, alias, embedded, line_number, context, resolved_id FROM links",
+    "SELECT id, source_id, target_title, raw_target, link_type, fragment, alias, embedded, line_number, context, resolved_id, property_key FROM links",
   );
   interface OutgoingEntry {
     to: string | null;
@@ -251,6 +322,7 @@ export function computeGraphSnapshot(
     fragment?: string;
     alias?: string;
     embedded?: boolean;
+    propertyKey?: string;
     text: string;
     line: number;
   }
@@ -274,6 +346,7 @@ export function computeGraphSnapshot(
       ...(l.fragment ? { fragment: l.fragment } : {}),
       ...(l.alias ? { alias: l.alias } : {}),
       ...(l.embedded ? { embedded: true } : {}),
+      ...(l.property_key ? { propertyKey: l.property_key } : {}),
       text: l.context,
       line: l.line_number,
     });
@@ -315,14 +388,27 @@ export function computeGraphSnapshot(
     tagSourcesByDocId.set(t.doc_id, sources);
   }
 
-  const propRows = getAll<{ doc_id: number; key: string; value: string }>(
-    sql,
-    "SELECT doc_id, key, value FROM properties",
-  );
+  const propRows = getAll<{
+    doc_id: number;
+    key: string;
+    value: string;
+    raw: string;
+    kind: GraphPropertyKind;
+    typed_json: string;
+  }>(sql, "SELECT doc_id, key, value, raw, kind, typed_json FROM properties");
   const propsByDocId = new Map<number, Record<string, string>>();
+  const typedByDocId = new Map<number, Record<string, GraphPropertyRecord>>();
   for (const p of propRows) {
     if (!propsByDocId.has(p.doc_id)) propsByDocId.set(p.doc_id, {});
     propsByDocId.get(p.doc_id)![p.key] = p.value;
+    if (p.kind !== "legacy") {
+      if (!typedByDocId.has(p.doc_id)) typedByDocId.set(p.doc_id, {});
+      typedByDocId.get(p.doc_id)![p.key] = {
+        raw: p.raw,
+        kind: p.kind,
+        value: parseTypedJson(p.typed_json),
+      };
+    }
   }
 
   const orphans: string[] = [];
@@ -338,6 +424,8 @@ export function computeGraphSnapshot(
     const hasLinks = outgoing.length > 0 || incoming.length > 0;
     if (!hasLinks && !tags.length) orphans.push(doc.path);
     const aliases = parseAliasesJson(doc.aliases);
+    const legacy = doc.legacy_properties === 1;
+    const typedProperties = typedByDocId.get(doc.id);
     docs[doc.path] = {
       title: doc.title,
       hash: doc.hash,
@@ -346,6 +434,12 @@ export function computeGraphSnapshot(
       tags,
       ...(tags.length ? { tagSources: tagSourcesByDocId.get(doc.id) } : {}),
       properties,
+      ...(legacy
+        ? { legacyProperties: true as const }
+        : { typedProperties: typedProperties ?? {} }),
+      ...(doc.frontmatter_parse === "unparseable"
+        ? { frontmatterParse: "unparseable" as const }
+        : {}),
       outgoing,
       incoming,
       ...(headingsByDocId.has(doc.id)

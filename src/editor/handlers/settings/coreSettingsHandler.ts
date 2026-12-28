@@ -151,7 +151,7 @@ export const coreSettingsHandlers: SettingsMessageHandlers = {
     }
     panel.webview.postMessage(buildSettingsSnapshot());
   },
-  [MessageType.SETTINGS_USE_GIT_NAME]: async (_msg, panel, _context) => {
+  [MessageType.SETTINGS_USE_GIT_NAME]: async (msg, panel, _context) => {
     const workspaceRoot = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath;
     if (!workspaceRoot) {
       void showWarningWithActions(
@@ -159,6 +159,12 @@ export const coreSettingsHandlers: SettingsMessageHandlers = {
       );
       return;
     }
+    const rawKey = typeof msg.key === "string" ? bareKey(msg.key) : "";
+    const baseKey = rawKey.endsWith(".useGitName")
+      ? rawKey.slice(0, -".useGitName".length)
+      : rawKey;
+    const targetKey =
+      baseKey === "sheet.identity" ? "sheet.identity" : "review.commentAuthor";
     const result = await readGitUserName(workspaceRoot);
     if (!result.ok) {
       void showWarningWithActions(
@@ -168,23 +174,14 @@ export const coreSettingsHandlers: SettingsMessageHandlers = {
       );
       return;
     }
-    await writeSettingAndAck(
-      "review.commentAuthor",
-      result.name,
-      SETTING_KEYS,
-      (m) => {
-        if (m.type !== MessageType.SETTINGS_UPDATE_RESULT) return undefined;
-        return postToWebview(
-          panel.webview,
-          MessageType.SETTINGS_UPDATE_RESULT,
-          {
-            key: String(m.key ?? ""),
-            ok: m.ok === true,
-            ...(typeof m.error === "string" ? { error: m.error } : {}),
-          },
-        );
-      },
-    );
+    await writeSettingAndAck(targetKey, result.name, SETTING_KEYS, (m) => {
+      if (m.type !== MessageType.SETTINGS_UPDATE_RESULT) return undefined;
+      return postToWebview(panel.webview, MessageType.SETTINGS_UPDATE_RESULT, {
+        key: String(m.key ?? ""),
+        ok: m.ok === true,
+        ...(typeof m.error === "string" ? { error: m.error } : {}),
+      });
+    });
   },
   [MessageType.UPDATE_SETTING]: async (msg, panel, _context) => {
     await writeSettingAndAck(msg.key, msg.value, SETTING_KEYS, (m) =>

@@ -90,6 +90,8 @@ export interface ExtensionConfig {
   preserveHtmlComments: boolean;
   /** Name written in new review comments; empty asks in the composer. */
   reviewCommentAuthor: string;
+  /** Identity used by Flow Sheets Mine / Needs my decision presets. */
+  sheetIdentity: string;
   collapseSoftLineBreaks: boolean;
   compressTables: boolean;
   trimBlankLines: boolean;

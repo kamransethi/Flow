@@ -5,6 +5,7 @@
  */
 
 import * as path from "path";
+import * as yaml from "js-yaml";
 import { GraphDatabase } from "./database";
 import { extractHashtags, extractTagsFromProp } from "./hashtags";
 import {
@@ -14,10 +15,18 @@ import {
   normalizeWikiLinkTarget,
 } from "./graphFileTypes";
 import type { ParsedDocument } from "./engineTypes";
+import type {
+  GraphPropertyKind,
+  GraphPropertyValue,
+} from "../../shared/propertyTypes";
+import { extractFrontmatter } from "../../shared/frontmatterUtils";
 import {
-  parseFrontmatter as parseCanonicalFrontmatter,
-  extractFrontmatter,
-} from "../../shared/frontmatterUtils";
+  buildFrontmatterKeyInfo,
+  frontmatterKeyAtLine,
+  type FrontmatterKeyInfo,
+} from "./frontmatterKeys";
+import { makePropertyRecord } from "./propertyValues";
+import { setDocumentParseMeta } from "./sheetStore";
 import { decodeHtmlEntities } from "../../shared/htmlEntities";
 import {
   extractHeadings,
@@ -180,32 +189,82 @@ export function normalizeFrontmatterTagList(values: unknown[]): string[] {
  * edge at its real line. (Reading the parsed YAML instead would miss the
  * unquoted form, which YAML parses as a nested list.)
  */
-function parseFrontmatter(content: string): {
-  properties: Array<{ key: string; value: string }>;
+type ParsedProperty = {
+  key: string;
+  value: string;
+  raw: string;
+  kind: GraphPropertyKind;
+  typedValue: GraphPropertyValue;
+};
+
+function parseFrontmatter(
+  content: string,
+  keyInfo: FrontmatterKeyInfo,
+): {
+  properties: ParsedProperty[];
   tags: string[];
   aliases: string[];
   body: string;
+  frontmatterParse?: "unparseable";
 } {
-  const properties: Array<{ key: string; value: string }> = [];
+  const properties: ParsedProperty[] = [];
   const tags: string[] = [];
   const aliases: string[] = [];
 
-  const parsed = parseCanonicalFrontmatter(content);
-  if (!parsed || Object.keys(parsed).length === 0) {
+  const extracted = extractFrontmatter(content);
+  if (!extracted) {
     return { properties, tags, aliases, body: content };
   }
 
-  // Extract body using the canonical extractor
-  const extracted = extractFrontmatter(content);
-  const body = extracted?.body ?? content;
+  let parsed: Record<string, unknown> = {};
+  if (extracted.yaml.trim() !== "") {
+    try {
+      const loaded: unknown = yaml.load(extracted.yaml);
+      if (loaded === undefined || loaded === null) {
+        parsed = {};
+      } else if (typeof loaded !== "object" || Array.isArray(loaded)) {
+        return {
+          properties,
+          tags,
+          aliases,
+          body: content,
+          frontmatterParse: "unparseable",
+        };
+      } else {
+        parsed = loaded as Record<string, unknown>;
+      }
+    } catch {
+      return {
+        properties,
+        tags,
+        aliases,
+        body: content,
+        frontmatterParse: "unparseable",
+      };
+    }
+  }
+
+  if (Object.keys(parsed).length === 0) {
+    return { properties, tags, aliases, body: content };
+  }
+
+  const body = extracted.body ?? content;
 
   for (const [key, value] of Object.entries(parsed)) {
     const lowerKey = key.toLowerCase();
+    const raw = keyInfo.rawByKey.get(lowerKey) ?? String(value ?? "");
+    const record = makePropertyRecord(value, raw);
+    const typed: ParsedProperty = {
+      key: lowerKey,
+      value: String(value ?? ""),
+      raw: record.raw,
+      kind: record.kind,
+      typedValue: record.value,
+    };
 
     // System properties (_key) are stored but skipped from user-visible properties.
     if (lowerKey.startsWith("_")) {
-      const rawValue = String(value ?? "");
-      properties.push({ key: lowerKey, value: rawValue });
+      properties.push(typed);
       continue;
     }
 
@@ -219,7 +278,7 @@ function parseFrontmatter(content: string): {
       } else if (typeof value === "string" && value.trim()) {
         aliases.push(value.trim());
       }
-      properties.push({ key: lowerKey, value: String(value ?? "") });
+      properties.push(typed);
       continue;
     }
 
@@ -239,8 +298,7 @@ function parseFrontmatter(content: string): {
         }
       }
     } else {
-      const rawValue = String(value ?? "");
-      properties.push({ key: lowerKey, value: rawValue });
+      properties.push(typed);
     }
   }
 
@@ -291,7 +349,14 @@ export function parseMarkdownFile(
   // CRLF files: `.` in the line regexes doesn't match `\r`, so `# Title\r`
   // had no title and `[a]: ./x.md\r` no reference definition.
   content = content.replace(/\r\n?/g, "\n");
-  const { properties, tags: fmTags, aliases, body } = parseFrontmatter(content);
+  const keyInfo = buildFrontmatterKeyInfo(content);
+  const {
+    properties,
+    tags: fmTags,
+    aliases,
+    body,
+    frontmatterParse,
+  } = parseFrontmatter(content, keyInfo);
 
   // Extract title: frontmatter title → first H1 → filename
   let title = "";
@@ -345,6 +410,7 @@ export function parseMarkdownFile(
         line.slice(start, end).trim() +
         (end < line.length ? "..." : "");
 
+      const propertyKey = frontmatterKeyAtLine(keyInfo, i + 1);
       links.push({
         target: normalizedTarget,
         rawTarget: normalizedTarget,
@@ -352,6 +418,7 @@ export function parseMarkdownFile(
         ...(parts.fragment ? { fragment: parts.fragment } : {}),
         ...(parts.alias ? { alias: parts.alias } : {}),
         ...(match[0].startsWith("!") ? { embedded: true } : {}),
+        ...(propertyKey ? { propertyKey } : {}),
         lineNumber: i + 1,
         context,
       });
@@ -475,6 +542,7 @@ export function parseMarkdownFile(
     links,
     tags: dedupedTags,
     properties,
+    ...(frontmatterParse ? { frontmatterParse } : {}),
     bodyText: maskObsidianComments(body),
     headings: toStoredHeadings(extractHeadings(content)),
     blocks: extractBlockDefs(content).map((b) => b.id),
@@ -560,6 +628,7 @@ export function storeDocumentData(
       link.fragment ?? "",
       link.alias ?? "",
       link.embedded === true,
+      link.propertyKey ?? "",
     );
   }
   for (const tag of parsed.tags) {
@@ -567,8 +636,21 @@ export function storeDocumentData(
   }
   if (includeProperties) {
     for (const prop of parsed.properties) {
-      db.insertProperty(docId, prop.key, prop.value);
+      db.insertProperty(
+        docId,
+        prop.key,
+        prop.value,
+        prop.raw,
+        prop.kind,
+        prop.typedValue,
+      );
     }
+    setDocumentParseMeta(
+      db,
+      docId,
+      false,
+      parsed.frontmatterParse === "unparseable" ? "unparseable" : "ok",
+    );
   }
   db.replaceHeadings(docId, parsed.headings);
   db.replaceBlocks(docId, parsed.blocks);

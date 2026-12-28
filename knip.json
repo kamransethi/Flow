@@ -14,6 +14,7 @@
     "src/webview/form-panel/index.tsx!",
     "src/webview/excalidraw-panel/index.tsx!",
     "src/webview/spreadsheet-panel/index.tsx!",
+    "src/webview/spreadsheet-panel/sheet.tsx!",
     "src/webview/features/ofkFileEditor.ts!",
     "src/webview/cli-diagram-panel/index.ts!",
     "src/webview/pdf-panel/index.ts!",

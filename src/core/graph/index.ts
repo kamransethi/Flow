@@ -22,6 +22,15 @@ export { findDocs } from "./queries/search";
 export { getDoc } from "./queries/metadata";
 export { getVaultStats, listDocs } from "./queries/workspace";
 export {
+  comparePropertyRecords,
+  compareTypedValues,
+  filterDocPathsByProperty,
+  getPropertyKeySources,
+  getPropertyRecord,
+  matchesTypedValue,
+  sortDocPathsByProperty,
+} from "./queries/typedProperties";
+export {
   getDocLinks,
   findIssues,
   ISSUE_KINDS,

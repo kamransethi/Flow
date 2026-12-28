@@ -55,10 +55,51 @@ function loadRegistry() {
   }
 
   const arrayLiteral = source.slice(arrayStart, arrayEnd + 1);
+  // Resolve spread imports (`...SHEET_SETTINGS`) from other config modules.
+  const spreadNames = [...arrayLiteral.matchAll(/\.\.\.(\w+)/g)].map((m) => m[1]);
+  const spreadBindings = spreadNames
+    .map((name) => {
+      const importRe = new RegExp(
+        `import\\s*\\{[^}]*\\b${name}\\b[^}]*\\}\\s*from\\s*["'](\\./[^"']+)["']`,
+      );
+      const match = importRe.exec(source);
+      if (!match) return "";
+      const importPath = match[1];
+      const target = path.join(
+        ROOT,
+        "src/config",
+        importPath.endsWith(".ts") ? importPath : `${importPath}.ts`,
+      );
+      if (!fs.existsSync(target)) return "";
+      const targetSource = fs.readFileSync(target, "utf8");
+      const marker = `export const ${name}`;
+      const start = targetSource.indexOf(marker);
+      if (start === -1) return "";
+      const equals = targetSource.indexOf("=", start);
+      if (equals === -1) return "";
+      const bracket = targetSource.indexOf("[", equals);
+      if (bracket === -1) return "";
+      let depth = 0;
+      let end = -1;
+      for (let i = bracket; i < targetSource.length; i++) {
+        if (targetSource[i] === "[") depth++;
+        else if (targetSource[i] === "]") {
+          depth--;
+          if (depth === 0) {
+            end = i;
+            break;
+          }
+        }
+      }
+      if (end === -1) return "";
+      return `const ${name} = ${targetSource.slice(bracket, end + 1)};`;
+    })
+    .filter(Boolean)
+    .join("\n");
   // The entries are plain object literals (string/number/boolean/array
   // values only — no TS-specific syntax), so this evaluates as valid JS.
   // eslint-disable-next-line no-new-func
-  return new Function(`return (${arrayLiteral});`)();
+  return new Function(`${spreadBindings}\nreturn (${arrayLiteral});`)();
 }
 
 /** Build one package.json configuration-schema property from a registry entry. */

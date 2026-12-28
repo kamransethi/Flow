@@ -5,6 +5,8 @@
  * dependencies — so both processes share one definition (ADR 0003).
  */
 
+import type { GraphPropertyRecord } from "../../shared/propertyTypes";
+
 export interface GraphOutgoingLink {
   /** Resolved vault-relative path, or null when the target is unresolved. */
   to: string | null;
@@ -20,6 +22,8 @@ export interface GraphOutgoingLink {
   alias?: string;
   /** True for `![[...]]` embeds. */
   embedded?: boolean;
+  /** Frontmatter property key that produced this link (empty in body). */
+  propertyKey?: string;
   text: string;
   line: number;
 }
@@ -40,6 +44,16 @@ export interface GraphDocument {
   /** Where each tag came from. Graphs written before v8 omit it. */
   tagSources?: Record<string, "inline" | "frontmatter">;
   properties: Record<string, string>;
+  /**
+   * Raw + typed frontmatter properties (schema v12). Graphs written before
+   * v12 omit it and carry `legacyProperties: true` when loaded; legacy
+   * readers keep reading `properties` above.
+   */
+  typedProperties?: Record<string, GraphPropertyRecord>;
+  /** Explicit marker for a string-only graph loaded before the v12 reparse. */
+  legacyProperties?: true;
+  /** Set when the note has a frontmatter block whose YAML could not be parsed. */
+  frontmatterParse?: "unparseable";
   outgoing: GraphOutgoingLink[];
   incoming: GraphIncomingLink[];
   /** Markdown headings in document order (spec 172), `line` 0-based. Graphs

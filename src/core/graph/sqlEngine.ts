@@ -134,7 +134,11 @@ export function createSchema(): SqlJsDatabase {
       indexed_at INTEGER NOT NULL DEFAULT 0,
       -- 1 once the headings table holds this doc's headings (spec 172);
       -- 0 = unknown (non-Markdown, or an old graph.json without them).
-      headings_stored INTEGER NOT NULL DEFAULT 0
+      headings_stored INTEGER NOT NULL DEFAULT 0,
+      -- 1 for a graph loaded from a pre-v12 string-only properties map.
+      legacy_properties INTEGER NOT NULL DEFAULT 0,
+      -- 'unparseable' when the note's YAML frontmatter failed to parse.
+      frontmatter_parse TEXT NOT NULL DEFAULT 'ok'
     );
     CREATE INDEX idx_documents_path_lower ON documents(path_lower);
     CREATE INDEX idx_documents_title_lower ON documents(title_lower);
@@ -152,11 +156,14 @@ export function createSchema(): SqlJsDatabase {
       embedded INTEGER NOT NULL DEFAULT 0,
       line_number INTEGER NOT NULL,
       context TEXT NOT NULL,
-      resolved_id INTEGER REFERENCES documents(id) ON DELETE SET NULL
+      resolved_id INTEGER REFERENCES documents(id) ON DELETE SET NULL,
+      -- Frontmatter key that produced the link; '' for body/markdown links.
+      property_key TEXT NOT NULL DEFAULT ''
     );
     CREATE INDEX idx_links_source ON links(source_id);
     CREATE INDEX idx_links_resolved ON links(resolved_id);
     CREATE INDEX idx_links_target_title_lower ON links(target_title);
+    CREATE INDEX idx_links_property_key ON links(property_key, resolved_id);
 
     CREATE TABLE tags (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -172,7 +179,12 @@ export function createSchema(): SqlJsDatabase {
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       doc_id INTEGER NOT NULL REFERENCES documents(id) ON DELETE CASCADE,
       key TEXT NOT NULL,
-      value TEXT NOT NULL
+      -- Legacy string map value (compatibility for MCP/LM readers).
+      value TEXT NOT NULL,
+      -- Original YAML source text + typed JSON value (schema v12).
+      raw TEXT NOT NULL DEFAULT '',
+      kind TEXT NOT NULL DEFAULT 'string',
+      typed_json TEXT NOT NULL DEFAULT 'null'
     );
     CREATE INDEX idx_properties_doc ON properties(doc_id);
 

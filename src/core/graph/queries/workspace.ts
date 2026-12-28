@@ -1,5 +1,10 @@
 import type { GraphSnapshot } from "../types";
 import { docsWithTag, foldTagIndex } from "../tags";
+import {
+  getPropertyRecord,
+  matchesTypedValue,
+  sortDocPathsByProperty,
+} from "./typedProperties";
 
 /** flow_get_vault_overview; `include` adds `tagList` and/or `propertyList`. */
 export function getVaultStats(graph: GraphSnapshot, input?: unknown): unknown {
@@ -37,7 +42,14 @@ export function listDocs(graph: GraphSnapshot, input: unknown): unknown {
   const text = (v: unknown) => (typeof v === "string" ? v.trim() : "");
   const tag = text(body.tag).replace(/^#/, "") || null;
   const property = text(body.property) || null;
-  const value = text(body.value) || null;
+  const value =
+    typeof body.value === "string"
+      ? body.value.trim() || null
+      : body.value === undefined || body.value === null
+        ? null
+        : body.value;
+  const sort = text(body.sort) || null;
+  const order = text(body.order).toLowerCase() === "desc" ? "desc" : "asc";
 
   const propertyKey = (props: Record<string, string>): string | undefined => {
     if (!property) return undefined;
@@ -51,15 +63,25 @@ export function listDocs(graph: GraphSnapshot, input: unknown): unknown {
     : Object.keys(graph.documents).sort();
   if (property) {
     paths = paths.filter((p) => {
-      const props = graph.documents[p]?.properties ?? {};
+      const doc = graph.documents[p];
+      if (!doc) return false;
+      const props = doc.properties ?? {};
+      const record = getPropertyRecord(doc, property);
+      if (!record) return false;
+      if (value === null) return true;
+      // Typed documents match by real type (exact); legacy graphs keep the
+      // old case-insensitive substring behaviour.
+      if (doc.typedProperties) {
+        return matchesTypedValue(record, value);
+      }
       const key = propertyKey(props);
       const v = key === undefined ? undefined : props[key];
       return (
-        v !== undefined &&
-        (!value || v.toLowerCase().includes(value.toLowerCase()))
+        v !== undefined && v.toLowerCase().includes(String(value).toLowerCase())
       );
     });
   }
+  if (sort) paths = sortDocPathsByProperty(graph, sort, order);
 
   const results = paths.slice(offset, offset + limit).map((p) => {
     const props = graph.documents[p]?.properties ?? {};
@@ -76,7 +98,7 @@ export function listDocs(graph: GraphSnapshot, input: unknown): unknown {
     total: paths.length,
     limit,
     offset,
-    filter: { tag, property, value },
+    filter: { tag, property, value, ...(sort ? { sort, order } : {}) },
     results,
   };
 }

@@ -1,0 +1,212 @@
+/* Flow Sheets panel styles. IronCalc's stylesheet is loaded in widgets. */
+@import "../shared/layers.css";
+@import "@ironcalc/workbook/style.css" layer(widgets);
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    font-size: var(--font-size-base);
+    background-color: var(--color-bg);
+    color: var(--color-fg);
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+}
+
+@layer features {
+  #root {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  .sheet-panel-body {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .sheet-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-8);
+    padding: var(--space-8) var(--space-12);
+    border-bottom: 1px solid var(--color-border);
+    background: var(--color-bg-sidebar);
+  }
+
+  .sheet-presets,
+  .sheet-toolbar-end {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-4);
+    min-width: 0;
+  }
+
+  .sheet-sort-label {
+    font-size: var(--font-size-xs);
+    color: var(--color-fg-muted);
+  }
+
+  .sheet-sort-select {
+    min-width: 96px;
+  }
+
+  .sheet-notice,
+  .sheet-summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-8);
+    padding: var(--space-8) var(--space-12);
+    border-bottom: 1px solid var(--color-border);
+    background: var(--color-bg-subtle);
+    color: var(--color-fg);
+    font-size: var(--font-size-sm);
+  }
+
+  .sheet-issues {
+    padding: var(--space-8) var(--space-12) var(--space-8) var(--space-24);
+    border-bottom: 1px solid var(--color-border);
+    background: var(--color-danger-subtle);
+    color: var(--color-danger);
+    font-size: var(--font-size-sm);
+  }
+
+  .sheet-status-overlay {
+    padding: var(--space-16);
+  }
+
+  .sheet-grid-wrap {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .sheet-grid-wrap > div:first-child,
+  .sheet-grid-wrap .ic-widget {
+    height: 100%;
+  }
+
+  body.ic-root {
+    --typography-font-family: "Inter", "Adjusted Arial Fallback", sans-serif;
+  }
+
+  /* IronCalc ships a light palette only; follow Flow dark tokens in dark mode. */
+  [data-theme="dark"] body.ic-root {
+    --palette-common-white: var(--color-bg-raised);
+    --palette-common-black: var(--color-fg);
+    --palette-grey-50: var(--color-bg-sidebar);
+    --palette-grey-100: var(--color-hover);
+    --palette-grey-200: var(--color-bg-controls);
+    --palette-grey-300: var(--color-border);
+    --palette-grey-400: var(--color-fg-disabled);
+    --palette-grey-500: var(--color-fg-subtle);
+    --palette-grey-600: var(--color-fg-muted);
+    --palette-grey-700: var(--color-fg-muted);
+    --palette-grey-800: var(--color-fg);
+    --palette-grey-900: var(--color-fg);
+    --palette-sheet-default-text-color: var(--color-fg);
+    --palette-sheet-grid-color: var(--color-border);
+    --palette-sheet-grid-separator-color: var(--color-border);
+    --palette-sheet-header-background: var(--color-bg-sidebar);
+    --palette-sheet-header-corner-background: var(--color-bg-sidebar);
+    --palette-sheet-header-border-color: var(--color-border);
+    --palette-sheet-header-text-color: var(--color-fg);
+    --palette-sheet-header-selected-background: var(--color-selected);
+    --palette-sheet-header-selected-color: var(--color-fg);
+    --palette-sheet-header-full-selected-background: var(--color-selected);
+    --palette-sheet-header-global-selector-color: var(--color-border-strong);
+    --palette-sheet-outline-background-color: var(--color-accent-subtle);
+    --palette-sheet-outline-color: var(--color-accent);
+  }
+
+  .sheet-grid-wrap .ic-worksheet-cell-outline {
+    pointer-events: none;
+  }
+
+  /* Single ephemeral sheet: no sheet tabs or Add-sheet footer, no attribution. */
+  .sheet-grid-wrap .ic-sheet-tab-bar-container {
+    display: none;
+  }
+
+  .sheet-grid-wrap a[href*="ironcalc.com"] {
+    display: none;
+  }
+
+  .sheet-cell-editor {
+    position: absolute;
+    z-index: var(--z-popover);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-4);
+    padding: var(--space-4);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--r-sm);
+    background: var(--color-bg-raised);
+    box-shadow: var(--elev-2);
+  }
+
+  .sheet-cell-editor:focus-within {
+    outline: var(--focus-ring);
+    outline-offset: 2px;
+  }
+
+  .sheet-cell-input {
+    min-width: 120px;
+  }
+
+  .sheet-cell-error {
+    flex-basis: 100%;
+    color: var(--color-danger);
+    font-size: var(--font-size-xs);
+  }
+
+  .sheet-visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .sheet-help p {
+    margin-bottom: var(--space-12);
+    font-size: var(--font-size-sm);
+    line-height: 1.5;
+    color: var(--color-fg);
+  }
+
+  @media (max-width: 640px) {
+    .sheet-toolbar {
+      align-items: flex-start;
+    }
+
+    .sheet-toolbar-end {
+      width: 100%;
+    }
+
+    .sheet-sort-select {
+      min-width: 80px;
+    }
+  }
+}

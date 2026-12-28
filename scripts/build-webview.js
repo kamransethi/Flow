@@ -234,6 +234,7 @@ const buildOptions = {
     { in: 'src/webview/settings/settingsPanelEntry.tsx', out: 'settings' },
     { in: 'src/webview/graph-panel/graphWebview.ts', out: 'graph' },
     { in: 'src/webview/spreadsheet-panel/index.tsx', out: 'spreadsheet-panel' },
+    { in: 'src/webview/spreadsheet-panel/sheet.tsx', out: 'sheet-panel' },
     { in: 'src/webview/excalidraw-panel/index.tsx', out: 'drawing-panel' },
     { in: 'src/webview/bpmn-panel/index.tsx', out: 'bpmn-panel' },
     { in: 'src/webview/dmn-panel/index.tsx', out: 'dmn-panel' },

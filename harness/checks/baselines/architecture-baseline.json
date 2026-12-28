@@ -123,7 +123,7 @@
     "src/webview/features/image/dragDrop.ts": 1239,
     "src/webview/pdf-panel/pdfViewerApp.ts": 836,
     "src/webview/utils/pasteHandler.ts": 1039,
-    "src/core/graph/database.ts": 957
+    "src/core/graph/database.ts": 952
   },
   "eslint:no-console": {
     "src/webview/core/editorExtensions.ts": 1,

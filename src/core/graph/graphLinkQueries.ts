@@ -40,6 +40,26 @@ export function queryOutgoingLinks(
   }));
 }
 
+export function queryAllMarkdownLinks(sql: SqlJsDatabase): Array<{
+  sourcePath: string;
+  rawTarget: string;
+  lineNumber: number;
+  context: string;
+}> {
+  return getAll<LinkRow & { source_path: string }>(
+    sql,
+    `SELECT links.*, src.path as source_path
+     FROM links JOIN documents src ON links.source_id = src.id
+     WHERE links.link_type = 'markdown'
+     ORDER BY src.path ASC, links.line_number ASC`,
+  ).map((l) => ({
+    sourcePath: l.source_path,
+    rawTarget: l.raw_target,
+    lineNumber: l.line_number,
+    context: l.context,
+  }));
+}
+
 /** Every wikilink with the note it resolved to (null when unresolved). */
 export function queryAllWikilinks(sql: SqlJsDatabase): WikilinkRecord[] {
   return getAll<{

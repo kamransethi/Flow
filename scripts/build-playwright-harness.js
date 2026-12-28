@@ -333,6 +333,18 @@ const entries = [
     // WASM binary is copied separately — reference it via window.FLOW_WASM_URI
   },
   {
+    // Real Flow Sheets entry point (spec 231); CSS comes from
+    // dist/sheet-panel.css via copyWebviewCssToHarness.
+    entryPoints: [
+      path.resolve(__dirname, "../src/webview/spreadsheet-panel/sheet.tsx"),
+    ],
+    outfile: path.resolve(
+      __dirname,
+      "../src/__tests__/playwright/harness/sheet-panel-harness.js",
+    ),
+    label: "sheet-panel-harness",
+  },
+  {
     entryPoints: [
       path.resolve(
         __dirname,
@@ -603,6 +615,7 @@ function copyWebviewCssToHarness() {
     // undetected by this suite.
     ["webview.css", path.join(dist, "webview.css")],
     ["spreadsheet-panel.css", path.join(dist, "spreadsheet-panel.css")],
+    ["sheet-panel.css", path.join(dist, "sheet-panel.css")],
     ["pdf-panel.css", path.join(dist, "pdf-panel.css")],
     ["office-panel.css", path.join(dist, "office-panel.css")],
     ["diagram-viewer.css", path.join(dist, "diagram-viewer.css")],

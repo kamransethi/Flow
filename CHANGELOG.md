@@ -4,7 +4,9 @@
 
 ## [Unreleased](https://github.com/kamransethi/Flow/compare/v2026.12.2701...HEAD)
 
-_Nothing yet._
+### Added
+
+- Flow Sheets (`Flow: Open Flow Sheets`): an ephemeral IronCalc sheet generated from the knowledge-graph index with typed frontmatter properties, link property-key provenance, Team/Mine/Needs my decision/Blocked/Due this week/Unassigned presets, conditional formatting, read-only derived cells, Flow-owned mapped-cell editing with mtime conflict stops and exact-byte undo, a dedicated `flow.sheet.identity` setting with the Use Git name helper, and labelled snapshot CSV export. Notes and frontmatter remain the source of truth.
 
 ---
 

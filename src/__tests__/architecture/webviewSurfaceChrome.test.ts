@@ -53,6 +53,13 @@ const COVERED: readonly Surface[] = [
     host: "src/editor/xlsx/xlsxCustomEditor.ts",
   },
   {
+    out: "sheet-panel",
+    entry: "src/webview/spreadsheet-panel/sheet.tsx",
+    renderer: "src/webview/spreadsheet-panel/SheetApp.tsx",
+    marker: "<PanelShell",
+    host: "src/editor/sheetPanel.ts",
+  },
+  {
     out: "drawing-panel",
     entry: "src/webview/excalidraw-panel/index.tsx",
     renderer: "src/webview/excalidraw-panel/ExcalidrawApp.tsx",

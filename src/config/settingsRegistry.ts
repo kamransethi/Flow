@@ -9,6 +9,7 @@
  */
 
 import type { SettingRegistryEntry } from "./settingsRegistryTypes";
+import { SHEET_SETTINGS } from "./sheetSettings";
 
 export type { SettingRegistryEntry };
 
@@ -793,4 +794,5 @@ export const SETTINGS_REGISTRY: SettingRegistryEntry[] = [
     order: 91,
     uiVisible: false,
   },
+  ...SHEET_SETTINGS,
 ];

@@ -1076,6 +1076,12 @@
         "icon": "$(type-hierarchy)"
       },
       {
+        "command": "flow.openSheets",
+        "title": "%command.openSheets.title%",
+        "category": "%category.flow%",
+        "icon": "$(table)"
+      },
+      {
         "command": "flow.showInGraph",
         "title": "%command.showInGraph.title%",
         "category": "%category.flow%",
@@ -2557,6 +2563,11 @@
           "default": "daily",
           "markdownDescription": "**Update Check Frequency**: How often to check for a new version in the background when the Auto Update feature flag is enabled.",
           "order": 91
+        },
+        "flow.sheet.identity": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "**Flow Sheets identity**: your name for the Mine and Needs my decision presets. Matches owner, assignee and decision owner exactly (wikilink and alias stripped, case-insensitive). Leave empty to open on Team."
         }
       }
     }

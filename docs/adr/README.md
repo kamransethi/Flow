@@ -102,4 +102,5 @@ The index below and `docs/adr/adr-catalog.tsv` (one TSV row per ADR, queryable w
 | [0036](0036-theme-modes.md) | Three-mode theme: Daylight, Evening, Night | active | 2026-12-22 |
 | [0037](0037-cli-path-and-mcp.md) | CLI on PATH and stdio MCP adapter | active, amends [0016](0016-host-agent-mcp-and-ai.md), [0023](0023-headless-vault-engine-and-cli.md) | 2026-12-24 |
 | [0038](0038-finish-queue.md) | Lifecycle gate and finish queue | active, amends [0019](0019-harness-lifecycle-and-acceptance.md) | 2026-12-26 |
+| [0039](0039-typed-properties-ephemeral-sheet.md) | Typed properties and ephemeral sheet | active | 2026-12-28 |
 <!-- END GENERATED: adr-index -->

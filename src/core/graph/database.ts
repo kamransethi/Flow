@@ -39,6 +39,7 @@ import {
 } from "./storagePaths";
 import type { GraphSnapshot } from "./types";
 import { createIgnoreMatcher } from "../../shared/ignorePatterns";
+import { insertPropertyRow, queryPropertiesForDocument } from "./sheetStore";
 import {
   readVaultEngineConfig,
   writeVaultEngineLog,
@@ -61,6 +62,7 @@ import { GraphFileWriter } from "./graphFileWriter";
 import { GraphSearchIndex } from "./searchIndex";
 import { queryUnlinkedReferences } from "./unlinkedReferences";
 import {
+  queryAllMarkdownLinks,
   queryAllWikilinks,
   queryOutgoingLinks,
   type OutgoingLinkRecord,
@@ -434,11 +436,12 @@ export class GraphDatabase {
     fragment: string = "",
     alias: string = "",
     embedded: boolean = false,
+    propertyKey: string = "",
   ): void {
     run(
       this.sql(),
-      `INSERT INTO links (source_id, target_title, raw_target, link_type, fragment, alias, embedded, line_number, context, resolved_id)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NULL)`,
+      `INSERT INTO links (source_id, target_title, raw_target, link_type, fragment, alias, embedded, line_number, context, resolved_id, property_key)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, ?)`,
       [
         sourceId,
         targetTitle,
@@ -449,6 +452,7 @@ export class GraphDatabase {
         embedded ? 1 : 0,
         lineNumber,
         context,
+        propertyKey,
       ],
     );
   }
@@ -708,24 +712,26 @@ export class GraphDatabase {
   clearPropertiesForDocument(docId: number): void {
     run(this.sql(), "DELETE FROM properties WHERE doc_id = ?", [docId]);
   }
-  insertProperty(docId: number, key: string, value: string): void {
-    run(
-      this.sql(),
-      "INSERT INTO properties (doc_id, key, value) VALUES (?, ?, ?)",
-      [docId, key, value],
-    );
+  insertProperty(
+    docId: number,
+    key: string,
+    value: string,
+    raw: string = value,
+    kind: string = "string",
+    typedValue: unknown = value,
+  ): void {
+    insertPropertyRow(this.sql(), docId, key, value, raw, kind, typedValue);
+  }
+
+  /** Internal core seam for sibling typed-property query helpers. */
+  getSqlForCore(): SqlJsDatabase {
+    return this.sql();
   }
 
   getPropertiesForDocument(
     relativePath: string,
   ): Array<{ key: string; value: string }> {
-    return getAll<{ key: string; value: string }>(
-      this.sql(),
-      `SELECT properties.key as key, properties.value as value
-       FROM properties JOIN documents ON properties.doc_id = documents.id
-       WHERE documents.path = ?`,
-      [relativePath],
-    );
+    return queryPropertiesForDocument(this.sql(), relativePath);
   }
 
   clearFtsForDocument(docId: number): void {
@@ -907,18 +913,7 @@ export class GraphDatabase {
     lineNumber: number;
     context: string;
   }> {
-    return getAll<LinkRow & { source_path: string }>(
-      this.sql(),
-      `SELECT links.*, src.path as source_path
-       FROM links JOIN documents src ON links.source_id = src.id
-       WHERE links.link_type = 'markdown'
-       ORDER BY src.path ASC, links.line_number ASC`,
-    ).map((l) => ({
-      sourcePath: l.source_path,
-      rawTarget: l.raw_target,
-      lineNumber: l.line_number,
-      context: l.context,
-    }));
+    return queryAllMarkdownLinks(this.sql());
   }
 
   /** Every wikilink with the note it resolved to (null when unresolved). */

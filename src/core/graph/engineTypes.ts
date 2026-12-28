@@ -5,6 +5,10 @@
  */
 
 import type { StoredHeading } from "../../shared/headingUtils";
+import type {
+  GraphPropertyKind,
+  GraphPropertyValue,
+} from "../../shared/propertyTypes";
 
 /** A document indexed in the graph */
 export interface GraphDocument {
@@ -31,9 +35,19 @@ export interface ParsedDocument {
     fragment?: string;
     alias?: string;
     embedded?: boolean;
+    /** Frontmatter property key that produced this link; empty/absent in body. */
+    propertyKey?: string;
   }>;
   tags: Array<{ tag: string; source: "inline" | "frontmatter" }>;
-  properties: Array<{ key: string; value: string }>;
+  properties: Array<{
+    key: string;
+    value: string;
+    raw: string;
+    kind: GraphPropertyKind;
+    typedValue: GraphPropertyValue;
+  }>;
+  /** Present when the frontmatter block exists but YAML could not be parsed. */
+  frontmatterParse?: "unparseable";
   bodyText: string;
   /** Markdown headings (spec 172); absent for other file types. */
   headings?: StoredHeading[];

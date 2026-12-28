@@ -50,6 +50,7 @@
   "command.markitdown.convertToMarkdown.title": "Convert to Markdown",
   "command.markitdown.openAsMarkdown.title": "Open as Markdown",
   "command.knowledgeGraph.openGraph.title": "Open knowledge graph",
+  "command.openSheets.title": "Open Flow Sheets",
   "command.showInGraph.title": "Show in knowledge graph",
   "command.openSettingsPanel.title": "Open settings",
   "command.toggleTocOutlineView.title": "Toggle outline",
