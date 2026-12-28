@@ -3,7 +3,7 @@
 **Spec**: `235-performance-lazy-loading`
 **Mockup**: `(manual)`
 **Created**: 2026-12-28
-**Status**: In progress - G1-G4 approved 2026-12-28 17:38 EST (G2 requires undo/redo history persistence before Markdown retain-off); Phase 1 P0 implementing
+**Status**: In validation - Phase 1 P0 implemented and verified 2026-12-28 (G1-G4 approved with G2 undo/redo history persistence); Phase 2 P1 and Phase 3 P2 remain planned
 **Workflow**: spec-kit
 
 ## Sections
@@ -86,7 +86,7 @@ Recommendations first; Phase 0 evidence supports each recommendation. **Owner de
 - The Mermaid prototype ran in system Chrome under a strict `webviewShell`-shaped CSP, not inside VS Code; the real-host Mermaid first-open was measured with the current eager build.
 - The retain-off proof used temporary uncommitted source patches (retain flag false and a ~25-line state save/restore prototype) that were reverted before this scaffold committed; no production behaviour changed.
 - Eager budget units are decimal MB (1 MB = 1,000,000 bytes) so 6,000,000 bytes is the gated value.
-- Owner decisions G1-G4 approved 2026-12-28 17:38 EST: G1 Mermaid lazy yes; G2 retain-off Markdown yes **with undo/redo history persisted and restored** (spike evidence showed native undo is otherwise lost); G3 D2/Graphviz timing approved; G4 eager-JS budget with P0 <=7.7 MB ratchet toward the 6,000,000 B P1 hard gate. Phase 1 P0 only is in progress; P1/P2 remain blocked.
+- Owner decisions G1-G4 approved 2026-12-28 17:38 EST: G1 Mermaid lazy yes; G2 retain-off Markdown yes **with undo/redo history persisted and restored** (spike evidence showed native undo is otherwise lost); G3 D2/Graphviz timing approved; G4 eager-JS budget with P0 <=7.7 MB ratchet toward the 6,000,000 B P1 hard gate. Phase 1 P0 is implemented (see [evidence/p0-verification.md](evidence/p0-verification.md)); P1/P2 remain blocked.
 
 ## Acceptance criteria
 

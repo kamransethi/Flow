@@ -58,7 +58,7 @@ describe("MarkdownEditorProvider HTML — characterization (spec 177)", () => {
     const html = editorHtml();
     const nonce = cspNonce(html);
     const tags = html.match(/<script\b[^>]*>/g) ?? [];
-    expect(tags.length).toBeGreaterThanOrEqual(3);
+    expect(tags.length).toBeGreaterThanOrEqual(2);
     for (const tag of tags) expect(tag).toContain(`nonce="${nonce}"`);
   });
 });

@@ -19,6 +19,8 @@ export interface FlowPanelOptions {
   links?: boolean;
   /** Least-privilege resource roots; defaults to the extension root. */
   localResourceRoots?: readonly vscode.Uri[];
+  /** Keep the hidden webview alive (default true; false for read-mostly panels). */
+  retainContextWhenHidden?: boolean;
   /** Caller handler for messages not consumed by the shared pre-pass. */
   onMessage?: (message: FlowPanelMessage) => void | Promise<void>;
 }
@@ -34,10 +36,11 @@ export function flowWebviewOptions(
 export function flowPanelOptions(
   extensionUri: vscode.Uri,
   localResourceRoots?: readonly vscode.Uri[],
+  retainContextWhenHidden = true,
 ): vscode.WebviewPanelOptions & vscode.WebviewOptions {
   return {
     ...flowWebviewOptions(extensionUri),
-    retainContextWhenHidden: true,
+    retainContextWhenHidden,
     ...(localResourceRoots
       ? { localResourceRoots: [...localResourceRoots] }
       : {}),
@@ -86,7 +89,11 @@ export function openFlowPanel(
     viewType,
     title,
     column,
-    flowPanelOptions(extensionUri, options.localResourceRoots),
+    flowPanelOptions(
+      extensionUri,
+      options.localResourceRoots,
+      options.retainContextWhenHidden !== false,
+    ),
   );
   attachFlowPanel(panel, options);
   return panel;

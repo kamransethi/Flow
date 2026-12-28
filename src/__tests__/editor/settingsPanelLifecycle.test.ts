@@ -43,6 +43,17 @@ describe("openSettingsPanel lifecycle", () => {
     expect(context.subscriptions).toHaveLength(0);
   });
 
+  it("drops retainContextWhenHidden for the read-mostly Settings panel (spec 235)", () => {
+    const context = makeContext();
+    const panel = makeDisposablePanel();
+    (vscode.window.createWebviewPanel as jest.Mock).mockReturnValueOnce(panel);
+    openSettingsPanel(context);
+    const options = (vscode.window.createWebviewPanel as jest.Mock).mock
+      .calls[0][3] as { retainContextWhenHidden?: boolean };
+    expect(options.retainContextWhenHidden).toBe(false);
+    panel.close();
+  });
+
   it("disposes the panel's message listener when it closes", () => {
     const context = makeContext();
     const panel = makeDisposablePanel();

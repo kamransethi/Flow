@@ -53,6 +53,8 @@ import * as crypto from "crypto";
 import { getExtensionConfig } from "../config/extensionConfig";
 import { PRODUCT } from "../shared/productIdentity";
 import { logError } from "../core/logger";
+import { webviewAssetVersion } from "./assetVersion";
+import { noteNeedsMermaid } from "./mermaidDetection";
 
 /**
  * Dependencies injected into MarkdownEditorProvider to avoid a circular import
@@ -95,7 +97,7 @@ export class MarkdownEditorProvider implements vscode.CustomTextEditorProvider {
       {
         webviewOptions: {
           enableFindWidget: true,
-          retainContextWhenHidden: true,
+          retainContextWhenHidden: false,
         },
         supportsMultipleEditorsPerDocument: false,
       },
@@ -188,7 +190,10 @@ export class MarkdownEditorProvider implements vscode.CustomTextEditorProvider {
 
     // Set webview HTML
     registerFlowPanel(webviewPanel);
-    webviewPanel.webview.html = this.getHtmlForWebview(webviewPanel.webview);
+    webviewPanel.webview.html = this.getHtmlForWebview(
+      webviewPanel.webview,
+      document.getText(),
+    );
     // Update webview when document changes
     const changeDocumentSubscription = vscode.workspace.onDidChangeTextDocument(
       (e) => {
@@ -442,8 +447,13 @@ export class MarkdownEditorProvider implements vscode.CustomTextEditorProvider {
   /**
    * Generate HTML for webview
    */
-  private getHtmlForWebview(webview: vscode.Webview): string {
-    const cacheBustToken = String(Date.now());
+  private getHtmlForWebview(
+    webview: vscode.Webview,
+    documentText = "",
+  ): string {
+    const cacheBustToken = webviewAssetVersion(
+      this.context.extension?.packageJSON?.version,
+    );
     const scriptUri = webview
       .asWebviewUri(
         vscode.Uri.joinPath(this.context.extensionUri, "dist", "webview.js"),
@@ -499,6 +509,9 @@ export class MarkdownEditorProvider implements vscode.CustomTextEditorProvider {
 
     // Use a nonce for security
     const nonce = getNonce();
+    const mermaidScript = noteNeedsMermaid(documentText)
+      ? `        <script nonce="${nonce}" src="${mermaidUri}"></script>\n`
+      : "";
 
     return webviewHtml({
       webview,
@@ -520,6 +533,7 @@ export class MarkdownEditorProvider implements vscode.CustomTextEditorProvider {
           window.flowEmojiDataUri = '${emojiDataUri}';
           window.flowIconAssetsBaseUri = ${JSON.stringify(iconAssetsBaseUri)};
           window.FLOW_WASM_URI = ${JSON.stringify(ironCalcWasmUri)};
+          window.FLOW_MERMAID_URI = ${JSON.stringify(mermaidUri)};
         </script>`,
       body: `        <div id="frontmatter-panel" class="frontmatter-panel">
           <div class="frontmatter-panel-inner"></div>
@@ -527,8 +541,7 @@ export class MarkdownEditorProvider implements vscode.CustomTextEditorProvider {
         <div id="editor-loading" class="editor-loading" role="status">Loading…</div>
         <div id="editor"></div>
         <div id="version-footer"></div>
-        <script nonce="${nonce}" src="${mermaidUri}"></script>
-        <script nonce="${nonce}" src="${scriptUriWithVersion}"></script>`,
+${mermaidScript}        <script nonce="${nonce}" src="${scriptUriWithVersion}"></script>`,
     });
   }
 }

@@ -18,9 +18,9 @@
 
 /** dist-relative bundle path -> maximum size in bytes. */
 const BUNDLE_BUDGETS = {
-  "webview.js": 5035008, // 4576482 measured 2026-12-22
-  "webview.css": 493568, // 448060 measured 2026-12-22
-  "extension.js": 3298304, // 2998259 measured 2026-12-22
+  "webview.js": 5035008, // 4615704 measured 2026-12-28 (spec 235 P0)
+  "webview.css": 493568, // 451284 measured 2026-12-28 (spec 235 P0)
+  "extension.js": 3298304, // 3074825 measured 2026-12-28 (spec 235 P0)
   "semantic-worker.js": 65536, // 58782 measured 2026-12-22 (semantic index worker; spec 165)
   "cli/flow.cjs": 321536, // 291687 measured 2026-12-26 (spec 217/229 CLI/MCP and quick wins)
   "side-bundles/mermaid-parse.js": 5801984, // 5273749 measured 2026-12-22 (spec 166, ADR 0020)
@@ -63,6 +63,37 @@ const BUNDLE_BUDGETS = {
 };
 
 /**
+ * Eager JavaScript budget (spec 235 P0/P1, G4). Sums the bundles every
+ * Markdown editor load downloads eagerly: extension.js + webview.js.
+ * mermaid.min.js is on-demand since P0 and has its own bundle budget.
+ * P0 gates at 7,700,000 bytes (7,690,529 measured 2026-12-28); P1 turns on
+ * the 6,000,000-byte hard gate.
+ */
+const EAGER_JS_BUDGET = 7700000;
+const EAGER_JS_P1_HARD_BUDGET = 6000000;
+const EAGER_JS_BUNDLES = ["extension.js", "webview.js"];
+
+function eagerJsTotal(sizes, bundles = EAGER_JS_BUNDLES) {
+  return bundles.reduce((sum, name) => sum + (sizes[name] ?? 0), 0);
+}
+
+/**
+ * @param {Record<string, number>} sizes
+ * @param {number} [budget]
+ * @param {string[]} [bundles]
+ * @returns {{ ok: boolean, total: number, budget: number, bundles: string[] }}
+ */
+function checkEagerJsBudget(sizes, budget = EAGER_JS_BUDGET, bundles = EAGER_JS_BUNDLES) {
+  const total = eagerJsTotal(sizes, bundles);
+  return { ok: total <= budget, total, budget, bundles: [...bundles] };
+}
+
+function formatEagerJsFailure(result) {
+  const over = result.total - result.budget;
+  return `eager JS (${result.bundles.join(" + ")}): ${result.total} bytes, budget ${result.budget} bytes (+${over})`;
+}
+
+/**
  * Compares measured sizes with budgets. Every measured bundle needs a
  * budget; a bundle absent from `sizes` is not checked.
  * @param {Record<string, number>} sizes
@@ -96,6 +127,12 @@ function formatBudgetFailures(failures) {
 
 module.exports = {
   BUNDLE_BUDGETS,
+  EAGER_JS_BUDGET,
+  EAGER_JS_P1_HARD_BUDGET,
+  EAGER_JS_BUNDLES,
+  eagerJsTotal,
+  checkEagerJsBudget,
+  formatEagerJsFailure,
   checkBundleBudgets,
   findMissingBundles,
   formatBudgetFailures,

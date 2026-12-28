@@ -5,6 +5,7 @@ import * as vscode from "vscode";
 import {
   HtmlOutlineSession,
   HTML_OUTLINE_VIEW_TYPE,
+  registerHtmlOutlineEditor,
 } from "../../editor/htmlOutlineEditor";
 import { openHtmlOutline } from "../../features/htmlOutlineCommand";
 import { MessageType } from "../../shared/messageTypes";
@@ -359,6 +360,27 @@ describe("HtmlOutlineSession save and Save to Git", () => {
     });
     await Promise.all([edit, git]);
     expect(order).toEqual(["edit", "git"]);
+  });
+});
+
+describe("registerHtmlOutlineEditor retain policy (spec 235)", () => {
+  it("drops retainContextWhenHidden because the TextDocument is the source of truth", () => {
+    const register = jest.fn(() => ({ dispose: jest.fn() }));
+    (
+      vscode.window as unknown as { registerCustomEditorProvider: jest.Mock }
+    ).registerCustomEditorProvider = register;
+    registerHtmlOutlineEditor({
+      extensionUri: vscode.Uri.file("/ext"),
+      subscriptions: [],
+    } as unknown as vscode.ExtensionContext);
+    expect(register).toHaveBeenCalledWith(
+      HTML_OUTLINE_VIEW_TYPE,
+      expect.any(Object),
+      {
+        webviewOptions: { retainContextWhenHidden: false },
+        supportsMultipleEditorsPerDocument: false,
+      },
+    );
   });
 });
 

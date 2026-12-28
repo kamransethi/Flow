@@ -52,6 +52,9 @@ const buildOptions = {
   sourcemap: !noSourcemap && !isProduction,
   minify: isProduction,
   treeShaking: true,
+  define: {
+    __BUILD_DATE__: JSON.stringify(new Date().toISOString()),
+  },
   // Remove console.log/debug/info calls in production bundles (keep warn/error).
   // `pure` strips standalone calls in our own code. The onEnd plugin below
   // handles third-party ternary patterns that `pure` can't reach.

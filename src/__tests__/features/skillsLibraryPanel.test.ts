@@ -404,6 +404,9 @@ describe("registerSkillsLibrary", () => {
     call[1]();
     call[1]();
     expect(create).toHaveBeenCalledTimes(1);
+    expect(create.mock.calls[0][3]).toMatchObject({
+      retainContextWhenHidden: false,
+    });
     const panel = create.mock.results[0].value;
     expect(panel.reveal).toHaveBeenCalled();
     expect(panel.webview.html).toContain("skills-panel.js");

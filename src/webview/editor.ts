@@ -93,7 +93,15 @@ import {
 import { getVscodeApi } from "./utils/vscodeApi";
 import { applyFrontmatterPropertyChange } from "./core/frontmatterService";
 import { emitExtensionEvent, onExtensionEvent } from "./core/extensionEventBus";
+import {
+  readEditorViewState,
+  setupEditorViewPersistence,
+  type EditorViewPersistence,
+} from "./core/editorViewState";
+import { updateFrontmatterViewButton } from "./core/frontmatterMetaButton";
 const vscode = getVscodeApi() as VsCodeApi;
+const savedEditorView = readEditorViewState(vscode);
+let viewPersistence: EditorViewPersistence | null = null;
 
 // Make vscode API available globally for toolbar buttons
 window.vscode = vscode;
@@ -411,56 +419,6 @@ function setDocDirty(dirty: boolean) {
 }
 
 /**
- * Update the VIEW FRONTMATTER button in the editor meta bar.
- * Shows as a tiny link in the upper right when frontmatter is present.
- */
-function updateFrontmatterViewButton(frontmatter: string | null): void {
-  const metaBar = state.ui.editorMetaBar as HTMLElement | null;
-  if (!metaBar) {
-    console.log("[Flow] updateFrontmatterViewButton: editorMetaBar not found");
-    return;
-  }
-
-  // Remove any existing frontmatter button
-  const existing = metaBar.querySelector(".frontmatter-view-btn");
-  if (existing) {
-    existing.remove();
-  }
-
-  // Only show button if frontmatter exists
-  if (!frontmatter || !frontmatter.trim()) {
-    console.log("[Flow] updateFrontmatterViewButton: no frontmatter to show");
-    return;
-  }
-
-  console.log(
-    "[Flow] updateFrontmatterViewButton: creating button for frontmatter",
-  );
-
-  // Create the button
-  const button = document.createElement("button");
-  button.className = "frontmatter-view-btn";
-  button.textContent = "Properties";
-  button.title = "Click to edit document front matter";
-  button.type = "button";
-
-  // Wire click handler
-  button.addEventListener("click", async (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    await openFrontmatterEditor();
-  });
-
-  // Add to meta bar
-  metaBar.appendChild(button);
-  console.log("[Flow] updateFrontmatterViewButton: button added to meta bar", {
-    metaBar,
-    button,
-    buttonText: button.textContent,
-  });
-}
-
-/**
  * Update the frontmatter panel above the editor with key-value badges.
  * Panel is always hidden — metadata is edited via the View menu instead.
  * @deprecated Frontmatter panel is no longer displayed. Use View > Display > Edit Document Metadata instead.
@@ -478,7 +436,11 @@ function updateFrontmatterPanel(frontmatter: string | null): void {
   inner.innerHTML = "";
 
   // Update the VIEW FRONTMATTER button
-  updateFrontmatterViewButton(frontmatter);
+  updateFrontmatterViewButton(
+    state.ui.editorMetaBar as HTMLElement | null,
+    frontmatter,
+    openFrontmatterEditor,
+  );
 
   // Refresh meta bar chips (icon + status)
   updateEditorMetaBar(state.editor);
@@ -674,6 +636,7 @@ function initializeEditor(initialContent: string) {
       },
       onSelectionUpdate: () => {
         scheduleSelectionChange();
+        viewPersistence?.schedule();
       },
       onFocus: () => {
         // Signal focus to enable focus-requiring toolbar buttons
@@ -776,6 +739,7 @@ function initializeEditor(initialContent: string) {
 
     const onWindowScroll = () => {
       scheduleTocPaneSelectionRefresh();
+      viewPersistence?.schedule();
     };
 
     const onWindowResize = () => {
@@ -814,6 +778,14 @@ function initializeEditor(initialContent: string) {
       // Refresh meta bar now that we have both the timestamp and correct word count
       updateEditorMetaBar(editorInstance);
     }
+
+    // Spec 235: restore persisted undo/redo history, selection and scroll.
+    viewPersistence = setupEditorViewPersistence({
+      editor: editorInstance,
+      api: vscode,
+      initial: savedEditorView,
+      flushPendingEdit: () => sync.flushPendingEdit(),
+    });
 
     // Create and insert the shell titlebar, formatting toolbar and status strip.
     state.ui.formattingToolbar = createFormattingToolbar(editorInstance);

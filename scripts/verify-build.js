@@ -466,7 +466,14 @@ function measureBundles() {
 }
 
 console.log('📏 Bundle byte budgets:');
-const { checkBundleBudgets, findMissingBundles, formatBudgetFailures } = require('./lib/bundleBudgets');
+const {
+  checkBundleBudgets,
+  findMissingBundles,
+  formatBudgetFailures,
+  checkEagerJsBudget,
+  formatEagerJsFailure,
+  EAGER_JS_P1_HARD_BUDGET,
+} = require('./lib/bundleBudgets');
 const bundleSizes = measureBundles();
 const missingBundles = findMissingBundles(bundleSizes);
 if (missingBundles.length > 0) {
@@ -482,6 +489,19 @@ if (budgetResult.ok) {
   console.error(`   ❌ ${budgetResult.failures.length} bundle(s) over budget:`);
   console.error(formatBudgetFailures(budgetResult.failures).replace(/^/gm, '      - '));
   console.error('   Fix: shrink the bundle, or raise its budget in scripts/lib/bundleBudgets.js with a reason.\n');
+  hasErrors = true;
+}
+
+// Eager JavaScript budget (spec 235 P0 ratchet toward the P1 hard gate).
+const eagerResult = checkEagerJsBudget(bundleSizes);
+if (eagerResult.ok) {
+  console.log(
+    `   \u2713 eager JS ${eagerResult.total} bytes <= ${eagerResult.budget} (P0 ratchet; P1 hard gate ${EAGER_JS_P1_HARD_BUDGET})\n`,
+  );
+} else {
+  console.error(`   \u2717 eager JS over budget:`);
+  console.error(`      - ${formatEagerJsFailure(eagerResult)}`);
+  console.error('   Fix: reduce eager JS, or update staged budget in scripts/lib/bundleBudgets.js with approval.\n');
   hasErrors = true;
 }
 

@@ -123,8 +123,19 @@ const shimOptionalDependenciesPlugin = {
       // separately below (importer-scoped), not by the generic loop, but it
       // still needs to be in this map so the shared onLoad callback's
       // `shims[args.path]` lookup finds its contents.
+      // Live proxy: Mermaid is loaded on demand, so the global may be absent
+      // when this module evaluates (spec 235 P0). Property access reads the
+      // global at call time instead of capturing undefined at load.
       'mermaid': `
-        export default globalThis.mermaid;
+        const mermaidRuntime = new Proxy({}, {
+          get(_target, prop) {
+            const api = globalThis.mermaid;
+            if (!api) return undefined;
+            const value = api[prop];
+            return typeof value === "function" ? value.bind(api) : value;
+          },
+        });
+        export default mermaidRuntime;
       `,
     };
 

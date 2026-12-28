@@ -524,6 +524,7 @@ export function registerSkillsLibrary(context: vscode.ExtensionContext): void {
       vscode.ViewColumn.Active,
       context.extensionUri,
       {
+        retainContextWhenHidden: false,
         localResourceRoots: [vscode.Uri.joinPath(context.extensionUri, "dist")],
         onMessage: async (raw) => {
           const message = isObj(raw) ? raw : {};

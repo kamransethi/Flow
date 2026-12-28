@@ -1,0 +1,51 @@
+{
+  "generatedAt": "2026-12-28T23:14:47.220Z",
+  "machine": {
+    "platform": "win32",
+    "arch": "x64",
+    "node": "v24.12.0"
+  },
+  "releaseSizes": {
+    "extensionJs": 3074825,
+    "webviewJs": 4615704,
+    "webviewCss": 451284,
+    "mermaidMinJs": 5494801
+  },
+  "plainTab": {
+    "scriptNames": [
+      "https://file+.vscode-resource.vscode-cdn.net/C%3A/Apps/GitHub/Flow/.opencode/worktrees/spec-235-p0/dist/webview.js?v=2026.12.2701-2026-12-28T23%3A12%3A58.079Z"
+    ],
+    "scriptDecodedBytes": 4615704,
+    "webviewScriptUrl": "https://file+.vscode-resource.vscode-cdn.net/C%3A/Apps/GitHub/Flow/.opencode/worktrees/spec-235-p0/dist/webview.js?v=2026.12.2701-2026-12-28T23%3A12%3A58.079Z",
+    "cssUrl": "https://file+.vscode-resource.vscode-cdn.net/C%3A/Apps/GitHub/Flow/.opencode/worktrees/spec-235-p0/dist/webview.css?v=2026.12.2701-2026-12-28T23%3A12%3A58.079Z",
+    "hasMermaidGlobal": false,
+    "mermaidUri": "https://file%2B.vscode-resource.vscode-cdn.net/C%3A/Apps/GitHub/Flow/.opencode/worktrees/spec-235-p0/dist/mermaid.min.js",
+    "mermaidRequested": false
+  },
+  "eagerJs": {
+    "extensionPlusWebview": 7690529,
+    "gaugeBudget": 7700000,
+    "p1HardGate": 6000000,
+    "beforeP0WithEagerMermaid": 13179819
+  },
+  "retainOffTabs": [
+    {
+      "label": "x1",
+      "liveEditorFrames": 1,
+      "rendererHeapUsedMb": 18.2,
+      "tabWorkingSetKb": 644156,
+      "extensionHostWorkingSetKb": 331252
+    },
+    {
+      "label": "x10",
+      "liveEditorFrames": 1,
+      "rendererHeapUsedMb": 107.6,
+      "tabWorkingSetKb": 863220,
+      "extensionHostWorkingSetKb": 261528,
+      "tokens": {
+        "webviewScriptUrl": "https://file+.vscode-resource.vscode-cdn.net/C%3A/Apps/GitHub/Flow/.opencode/worktrees/spec-235-p0/dist/webview.js?v=2026.12.2701-2026-12-28T23%3A12%3A58.079Z",
+        "cssUrl": "https://file+.vscode-resource.vscode-cdn.net/C%3A/Apps/GitHub/Flow/.opencode/worktrees/spec-235-p0/dist/webview.css?v=2026.12.2701-2026-12-28T23%3A12%3A58.079Z"
+      }
+    }
+  ]
+}

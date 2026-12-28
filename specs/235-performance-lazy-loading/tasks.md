@@ -15,11 +15,11 @@
 ## Phase 1: P0 implementation (after plan approval)
 
 - [x] T007 Record owner answers to G1-G4 and adjust scope/ACs before coding: Kamran approved 2026-12-28 17:38 EST with G2 change to persist undo history before retain-off; G4 P0 ratchet <=7.7 MB toward 6,000,000 B P1 (FR-001, FR-002, FR-003, FR-007, AC-001, AC-002, AC-003, AC-007)
-- [ ] T008 Implement lazy Mermaid loading (remove unconditional tag; fence/linked .mmd host detection + webview relay with reused nonce; lazy mermaid.ts init; skeleton/error/retry; linked/viewer paths) (FR-001, AC-001)
-- [ ] T009 Add build-versioned asset token helper and use it for webview.js/css instead of Date.now(); unit tests + Playwright cache-reuse proof (FR-002, AC-002)
-- [ ] T010 Implement Markdown state restore (scroll/selection via webview state API readiness-guarded; TextDocument content/dirty) and G2 undo strategy; drop retain for Markdown and read-mostly panels/editors; keep retain for unsaved-transient surfaces; real VS Code hide/show tests (FR-003, AC-003)
-- [ ] T011 Write Playwright/E2E/Jest tests for Mermaid lazy + CSP relay, cache token/reuse, retain policy/state restore/undo and provider options; run focused checks (FR-001, FR-002, FR-003, AC-001, AC-002, AC-003)
-- [ ] T012 Run `npm run gate`, `flow-review` for shared/host/build changes, record cost/evidence; no publish (FR-001, FR-002, FR-003, AC-001, AC-002, AC-003)
+- [x] T008 Implement lazy Mermaid loading (remove unconditional tag; fence/linked .mmd host detection + webview relay with reused nonce; lazy mermaid.ts init; skeleton/error/retry; linked/viewer paths) (FR-001, AC-001)
+- [x] T009 Add build-versioned asset token helper and use it for webview.js/css instead of Date.now(); unit tests + Playwright cache-reuse proof (FR-002, AC-002)
+- [x] T010 Implement Markdown state restore (scroll/selection via webview state API readiness-guarded; TextDocument content/dirty) and G2 undo/redo history persistence; drop retain for Markdown and read-mostly panels/editors; keep retain for unsaved-transient surfaces; real VS Code hide/show tests (FR-003, AC-003)
+- [x] T011 Write Playwright/E2E/Jest tests for Mermaid lazy + CSP relay, cache token/reuse, retain policy/state restore/undo/redo and provider options; run focused checks (FR-001, FR-002, FR-003, AC-001, AC-002, AC-003)
+- [x] T012 Run `npm run gate`, `flow-review` for shared/host/build changes, record cost/evidence; no publish (FR-001, FR-002, FR-003, AC-001, AC-002, AC-003)
 
 ## Phase 2: P1 implementation
 

@@ -423,7 +423,7 @@ export function registerHtmlOutlineEditor(
     HTML_OUTLINE_VIEW_TYPE,
     new HtmlOutlineEditorProvider(context),
     {
-      webviewOptions: { retainContextWhenHidden: true },
+      webviewOptions: { retainContextWhenHidden: false },
       supportsMultipleEditorsPerDocument: false,
     },
   );

@@ -32,6 +32,11 @@ describe("flow panel options", () => {
       retainContextWhenHidden: true,
       localResourceRoots: [extensionUri],
     });
+    expect(flowPanelOptions(extensionUri, undefined, false)).toEqual({
+      enableScripts: true,
+      retainContextWhenHidden: false,
+      localResourceRoots: [extensionUri],
+    });
   });
 });
 
@@ -57,6 +62,21 @@ describe("openFlowPanel", () => {
       localResourceRoots: [extensionUri],
     });
     expect(register).toHaveBeenCalledWith(panel);
+  });
+
+  it("honours retainContextWhenHidden: false for read-mostly panels (spec 235)", () => {
+    const panel = makeMockPanel();
+    const create = jest
+      .spyOn(vscode.window, "createWebviewPanel")
+      .mockReturnValue(panel as never);
+    openFlowPanel("flow.test", "Test", column, extensionUri, {
+      retainContextWhenHidden: false,
+    });
+    expect(create).toHaveBeenCalledWith("flow.test", "Test", column, {
+      enableScripts: true,
+      retainContextWhenHidden: false,
+      localResourceRoots: [extensionUri],
+    });
   });
 
   it("runs the chrome pre-pass before the caller handler", async () => {

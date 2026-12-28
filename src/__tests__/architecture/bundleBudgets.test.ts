@@ -15,8 +15,24 @@ const LIB = path.resolve(__dirname, "../../../scripts/lib/bundleBudgets.js");
 const VERIFY = path.resolve(__dirname, "../../../scripts/verify-build.js");
 
 type Failure = { name: string; size: number; budget: number };
+type EagerResult = {
+  ok: boolean;
+  total: number;
+  budget: number;
+  bundles: string[];
+};
 const lib = createRequire(__filename)(LIB) as {
   BUNDLE_BUDGETS: Record<string, number>;
+  EAGER_JS_BUDGET: number;
+  EAGER_JS_P1_HARD_BUDGET: number;
+  EAGER_JS_BUNDLES: string[];
+  eagerJsTotal(sizes: Record<string, number>, bundles?: string[]): number;
+  checkEagerJsBudget(
+    sizes: Record<string, number>,
+    budget?: number,
+    bundles?: string[],
+  ): EagerResult;
+  formatEagerJsFailure(result: EagerResult): string;
   checkBundleBudgets(
     sizes: Record<string, number>,
     budgets?: Record<string, number>,
@@ -86,6 +102,41 @@ describe("checkBundleBudgets", () => {
   });
 });
 
+describe("eager JS budget (spec 235 P0)", () => {
+  const sizes = { "extension.js": 3_000_000, "webview.js": 4_600_000 };
+
+  it("sums only the eager bundles (extension + webview; Mermaid is on-demand)", () => {
+    expect(lib.EAGER_JS_BUNDLES).toEqual(["extension.js", "webview.js"]);
+    expect(lib.eagerJsTotal({ ...sizes, "mermaid.min.js": 5_500_000 })).toBe(
+      7_600_000,
+    );
+  });
+
+  it("passes at the budget and fails one byte over with a clear message", () => {
+    expect(lib.checkEagerJsBudget(sizes, 7_600_000).ok).toBe(true);
+    const over = lib.checkEagerJsBudget(sizes, 7_599_999);
+    expect(over.ok).toBe(false);
+    expect(over.total).toBe(7_600_000);
+    const message = lib.formatEagerJsFailure(over);
+    expect(message).toContain("extension.js + webview.js");
+    expect(message).toContain("7600000");
+    expect(message).toContain("7599999");
+    expect(message).toContain("+1");
+  });
+
+  it("keeps the P0 ratchet at 7.7 MB toward the 6,000,000 B P1 hard gate", () => {
+    expect(lib.EAGER_JS_BUDGET).toBe(7_700_000);
+    expect(lib.EAGER_JS_P1_HARD_BUDGET).toBe(6_000_000);
+    expect(lib.EAGER_JS_BUDGET).toBeGreaterThan(lib.EAGER_JS_P1_HARD_BUDGET);
+  });
+
+  it("is enforced by verify-build.js", () => {
+    const src = fs.readFileSync(VERIFY, "utf8");
+    expect(src).toContain("checkEagerJsBudget");
+    expect(src).toContain("formatEagerJsFailure");
+  });
+});
+
 describe("the shipped budgets", () => {
   it.each([
     "webview.js",
@@ -134,5 +185,6 @@ describe("the shipped budgets", () => {
     // shipped package; verify-build enforces bundle presence on release builds.
     if (lib.findMissingBundles(sizes).length > 0) return;
     expect(lib.checkBundleBudgets(sizes).failures).toEqual([]);
+    expect(lib.checkEagerJsBudget(sizes).ok).toBe(true);
   });
 });

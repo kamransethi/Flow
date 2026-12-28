@@ -94,6 +94,7 @@ export function openSettingsPanel(
     {
       chrome: false,
       links: false,
+      retainContextWhenHidden: false,
       localResourceRoots: [vscode.Uri.joinPath(context.extensionUri, "dist")],
       onMessage: (msg) =>
         handleSettingsMessage(

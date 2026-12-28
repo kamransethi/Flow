@@ -90,6 +90,7 @@ import { PresentationModeExtension } from "../features/presentation";
 import type { EditorExtensionContext } from "./tipTapPlugin";
 import { registerSettingsListener } from "./featureRegistry";
 import { stripObsidianComments } from "../../shared/reviewComments";
+import { notifyHistoryReset } from "./editorViewState";
 
 export type { EditorExtensionContext };
 
@@ -272,6 +273,8 @@ export function setMarkdownContentWithoutHistory(
   // Spec 146: the RAW text is the baseline the save path splices untouched
   // blocks from; every full load (open, external reload, revert) resets it.
   recordLoadedSource(editor, markdown);
+  // Spec 235: a full reload clears native history, so drop persisted snapshots.
+  notifyHistoryReset(editor);
 }
 
 /**

@@ -8,6 +8,10 @@
 
 - Flow Sheets (`Flow: Open Flow Sheets`): an ephemeral IronCalc sheet generated from the knowledge-graph index with typed frontmatter properties, link property-key provenance, Team/Mine/Needs my decision/Blocked/Due this week/Unassigned presets, conditional formatting, read-only derived cells, Flow-owned mapped-cell editing with mtime conflict stops and exact-byte undo, a dedicated `flow.sheet.identity` setting with the Use Git name helper, and labelled snapshot CSV export. Notes and frontmatter remain the source of truth.
 
+### Changed
+
+- Markdown tabs now load Mermaid on demand instead of shipping 5.5 MB on every plain note (fences and linked `.mmd` files still render immediately; later insertions load it with the page nonce), cache `webview.js`/`webview.css` with a build-versioned token instead of `Date.now()`, and drop retained hidden webviews for the Markdown editor and read-mostly panels. Markdown tabs restore scroll, selection, dirty state and undo/redo history when reopened; pending edits flush on hide. An eager-JS budget ratchet (<=7.7 MB in P0 toward the 6 MB P1 gate) is enforced by the release build.
+
 ---
 
 ## [2026.12.2701](https://github.com/kamransethi/Flow/compare/v2026.12.2401...v2026.12.2701) — 2026-12-27

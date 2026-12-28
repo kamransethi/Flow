@@ -128,7 +128,7 @@ export function registerFlowHome(
     provider,
     { dispose: () => clearInterval(poll) },
     vscode.window.registerWebviewViewProvider(FLOW_HOME_VIEW_ID, provider, {
-      webviewOptions: { retainContextWhenHidden: true },
+      webviewOptions: { retainContextWhenHidden: false },
     }),
     vscode.window.onDidChangeActiveTextEditor(onEditorChange),
     vscode.window.tabGroups.onDidChangeTabs(onEditorChange),

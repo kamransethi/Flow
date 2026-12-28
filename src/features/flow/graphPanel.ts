@@ -211,6 +211,7 @@ export function openGraphPanel(
     targetViewColumn,
     context.extensionUri,
     {
+      retainContextWhenHidden: false,
       localResourceRoots: [vscode.Uri.joinPath(context.extensionUri, "dist")],
       onMessage: (message) =>
         handleMessage(

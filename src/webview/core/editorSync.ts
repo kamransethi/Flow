@@ -290,72 +290,82 @@ export function createEditorSync(state: EditorState, deps: EditorSyncDeps) {
     void saveDocument();
   }
 
+  function sendPendingEdit(): void {
+    try {
+      if (!state.editor) return;
+
+      const markdown = getEditorMarkdownForSync(state.editor, {
+        compressTables: state.compressTables,
+        trimBlankLines: state.trimBlankLines,
+      });
+      log(`[Flow] debouncedUpdate firing (len=${markdown.length})...`);
+
+      if (markdown.length === 0 && state.editor.getText().trim().length > 0) {
+        const details = {
+          plainTextLength: state.editor.getText().trim().length,
+          docSize: state.editor.state.doc.content.size,
+        };
+        console.error(
+          "[Flow] Debounced sync produced empty markdown for non-empty document",
+          details,
+        );
+        reportIssue(
+          "error",
+          "[SYNC] Debounced sync produced empty markdown for non-empty document; sync skipped",
+          details,
+        );
+        showError(
+          "sync-serialization-empty",
+          "Auto-sync skipped because serialization returned empty output for non-empty content.",
+        );
+        state.updateTimeout = null;
+        return;
+      }
+
+      if (hasPendingImageSaves()) {
+        const count = getPendingImageCount();
+        log(
+          `[Flow] Delaying document sync - ${count} image(s) still being saved`,
+        );
+        debouncedUpdate();
+        return;
+      }
+
+      const withFrontmatter = restoreFrontmatter(
+        markdown,
+        state.frontmatterService.getRawYaml(),
+        state.frontmatterService.getBodySeparator(),
+      );
+      vscode.postMessage({
+        type: MessageType.EDIT,
+        content: withFrontmatter,
+      });
+      state.updateTimeout = null;
+      trackSentContent(withFrontmatter);
+    } catch (error) {
+      state.updateTimeout = null;
+      if (isMarkdownSerializationError(error)) {
+        reportBlockSerializationError("[SYNC]", error);
+        return;
+      }
+      console.error("[Flow] Error in debounced update:", error);
+    }
+  }
+
   function debouncedUpdate(_unused?: string): void {
     if (state.updateTimeout) {
       clearTimeout(state.updateTimeout);
     }
 
-    state.updateTimeout = window.setTimeout(() => {
-      try {
-        if (!state.editor) return;
+    state.updateTimeout = window.setTimeout(sendPendingEdit, 300);
+  }
 
-        const markdown = getEditorMarkdownForSync(state.editor, {
-          compressTables: state.compressTables,
-          trimBlankLines: state.trimBlankLines,
-        });
-        log(`[Flow] debouncedUpdate firing (len=${markdown.length})...`);
-
-        if (markdown.length === 0 && state.editor.getText().trim().length > 0) {
-          const details = {
-            plainTextLength: state.editor.getText().trim().length,
-            docSize: state.editor.state.doc.content.size,
-          };
-          console.error(
-            "[Flow] Debounced sync produced empty markdown for non-empty document",
-            details,
-          );
-          reportIssue(
-            "error",
-            "[SYNC] Debounced sync produced empty markdown for non-empty document; sync skipped",
-            details,
-          );
-          showError(
-            "sync-serialization-empty",
-            "Auto-sync skipped because serialization returned empty output for non-empty content.",
-          );
-          state.updateTimeout = null;
-          return;
-        }
-
-        if (hasPendingImageSaves()) {
-          const count = getPendingImageCount();
-          log(
-            `[Flow] Delaying document sync - ${count} image(s) still being saved`,
-          );
-          debouncedUpdate();
-          return;
-        }
-
-        const withFrontmatter = restoreFrontmatter(
-          markdown,
-          state.frontmatterService.getRawYaml(),
-          state.frontmatterService.getBodySeparator(),
-        );
-        vscode.postMessage({
-          type: MessageType.EDIT,
-          content: withFrontmatter,
-        });
-        state.updateTimeout = null;
-        trackSentContent(withFrontmatter);
-      } catch (error) {
-        state.updateTimeout = null;
-        if (isMarkdownSerializationError(error)) {
-          reportBlockSerializationError("[SYNC]", error);
-          return;
-        }
-        console.error("[Flow] Error in debounced update:", error);
-      }
-    }, 300);
+  /** Flush a queued EDIT now (hide/pagehide) so retain-off keeps recent keys. */
+  function flushPendingEdit(): void {
+    if (state.updateTimeout === null) return;
+    clearTimeout(state.updateTimeout);
+    state.updateTimeout = null;
+    sendPendingEdit();
   }
 
   return {
@@ -369,5 +379,6 @@ export function createEditorSync(state: EditorState, deps: EditorSyncDeps) {
     saveDocument,
     immediateUpdate,
     debouncedUpdate,
+    flushPendingEdit,
   };
 }

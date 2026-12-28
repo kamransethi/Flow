@@ -125,13 +125,13 @@ beforeEach(() => {
 });
 
 describe("registerOfficeEditor", () => {
-  it("registers a single-editor-per-document read-only provider that retains context", () => {
+  it("registers a read-only provider that drops retained hidden context (spec 235)", () => {
     registerOfficeEditor({} as never);
     expect(registerCustomEditorProvider).toHaveBeenCalledWith(
       OFFICE_VIEW_TYPE,
       expect.any(Object),
       {
-        webviewOptions: { retainContextWhenHidden: true },
+        webviewOptions: { retainContextWhenHidden: false },
         supportsMultipleEditorsPerDocument: false,
       },
     );

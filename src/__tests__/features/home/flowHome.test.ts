@@ -104,12 +104,12 @@ afterEach(() => {
 });
 
 describe("registerFlowHome", () => {
-  it("registers the Home webview view, retaining context when hidden", () => {
+  it("registers the Home webview view without retaining hidden context (spec 235)", () => {
     registerFlowHome(makeContext());
     expect(win.registerWebviewViewProvider).toHaveBeenCalledWith(
       "flow.view.home",
       providerMock,
-      { webviewOptions: { retainContextWhenHidden: true } },
+      { webviewOptions: { retainContextWhenHidden: false } },
     );
   });
 

@@ -12,6 +12,7 @@ import {
 } from "@tiptap/core";
 import type { Node as ProseMirrorNode } from "@tiptap/pm/model";
 import mermaid from "mermaid";
+import { ensureMermaid, hasMermaidRuntime } from "../utils/mermaidLoader";
 import { emitExtensionEvent } from "../core/extensionEventBus";
 import type { EmbedErrorOptions } from "../core/uiDomEmbedCard";
 import { MERMAID_SCHEME_EVENT } from "../shared/mermaidScheme";
@@ -34,13 +35,15 @@ let activeRenders = 0;
  * this module may call `mermaid.initialize`; see mermaidTheme.ts.
  */
 function initializeMermaid(forceLight = false, scopeEl?: Element | null): void {
+  if (!hasMermaidRuntime()) return;
   mermaid.initialize(buildMermaidConfig(forceLight, scopeEl));
 }
 
-initializeMermaid();
+// Mermaid may not be loaded yet (plain notes never load it); first render or a
+// focus after load initializes it.
 const reinitializeMermaid = (): void => {
   // A focus event must not swap the config under a render that is running.
-  if (activeRenders === 0) initializeMermaid();
+  if (activeRenders === 0 && hasMermaidRuntime()) initializeMermaid();
 };
 window.addEventListener("focus", reinitializeMermaid);
 
@@ -209,6 +212,11 @@ async function renderMermaid(
 ): Promise<MermaidRenderResult> {
   const content = code.trim();
   try {
+    await ensureMermaid();
+  } catch (loadError) {
+    return { kind: "error", error: describeMermaidError(loadError) };
+  }
+  try {
     await mermaid.parse(content);
   } catch (parseError) {
     return { kind: "error", error: describeMermaidError(parseError) };
@@ -240,6 +248,12 @@ async function renderMermaid(
 async function renderMermaidLight(code: string): Promise<string | null> {
   const content = code.trim();
   if (!content) return null;
+  try {
+    await ensureMermaid();
+  } catch {
+    return null;
+  }
+  if (!hasMermaidRuntime()) return null;
   const id = newRenderId();
   return enqueueRender(async (): Promise<string | null> => {
     try {

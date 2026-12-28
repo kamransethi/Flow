@@ -131,7 +131,7 @@ export function registerOfficeEditor(
     OFFICE_VIEW_TYPE,
     new OfficeEditorProvider(context),
     {
-      webviewOptions: { retainContextWhenHidden: true },
+      webviewOptions: { retainContextWhenHidden: false },
       supportsMultipleEditorsPerDocument: false,
     },
   );

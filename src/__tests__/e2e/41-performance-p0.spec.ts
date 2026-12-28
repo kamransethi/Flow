@@ -1,0 +1,343 @@
+import { test, expect, type Frame, type Page } from "@playwright/test";
+import { launchVSCode, waitForEditor } from "./helpers/launch";
+import * as fs from "fs";
+import * as os from "os";
+import * as path from "path";
+
+const MARKER = "SELECTION_MARKER_PARAGRAPH";
+
+function makeWorkspace(files: Record<string, string | Buffer>): string {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "flow-e2e-p0-"));
+  for (const [name, content] of Object.entries(files)) {
+    const target = path.join(dir, name);
+    fs.mkdirSync(path.dirname(target), { recursive: true });
+    fs.writeFileSync(target, content);
+  }
+  return dir;
+}
+
+function longMarkdown(): string {
+  const paras: string[] = ["# Retention note", ""];
+  for (let i = 0; i < 260; i++) {
+    if (i === 120) {
+      paras.push(MARKER);
+    } else if (i === 2) {
+      paras.push("FIRST_EDIT_TARGET paragraph for undo history.");
+    } else if (i === 4) {
+      paras.push("SECOND_EDIT_TARGET paragraph for undo history.");
+    } else if (i === 6) {
+      paras.push("THIRD_EDIT_TARGET paragraph for rapid hide flush.");
+    } else {
+      paras.push(
+        `Paragraph ${i}. ` +
+          "Long Markdown note text used to measure scroll, selection, undo and redo restoration when the hidden webview is destroyed. ".repeat(
+            2,
+          ),
+      );
+    }
+    paras.push("");
+  }
+  return paras.join("\n");
+}
+
+async function editorFrames(window: Page): Promise<Frame[]> {
+  const out: Frame[] = [];
+  for (const frame of window.frames()) {
+    if (!frame.url().includes("vscode-webview")) continue;
+    try {
+      if (
+        await frame.evaluate(() => !!document.querySelector(".ProseMirror"))
+      ) {
+        out.push(frame);
+      }
+    } catch {
+      // Frame closed/navigating.
+    }
+  }
+  return out;
+}
+
+async function findFrameContaining(
+  window: Page,
+  needle: string,
+  timeoutMs = 15_000,
+): Promise<Frame> {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    for (const frame of await editorFrames(window)) {
+      try {
+        const text = await frame.evaluate(
+          () => document.querySelector(".ProseMirror")?.textContent ?? "",
+        );
+        if (text.includes(needle)) return frame;
+      } catch {
+        // Frame closed/navigating.
+      }
+    }
+    await window.waitForTimeout(250);
+  }
+  throw new Error(
+    `No editor frame containing "${needle}" within ${timeoutMs}ms`,
+  );
+}
+
+async function quickOpen(window: Page, name: string): Promise<void> {
+  await window.keyboard.press("Control+P");
+  await window.waitForTimeout(500);
+  await window.keyboard.type(name, { delay: 15 });
+  await window.waitForTimeout(400);
+  await window.keyboard.press("Enter");
+}
+
+async function loadedScripts(frame: Frame): Promise<string[]> {
+  return frame.evaluate(() =>
+    performance
+      .getEntriesByType("resource")
+      .map((entry) => entry.name)
+      .concat(
+        Array.from(document.querySelectorAll("script[src]")).map(
+          (script) => (script as HTMLScriptElement).src,
+        ),
+      ),
+  );
+}
+
+test.describe("Spec 235 P0: Mermaid lazy + retain-off state", () => {
+  test("@smoke plain Markdown tab loads no Mermaid; mermaid/linked notes load and render it", async () => {
+    test.setTimeout(150_000);
+    const workspaceDir = makeWorkspace({
+      "plain-note.md": "# Plain note\n\nNo diagram in this note.\n",
+      "mermaid-note.md":
+        "# Mermaid note\n\n```mermaid\nflowchart LR\n  A[Start] --> B[End]\n```\n",
+      "linked-note.md": "# Linked note\n\n![Flow](media/flow.mmd)\n",
+      "media/flow.mmd": "flowchart TD\n  X[Linked] --> Y[Works]\n",
+    });
+    const session = await launchVSCode(
+      "plain-note.md",
+      { "workbench.editor.enablePreview": false },
+      { workspaceDir },
+    );
+    try {
+      const plain = await waitForEditor(session.window);
+      await expect(plain.locator(".ProseMirror")).toBeVisible({
+        timeout: 30_000,
+      });
+      await session.window.waitForTimeout(500);
+      const plainScripts = await loadedScripts(plain);
+      expect(plainScripts.some((src) => src.includes("mermaid.min.js"))).toBe(
+        false,
+      );
+      expect(
+        await plain.evaluate(
+          () =>
+            (window as Window & { FLOW_MERMAID_URI?: string }).FLOW_MERMAID_URI,
+        ),
+      ).toContain("mermaid.min.js");
+      expect(
+        await plain.evaluate(
+          () => typeof (window as Window & { mermaid?: unknown }).mermaid,
+        ),
+      ).toBe("undefined");
+
+      // Insert a Mermaid fence into the already-open plain note: the webview
+      // must request Mermaid on demand (host did not preload it).
+      fs.writeFileSync(
+        path.join(workspaceDir, "plain-note.md"),
+        "# Plain note\n\n```mermaid\nflowchart LR\n  P[Plain] --> L[Lazy]\n```\n",
+      );
+      await session.window.keyboard.press("Control+Shift+P");
+      await session.window.waitForTimeout(400);
+      await session.window.keyboard.type("File: Revert File", { delay: 20 });
+      await session.window.waitForTimeout(400);
+      await session.window.keyboard.press("Enter");
+      await expect(
+        plain.locator(".mermaid-render-block svg").first(),
+      ).toBeVisible({ timeout: 30_000 });
+      expect(
+        (await loadedScripts(plain)).some((src) =>
+          src.includes("mermaid.min.js"),
+        ),
+      ).toBe(true);
+
+      await quickOpen(session.window, "mermaid-note.md");
+      const mermaidFrame = await findFrameContaining(
+        session.window,
+        "Mermaid note",
+      );
+      await expect(
+        mermaidFrame.locator(".mermaid-render-block svg").first(),
+      ).toBeVisible({ timeout: 30_000 });
+      expect(
+        (await loadedScripts(mermaidFrame)).some((src) =>
+          src.includes("mermaid.min.js"),
+        ),
+      ).toBe(true);
+
+      await quickOpen(session.window, "linked-note.md");
+      const linkedFrame = await findFrameContaining(
+        session.window,
+        "Linked note",
+      );
+      await expect(
+        linkedFrame.locator(".mermaid-render-block svg").first(),
+      ).toBeVisible({ timeout: 30_000 });
+      expect(
+        (await loadedScripts(linkedFrame)).some((src) =>
+          src.includes("mermaid.min.js"),
+        ),
+      ).toBe(true);
+    } finally {
+      await session.teardown("p0-mermaid-lazy");
+      fs.rmSync(workspaceDir, { recursive: true, force: true });
+    }
+  });
+
+  test("@smoke Markdown retain-off restores scroll, selection, dirty and undo/redo", async () => {
+    test.setTimeout(180_000);
+    const workspaceDir = makeWorkspace({
+      "long.md": longMarkdown(),
+      "other.md":
+        "# Other note\n\nAnother note to hide the Markdown webview.\n",
+    });
+    const longPath = path.join(workspaceDir, "long.md");
+    const original = fs.readFileSync(longPath, "utf8");
+    const session = await launchVSCode(
+      "long.md",
+      { "workbench.editor.enablePreview": false },
+      { workspaceDir },
+    );
+    try {
+      const frame = await waitForEditor(session.window);
+      await expect(frame.locator(".ProseMirror")).toBeVisible({
+        timeout: 30_000,
+      });
+
+      // Two separate undo events in two paragraphs.
+      const firstPara = frame.locator(".ProseMirror p", {
+        hasText: "FIRST_EDIT_TARGET",
+      });
+      await firstPara.click();
+      await session.window.keyboard.press("End");
+      await session.window.keyboard.type(" ALPHA");
+      await session.window.waitForTimeout(800);
+      const secondPara = frame.locator(".ProseMirror p", {
+        hasText: "SECOND_EDIT_TARGET",
+      });
+      await secondPara.click();
+      await session.window.keyboard.press("End");
+      await session.window.keyboard.type(" BETA");
+      await session.window.waitForTimeout(800);
+
+      // Select the whole marker paragraph with a real keyboard selection.
+      const markerPara = frame.locator(".ProseMirror p", { hasText: MARKER });
+      await markerPara.click();
+      await session.window.keyboard.press("Home");
+      await session.window.keyboard.press("Shift+End");
+      await session.window.waitForTimeout(300);
+      const before = await frame.evaluate(() => ({
+        selection: window.getSelection()?.toString() ?? "",
+        text: document.querySelector(".ProseMirror")?.textContent ?? "",
+      }));
+      expect(before.selection).toBe(MARKER);
+      expect(before.text).toContain("ALPHA");
+      expect(before.text).toContain("BETA");
+      expect(fs.readFileSync(longPath, "utf8")).toBe(original);
+
+      await frame.evaluate(() => window.scrollTo(0, 1400));
+      await session.window.waitForTimeout(600);
+      expect(await frame.evaluate(() => window.scrollY)).toBeGreaterThan(1000);
+      // Hide: retain is off, so the Markdown webview is destroyed.
+      await quickOpen(session.window, "other.md");
+      await findFrameContaining(session.window, "Another note to hide");
+      const deadline = Date.now() + 10_000;
+      while (
+        Date.now() < deadline &&
+        (await editorFrames(session.window)).length > 1
+      ) {
+        await session.window.waitForTimeout(250);
+      }
+      expect((await editorFrames(session.window)).length).toBe(1);
+
+      // Show again: state, selection, scroll and history restore.
+      await quickOpen(session.window, "long.md");
+      const reopened = await findFrameContaining(session.window, MARKER);
+      await expect(reopened.locator(".ProseMirror")).toBeVisible({
+        timeout: 20_000,
+      });
+      await session.window.waitForTimeout(1200);
+      const restored = await reopened.evaluate(() => ({
+        scrollY: window.scrollY,
+        selection: window.getSelection()?.toString() ?? "",
+        text: document.querySelector(".ProseMirror")?.textContent ?? "",
+      }));
+      expect(Math.abs(restored.scrollY - 1400)).toBeLessThanOrEqual(5);
+      expect(restored.selection).toBe(MARKER);
+      expect(restored.text).toContain("ALPHA");
+      expect(restored.text).toContain("BETA");
+      expect(fs.readFileSync(longPath, "utf8")).toBe(original);
+      expect(
+        await session.window.evaluate(
+          () =>
+            !!document
+              .querySelector(".tab.active")
+              ?.classList.contains("dirty"),
+        ),
+      ).toBe(true);
+
+      // Undo twice, then redo twice, across the restored history.
+      await reopened.locator(".ProseMirror").click();
+      await session.window.waitForTimeout(150);
+      await session.window.keyboard.press("Control+Z");
+      await session.window.waitForTimeout(400);
+      let text = await reopened.evaluate(
+        () => document.querySelector(".ProseMirror")?.textContent ?? "",
+      );
+      expect(text).not.toContain("BETA");
+      expect(text).toContain("ALPHA");
+      await session.window.keyboard.press("Control+Z");
+      await session.window.waitForTimeout(400);
+      text = await reopened.evaluate(
+        () => document.querySelector(".ProseMirror")?.textContent ?? "",
+      );
+      expect(text).not.toContain("ALPHA");
+      await session.window.keyboard.press("Control+Shift+Z");
+      await session.window.waitForTimeout(400);
+      await session.window.keyboard.press("Control+Shift+Z");
+      await session.window.waitForTimeout(400);
+      text = await reopened.evaluate(
+        () => document.querySelector(".ProseMirror")?.textContent ?? "",
+      );
+      expect(text).toContain("ALPHA");
+      expect(text).toContain("BETA");
+
+      // A pending debounced edit must flush when the tab is hidden at once.
+      const thirdPara = reopened.locator(".ProseMirror p", {
+        hasText: "THIRD_EDIT_TARGET",
+      });
+      await thirdPara.click();
+      await session.window.keyboard.press("End");
+      await session.window.keyboard.type(" RAPID");
+      await session.window.waitForTimeout(50);
+      await quickOpen(session.window, "other.md");
+      await findFrameContaining(session.window, "Another note to hide");
+      await quickOpen(session.window, "long.md");
+      const finalFrame = await findFrameContaining(session.window, MARKER);
+      await expect(finalFrame.locator(".ProseMirror")).toBeVisible({
+        timeout: 20_000,
+      });
+      await expect
+        .poll(
+          async () =>
+            finalFrame.evaluate(
+              () => document.querySelector(".ProseMirror")?.textContent ?? "",
+            ),
+          { timeout: 10_000 },
+        )
+        .toContain("RAPID");
+      expect(fs.readFileSync(longPath, "utf8")).toBe(original);
+    } finally {
+      await session.teardown("p0-retain-state");
+      fs.rmSync(workspaceDir, { recursive: true, force: true });
+    }
+  });
+});
