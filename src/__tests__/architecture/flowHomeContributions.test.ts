@@ -175,6 +175,7 @@ describe("spec 125 commands", () => {
         if (/^[A-Z][a-z]+$/.test(w)) {
           expect([
             "Flow",
+            "Sheets",
             "Git",
             "Markdown",
             "Copilot",

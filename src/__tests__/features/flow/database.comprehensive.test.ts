@@ -568,9 +568,17 @@ describe("GraphDatabase — schema version migration", () => {
     db.close();
   });
 
-  it("preserves hashes when persisted version == 11 (current)", async () => {
+  it("zeroes hashes for version 11 (typed properties need a v12 reparse)", async () => {
     const ws = makeWs();
-    writeGraphJson(ws, 11, "stable-hash");
+    writeGraphJson(ws, 11, "real-hash-v11");
+    const db = await openDb(ws);
+    expect(db.getDocumentHash("notes/doc.md")).toBe("");
+    db.close();
+  });
+
+  it("preserves hashes when persisted version == 12 (current)", async () => {
+    const ws = makeWs();
+    writeGraphJson(ws, 12, "stable-hash");
     const db = await openDb(ws);
     expect(db.getDocumentHash("notes/doc.md")).toBe("stable-hash");
     db.close();
