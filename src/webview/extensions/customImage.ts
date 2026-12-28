@@ -344,10 +344,13 @@ export const CustomImage = Image.extend({
         );
       }
 
-      // Handle src - resolve if relative path
-      // Use markdown-src if available (preserves original path), otherwise use src
-      // markdown-src is the source of truth for the actual file path in markdown
-      const originalSrc = node.attrs["markdown-src"] || node.attrs.src;
+      // Handle src - resolve if relative path. A pending upload serializes a
+      // placeholder token in markdown-src but must keep showing its base64
+      // preview until IMAGE_SAVED replaces it.
+      const isPendingUpload = Boolean(node.attrs["data-placeholder-id"]);
+      const originalSrc = isPendingUpload
+        ? node.attrs.src
+        : node.attrs["markdown-src"] || node.attrs.src;
       const src = node.attrs.src;
       const cacheBustTimestamp =
         typeof originalSrc === "string" && originalSrc.length > 0

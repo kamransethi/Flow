@@ -162,6 +162,18 @@ describe("CustomImage rendering states", () => {
     );
     expect(card.querySelectorAll("button")).toHaveLength(0);
   });
+
+  it("keeps the base64 preview visible while a pending image serializes as a token", () => {
+    const { dom } = buildNodeView({
+      src: "data:image/png;base64,AAAA",
+      "markdown-src": "flow-pending-image:img-1",
+      "data-placeholder-id": "img-1",
+      alt: "Pasted",
+    });
+    const img = dom.querySelector("img");
+    expect(img?.getAttribute("src")).toBe("data:image/png;base64,AAAA");
+    expect(img?.alt).toBe("Pasted");
+  });
 });
 
 describe("images.css selection contract (review 7.7)", () => {

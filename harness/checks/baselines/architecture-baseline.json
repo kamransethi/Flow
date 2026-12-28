@@ -25,7 +25,7 @@
     "src/editor/handlers/fileUrlHandler.ts": 2,
     "src/editor/handlers/gitHandlers.ts": 7,
     "src/editor/handlers/iconPickerStateHandler.ts": 1,
-    "src/editor/handlers/imageHandlers.ts": 23,
+    "src/editor/handlers/imageHandlers.ts": 20,
     "src/editor/handlers/linkedContentHandler.ts": 11,
     "src/editor/handlers/localGraphHandler.ts": 1,
     "src/editor/handlers/settings/coreSettingsHandler.ts": 8,
@@ -113,7 +113,7 @@
   ],
   "eslint:max-lines": {
     "src/editor/handlers/fileHandlers.ts": 1029,
-    "src/editor/handlers/imageHandlers.ts": 1163,
+    "src/editor/handlers/imageHandlers.ts": 1044,
     "src/shared/editorCommandMeta.ts": 1373,
     "src/shared/messageTypes.ts": 1214,
     "src/webview/chrome/settings/SettingsPageRenderer.tsx": 817,

@@ -7,74 +7,46 @@
 
 import * as vscode from "vscode";
 import * as path from "path";
-import * as os from "os";
 import { MessageType } from "../../shared/messageTypes";
 import { toErrorMessage } from "../../shared/errorUtils";
 import { maskedLines as masked } from "../../shared/markdownCode";
 import { type HandlerContext, type MessageRouter } from "../messageRouter";
 import {
-  getDocumentDirectory,
   getImageBasePath,
   getImageStorageBasePath,
-  resolveMediaTargetFolder,
   isWithinWorkspace,
   getWorkspaceFolderPath,
   isValidRelativePath,
-  fileExists,
   ensureRelativePrefix,
   resolveImageAbsolutePath,
+  resolveUniqueFilePath,
 } from "../utils/pathUtils";
 import {
   normalizeImagePath,
   buildImageFilenameForUserRename,
 } from "../utils/imageUtils";
 import { logError, logInfo, logWarn } from "../../core/logger";
+import type { DocumentSync } from "./documentSyncHandler";
+import { handleSaveImage } from "../saveImage";
+
+export { handleSaveImage };
 
 const SCOPE = "[Flow][Images]";
 const fail = (m: string): void => logError(SCOPE, m, { toast: false });
 const info = (m: string): void => logInfo(SCOPE, m);
 const warn = (m: string): void => logWarn(SCOPE, m);
 const oc = { obsidianComments: true } as const;
-async function resolveUniqueFilePath(
-  directory: string,
-  desiredFilename: string,
-  errorPrefix: string,
-): Promise<{ filePath: string; fileUri: vscode.Uri }> {
-  const parsedName = path.parse(desiredFilename);
-  const baseFilename = parsedName.name || "image";
-  const extension = parsedName.ext || "";
-
-  let finalFilename = desiredFilename;
-  let filePath = path.join(directory, finalFilename);
-  let fileUri = vscode.Uri.file(filePath);
-
-  if (await fileExists(fileUri)) {
-    let foundAvailableName = false;
-    for (let suffix = 2; suffix < 1000; suffix += 1) {
-      finalFilename = `${baseFilename}-${suffix}${extension}`;
-      filePath = path.join(directory, finalFilename);
-      fileUri = vscode.Uri.file(filePath);
-      if (!(await fileExists(fileUri))) {
-        foundAvailableName = true;
-        break;
-      }
-    }
-
-    if (!foundAvailableName) {
-      throw new Error(
-        `${errorPrefix}: too many existing files matching "${baseFilename}-N${extension}"`,
-      );
-    }
-  }
-
-  return { filePath, fileUri };
-}
 
 /** Register all image-related message handlers with the router. */
-export function registerImageHandlers(router: MessageRouter): void {
+export function registerImageHandlers(
+  router: MessageRouter,
+  sync?: DocumentSync,
+): void {
   router.register(MessageType.RESOLVE_IMAGE_URI, handleResolveImageUri);
   router.register(MessageType.HANDLE_WORKSPACE_IMAGE, handleWorkspaceImage);
-  router.register(MessageType.SAVE_IMAGE, handleSaveImage);
+  router.register(MessageType.SAVE_IMAGE, (message, ctx) =>
+    handleSaveImage(message, ctx, sync),
+  );
   router.register(MessageType.GET_IMAGE_REFERENCES, handleGetImageReferences);
   router.register(MessageType.CHECK_IMAGE_RENAME, handleCheckImageRename);
   router.register(MessageType.RENAME_IMAGE, handleRenameImage);
@@ -261,97 +233,6 @@ export async function handleWorkspaceImage(
     altText,
     insertPosition,
   });
-}
-
-/**
- * Handle image save from webview
- * Saves the image to the workspace and returns the relative path
- */
-export async function handleSaveImage(
-  message: { type: string; [key: string]: unknown },
-  ctx: HandlerContext,
-): Promise<void> {
-  const { document, webview } = ctx;
-  const placeholderId = message.placeholderId as string;
-  const name = message.name as string;
-  const data = message.data as number[];
-  const mimeType = message.mimeType as string;
-
-  // Use user-selected folder from confirmation dialog
-  const imageFolderName = (message.targetFolder as string) || "images";
-
-  // If the webview sent a mediaPathBase (user's dialog choice), use it directly
-  // instead of reading from VS Code config — this is the source of truth for
-  // where the user wants their image saved in this session.
-  const messageMediaPathBase = message.mediaPathBase as string | undefined;
-  const effectiveGetConfig: typeof ctx.getConfig = messageMediaPathBase
-    ? (key, defaultValue) =>
-        key === "mediaPathBase"
-          ? (messageMediaPathBase as typeof defaultValue)
-          : ctx.getConfig(key, defaultValue)
-    : ctx.getConfig;
-
-  // Resolve where to save new images (may be doc-relative, workspace-level, or sameNameFolder).
-  const imagesDir = resolveMediaTargetFolder(
-    document,
-    imageFolderName,
-    effectiveGetConfig,
-  );
-  if (!imagesDir) {
-    const errorMessage = "Cannot save image: no base directory available";
-    vscode.window.showErrorMessage(errorMessage);
-    webview.postMessage({
-      type: MessageType.IMAGE_ERROR,
-      placeholderId,
-      error: errorMessage,
-    });
-    return;
-  }
-
-  info(`Saving image "${name}" to folder: ${imagesDir}`);
-
-  try {
-    // Create folder if needed
-    await vscode.workspace.fs.createDirectory(vscode.Uri.file(imagesDir));
-
-    // Save image (collision-safe: never overwrite silently).
-    const { filePath: imagePath, fileUri: imageUri } =
-      await resolveUniqueFilePath(imagesDir, name, "Cannot save image");
-
-    await vscode.workspace.fs.writeFile(imageUri, new Uint8Array(data));
-
-    // Markdown link should always be relative to the markdown file directory (portable in git).
-    const docDir = getDocumentDirectory(document);
-    const markdownDir =
-      docDir ??
-      (document.uri.scheme === "file"
-        ? path.dirname(document.uri.fsPath)
-        : os.homedir());
-    const relativePath = ensureRelativePrefix(
-      path.relative(markdownDir, imagePath).replace(/\\/g, "/"),
-    );
-
-    info(`Image saved successfully. Path: ${relativePath}`);
-
-    webview.postMessage({
-      type: MessageType.IMAGE_SAVED,
-      placeholderId,
-      newSrc: relativePath, // Use relative path (markdown-friendly)
-    });
-
-    // Log success (mimeType used for potential future validation)
-    if (mimeType) {
-      // Image type validation could be added here
-    }
-  } catch (error) {
-    const errorMessage = toErrorMessage(error);
-    vscode.window.showErrorMessage(`Failed to save image: ${errorMessage}`);
-    webview.postMessage({
-      type: MessageType.IMAGE_ERROR,
-      placeholderId,
-      error: errorMessage,
-    });
-  }
 }
 
 /**
@@ -1157,7 +1038,7 @@ export async function handleOpenImagePicker(
 import type { HostPlugin } from "../hostPlugin";
 import { flashSuccess } from "../../features/notifications";
 export const plugin: HostPlugin = {
-  register(router, _ctx) {
-    registerImageHandlers(router);
+  register(router, ctx) {
+    registerImageHandlers(router, ctx.sync);
   },
 };

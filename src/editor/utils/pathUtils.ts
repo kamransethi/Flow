@@ -428,6 +428,37 @@ export async function resolveLocalUriWithStat(
  * Check whether a file exists at the given URI.
  * Returns false for ENOENT/FileNotFound; re-throws unknown errors.
  */
+export async function resolveUniqueFilePath(
+  directory: string,
+  desiredFilename: string,
+  errorPrefix: string,
+): Promise<{ filePath: string; fileUri: vscode.Uri }> {
+  const parsedName = path.parse(desiredFilename);
+  const baseFilename = parsedName.name || "image";
+  const extension = parsedName.ext || "";
+  let finalFilename = desiredFilename;
+  let filePath = path.join(directory, finalFilename);
+  let fileUri = vscode.Uri.file(filePath);
+  if (await fileExists(fileUri)) {
+    let foundAvailableName = false;
+    for (let suffix = 2; suffix < 1000; suffix += 1) {
+      finalFilename = `${baseFilename}-${suffix}${extension}`;
+      filePath = path.join(directory, finalFilename);
+      fileUri = vscode.Uri.file(filePath);
+      if (!(await fileExists(fileUri))) {
+        foundAvailableName = true;
+        break;
+      }
+    }
+    if (!foundAvailableName) {
+      throw new Error(
+        `${errorPrefix}: too many existing files matching "${baseFilename}-N${extension}"`,
+      );
+    }
+  }
+  return { filePath, fileUri };
+}
+
 export async function fileExists(uri: vscode.Uri): Promise<boolean> {
   return (await tryStat(uri)) !== null;
 }

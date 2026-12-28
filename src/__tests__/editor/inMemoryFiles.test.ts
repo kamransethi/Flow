@@ -13,6 +13,8 @@ import * as imageHandlers from "../../editor/handlers/imageHandlers";
 import * as os from "os";
 import { MessageType } from "../../shared/messageTypes";
 import { foamIntegration } from "../../features/flow/foamIntegration";
+import { pendingImagePlaceholder } from "../../shared/pendingImage";
+import type { DocumentSync } from "../../editor/handlers/documentSyncHandler";
 
 type UriLike = { fsPath: string; scheme: string };
 type MockTextDocument = {
@@ -1033,6 +1035,68 @@ describe("MarkdownEditorProvider - In-Memory File Support", () => {
           error: expect.stringContaining("no base directory"),
         }),
       );
+    });
+
+    it("replaces a hidden-tab pending-image placeholder with the saved path", async () => {
+      const token = pendingImagePlaceholder("img-hidden-1");
+      const document = createMockTextDocument(
+        `# Note\n\n![pasted](${token})\n`,
+      );
+      document.uri = {
+        scheme: "file",
+        fsPath: "/workspace/docs/document.md",
+        toString: () => "file:/workspace/docs/document.md",
+      } as unknown as vscode.Uri;
+      (vscode.workspace.workspaceFolders as unknown as
+        vscode.WorkspaceFolder[] | undefined) = [
+        {
+          uri: { fsPath: "/workspace" } as vscode.Uri,
+        } as vscode.WorkspaceFolder,
+      ];
+      (vscode.workspace.getWorkspaceFolder as jest.Mock).mockReturnValue({
+        uri: { fsPath: "/workspace" },
+      });
+      (vscode.workspace.getConfiguration as jest.Mock).mockReturnValue({
+        get: jest.fn((key: string, defaultValue?: unknown) => {
+          if (key === "flow.mediaPathBase") return "relativeToDocument";
+          return defaultValue;
+        }),
+        update: jest.fn(),
+      });
+      (vscode.workspace.fs.createDirectory as jest.Mock).mockResolvedValue(
+        undefined,
+      );
+      (vscode.workspace.fs.stat as jest.Mock).mockRejectedValue(
+        new Error("ENOENT"),
+      );
+      (vscode.workspace.fs.writeFile as jest.Mock).mockResolvedValue(undefined);
+      const applyEdit = jest.fn(
+        async (_content: string, _document: unknown) => true,
+      );
+      const sync = {
+        enqueueEdit: jest.fn(async (_uri: string, fn: () => Promise<void>) => {
+          await fn();
+        }),
+        applyEdit,
+      } as unknown as DocumentSync;
+      const message = {
+        type: "saveImage",
+        placeholderId: "img-hidden-1",
+        name: "test.jpg",
+        data: [1, 2, 3],
+        targetFolder: "images",
+      };
+      await imageHandlers.handleSaveImage(
+        message,
+        makeCtx(document as unknown as vscode.TextDocument),
+        sync,
+      );
+      expect(sync.enqueueEdit).toHaveBeenCalledTimes(1);
+      expect(applyEdit).toHaveBeenCalledWith(
+        expect.not.stringContaining(token),
+        document,
+      );
+      expect(String(applyEdit.mock.calls[0][0])).toContain("./images/test.jpg");
     });
   });
 

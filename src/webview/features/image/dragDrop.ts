@@ -36,7 +36,7 @@ import {
   type ImageDimensions,
   type ImageSourceType,
 } from "./imageNaming";
-
+import { pendingImagePlaceholder } from "../../../shared/pendingImage";
 // Naming rules live in imageNaming.ts (shared with confirmation.ts without an
 // import cycle); re-exported for existing importers.
 export {
@@ -59,13 +59,11 @@ import {
   removePendingImageSave,
   getPendingImageCount,
 } from "../../utils/imageUploadState";
-
 /**
  * Pending file-drop insert positions, keyed by requestId.
  * Used to insert the bullet list at the original drop position after save completes.
  */
 const pendingFileDropPositions = new Map<string, number>();
-
 /**
  * Module-level references stored by setupImageDragDrop so that
  * queueImageFromUrl can trigger uploads without needing to re-acquire them.
@@ -1080,6 +1078,7 @@ export async function insertImage(
         type: "image",
         attrs: {
           src: base64,
+          "markdown-src": pendingImagePlaceholder(placeholderId),
           alt: file.name.replace(/\.[^.]+$/, ""),
           "data-placeholder-id": placeholderId,
         },
@@ -1150,6 +1149,7 @@ function updateImageSrc(
       .setNodeSelection(pos)
       .updateAttributes("image", {
         src: newSrc,
+        "markdown-src": newSrc,
         "data-placeholder-id": null,
       })
       .run();
