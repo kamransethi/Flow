@@ -35,8 +35,9 @@ Round 3 re-review: main path resolved (no Blocker/High). Medium requested lifecy
 
 - `src/shared/pendingImage.ts`: whitespace destinations wrapped in `<...>` (matching `customImage.ts`), plus `removePendingImagePlaceholder`.
 - `src/editor/handlers/documentSyncHandler.ts`: `DocumentSync.recordPendingImageResult(id, finalSrc | null)` and `applyEdit` reconciliation before diffing, so any edit containing a resolved token (late hide flush, reopened tab) gets the final path or drops a failed upload.
-- `src/editor/saveImage.ts`: success records the result before replacing and force-updates the webview when the document changed (reopened visible tab); both failure paths call `failPendingImage` (record null, remove persisted token, force-update if changed).
-- Tests: `documentSyncHandlerApplyEdit.test.ts` (late completion with whitespace escaping, failed token removal, unknown token untouched), `pendingImagePlaceholder.test.ts` (whitespace + removal), `inMemoryFiles.test.ts` (record + replacement + force update; failed upload cleanup).
+- `src/editor/saveImage.ts`: success records the result before replacing the persisted token; both failure paths call `failPendingImage` (record null, remove persisted token). No forced UPDATE is sent to the live webview (round 4 Medium: that would clear undo history or raise a conflict); the live/reopened webview updates through `IMAGE_SAVED`/`IMAGE_ERROR`, with `getUploadPos` in `imageUploadPlugin.ts` falling back to the persisted token for a recreated webview.
+- `src/shared/pendingImage.ts`: whitespace destinations wrapped in `<...>` for Markdown, raw path inside HTML `src="..."`, plus `<img>` token removal for resized pending images.
+- Tests: `documentSyncHandlerApplyEdit.test.ts` (late completion with whitespace escaping, failed token removal, unknown token untouched), `pendingImagePlaceholder.test.ts` (whitespace, HTML src, removal), `imagePlaceholder.test.ts` (token-only fallback), `inMemoryFiles.test.ts` (record + replacement; failed upload cleanup).
 
 ## Tests run
 

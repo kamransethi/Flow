@@ -17,6 +17,7 @@ import { Extension } from "@tiptap/core";
 import type { Editor } from "@tiptap/core";
 import { Plugin, PluginKey } from "@tiptap/pm/state";
 import type { Transaction } from "@tiptap/pm/state";
+import { pendingImagePlaceholder } from "../../shared/pendingImage";
 
 /** Plugin state: placeholder ID → current doc position of the image node */
 type UploadState = Map<string, number>;
@@ -128,7 +129,26 @@ export function getUploadPos(
   editor: Editor,
   placeholderId: string,
 ): number | undefined {
-  return imageUploadPluginKey.getState(editor.state)?.get(placeholderId);
+  const tracked = imageUploadPluginKey
+    .getState(editor.state)
+    ?.get(placeholderId);
+  if (tracked !== undefined) return tracked;
+  // A webview recreated mid-upload parses only the persisted token, with no
+  // plugin state or data-placeholder-id; locate it by markdown-src/src.
+  const token = pendingImagePlaceholder(placeholderId);
+  let found: number | undefined;
+  editor.state.doc.descendants((node, pos) => {
+    if (found !== undefined) return false;
+    if (
+      node.type.name === "image" &&
+      (node.attrs["markdown-src"] === token || node.attrs.src === token)
+    ) {
+      found = pos;
+      return false;
+    }
+    return true;
+  });
+  return found;
 }
 
 /**

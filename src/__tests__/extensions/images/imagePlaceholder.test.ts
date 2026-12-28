@@ -123,6 +123,18 @@ describe("FR-002: ImageUploadPlugin position tracking", () => {
     expect(posAfterDelete).toBeUndefined();
   });
 
+  it("finds a recreated webview's token-only image by markdown-src", () => {
+    editor = createEditor("<p>Hello</p>");
+    const token = "flow-pending-image:test-005";
+    editor.commands.insertContent({
+      type: "image",
+      attrs: { src: token, "markdown-src": token, alt: "pasted" },
+    });
+    const pos = getUploadPos(editor, "test-005");
+    expect(pos).toBeDefined();
+    expect(editor.state.doc.nodeAt(pos!)?.type.name).toBe("image");
+  });
+
   it("removeUploadTracking removes the entry from plugin state", () => {
     editor = createEditor("<p>Hello</p>");
 

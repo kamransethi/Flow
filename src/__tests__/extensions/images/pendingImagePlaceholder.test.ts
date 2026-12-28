@@ -55,4 +55,15 @@ describe("pending image placeholder serialization (spec 235 P0)", () => {
     ).toBe("# Note\n\n![pasted](<./my images/a.png>)\n");
     expect(removePendingImagePlaceholder(markdown, "img-9")).toBe("# Note\n\n");
   });
+
+  it("keeps a resized pending image's HTML src attribute valid", () => {
+    const token = pendingImagePlaceholder("img-html");
+    const markdown = `# Note\n\n<img src="${token}" alt="p" width="120" />\n`;
+    expect(
+      replacePendingImagePlaceholder(markdown, "img-html", "./my images/a.png"),
+    ).toBe('# Note\n\n<img src="./my images/a.png" alt="p" width="120" />\n');
+    expect(removePendingImagePlaceholder(markdown, "img-html")).toBe(
+      "# Note\n\n",
+    );
+  });
 });

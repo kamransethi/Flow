@@ -33,17 +33,16 @@ async function failPendingImage(
   sync?: DocumentSync,
 ): Promise<void> {
   if (!sync) return;
-  const { document, webview } = ctx;
+  const { document } = ctx;
   sync.recordPendingImageResult(placeholderId, null);
   if (!hasPendingImagePlaceholder(document.getText(), placeholderId)) return;
   await sync.enqueueEdit(document.uri.toString(), async () => {
     const latest = document.getText();
     if (!hasPendingImagePlaceholder(latest, placeholderId)) return;
-    const applied = await sync.applyEdit(
+    await sync.applyEdit(
       removePendingImagePlaceholder(latest, placeholderId),
       document,
     );
-    if (applied) await sync.updateWebview(document, webview, true);
   });
 }
 
@@ -108,12 +107,10 @@ export async function handleSaveImage(
       await sync.enqueueEdit(document.uri.toString(), async () => {
         const latest = document.getText();
         if (!hasPendingImagePlaceholder(latest, placeholderId)) return;
-        const applied = await sync.applyEdit(
+        await sync.applyEdit(
           replacePendingImagePlaceholder(latest, placeholderId, relativePath),
           document,
         );
-        // A webview reopened before the save finished still shows the token.
-        if (applied) await sync.updateWebview(document, webview, true);
       });
     }
 

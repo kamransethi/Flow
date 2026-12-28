@@ -1074,14 +1074,12 @@ describe("MarkdownEditorProvider - In-Memory File Support", () => {
         async (_content: string, _document: unknown) => true,
       );
       const recordPendingImageResult = jest.fn();
-      const updateWebview = jest.fn(async () => undefined);
       const sync = {
         enqueueEdit: jest.fn(async (_uri: string, fn: () => Promise<void>) => {
           await fn();
         }),
         applyEdit,
         recordPendingImageResult,
-        updateWebview,
       } as unknown as DocumentSync;
       const message = {
         type: "saveImage",
@@ -1105,7 +1103,6 @@ describe("MarkdownEditorProvider - In-Memory File Support", () => {
         document,
       );
       expect(String(applyEdit.mock.calls[0][0])).toContain("./images/test.jpg");
-      expect(updateWebview).toHaveBeenCalledWith(document, mockWebview, true);
     });
 
     it("removes a persisted placeholder when the upload fails", async () => {
@@ -1147,14 +1144,12 @@ describe("MarkdownEditorProvider - In-Memory File Support", () => {
         async (_content: string, _document: unknown) => true,
       );
       const recordPendingImageResult = jest.fn();
-      const updateWebview = jest.fn(async () => undefined);
       const sync = {
         enqueueEdit: jest.fn(async (_uri: string, fn: () => Promise<void>) => {
           await fn();
         }),
         applyEdit,
         recordPendingImageResult,
-        updateWebview,
       } as unknown as DocumentSync;
       await imageHandlers.handleSaveImage(
         {
@@ -1172,7 +1167,6 @@ describe("MarkdownEditorProvider - In-Memory File Support", () => {
         null,
       );
       expect(String(applyEdit.mock.calls[0][0])).not.toContain(token);
-      expect(updateWebview).toHaveBeenCalledWith(document, mockWebview, true);
     });
   });
 
