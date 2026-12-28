@@ -254,8 +254,34 @@ export function resolveSheetColors(root: Element): SheetColors {
     if (!raw || raw.startsWith("var(")) return "";
     return raw;
   };
+  // IronCalc accepts opaque CSS hex; blend translucent tokens onto the surface.
+  const bg = /^#[0-9a-f]{6}$/i.test(token("--color-bg"))
+    ? token("--color-bg")
+    : "";
+  const bgRgb = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(bg);
+  const base = bgRgb
+    ? [parseInt(bgRgb[1], 16), parseInt(bgRgb[2], 16), parseInt(bgRgb[3], 16)]
+    : [255, 255, 255];
+  const blend = (parts: number[], alpha: number): string => {
+    const mixed = [0, 1, 2].map((i) =>
+      Math.round(parts[i] * alpha + base[i] * (1 - alpha)),
+    );
+    return `#${mixed.map((n) => n.toString(16).padStart(2, "0")).join("")}`;
+  };
   const toHex = (value: string): string => {
-    if (/^#[0-9a-f]{3,8}$/i.test(value)) return value;
+    if (/^#[0-9a-f]{6}$/i.test(value)) return value;
+    const hex3 = /^#([0-9a-f])([0-9a-f])([0-9a-f])$/i.exec(value);
+    if (hex3) {
+      return `#${hex3[1]}${hex3[1]}${hex3[2]}${hex3[2]}${hex3[3]}${hex3[3]}`;
+    }
+    const hex8 =
+      /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(value);
+    if (hex8) {
+      return blend(
+        [parseInt(hex8[1], 16), parseInt(hex8[2], 16), parseInt(hex8[3], 16)],
+        parseInt(hex8[4], 16) / 255,
+      );
+    }
     const match = /^rgba?\(([^)]+)\)$/i.exec(value);
     if (!match) return "";
     const parts = match[1].split(",").map((p) => Number(p.trim()));
@@ -266,18 +292,7 @@ export function resolveSheetColors(root: Element): SheetColors {
       return "";
     }
     const alpha = parts.length > 3 && Number.isFinite(parts[3]) ? parts[3] : 1;
-    // IronCalc accepts opaque CSS hex; blend translucent tokens onto the surface.
-    const bg = /^#[0-9a-f]{6}$/i.test(token("--color-bg"))
-      ? token("--color-bg")
-      : "";
-    const bgRgb = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(bg);
-    const base = bgRgb
-      ? [parseInt(bgRgb[1], 16), parseInt(bgRgb[2], 16), parseInt(bgRgb[3], 16)]
-      : [255, 255, 255];
-    const mixed = [0, 1, 2].map((i) =>
-      Math.round(parts[i] * alpha + base[i] * (1 - alpha)),
-    );
-    return `#${mixed.map((n) => n.toString(16).padStart(2, "0")).join("")}`;
+    return blend(parts, alpha);
   };
   return {
     headerBg: toHex(token("--color-bg-sidebar")),

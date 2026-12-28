@@ -57,6 +57,8 @@ const BUNDLE_BUDGETS = {
   "form-panel.css": 132096, // 119249 measured 2026-12-22
   "spreadsheet-panel.js": 1222656, // 1111415 measured 2026-12-22
   "spreadsheet-panel.css": 126976, // 114690 measured 2026-12-22
+  "sheet-panel.js": 1224704, // 1113009 measured 2026-12-28 (spec 231 Flow Sheets)
+  "sheet-panel.css": 128000, // 115910 measured 2026-12-28 (spec 231 Flow Sheets)
   "mermaid.min.js": 6044672, // 5494801 measured 2026-12-22
 };
 
