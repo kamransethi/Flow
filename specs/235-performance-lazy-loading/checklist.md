@@ -5,7 +5,7 @@
 - [x] G1-G4 recommendations with evidence are recorded in `spec.md`; owner approval and plan are pending; no implementation landed.
 - [x] Plan names Phase 1 P0 / Phase 2 P1 / Phase 3 P2, gates G1-G4, test layers and files/areas touched.
 - [x] Eager-JS budget proposal records single gated number (6,000,000 bytes), current measured value, P0/P1 projection and enforcement point.
-- [ ] Owner answers G1-G4 and approves the plan before Phase 1 starts.
+- [x] Owner answers G1-G4 and approves the plan (2026-12-28 17:38 EST; G2 requires persisted undo/redo history before Markdown retain-off) before Phase 1 starts.
 - [ ] FR-001/AC-001 Mermaid lazy loading: plain tab loads no Mermaid, fence/linked .mmd/relay works under CSP nonce, lazy init + skeleton/error tests green.
 - [ ] FR-002/AC-002 Build-versioned asset token replaces Date.now(); cache reuse test green.
 - [ ] FR-003/AC-003 Retain policy implemented: Markdown state/undo proof, read-mostly drop, unsaved-transient keep, tests green.

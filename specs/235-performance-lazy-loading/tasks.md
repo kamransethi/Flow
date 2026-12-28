@@ -1,7 +1,7 @@
 # Tasks: performance-lazy-loading
 
 **Input**: [spec.md](spec.md), [plan.md](plan.md), [spike-report.md](spike-report.md)
-**Status**: Draft - Phase 0 spike complete, awaiting Kamran plan approval (G1-G4); Phase 1-3 tasks blocked until approval.
+**Status**: In progress - G1-G4 approved 2026-12-28 17:38 EST (G2 change: persist undo/redo history before Markdown retain-off); Phase 1 P0 implementing, Phase 2-3 blocked.
 
 ## Phase 0: Spike evidence (done)
 
@@ -14,7 +14,7 @@
 
 ## Phase 1: P0 implementation (after plan approval)
 
-- [ ] T007 Record owner answers to G1-G4 and adjust scope/ACs before coding; if G1/G2/G4 are overruled update plan/tasks (FR-001, FR-002, FR-003, FR-007, AC-001, AC-002, AC-003, AC-007)
+- [x] T007 Record owner answers to G1-G4 and adjust scope/ACs before coding: Kamran approved 2026-12-28 17:38 EST with G2 change to persist undo history before retain-off; G4 P0 ratchet <=7.7 MB toward 6,000,000 B P1 (FR-001, FR-002, FR-003, FR-007, AC-001, AC-002, AC-003, AC-007)
 - [ ] T008 Implement lazy Mermaid loading (remove unconditional tag; fence/linked .mmd host detection + webview relay with reused nonce; lazy mermaid.ts init; skeleton/error/retry; linked/viewer paths) (FR-001, AC-001)
 - [ ] T009 Add build-versioned asset token helper and use it for webview.js/css instead of Date.now(); unit tests + Playwright cache-reuse proof (FR-002, AC-002)
 - [ ] T010 Implement Markdown state restore (scroll/selection via webview state API readiness-guarded; TextDocument content/dirty) and G2 undo strategy; drop retain for Markdown and read-mostly panels/editors; keep retain for unsaved-transient surfaces; real VS Code hide/show tests (FR-003, AC-003)
