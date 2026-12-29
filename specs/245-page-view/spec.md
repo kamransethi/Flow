@@ -95,8 +95,8 @@ Long Markdown notes need an authored page layout for printing and Word/PDF expor
 
 - Layer: `harness/docs/TESTING.md § Which layer verifies your change?` — pure/Jest for page plan, feature event wiring, decoration DOM, export markup/OOXML; Playwright for screenshots/layout if feasible.
 - Proof: `src/__tests__/features/pageView.test.tsx`, `src/__tests__/features/pageViewExport.test.ts`, `src/__tests__/integration/docx-export-fidelity.test.ts`, focused toolbar tests, `npm run build:debug`, `npm run lint:all` (all green).
-- `npm run gate` was attempted: `build:debug` and `lint:all` passed; full Jest halted on 4 unrelated pre-existing suites (`mcp`, `cli`, `sheetHandler`, `sheetWrite`) before later gate levels ran.
-- Residual: light/dark Playwright screenshots were not captured (no page-view harness entry); CSS/decoration DOM behavior is covered by Jest and the production build.
+- Full `npm run gate` on the merged branch: passed all required levels (`build:debug`, `lint:all`, Jest, Playwright `@smoke`, E2E `@smoke`, `test:visual`).
+- Residual: light/dark Playwright screenshots were not captured (no page-view harness entry); CSS/decoration DOM behavior is covered by Jest, Playwright layout tests and the production build.
 
 ## Files
 
