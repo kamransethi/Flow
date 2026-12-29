@@ -3,7 +3,7 @@
 **Spec**: `253-mmd-file-viewer`
 **Mockup**: `(manual)`
 **Created**: 2026-12-29
-**Status**: In validation
+**Status**: Implemented
 **Workflow**: spec-kit
 **Surfaces**: `package.json` customEditors (`flow.cliDiagram`), `src/shared/diagramFormats.json`, `src/editor/diagramCliFileEditor.ts`, `src/webview/cli-diagram-panel/index.ts`
 **Default state**: On by default — no feature flag; `.mmd` files open in the preview-first diagram editor at default priority, exactly like `.d2`.
