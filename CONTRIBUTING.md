@@ -21,6 +21,19 @@ npm run watch:debug    # auto-rebuild on changes
 # In VS Code: press F5 to launch the Extension Development Host
 ```
 
+> **F5 note — the Left Panel is off by default.** Flow Home (the spec 246
+> one-column Left Panel) sits behind `flow.home.enabled`, default `false`.
+> It is not in Flow's own Settings UI and its Command Palette commands stay
+> hidden while the flag is off, so an F5 window shows no panel until you
+> turn it on: in the Extension Development Host window press **Ctrl+,**
+> (Cmd+, on macOS), stay on the **User** tab, search `flow.home.enabled`
+> and tick it, then click the Flow icon in the Activity Bar (reload the
+> window once if the icon is missing). The current build is one scrolling
+> column with no tabs; Note / Workspace / Skills / Setup tabs mean you are
+> looking at a stale build. Full RC procedure:
+> [`harness/docs/WORKFLOW.md`](./harness/docs/WORKFLOW.md), "RC hand-test
+> checklist".
+
 Prerequisites (Node.js, npm, VS Code versions) are in [`harness/docs/WORKFLOW.md`](./harness/docs/WORKFLOW.md) under "Prerequisites and setup".
 
 ## Project Architecture
