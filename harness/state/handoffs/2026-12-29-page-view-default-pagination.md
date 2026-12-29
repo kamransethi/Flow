@@ -15,4 +15,8 @@ Fix (branch `page-view-default-pagination`):
 - Docs (writing + git-and-export), CHANGELOG, spec 245 amendment and
   escaped-defects log updated. Launch held, no publish.
 
-Evidence: filled in at finish (focused tests, full gate, Electron screenshots).
+Evidence:
+- Focused: pageView + pageViewExport Jest 27/27 (default-on switch, auto-pagination layout/editor, toggle byte restore, export).
+- Visual Electron (clean profile, real README.md, no frontmatter/dividers): APPSERV Xvfb + MacBook both open with body.page-view-active and 11 numbered pages (Page 1..11); narrow 700px window readable with Page 1 label; scrolled break shows Page 1 end -> Page 2 Feature overview heading start; toggle off via toolbar overflow More tools -> Page view removes labels, save writes only  frontmatter; file unchanged before toggle. Screenshots viewed by Pepper (top/break/long/narrow/toggle-off, both machines).
+- CSS seam fix from screenshot review: zero vertical block margins (padding spacing), no per-block/page-start shadow.
+- Full gate + serial finish: see finish record (gate queued behind graph-refresh-label; first gate attempt failed only on pre-existing spec 221 acceptance staleness from the Refresh rename, fixed by that lane landing 6ac3444, then integrated).
