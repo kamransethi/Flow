@@ -50,6 +50,17 @@ describe("panel overflow architecture (ADR 0042)", () => {
     expect(missing).toEqual([]);
   });
 
+  it("truncates a non-duplicate decorative filename before dropping it", () => {
+    const css = fs
+      .readFileSync(path.join(SRC, "shared/ui/panel.css"), "utf8")
+      .replace(/\/\*[\s\S]*?\*\//g, "");
+    const fileRule =
+      css.match(/\.ui-panel-shell-file\s*\{([^}]*)\}/)?.[1] ?? "";
+    expect(fileRule).toMatch(/max-width:\s*24ch/);
+    expect(fileRule).toMatch(/overflow:\s*hidden/);
+    expect(fileRule).toMatch(/text-overflow:\s*ellipsis/);
+  });
+
   it("Wave 1 surface CSS has no local header breakpoint patches", () => {
     const surfaceCss = [
       "pdf-panel/pdf-panel.css",

@@ -95,6 +95,31 @@ describe("createPanelShell (DOM)", () => {
     ).toBe(true);
   });
 
+  it("shows a non-duplicate filename as truncated decorative info that drops first", () => {
+    const { slots } = createPanelShell({
+      title: "Quarterly Website Redesign",
+      fileName: "Quarterly-Website-Redesign-Launch-Checklist-Final-Review.docx",
+    });
+    const name = slots.title.querySelector<HTMLElement>(
+      ".ui-panel-shell-name",
+    )!;
+    const file = slots.title.querySelector<HTMLElement>(
+      ".ui-panel-shell-file",
+    )!;
+    const wrapper = file.closest<HTMLElement>("[data-overflow-item]")!;
+    expect(file.hidden).toBe(false);
+    expect(file.textContent).toBe(
+      "Quarterly-Website-Redesign-Launch-Checklist-Final-Review.docx",
+    );
+    expect(file.title).toBe(
+      "Quarterly-Website-Redesign-Launch-Checklist-Final-Review.docx",
+    );
+    expect(name.title).toBe(
+      "Quarterly Website Redesign — Quarterly-Website-Redesign-Launch-Checklist-Final-Review.docx",
+    );
+    expect(wrapper.dataset.overflowItem).toBe("__file");
+  });
+
   it("renders and updates the mark and status tag", () => {
     const { slots, setMark, setTag } = createPanelShell({
       title: "PDF",

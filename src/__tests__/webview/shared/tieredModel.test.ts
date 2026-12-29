@@ -86,6 +86,54 @@ describe("planTieredOverflow", () => {
     ]);
   });
 
+  it("compacts essential units before folding standard and folds essential last", () => {
+    const items = [
+      item("commit", "commit", { width: 40 }),
+      item("zoomOut", "essential", {
+        unit: "zoom",
+        rank: 10,
+        width: 70,
+        compactHidden: true,
+      }),
+      item("readout", "essential", {
+        unit: "zoom",
+        rank: 10,
+        width: 70,
+        compactWidth: 30,
+      }),
+      item("standard", "standard", { rank: 1, width: 60 }),
+    ];
+    // Full: 40+70+70+60 + 3 gaps = 252. Compact + standard still visible:
+    // 40 + 30 + 60 + 2 gaps = 138. Old standard-before-compact would hide
+    // standard before compacting the zoom unit.
+    const compacted = plan(items, 140);
+    expect(ids(compacted.compacted)).toEqual(["readout", "zoomOut"]);
+    expect(ids(compacted.hidden)).toEqual([]);
+    // Now standard folds, while the compacted essential unit stays in the bar.
+    const standardFolded = plan(items, 100);
+    expect(ids(standardFolded.compacted)).toEqual(["readout", "zoomOut"]);
+    expect(ids(standardFolded.hidden)).toEqual(["standard"]);
+    // Only at the floor does the essential unit itself fold.
+    const essentialFolded = plan(items, 60);
+    expect(ids(essentialFolded.hidden)).toEqual([
+      "readout",
+      "standard",
+      "zoomOut",
+    ]);
+  });
+
+  it("drops a non-duplicate decorative filename before any control folds", () => {
+    const items = [
+      item("commit", "commit", { width: 40 }),
+      item("__file", "decorative", { rank: 0, width: 120 }),
+      item("count", "decorative", { rank: 1, width: 40 }),
+      item("standard", "standard", { rank: 1, width: 40 }),
+    ];
+    // Full 252; dropping only the 120px filename fits in 130 (128 used).
+    const result = plan(items, 130);
+    expect(ids(result.hidden)).toEqual(["__file"]);
+  });
+
   it("never folds commit items", () => {
     const items = [
       item("save", "commit", { width: 80 }),

@@ -4,8 +4,6 @@
  * Flow-rendered bars). Run with `npx playwright test --grep @vendor`.
  */
 import { test, expect, type Page } from "@playwright/test";
-const LONG_TITLE = "Quarterly Website Redesign Launch Checklist Final Review";
-const LONG_FILE = "Quarterly-Website-Redesign-Launch-Checklist-Final-Review";
 
 async function openPage(
   page: Page,
@@ -46,7 +44,8 @@ test.describe("Vendor verdicts at 480px @vendor", () => {
         meta: null,
         requestId: "vendor",
         standalone: false,
-        title: `${LONG_TITLE} — ${LONG_FILE}.xlsx`,
+        title:
+          "Quarterly Website Redesign Launch Checklist Final Review — Quarterly-Website-Redesign-Launch-Checklist-Final-Review.xlsx",
         theme: "light",
       };
     });

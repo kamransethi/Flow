@@ -12,7 +12,6 @@ import { parseHtmlOutline } from "../../editor/htmlOutlineModel";
 import { buildPreviewDocument } from "../../editor/htmlOutlinePreviewHtml";
 
 const WIDTHS = [320, 480, 600, 720, 900, 1024, 1280] as const;
-const LONG_TITLE = "Quarterly Website Redesign Launch Checklist Final Review";
 const LONG_FILE = "Quarterly-Website-Redesign-Launch-Checklist-Final-Review";
 const HARNESS = path.resolve(__dirname, "harness");
 
@@ -479,8 +478,8 @@ test.describe("Panel overflow geometry matrix @geometry", () => {
           FLOW_DIAGRAM_VIEWER_INIT: Record<string, unknown>;
         }
       ).FLOW_DIAGRAM_VIEWER_INIT = {
-        title: LONG_TITLE,
-        fileName: `${LONG_FILE}.md`,
+        title: "Quarterly Website Redesign Launch Checklist Final Review",
+        fileName: "Quarterly-Website-Redesign-Launch-Checklist-Final-Review.md",
         theme: "light",
         kind: "d2",
         index: 1,
@@ -506,8 +505,8 @@ test.describe("Panel overflow geometry matrix @geometry", () => {
         window as unknown as { FLOW_CLI_DIAGRAM_INIT: Record<string, unknown> }
       ).FLOW_CLI_DIAGRAM_INIT = {
         formatId: "d2",
-        label: LONG_TITLE,
-        fileName: `${LONG_FILE}.d2`,
+        label: "Quarterly Website Redesign Launch Checklist Final Review",
+        fileName: "Quarterly-Website-Redesign-Launch-Checklist-Final-Review.d2",
         text: "a -> b",
       };
     });
@@ -640,7 +639,8 @@ test.describe("Panel overflow geometry matrix @geometry", () => {
         meta: null,
         requestId: "geometry",
         standalone: false,
-        title: `${LONG_TITLE} — ${LONG_FILE}.xlsx`,
+        title:
+          "Quarterly Website Redesign Launch Checklist Final Review — Quarterly-Website-Redesign-Launch-Checklist-Final-Review.xlsx",
         theme: "light",
       };
     });
@@ -698,9 +698,39 @@ test.describe("Panel overflow geometry matrix @geometry", () => {
     );
     await page.setViewportSize({ width: 1280, height: 800 });
     await waitForPlan(page);
-    const target = page.getByRole("button", { name: "Open as text" });
+    const visibleIds = await page.evaluate(() =>
+      Array.from(
+        document.querySelectorAll<HTMLElement>(
+          "[data-overflow-item]:not([hidden])",
+        ),
+      )
+        .filter((wrapper) => wrapper.querySelector("button:not(:disabled)"))
+        .map((wrapper) => wrapper.dataset.overflowItem ?? "")
+        .filter(Boolean),
+    );
+    await page.setViewportSize({ width: 320, height: 800 });
+    await waitForPlan(page);
+    const foldedId = await page.evaluate((ids) => {
+      const hidden = ids.find((id) => {
+        const wrapper = document.querySelector<HTMLElement>(
+          `[data-overflow-item="${id}"]`,
+        );
+        return (
+          wrapper?.hidden === true &&
+          wrapper.querySelector("button:not(:disabled)")
+        );
+      });
+      return hidden ?? null;
+    }, visibleIds);
+    expect(foldedId).not.toBeNull();
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await waitForPlan(page);
+    const target = page.locator(
+      `[data-overflow-item="${foldedId}"] button:not(:disabled)`,
+    );
     await expect(target).toBeVisible();
-    await target.focus();
+    await target.first().focus();
+    await expect(target.first()).toBeFocused();
     await page.setViewportSize({ width: 320, height: 800 });
     await waitForPlan(page);
     const trigger = page.locator(".ui-panel-shell-overflow .ui-menu-trigger");
@@ -726,7 +756,7 @@ test.describe("Panel overflow smoke subset @smoke @geometry-smoke", () => {
         cMapUrl: "pdfjs/cmaps/",
         standardFontDataUrl: "pdfjs/standard_fonts/",
         wasmUrl: "pdfjs/wasm/",
-        title: `${LONG_FILE}.pdf`,
+        title: "Quarterly-Website-Redesign-Launch-Checklist-Final-Review.pdf",
         theme: "light",
       };
     });
@@ -737,5 +767,153 @@ test.describe("Panel overflow smoke subset @smoke @geometry-smoke", () => {
       { pageInput: true, expectOverflowTrigger: true },
       undefined,
     );
+  });
+});
+
+const SCREENSHOT_DIR = path.resolve(
+  "specs/249-toolbar-overflow/evidence/screenshots",
+);
+const SCREENSHOT_WIDTHS = [320, 480, 720, 1280] as const;
+
+test.describe("Panel overflow evidence screenshots @screenshots", () => {
+  test("PDF, DOCX and PPTX long-path headers at 320/480/720/1280", async ({
+    page,
+  }) => {
+    fs.mkdirSync(SCREENSHOT_DIR, { recursive: true });
+
+    // PDF
+    await openPage(page, "/pdf-panel.html", () => {
+      (
+        window as unknown as { FLOW_PDF_INIT: Record<string, unknown> }
+      ).FLOW_PDF_INIT = {
+        workerSrc: "pdfjs/pdf.worker.min.mjs",
+        cMapUrl: "pdfjs/cmaps/",
+        standardFontDataUrl: "pdfjs/standard_fonts/",
+        wasmUrl: "pdfjs/wasm/",
+        title: "Quarterly-Website-Redesign-Launch-Checklist-Final-Review.pdf",
+        theme: "light",
+      };
+    });
+    await sendPdf(page);
+    for (const width of SCREENSHOT_WIDTHS) {
+      await assertSurfaceGeometry(
+        page,
+        width,
+        { pageInput: true, expectOverflowTrigger: true },
+        undefined,
+      );
+      await page.screenshot({
+        path: path.join(SCREENSHOT_DIR, `pdf-${width}.png`),
+        animations: "disabled",
+      });
+    }
+
+    // DOCX
+    await openPage(page, "/office-panel.html", () => {
+      (
+        window as unknown as { FLOW_OFFICE_INIT: Record<string, unknown> }
+      ).FLOW_OFFICE_INIT = {
+        docxWasmUrl: "ooxml/docx_parser_bg.wasm",
+        pptxWasmUrl: "ooxml/pptx_parser_bg.wasm",
+        title: LONG_DOCX,
+        theme: "light",
+      };
+    });
+    await page.waitForFunction(() =>
+      (
+        window as unknown as { __posted?: Array<{ type: string }> }
+      ).__posted?.some((m) => m.type === "officePanelReady"),
+    );
+    const docxBytes = Array.from(
+      fs.readFileSync(
+        path.join(__dirname, "..", "e2e", "fixtures", "report.docx"),
+      ),
+    );
+    await page.evaluate(
+      ({ data, fileName }) => {
+        window.dispatchEvent(
+          new MessageEvent("message", {
+            data: {
+              type: "officePanelLoad",
+              bytes: Uint8Array.from(data),
+              fileName,
+              fileType: "docx",
+            },
+          }),
+        );
+      },
+      { data: docxBytes, fileName: LONG_DOCX },
+    );
+    await expect(page.locator(".office-page-count")).toHaveText("/ 2", {
+      timeout: 20_000,
+    });
+    for (const width of SCREENSHOT_WIDTHS) {
+      await assertSurfaceGeometry(
+        page,
+        width,
+        { pageInput: true, expectOverflowTrigger: true },
+        undefined,
+      );
+      await page.screenshot({
+        path: path.join(SCREENSHOT_DIR, `docx-${width}.png`),
+        animations: "disabled",
+      });
+    }
+
+    // PPTX
+    await openPage(page, "/office-panel.html", () => {
+      (
+        window as unknown as { FLOW_OFFICE_INIT: Record<string, unknown> }
+      ).FLOW_OFFICE_INIT = {
+        docxWasmUrl: "ooxml/docx_parser_bg.wasm",
+        pptxWasmUrl: "ooxml/pptx_parser_bg.wasm",
+        title: LONG_PPTX,
+        theme: "light",
+      };
+    });
+    await page.waitForFunction(() =>
+      (
+        window as unknown as { __posted?: Array<{ type: string }> }
+      ).__posted?.some((m) => m.type === "officePanelReady"),
+    );
+    const pptxBytes = Array.from(
+      fs.readFileSync(
+        path.join(__dirname, "..", "e2e", "fixtures", "deck.pptx"),
+      ),
+    );
+    await page.evaluate(
+      ({ data, fileName }) => {
+        window.dispatchEvent(
+          new MessageEvent("message", {
+            data: {
+              type: "officePanelLoad",
+              bytes: Uint8Array.from(data),
+              fileName,
+              fileType: "pptx",
+            },
+          }),
+        );
+      },
+      { data: pptxBytes, fileName: LONG_PPTX },
+    );
+    await expect(page.locator(".office-page-count")).toHaveText("/ 3", {
+      timeout: 20_000,
+    });
+    for (const width of SCREENSHOT_WIDTHS) {
+      await assertSurfaceGeometry(
+        page,
+        width,
+        {
+          pageInput: true,
+          expectOverflowTrigger: true,
+          commitLabels: ["Present"],
+        },
+        undefined,
+      );
+      await page.screenshot({
+        path: path.join(SCREENSHOT_DIR, `pptx-${width}.png`),
+        animations: "disabled",
+      });
+    }
   });
 });

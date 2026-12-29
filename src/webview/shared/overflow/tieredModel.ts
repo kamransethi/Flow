@@ -2,12 +2,16 @@
  * Tiered measured-overflow planner (ADR 0042 / spec 249). Pure: no DOM.
  *
  * Ladder, in order:
+ *  0. pre-planner: drop duplicated information (shared title/file contract:
+ *     a restating filename is not rendered; a non-duplicate decorative
+ *     filename truncates to its bounded width, then drops before controls)
  *  1. drop button labels (`labelRank`, icon + tooltip + aria-label remain)
- *  2. fold non-essential items by tier: decorative -> secondary -> standard
+ *  2. fold `decorative` then `secondary` items into the one `⋯`
  *  3. compact essential units (readout-only / icon-only / input floor)
- *  4. fold essential units as a last resort
- * Commit items never fold. Unit members fold and compact atomically.
- * Widening needs HYSTERESIS_PX of headroom before an item returns.
+ *  4. fold `standard` items into `⋯`
+ *  5. fold `essential` units into `⋯` only as the last resort at the floor
+ * Commit items and the `⋯` trigger never fold or clip. Unit members fold and
+ * compact atomically. Widening needs HYSTERESIS_PX of headroom before return.
  */
 import { HYSTERESIS_PX } from "./rankedModel";
 export { HYSTERESIS_PX } from "./rankedModel";
@@ -202,8 +206,9 @@ export function overflowSteps(items: readonly TieredPlanItem[]): Step[] {
 
   return [
     ...labels,
-    ...foldEntities(["decorative", "secondary", "standard"]),
+    ...foldEntities(["decorative", "secondary"]),
     ...compactEntities.map((e): Step => ({ kind: "compact", ids: e.ids })),
+    ...foldEntities(["standard"]),
     ...foldEntities(["essential"]),
   ];
 }

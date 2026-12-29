@@ -66,6 +66,7 @@ const FILE_ID = FILE_NAME_ITEM_ID;
 const FILE_DECL: PanelOverflowDeclaration = {
   id: FILE_ID,
   tier: "decorative",
+  rank: 0,
   label: "File name",
   menuGroup: "File",
   hideInMenu: true,
