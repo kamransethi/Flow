@@ -27,4 +27,4 @@ Compose the existing pure home models (share 237, note, workspace, setup, link-h
 - Attention opens the note instead of offering inline Fix/Repair; fixing stays in the editor/Diagnostics as requested ("open note first").
 - Template discovery is limited to `templates`/`_templates` Markdown notes (max two) from the graph snapshot cache; no new template settings.
 - Full `npm run gate` (build/Playwright/E2E/visual) is not run overnight; focused Jest, Playwright home-panel + visual snapshot write, typecheck and CSS/contract lint cover the change; finish-token holder should run gate before finish.
-- Visual baselines are macOS-only; evidence PNGs copied under `specs/242-left-panel-one-panel/evidence/`.
+- Visual baselines are macOS-only; evidence PNGs copied under `specs/246-left-panel-one-panel/evidence/`.

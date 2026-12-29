@@ -1,6 +1,6 @@
 /**
  * FlowHomeApp.tsx — the Flow Home sidebar webview (spec 160, one-column
- * panel spec 242). State comes whole from the host (`HOME_SNAPSHOT`); the
+ * panel Spec 246). State comes whole from the host (`HOME_SNAPSHOT`); the
  * webview only renders and posts action ids.
  */
 

@@ -1,4 +1,4 @@
-# Review — spec 242 left-panel-one-panel
+# Review — Spec 246 left-panel-one-panel
 
 - **Scope**: branch `lane-c/left-panel` against base `5c697c8` (commit `ccc56f8` slice 1-2, `95b47d3` slice 3 plus follow-up review fixes).
 - **Reviewer**: one bounded fresh general subagent (`ses_d3f9f16bdffeBIG44gKsSjlZC0`), read-only, no nested agents; inspected the diff under `src/features/home`, `src/webview/home-panel`, `src/shared/payloads/homePayloads.ts`, `src/shared/flowHomeState.ts`, `src/services/flowHomeState.ts`, `src/shared/skillCommands.ts`, `package.json`, `src/config/settingsRegistry.ts`, ADR 0017 and harness docs.

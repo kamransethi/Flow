@@ -1,5 +1,5 @@
 /**
- * LeftPanel.tsx — the one scrolling column of Flow Home (spec 242): fixed
+ * LeftPanel.tsx — the one scrolling column of Flow Home (Spec 246): fixed
  * section order, header/overflow, share, attention, get started, continue,
  * this note, create and collapsed workspace health. State comes whole from
  * the host snapshot; clicks post action ids.

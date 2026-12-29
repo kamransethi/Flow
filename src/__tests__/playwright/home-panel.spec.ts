@@ -1,5 +1,5 @@
 /**
- * Flow Home sidebar (spec 160, one-column left panel spec 242) — Playwright
+ * Flow Home sidebar (spec 160, one-column left panel Spec 246) — Playwright
  * tests. Drives the real `src/webview/home-panel/index.tsx` bundle the way
  * the extension host does: a flattened `{ type: "homeSnapshot", snapshot }`
  * message.

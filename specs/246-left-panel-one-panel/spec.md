@@ -1,6 +1,6 @@
 # Feature Specification: left-panel-one-panel
 
-**Spec**: `242-left-panel-one-panel` (provisional number; renumber at finish if another lane collided)
+**Spec**: `246-left-panel-one-panel` (renumbered from provisional 242 at finish)
 **Mockup**: `(manual)`
 **Created**: 2026-12-29
 **Status**: In validation (2026-12-29; focused tests and lint pass, full gate/finish left to finish-token holder)
@@ -82,7 +82,7 @@ The four tabs split one job across screens: Share hid on non-Workspace tabs, plu
 - **AC-013** (FR-013): `flowHomeContributions.test.ts` asserts panel commands gated and Skills commands ungated; `settingsRegistry.test.ts` stays green and schema regenerated.
 - **AC-014** (FR-014): `flowHome.test.ts` asserts no listeners/watchers/poll before first resolve and that they start after; existing test asserts `retainContextWhenHidden: false`; hidden path updates only badge.
 - **AC-015** (FR-015): `flowHomeState.test.ts` (service + shared) cover section round-trip, legacy tab migration and clearing; `flowHome.test.ts` covers legacy tab names and `.focus` aliases mapping to sections.
-- **AC-016** (FR-016): docs/ADR lint passes; `home-panel.spec.ts` keyboard test passes; visual spec plus evidence screenshots under `specs/242-left-panel-one-panel/evidence/`.
+- **AC-016** (FR-016): docs/ADR lint passes; `home-panel.spec.ts` keyboard test passes; visual spec plus evidence screenshots under `specs/246-left-panel-one-panel/evidence/`.
 
 ## Decisions
 
@@ -96,6 +96,7 @@ The four tabs split one job across screens: Share hid on non-Workspace tabs, plu
 - **D8 Flags**: `flow.home.enabled` gates only the panel commands/view; Skills Library has no own flag so its palette commands are ungated; settings text/schema regenerated.
 - **D9 Lazy**: listener/watcher/poll setup runs once on first `resolveWebviewView`; provider and commands register cheaply; `retainContextWhenHidden` stays false.
 - **D10 Deletions**: SkillsTab, SetupTab, MiniGraph, NoteTab, WorkspaceTab, AttentionGroup, HomeFooter, homeSkillsModel and homeLinkActions are removed from the panel; shared builders/tests kept where still reused.
+- **Renumber**: provisional 242 collided with diagram-tools; renumbered to 246 at finish.
 
 ## Out of scope
 
@@ -117,4 +118,4 @@ The four tabs split one job across screens: Share hid on non-Workspace tabs, plu
 | `src/features/skillsLibraryPanel.ts`, `src/config/settingsRegistry.ts`, `package.json` | Flag decoupling and schema regeneration |
 | `docs/adr/0017-flow-home-and-vscode-surfaces.md`, `docs/site/05.knowledge/01.knowledge-and-views.md` | ADR and docs page rewrite |
 | `src/__tests__/features/home/*`, `src/__tests__/webview/home-panel/*`, `src/__tests__/playwright/home-panel*.ts`, `src/__tests__/e2e/36-flow-home.spec.ts` | Tests, fixtures, screenshots |
-| `specs/242-left-panel-one-panel/*` | Spec, plan, tasks, checklist, evidence screenshots |
+| `specs/246-left-panel-one-panel/*` | Spec, plan, tasks, checklist, evidence screenshots |

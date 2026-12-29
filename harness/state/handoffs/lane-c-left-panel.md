@@ -1,11 +1,11 @@
-# Lane C — left-panel-one-panel (spec 242, provisional number)
+# Lane C — left-panel-one-panel (Spec 246, provisional number)
 
-Branch `lane-c/left-panel` from `origin/develop` 5c697c8. No merge, no feature:finish, no publish. The spec folder `specs/242-left-panel-one-panel/` is provisional; renumber at finish if another lane collides.
+Branch `lane-c/left-panel` from `origin/develop` 5c697c8. No merge, no feature:finish, no publish. The spec folder `specs/246-left-panel-one-panel/` is provisional; renumber at finish if another lane collides.
 
 ## Commits
 
 - `ccc56f8` — feat(home): one-column left panel with share, attention, continue, this note, create, health and states (slices 1-2)
-- `95b47d3` — chore(home): decouple flags, lazy setup, ADR/docs, visual evidence and spec 242 (slice 3)
+- `95b47d3` — chore(home): decouple flags, lazy setup, ADR/docs, visual evidence and Spec 246 (slice 3)
 - `ea9340a` — fix(home): review findings — section focus race, offline badge/attention, hidden badge read, shared limits
 - Final handoff commit: see branch HEAD after this file (`git log -1`).
 
@@ -18,7 +18,7 @@ Branch `lane-c/left-panel` from `origin/develop` 5c697c8. No merge, no feature:f
 - Flags: `flow.home.enabled` gates only the panel; Skills Library palette commands are ungated (no own flag exists); settings schema regenerated.
 - Lazy: watchers/listeners/poll created on first view resolve; `retainContextWhenHidden` stays false; test proves no listeners/poll before resolve.
 - Deleted demoted panel code: SkillsTab, SetupTab, MiniGraph, NoteTab, WorkspaceTab, AttentionGroup, HomeFooter, SetupSections, miniGraphLayout, homeSkillsModel, homeLinkActions and their old tests.
-- ADR 0017 Flow Home section, docs site Flow Home page, ARCHITECTURE/RECIPES/ABSTRACTIONS updated. Evidence screenshots at `specs/242-left-panel-one-panel/evidence/` (light/dark 240/320/480); visual baselines replaced with `home-left-*`.
+- ADR 0017 Flow Home section, docs site Flow Home page, ARCHITECTURE/RECIPES/ABSTRACTIONS updated. Evidence screenshots at `specs/246-left-panel-one-panel/evidence/` (light/dark 240/320/480); visual baselines replaced with `home-left-*`.
 
 ## Tests run + results
 
@@ -30,7 +30,7 @@ Branch `lane-c/left-panel` from `origin/develop` 5c697c8. No merge, no feature:f
 - E2E `42-get-started-walkthrough` (through acceptance verify 238) — 1 passed. E2E `36-flow-home` was updated for the one-column panel/interrupt badge/alias focus but not run.
 - Acceptance verify refreshed for 208, 215, 237, 238; `lint:acceptance` green (16 checklists/63 items).
 - Full `npm run gate` NOT run (overnight time; machine not thrashed by full E2E smoke/visual).
-- Flow-review: bounded fresh subagent review recorded in `specs/242-left-panel-one-panel/review.md`; High/Medium findings fixed in `ea9340a` (focus race, offline-with-work, hidden badge, tests).
+- Flow-review: bounded fresh subagent review recorded in `specs/246-left-panel-one-panel/review.md`; High/Medium findings fixed in `ea9340a` (focus race, offline-with-work, hidden badge, tests).
 
 ## Residuals / risks
 
@@ -38,11 +38,11 @@ Branch `lane-c/left-panel` from `origin/develop` 5c697c8. No merge, no feature:f
 - `36-flow-home.spec.ts` updated but not executed; run in gate E2E smoke.
 - Provider `pendingFocus` flush ordering is covered indirectly via webview message tests + real Playwright focus message, not a dedicated provider ordering test.
 - `flow.home.enabled` still defaults off; no publish/release performed. `CREDENTIALS.env`/`*.env` never read; neutral examples only.
-- Acceptance evidence for 237 was re-verified after moving Share into the column; old 237 acceptance screenshots still show the previous layout (spec 242 evidence has the new light/dark screenshots).
+- Acceptance evidence for 237 was re-verified after moving Share into the column; old 237 acceptance screenshots still show the previous layout (Spec 246 evidence has the new light/dark screenshots).
 
 ## Exact next step for finish-token holder
 
 1. In this worktree ensure `git status` clean and `HEAD` is the pushed handoff commit.
 2. Run `npm run gate` (full required levels; note the pre-existing cli/sheet failures if full Jest runs; confirm against develop or re-run them). If any gate failure is ours, fix and push.
-3. Run `npm run feature:finish` from this worktree (merges into `develop`, records cost, pushes `develop`, removes worktree/branch). If spec number 242 collided with another lane, renumber `specs/242-left-panel-one-panel/` + references before finish.
+3. Run `npm run feature:finish` from this worktree (merges into `develop`, records cost, pushes `develop`, removes worktree/branch). If spec number 242 collided with another lane, renumber `specs/246-left-panel-one-panel/` + references before finish.
 4. Leave the worktree (`cd` back to main checkout). No PR/publish unless separately approved.

@@ -1,5 +1,5 @@
 /**
- * NoteLists.tsx — compact note list for Continue and This note (spec 242).
+ * NoteLists.tsx — compact note list for Continue and This note (Spec 246).
  * Shows `limit` rows, then "Show all N".
  */
 

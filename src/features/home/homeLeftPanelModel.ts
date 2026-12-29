@@ -1,5 +1,5 @@
 /**
- * homeLeftPanelModel.ts: the one-column Flow Home left panel (spec 242).
+ * homeLeftPanelModel.ts: the one-column Flow Home left panel (Spec 246).
  * Composes the existing note, workspace, share and setup models into fixed
  * sections: header, share, attention, get started, continue, this note,
  * create, health. Pure; every click is an action id.

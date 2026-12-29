@@ -7,7 +7,7 @@ import {
 import { hasBaselines, NO_BASELINES_REASON } from "./visualBaselines";
 
 /**
- * @visual — Flow Home one-column left panel (spec 242): light/dark at 320px
+ * @visual — Flow Home one-column left panel (Spec 246): light/dark at 320px
  * and 240px, plus wide 480px.
  * Prerequisite: `npm run build:debug && npm run build:playwright-harness`.
  */

@@ -1,6 +1,6 @@
 /**
  * homeSnapshot.ts: assembles the Flow Home snapshot and its action map from
- * plain sources (spec 160, one-column panel spec 242). Pure:
+ * plain sources (spec 160, one-column panel Spec 246). Pure:
  * `homeSources.ts` reads the world and fills `HomeSources`.
  */
 

@@ -13,7 +13,7 @@ date: "2026-10-30"
 
 One `WebviewView`, `flow.view.home` ("Home"), is the only view in the `flow` Activity Bar container.
 
-- **One scrolling column, no tabs (spec 242).** Fixed section order: header (Flow, new note, overflow: Skills library, Get started, Settings, Show log), sync/share (spec 237 strip and Share card), Needs attention (only when >0; max 3 + View all), Get started checklist when first-run (above Continue, self-deleting), Continue (recent notes max 5), This note (only for an open workspace note; backlinks and outgoing links max 5 each, Open full graph, Show in graph), Create (New note, From template), Workspace health collapsed (totals, orphans, index state, Quick scan, Rebuild). Empty sections disappear.
+- **One scrolling column, no tabs (Spec 246).** Fixed section order: header (Flow, new note, overflow: Skills library, Get started, Settings, Show log), sync/share (spec 237 strip and Share card), Needs attention (only when >0; max 3 + View all), Get started checklist when first-run (above Continue, self-deleting), Continue (recent notes max 5), This note (only for an open workspace note; backlinks and outgoing links max 5 each, Open full graph, Show in graph), Create (New note, From template), Workspace health collapsed (totals, orphans, index state, Quick scan, Rebuild). Empty sections disappear.
 - **Designed states.** No folder, empty folder, restricted mode, note outside workspace, indexing and index error render as one calm line with at most one action. No Git/no remote/offline live in the Share card copy (spec 237). No Git vocabulary on the surface.
 - **Badge.** The sidebar badge is interrupt-worthy only: share decision/conflict, failed share (offline), index error. Never unshared changes, team updates, link totals, orphans or placeholders.
 - **Needs attention sources.** Share decision/conflict, failed share, index error, a setup connection blocker, and broken/ambiguous links (open the note first; orphans and placeholders never appear).
@@ -56,7 +56,7 @@ Flow items in the Explorer and the editor title sit under one "Flow" submenu. Ev
 
 ## Why
 
-The graph, presentation and settings were only reachable by recognising an icon, eight status bar items competed for space, and "Fix broken links" listed problems without fixing them. Six tree views gave a column of headings, no room for explanation and no theming, and the badge counted every workspace issue so it was rarely zero. One themed Home webview shows what the open note needs first, groups workspace and setup items by task, and keeps Home, diagnostics and fixes consistent through one link-health store. Spec 242 collapsed the four tabs into one scrolling column so Share, attention, recents and the open note sit in one calm order, moved Skills into its own surface, and made the badge interrupt-only.
+The graph, presentation and settings were only reachable by recognising an icon, eight status bar items competed for space, and "Fix broken links" listed problems without fixing them. Six tree views gave a column of headings, no room for explanation and no theming, and the badge counted every workspace issue so it was rarely zero. One themed Home webview shows what the open note needs first, groups workspace and setup items by task, and keeps Home, diagnostics and fixes consistent through one link-health store. Spec 246 collapsed the four tabs into one scrolling column so Share, attention, recents and the open note sit in one calm order, moved Skills into its own surface, and made the badge interrupt-only.
 
 ## Consequences
 
