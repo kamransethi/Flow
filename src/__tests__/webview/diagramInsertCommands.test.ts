@@ -23,12 +23,21 @@ function fakeEditor() {
       calls.push({ op: "insertContent", value: content, options });
       return chain;
     },
+    // Spec 252: the fence helper lands selection/focus in a chain command;
+    // that behaviour is covered on a real editor in slashInsertFocus.test.ts.
+    command() {
+      calls.push({ op: "command" });
+      return chain;
+    },
     run() {
       calls.push({ op: "run" });
       return true;
     },
   };
-  const editor = { chain: () => chain } as unknown as Editor;
+  const editor = {
+    chain: () => chain,
+    view: { focus: () => calls.push({ op: "viewFocus" }) },
+  } as unknown as Editor;
   return { editor, calls };
 }
 

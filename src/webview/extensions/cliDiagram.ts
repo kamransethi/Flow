@@ -118,6 +118,7 @@ function createCliDiagramNodeView(
     errorOptions,
     commit,
     selectNode,
+    editInlineTarget: { editor, getPos },
     openViewer: format.descriptor.viewer
       ? (svg: string, source: string) => {
           const pos = getPos();

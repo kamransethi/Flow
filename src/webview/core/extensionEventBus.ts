@@ -94,6 +94,11 @@ export type ExtensionEventMap = {
     format?: "csv" | "xlsx";
     filePath?: string | null;
   };
+  /**
+   * A diagram insert command asks the card at `pos` to open its inline
+   * source editor focused with the template selected (spec 252).
+   */
+  "diagram:edit-inline": { editor: Editor; pos: number };
   "mermaid:edit-source": { code: string };
   "ofk:edit-source": { code: string };
   "ofk:edit-on-canvas": { code: string };

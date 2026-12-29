@@ -376,6 +376,7 @@ function createMermaidNodeView({ node, getPos, editor }: MermaidNodeViewProps) {
     errorOptions: mermaidErrorOptions,
     commit,
     selectNode,
+    editInlineTarget: { editor, getPos },
     openViewer: fence.viewer
       ? (svg: string, source: string) => {
           const pos = getPos();
