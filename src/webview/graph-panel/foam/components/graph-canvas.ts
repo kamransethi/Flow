@@ -252,29 +252,35 @@ export class GraphCanvas extends LitElement {
     this.canvas2d = webgl;
     this.labelCanvas2d = labels;
     this.tooltipEl = tooltip;
-    this.detachKeyboard = attachGraphCanvasKeyboard(this.container, {
-      getNodes: () => this.rendererScene?.keyboardNodes() ?? [],
-      getVisibleIds: () =>
-        this.rendererScene?.visibleNodeIds() ?? new Set<string>(),
-      getFocusId: () => this.keyboardFocusId,
-      setFocusId: (id) => {
-        this.keyboardFocusId = id;
-        this.rendererScene?.setKeyboardFocus(id);
-      },
-      centerNode: (node) => {
-        if (node.x !== undefined && node.y !== undefined) {
-          this.rendererScene?.centerOnPoint(node.x, node.y, 120);
-        }
-      },
-      emit: (eventName, detail) => this.emit(eventName, detail),
-      fit: () => this.clearFocusAndFit(300),
-      reset: () => {
-        this.emit("canvas-clear-focus", null);
-        this.rendererScene?.resetView(300);
-      },
-    });
-    window.addEventListener("keydown", this.onKeyDown);
+    this.attachInteractions();
     void this.mountRenderer();
+  }
+
+  private attachInteractions(): void {
+    if (!this.detachKeyboard) {
+      this.detachKeyboard = attachGraphCanvasKeyboard(this.container, {
+        getNodes: () => this.rendererScene?.keyboardNodes() ?? [],
+        getVisibleIds: () =>
+          this.rendererScene?.visibleNodeIds() ?? new Set<string>(),
+        getFocusId: () => this.keyboardFocusId,
+        setFocusId: (id) => {
+          this.keyboardFocusId = id;
+          this.rendererScene?.setKeyboardFocus(id);
+        },
+        centerNode: (node) => {
+          if (node.x !== undefined && node.y !== undefined) {
+            this.rendererScene?.centerOnPoint(node.x, node.y, 120);
+          }
+        },
+        emit: (eventName, detail) => this.emit(eventName, detail),
+        fit: () => this.clearFocusAndFit(300),
+        reset: () => {
+          this.emit("canvas-clear-focus", null);
+          this.rendererScene?.resetView(300);
+        },
+      });
+      window.addEventListener("keydown", this.onKeyDown);
+    }
   }
 
   private async mountRenderer(): Promise<void> {
@@ -309,6 +315,7 @@ export class GraphCanvas extends LitElement {
   connectedCallback() {
     super.connectedCallback();
     if (this.hasUpdated && !this.rendererScene) {
+      this.attachInteractions();
       this.engineState = "loading";
       void this.mountRenderer();
     }

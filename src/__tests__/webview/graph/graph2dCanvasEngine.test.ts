@@ -358,6 +358,18 @@ describe("2D canvas engine integration (spec 221)", () => {
     expect(after.y).toBeCloseTo(moved.y);
     expect(after.homeX).toBeCloseTo(moved.x);
     expect(after.homeY).toBeCloseTo(moved.y);
+
+    engine.setForces({
+      collide: 2,
+      repel: 20,
+      link: 20,
+      velocityDecay: 0.4,
+    });
+    engine.setVisibleGraph(visible(["/ws::a.md", "/ws::b.md"]));
+    flush();
+    const rebuilt = graphData(engine).byId.get("/ws::a.md")!;
+    expect(rebuilt.homeX).toBeCloseTo(rebuilt.x!);
+    expect(rebuilt.homeY).toBeCloseTo(rebuilt.y!);
     engine.dispose();
   });
 

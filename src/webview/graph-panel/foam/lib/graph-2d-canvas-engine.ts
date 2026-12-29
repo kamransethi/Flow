@@ -435,6 +435,7 @@ export class Graph2DCanvasEngine implements Graph2DEngine {
 
   // ── Props from graph-canvas.ts ────────────────────────────────────────────
   setVisibleGraph(visibleGraph: VisibleGraph | null): void {
+    const needsFreshHomes = this.homesOutdated;
     if (this.entrance.isActive) {
       this.entrance.finish(this.data?.nodes ?? []);
       this.camera.cancel();
@@ -463,6 +464,10 @@ export class Graph2DCanvasEngine implements Graph2DEngine {
       this.sim = sim;
       if (!depthMode) restoreCachedHomes(data.nodes);
       else captureNodeHomes(data.nodes);
+      if (needsFreshHomes) {
+        if (!depthMode) captureNodeHomes(data.nodes);
+        this.homesOutdated = false;
+      }
       sim.simulation.on("tick", () => {
         if (this.disposed) return;
         if (sim.layout === "bloom" && !this.entrance.isActive) {
@@ -474,6 +479,7 @@ export class Graph2DCanvasEngine implements Graph2DEngine {
       });
     } else {
       this.sim = null;
+      if (needsFreshHomes) this.homesOutdated = false;
     }
     this.liveDrag.configure(data);
     this.applySceneChange();
