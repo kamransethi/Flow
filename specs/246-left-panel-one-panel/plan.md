@@ -11,7 +11,7 @@ Compose the existing pure home models (share 237, note, workspace, setup, link-h
 
 - **Layers**: host builder (`src/features/home/`), shared payload types (`src/shared/payloads/homePayloads.ts`), persisted-state helpers (`src/shared/flowHomeState.ts`, `src/services/flowHomeState.ts`), sandboxed webview (`src/webview/home-panel/`). Webview sends only action ids over the existing `HOME_RUN_ACTION` plus `HOME_DISMISS_GET_STARTED`; host→webview adds `HOME_FOCUS_SECTION`. Removed `homeSetTab`, `homeSelectTab`, `homeFixAll`, `homeLinkRelated`, `homePickScope`.
 - **State**: `flowHome.section` replaces `flowHome.tab`; `migrateLegacyTab` maps old tabs once and clears the old key. Legacy `.focus` commands and `flow.home.open` map legacy tab names to sections.
-- **Flags**: `flow.home.enabled` gates the view and the two panel palette commands only; Skills Library palette commands are ungated; no new setting added. Settings schema regenerated.
+- **Flags** (amended 2026-12-29): no flag gates the view or any palette command; `flow.home.enabled` is deprecated/ignored for settings compatibility and Beta labelling is removed. Settings schema regenerated.
 - **Lazy**: `FlowHomeViewProvider` calls `onViewResolved` once; `registerFlowHome` creates watchers, poll interval, listeners and initial note touch there. Hidden refresh computes only `computeHomeBadge(lastShare, getFlowStatus().graph)`.
 
 ## Files and layers

@@ -463,45 +463,44 @@ from VSIX.
 ### RC hand-test checklist
 
 Run this against the exact RC VSIX before any publish decision, and record
-the evidence (template below). A flag-gated surface that nobody turns on is
-not hand-tested: the 2026-12-29 RC smoke never exercised the spec 246 Left
-Panel because the hand-test pack omitted the flag flip. Every RC checklist
-must name each off-by-default flag it covers and the exact enable steps.
+the evidence (template below). A surface nobody opens is not hand-tested:
+the 2026-12-29 RC smoke never exercised the spec 246 Left Panel because it
+sat behind the off-by-default `flow.home.enabled` flag and the hand-test
+pack omitted the flip. The flag has since been dropped (panel always
+available, setting deprecated and ignored), so the checklist now proves
+visibility by default instead of documenting a flip. Any future
+off-by-default flag an RC covers must be named here with its exact enable
+steps.
 
-**Left Panel (Flow Home, spec 246) — enable it first.** The panel is behind
-`flow.home.enabled`, default `false` by design. It does not appear in Flow's
-own Settings UI, its Command Palette commands stay hidden while the flag is
-off, and there is no developer-mode or debug override; VS Code Settings is
-the only switch. Changing the default is a separate owner decision — a hand
-test never flips the shipped default.
+**Left Panel (Flow Home, spec 246) — visible by default, no flag.** There
+is nothing to turn on: no `when` gate on the view or its palette commands,
+no Beta labelling, and `flow.home.enabled` is deprecated and ignored, so a
+legacy `false` in any `settings.json` must not hide the panel.
 
 1. Install the RC VSIX and open a workspace folder with a few Markdown notes.
-2. Press **Ctrl+,** (Cmd+, on macOS) to open VS Code Settings.
-3. Stay on the **User** tab — not Workspace or Remote — search
-   `flow.home.enabled`, and tick it on. Equivalently, add
-   `"flow.home.enabled": true` to the User `settings.json`. A Workspace-level
-   value only covers that one folder and silently misses other workspaces,
-   so User scope is what the checklist records.
-4. Click the Flow icon in the Activity Bar. If it is missing, run
-   **Developer: Reload Window** once, then re-check the User value before
-   calling it a defect.
-5. **Build check — one column, not four tabs.** The current build shows one
+2. Click the Flow icon in the Activity Bar — it must be there without
+   touching any setting. If it is missing, that is a defect (or a stale
+   VSIX): record the installed version before changing anything.
+3. **Build check — one column, not four tabs.** The current build shows one
    scrolling column with no tabs, in this order (empty sections hidden):
    header, Share, Needs attention, Get started (first run only), Continue,
    This note, Create, and Workspace health (collapsed). If you see
    Note / Workspace / Skills / Setup tabs, that is a stale build or an old
    VSIX: stop, record the installed version, and reinstall the rebuilt RC —
    do not hand-test the old panel and report it as the new one.
-6. With a note open, confirm This note and Continue populate, Create offers
-   New note and From template, Workspace health expands, and the Skills
-   Library still opens from the header overflow menu. Note the badge: only
-   a share decision/conflict, offline share failure or index error badges.
-7. Turn the flag back off in User settings and confirm the panel and its
-   palette commands disappear while the Skills Library still works. Record
-   the final flag state you left the profile in.
+4. With a note open, confirm This note and Continue populate, Create offers
+   New note and From template, Workspace health expands, the Skills Library
+   opens from the header overflow menu, and **Flow: Show get started** /
+   **Flow: Refresh home** appear in the Command Palette. Note the badge:
+   only a share decision/conflict, offline share failure or index error
+   badges.
+5. Legacy-setting check: add `"flow.home.enabled": false` to the User
+   `settings.json`, reload the window, and confirm the panel and palette
+   commands are still there (VS Code marks the setting deprecated). Remove
+   the line afterwards and record that you did.
 
-**Clean-profile smoke with the flag on.** Run this on the rebuilt RC, in a
-throwaway profile, so default-off and flag-on are both proven on the shipped
+**Clean-profile smoke, panel visible by default.** Run this on the rebuilt
+RC, in a throwaway profile, so default visibility is proven on the shipped
 artifact rather than a daily profile with inherited settings:
 
 1. Pick two fresh temporary directories, one for user data and one for
@@ -515,16 +514,16 @@ artifact rather than a daily profile with inherited settings:
    code --user-data-dir <tmp>/flow-rc-user --extensions-dir <tmp>/flow-rc-ext <sample-workspace>
    ```
 
-3. Before touching any setting, confirm the default: no Flow Home panel in
-   the Activity Bar and no Flow Home commands in the Command Palette.
-4. Enable the panel with the Ctrl+, / User-tab steps above, reload the
-   window if needed, and run the one-column build check (step 5) plus the
-   open-note checks (step 6). Open a note in the Flow editor and save an
-   edit, so the smoke covers activation, the panel and the editor together.
+3. Before touching any setting, confirm the default: the Flow icon is in
+   the Activity Bar, the panel opens, and the Flow Home commands are in the
+   Command Palette.
+4. Run the one-column build check (step 3) plus the open-note checks
+   (step 4) and the legacy-setting check (step 5). Open a note in the Flow
+   editor and save an edit, so the smoke covers activation, the panel and
+   the editor together.
 5. Capture evidence before deleting the throwaway profile: a screenshot of
-   the one-column panel, the User `settings.json` line showing
-   `"flow.home.enabled": true`, and the filled record below. File it with
-   the owning spec's evidence (for spec 246:
+   the one-column panel and the filled record below. File it with the
+   owning spec's evidence (for spec 246:
    `specs/246-left-panel-one-panel/evidence/rc-hand-test.md`).
 
 **Evidence record** (one per RC; "not run" is a result, silence is not):
@@ -536,12 +535,11 @@ artifact rather than a daily profile with inherited settings:
 | Git SHA the VSIX was built from | |
 | VS Code version and OS | |
 | Profile | clean (`--user-data-dir` + `--extensions-dir`) or daily |
-| Default-off check (no panel, no palette commands) | pass / fail |
-| Flag enabled via Ctrl+, User settings | yes / no |
+| Panel visible by default, no setting touched | pass / fail |
 | One-column build check (no Note/Workspace/Skills/Setup tabs) | pass / fail |
-| Open-note checks (This note, Continue, Create, health, Skills Library) | pass / fail |
-| Flag-off check (panel gone, Skills Library works) | pass / fail |
-| Screenshot and settings evidence filed at | |
+| Open-note checks (This note, Continue, Create, health, Skills Library, palette) | pass / fail |
+| Legacy `flow.home.enabled: false` ignored after reload | pass / fail |
+| Screenshot evidence filed at | |
 | Defects / residuals | |
 
 ## Releasing

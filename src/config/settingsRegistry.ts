@@ -119,9 +119,11 @@ export const SETTINGS_REGISTRY: SettingRegistryEntry[] = [
     key: "home.enabled",
     configField: "homeEnabled",
     type: "boolean",
-    default: false,
+    default: true,
     markdownDescription:
-      "**Flow Home (Beta)**: Show the Flow Home sidebar panel. This flag gates only the panel; the Skills Library and other Flow features do not depend on it.",
+      "**Deprecated**: Flow Home is always available in the Activity Bar. This setting is kept only so existing `settings.json` files stay valid; its value is ignored.",
+    deprecationMessage:
+      "Deprecated: Flow Home is always available and this setting is ignored. You can remove it from settings.json.",
     uiVisible: false,
   },
   {

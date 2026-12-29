@@ -43,7 +43,6 @@ async function findFrame(
 test.describe("Flow Home (spec 160)", () => {
   test("note counts, badge, Fix, and the legacy link health command", async () => {
     const session = await launchVSCode(NOTE, {
-      "flow.home.enabled": true,
       "flow.aiConnection": "disabled",
       "flow.llmVisionProvider": "Disabled",
     });

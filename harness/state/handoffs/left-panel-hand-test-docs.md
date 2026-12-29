@@ -1,12 +1,13 @@
-Docs/process only, no product code and no default change: `flow.home.enabled`
-stays `false` (owner decision pending) and launch/publish remains held.
-Added the RC hand-test checklist to `harness/docs/WORKFLOW.md` (exact
-Ctrl+, / User-settings enable steps, one-column vs four-tabs stale-build
-check, clean-profile smoke-with-flag-on procedure and evidence record), an
-F5 note in `CONTRIBUTING.md`, and the prepared NOT-RUN evidence record at
-`specs/246-left-panel-one-panel/evidence/rc-hand-test.md` to fill in on the
-rebuilt RC. Branch `left-panel-hand-test-docs` on APPSERV, based on
-`42740e0`; finish is serial-last after the toolbar, doctor and OFK lanes,
-integrating fresh `origin/develop` and gating the documentation tier before
-merge/push. Residual: the clean-profile flag-on smoke itself still has to
-run on the rebuilt RC; this change only makes it impossible to skip silently.
+Left Panel lane (sole lane), branch `left-panel-hand-test-docs` on APPSERV,
+based on `42740e0`. Docs commit `8e5e552` added the RC hand-test checklist;
+owner decision 2026-12-29 then superseded docs-only: the
+`flow.home.enabled` flag is dropped properly — view/palette `when` gates
+removed, every code read removed (status model/bar, link-health focus,
+settings-UI conditional), setting kept deprecated/ignored for
+`settings.json` compatibility, Beta labelling removed, ADR 0017 / spec 246 /
+docs site / CHANGELOG / walkthrough / tests updated, RC checklist and
+prepared evidence rewritten to panel-visible-by-default (incl. legacy
+`false` ignored). Launch held, no publish. Finish: earliest serial slot
+after integrating fresh `origin/develop`, full gate, merge; APPSERV has no
+GitHub credential so the push relays via a credentialed machine. Residual:
+clean-profile smoke still has to run on the rebuilt RC.
