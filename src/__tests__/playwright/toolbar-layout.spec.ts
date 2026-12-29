@@ -53,6 +53,7 @@ const ALL_ITEMS = [
   "find",
   "file.openAsText",
   "file.copyLink",
+  "view.pageView",
   "view.present",
   "view.toggleProperties",
   "more",
@@ -242,6 +243,7 @@ test.describe("toolbar layout at real widths (SC-001, SC-002)", () => {
     await open(page, 1600);
     const RANK = [
       "view.present",
+      "view.pageView",
       "export",
       "file.openAsText",
       "file.copyLink",

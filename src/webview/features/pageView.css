@@ -1,0 +1,85 @@
+/* Page view: authored top-level horizontal rules split the document into
+   stacked content-height pages on the desk. Tokens only. */
+@layer features {
+  body.page-view-active .editor-paper {
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    padding: 0;
+  }
+
+  body.page-view-active .editor-paper .markdown-editor {
+    padding: 0;
+  }
+
+  body.page-view-active .markdown-editor > .page-view-node {
+    margin-left: 0;
+    margin-right: 0;
+    padding-left: clamp(var(--space-16), 4vw, var(--space-32));
+    padding-right: clamp(var(--space-16), 4vw, var(--space-32));
+    border-left: 1px solid var(--color-border);
+    border-right: 1px solid var(--color-border);
+    background: var(--editor-bg);
+    box-shadow: var(--page-view-page-shadow);
+  }
+
+  body.page-view-active .markdown-editor > .page-view-page-start {
+    margin-top: 0;
+    padding-top: var(--space-24);
+    border-top: 1px solid var(--color-border);
+    border-top-left-radius: var(--r-lg);
+    border-top-right-radius: var(--r-lg);
+    box-shadow: var(--page-view-page-shadow);
+  }
+
+  body.page-view-active .markdown-editor > .page-view-page-end {
+    padding-bottom: var(--space-24);
+    border-bottom: 1px solid var(--color-border);
+    border-bottom-left-radius: var(--r-lg);
+    border-bottom-right-radius: var(--r-lg);
+    box-shadow: var(--page-view-page-shadow);
+  }
+
+  body.page-view-active .markdown-editor > .page-view-page-start.page-view-page-end {
+    padding-top: var(--space-24);
+    padding-bottom: var(--space-24);
+  }
+
+  body.page-view-active .markdown-editor > hr.page-view-divider {
+    display: block;
+    height: calc(var(--space-8) * 2);
+    margin: var(--space-4) 0;
+    border: 0;
+    background: transparent;
+  }
+
+  body.page-view-active .markdown-editor > hr.page-view-leading {
+    display: none;
+  }
+
+  body.page-view-active .markdown-editor > .page-view-page-marker {
+    margin: 0;
+    padding: 0;
+    user-select: none;
+  }
+
+  .page-view-page-label {
+    margin: var(--space-4) 0 var(--space-2);
+    color: var(--color-fg-muted);
+    font-family: var(--font-sans);
+    font-size: var(--font-size-xs);
+    font-weight: var(--weight-semibold);
+    letter-spacing: 0.02em;
+    pointer-events: none;
+  }
+
+  .page-view-empty-page {
+    min-height: calc(var(--space-32) * 8);
+    margin: var(--space-4) 0;
+    border: 1px solid var(--color-border);
+    border-radius: var(--r-lg);
+    background: var(--editor-bg);
+    box-shadow: var(--elev-1);
+  }
+}

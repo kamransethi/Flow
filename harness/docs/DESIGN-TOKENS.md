@@ -300,6 +300,7 @@ Source: `src/webview/shared/tokens/semantic.css`.
 | `--bpmn-color-slate-stroke` | `#475569` |  |
 | `--modal-scrim` | `rgba(0, 0, 0, 0.5)` | Full-screen modal scrim (DialogSystem, Settings overlay); constant, unlike the themed --color-bg-scrim. |
 | `--presentation-page-shadow` | `0 12px 48px rgba(0, 0, 0, 0.45)` | Presentation: the page lifts off the dark stage in both themes. |
+| `--page-view-page-shadow` | `-6px 0 16px -8px rgba(0, 0, 0, 0.18), 6px 0 16px -8px rgba(0, 0, 0, 0.18)` | Page view: stacked page edges cast a soft horizontal shadow on the desk. |
 | `--shadow-color-soft` | `rgba(0, 0, 0, 0.08)` | Soft second layer under a large elevation (emoji picker). |
 | `--segment-selected-shadow` | `0 2px 4px rgba(0, 0, 0, 0.1)` | Segmented mode toggle (link dialog): selected lift and hover wash. |
 | `--segment-hover-bg` | `rgba(255, 255, 255, 0.05)` |  |

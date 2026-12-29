@@ -1,5 +1,9 @@
 import * as yaml from "js-yaml";
 import {
+  emitExtensionEvent,
+  type FrontmatterPropertyChange,
+} from "./extensionEventBus";
+import {
   deleteFrontmatterField,
   editFrontmatterField,
   extractFrontmatter,
@@ -10,12 +14,7 @@ import {
  * meta-bar chips emit to edit one frontmatter field; editor.ts applies it
  * via {@link applyFrontmatterPropertyChange}.
  */
-export interface FrontmatterPropertyChange {
-  key: string;
-  value?: unknown;
-  /** Delete `key` from the YAML instead of setting it. */
-  remove?: boolean;
-}
+export type { FrontmatterPropertyChange };
 
 export interface FrontmatterService {
   getRawYaml(): string | null;
@@ -53,6 +52,7 @@ export function createFrontmatterService(): FrontmatterService {
 
   function notify(): void {
     _listeners.forEach((cb) => cb(_raw));
+    emitExtensionEvent("frontmatterChanged", { yaml: _raw });
   }
 
   function parseYamlObject(raw: string): Record<string, unknown> {
@@ -147,6 +147,7 @@ export function createFrontmatterService(): FrontmatterService {
       const extracted = extractFrontmatter(markdown);
       if (!extracted) {
         _raw = null;
+        emitExtensionEvent("frontmatterChanged", { yaml: null });
         return markdown;
       }
       try {
@@ -160,6 +161,7 @@ export function createFrontmatterService(): FrontmatterService {
       // loadFromDocument is silent — do not notify listeners (it's initialization)
       _raw = extracted.yaml;
       _separator = /^(?:\r?\n)*/.exec(extracted.body)?.[0] ?? "";
+      emitExtensionEvent("frontmatterChanged", { yaml: _raw });
       return extracted.body;
     },
 
