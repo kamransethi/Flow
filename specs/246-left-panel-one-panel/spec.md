@@ -3,7 +3,7 @@
 **Spec**: `246-left-panel-one-panel` (renumbered from provisional 242 at finish)
 **Mockup**: `(manual)`
 **Created**: 2026-12-29
-**Status**: In validation (2026-12-29; focused tests and lint pass, full gate/finish left to finish-token holder)
+**Status**: Implemented (2026-12-29)
 **Workflow**: spec-kit
 
 ## Sections
@@ -105,7 +105,7 @@ The four tabs split one job across screens: Share hid on non-Workspace tabs, plu
 ## Testing
 
 - Layer: `harness/docs/TESTING.md § Which layer verifies your change?` — pure models and controller via Jest features; webview components via jsdom Jest; real panel bundle via Playwright browser harness; VS Code activation/menus via E2E (updated spec, run in gate); docs via doc lints.
-- Proof: focused Jest (`src/__tests__/features/home`, `src/__tests__/webview/home-panel`, flowHomeState service/shared, settingsRegistry, flowHomeContributions, webviewSurfaceChrome, copyGuards); Playwright `home-panel.spec.ts` (6 passed) and visual snapshots (6 written); `lint:css`, `lint:message-contracts`, typecheck; `npm run gate` left for finish-token holder.
+- Proof: focused Jest (`src/__tests__/features/home`, `src/__tests__/webview/home-panel`, flowHomeState service/shared, settingsRegistry, flowHomeContributions, webviewSurfaceChrome, copyGuards); Playwright `home-panel.spec.ts` (7 passed) and visual snapshots (6); `lint:css`, `lint:message-contracts`, typecheck; full `npm run gate` green (2026-12-29).
 
 ## Files
 

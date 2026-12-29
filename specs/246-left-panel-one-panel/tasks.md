@@ -25,4 +25,4 @@
 - [x] T013 Rewrite ADR 0017 Flow Home section and docs Flow Home page; update claims in tests (FR-016; AC-016)
 - [x] T014 Run focused Jest, Playwright home-panel + keyboard + visual snapshot write, lint:css/message-contracts/typecheck; record evidence screenshots (FR-016; AC-016)
 - [x] T015 Update E2E 36-flow-home spec for one column, interrupt badge and alias focus (FR-001, FR-015; AC-001, AC-015)
-- [ ] T016 Run full `npm run gate` and finish via `npm run feature:finish` (finish-token holder) (FR-016; AC-016)
+- [x] T016 Run full `npm run gate` and finish via `npm run feature:finish` (finish-token holder) (FR-016; AC-016)
