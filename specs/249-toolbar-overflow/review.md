@@ -2,5 +2,6 @@
 
 - **Scope**: branch `spec-249-toolbar-overflow`, base `origin/develop` `42740e0`.
 - **Reviewer**: implementer self-check before Pepper's flow-review (Pepper runs flow-review + full gate on the merged tree per brief).
-- **Focused evidence**: `typecheck`, Jest planner/title/architecture and focused webview panel suites, Playwright geometry matrix; final gate results recorded in `evidence.md`.
-- **Status**: awaiting Pepper flow-review.
+- **Focused evidence**: typecheck, ESLint, focused Jest (4 planner/title/architecture suites, 24 tests), full geometry matrix (15 Playwright tests × 7 widths; 15 passed), vendor verdicts at 480px (6 passed), affected surface specs (129 tests; pass after PDF narrow-pane expectation updated to two-click `⋯`), refreshed acceptance evidence for all changed surfaces.
+- **Local gate**: `xvfb-run -a npm run gate` passed on `f371473` (886 Jest suites / 9674 tests, Playwright smoke 208 passed, E2E smoke 13 passed, visual 6 passed); details in `evidence.md`.
+- **Status**: awaiting Pepper flow-review. No merge, push, publish or version bump done.
