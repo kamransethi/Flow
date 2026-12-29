@@ -66,12 +66,12 @@ export function createGraphToolbar(
   );
 
   const replayButton = createButton({
-    label: "Replay entrance",
+    label: "Refresh",
     variant: "ghost",
     size: "sm",
     iconStart: "refresh",
     extraClass: "graph-replay-entrance",
-    title: "Replay the 2D entrance",
+    title: "Refresh the graph",
     onClick: () => {
       opts.graph.replayEntrance();
       updateReadout();
