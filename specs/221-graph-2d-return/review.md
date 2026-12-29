@@ -70,7 +70,7 @@ Initial report: no critical/high findings. Follow-up: no blocking findings; medi
    was `1.39`, so `selectLabels` rejected every candidate. Node avoid boxes
    also dropped labels in dense clusters, and 2D priority favoured tags over
    notes. The layer now uses a fit-relative zoom gate/ramp (`fitZoom * 0.75 *
-   2^(-fade/2)`), notes rank above tags/missing, and labels try below/above/
+2^(-fade/2)`), notes rank above tags/missing, and labels try below/above/
    right/left visible fallback boxes.
 2. **Flung orphan**: Bloom simulation had folder-target springs (`0.05`) and
    charge but no `forceCenter` and no anchor for components outside the main
@@ -163,3 +163,74 @@ of `npm run gate` (`test:playwright:smoke`).
   `dist/graph.css` 211,986 B (unchanged).
 - Full `npm run gate` run on the final committed HEAD; result recorded in the
   session handoff / final report.
+
+## Detail-panel removal follow-up (2026-12-29)
+
+### Scope
+
+- Base SHA `db01513`; reviewed code commit `bad2469` (detail-panel removal,
+  direct document open, focus-only non-note routing, symmetric focus framing,
+  dead detail code/CSS/tests removed), fix commit `c9a0009` (missing-node click
+  and non-note routing coverage); docs/acceptance/evidence/screenshots follow
+  in the handoff commit.
+- Trigger: mandatory review — shared Knowledge Graph shell across 2D/3D/
+  Folders, host open-note contract, and removed panel/click behaviour.
+- Reviewer: fresh bounded subagent session
+  `ses_d3d47ab66ffeVWaqgaOvl7mqzs` (`general`), report-only (no implementation,
+  no nested agents); follow-up pass inspected `bad2469..c9a0009`.
+
+### Findings and resolutions
+
+1. **High — stale missing-node test expected the removed panel**
+   (`src/__tests__/webview/panels/graphPolishPanel.test.ts:369-390`): it
+   dispatched a missing-node click and expected `Create note`, which now lives
+   only in the issues tray.
+   - **Resolved** in `c9a0009`: the test asserts the missing click focuses the
+     node with no panel/open/create, then opens the issues tray and exercises
+     `Create note`; the resolved-note test asserts direct `graph.openNote` and
+     no create. Reviewer confirmed the fix (`13/13` in that file).
+2. **Low — keyboard Enter/Space focus handoff** (`graph-canvas-keyboard.ts:49-53`,
+   `graphWebview.ts:698`, `graphPanel.ts:103`): Enter/Space emits node-click,
+   so keyboard activation opens a document note and editor focus moves to the
+   note; Esc/arrows then need the graph refocused.
+   - **Accepted disposition**: keyboard activation is the keyboard equivalent
+     of a node click and opens directly; moving focus to the opened note is the
+     same result as mouse open, with no new payload or host contract. Residual
+     driver hand-test: 3D keyboard-Enter then focus-lock Esc flow needs a click
+     back on the graph.
+3. **Low — non-note real-click coverage** (`graphUx.test.ts:307-329`): routing
+   was unit-tested with synthetic events only.
+   - **Resolved** in `c9a0009`: `graph-bloom-layout.spec.ts` clicks a real tag
+     (`planning`), missing note (`style-guide`) and folder hub
+     (`folder:/workspace::01_writing` in Folders mode) and asserts focus only,
+     no `graph.openNote`, and no `#graphDetailCard`.
+4. **Low — doc/process drift** (working tree): task checkboxes, ADR 0041's
+   mention of the detail card, and uncommitted acceptance evidence.
+   - **Resolved** in the docs handoff commit: ADR 0041, spec/plan/tasks/
+     checklist/debug/acceptance and spec 183 acceptance updated; screenshots
+     and `acceptance:verify` evidence committed.
+
+### Follow-up tests run
+
+- Focused Jest graph + panels + host: `55 suites, 523 tests passed`
+  (including `graphPolishPanel.test.ts`, `graphUx.test.ts`,
+  `graphPanelDark.test.ts`, graph unit suite and `graphPanelHost.test.ts`).
+- Focused Playwright: graph-bloom-layout (6 passed, 1 capture skip),
+  graph-bloom (9), graph-webview (25), graph-polish (10),
+  wikilinks-integration (17) — all passed on the debug bundle before release
+  capture; final acceptance row check on the release bundle: 15 passed,
+  1 skipped.
+- `acceptance:verify` refreshed spec 221 (screenshot `node-click-44.png` and
+  production-surface hashes) and spec 183 (shared `graphWebview.ts` changed);
+  fresh light-token capture `labels-44-light.png` differs from
+  `labels-44-dark.png` in md5 and both show 44 readable labels.
+- `modelerHandler.test.ts` in isolation: `16 passed`.
+- Full `npm run gate` result and release bundle sizes are recorded in the
+  final handoff/report.
+
+### Residual risk
+
+- Real VS Code keyboard-Enter focus handoff above (accepted).
+- Light-token screenshot is a harness verification of label readability; the
+  shipped graph panel remains dark-locked by design.
+- No real-hardware Canvas2D performance claim changed by this follow-up.

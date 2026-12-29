@@ -22,11 +22,11 @@ off-centre main cluster.
 
 - Added neutral Playwright fixture `?fixture=orphan` to
   `src/__tests__/playwright/harness/graph-harness.html`: 19 notes (root README
-  + unlinked CREDITS, `01_writing` 3, `02_diagrams` 8, `03_office` 4,
-  `04_forms` 1, `05_outlines` 1), 21 tags, 4 missing notes, 128 links
-  (`44 nodes · 128 links`) with long titles. Titles and folders use neutral
-  product shapes (Website Redesign, Q1 Roadmap, Team Handbook, Launch
-  Checklist, etc.).
+  - unlinked CREDITS, `01_writing` 3, `02_diagrams` 8, `03_office` 4,
+    `04_forms` 1, `05_outlines` 1), 21 tags, 4 missing notes, 128 links
+    (`44 nodes · 128 links`) with long titles. Titles and folders use neutral
+    product shapes (Website Redesign, Q1 Roadmap, Team Handbook, Launch
+    Checklist, etc.).
 - Baseline bundle `42740e0` on this fixture (`labels-44-before.png`):
   - labels drawn: `0`; notes drawn: `0 / 19` at zoom `139%`;
   - unlinked `CREDITS.md` at `(-34.9, 229.9)` while main bounds ended at
@@ -54,8 +54,12 @@ off-centre main cluster.
    (`3` at default `fade: 0`) to `selectLabels`, whose `zoom` mode only
    admits candidates when `zoom > threshold`. Fit zoom for the 44-node graph
    was `1.39`, so every candidate was filtered out; opacity used the same
-   `3` base ramp. The shared default `ZOOM_LABEL_THRESHOLD` is `1.2`, and the
-   prototype drew overview labels without a zoom gate. The 2D layer now
+   `3` base ramp. Focus mode was different because `selectLabels` always
+   admits `focusIds` (highlighted/hovered/selected nodes), so labels rendered
+   when a node was focused while the overview at fit rendered none — matching
+   the hand-test screenshot with labels visible only in focus mode. The shared
+   default `ZOOM_LABEL_THRESHOLD` is `1.2`, and the prototype drew overview
+   labels without a zoom gate. The 2D layer now
    anchors `zoom` mode to the viewport fit zoom (`fitZoom * 0.75 * 2^(-fade/2)`,
    ramp `0.25 * fitZoom`) so default `fade: 0` shows labels at fit for any
    vault size, the "Show labels from zoom" slider still works, entrance
@@ -116,10 +120,27 @@ off-centre main cluster.
 - Focused Playwright:
   `FLOW_PW_PORT=4399 npx playwright test src/__tests__/playwright/graph-bloom-layout.spec.ts`
   plus `graph-bloom.spec.ts`, `graph-polish.spec.ts`.
+- Click routing follow-up (2026-12-29 11:37 EST owner hand-test): the
+  Knowledge Graph detail panel was removed. Clicking a resolved document/note
+  opens it directly via `graph.openNote` (no intermediate card); tags, missing
+  notes and synthetic folder hubs only focus the node and its neighbourhood.
+  `graph-bloom-layout.spec.ts` asserts `#graphDetailCard` is absent from the
+  DOM after a real 44-node click, the `graph.openNote` payload URI, and
+  real canvas clicks on a tag, missing note and folder hub focus only with no
+  panel or open; `graph-bloom.spec.ts`, `graph-webview.spec.ts` and the E2E
+  knowledge-graph spec also assert no panel DOM.
 - Screenshots: `specs/221-graph-2d-return/acceptance/graph-2d-return/labels-44-before.png`,
-  `labels-44-dark.png`, `labels-44-light.png` (graph panel locks `data-theme`
-  to `dark` by design; `flow.themeUpdate theme: "light"` still draws labels),
-  `large-vault-labels.png` (1,035 nodes, 64-label cap).
+  `labels-44-dark.png`, `labels-44-light.png`, `node-click-44.png` and
+  `large-vault-labels.png` (1,035 nodes, 64-label cap). The first
+  `labels-44-light.png` was byte-identical to dark because the graph panel
+  locks `data-theme` to `dark` by design and `flow.themeUpdate theme: "light"`
+  is clamped back to dark; the capture test now forces the Flow light token
+  scope in the harness (`data-theme="light"`, `data-theme-preset="flow"`,
+  `graph.refreshTheme()`) to prove labels remain readable under light tokens.
+  It is a verification capture, not a shipped graph mode; the shipped graph
+  stays dark-locked. Both images draw 44 labels and have different hashes.
+  `node-click-44.png` captures the 44-node fixture after clicking Website
+  Redesign: focus chip and focus arcs, no detail panel in the DOM.
 - Review follow-up (2026-12-29): independent flow-review found no blocking
   issues; its three medium findings (multi-node component clamping, offscreen
   primary box winning, zoom/fade semantics) and two low findings (self-link

@@ -3,7 +3,7 @@
 **Mockup**: `specs/221-graph-2d-return/graph-2d-return.html`
 **Spec**: `221-graph-2d-return`
 **Created**: 2026-12-26
-**Status**: In validation — Variant A Constellation Bloom approved by Kamran 2026-12-28 22:15 EST (plan G1–G4); APPSERV implementation complete, pending coordinator gate
+**Status**: In validation — Variant A Constellation Bloom approved by Kamran 2026-12-28 22:15 EST (plan G1–G4); APPSERV implementation complete, pending coordinator gate. Owner hand-test follow-up 2026-12-29 11:37 EST supersedes the detail-card part of G3/G4: remove the detail panel and open document nodes directly.
 **Workflow**: mockup-frames
 
 ## Sections
@@ -104,6 +104,16 @@ Production mapping (shipped): the chosen renderer replaces the 2D path that
 `graph-2d-render.ts`, `graph-2d-labels.ts`), keeping the existing
 `foam-graph.ts` prop/event contract, `src/webview/graph-panel/graphWebview.ts`
 shell and palette helpers in `src/webview/graph-panel/foam/lib/`.
+
+**Owner update (2026-12-29 11:37 EST, supersedes the detail-card part of G3/G4):**
+the shipped production Knowledge Graph removes the selected-note detail panel
+entirely. Clicking a resolved document/note node opens it directly in Flow via
+`graph.openNote` — no panel and no intermediate card. Clicking a tag, missing
+note or synthetic folder hub only focuses the node and its neighbourhood
+(focus chip, arcs, camera framing) without opening or creating anything; those
+actions stay in the issues tray where they already live. Hover focus, search,
+the focus chip, and background/Esc/Reset/F clear stay. The prototype cards
+remain reference-only.
 
 ### 2d-variant-b — Folder Orbits
 
@@ -234,9 +244,9 @@ reference prototype only, sharing the same 2D view contract as variant A.
   regular, other nodes dim; links incident to an origin are blue outbound /
   amber backlink, with curved arcs (A/C, gentler in C) or straight lines (B)
   and travelling particles unless flow is off or reduced motion is on. Hovering
-  shows no detail card or camera move; clicking still opens the card, chip and
-  camera framing. The detail card lists outbound and backlinks (first four
-  clickable) with copy/open actions.
+  shows no panel or camera move; clicking a document node opens it directly in
+  Flow and still shows the focus chip and camera framing. Tags, missing notes
+  and folder hubs focus without opening; production ships no detail panel.
 - **Alive mechanics (Foam-inspired)**: hover-neighbourhood focus and sparks
   follow Foam's graph model; drag uses a light damped spring layer over the
   settled layout (home springs plus link springs) so neighbours respond while
@@ -254,10 +264,11 @@ reference prototype only, sharing the same 2D view contract as variant A.
   `graph-2d-renderer.ts` (ADR 0041).
 - **Static shell**: the prototypes' header, legend, toolbar, detail card and
   dev strip mirror the existing Knowledge Graph chrome. Production keeps the
-  real Flow shell and controls: `Link animation` drives the link spark flow,
-  the persisted `Reduced motion` setting ORs with the OS preference, and
-  `Replay entrance` is 2D-only. Prototype-only dev strip, toasts and sample
-  vault are not shipped.
+  real Flow shell and controls without the detail card (owner update
+  2026-12-29): `Link animation` drives the link spark flow, the persisted
+  `Reduced motion` setting ORs with the OS preference, and `Replay entrance`
+  is 2D-only. Prototype-only dev strip, toasts and sample vault are not
+  shipped.
 
 ## Behaviour
 
@@ -267,8 +278,8 @@ reference prototype only, sharing the same 2D view contract as variant A.
 | Open any prototype | Flow-dark shell loads, sample vault warms the layout, then that variant's entrance plays and settles at the fit view with `100%` readout. |
 | Click `Replay entrance` | Clears focus, keeps current node positions as targets, resets the variant's start pose and replays the entrance (snaps when reduced motion is on). |
 | Hover a node | Lights the hovered node and its neighbours: other nodes dim, incident links highlight blue outbound / amber backlink with travelling sparks (unless flow is off or reduced motion is on), labels focus on the neighbourhood, and a hover ring plus compact tooltip with title, folder/path or tag/missing note context follow the pointer. Leaving restores the overview. |
-| Click a node | Focuses the note: detail card, focus chip, dimmed non-neighbours, highlighted links and snap-framed camera. Clicking during an entrance settles it first. |
-| Click a detail-card link row | Re-focuses that target note/tag and updates the card, chip, links and camera. |
+| Click a document/note node | Opens it directly in Flow (`graph.openNote`) and focuses it: focus chip, dimmed non-neighbours, highlighted links and snap-framed camera. No detail panel. Clicking during an entrance settles it first. |
+| Click a tag, missing note or folder hub | Focuses that node and neighbourhood with the focus chip/arcs/camera; does not open, create or show a panel. Missing-note Fix link/Create note remain in the issues tray. |
 | Click background / press `Esc` | Clears focus, closes popovers/search first, and eases back to the fit view. |
 | Click `Copy link` / `Copy tag` / `Open note` | Copies the wiki link or tag to the clipboard and shows a toast; `Open note` shows a prototype toast instead of opening the editor. |
 | Type in search / `Ctrl`+`F` | Shows matching notes, tags and missing notes in a dropdown; arrow keys move the active row, `Enter` focuses it, `Esc` closes. |
@@ -336,11 +347,11 @@ reference prototype only, sharing the same 2D view contract as variant A.
   Bloom layout/entrance determinism, palette/legend agreement, label priority
   and collision, spring drag, settings normalization, dispose and bundle
   presence. Playwright covers `graph-bloom.spec.ts` (entrance/Replay,
-  reduced motion, hover/focus/arcs/tooltip/detail card/clear paths, spring
+  reduced motion, hover/focus/arcs/tooltip/direct-open/clear paths, spring
   drag, controls/export, lazy load, Folders depth, 1k+ vault label cap) plus
   updated `graph-webview.spec.ts`, `graph-polish.spec.ts` and graph visual
   baselines; `src/__tests__/e2e/17-knowledge-graph.spec.ts` exercises the real
-  webview CSP and panel search/focus wiring.
+  webview CSP and panel search/focus wiring with no detail panel DOM.
 - Regression follow-up (2026-12-29): the hand-test 44-node/128-link shape
   (19 notes, 21 tags, 4 missing notes, unlinked root orphan, long titles) is
   covered by `src/__tests__/playwright/graph-bloom-layout.spec.ts` <!-- lint-docs-ignore -->
@@ -348,8 +359,12 @@ reference prototype only, sharing the same 2D view contract as variant A.
   `zoom` threshold, missing Bloom centre/orphan anchor, inflated fit bounds)
   and why gate/acceptance missed them. It asserts visible note labels, orphan
   bounds and centred fit at fit zoom (plus Replay, reduced motion,
-  interactions and the 1k-vault label cap); screenshots are
-  `labels-44-before.png`, `labels-44-dark.png`, `labels-44-light.png` and
+  interactions and the 1k-vault label cap). The 44-node click E2E asserts the
+  direct `graph.openNote` URI and that `#graphDetailCard` is absent from the
+  DOM; unit tests cover per-kind routing (note opens; tag, missing note and
+  folder hub focus only). Screenshots are `labels-44-before.png`,
+  `labels-44-dark.png`, `labels-44-light.png` (forced light token scope, hashes
+  differ), `node-click-44.png` (clicked note, no panel) and
   `large-vault-labels.png` under `specs/221-graph-2d-return/acceptance/graph-2d-return/`.
 - Release bundle evidence (2026-12-28): `dist/graph.js` 915,192 B versus the
   975,774 B baseline (−60,582 B; budget 1,007,616 B), lazy
