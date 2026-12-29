@@ -138,14 +138,28 @@ export function disconnectedBloomNodes(data: Graph2DData): Set<string> {
 }
 
 /**
- * Keeps disconnected Bloom nodes inside the main component's settled bounds so
- * an unlinked note never drags the fit view away from the rest of the graph.
+ * Keeps isolated Bloom nodes inside the main component's settled bounds so an
+ * unlinked note never drags the fit view away from the rest of the graph.
+ * Multi-node detached components keep their own internal layout (their
+ * stronger anchor already holds them) instead of being clamped node by node.
  */
 export function clampDisconnectedToMainBounds(
   data: Graph2DData,
   disconnected: ReadonlySet<string>,
 ): void {
   if (disconnected.size === 0) return;
+  const isolated = new Set<string>();
+  for (const node of data.nodes) {
+    if (!disconnected.has(node.id)) continue;
+    const hasDetachedNeighbor = (data.adjacency.get(node.id) ?? []).some(
+      (link) => {
+        const other = link.sourceId === node.id ? link.targetId : link.sourceId;
+        return disconnected.has(other);
+      },
+    );
+    if (!hasDetachedNeighbor) isolated.add(node.id);
+  }
+  if (isolated.size === 0) return;
   let minX = Infinity;
   let minY = Infinity;
   let maxX = -Infinity;
@@ -159,7 +173,7 @@ export function clampDisconnectedToMainBounds(
   }
   if (!Number.isFinite(minX)) return;
   for (const node of data.nodes) {
-    if (!disconnected.has(node.id)) continue;
+    if (!isolated.has(node.id)) continue;
     const loX = Math.min(minX + node.radius, (minX + maxX) / 2);
     const hiX = Math.max(maxX - node.radius, (minX + maxX) / 2);
     const loY = Math.min(minY + node.radius, (minY + maxY) / 2);

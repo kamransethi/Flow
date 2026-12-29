@@ -38,6 +38,12 @@ export interface LabelDrawInput {
   keyboardFocusId: string | null;
   hoverId?: string | null;
   entrance?: EntranceRenderState | null;
+  /** Camera zoom at which the whole graph fits the viewport (zoom-mode anchor). */
+  fitZoom?: number;
+}
+
+function clamp(value: number, lo: number, hi: number): number {
+  return Math.min(hi, Math.max(lo, value));
 }
 
 /** Non-focused labels drawn in the 2D overview (spec 221 T013). */
@@ -172,19 +178,15 @@ export class Graph2DLabelLayer {
           width: textWidth,
           height: labelHeight,
         },
-      ];
+      ].filter(
+        (box) =>
+          box.x + box.width > 0 &&
+          box.x < viewport.width &&
+          box.y + box.height > 0 &&
+          box.y < viewport.height,
+      );
+      if (boxes.length === 0) continue;
       const primary = boxes[0];
-      if (
-        boxes.every(
-          (box) =>
-            box.x + box.width < 0 ||
-            box.x > viewport.width ||
-            box.y + box.height < 0 ||
-            box.y > viewport.height,
-        )
-      ) {
-        continue;
-      }
       const state = states?.nodeStates.get(node.id) ?? "regular";
       candidates.push({
         id: node.id,
@@ -204,14 +206,25 @@ export class Graph2DLabelLayer {
       });
     }
 
+    const entranceActive = input.entrance != null;
+    const fade = typeof input.labels === "object" ? input.labels.fade : 0;
+    const fitZoom = input.fitZoom ?? camera.zoom;
+    const zoomThreshold = fitZoom * 0.75 * Math.pow(2, -fade / 2);
+    const zoomRamp = Math.max(0.01, fitZoom * 0.25);
+    const zoomOpacity =
+      input.labelMode === "zoom" && !entranceActive
+        ? clamp((zoom - zoomThreshold) / zoomRamp, 0, 1)
+        : 1;
+    const selectionMode = focusActive
+      ? "hover"
+      : input.labelMode === "zoom" && entranceActive
+        ? "always"
+        : input.labelMode;
     const pickedBoxes = new Map<string, LabelBox>();
     const picked = selectLabels({
-      mode: focusActive
-        ? "hover"
-        : input.labelMode === "zoom"
-          ? "always"
-          : input.labelMode,
+      mode: selectionMode,
       zoom,
+      zoomThreshold: selectionMode === "zoom" ? zoomThreshold : undefined,
       focusIds: focus,
       neighborIds,
       hoverIds,
@@ -232,7 +245,15 @@ export class Graph2DLabelLayer {
     for (const cand of visible) {
       const { node, state, text } = cand;
       const missing = isMissingNode(node.info);
-      const opacity = input.entrance?.nodeLabel.get(node.id) ?? 1;
+      const baseOpacity =
+        input.labelMode === "zoom" &&
+        !entranceActive &&
+        !focusActive &&
+        state !== "highlighted"
+          ? zoomOpacity
+          : 1;
+      const opacity =
+        baseOpacity * (input.entrance?.nodeLabel.get(node.id) ?? 1);
       if (opacity <= 0.02) continue;
       const color = getNodeLabelColor(state, opacity, style, missing);
       const colorCss = color.toString();

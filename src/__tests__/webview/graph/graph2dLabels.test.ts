@@ -182,12 +182,33 @@ describe("2D label layer (spec 221 T013)", () => {
     layer.draw({
       ...drawInput([node("alpha", 0, 0)], "zoom"),
       camera: { x: 0, y: 0, zoom: 0.5 },
+      fitZoom: 0.5,
     });
     expect(fillText).toHaveBeenCalledWith(
       "alpha",
       expect.any(Number),
       expect.any(Number),
     );
+  });
+
+  it("hides zoom-mode labels at fit when the fade setting requires zooming in", () => {
+    const { canvas, fillText } = fakeCanvas();
+    const layer = new Graph2DLabelLayer(canvas, document.createElement("div"));
+    layer.draw({
+      ...drawInput([node("alpha", 0, 0)], "zoom"),
+      camera: { x: 0, y: 0, zoom: 0.5 },
+      fitZoom: 0.5,
+      labels: { fade: -2 },
+    });
+    expect(fillText).not.toHaveBeenCalled();
+  });
+
+  it("keeps a label on screen when its primary box is clipped by the edge", () => {
+    const { canvas, fillText } = fakeCanvas();
+    const layer = new Graph2DLabelLayer(canvas, document.createElement("div"));
+    layer.draw(drawInput([node("edge", 0, 400)]));
+    expect(fillText).toHaveBeenCalledTimes(1);
+    expect((fillText.mock.calls[0] as unknown[])[2]).toBeLessThan(800);
   });
 
   it("moves a colliding label to an alternate box around its node", () => {
@@ -201,6 +222,9 @@ describe("2D label layer (spec 221 T013)", () => {
     second.degree = 1;
     layer.draw(drawInput([second, first]));
     expect(fillText).toHaveBeenCalledTimes(2);
+    const highY = (fillText.mock.calls[0] as unknown[])[2] as number;
+    const lowY = (fillText.mock.calls[1] as unknown[])[2] as number;
+    expect(lowY).not.toBe(highY);
   });
 
   it("keeps constant label size regardless of zoom", () => {
