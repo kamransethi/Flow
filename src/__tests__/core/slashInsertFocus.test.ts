@@ -58,22 +58,27 @@ function mount(markdown: string): Editor {
   return editor;
 }
 
+function slashRange(ed: Editor): { from: number; to: number } {
+  let found: { from: number; to: number } | null = null;
+  ed.state.doc.descendants((node, pos) => {
+    if (found) return false;
+    if (node.isText && node.text?.includes("/query")) {
+      const offset = node.text.indexOf("/query");
+      found = { from: pos + offset, to: pos + offset + "/query".length };
+      return false;
+    }
+    return true;
+  });
+  if (!found) throw new Error("slash trigger not found");
+  return found;
+}
+
 /** Type `/query` in its own paragraph, then choose the command (slash journey). */
 function slashInsert(id: EditorCommandId, following = ""): Editor {
   const ed = mount(
     `# Mermaid Typing\n\nType the diagram below this line.\n\n/query\n${following}`,
   );
-  let range: { from: number; to: number } | null = null;
-  ed.state.doc.descendants((node, pos) => {
-    if (range) return false;
-    if (node.isText && node.text?.includes("/query")) {
-      const offset = node.text.indexOf("/query");
-      range = { from: pos + offset, to: pos + offset + "/query".length };
-      return false;
-    }
-    return true;
-  });
-  if (!range) throw new Error("slash trigger not found");
+  const range = slashRange(ed);
   ed.commands.focus();
   ed.commands.setTextSelection(range.to);
   runBlockMenuCommand(ed, id, { range });
@@ -220,17 +225,7 @@ describe("insert is one undo step and nests safely", () => {
 
   it("slash insert inside a list item still opens the source editor", () => {
     const ed = mount("# Title\n\n- item one\n- /query\n- item three\n");
-    let range: { from: number; to: number } | null = null;
-    ed.state.doc.descendants((node, pos) => {
-      if (range) return false;
-      if (node.isText && node.text?.includes("/query")) {
-        const offset = node.text.indexOf("/query");
-        range = { from: pos + offset, to: pos + offset + "/query".length };
-        return false;
-      }
-      return true;
-    });
-    if (!range) throw new Error("slash trigger not found");
+    const range = slashRange(ed);
     ed.commands.focus();
     ed.commands.setTextSelection(range.to);
     runBlockMenuCommand(ed, "mermaid.flowchart", { range });

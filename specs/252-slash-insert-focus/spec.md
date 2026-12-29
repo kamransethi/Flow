@@ -3,7 +3,7 @@
 **Spec**: `252-slash-insert-focus`
 **Mockup**: `(manual)`
 **Created**: 2026-12-29
-**Status**: Draft
+**Status**: Implemented (2026-12-29)
 **Workflow**: spec-kit
 **Surfaces**: slash menu, block menu, toolbar Insert, command palette (all run the same editor commands); Markdown editor diagram cards
 **Default state**: clean profile, default settings; a note whose H1 is followed by a paragraph and an empty paragraph where the slash command is typed

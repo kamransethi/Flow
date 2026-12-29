@@ -10,5 +10,5 @@
 
 ## Phase 2: Verification
 
-- [ ] T004 Regression tests slashInsertFocus.test.ts for AC-001, AC-002 and AC-003; slash contract suite still green (FR-001, FR-002, FR-003, FR-004, AC-004)
-- [ ] T005 flow-review, escaped-defect entry, full gate, serial finish merge/push 0/0 (FR-004, AC-004)
+- [x] T004 Regression tests slashInsertFocus.test.ts for AC-001, AC-002 and AC-003; slash contract suite still green (FR-001, FR-002, FR-003, FR-004, AC-004)
+- [x] T005 flow-review, escaped-defect entry, full gate, serial finish merge/push 0/0 (FR-004, AC-004)
