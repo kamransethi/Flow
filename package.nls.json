@@ -108,7 +108,10 @@
   "command.editor.file.link.title": "Insert file link",
   "command.editor.emoji.insert.title": "Insert emoji",
   "command.editor.mermaid.flowchart.title": "Insert Mermaid diagram",
-  "command.editor.drawing.insert.title": "Insert drawing",
+  "command.editor.drawing.insert.title": "Insert drawing (Excalidraw)",
+  "command.editor.d2.insert.title": "Insert D2 diagram",
+  "command.editor.dot.insert.title": "Insert Graphviz DOT diagram",
+  "command.editor.drawio.insert.title": "Insert Draw.io diagram",
   "command.editor.bpmn.insert.title": "Insert BPMN diagram",
   "command.editor.dmn.insert.title": "Insert DMN decision",
   "command.editor.form.insert.title": "Insert form",
@@ -137,5 +140,6 @@
   "command.editor.block.delete.title": "Delete block",
   "command.editor.export.word.title": "Export to Word",
   "command.editor.export.pdf.title": "Export to PDF",
+  "command.editor.ofk.canvas.title": "Insert OpenFlowKit canvas",
   "command.editor.ofk.architecture.title": "Insert architecture diagram (OpenFlowKit)"
 }

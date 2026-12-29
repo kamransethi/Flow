@@ -46,6 +46,7 @@ const PROPER_WORDS = new Set([
   "AI",
   "BPMN",
   "Git",
+  "Graphviz",
   "HTML",
   "JSON",
   "Markdown",
@@ -220,6 +221,10 @@ describe("editor command metadata", () => {
     expect(groupOf("bpmn.insert")).toBe("diagrams");
     expect(groupOf("dmn.insert")).toBe("diagrams");
     expect(groupOf("form.insert")).toBe("diagrams");
+    expect(groupOf("d2.insert")).toBe("diagrams");
+    expect(groupOf("dot.insert")).toBe("diagrams");
+    expect(groupOf("drawio.insert")).toBe("diagrams");
+    expect(groupOf("ofk.canvas")).toBe("diagrams");
     expect(groupOf("panels.openDialog")).toBe("data");
     expect(groupOf("toc.insert")).toBe("references");
     expect(groupOf("htmlComment.insert")).toBe("advanced");
@@ -350,6 +355,28 @@ describe("listEditorCommands", () => {
     expect(ids("excel")).toContain("spreadsheet.insert");
     expect(ids("live auto-updating")).toContain("toc.insert");
     expect(ids("zzzzzz")).toEqual([]);
+  });
+
+  it("surfaces keyword-only and named diagram inserts near the top", () => {
+    const ids = (query: string) =>
+      listEditorCommands({ surface: "blockMenu", query }).map((m) => m.id);
+    const topContains = (query: string, id: string) => {
+      const matches = ids(query);
+      expect({ query, matches: matches.slice(0, 3) }).toEqual({
+        query,
+        matches: expect.arrayContaining([id]),
+      });
+    };
+
+    topContains("canvas", "ofk.canvas");
+    topContains("openflowkit", "ofk.canvas");
+    topContains("ofk", "ofk.canvas");
+    topContains("d2", "d2.insert");
+    topContains("dot", "dot.insert");
+    topContains("graphviz", "dot.insert");
+    topContains("drawio", "drawio.insert");
+    topContains("excalidraw", "drawing.insert");
+    topContains("mermaid", "mermaid.flowchart");
   });
 
   it("requires every query word to match", () => {

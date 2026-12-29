@@ -97,6 +97,8 @@ export type ExtensionEventMap = {
   "mermaid:edit-source": { code: string };
   "ofk:edit-source": { code: string };
   "ofk:edit-on-canvas": { code: string };
+  /** The `ofk.canvas` slash command asks the host to create a canvas file. */
+  "ofk:create-canvas": { documentPath: string; requestId: string };
   "diagram:open-viewer": {
     kind: DiagramViewerKind;
     index: number;

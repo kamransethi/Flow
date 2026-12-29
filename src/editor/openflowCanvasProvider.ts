@@ -12,6 +12,12 @@ import { getExtensionConfig } from "../config/extensionConfig";
 import { postToWebview } from "../core/postToWebview";
 import { logWarn } from "../core/logger";
 import { showWarningWithActions } from "../features/notifications";
+import {
+  canvasFileName,
+  canvasNameError,
+  normalizeCanvasName,
+  suggestedCanvasName,
+} from "../shared/ofkCanvasFile";
 import { registerFlowPanel } from "../services/flowThemeBroadcaster";
 import {
   chromeThemeFor,
@@ -335,15 +341,71 @@ export function getOpenflowCanvasProvider():
   return registered;
 }
 
+async function canvasFileExists(uri: vscode.Uri): Promise<boolean> {
+  return Promise.resolve(vscode.workspace.fs.stat(uri)).then(
+    () => true,
+    () => false,
+  );
+}
+
+/** Prompts for a new canvas name in `folder`, re-prompting on invalid or taken names. */
+export async function promptOpenflowCanvasTarget(
+  folder: vscode.Uri,
+): Promise<{ name: string; target: vscode.Uri } | undefined> {
+  let suggestion = "diagram";
+  let promptNote: string | undefined;
+  for (;;) {
+    const raw = await vscode.window.showInputBox({
+      prompt: promptNote ?? "Name of the new OpenFlowKit canvas",
+      value: suggestion,
+      validateInput: (value) => canvasNameError(value),
+    });
+    if (raw === undefined) return undefined;
+    const invalid = canvasNameError(raw);
+    if (invalid) {
+      promptNote = invalid;
+      suggestion = raw;
+      continue;
+    }
+    const name = normalizeCanvasName(raw);
+    const target = vscode.Uri.joinPath(folder, canvasFileName(name));
+    if (!(await canvasFileExists(target))) return { name, target };
+    promptNote = `${canvasFileName(name)} already exists here. Choose another name.`;
+    suggestion = suggestedCanvasName(name);
+  }
+}
+
+/** Existing empty-document creation (the canvas treats blank text as a new diagram). */
+export async function writeEmptyOpenflowCanvasFile(
+  target: vscode.Uri,
+): Promise<void> {
+  await vscode.workspace.fs.writeFile(target, new Uint8Array());
+}
+
+/** Creates an empty canvas beside the given note; undefined when cancelled. */
+export async function createOpenflowCanvasBesideNote(
+  noteUri: vscode.Uri,
+): Promise<
+  { name: string; target: vscode.Uri; relativePath: string } | undefined
+> {
+  if (noteUri.scheme !== "file" || !noteUri.fsPath) {
+    void showWarningWithActions(
+      "Save this note before creating an OpenFlowKit canvas.",
+    );
+    return undefined;
+  }
+  const folder = vscode.Uri.file(path.dirname(noteUri.fsPath));
+  const picked = await promptOpenflowCanvasTarget(folder);
+  if (!picked) return undefined;
+  await writeEmptyOpenflowCanvasFile(picked.target);
+  return {
+    ...picked,
+    relativePath: `./${path.basename(picked.target.fsPath)}`,
+  };
+}
+
 /** Create an empty `<name>.openflow.json` beside the active note (or in the workspace root) and open it. */
 export async function createOpenflowCanvasFile(): Promise<void> {
-  const name = await vscode.window.showInputBox({
-    prompt: "Name of the new OpenFlowKit canvas",
-    value: "diagram",
-    validateInput: (v) =>
-      /^[^\\/:*?"<>|]+$/.test(v.trim()) ? undefined : "Enter a file name",
-  });
-  if (!name) return;
   const active = vscode.window.activeTextEditor?.document.uri;
   const folder =
     active && active.scheme === "file"
@@ -353,16 +415,12 @@ export async function createOpenflowCanvasFile(): Promise<void> {
     void showWarningWithActions("Open a folder to create a canvas");
     return;
   }
-  const base = name.trim().replace(/(\.openflow)?(\.json)?$/i, "");
-  const target = vscode.Uri.joinPath(folder, `${base}.openflow.json`);
-  const exists = await Promise.resolve(vscode.workspace.fs.stat(target)).then(
-    () => true,
-    () => false,
-  );
-  if (!exists) await vscode.workspace.fs.writeFile(target, new Uint8Array());
+  const picked = await promptOpenflowCanvasTarget(folder);
+  if (!picked) return;
+  await writeEmptyOpenflowCanvasFile(picked.target);
   await vscode.commands.executeCommand(
     "vscode.openWith",
-    target,
+    picked.target,
     OPENFLOW_CANVAS_VIEW_TYPE,
   );
 }

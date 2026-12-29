@@ -125,6 +125,15 @@ const FENCES: Array<[EditorCommandId, string]> = [
   ["bpmn.insert", "```bpmn\n\n```"],
   ["dmn.insert", "```dmn\n\n```"],
   ["form.insert", "```form\n\n```"],
+  [
+    "d2.insert",
+    "```d2\ndirection: right\nclient -> api: request\napi -> database\n```",
+  ],
+  ["dot.insert", "```dot\ndigraph G {\n  a -> b;\n}\n```"],
+  [
+    "drawio.insert",
+    '```drawio\n<mxfile host="app.diagrams.net" type="device">\n  <diagram id="page-1" name="Page 1">\n    <mxGraphModel><root><mxCell id="0" /><mxCell id="1" parent="0" /></root></mxGraphModel>\n  </diagram>\n</mxfile>\n```',
+  ],
 ];
 
 for (const [id, fence] of FENCES) {

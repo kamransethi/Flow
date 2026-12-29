@@ -4,25 +4,22 @@
  *
  *   OPENFLOWKIT_SRC=<checkout> node scripts/build-ofk-canvas.js
  *
- * Without the source checkout it prints one line and exits 0, so the extension build never fails on it.
- * The pinned upstream commit lives in scripts/ofk-canvas/ofk-canvas.lock.json.
+ * Without the source checkout it prints one line and exits 0 in dev mode, so the
+ * extension build never fails on it. Release paths set FLOW_REQUIRE_OFK_CANVAS=1
+ * (or pass --require) and fail with an actionable message instead of silently
+ * omitting the canvas (spec 249). The pinned upstream commit lives in
+ * scripts/ofk-canvas/ofk-canvas.lock.json.
  */
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
 const { execFileSync } = require("child_process");
+const guards = require("./lib/ofkCanvasGuards");
 
-const DEFAULT_SRC = path.join(
-  os.homedir(),
-  "Documents/GitHub/GitHub.com/openflowkit",
-);
+const ROOT = path.join(__dirname, "..");
 const LOCK = path.join(__dirname, "ofk-canvas", "ofk-canvas.lock.json");
-const OUT_DIR = path.join(__dirname, "..", "dist", "ofk-canvas");
-
-function skip(reason) {
-  console.log(`${reason}; skipping`);
-  process.exit(0);
-}
+const OUT_DIR = path.join(ROOT, "dist", "ofk-canvas");
+const requireMode = guards.isRequireMode(process.env, process.argv.slice(2));
 
 /** The checkout's HEAD, or null when it is not a git checkout. */
 function headOf(src) {
@@ -37,29 +34,39 @@ function headOf(src) {
 }
 
 async function main() {
-  const src = path.resolve(process.env.OPENFLOWKIT_SRC || DEFAULT_SRC);
-  if (
-    !fs.existsSync(path.join(src, "package.json")) ||
-    !fs.existsSync(path.join(src, "src", "index.tsx"))
-  ) {
-    skip("OpenFlowKit canvas source not found (set OPENFLOWKIT_SRC)");
-  }
-  if (!fs.existsSync(path.join(src, "node_modules", "vite"))) {
-    skip(
-      `OpenFlowKit canvas source has no node_modules (run npm ci in ${src})`,
-    );
-  }
+  const src = guards.resolveCanvasSource({
+    root: ROOT,
+    env: process.env,
+    homedir: os.homedir(),
+    existsSync: fs.existsSync,
+  });
   const lock = JSON.parse(fs.readFileSync(LOCK, "utf8"));
   const head = headOf(src);
-  if (head && head !== lock.commit) {
-    console.warn(
-      `ofk-canvas: checkout HEAD ${head.slice(0, 8)} differs from the pinned ${lock.commit.slice(0, 8)} (v${lock.version}); stubs may not match`,
-    );
+  const decision = guards.evaluateCanvasBuild({
+    requireMode,
+    hasCheckout:
+      fs.existsSync(path.join(src, "package.json")) &&
+      fs.existsSync(path.join(src, "src", "index.tsx")),
+    hasVite: fs.existsSync(path.join(src, "node_modules", "vite")),
+    head,
+    lockCommit: lock.commit,
+    src,
+  });
+  for (const warning of decision.warnings ?? []) console.warn(warning);
+  if (decision.status === "skip") {
+    console.log(`${decision.message}; skipping`);
+    process.exit(0);
+  }
+  if (decision.status === "error") {
+    console.error(`ofk-canvas: ${decision.message}`);
+    process.exit(1);
   }
   const { build } = require("./ofk-canvas/viteConfig.js");
   await build({ src, outDir: OUT_DIR, version: `${lock.version}-airgap` });
+  const stamp = guards.createCanvasStamp({ dir: OUT_DIR, lock, sourceHead: head });
+  guards.writeCanvasStamp(OUT_DIR, stamp);
   console.log(
-    `ofk-canvas: built ${path.relative(process.cwd(), OUT_DIR)} from OpenFlowKit ${lock.version}`,
+    `ofk-canvas: built ${path.relative(process.cwd(), OUT_DIR)} from OpenFlowKit ${lock.version} (${stamp.fileCount} files, ${stamp.totalBytes} bytes)`,
   );
 }
 

@@ -21,6 +21,7 @@ import * as Spreadsheet from "./spreadsheetPayloads";
 import * as Sheet from "./sheetPayloads";
 import * as Modeler from "./modelerPayloads";
 import * as Excalidraw from "./excalidrawPayloads";
+import * as OpenflowCanvasCreate from "./openflowCanvasCreatePayloads";
 
 export const PANEL_MESSAGE_TYPES = {
   ...FlowStatus.FLOW_STATUS_MESSAGE_TYPES,
@@ -35,6 +36,7 @@ export const PANEL_MESSAGE_TYPES = {
   ...Excalidraw.EXCALIDRAW_MESSAGE_TYPES,
   ...DiagramViewer.DIAGRAM_VIEWER_MESSAGE_TYPES,
   ...OfkCanvas.OFK_CANVAS_MESSAGE_TYPES,
+  ...OpenflowCanvasCreate.OPENFLOW_CANVAS_CREATE_MESSAGE_TYPES,
 } as const;
 
 export type PanelToHostPayloads = FlowStatus.FlowStatusWebviewToHostPayloads &
@@ -48,7 +50,8 @@ export type PanelToHostPayloads = FlowStatus.FlowStatusWebviewToHostPayloads &
   Modeler.ModelerWebviewToHostPayloads &
   Excalidraw.ExcalidrawWebviewToHostPayloads &
   DiagramViewer.DiagramViewerWebviewToHostPayloads &
-  OfkCanvas.OfkCanvasWebviewToHostPayloads;
+  OfkCanvas.OfkCanvasWebviewToHostPayloads &
+  OpenflowCanvasCreate.OpenflowCanvasCreateWebviewToHostPayloads;
 
 export type PanelToWebviewPayloads =
   FlowStatus.FlowStatusHostToWebviewPayloads &
@@ -59,5 +62,6 @@ export type PanelToWebviewPayloads =
     Ofk.OfkHostToWebviewPayloads &
     CliDiagram.CliDiagramHostToWebviewPayloads &
     OfkCanvas.OfkCanvasHostToWebviewPayloads &
+    OpenflowCanvasCreate.OpenflowCanvasCreateHostToWebviewPayloads &
     Modeler.ModelerHostToWebviewPayloads &
     DiagramViewer.DiagramViewerHostToWebviewPayloads;
