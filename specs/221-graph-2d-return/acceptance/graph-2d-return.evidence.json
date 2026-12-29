@@ -2,7 +2,7 @@
   "version": 2,
   "checklist": "specs/221-graph-2d-return/acceptance/graph-2d-return.md",
   "spec": "specs/221-graph-2d-return/spec.md",
-  "verifiedAt": "2026-12-29T18:26:53.052Z",
+  "verifiedAt": "2026-12-29T20:42:15.136Z",
   "items": {
     "2d-variant-a — Constellation Bloom": {
       "check": "FLOW_PW_PORT=4399 npx playwright test src/__tests__/playwright/graph-bloom.spec.ts src/__tests__/playwright/graph-bloom-layout.spec.ts",
@@ -25,7 +25,7 @@
         "src/webview/graph-panel/graphWebviewHelpers.ts": "530ea40c871dbd435a7a565c54cd9166ae8c85feb3d42e0fe43eb8136b14bd0b",
         "src/webview/graph-panel/graphDetails.ts": "ef987bc1800c234a22cefb748af2d69e1eca85810da556e27fbb1666594ce03f",
         "src/webview/graph-panel/graph.chrome.css": "1c8332693a1f79f2b827d99f40a0201cb5ba989bcf1a355b7aee96be4c8ebabd",
-        "src/webview/graph-panel/graphToolbar.ts": "cd1d08bfe1dcfb4ed791131122935a3ed8ffdd5a865794f7f8b151a7d6cc2969",
+        "src/webview/graph-panel/graphToolbar.ts": "e264476610b5a1642e2dd537a32a735eb1c1057be98e7a5a4b8c003bf0ca5975",
         "src/webview/graph-panel/graphSettings.ts": "c454b2aa9f5571665bc10f83fc56e38ceb2fef9eb109fed14d957409ff01a216",
         "src/webview/graph-panel/graphSettingsSheet.ts": "11048eff1a10f8b6b8ee8dde41b1cc0464e0864d208ee08fa5e54011e0429194",
         "src/webview/graph-panel/graphEngineLoader.ts": "686944d1b857dc0d07b9663d83f4eb12e9a3b01de65a984a2517fbfe3856bc15",
