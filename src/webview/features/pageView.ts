@@ -16,10 +16,14 @@ import {
 import "./pageView.css";
 
 export { computePageViewLayout, PageViewExtension };
+export {
+  estimatePageViewWeight,
+  PAGE_VIEW_PAGE_BUDGET,
+} from "../core/pageViewPlugin";
 export type { PageViewLayout, PageViewNodeKind } from "../core/pageViewPlugin";
 
 let activeEditor: Editor | null = null;
-let pageViewEnabled = false;
+let pageViewEnabled = true;
 let presentationActive = false;
 let appliedActive = false;
 
@@ -40,14 +44,17 @@ function applyPageViewState(): void {
 
 function togglePageView(): void {
   if (pageViewEnabled) {
+    // Default is on, so opting out must be explicit in the file.
+    emitExtensionEvent("flowPropertyChange", {
+      key: PAGE_VIEW_FRONTMATTER_KEY,
+      value: false,
+    });
+  } else {
+    // Back on = back to the default; remove the key so the file
+    // returns to its original bytes.
     emitExtensionEvent("flowPropertyChange", {
       key: PAGE_VIEW_FRONTMATTER_KEY,
       remove: true,
-    });
-  } else {
-    emitExtensionEvent("flowPropertyChange", {
-      key: PAGE_VIEW_FRONTMATTER_KEY,
-      value: true,
     });
   }
 }
@@ -67,12 +74,14 @@ onExtensionEvent("presentationModeChanged", ({ active }) => {
 registerEditorFeature("pageView", {
   onInit(editor) {
     activeEditor = editor;
-    pageViewEnabled = false;
+    // Default on before any frontmatter arrives, so a document with
+    // no frontmatter (e.g. README) opens paginated.
+    pageViewEnabled = true;
     presentationActive = false;
     appliedActive = false;
     applyPageViewState();
     return () => {
-      pageViewEnabled = false;
+      pageViewEnabled = true;
       appliedActive = false;
       document.body.classList.remove("page-view-active");
       activeEditor = null;

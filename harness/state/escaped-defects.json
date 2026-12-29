@@ -41,6 +41,18 @@
         "src/__tests__/playwright/graph-bloom-layout.spec.ts",
         "src/__tests__/webview/graph/graph2dLabels.test.ts"
       ]
+    },
+    {
+      "id": "2026-12-29-page-view-default",
+      "date": "2026-12-29",
+      "spec": "specs/245-page-view/spec.md",
+      "fixLane": "page-view-default-pagination",
+      "summary": "Page view shipped opt-in and authored-divider-only, so README (no frontmatter, no ---) opened with page view disabled and no pagination in Mac hand-test.",
+      "classification": "default-state",
+      "status": "covered",
+      "regressionTests": [
+        "src/__tests__/features/pageView.test.tsx"
+      ]
     }
   ]
 }
