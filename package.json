@@ -27,7 +27,19 @@
     "vscode": "^1.95.0"
   },
   "activationEvents": [
-    "onLanguage:markdown"
+    "onLanguage:markdown",
+    "onCustomEditor:flow.editor",
+    "onCustomEditor:flow.bpmn",
+    "onCustomEditor:flow.dmn",
+    "onCustomEditor:flow.form",
+    "onCustomEditor:flow.ofk",
+    "onCustomEditor:flow.spreadsheet",
+    "onCustomEditor:flow.pdf",
+    "onCustomEditor:flow.office",
+    "onCustomEditor:flow.htmlOutline",
+    "onCustomEditor:flow.drawing",
+    "onCustomEditor:flow.cliDiagram",
+    "onCustomEditor:flow.openflowCanvas"
   ],
   "categories": [
     "Programming Languages",

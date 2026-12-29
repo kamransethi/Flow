@@ -18,3 +18,4 @@
 - [x] T009 Run focused Jest/typecheck/lints, then `flow-review` with retained `review.md`; fix High/Medium findings (FR-013, AC-013)
 - [x] T010 Run require-mode full `npm run gate` including canvas tests actually running, plus explicit canvas Playwright/E2E runs; record evidence (FR-006, FR-013, AC-006, AC-013)
 - [x] T011 Commit, push branch (checkpoint), write handoff; STOP for finish token — no develop merge/push, publish or version bump (FR-013, AC-013)
+- [x] T012 Add explicit `onCustomEditor:<viewType>` activation events for all 12 custom editors, manifest test for every view type, and clean-profile branch-VSIX direct-open proof (`evidence/scope1-branch-direct-open.md`); update spec D2/out-of-scope (FR-014, AC-014)

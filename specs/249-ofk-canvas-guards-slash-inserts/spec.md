@@ -61,6 +61,7 @@ The pinned OpenFlowKit canvas checkout is external and optional for dev builds. 
 - **FR-011**: `d2.insert`, `dot.insert` and `drawio.insert` insert valid starter fences with starter bodies; D2/DOT render through the cliDiagram extension; the Draw.io fence has no inline webview renderer in the current code (recorded as a fact-check discrepancy), so its valid Draw.io XML starter displays as a drawio code fence.
 - **FR-012**: Catalogue/meta tests, command-registration/message-contract parity, host handler tests (create beside note, cancel, collision re-prompt, untitled warn, sanitisation), palette command tests, webview insert/command tests and guard unit tests are added following existing layers.
 - **FR-013**: `flow-review` runs with a retained `review.md`, High/Medium findings are fixed; full `npm run gate` is green on the branch with canvas tests actually running under require mode; the branch is committed and pushed, with no merge/push to `develop`, no publish and no version bump until the finish token.
+- **FR-014**: `package.json` `activationEvents` has an explicit `onCustomEditor:<viewType>` for every `contributes.customEditors` view type (plus `onLanguage:markdown`), a test asserts every custom editor view type matches and no orphan custom-editor event exists, and a clean-profile branch-VSIX check opening only the `.openflow.json` (no Markdown note) proves Flow activates via `onCustomEditor:flow.openflowCanvas` and renders the canvas.
 
 ## Clarifications
 
@@ -81,11 +82,12 @@ The pinned OpenFlowKit canvas checkout is external and optional for dev builds. 
 - **AC-011** (FR-011): `diagramInsertCommands.test.ts` asserts D2/DOT/Draw.io starter fence content; Draw.io renderer limitation recorded in spec Decisions/evidence.
 - **AC-012** (FR-012): all focused tests and existing affected suites pass; `lint:all` green.
 - **AC-013** (FR-013): `specs/249-ofk-canvas-guards-slash-inserts/review.md` records the review and fixes; require-mode `npm run gate` passes on the branch HEAD; branch pushed; no develop merge/push/publish/version bump.
+- **AC-014** (FR-014): `paletteManifest.test.ts` asserts every custom-editor view type has `onCustomEditor:<viewType>` and no orphan event; `evidence/scope1-branch-direct-open.md` records the fresh-profile branch-VSIX direct-open render and activation log line.
 
 ## Decisions
 
 - **D1 Require-mode switch**: env `FLOW_REQUIRE_OFK_CANVAS=1` is the documented primary switch; `--require` is supported by `build-ofk-canvas.js` and `verify-build.js`; package release scripts call the `:release` variants with `--require` and package/release wrappers also set the env.
-- **D2 Scope 1 fact-check**: the retained 2902 VSIX matches the brief's numbers. In a fresh profile, opening only `.openflow.json` without any Markdown note open did not activate Flow (activationEvents has only `onLanguage:markdown`); opening a workspace Markdown note first activated Flow and the canvas rendered. Recorded as a residual observation (Scope 1 is evidence-only).
+- **D2 Scope 1 fact-check and activation fix**: the retained 2902 VSIX matches the brief's numbers. In a fresh profile, opening only `.openflow.json` without any Markdown note open did not activate Flow because `activationEvents` had only `onLanguage:markdown`; the workbench showed raw JSON. Fixed on this branch (FR-014): explicit `onCustomEditor:<viewType>` events for all 12 custom editors; clean-profile branch-VSIX check opened only the `.openflow.json` with no Markdown note, the extension-host log shows activation via `onCustomEditor:flow.openflowCanvas`, and the canvas rendered (`evidence/scope1-branch-direct-open.md`). A cold CLI file-argument launch still opens the file before extension scan in this harness (same for `.md` custom editors); normal workspace/Explorer/Quick Open open activates and renders.
 - **D3 Draw.io renderer discrepancy**: the brief says D2/DOT/Draw.io fences have renderers, but `diagramFormats.json`'s drawio entry is `kind: "external"` and no webview fence node/renderer exists (the webview renders `.drawio.svg` as an image and `.drawio` as text). `drawio.insert` still inserts a valid `<mxfile>` XML body in a ```drawio fence; no new renderer was invented.
 - **D4 Empty canvas**: the existing palette command's zero-byte `new Uint8Array()` creation is what the canvas provider/Document and Playwright canvas accept as an empty document (verified by the existing provider tests, Playwright `openCanvas(page, "")`, and clean-profile sample); the new path reuses that helper.
 - **D5 Search scoring**: keyword exact score (50) already surfaces the required keyword-only queries in the top 3; no scoring change needed. Test added for `canvas`, `openflowkit`, `ofk`, `d2`, `dot`, `graphviz`, `drawio`, `excalidraw`, `mermaid`.
@@ -96,7 +98,7 @@ The pinned OpenFlowKit canvas checkout is external and optional for dev builds. 
 
 ## Out of scope
 
-- Fixing the fresh-profile activationEvent gap for `.openflow.json` (recorded in D2); adding a Draw.io fence renderer (D3); publishing, version bump, docs deploy, merging to `develop` before the finish token; changing unrelated palette/release behavior.
+- Fixing cold CLI file-argument startup ordering for custom editors (separate VS Code workbench scan timing; the activation events fix covers normal workspace open and is proven in `evidence/scope1-branch-direct-open.md`); adding a Draw.io fence renderer (D3); publishing, version bump, docs deploy, merging to `develop` before the finish token; changing unrelated palette/release behavior.
 
 ## Testing
 
@@ -114,6 +116,7 @@ The pinned OpenFlowKit canvas checkout is external and optional for dev builds. 
 | `src/shared/ofkCanvasFile.ts`, `src/shared/messageTypes.ts`, `src/shared/ofkCommandMeta.ts`, `src/shared/editorCommandMeta.ts` | Name helpers, typed messages, catalogue metadata |
 | `src/webview/core/{editorCommands,builtinCommands,extensionEventBus,extensionEventWiring}.ts`, `src/webview/features/{openflowCanvasInsert.ts,index.ts}` | Command bodies, embed insert, event/message wiring |
 | `src/editor/openflowCanvasProvider.ts`, `src/editor/handlers/{openflowCanvasCreateHandler.ts,index.ts}` | Prompt/create/collision helpers and host handler |
-| `package.json`, `package.nls.json` | Regenerated command palette |
+| `src/__tests__/architecture/paletteManifest.test.ts` | Every custom-editor view type has a matching `onCustomEditor` activation event (FR-014) |
+| `package.json`, `package.nls.json` | Activation events for all custom editors; regenerated command palette |
 | Canvas specs and new/updated tests | Require-mode canvas guards and feature coverage |
 | `specs/249-ofk-canvas-guards-slash-inserts/*` | Spec, plan, tasks, checklist, evidence, review |

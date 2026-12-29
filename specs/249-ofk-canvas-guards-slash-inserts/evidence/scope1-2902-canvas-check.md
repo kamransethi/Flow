@@ -43,9 +43,9 @@ Result:
 
 Screenshot: `2902-clean-profile-canvas.png` (197,806 B, retained beside this file) shows the OpenFlowKit canvas editor with the Meridian Commerce Platform scene rendered in the installed 2902 extension, no "not available in this build" fallback.
 
-### Observation (residual, not fixed — Scope 1 is evidence-only)
+### Observation (fixed on this branch)
 
-An earlier fresh-profile attempt that opened only `04_openflowkit_platform.openflow.json` (no Markdown note open) showed the raw JSON text editor and the extension host never activated Flow; `package.json` `activationEvents` is only `["onLanguage:markdown"]` and VS Code 1.151.1 did not implicitly activate `flow.openflowCanvas` for the fresh profile. Opening a Markdown note in the workspace activates Flow as in step 5 and the canvas then renders as above. Recorded in spec Decision D2 for a future follow-up.
+An earlier fresh-profile attempt that opened only `04_openflowkit_platform.openflow.json` (no Markdown note open) showed the raw JSON text editor and the extension host never activated Flow; `package.json` `activationEvents` was only `["onLanguage:markdown"]`. Fixed on this branch by explicit `onCustomEditor:<viewType>` activation events for all 12 custom editors; see `scope1-branch-direct-open.md` and `branch-direct-open-canvas.png` for the branch-VSIX clean-profile proof (activation event `onCustomEditor:flow.openflowCanvas` fired and the canvas rendered with no Markdown note).
 
 ## 3. Note on the brief's drawio premise
 
