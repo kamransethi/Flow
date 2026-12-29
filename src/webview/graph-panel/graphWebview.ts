@@ -15,7 +15,7 @@ import type { FoamGraph, VisibleGraphChangeDetail } from "./foam/foam-graph";
 import { readGraphPalette } from "./foam/lib/palette";
 import { getCSSVar } from "./foam/lib/defaults";
 import {
-  missingNodeClickAction,
+  openableNoteUri,
   resolveNodeType,
   duplicateTitleLabels,
   type GraphJumpTarget,
@@ -39,17 +39,8 @@ import {
   type GraphSheetStats,
 } from "./graphSettingsSheet";
 import { createGraphSearchBox } from "./graphSearchBox";
-import {
-  createGraphDetailCard,
-  type GraphDetailCardHandle,
-} from "./graphDetailCard";
 import { createGraphIssuesTray } from "./graphIssuesTray";
-import {
-  graphIssues,
-  graphNodeDetails,
-  type GraphIssue,
-  type GraphNodeDetails,
-} from "./graphDetails";
+import { graphIssues, type GraphIssue } from "./graphDetails";
 import { initFlowTheme, onFlowThemeChange } from "../shared/flowTheme";
 import { createPanelShell } from "../core/uiDomPanels";
 import { graphHeaderItems, graphOverflowEntries } from "./graphHeaderItems";
@@ -62,7 +53,6 @@ import { createPanelStatus } from "../core/uiDomFields";
 import { createGraphLegend } from "./graphLegend";
 import { createGraphToolbar } from "./graphToolbar";
 import { buildFolderGraph } from "./foam/lib/folder-graph";
-import { openMenu, type MenuEntry } from "../core/uiDomOverlays";
 import { getVscodeApi } from "../utils/vscodeApi";
 
 // The Knowledge Graph always stays in dark mode, while following the active
@@ -93,7 +83,6 @@ let lockedTitle: string | null = null;
 let issuesOpen = false;
 let engineError: string | null = null;
 let displayLabels = new Map<string, string>();
-let lastPointer = { x: 20, y: 80 };
 
 const saver = createSettingsSaver((next) =>
   post({ type: MessageType.GRAPH_SETTINGS_SAVE, payload: { settings: next } }),
@@ -192,7 +181,7 @@ canvasTools.append(toolbar.el);
 
 const legend = createGraphLegend();
 
-// ── Settings sheet, detail card, issues tray ───────────────────────────────
+// ── Settings sheet and issues tray ─────────────────────────────────────────
 
 const sheet = createGraphSettingsSheet({
   settings,
@@ -204,46 +193,6 @@ const sheet = createGraphSettingsSheet({
   valueOptions: (property) => graph.groupValueOptions(property),
 });
 sheet.el.id = "graphSettingsSheet";
-
-const detailCard: GraphDetailCardHandle = createGraphDetailCard({
-  onOpenNote(details) {
-    if (details.uri) {
-      post({
-        type: MessageType.GRAPH_OPEN_NOTE,
-        payload: { uri: details.uri },
-      });
-    }
-  },
-  onLocalGraph(details) {
-    updateSettings(
-      normalizeGraphSettings({
-        ...settings,
-        display: { ...settings.display, localGraph: true },
-      }),
-    );
-    graph.focusNode(details.nodeId);
-  },
-  onShowIssues() {
-    setIssuesOpen(true);
-  },
-  onFixLink(details) {
-    fixMissingLink(details);
-  },
-  onCreateNote(details) {
-    if (details.workspacePath && details.creatableTarget) {
-      post({
-        type: MessageType.GRAPH_CREATE_NOTE,
-        payload: {
-          workspacePath: details.workspacePath,
-          target: details.creatableTarget,
-        },
-      });
-    }
-  },
-  onRefocusNode(nodeId) {
-    graph.focusNode(nodeId);
-  },
-});
 
 const issuesTray = createGraphIssuesTray({
   onFocusNode(nodeId) {
@@ -280,44 +229,13 @@ function openIssueSource(issue: GraphIssue): void {
   });
 }
 
-function fixMissingLink(details: GraphNodeDetails): void {
-  const action = missingNodeClickAction(
-    details.workspacePath,
-    details.occurrences,
-  );
-  if (action.kind === "jump") {
-    jumpTo(action.target);
-    return;
-  }
-  if (action.kind !== "list") return;
-  const entries: MenuEntry[] = [
-    {
-      type: "label",
-      label:
-        action.items.length === 1
-          ? "Linked from 1 place"
-          : `Linked from ${action.items.length} places`,
-    },
-    ...action.items.map((item): MenuEntry => ({
-      type: "item",
-      label: item.label,
-      icon: "go-to-file",
-      onSelect: () => jumpTo(item.target),
-    })),
-  ];
-  openMenu(lastPointer, entries, {
-    label: `Links to ${details.title} (missing)`,
-    keepOrder: true,
-  });
-}
-
 // ── Layout ────────────────────────────────────────────────────────────────
 
 const stage = el("div", "graph-stage");
 stage.append(graph, canvasTools, legend.el);
 
 const layout = el("div", "graph-layout");
-layout.append(stage, detailCard.el, issuesTray.el, sheet.el);
+layout.append(stage, issuesTray.el, sheet.el);
 
 // Esc inside the sheet (or on its toggle) closes it and returns focus to the
 // Settings button; it stops here so the canvas does not also fit the view.
@@ -461,7 +379,6 @@ function refreshIssuesToggle(): void {
 
 function applyLayoutClasses(): void {
   layout.classList.toggle("sheet-open", settings.sheetOpen);
-  layout.classList.toggle("issues-open", issuesOpen);
 }
 
 function setSheetOpen(open: boolean): void {
@@ -486,17 +403,21 @@ function renderIssues(): void {
   refreshIssuesToggle();
 }
 
-function renderDetail(): void {
-  detailCard.render(graphNodeDetails(lastPayload, selectedNodeId));
+function selectedNodeLabel(): string | null {
+  if (!selectedNodeId) return null;
+  const node = lastPayload?.graph.nodes.find(
+    (candidate) => candidate.nodeId === selectedNodeId,
+  );
+  if (node) return node.isMissing ? `${node.title} (missing)` : node.title;
+  return (
+    visible?.nodes.find((node) => node.id === selectedNodeId)?.title ?? null
+  );
 }
 
 function renderFocusStatus(): void {
   let label: string | null = lockedTitle;
   if (!label && settings.viewMode === "2d" && selectedNodeId) {
-    label =
-      graphNodeDetails(lastPayload, selectedNodeId)?.label ??
-      visible?.nodes.find((node) => node.id === selectedNodeId)?.title ??
-      null;
+    label = selectedNodeLabel();
   }
   focusStatus.hidden = !label;
   focusStatus.replaceChildren(
@@ -724,7 +645,6 @@ graph.addEventListener("visible-graph-change", (event) => {
   if (selectedNodeId && !visibleIds.has(selectedNodeId)) {
     selectedNodeId = null;
   }
-  renderDetail();
   renderFocusStatus();
   const searchData = searchDataForVisible();
   searchBox.setData(searchData.nodes, searchData.links);
@@ -734,7 +654,6 @@ graph.addEventListener("visible-graph-change", (event) => {
 graph.addEventListener("selection-change", (event) => {
   const detail = (event as CustomEvent<{ selectedIds: string[] }>).detail;
   selectedNodeId = detail.selectedIds[0] ?? null;
-  renderDetail();
   renderFocusStatus();
 });
 
@@ -769,20 +688,19 @@ graph.addEventListener("lock-change", (event) => {
   renderFocusStatus();
 });
 
-// Selection opens the detail card; node-click is kept for direct/harness events.
+// A document node opens directly; tags, missing notes and folder hubs only focus.
 graph.addEventListener("node-click", (event) => {
-  selectedNodeId = (event as CustomEvent<string>).detail;
-  renderDetail();
+  const nodeId = (event as CustomEvent<string>).detail;
+  selectedNodeId = nodeId;
+  const node = lastPayload?.graph.nodes.find(
+    (candidate) => candidate.nodeId === nodeId,
+  );
+  const uri = openableNoteUri(node);
+  if (uri) {
+    post({ type: MessageType.GRAPH_OPEN_NOTE, payload: { uri } });
+  }
   renderFocusStatus();
 });
-
-stage.addEventListener(
-  "pointerdown",
-  (event) => {
-    lastPointer = { x: event.clientX, y: event.clientY };
-  },
-  true,
-);
 
 updateSettings(settings, false);
 renderStatus();

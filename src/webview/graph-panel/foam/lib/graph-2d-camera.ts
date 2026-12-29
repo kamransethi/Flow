@@ -95,7 +95,7 @@ export function computeFitCamera(
 
 /**
  * Fit bounds into a viewport with asymmetric CSS-pixel padding (focus framing
- * keeps room for the detail card on the right).
+ * leaves stage margins around the neighbourhood).
  */
 export function computeFrameCamera(
   bounds: CameraBounds,
