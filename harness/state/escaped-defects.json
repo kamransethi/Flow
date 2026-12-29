@@ -41,6 +41,18 @@
         "src/__tests__/playwright/graph-bloom-layout.spec.ts",
         "src/__tests__/webview/graph/graph2dLabels.test.ts"
       ]
+    },
+    {
+      "id": "2026-12-29-comment-slash-before-text",
+      "date": "2026-12-29",
+      "spec": "specs/250-comments-slash-validation/spec.md",
+      "fixLane": "comment-slash-residue",
+      "summary": "RC 2026.12.2902 Mac hand-test: typing /ad at the start of a Sample paragraph showed no slash menu and left /ad residue; the Kam: Sample comment was added another way with the residue visible. The CommandRegistry allow() charAfter guard vetoed the trigger whenever a word character followed the caret, a case the spec 250 journey (slash in an empty paragraph) never exercised.",
+      "classification": "seam-untested",
+      "status": "covered",
+      "regressionTests": [
+        "src/__tests__/playwright/review-comments.spec.ts"
+      ]
     }
   ]
 }

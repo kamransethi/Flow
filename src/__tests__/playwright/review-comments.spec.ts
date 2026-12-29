@@ -236,6 +236,69 @@ test.describe("review comments", () => {
     );
   });
 
+  test("slash /ad at paragraph start before existing text opens the menu and leaves no residue", async ({
+    page,
+  }) => {
+    // Mac hand-test escape (2026-12-29, RC 2026.12.2902): caret at the
+    // start of the Sample paragraph, typing /ad showed no menu and left
+    // the /ad in the document; the comment (Kam: Sample) could only be
+    // added another way, with the residue still visible.
+    await page.goto("/review-comments.html");
+    await page.waitForFunction(
+      () => (window as W).reviewAPI?.isReady() === true,
+      undefined,
+      { timeout: 10_000 },
+    );
+    await page.evaluate(() => {
+      (window as W).reviewAPI?.setMarkdown(
+        "# Heading\n\nSample paragraph text.\n",
+      );
+      (window as W).reviewAPI?.setCaret("Sample paragraph");
+    });
+    await page.keyboard.type("/ad");
+    const menu = page.locator(".slash-command-menu");
+    await expect(menu).toBeVisible();
+    const item = menu.locator(".slash-command-item", {
+      hasText: "Add review comment",
+    });
+    await expect(item).toBeVisible();
+    await item.click();
+    const dialog = page.locator("dialog.ui-dialog");
+    await expect(dialog).toBeVisible();
+    await dialog.getByLabel("Author").fill("Kam");
+    await dialog.getByLabel("Comment").fill("Sample");
+    await dialog.getByRole("button", { name: "Add comment" }).click();
+    await expect(dialog).toBeHidden();
+
+    const md = await getMarkdown(page);
+    expect(md).not.toContain("/ad");
+    expect(md).toContain("Sample paragraph text.");
+    expect(md).toContain("%% Kam: Sample %%");
+
+    // Same entry mid-paragraph: after a space, before existing text.
+    await page.evaluate(() => {
+      (window as W).reviewAPI?.setMarkdown(
+        "# Heading\n\nSample paragraph text.\n",
+      );
+      (window as W).reviewAPI?.setCaret("paragraph");
+    });
+    await page.keyboard.type("/ad");
+    await expect(menu).toBeVisible();
+    await menu
+      .locator(".slash-command-item", { hasText: "Add review comment" })
+      .click();
+    await expect(dialog).toBeVisible();
+    // Author saved on first insert prefills the next composer.
+    await expect(dialog.getByLabel("Author")).toHaveValue("Kam");
+    await dialog.getByLabel("Comment").fill("Sample");
+    await dialog.getByRole("button", { name: "Add comment" }).click();
+    await expect(dialog).toBeHidden();
+    const md2 = await getMarkdown(page);
+    expect(md2).not.toContain("/ad");
+    expect(md2).toContain("Sample paragraph text.");
+    expect(md2).toContain("%% Kam: Sample %%");
+  });
+
   test("comments use the warm highlight form, distinct from NOTE and WARNING alerts", async ({
     page,
   }) => {

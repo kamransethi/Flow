@@ -313,16 +313,14 @@ export const CommandRegistry = Extension.create({
           }
         }
 
-        // Check character immediately following the cursor to avoid triggering
-        // when cursor is placed in the middle of a word/path/URL
-        const charAfter = state.doc.textBetween(
-          range.to,
-          Math.min(range.to + 1, state.doc.content.size),
-        );
-        if (charAfter && /[\w./\\:-]/.test(charAfter)) {
-          return false;
-        }
-
+        // Text immediately after the cursor must not veto the trigger:
+        // typing /ad at the start of a paragraph (or after a space
+        // mid-paragraph) to comment on that block is the natural entry,
+        // and the old charAfter guard silently left the /ad as residue
+        // with no menu (Mac hand-test, 2026-12-29). Mid-word slashes
+        // (and/or, 1/2, URLs) stay literal via the suggestion prefix
+        // rule (start of block or after a space) plus the invalid-char
+        // query check above.
         return true;
       },
 
