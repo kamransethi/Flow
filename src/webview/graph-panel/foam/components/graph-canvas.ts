@@ -1,5 +1,5 @@
 /**
- * GPU 2D knowledge-graph canvas (spec 184). A thin Lit shell around
+ * Canvas2D knowledge-graph canvas (spec 221). A thin Lit shell around
  * Graph2DRenderer: property plumbing, events, shadow DOM canvases/tooltip,
  * keyboard access and the public canvas methods used by foam-graph.ts.
  */
@@ -134,7 +134,7 @@ export class GraphCanvas extends LitElement {
       height: 100%;
       touch-action: none;
     }
-    canvas.graph-2d-webgl {
+    canvas.graph-2d-canvas {
       cursor: grab;
     }
     canvas.graph-2d-labels {
@@ -220,7 +220,7 @@ export class GraphCanvas extends LitElement {
   render() {
     return html`
       <div id="canvas-container">
-        <canvas class="graph-2d-webgl" aria-hidden="true"></canvas>
+        <canvas class="graph-2d-canvas" aria-hidden="true"></canvas>
         <canvas class="graph-2d-labels" aria-hidden="true"></canvas>
         <div id="tooltip" role="tooltip" hidden></div>
         ${
@@ -240,7 +240,7 @@ export class GraphCanvas extends LitElement {
 
   firstUpdated() {
     const webgl = this.shadowRoot!.querySelector<HTMLCanvasElement>(
-      "canvas.graph-2d-webgl",
+      "canvas.graph-2d-canvas",
     );
     const labels = this.shadowRoot!.querySelector<HTMLCanvasElement>(
       "canvas.graph-2d-labels",

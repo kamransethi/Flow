@@ -165,6 +165,32 @@ describe("the shipped budgets", () => {
     expect(fs.readFileSync(LIB, "utf8")).toMatch(/headroom/i);
   });
 
+  it("checks the lazy graph engine bundle presence and symbols", () => {
+    const src = fs.readFileSync(VERIFY, "utf8");
+    expect(src).toMatch(/graphEngineJs:\s*\{/);
+    expect(src).toMatch(/file:\s*['"]dist\/graph-engine\.js['"]/);
+    expect(src).toMatch(/required:\s*\[[^\]]*['"]FLOW_GRAPH_ENGINE['"]/);
+    expect(src).toMatch(/required:\s*\[[^\]]*['"]setVisibleGraph['"]/);
+    expect(src).toContain("bundleName === 'graphEngineJs'");
+  });
+
+  it("keeps force-graph out of the package and lockfile while d3-force ships", () => {
+    const root = path.resolve(__dirname, "../../..");
+    const pkg = JSON.parse(
+      fs.readFileSync(path.join(root, "package.json"), "utf8"),
+    ) as {
+      dependencies?: Record<string, string>;
+      devDependencies?: Record<string, string>;
+    };
+    expect(pkg.dependencies?.["force-graph"]).toBeUndefined();
+    expect(pkg.devDependencies?.["force-graph"]).toBeUndefined();
+    const d3Force =
+      pkg.dependencies?.["d3-force"] ?? pkg.devDependencies?.["d3-force"];
+    expect(d3Force).toBeTruthy();
+    const lock = fs.readFileSync(path.join(root, "package-lock.json"), "utf8");
+    expect(lock).not.toMatch(/"node_modules\/force-graph"/);
+  });
+
   it("holds the current release bundles to their budgets when a release dist/ exists", () => {
     const dist = path.resolve(__dirname, "../../../dist");
     const extension = path.join(dist, "extension.js");

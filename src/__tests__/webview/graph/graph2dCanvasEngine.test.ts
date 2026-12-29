@@ -217,6 +217,7 @@ describe("2D canvas engine integration (spec 221)", () => {
     return {
       engine,
       canvas,
+      tooltip,
       canvasCtx,
       onHover,
       onNodeClick,
@@ -320,5 +321,62 @@ describe("2D canvas engine integration (spec 221)", () => {
     expect(replayedA.x ?? 0).toBeCloseTo(dropped.x);
     expect(replayedA.y ?? 0).toBeCloseTo(dropped.y);
     engine.dispose();
+  });
+
+  it("dispose cancels pending frames, disconnects observers, drops listeners and is idempotent", () => {
+    const observers: Array<{ observed: Element[]; disconnected: boolean }> = [];
+    class FakeResizeObserver {
+      readonly record = { observed: [] as Element[], disconnected: false };
+      constructor(_callback: ResizeObserverCallback) {
+        observers.push(this.record);
+      }
+      observe(target: Element) {
+        this.record.observed.push(target);
+      }
+      disconnect() {
+        this.record.disconnected = true;
+      }
+      unobserve() {}
+    }
+    const originalRO = (globalThis as { ResizeObserver?: unknown })
+      .ResizeObserver;
+    (globalThis as { ResizeObserver?: unknown }).ResizeObserver =
+      FakeResizeObserver;
+    try {
+      const { engine, canvas, tooltip, canvasCtx, onHover } = mount();
+      engine.setReducedMotion(false);
+      engine.setVisibleGraph(visible());
+      flush(1, 16);
+      expect(rafQueue.length).toBeGreaterThan(0);
+      expect(observers).toHaveLength(1);
+      expect(observers[0].observed).toHaveLength(1);
+
+      engine.setHoverNode("/ws::b.md");
+      expect(tooltip.hidden).toBe(false);
+      const clearsBefore = canvasCtx.ctx.clearRect.mock.calls.length;
+
+      engine.dispose();
+
+      expect(rafQueue).toHaveLength(0);
+      expect(observers[0].disconnected).toBe(true);
+      expect(tooltip.hidden).toBe(true);
+      expect(canvasCtx.ctx.clearRect.mock.calls.length).toBeGreaterThan(
+        clearsBefore,
+      );
+
+      canvas.dispatchEvent(
+        new MouseEvent("pointermove", {
+          bubbles: true,
+          clientX: 100,
+          clientY: 100,
+        }),
+      );
+      expect(onHover).not.toHaveBeenCalled();
+      engine.setStyle(styleWithNoteColor("#222222"));
+      expect(rafQueue).toHaveLength(0);
+      expect(() => engine.dispose()).not.toThrow();
+    } finally {
+      (globalThis as { ResizeObserver?: unknown }).ResizeObserver = originalRO;
+    }
   });
 });
