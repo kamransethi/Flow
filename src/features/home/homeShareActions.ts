@@ -20,6 +20,17 @@ import {
   resolveGitShareConflict,
   saveAndShareGitFiles,
 } from "../gitSync/gitShareService";
+import {
+  flashSuccess,
+  showSuccessWithActions,
+  showWarningWithActions,
+} from "../notifications";
+import {
+  RESTORE_UNDO_COPY,
+  type GitRecoveryAction,
+} from "../gitSync/gitRecovery";
+import { runGitRecovery } from "../gitSync/gitRecoveryService";
+import { undoLastRestore, undoLastShare } from "../gitSync/gitRestoreService";
 
 const SCOPE = "[Flow home]";
 const MARKDOWN_RE = /\.(md|markdown)$/i;
@@ -109,6 +120,40 @@ export async function runShareResolve(): Promise<void> {
   const root = currentWorkspacePath();
   if (!root) return;
   await resolveGitShareConflict(root);
+}
+
+export async function runShareRecovery(action: unknown): Promise<void> {
+  if (typeof action !== "string" || !action) return;
+  const root = currentWorkspacePath();
+  if (!root) return;
+  const result = await runGitRecovery(root, action as GitRecoveryAction);
+  if (result.help) {
+    void showSuccessWithActions(result.message);
+  } else if (result.message) {
+    if (result.done) flashSuccess(result.message);
+    else void showWarningWithActions(result.message);
+  }
+}
+
+export async function runShareUndo(): Promise<void> {
+  const root = currentWorkspacePath();
+  if (!root) return;
+  const result = await undoLastShare(root);
+  if (!result.undone) {
+    void showWarningWithActions(result.message);
+    return;
+  }
+  const choice = await showSuccessWithActions(
+    result.message,
+    RESTORE_UNDO_COPY.undoLabel,
+  );
+  if (choice !== RESTORE_UNDO_COPY.undoLabel) return;
+  const undoResult = await undoLastRestore(root);
+  if (undoResult.restored) {
+    void showSuccessWithActions(undoResult.message);
+  } else {
+    void showWarningWithActions(undoResult.message);
+  }
 }
 
 /** Background fetch on panel open and after each share operation. */

@@ -5,4 +5,6 @@ export const HOME_SHARE_COMMANDS = {
   diff: "flow.home.share.diff",
   history: "flow.home.share.history",
   resolve: "flow.home.share.resolve",
+  recovery: "flow.home.share.recovery",
+  undoShare: "flow.home.share.undoShare",
 } as const;

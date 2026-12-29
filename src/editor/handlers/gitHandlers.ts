@@ -7,9 +7,19 @@
  */
 
 import { execFile } from "child_process";
+import * as path from "path";
 import { MessageType } from "../../shared/messageTypes";
 import { logWarn } from "../../core/logger";
 import { getGitRepo, repoRelativePath } from "../../features/gitUtils";
+import {
+  restoreFileVersion,
+  undoLastRestore,
+} from "../../features/gitSync/gitRestoreService";
+import { RESTORE_UNDO_COPY } from "../../shared/restoreCopy";
+import {
+  showSuccessWithActions,
+  showWarningWithActions,
+} from "../../features/notifications";
 import type { MessageHandler } from "../messageRouter";
 import type { MessageRouter } from "../messageRouter";
 
@@ -152,10 +162,31 @@ const handleGetWorkingDiff: MessageHandler = async (_message, ctx) => {
   }
 };
 
+const handleRestoreFileVersion: MessageHandler = async (message, ctx) => {
+  const filePath = ctx.document.uri.fsPath;
+  const commitHash =
+    typeof message.commitHash === "string" ? message.commitHash : "";
+  if (!commitHash) return;
+  const result = await restoreFileVersion(filePath, commitHash);
+  if (!result.restored) {
+    void showWarningWithActions(result.message);
+    return;
+  }
+  const choice = await showSuccessWithActions(
+    result.message,
+    RESTORE_UNDO_COPY.undoLabel,
+  );
+  if (choice !== RESTORE_UNDO_COPY.undoLabel) return;
+  const undoResult = await undoLastRestore(path.dirname(filePath));
+  if (undoResult.restored) void showSuccessWithActions(undoResult.message);
+  else void showWarningWithActions(undoResult.message);
+};
+
 export function registerGitHandlers(router: MessageRouter): void {
   router.register(MessageType.GET_GIT_HISTORY, handleGetGitHistory);
   router.register(MessageType.GET_GIT_DIFF, handleGetGitDiff);
   router.register(MessageType.GET_WORKING_DIFF, handleGetWorkingDiff);
+  router.register(MessageType.RESTORE_FILE_VERSION, handleRestoreFileVersion);
 }
 
 // HostPlugin manifest — delegates to the existing register function above.
