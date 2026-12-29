@@ -1,7 +1,8 @@
 /**
- * Deterministic folder seeding and d3-force layout wiring for the GPU 2D graph
- * (spec 184). Keeps the existing layout-force settings and Folders depth rings
- * alive; rendering is decoupled and draws on simulation ticks.
+ * Deterministic d3-force layout wiring for the 2D graph (spec 221).
+ * Links views use the Constellation Bloom targets; Folders keeps its
+ * depth-ring force. The simulation timer stays stopped; rendering ticks on
+ * demand.
  */
 import {
   forceCollide,
@@ -16,26 +17,27 @@ import {
 import type { Graph2DData, Graph2DLink, Graph2DNode } from "./graph-2d-data";
 import { TAG_FOLDER_KEY } from "./graph-2d-data";
 import { createDepthForce, FOLDER_RING_SPACING } from "./folder-graph";
+import {
+  BLOOM_SEED,
+  computeBloomLayout,
+  gauss,
+  mulberry32,
+  seedBloomPositions,
+  type BloomPoint,
+} from "./graph-2d-bloom";
 import type { Forces } from "./types";
 
-export const SIMULATION_SEED = 76;
+export const SIMULATION_SEED = BLOOM_SEED;
 
-function mulberry32(seed: number): () => number {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
+export type Graph2DLayoutMode = "depth" | "bloom";
 
-function gauss(rng: () => number): number {
-  let u = 0;
-  let v = 0;
-  while (u === 0) u = rng();
-  while (v === 0) v = rng();
-  return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+/** Which layout a visible graph uses: Folders depth rings or Bloom. */
+export function layoutModeFor(data: Graph2DData): Graph2DLayoutMode {
+  return data.nodes.some(
+    (node) => typeof node.info.properties.depth === "number",
+  )
+    ? "depth"
+    : "bloom";
 }
 
 function clamp(v: number, lo: number, hi: number): number {
@@ -50,10 +52,10 @@ export function warmupTicksFor(nodeCount: number): number {
 }
 
 /**
- * Deterministic folder-cluster seed positions. Existing finite coordinates are
- * preserved (filter changes keep prior positions); new nodes are placed around
- * their real folder's ring center, tags near the core, missing notes with
- * their linked source folder (assigned in buildGraph2DData).
+ * Deterministic folder-cluster seed used by the Folders depth view. Existing
+ * finite coordinates are preserved (filter changes keep prior positions);
+ * new nodes are placed around their folder ring center, tags near the core,
+ * missing notes with their linked source folder (assigned in buildGraph2DData).
  */
 export function seedGraphPositions(
   nodes: readonly Graph2DNode[],
@@ -92,6 +94,26 @@ export function seedGraphPositions(
   }
 }
 
+/** Gentle spring towards each node's deterministic Bloom target. */
+export function createBloomClusterForce(
+  strength: number,
+  targets: ReadonlyMap<string, BloomPoint>,
+): Force<Graph2DNode, Graph2DLink> {
+  let nodes: Graph2DNode[] = [];
+  const force = ((alpha: number) => {
+    for (const node of nodes) {
+      const target = targets.get(node.id);
+      if (!target) continue;
+      node.vx = (node.vx ?? 0) + (target.x - (node.x ?? 0)) * strength * alpha;
+      node.vy = (node.vy ?? 0) + (target.y - (node.y ?? 0)) * strength * alpha;
+    }
+  }) as Force<Graph2DNode, Graph2DLink>;
+  force.initialize = (next: Graph2DNode[]) => {
+    nodes = next;
+  };
+  return force;
+}
+
 export interface Graph2DSimulationOptions {
   forces: Forces;
   depthOf?: (id: string) => number | undefined;
@@ -100,19 +122,31 @@ export interface Graph2DSimulationOptions {
 
 export interface Graph2DSimulationHandle {
   simulation: Simulation<Graph2DNode, Graph2DLink>;
+  layout: Graph2DLayoutMode;
   updateForces(forces: Forces): void;
   reheat(alpha?: number, target?: number): void;
   release(): void;
   stop(): void;
 }
 
-/** Creates and warms the d3-force layout; the timer stays stopped. */
+/** Creates and warms the deterministic d3-force layout; the timer stays stopped. */
 export function createGraph2DSimulation(
   data: Graph2DData,
   options: Graph2DSimulationOptions,
 ): Graph2DSimulationHandle {
-  seedGraphPositions(data.nodes, options.seed ?? SIMULATION_SEED);
+  const seed = options.seed ?? SIMULATION_SEED;
+  const depthMode = Boolean(options.depthOf);
   const forces = { ...options.forces };
+  let bloomTargets: ReadonlyMap<string, BloomPoint> | null = null;
+
+  if (depthMode) {
+    seedGraphPositions(data.nodes, seed);
+  } else {
+    const bloom = computeBloomLayout(data.nodes, seed);
+    seedBloomPositions(data.nodes, seed, bloom);
+    bloomTargets = bloom.targets;
+  }
+
   const collideRadius = (): number => Math.max(2, forces.collide * 4);
   const repelStrength = (): number => -Math.max(1, forces.repel) * 3.5;
   const damping = (): number => clamp(1 - forces.velocityDecay, 0.01, 0.99);
@@ -128,21 +162,25 @@ export function createGraph2DSimulation(
     .distance((edge) => (edge.isTagEdge ? 44 : forces.link || 30))
     .strength((edge) => (edge.isTagEdge ? 0.18 : 0.62));
 
-  const simulation = forceSimulation(data.nodes)
+  const simulation = forceSimulation<Graph2DNode, Graph2DLink>(data.nodes)
     .force("link", link)
     .force("charge", charge)
     .force("collide", collide)
-    .force("x", forceX<Graph2DNode>(0).strength(0.05))
-    .force("y", forceY<Graph2DNode>(0).strength(0.055))
     .velocityDecay(damping())
+    .randomSource(mulberry32(seed))
     .stop();
 
-  if (options.depthOf) {
+  if (depthMode && options.depthOf) {
     const depthForce: Force<Graph2DNode, Graph2DLink> = createDepthForce(
       options.depthOf,
       FOLDER_RING_SPACING,
     );
     simulation.force("depth", depthForce);
+    simulation
+      .force("x", forceX<Graph2DNode>(0).strength(0.05))
+      .force("y", forceY<Graph2DNode>(0).strength(0.055));
+  } else if (bloomTargets) {
+    simulation.force("cluster", createBloomClusterForce(0.05, bloomTargets));
   }
 
   const ticks = warmupTicksFor(data.nodes.length);
@@ -151,6 +189,7 @@ export function createGraph2DSimulation(
 
   return {
     simulation,
+    layout: depthMode ? "depth" : "bloom",
     updateForces(next) {
       forces.collide = next.collide;
       forces.repel = next.repel;

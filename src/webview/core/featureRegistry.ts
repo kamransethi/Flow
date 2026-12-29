@@ -25,6 +25,7 @@ export type TocPaneInitOptions = {
   onSearchResultSelect?(matchIndex: number): void;
   onGitHistoryRequest?(): void;
   onGitDiffRequest?(commitHash: string): void;
+  onGitRestoreRequest?(commitHash: string): void;
   onWorkingDiffRequest?(): void;
 };
 

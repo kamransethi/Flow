@@ -1,9 +1,11 @@
 /** @jest-environment node */
 /**
- * Spec 176: one shared tool catalog drives package.json contributions, the MCP
- * server and the LM handler map. These tests prove the catalog metadata is
- * complete, its zod schemas compile, and the generator detects and repairs
- * drift in package.json without touching anything else.
+ * Spec 176/232: the shared LM tool catalog drives package.json contributions
+ * and the LM handler map; the CLI MCP adapter keeps separate specs whose
+ * overlapping write-tool hints are pinned by src/__tests__/cli/mcp.test.ts.
+ * These tests prove the catalog metadata and all four hints are complete, its
+ * zod schemas compile, and the generator detects and repairs drift in
+ * package.json without touching anything else.
  */
 import { spawnSync } from "child_process";
 import * as fs from "fs";
@@ -12,6 +14,7 @@ import * as os from "os";
 import * as path from "path";
 import { z } from "zod";
 import { TOOL_CATALOG, type ToolName } from "../../shared/toolCatalog";
+import type { ToolAnnotations } from "../../shared/toolHints";
 
 const ROOT = path.resolve(__dirname, "../../..");
 const GENERATOR = path.join(ROOT, "scripts/generate-lm-tools.js");
@@ -42,12 +45,122 @@ const EXPECTED_REQUIRED: Record<ToolName, string[]> = {
   flow_create_note_from_template: ["path"],
 };
 
-const WRITE_TOOLS: ToolName[] = [
-  "flow_fix_broken_link",
-  "flow_add_tag",
-  "flow_set_property",
-  "flow_create_note_from_template",
-];
+const EXPECTED_ANNOTATIONS: Record<ToolName, ToolAnnotations> = {
+  flow_search_docs: {
+    readOnlyHint: true,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: false,
+  },
+  flow_semantic_search: {
+    readOnlyHint: true,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: false,
+  },
+  flow_list_docs: {
+    readOnlyHint: true,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: false,
+  },
+  flow_get_vault_overview: {
+    readOnlyHint: true,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: false,
+  },
+  flow_get_doc: {
+    readOnlyHint: true,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: false,
+  },
+  flow_list_review_comments: {
+    readOnlyHint: true,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: false,
+  },
+  flow_get_neighbourhood: {
+    readOnlyHint: true,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: false,
+  },
+  flow_get_blast_radius: {
+    readOnlyHint: true,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: false,
+  },
+  flow_find_issues: {
+    readOnlyHint: true,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: false,
+  },
+  flow_get_editor_context: {
+    readOnlyHint: true,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: false,
+  },
+  flow_validate_markdown: {
+    readOnlyHint: true,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: false,
+  },
+  flow_validate_diagram: {
+    readOnlyHint: true,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: false,
+  },
+  flow_get_diagram: {
+    readOnlyHint: true,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: false,
+  },
+  flow_search_icons: {
+    readOnlyHint: true,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: false,
+  },
+  flow_get_diagram_syntax: {
+    readOnlyHint: true,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: false,
+  },
+  flow_fix_broken_link: {
+    readOnlyHint: false,
+    destructiveHint: true,
+    idempotentHint: true,
+    openWorldHint: false,
+  },
+  flow_add_tag: {
+    readOnlyHint: false,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: false,
+  },
+  flow_set_property: {
+    readOnlyHint: false,
+    destructiveHint: true,
+    idempotentHint: true,
+    openWorldHint: false,
+  },
+  flow_create_note_from_template: {
+    readOnlyHint: false,
+    destructiveHint: false,
+    idempotentHint: false,
+    openWorldHint: false,
+  },
+};
 
 function runGenerator(args: string[]) {
   return spawnSync(process.execPath, [GENERATOR, ...args], {
@@ -75,23 +188,21 @@ describe("shared tool catalog", () => {
     }
   });
 
-  it("declares annotations for every tool", () => {
+  it("declares all four annotations with the exact mapping for every tool", () => {
+    expect(sorted(TOOL_CATALOG.map((t) => t.name))).toEqual(
+      sorted(Object.keys(EXPECTED_ANNOTATIONS)),
+    );
+    const hintKeys: Array<keyof ToolAnnotations> = [
+      "readOnlyHint",
+      "destructiveHint",
+      "idempotentHint",
+      "openWorldHint",
+    ];
     for (const tool of TOOL_CATALOG) {
-      expect(typeof tool.annotations.readOnlyHint).toBe("boolean");
-      if (tool.annotations.readOnlyHint) {
-        expect("destructiveHint" in tool.annotations).toBe(false);
-      } else {
-        expect(typeof tool.annotations.destructiveHint).toBe("boolean");
+      for (const key of hintKeys) {
+        expect(typeof tool.annotations[key]).toBe("boolean");
       }
-    }
-    const byName = new Map(TOOL_CATALOG.map((t) => [t.name, t]));
-    for (const name of WRITE_TOOLS) {
-      expect(byName.get(name)?.annotations.readOnlyHint).toBe(false);
-    }
-    for (const tool of TOOL_CATALOG) {
-      if (!WRITE_TOOLS.includes(tool.name)) {
-        expect(tool.annotations.readOnlyHint).toBe(true);
-      }
+      expect(tool.annotations).toEqual(EXPECTED_ANNOTATIONS[tool.name]);
     }
   });
 

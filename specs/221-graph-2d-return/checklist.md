@@ -1,0 +1,19 @@
+# Requirements checklist: graph-2d-return
+
+- [x] Variant A — Constellation Bloom (pure A) is the owner's chosen direction; direct `d3-force` 3.0.0, no `force-graph` wrapper; B/C, 3D/Folders changes and publish are out of scope.
+- [x] Plan names six implementation slices, files/areas, bundle-size baseline/estimate, large-vault strategy, test layers, risks/residuals and explicit exclusions.
+- [x] Fact-check recorded: `d3-force` already in `package.json`/lock; 2D path is the Three.js renderer; prototype colours/dev-strip/collide loop must not ship as-is.
+- [x] Owner approves the plan and G1–G4 defaults (lazy engine split, controls mapping, Folders/3D unchanged); no implementation before approval.
+- [x] Lazy `graph-engine` build entry, host URI init, single nonce loader, panel error state, `webviewSurfaceChrome` exclusion, budget/presence/knip checks and measured release bundle delta recorded; `package.json`/lockfile unchanged (`force-graph` absent).
+- [x] Canvas engine preserves the `foam-graph.ts` prop/event contract and `graph-canvas.ts` public methods; `graph-2d-renderer.ts` is the adapter; Three-only 2D modules removed; dispose releases RAF/observers/listeners/tooltip.
+- [x] Constellation Bloom overview: folder hubs ring, central golden tag hub, folder colours match legend, missing notes dashed coral, gold tag nodes, missing notes in source folder; all colours from `--graph-*`/Flow tokens (no hard-coded prototype palette).
+- [x] Entrance: collapsed hubs, busiest-folder zoom, halo rings, cluster ease-out stagger, camera pullback to fit, labels/links fade; `Replay entrance` repeats from current homes; reduced-motion setting OR OS preference snaps motion and disables particles.
+- [x] Hover focus: neighbours lit, others dim, curved blue outbound / amber backlink incident arcs and particles, pointer-following tooltip, leave clears; flow-off/reduced-motion disables particles.
+- [x] Selection focus: detail card + focus chip, dim unrelated nodes, arcs/particles, camera frames neighbourhood; background click/Esc/Reset/F clear to fit; search `Ctrl`/`Cmd`+F keyboard navigation and detail-card link rows refocus.
+- [x] Alive drag: neighbours follow on damped springs tethered home, dropped node keeps new home, neighbours spring back, fit updates, no focus change, settles/stops; works after entrance and across replay/filter updates.
+- [x] Large vault: constant screen-space nodes/labels, label priority hover > selected > neighbours > tags > degree, collision boxes with efficient lookup, off-screen culling, label cap, quadtree collide, prebuilt adjacency/links, demand-driven RAF and warmup scaling; 1k+ node fixture passes.
+- [x] Folders depth view stays as shipped through the engine; 3D renderer/files/behaviour untouched; existing keyboard nav, search, detail card, issues tray, settings persistence and PNG export regressions green.
+- [x] Tests: focused Jest, Playwright harness interaction/visual/lazy/theme/large-vault, real-VS Code E2E knowledge-graph spec; neutral sample copy only (no billing or workplace-specific examples); `CREDENTIALS.env` never read/committed.
+- [x] Safety/architecture: `flow-review` completed for shared payload/build/loading boundary; `lint:arch`, `lint:design-tokens`, `lint:message-contracts`, `lint:docs`, `lint:specs`, `lint:acceptance`, budget/verify-build checks green.
+- [x] Acceptance: spec out of Draft with owner decision/out-of-scope updated; ADR 0041 plus catalog updated; `CHANGELOG.md`; only Variant A acceptance row + required items complete with fresh screenshot under `specs/221-graph-2d-return/acceptance/graph-2d-return/`; `npm run acceptance:verify -- specs/221-graph-2d-return/acceptance/graph-2d-return.md` passed; B/C untouched. <!-- lint-docs-ignore -->
+- [x] Final: full `npm run gate` green on committed HEAD; branch note/handoff recorded; no `feature:finish`, merge, push or publish from this MacBook lane.

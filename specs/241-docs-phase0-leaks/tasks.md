@@ -12,5 +12,5 @@
 ## Phase 2: Verification and lifecycle
 
 - [x] T005 Run `npm run docs:build` and `node specs/241-docs-phase0-leaks/verify-built-site.cjs`; refresh spec 224 acceptance evidence for the FlowHome.vue change (FR-003, FR-004, AC-001, AC-003, AC-004)
-- [ ] T006 Commit feature work, run `npm run gate` through the FIFO queue, finish/merge/push develop 0 ahead/0 behind while preserving local commits (FR-004, AC-004)
-- [ ] T007 Deploy docs via `release-docs` workflow dispatch and live-verify guide/get-started titles, sitemap 18 URLs, one GSC meta and one GoatCounter script per page, graph.gif raw URL 200 and listing references; record evidence and residuals (FR-002, FR-004, AC-002, AC-004)
+- [x] T006 Commit feature work, run `npm run gate` through the FIFO queue, finish/merge/push develop 0 ahead/0 behind while preserving local commits (FR-004, AC-004)
+- [x] T007 Deploy docs via `release-docs` workflow dispatch and live-verify guide/get-started titles, sitemap 18 URLs, one GSC meta and one GoatCounter script per page, graph.gif raw URL 200 and listing references; record evidence and residuals (FR-002, FR-004, AC-002, AC-004)

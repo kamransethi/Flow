@@ -27,6 +27,8 @@
  *  unlayered          style rule outside an @layer block (shared/layers.css)
  *  layer-entry        bundle entry or Tailwind entry that does not import the
  *                     layer order (shared/layers.css) before any other CSS
+ *                     (CSS-free lazy entries are listed, with a reason, in
+ *                     baselines/layer-entry-exempt.json)
  *  important          !important without a `!important: <reason>` comment on the
  *                     line, or more than IMPORTANT_ALLOWLIST allows for the file
  *  transition-all     `transition: all` / `transition-property: all`
@@ -53,6 +55,7 @@ const ROOT = process.env.LINT_CSS_ROOT ? path.resolve(process.env.LINT_CSS_ROOT)
 const WEBVIEW_DIR = path.join(ROOT, 'src', 'webview');
 const HOST_TEMPLATE_DIR = path.join(ROOT, 'src', 'editor');
 const BASELINE_PATH = path.join(ROOT, 'harness', 'checks', 'baselines', 'design-tokens-baseline.json');
+const LAYER_ENTRY_EXEMPT_PATH = path.join(ROOT, 'harness', 'checks', 'baselines', 'layer-entry-exempt.json');
 const ONLY = process.env.LINT_CSS_RULES ? new Set(process.env.LINT_CSS_RULES.split(',')) : null;
 const enabled = (rule) => !ONLY || ONLY.has(rule);
 
@@ -504,9 +507,30 @@ if (enabled('layer-entry')) {
   const entries = fs.existsSync(buildScript)
     ? [...read(buildScript).matchAll(/\{\s*in:\s*'([^']+)'/g)].map((m) => path.join(ROOT, m[1]))
     : [];
+  // CSS-free lazy entries (reason required) that emit no stylesheet of their
+  // own, so there is no cascade order to declare; shrink-only like a baseline.
+  const exempt = fs.existsSync(LAYER_ENTRY_EXEMPT_PATH)
+    ? JSON.parse(read(LAYER_ENTRY_EXEMPT_PATH))
+    : {};
+  const entryKey = (entry) => path.relative(ROOT, entry).split(path.sep).join('/');
+  const entryKeys = new Set(entries.map(entryKey));
+  for (const [key, reason] of Object.entries(exempt)) {
+    if (!entryKeys.has(key)) {
+      err('layer-entry', path.join(ROOT, key), 0,
+        `stale CSS-free entry exemption (${reason}) — remove it from harness/checks/baselines/layer-entry-exempt.json`);
+    }
+  }
   for (const entry of entries) {
     if (!fs.existsSync(entry)) continue;
     const src = blankTsComments(read(entry));
+    if (entryKey(entry) in exempt) {
+      const cssImport = /\bimport\s+(?:[^"';]*\bfrom\s+)?["']([^"']+\.css)["']/.exec(src);
+      if (cssImport) {
+        err('layer-entry', entry, lineAt(src, cssImport.index),
+          `${entryKey(entry)} is exempt as CSS-free but imports ${cssImport[1]} — remove the exemption and import shared/layers.css first`);
+      }
+      continue;
+    }
     const first = /^\s*import\s+(?:[^"';]+\s+from\s+)?["']([^"']+)["']/m.exec(src);
     const ok = first && first[1].endsWith('.css') && first[1].startsWith('.') &&
       startsWithLayerOrder(path.resolve(path.dirname(entry), first[1]));

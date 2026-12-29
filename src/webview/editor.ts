@@ -716,15 +716,15 @@ function initializeEditor(initialContent: string) {
             editorInstance.commands.goToNextResult();
           }
         },
-        onGitHistoryRequest: () => {
-          postTypedMessage(MessageType.GET_GIT_HISTORY, {});
-        },
+        onGitHistoryRequest: () =>
+          postTypedMessage(MessageType.GET_GIT_HISTORY, {}),
         onGitDiffRequest: (commitHash: string) => {
           postTypedMessage(MessageType.GET_GIT_DIFF, { commitHash });
         },
-        onWorkingDiffRequest: () => {
-          postTypedMessage(MessageType.GET_WORKING_DIFF, {});
-        },
+        onGitRestoreRequest: (commitHash: string) =>
+          postTypedMessage(MessageType.RESTORE_FILE_VERSION, { commitHash }),
+        onWorkingDiffRequest: () =>
+          postTypedMessage(MessageType.GET_WORKING_DIFF, {}),
       },
     });
 

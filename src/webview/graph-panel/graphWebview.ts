@@ -88,7 +88,9 @@ let groupLocked = true;
 let lastPayload: GraphContractPayload | null = null;
 let visible: VisibleGraphChangeDetail | null = null;
 let selectedNodeId: string | null = null;
+let lockedTitle: string | null = null;
 let issuesOpen = false;
+let engineError: string | null = null;
 let displayLabels = new Map<string, string>();
 let lastPointer = { x: 20, y: 80 };
 
@@ -237,6 +239,9 @@ const detailCard: GraphDetailCardHandle = createGraphDetailCard({
       });
     }
   },
+  onRefocusNode(nodeId) {
+    graph.focusNode(nodeId);
+  },
 });
 
 const issuesTray = createGraphIssuesTray({
@@ -370,7 +375,9 @@ window.addEventListener("keydown", (event) => {
 function runStatusAction(action: GraphStatusAction): void {
   switch (action) {
     case "retry":
+      engineError = null;
       setPhase({ kind: "loading" });
+      if (typeof graph.retry2DEngine === "function") graph.retry2DEngine();
       post({
         type: MessageType.GRAPH_REFRESH,
         payload: { reason: "user_requested" },
@@ -488,6 +495,29 @@ function renderDetail(): void {
   detailCard.render(graphNodeDetails(lastPayload, selectedNodeId));
 }
 
+function renderFocusStatus(): void {
+  let label: string | null = lockedTitle;
+  if (!label && settings.viewMode === "2d" && selectedNodeId) {
+    label =
+      graphNodeDetails(lastPayload, selectedNodeId)?.label ??
+      visible?.nodes.find((node) => node.id === selectedNodeId)?.title ??
+      null;
+  }
+  focusStatus.hidden = !label;
+  focusStatus.replaceChildren(
+    ...(label
+      ? [
+          createIcon("target", 14),
+          el(
+            "span",
+            "graph-focus-status-text",
+            `Focused: ${label} \u00b7 Esc to explore`,
+          ),
+        ]
+      : []),
+  );
+}
+
 /** Applies settings to the canvas and chrome, and schedules a save. */
 function updateSettings(next: GraphViewSettings, persist = true): void {
   const restructure = next.structure !== settings.structure;
@@ -503,6 +533,7 @@ function updateSettings(next: GraphViewSettings, persist = true): void {
   refreshSettingsToggle();
   toolbar.render(next);
   toolbar.applyRoving();
+  renderFocusStatus();
   void graph.updateComplete.then(() => toolbar.updateReadout());
   if (persist) saver.schedule(next);
 }
@@ -643,7 +674,8 @@ window.addEventListener("message", (event) => {
       graph.graphData = dataFor(message.payload);
       sheet.setStats(sheetStats(message.payload));
       renderIssues();
-      setPhase({ kind: "ready", payload: message.payload });
+      if (engineError) setPhase({ kind: "error", message: engineError });
+      else setPhase({ kind: "ready", payload: message.payload });
       void graph.updateComplete.then(() => selectActiveNode(message.payload));
       return;
     }
@@ -698,6 +730,7 @@ graph.addEventListener("visible-graph-change", (event) => {
     selectedNodeId = null;
   }
   renderDetail();
+  renderFocusStatus();
   const searchData = searchDataForVisible();
   searchBox.setData(searchData.nodes, searchData.links);
   renderStatus();
@@ -707,6 +740,11 @@ graph.addEventListener("selection-change", (event) => {
   const detail = (event as CustomEvent<{ selectedIds: string[] }>).detail;
   selectedNodeId = detail.selectedIds[0] ?? null;
   renderDetail();
+  renderFocusStatus();
+});
+
+graph.addEventListener("clear-focus", () => {
+  if (searchBox.input.value) searchBox.clear();
 });
 
 graph.addEventListener("zoom-change", (event) => {
@@ -714,29 +752,33 @@ graph.addEventListener("zoom-change", (event) => {
   if (typeof value === "number") toolbar.updateReadout(value);
 });
 
+graph.addEventListener("canvas-engine-error", (event) => {
+  const detail = (event as CustomEvent<{ message?: string }>).detail;
+  engineError = detail?.message || "The 2D graph could not be loaded.";
+  setPhase({ kind: "error", message: engineError });
+});
+
+graph.addEventListener("canvas-engine-ready", () => {
+  if (!engineError) return;
+  engineError = null;
+  if (lastPayload && phase.kind === "error") {
+    setPhase({ kind: "ready", payload: lastPayload });
+  }
+});
+
 graph.addEventListener("lock-change", (event) => {
   const { locked, title } = (
     event as CustomEvent<{ locked: boolean; title?: string }>
   ).detail;
-  focusStatus.hidden = !locked;
-  focusStatus.replaceChildren(
-    ...(locked
-      ? [
-          createIcon("target", 14),
-          el(
-            "span",
-            "graph-focus-status-text",
-            `Focused: ${title ?? "note"} \u00b7 Esc to explore`,
-          ),
-        ]
-      : []),
-  );
+  lockedTitle = locked ? (title ?? "note") : null;
+  renderFocusStatus();
 });
 
 // Selection opens the detail card; node-click is kept for direct/harness events.
 graph.addEventListener("node-click", (event) => {
   selectedNodeId = (event as CustomEvent<string>).detail;
   renderDetail();
+  renderFocusStatus();
 });
 
 stage.addEventListener(

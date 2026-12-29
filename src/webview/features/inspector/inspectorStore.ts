@@ -56,6 +56,7 @@ export type InspectorCallbacks = {
   onSelectLink?: (reference: NavigationReferenceItem) => void;
   onGitHistoryRequest?: () => void;
   onGitDiffRequest?: (commitHash: string) => void;
+  onGitRestoreRequest?: (commitHash: string) => void;
   onWorkingDiffRequest?: () => void;
 };
 

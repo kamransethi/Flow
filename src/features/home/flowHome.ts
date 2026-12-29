@@ -35,8 +35,10 @@ import {
   openShareHistory,
   refreshShareRemote,
   runShareGetLatest,
+  runShareRecovery,
   runShareResolve,
   runShareSave,
+  runShareUndo,
 } from "./homeShareActions";
 import { logWarn } from "../../core/logger";
 
@@ -193,6 +195,14 @@ export function registerFlowHome(
     vscode.commands.registerCommand(
       HOME_SHARE_COMMANDS.resolve,
       shareOperation(runShareResolve),
+    ),
+    vscode.commands.registerCommand(
+      HOME_SHARE_COMMANDS.recovery,
+      (action: unknown) => shareOperation(() => runShareRecovery(action))(),
+    ),
+    vscode.commands.registerCommand(
+      HOME_SHARE_COMMANDS.undoShare,
+      shareOperation(runShareUndo),
     ),
     vscode.commands.registerCommand("flow.plugins.refresh", () =>
       rediscoverPlugins(),

@@ -40,6 +40,13 @@ interface CameraAnimation {
   to: Graph2DCameraState;
 }
 
+export interface CameraFramePadding {
+  left: number;
+  right: number;
+  top: number;
+  bottom: number;
+}
+
 export function clampCameraZoom(zoom: number): number {
   if (!Number.isFinite(zoom)) return 1;
   return Math.min(MAX_CAMERA_ZOOM, Math.max(MIN_CAMERA_ZOOM, zoom));
@@ -86,6 +93,38 @@ export function computeFitCamera(
   };
 }
 
+/**
+ * Fit bounds into a viewport with asymmetric CSS-pixel padding (focus framing
+ * keeps room for the detail card on the right).
+ */
+export function computeFrameCamera(
+  bounds: CameraBounds,
+  viewport: CameraViewport,
+  padding: CameraFramePadding,
+  maxZoom: number | null = null,
+  minZoom: number | null = null,
+): Graph2DCameraState {
+  const width = Math.max(1, bounds.maxX - bounds.minX);
+  const height = Math.max(1, bounds.maxY - bounds.minY);
+  const availW = Math.max(1, viewport.width - padding.left - padding.right);
+  const availH = Math.max(1, viewport.height - padding.top - padding.bottom);
+  let zoom = Math.min(availW / width, availH / height);
+  if (maxZoom != null && Number.isFinite(maxZoom)) {
+    zoom = Math.min(zoom, maxZoom);
+  }
+  if (minZoom != null && Number.isFinite(minZoom)) {
+    zoom = Math.max(zoom, minZoom);
+  }
+  zoom = clampCameraZoom(zoom);
+  const wcX = (bounds.minX + bounds.maxX) / 2;
+  const wcY = (bounds.minY + bounds.maxY) / 2;
+  return {
+    x: wcX - (padding.left + availW / 2 - viewport.width / 2) / zoom,
+    y: wcY - (padding.top + availH / 2 - viewport.height / 2) / zoom,
+    zoom,
+  };
+}
+
 export function graphToScreen(
   camera: Graph2DCameraState,
   point: CameraPoint,
@@ -128,7 +167,10 @@ export class Graph2DCamera {
   private view: Graph2DCameraState = { x: 0, y: 0, zoom: 1 };
   private animation: CameraAnimation | null = null;
 
-  constructor(private readonly onChange: (state: Graph2DCameraState) => void) {}
+  constructor(
+    private readonly onChange: (state: Graph2DCameraState) => void,
+    private readonly reducedMotion: () => boolean = prefersReducedMotion2D,
+  ) {}
 
   get state(): Graph2DCameraState {
     return this.view;
@@ -152,18 +194,29 @@ export class Graph2DCamera {
     target: Graph2DCameraState,
     duration = 420,
     now = performance.now(),
+    delay = 0,
   ): void {
-    const ms = motionDuration2D(duration);
+    const ms = this.reducedMotion() ? 0 : duration;
     if (ms <= 0) {
       this.setState(target);
       return;
     }
     this.animation = {
-      start: now,
+      start: now + Math.max(0, delay),
       duration: ms,
       from: { ...this.view },
       to: { x: target.x, y: target.y, zoom: clampCameraZoom(target.zoom) },
     };
+  }
+
+  /** Snaps an in-flight tween to its target (reduced motion, cancel). */
+  finish(): boolean {
+    const animation = this.animation;
+    if (!animation) return false;
+    this.animation = null;
+    this.view = { ...animation.to };
+    this.onChange(this.view);
+    return true;
   }
 
   zoomBy(factor: number, duration = 200, now = performance.now()): void {
@@ -203,6 +256,12 @@ export class Graph2DCamera {
   step(now = performance.now()): boolean {
     const animation = this.animation;
     if (!animation) return false;
+    if (this.reducedMotion()) {
+      this.animation = null;
+      this.view = { ...animation.to };
+      this.onChange(this.view);
+      return false;
+    }
     const t = Math.min(
       1,
       Math.max(0, (now - animation.start) / animation.duration),

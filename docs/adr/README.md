@@ -104,4 +104,5 @@ The index below and `docs/adr/adr-catalog.tsv` (one TSV row per ADR, queryable w
 | [0038](0038-finish-queue.md) | Lifecycle gate and finish queue | active, amends [0019](0019-harness-lifecycle-and-acceptance.md) | 2026-12-26 |
 | [0039](0039-typed-properties-ephemeral-sheet.md) | Typed properties and ephemeral sheet | active | 2026-12-28 |
 | [0040](0040-lazy-loading-and-retained-state.md) | Lazy loading, retained webview state and the eager-JS budget | active | 2026-12-28 |
+| [0041](0041-canvas2d-d3-force-graph-engine.md) | Canvas2D d3-force knowledge-graph engine and lazy 2D bundle | active | 2026-12-28 |
 <!-- END GENERATED: adr-index -->

@@ -21,6 +21,8 @@ import {
   type LongRunningOperation,
 } from "../../core/longRunningOperation";
 import { showSuccessWithActions } from "../notifications";
+import { buildRecoveryPlan } from "./gitRecovery";
+import { setShareRecovery } from "./gitShareState";
 
 export const LOG_SCOPE = "[Flow][Git]";
 
@@ -154,16 +156,34 @@ export async function getConflictedFiles(
   repoRoot: string,
   operation?: LongRunningOperation,
 ): Promise<string[]> {
+  // -z disables path quoting so names with spaces stay usable.
   const output = await runGit(
-    ["status", "--porcelain=v1"],
+    ["status", "--porcelain=v1", "-z"],
     repoRoot,
     operation?.log,
   );
-  return output
-    .split("\n")
-    .filter((line) => CONFLICT_STATUS_CODES.has(line.slice(0, 2)))
-    .map((line) => line.slice(3).trim())
-    .filter((line) => line.length > 0);
+  const entries = output.includes("\0")
+    ? output.split("\0")
+    : output.split("\n");
+  const files: string[] = [];
+  for (let i = 0; i < entries.length; i += 1) {
+    const entry = entries[i];
+    if (!entry) continue;
+    const code = entry.slice(0, 2);
+    if (
+      code[0] === "R" ||
+      code[0] === "C" ||
+      code[1] === "R" ||
+      code[1] === "C"
+    ) {
+      i += 1;
+    }
+    if (CONFLICT_STATUS_CODES.has(code)) {
+      const path = entry.slice(3);
+      if (path) files.push(path);
+    }
+  }
+  return files;
 }
 
 export async function isRebaseInProgress(repoRoot: string): Promise<boolean> {
@@ -364,7 +384,7 @@ export async function pullRebaseWithConflictLoop(
   repoRoot: string,
   documents: readonly vscode.TextDocument[],
   operation: LongRunningOperation,
-  restoreWarning = "Git sync: could not automatically restore stashed changes. Run `git stash pop` manually.",
+  restoreWarning = "Couldn't restore some local changes automatically. Your changes are still saved safely.",
 ): Promise<void> {
   // Stash any dirty files that aren't part of this commit so that
   // `git pull --rebase` doesn't refuse with "unstaged changes" errors.
@@ -409,8 +429,9 @@ export async function pullRebaseWithConflictLoop(
         operation.report("Restoring local changes…");
         await runGit(["stash", "pop"], repoRoot, operation.log);
       } catch {
-        // stash pop can fail if the pop itself conflicts — surface a warning
-        // but don't mask the primary error (if any).
+        // stash pop can fail if the pop itself conflicts — record the plain
+        // recovery plan and surface a warning so Home offers retry/keep/park.
+        setShareRecovery(repoRoot, buildRecoveryPlan("stash"));
         operation.warning(restoreWarning);
       }
     }
@@ -496,7 +517,7 @@ export async function runGitSync(options: GitSyncOptions): Promise<void> {
     try {
       if (await isRebaseInProgress(repoRoot)) {
         throw new Error(
-          "A rebase from an earlier sync is still in progress in this repository. Run `git rebase --abort` (or `git rebase --continue` after resolving the conflicts) in a terminal, then try again.",
+          "A previous update didn't finish. Finish it or put things back from Flow Home, then try again.",
         );
       }
 

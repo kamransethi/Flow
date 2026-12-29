@@ -33,6 +33,7 @@ const lib = createRequire(__filename)(
     handoffs?: Array<{ name: string; summary: string }>;
     feedback?: Array<{ name: string; row: string }> | null;
     scriptNames?: string[];
+    sync?: { ahead: number; behind: number; dirty: number } | null;
   }): string;
 };
 
@@ -73,6 +74,30 @@ describe("session start", () => {
     expect(text).toMatch(
       /feat\/old.*node harness\/bin\/clean-worktrees\.js --apply/s,
     );
+  });
+
+  it("warns on ahead/behind/dirty sync state and stays silent when current (spec 243)", () => {
+    const base = {
+      branch: "develop",
+      worktree: "/r",
+      state: "# State\n",
+      branchNotes: null,
+      plan: [],
+    };
+    const stale = lib.buildSessionContext({
+      ...base,
+      sync: { ahead: 1, behind: 3, dirty: 2 },
+    });
+    expect(stale).toContain(
+      "SYNC WARNING: 3 behind origin/develop, 1 ahead of origin/develop, 2 dirty file(s)",
+    );
+    const current = lib.buildSessionContext({
+      ...base,
+      sync: { ahead: 0, behind: 0, dirty: 0 },
+    });
+    expect(current).not.toContain("SYNC WARNING");
+    const unknown = lib.buildSessionContext({ ...base, sync: null });
+    expect(unknown).not.toContain("SYNC WARNING");
   });
 
   it("reports the finished worktrees it removed at session start", () => {

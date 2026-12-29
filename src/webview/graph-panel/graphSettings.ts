@@ -66,6 +66,7 @@ export function defaultGraphSettings(): GraphViewSettings {
       zoomOnSelect: true,
       localGraph: false,
       localDepth: 1,
+      reducedMotion: false,
     },
     forces: { spacing: 1, repel: 10, linkDistance: 30, damping: 0.4 },
   };
@@ -180,6 +181,7 @@ export function normalizeGraphSettings(raw: unknown): GraphViewSettings {
       zoomOnSelect: bool(display.zoomOnSelect, d.display.zoomOnSelect),
       localGraph: bool(display.localGraph, d.display.localGraph),
       localDepth: num(display.localDepth, r.localDepth, d.display.localDepth),
+      reducedMotion: bool(display.reducedMotion, d.display.reducedMotion),
     },
     forces: {
       spacing: num(forces.spacing, r.spacing, d.forces.spacing),
