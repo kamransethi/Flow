@@ -11,6 +11,7 @@ export interface GraphDetailCardOptions {
   onShowIssues(): void;
   onFixLink(details: GraphNodeDetails): void;
   onCreateNote(details: GraphNodeDetails): void;
+  onRefocusNode?(nodeId: string): void;
 }
 
 export interface GraphDetailCardHandle {
@@ -32,6 +33,7 @@ function el<K extends keyof HTMLElementTagNameMap>(
 function linkRows(
   title: string,
   links: readonly GraphLinkDetail[],
+  refocus?: (nodeId: string) => void,
 ): HTMLElement {
   const section = el("section", "graph-detail-section");
   section.append(
@@ -46,15 +48,31 @@ function linkRows(
   for (const link of links) {
     const item = document.createElement("li");
     item.className = "graph-detail-link";
-    const label = el("span", "graph-detail-link-label", link.otherTitle);
-    item.append(label);
+    const meta: Node[] = [];
     if (link.lineNumber !== undefined) {
-      item.append(
+      meta.push(
         el("span", "graph-detail-link-line", `line ${link.lineNumber}`),
       );
     }
     if (link.context) {
-      item.append(el("span", "graph-detail-link-context", link.context));
+      meta.push(el("span", "graph-detail-link-context", link.context));
+    }
+    if (refocus && link.otherNodeExists) {
+      const row = createButton({
+        label: link.otherTitle,
+        variant: "ghost",
+        size: "sm",
+        extraClass: "graph-detail-link-button",
+        title: `Focus ${link.otherTitle}`,
+        onClick: () => refocus(link.otherNodeId),
+      });
+      row.append(...meta);
+      item.append(row);
+    } else {
+      item.append(
+        el("span", "graph-detail-link-label", link.otherTitle),
+        ...meta,
+      );
     }
     list.append(item);
   }
@@ -173,8 +191,8 @@ export function createGraphDetailCard(
       children.push(occurrences);
     } else {
       children.push(
-        linkRows("Outbound links", details.outbound),
-        linkRows("Backlinks", details.inbound),
+        linkRows("Outbound links", details.outbound, opts.onRefocusNode),
+        linkRows("Backlinks", details.inbound, opts.onRefocusNode),
       );
     }
     root.replaceChildren(...children);

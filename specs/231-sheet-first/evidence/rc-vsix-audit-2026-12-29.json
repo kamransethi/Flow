@@ -1,0 +1,27 @@
+{
+  "vsix": "gpt-ai-markdown-editor-2026.12.2901.vsix",
+  "version": "2026.12.2901",
+  "bytes": 38236127,
+  "entries": 1006,
+  "uncompressedBytes": 120233202,
+  "compressedEntriesBytes": 38011099,
+  "sha256": "51a09f557187be76c304b3b6e62ef3e6c71b45542228ae48ec1b9e885b819fbc",
+  "envEntries": [],
+  "mapEntries": [],
+  "sourceEntries": [],
+  "openSheetsCommand": true,
+  "sheetIdentitySetting": true,
+  "sheetPanelEntry": true,
+  "changelogHasSheets": true,
+  "readmeHasSheets": true,
+  "sheetPanelBytes": [
+    {
+      "name": "extension/dist/sheet-panel.css",
+      "size": 114418
+    },
+    {
+      "name": "extension/dist/sheet-panel.js",
+      "size": 1111828
+    }
+  ]
+}

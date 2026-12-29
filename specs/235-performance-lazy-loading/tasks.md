@@ -26,7 +26,7 @@
 - [ ] T013 Split extension host heavy features (DOCX/HTML export stack, diagram/resvg renderers, LLM providers, feature tour, doctor, CLI install) into CJS side bundles with thin registrations and first-use progress; add side-bundle budgets/presence checks; reach eager extension <=1.2 MB (FR-004, AC-004)
 - [ ] T014 Defer knowledge-graph and wikilink indexing: activation register-and-return, idle start after first editor ready, incremental cache, concurrency cap/yield, full reindex command; record 1k/10k activation/index/typing memory measurements and budgets (FR-005, AC-005)
 - [ ] T015 Remove webview features barrel side-effect imports and add lazy loaders/host-injected bundles for emoji-picker, IronCalc embed, form-js, settings/React, presentation/AI/tables; trim lowlight; verify metafile reduction and chunk budgets (FR-006, AC-006)
-- [ ] T016 Implement `EAGER_JS_BUDGET` in bundleBudgets + verify-build eager sum gate with staging per G4; add unit tests for pass/fail/failure output and update per-bundle budgets/comments (FR-007, AC-007)
+- [x] T016 Implement `EAGER_JS_BUDGET` in bundleBudgets + verify-build eager sum gate with staging per G4; add unit tests for pass/fail/failure output and update per-bundle budgets/comments (FR-007, AC-007) — landed in P0 (spec 239); P1 remaining action is activating the 6,000,000 B hard gate after T013/T015
 - [ ] T017 Add Jest/Playwright/E2E tests for side-bundle loading/progress/errors, deferred indexing, lazy webview features/CSP, eager budget gate; run benchmarks (FR-004, FR-005, FR-006, FR-007, AC-004, AC-005, AC-006, AC-007)
 - [ ] T018 Run `npm run gate`, `flow-review`, record measurements/evidence; no publish (FR-004, FR-005, FR-006, FR-007, AC-004, AC-005, AC-006, AC-007)
 

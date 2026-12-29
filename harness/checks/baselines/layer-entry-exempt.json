@@ -1,0 +1,3 @@
+{
+  "src/webview/graph-panel/graph-engine.ts": "Lazy 2D canvas engine loaded by the graph webview; graph.css carries the layer order and the engine adds no CSS of its own (the unused graph-engine.css import was removed in spec 221 review)."
+}

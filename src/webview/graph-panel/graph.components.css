@@ -122,6 +122,10 @@ body {
   display: contents;
 }
 
+.graph-toolbar #graphReplayEntrance[hidden] {
+  display: none;
+}
+
 .graph-toolbar-divider {
   align-self: stretch;
   width: 1px;

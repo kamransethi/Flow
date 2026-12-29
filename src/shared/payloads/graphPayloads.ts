@@ -132,6 +132,8 @@ export type GraphViewSettings = {
     zoomOnSelect: boolean;
     localGraph: boolean;
     localDepth: number;
+    /** Snap entrance/camera, disable particles and settle drags instantly (spec 221). */
+    reducedMotion: boolean;
   };
   forces: {
     spacing: number;
