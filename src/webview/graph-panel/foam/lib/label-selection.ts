@@ -14,6 +14,8 @@ export interface LabelCandidate {
   y: number;
   width: number;
   height: number;
+  /** Tag labels rank above untagged labels of the same degree. */
+  tag?: boolean;
 }
 
 export interface SelectLabelsInput {
@@ -24,6 +26,12 @@ export interface SelectLabelsInput {
   focusIds: ReadonlySet<string>;
   /** Neighbours of the focus; labelled in `hover` mode (others cull against them). */
   neighborIds: ReadonlySet<string>;
+  /** Pointer-hovered node(s), ranked above selected nodes (spec 221 T013). */
+  hoverIds?: ReadonlySet<string>;
+  /** Selected node(s), ranked below hover and above focus neighbours. */
+  selectedIds?: ReadonlySet<string>;
+  /** Cap on labels that are neither hovered nor selected/focused (2D: 64). */
+  maxNonFocused?: number;
   nodes: readonly LabelCandidate[];
   /** Screen boxes (nodes, chrome) labels should not cover. */
   avoid?: readonly LabelBox[];
@@ -96,17 +104,35 @@ function isCandidate(
   }
 }
 
+function isProtectedFocus(id: string, input: SelectLabelsInput): boolean {
+  return (
+    input.focusIds.has(id) ||
+    input.hoverIds?.has(id) === true ||
+    input.selectedIds?.has(id) === true
+  );
+}
+
+/**
+ * Label priority (spec 221 T013): hover > selected > focus neighbours > tags >
+ * degree; ties break by id so the result never depends on input order.
+ */
+function priorityOf(node: LabelCandidate, input: SelectLabelsInput): number {
+  if (input.hoverIds?.has(node.id)) return 5;
+  if (input.selectedIds?.has(node.id) || input.focusIds.has(node.id)) return 4;
+  if (input.neighborIds.has(node.id)) return 3;
+  if (node.tag) return 2;
+  return 1;
+}
+
 export function selectLabels(input: SelectLabelsInput): Set<string> {
   const picked = new Set<string>();
   const candidates = input.nodes.filter((n) => isCandidate(n, input));
   if (candidates.length === 0) return picked;
 
-  // Focused nodes first, then by descending degree, ties by id: the result
-  // does not depend on input order.
   candidates.sort((a, b) => {
-    const fa = input.focusIds.has(a.id) ? 1 : 0;
-    const fb = input.focusIds.has(b.id) ? 1 : 0;
-    if (fa !== fb) return fb - fa;
+    const pa = priorityOf(a, input);
+    const pb = priorityOf(b, input);
+    if (pa !== pb) return pb - pa;
     if (a.degree !== b.degree) return b.degree - a.degree;
     return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
   });
@@ -127,11 +153,17 @@ export function selectLabels(input: SelectLabelsInput): Set<string> {
       height: box.height,
     });
   });
+  const maxNonFocused = input.maxNonFocused;
+  let nonFocused = 0;
   for (const node of candidates) {
-    const focused = input.focusIds.has(node.id);
-    if (!focused && grid.collides(node)) continue;
+    const focused = isProtectedFocus(node.id, input);
+    if (!focused) {
+      if (maxNonFocused != null && nonFocused >= maxNonFocused) continue;
+      if (grid.collides(node)) continue;
+    }
     grid.add(node);
     picked.add(node.id);
+    if (!focused) nonFocused++;
   }
   return picked;
 }

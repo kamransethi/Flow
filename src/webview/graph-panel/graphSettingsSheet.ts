@@ -487,7 +487,7 @@ export function createGraphSettingsSheet(
         patch("display", { linkWidth: v }),
       ),
       select(
-        "Link animation",
+        "Link spark flow",
         d.linkFlow,
         [
           { value: "forward", label: "Toward the linked note" },

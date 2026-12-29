@@ -21,9 +21,9 @@
 
 ## Phase 3: Controls, drag and large vaults
 
-- [ ] T011 Wire the production controls: keep zoom, Fit, Reset, Export PNG, existing `Link animation` as the Link spark flow control, settings sheet reduced-motion toggle, and Replay entrance; keep Folders/2D/3D switches working with no prototype toasts; verify Flow theme changes repaint canvas and legend.
-- [ ] T012 Implement alive spring drag: home tether plus damped home/link springs, dragged node follows pointer, linked neighbours follow and return home, dropped node keeps its new home, fit bounds update on release, no focus change, cancels entrance/tween, settles and stops; test replay/filter interactions.
-- [ ] T013 Implement the large-vault layer: label priority hover > selected > focus neighbours > tags > degree, cached text widths, spatial-hash collision boxes, off-screen culling, 64 non-focused label cap, constant screen-space node/label sizing, precomputed adjacency/link indexes, quadtree collide and demand-driven RAF idling; add a neutral 1k+ node benchmark/fixture test.
+- [x] T011 Wire the production controls: keep zoom, Fit, Reset, Export PNG, existing `Link animation` as the Link spark flow control, settings sheet reduced-motion toggle, and Replay entrance; keep Folders/2D/3D switches working with no prototype toasts; verify Flow theme changes repaint canvas and legend.
+- [x] T012 Implement alive spring drag: home tether plus damped home/link springs, dragged node follows pointer, linked neighbours follow and return home, dropped node keeps its new home, fit bounds update on release, no focus change, cancels entrance/tween, settles and stops; test replay/filter interactions.
+- [x] T013 Implement the large-vault layer: label priority hover > selected > focus neighbours > tags > degree, cached text widths, spatial-hash collision boxes, off-screen culling, 64 non-focused label cap, constant screen-space node/label sizing, precomputed adjacency/link indexes, quadtree collide and demand-driven RAF idling; add a neutral 1k+ node benchmark/fixture test.
 
 ## Phase 4: Verification and acceptance
 

@@ -27,10 +27,16 @@ import { BloomEntranceRunner } from "./graph-2d-entrance";
 import { fitCameraForNodes, focusFrameCamera } from "./graph-2d-framing";
 import { Graph2DInputController } from "./graph-2d-input";
 import {
+  captureNodeHomes,
+  Graph2DLiveDrag,
+  restoreCachedHomes,
+} from "./graph-2d-live-drag";
+import {
   buildGraph2DData,
   graph2DNodeRadius,
   hasDepthNodes,
   type Graph2DData,
+  type Graph2DNode,
   type NodePositionCacheEntry,
 } from "./graph-2d-data";
 import { nodeTypeSizeScale } from "./graph-node-size";
@@ -66,6 +72,7 @@ export class Graph2DCanvasEngine implements Graph2DEngine {
   private readonly labels: Graph2DLabelLayer;
   private readonly camera: Graph2DCamera;
   private readonly entrance = new BloomEntranceRunner();
+  private readonly liveDrag = new Graph2DLiveDrag();
   private readonly input: Graph2DInputController;
   private readonly resizeObserver: ResizeObserver | null;
 
@@ -136,20 +143,9 @@ export class Graph2DCanvasEngine implements Graph2DEngine {
       emitHover: (id) => this.emitHover(id),
       onNodeClick: (detail) => this.opts.onNodeClick(detail),
       onBackgroundClick: (detail) => this.opts.onBackgroundClick(detail),
-      beginNodeDrag: (node) => {
-        node.fx = node.x ?? 0;
-        node.fy = node.y ?? 0;
-        if (!this.isReducedMotion()) this.sim?.reheat(0.35, 0.12);
-      },
-      endNodeDrag: (node) => {
-        if (this.isReducedMotion()) {
-          this.sim?.simulation.alpha(0).alphaTarget(0).stop();
-          node.vx = 0;
-          node.vy = 0;
-        } else {
-          this.sim?.release();
-        }
-      },
+      beginNodeDrag: (node) => this.beginNodeDrag(node),
+      moveNodeDrag: (node, x, y) => this.moveNodeDrag(node, x, y),
+      endNodeDrag: (node) => this.endNodeDrag(node),
       zoomAtScreen: (local, factor) =>
         this.camera.zoomAtScreen(local, this.viewport, factor),
     });
@@ -237,13 +233,28 @@ export class Graph2DCanvasEngine implements Graph2DEngine {
       }
       this.labelsDirty = true;
     }
+    let liveDragActive = false;
+    if (this.liveDrag.isActive) {
+      liveDragActive = this.liveDrag.step(now);
+      this.labelsDirty = true;
+    }
     const reducedMotion = this.isReducedMotion();
     const sparksActive = this.activeSparks(reducedMotion);
     this.renderNow(reducedMotion);
     this.inFrame = false;
-    if (cameraAnimating || sparksActive || entranceActive) {
+    if (
+      cameraAnimating ||
+      sparksActive ||
+      entranceActive ||
+      liveDragActive ||
+      this.inputDragInProgress()
+    ) {
       this.raf = requestAnimationFrame((t) => this.frame(t));
     }
+  }
+
+  private inputDragInProgress(): boolean {
+    return this.liveDrag.draggingNode !== null;
   }
 
   private activeSparks(reducedMotion: boolean): boolean {
@@ -292,6 +303,7 @@ export class Graph2DCanvasEngine implements Graph2DEngine {
         labels: this.labelsProp,
         nodeFontSizeMultiplier: this.nodeFontSizeMultiplier,
         keyboardFocusId: this.keyboardFocusId,
+        hoverId: this.pointerHoverId ?? this.hoverId,
         entrance,
       });
     } else {
@@ -355,12 +367,51 @@ export class Graph2DCanvasEngine implements Graph2DEngine {
     if (this.entrance.isActive) this.finishEntrance(true);
   }
 
-  // ── Props from graph-canvas.ts ────────────────────────────────────────────
-  setVisibleGraph(visibleGraph: VisibleGraph | null): void {
-    if (this.entrance.isActive) {
-      this.entrance.finish(this.data?.nodes ?? []);
+  private isBloomLayout(): boolean {
+    return this.sim?.layout === "bloom";
+  }
+
+  private beginNodeDrag(node: Graph2DNode): void {
+    if (this.isBloomLayout()) {
+      this.liveDrag.begin(node);
+      return;
     }
-    this.entrance.reset();
+    node.fx = node.x ?? 0;
+    node.fy = node.y ?? 0;
+    if (!this.isReducedMotion()) this.sim?.reheat(0.35, 0.12);
+  }
+
+  private moveNodeDrag(node: Graph2DNode, x: number, y: number): void {
+    if (this.isBloomLayout()) {
+      this.liveDrag.move(node, x, y);
+      return;
+    }
+    node.x = x;
+    node.y = y;
+    node.fx = x;
+    node.fy = y;
+  }
+
+  private endNodeDrag(node: Graph2DNode): void {
+    if (this.isBloomLayout()) {
+      if (this.isReducedMotion()) {
+        this.liveDrag.end(node);
+        this.liveDrag.settleImmediately();
+      } else {
+        this.liveDrag.end(node);
+      }
+      return;
+    }
+    if (this.isReducedMotion()) {
+      this.sim?.simulation.alpha(0).alphaTarget(0).stop();
+      node.vx = 0;
+      node.vy = 0;
+    } else {
+      this.sim?.release();
+    }
+  }
+
+  private capturePositions(): Map<string, NodePositionCacheEntry> {
     const positions = new Map<string, NodePositionCacheEntry>();
     for (const node of this.data?.nodes ?? []) {
       if (Number.isFinite(node.x) && Number.isFinite(node.y)) {
@@ -371,9 +422,22 @@ export class Graph2DCanvasEngine implements Graph2DEngine {
           vy: node.vy,
           fx: node.fx,
           fy: node.fy,
+          homeX: node.homeX,
+          homeY: node.homeY,
         });
       }
     }
+    return positions;
+  }
+
+  // ── Props from graph-canvas.ts ────────────────────────────────────────────
+  setVisibleGraph(visibleGraph: VisibleGraph | null): void {
+    if (this.entrance.isActive) {
+      this.entrance.finish(this.data?.nodes ?? []);
+    }
+    this.entrance.reset();
+    this.liveDrag.cancel(false);
+    const positions = this.capturePositions();
     this.sim?.stop();
     this.sim?.simulation.on("tick", null);
     const data = buildGraph2DData(
@@ -392,6 +456,8 @@ export class Graph2DCanvasEngine implements Graph2DEngine {
         ...(depthMode ? { depthOf } : {}),
         seed: SIMULATION_SEED,
       });
+      if (!depthMode) restoreCachedHomes(data.nodes);
+      else captureNodeHomes(data.nodes);
       this.sim.simulation.on("tick", () => {
         if (this.disposed) return;
         this.labelsDirty = true;
@@ -400,6 +466,7 @@ export class Graph2DCanvasEngine implements Graph2DEngine {
     } else {
       this.sim = null;
     }
+    this.liveDrag.configure(data);
     this.applySceneChange();
     if (!this.fittedOnce && data.nodes.length > 0) {
       this.fittedOnce = true;
@@ -475,6 +542,7 @@ export class Graph2DCanvasEngine implements Graph2DEngine {
     if (enabled) {
       this.finishEntrance(true);
       this.camera.finish();
+      if (this.liveDrag.isActive) this.liveDrag.settleImmediately();
     }
     this.requestRender();
   }
@@ -553,6 +621,7 @@ export class Graph2DCanvasEngine implements Graph2DEngine {
 
   replayEntrance(): void {
     if (!this.data || !this.sim) return;
+    if (this.liveDrag.isActive) this.liveDrag.cancel(true);
     if (this.entrance.isActive) this.finishEntrance(true);
     if (this.sim.layout !== "bloom") {
       this.zoomToFit();
@@ -670,6 +739,7 @@ export class Graph2DCanvasEngine implements Graph2DEngine {
     }
     this.input.dispose();
     this.camera.cancel();
+    this.liveDrag.cancel(false);
     this.entrance.reset();
     this.sim?.stop();
     this.sim?.simulation.on("tick", null);

@@ -46,6 +46,7 @@ export interface Graph2DInputHost {
   onNodeClick(detail: { nodeId: string; append: boolean }): void;
   onBackgroundClick(detail: { append: boolean }): void;
   beginNodeDrag(node: Graph2DNode): void;
+  moveNodeDrag(node: Graph2DNode, x: number, y: number): void;
   endNodeDrag(node: Graph2DNode): void;
   zoomAtScreen(local: { x: number; y: number }, factor: number): void;
 }
@@ -175,10 +176,7 @@ export class Graph2DInputController {
       if (drag.mode === "node" && drag.node) {
         const nx = drag.startNodeX + dx / camera.zoom;
         const ny = drag.startNodeY + dy / camera.zoom;
-        drag.node.x = nx;
-        drag.node.y = ny;
-        drag.node.fx = nx;
-        drag.node.fy = ny;
+        this.host.moveNodeDrag(drag.node, nx, ny);
         this.host.markLabelsDirty();
         this.host.requestRender();
       } else if (drag.mode === "pan") {
