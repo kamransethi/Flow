@@ -2,8 +2,8 @@
 
 **Status**: Reference plan only. No P1 implementation in Lane B (release hardening); T013, T014 and T015 remain open in `tasks.md`. This note records the safe order, risks and gates for the next P1 session.
 
-**Measured baseline (2026-12-29 release build on branch `lane-b-sheets-rc-hardening`)**:
-`dist/extension.js` 3,031,014 B, `dist/webview.js` 4,612,373 B, eager JS (`extension.js` + `webview.js`) **7,643,387 B** against the P0 ratchet 7,700,000 B and the P1 hard gate 6,000,000 B. T016's infrastructure is already in place from P0/spec 239: `EAGER_JS_BUDGET` and `EAGER_JS_P1_HARD_BUDGET` in `scripts/lib/bundleBudgets.js`, the eager-JS sum gate in `scripts/verify-build.js`, and pass/fail plus failure-output coverage in `src/__tests__/architecture/bundleBudgets.test.ts`.
+**Measured baseline (2026-12-29 release build on branch `lane-b-sheets-rc-hardening` after integrating `origin/develop` `fa4bac0`)**:
+`dist/extension.js` 3,031,313 B, `dist/webview.js` 4,612,621 B, eager JS (`extension.js` + `webview.js`) **7,643,934 B** against the P0 ratchet 7,700,000 B and the P1 hard gate 6,000,000 B (pre-merge `5c697c8` baseline was 7,643,387 B). T016's infrastructure is already in place from P0/spec 239: `EAGER_JS_BUDGET` and `EAGER_JS_P1_HARD_BUDGET` in `scripts/lib/bundleBudgets.js`, the eager-JS sum gate in `scripts/verify-build.js`, and pass/fail plus failure-output coverage in `src/__tests__/architecture/bundleBudgets.test.ts`.
 
 ## Safe order
 
