@@ -202,6 +202,38 @@ describe("layer-entry", () => {
     css("shared/layers.css", "@layer base, ui;\n");
     expect(lint("layer-entry").status).toBe(1);
   });
+
+  it("accepts a listed CSS-free entry, and rejects it if it starts importing CSS", () => {
+    const entry = "src/webview/lazy.ts";
+    build(entry);
+    write(
+      "harness/checks/baselines/layer-entry-exempt.json",
+      JSON.stringify({ [entry]: "no stylesheet of its own" }),
+    );
+    write(entry, 'import { x } from "./x";\n');
+    expect(lint("layer-entry").status).toBe(0);
+
+    write(entry, 'import "./a.css";\n');
+    css("a.css", '@import "./shared/layers.css";\n');
+    expect(lint("layer-entry").status).toBe(1);
+  });
+
+  it("fails on a stale CSS-free entry exemption", () => {
+    build("src/webview/entry.ts");
+    write(
+      "src/webview/entry.ts",
+      'import "./a.css";\n',
+    );
+    css("a.css", '@import "./shared/layers.css";\n');
+    css("shared/layers.css", "@layer base, ui;\n");
+    write(
+      "harness/checks/baselines/layer-entry-exempt.json",
+      JSON.stringify({ "src/webview/gone.ts": "removed entry" }),
+    );
+    const r = lint("layer-entry");
+    expect(r.status).toBe(1);
+    expect(r.output).toContain("stale CSS-free entry exemption");
+  });
 });
 
 describe("literal values (shrink-only baseline)", () => {
