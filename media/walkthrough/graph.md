@@ -1,9 +1,7 @@
-# Open the knowledge graph
+# See how your notes connect
 
-Flow indexes the Markdown notes in your workspace and the links between them.
+Flow links your notes together — `[[wikilinks]]`, links, mentions and tags — and draws the map. Open the **knowledge graph** with **Flow → Open knowledge graph** in the editor title bar, or from Flow Home's **Workspace** tab under **Workspace health → Open full graph**. See what connects to what, spot notes nothing links to, and jump straight to any note.
 
-- Open the graph from the **Graph** section of the Flow sidebar, or with the graph icon in the editor title.
-- Use **Show in knowledge graph** to jump to the note you are editing.
-- The **Link health** section lists broken and ambiguous links, with a fix for each.
+**Try it now:** open the graph and click a note. If Flow Home is turned on, its **Workspace** tab shows **Needs attention**: broken and ambiguous links with **Fix** or **Choose**, plus orphan notes and placeholders.
 
-If the graph looks out of date, choose **Rebuild index** in the Graph section header.
+If the map ever looks out of date, run **Rebuild index** from the Command Palette — or choose **Rebuild** under **Workspace health → Index** in Flow Home. It only refreshes the index and never edits your files.

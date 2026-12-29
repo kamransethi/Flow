@@ -52,4 +52,17 @@ describe("Get Started walkthrough", () => {
       expect(fs.existsSync(path.join(root, step.media.markdown))).toBe(true);
     }
   });
+
+  it("opens every step body with the step title and has body text", () => {
+    for (const step of steps) {
+      const media = step.media?.markdown;
+      expect(media).toBeTruthy();
+      const lines = fs
+        .readFileSync(path.join(root, media!), "utf8")
+        .trim()
+        .split(/\r?\n/);
+      expect(lines[0]).toBe(`# ${resolve(step.title)}`);
+      expect(lines.slice(1).join("\n").trim().length).toBeGreaterThan(80);
+    }
+  });
 });

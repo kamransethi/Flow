@@ -1,12 +1,11 @@
-# Use the toolbar and slash menu
+# Write with the toolbar and slash menu
 
-The toolbar at the top of the editor holds formatting, lists, links, images and tables.
+Everything you need to write is at the top of the editor: headings, bold, lists, links, images and tables. Select any text and a small bar appears with quick formatting, plus AI actions once AI is on.
 
-Type `/` at the start of a line to open the slash menu. Start typing to filter it, then press Enter to insert:
+**Try it now:** on an empty line, type `/`. The slash menu opens — keep typing to filter, press Enter to insert:
 
 - Headings, quotes and callouts
-- Tables and spreadsheets
-- Mermaid diagrams, drawings and BPMN diagrams
-- Tables of contents and callouts
+- Tables, spreadsheets, task lists and tables of contents
+- Diagrams — Mermaid, drawings, BPMN, DMN and forms, edited inline or in their own tab
 
-Select text to see the selection bar for quick formatting and AI actions.
+Diagrams stay as text inside your note, so they version with the document and your AI agent can read and update them too.

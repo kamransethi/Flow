@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "name": "walkthrough-rewrite",
+  "mockup": "(manual)",
+  "mockupSha256": "",
+  "created": "2026-12-29",
+  "frames": [
+    {
+      "id": "open-a-note-in-flow",
+      "label": "",
+      "item": "Open a note in Flow",
+      "required": []
+    },
+    {
+      "id": "write-with-the-toolbar-and-slash-menu",
+      "label": "",
+      "item": "Write with the toolbar and slash menu",
+      "required": []
+    },
+    {
+      "id": "see-how-your-notes-connect",
+      "label": "",
+      "item": "See how your notes connect",
+      "required": []
+    },
+    {
+      "id": "turn-on-ai-your-way",
+      "label": "",
+      "item": "Turn on AI your way",
+      "required": []
+    }
+  ]
+}

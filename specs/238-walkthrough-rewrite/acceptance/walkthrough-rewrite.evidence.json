@@ -1,0 +1,74 @@
+{
+  "version": 2,
+  "checklist": "specs/238-walkthrough-rewrite/acceptance/walkthrough-rewrite.md",
+  "spec": "specs/238-walkthrough-rewrite/spec.md",
+  "verifiedAt": "2026-12-29T02:07:37.357Z",
+  "items": {
+    "Open a note in Flow": {
+      "check": "npm run test:e2e -- 42-get-started-walkthrough",
+      "screenshot": "specs/238-walkthrough-rewrite/acceptance/walkthrough-rewrite/open-a-note-in-flow.png",
+      "sha256": "c6ef86b0eac872e5a91a7a6e19bb0396f22bbe55f8c4519bb25361adc2c8a6e2",
+      "change": "Rewritten open-a-note step: plain Markdown, Flow → Open in text editor, Word/PowerPoint/Excel/PDF viewers",
+      "surface": "src/features/home/flowHome.ts` `media/walkthrough/openFile.md` `package.nls.json",
+      "surfaceHashes": {
+        "src/features/home/flowHome.ts": "264421be34d049b05c7e07fa9e3406251c618eda620ad8121ecc40305e2b84db"
+      },
+      "required": [
+        "VS Code Walkthrough shows step title \"Open a note in Flow\".",
+        "Body shows \"Click any `.md` or `.markdown` file in the Explorer\", plain Markdown on disk, **Flow → Open in text editor**, and Word/PowerPoint/Excel/PDF support.",
+        "No old wording (\"Open a Markdown file in Flow\") remains visible."
+      ],
+      "exitCode": 0
+    },
+    "Write with the toolbar and slash menu": {
+      "check": "npm run test:e2e -- 42-get-started-walkthrough",
+      "screenshot": "specs/238-walkthrough-rewrite/acceptance/walkthrough-rewrite/write-with-the-toolbar-and-slash-menu.png",
+      "sha256": "e3172931ab1f4aed5fe4055f94faf960e65ce1fe31e001db82a6e89abd913dc7",
+      "change": "Rewritten toolbar/slash step: spreadsheets, task lists, tables of contents, diagrams, AI actions when AI is on",
+      "surface": "src/features/home/flowHome.ts` `media/walkthrough/toolbar.md` `package.nls.json",
+      "surfaceHashes": {
+        "src/features/home/flowHome.ts": "264421be34d049b05c7e07fa9e3406251c618eda620ad8121ecc40305e2b84db"
+      },
+      "required": [
+        "VS Code Walkthrough shows step title \"Write with the toolbar and slash menu\".",
+        "Body names tables, spreadsheets, task lists, tables of contents and Mermaid/drawing/BPMN/DMN/form diagrams.",
+        "Selection bar AI actions are qualified with \"once AI is on\".",
+        "No duplicated \"callouts\" bullet from the old draft remains."
+      ],
+      "exitCode": 0
+    },
+    "See how your notes connect": {
+      "check": "npm run test:e2e -- 42-get-started-walkthrough",
+      "screenshot": "specs/238-walkthrough-rewrite/acceptance/walkthrough-rewrite/see-how-your-notes-connect.png",
+      "sha256": "b7b7ca547b079b95c0c050717aa5b2228821f2cf730cd6bfec63fc0faa27a267",
+      "change": "Rewritten graph step: Flow → Open knowledge graph, Flow Home Workspace health/Needs attention, Rebuild index",
+      "surface": "src/features/home/flowHome.ts` `media/walkthrough/graph.md` `package.nls.json",
+      "surfaceHashes": {
+        "src/features/home/flowHome.ts": "264421be34d049b05c7e07fa9e3406251c618eda620ad8121ecc40305e2b84db"
+      },
+      "required": [
+        "VS Code Walkthrough shows step title \"See how your notes connect\".",
+        "Body names **Flow → Open knowledge graph**, **Workspace health → Open full graph**, **Needs attention**, **Fix**/**Choose**, **Rebuild index**/**Rebuild** and \"if Flow Home is turned on\".",
+        "No old \"Link health\" wording remains."
+      ],
+      "exitCode": 0
+    },
+    "Turn on AI your way": {
+      "check": "npm run test:e2e -- 42-get-started-walkthrough",
+      "screenshot": "specs/238-walkthrough-rewrite/acceptance/walkthrough-rewrite/turn-on-ai-your-way.png",
+      "sha256": "cffa51691a5d82344eeb1096610ddbd23e04ecdac5af04553df929e41be0b1c7",
+      "change": "Rewritten AI step: Settings → AI (Beta), Local IDE agent / Ollama-compatible endpoint, off by default, Ask AI in place vs Keep/Revert review",
+      "surface": "src/features/home/flowHome.ts` `media/walkthrough/ai.md` `package.nls.json",
+      "surfaceHashes": {
+        "src/features/home/flowHome.ts": "264421be34d049b05c7e07fa9e3406251c618eda620ad8121ecc40305e2b84db"
+      },
+      "required": [
+        "VS Code Walkthrough shows step title \"Turn on AI, your way\".",
+        "Body names **Settings → AI (Beta)**, **Local IDE agent** and **Ollama-compatible endpoint**, and states AI is off until a connection is chosen.",
+        "Body states Ask AI replaces the selected text in place and can be undone, while agent edits offer **Keep** or **Revert**.",
+        "No \"You review every change before it lands\" claim remains."
+      ],
+      "exitCode": 0
+    }
+  }
+}
