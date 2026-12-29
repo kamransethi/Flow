@@ -17,14 +17,18 @@ const guards = createRequire(__filename)(
   STAMP_FILE: string;
   MIN_CANVAS_FILES: number;
   isRequireMode(env: Record<string, string>, argv: string[]): boolean;
+  isSkipMode(env: Record<string, string>): boolean;
   resolveCanvasSource(opts: {
     root: string;
+    mainRoot?: string;
     env: Record<string, string>;
     homedir: string;
     existsSync: (p: string) => boolean;
   }): string;
   evaluateCanvasBuild(opts: {
     requireMode: boolean;
+    skipMode?: boolean;
+    hasExistingBundle?: boolean;
     hasCheckout: boolean;
     hasVite: boolean;
     head: string | null;
@@ -158,7 +162,39 @@ describe("require-mode build decision", () => {
     );
   });
 
-  it("skips in dev and fails in require mode when the checkout is missing", () => {
+  it("resolves the main checkout fetch and sibling checkouts for worktrees (spec 252)", () => {
+    const mainFetch = path.join("/repo", "tmp", "ofk-canvas-src");
+    expect(
+      guards.resolveCanvasSource({
+        root: "/repo/.opencode/worktrees/lane",
+        mainRoot: "/repo",
+        env: {},
+        homedir: "/home/me",
+        existsSync: (p) => p === mainFetch,
+      }),
+    ).toBe(mainFetch);
+    const sibling = path.join("/srv", "openflowkit");
+    expect(
+      guards.resolveCanvasSource({
+        root: "/srv/Flow",
+        mainRoot: "/srv/Flow",
+        env: {},
+        homedir: "/home/me",
+        existsSync: (p) => p === sibling,
+      }),
+    ).toBe(sibling);
+    // The checkout's own fetch wins over a sibling checkout.
+    expect(
+      guards.resolveCanvasSource({
+        root: "/srv/Flow",
+        env: {},
+        homedir: "/home/me",
+        existsSync: () => true,
+      }),
+    ).toBe(path.join("/srv/Flow", "tmp", "ofk-canvas-src"));
+  });
+
+  it("fails in dev and require mode when the checkout is missing and no bundle exists (spec 252)", () => {
     const args = {
       hasCheckout: false,
       hasVite: false,
@@ -167,15 +203,48 @@ describe("require-mode build decision", () => {
       src: "/src/ofk",
     };
     const dev = guards.evaluateCanvasBuild({ ...args, requireMode: false });
-    expect(dev.status).toBe("skip");
+    expect(dev.status).toBe("error");
     expect(dev.message).toContain("source not found");
+    expect(dev.message).toContain("fetch:ofk-canvas");
+    expect(dev.message).toContain("FLOW_SKIP_OFK_CANVAS=1");
     const required = guards.evaluateCanvasBuild({ ...args, requireMode: true });
     expect(required.status).toBe("error");
     expect(required.message).toContain("fetch:ofk-canvas");
     expect(required.message).toContain("OPENFLOWKIT_SRC");
   });
 
-  it("skips in dev and fails in require mode when node_modules/vite is missing", () => {
+  it("skips in dev only with an existing bundle or the explicit skip opt-out (spec 252)", () => {
+    const args = {
+      hasCheckout: false,
+      hasVite: false,
+      head: null,
+      lockCommit: LOCK.commit,
+      src: "/src/ofk",
+      requireMode: false,
+    };
+    const stale = guards.evaluateCanvasBuild({
+      ...args,
+      hasExistingBundle: true,
+    });
+    expect(stale.status).toBe("skip");
+    expect(stale.message).toContain("may be stale");
+    const skipped = guards.evaluateCanvasBuild({ ...args, skipMode: true });
+    expect(skipped.status).toBe("skip");
+    expect(skipped.message).toContain("FLOW_SKIP_OFK_CANVAS=1");
+    // The opt-out never weakens require mode.
+    expect(
+      guards.evaluateCanvasBuild({
+        ...args,
+        requireMode: true,
+        skipMode: true,
+        hasExistingBundle: true,
+      }).status,
+    ).toBe("error");
+    expect(guards.isSkipMode({ FLOW_SKIP_OFK_CANVAS: "1" })).toBe(true);
+    expect(guards.isSkipMode({})).toBe(false);
+  });
+
+  it("fails in dev and require mode when node_modules/vite is missing and no bundle exists", () => {
     const args = {
       hasCheckout: true,
       hasVite: false,
@@ -185,6 +254,13 @@ describe("require-mode build decision", () => {
     };
     expect(
       guards.evaluateCanvasBuild({ ...args, requireMode: false }).status,
+    ).toBe("error");
+    expect(
+      guards.evaluateCanvasBuild({
+        ...args,
+        requireMode: false,
+        hasExistingBundle: true,
+      }).status,
     ).toBe("skip");
     const required = guards.evaluateCanvasBuild({ ...args, requireMode: true });
     expect(required.status).toBe("error");
@@ -493,12 +569,17 @@ describe("build script CLI require mode", () => {
   const script = path.join(ROOT, "scripts/build-ofk-canvas.js");
   const envBase = { ...process.env };
   delete envBase.FLOW_REQUIRE_OFK_CANVAS;
+  delete envBase.FLOW_SKIP_OFK_CANVAS;
 
-  it("skips with exit 0 in dev mode and fails in require mode when source is missing", () => {
+  it("skips with exit 0 only on the explicit opt-out and fails in require mode when source is missing", () => {
     const missing = path.join(tmpDir(), "no-such-checkout");
     const dev = spawnSync(process.execPath, [script], {
       encoding: "utf8",
-      env: { ...envBase, OPENFLOWKIT_SRC: missing },
+      env: {
+        ...envBase,
+        OPENFLOWKIT_SRC: missing,
+        FLOW_SKIP_OFK_CANVAS: "1",
+      },
     });
     expect(dev.status).toBe(0);
     expect(dev.stdout).toContain("skipping");

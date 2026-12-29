@@ -41,6 +41,20 @@
         "src/__tests__/playwright/graph-bloom-layout.spec.ts",
         "src/__tests__/webview/graph/graph2dLabels.test.ts"
       ]
+    },
+    {
+      "id": "2026-12-29-ofk-canvas-dev-build",
+      "date": "2026-12-29",
+      "spec": "specs/252-ofk-canvas-dev-build-fix/spec.md",
+      "fixLane": "ofk-canvas-dev-build-fix",
+      "summary": "Mac hand-test: OFK canvas 'not available in this build' and slash /canvas opened a JSON error, although the RC VSIX contained the canvas and passed clean-profile direct-open. The RC was never installed in the real profile; the hand-test ran the dev-host build, whose build:debug silently skipped the canvas (no OFK checkout on the Mac), and slash created a 0-byte .openflow.json that fell back to the JSON editor.",
+      "classification": "default-state",
+      "status": "covered",
+      "regressionTests": [
+        "src/__tests__/architecture/ofkCanvasGuards.test.ts",
+        "src/__tests__/editor/openflowCanvasProvider.test.ts",
+        "src/__tests__/editor/handlers/openflowCanvasCreateHandler.test.ts"
+      ]
     }
   ]
 }

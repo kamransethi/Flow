@@ -26,6 +26,7 @@
 - The Get started walkthrough is rewritten in plain English and matched to the current editor, Flow Home, knowledge-graph and AI settings labels.
 
 ### Fixed
+- OpenFlowKit canvas in dev builds: `build:debug` (the F5 preLaunchTask) no longer silently skips the canvas when the pinned OpenFlowKit checkout is missing — it fails with the exact fix (`npm run fetch:ofk-canvas`), unless a bundle already exists or `FLOW_SKIP_OFK_CANVAS=1` opts out; source resolution also finds the canonical clone's fetched checkout and a sibling `openflowkit` checkout, so worktree builds include the real canvas. Slash `/canvas` and **Flow: New OpenFlowKit Canvas** now refuse cleanly (nothing created or inserted, actionable warning) in a build without the bundle, and a new canvas file contains a valid empty OpenFlowKit document instead of 0 bytes that opened as a JSON error (spec 252).
 
 - Review comments now save the first author entered in the composer to `flow.review.commentAuthor` (Global) and prefill later composers; editing another comment or typing a different author never overwrites it, and a failed save shows a status notice while the comment still inserts.
 - Review comments render as a warm highlight card (dashed amber border, comment icon, initials chip, foreground text) and an inline highlight pill with icon + author + comment text (long text truncated with an ellipsis, full text in the tooltip and accessible name), with no 3px alert bar or literal `%%` decorations, distinct from NOTE and WARNING alerts in light and dark themes; presentation/print still hide them.

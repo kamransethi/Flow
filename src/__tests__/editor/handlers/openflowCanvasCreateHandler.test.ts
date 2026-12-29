@@ -8,6 +8,10 @@ import type { HostPluginContext } from "../../../editor/hostPlugin";
 import type { MessageRouter } from "../../../editor/messageRouter";
 import { MessageType } from "../../../shared/messageTypes";
 import {
+  OPENFLOW_CANVAS_UNAVAILABLE,
+  registerOpenflowCanvasEditor,
+} from "../../../editor/openflowCanvasProvider";
+import {
   buildTestContext,
   makeRouter,
 } from "../../helpers/testProviderContext";
@@ -18,6 +22,7 @@ const executeCommand = vscode.commands.executeCommand as jest.Mock;
 const fs = vscode.workspace.fs as unknown as {
   stat: jest.Mock;
   writeFile: jest.Mock;
+  readFile: jest.Mock;
 };
 
 const NOTE = "/notes/Team Handbook.md";
@@ -49,6 +54,14 @@ beforeEach(() => {
   executeCommand.mockResolvedValue(undefined);
   showWarningMessage.mockResolvedValue(undefined);
   fs.writeFile.mockResolvedValue(undefined);
+  // Bundle present by default: the provider reads dist/ofk-canvas/index.html.
+  fs.readFile.mockResolvedValue(new TextEncoder().encode("<html></html>"));
+  (
+    vscode.window as unknown as { registerCustomEditorProvider: jest.Mock }
+  ).registerCustomEditorProvider = jest.fn(() => ({ dispose: jest.fn() }));
+  registerOpenflowCanvasEditor({
+    extensionUri: vscode.Uri.file("/ext"),
+  } as unknown as vscode.ExtensionContext);
   statExists([]);
 });
 
@@ -62,7 +75,7 @@ describe("openflowCanvasCreateHandler", () => {
     expect(router.handlers.has(MessageType.CREATE_OPENFLOW_CANVAS)).toBe(true);
   });
 
-  it("prompts, creates an empty canvas beside the note, replies and opens the canvas", async () => {
+  it("prompts, creates a valid-JSON canvas beside the note, replies and opens the canvas", async () => {
     showInputBox.mockResolvedValue("diagram");
     const ctx = ctxFor();
 
@@ -75,7 +88,15 @@ describe("openflowCanvasCreateHandler", () => {
       expect.objectContaining({ fsPath: "/notes/diagram.openflow.json" }),
       expect.any(Uint8Array),
     );
-    expect((fs.writeFile.mock.calls[0][1] as Uint8Array).length).toBe(0);
+    const written = new TextDecoder().decode(
+      fs.writeFile.mock.calls[0][1] as Uint8Array,
+    );
+    expect(written.length).toBeGreaterThan(0);
+    expect(JSON.parse(written)).toMatchObject({
+      format: "openflowkit.scene",
+      schemaVersion: 1,
+      name: "diagram",
+    });
     expect(ctx.sent).toEqual([
       {
         type: MessageType.OPENFLOW_CANVAS_CREATED,
@@ -228,6 +249,21 @@ describe("openflowCanvasCreateHandler", () => {
     expect(ctx.sent).toHaveLength(1);
     expect(showWarningMessage).toHaveBeenCalledWith(
       "Could not create the OpenFlowKit canvas.",
+    );
+  });
+});
+
+describe("openflowCanvasCreateHandler without the bundle (spec 252)", () => {
+  it("warns actionably and creates, replies and opens nothing", async () => {
+    fs.readFile.mockRejectedValue(new Error("ENOENT index.html"));
+    const ctx = ctxFor();
+    await handleCreateOpenflowCanvas(message("r-missing"), ctx);
+    expect(showInputBox).not.toHaveBeenCalled();
+    expect(fs.writeFile).not.toHaveBeenCalled();
+    expect(ctx.sent).toEqual([]);
+    expect(executeCommand).not.toHaveBeenCalled();
+    expect(showWarningMessage).toHaveBeenCalledWith(
+      OPENFLOW_CANVAS_UNAVAILABLE,
     );
   });
 });
