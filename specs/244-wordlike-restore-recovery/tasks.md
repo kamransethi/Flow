@@ -18,4 +18,4 @@
 ## Phase 3: Verification
 
 - [x] T008 Write/upgrade focused tests for restore/undo, recovery classifications, real-git recovery and UI, run them with lint and build; record results and handoff (FR-001, FR-002, FR-003, FR-004, AC-001, AC-002, AC-003, AC-004)
-- [x] T009 Flow-review, fix High/Medium findings, re-review, run full gate and finish (spec 244)
+- [x] T009 Flow-review, fix High/Medium findings, re-review, run full gate and finish (FR-001, FR-002, FR-003, FR-004, spec 244)
