@@ -10,7 +10,7 @@
  * gh-pages. Mirrors what .github/workflows/release-docs.yml does in CI.
  */
 
-import { execSync } from 'child_process';
+import { execFileSync, execSync } from 'child_process';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -34,9 +34,11 @@ fs.rmSync(DOWNLOADS_DIR, { recursive: true, force: true });
 fs.mkdirSync(DOWNLOADS_DIR, { recursive: true });
 
 try {
-  run(
-    `gh release download ${tag ? `"${tag}"` : ''} --pattern '*.vsix' --dir ${DOWNLOADS_DIR}`,
-  );
+  const args = ['release', 'download'];
+  if (tag) args.push(tag);
+  args.push('--pattern', '*.vsix', '--dir', DOWNLOADS_DIR);
+  console.log(`> gh ${args.join(' ')}`);
+  execFileSync('gh', args, { stdio: 'inherit', cwd: ROOT });
 
   // Also drop a version-independent copy. install.sh / install.ps1 always fetch this
   // exact filename, so they never need to change when a new version ships — only this

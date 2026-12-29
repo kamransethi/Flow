@@ -103,7 +103,7 @@ const CRITICAL_FEATURES = {
   // ADR 0022: the headless CLI bundle, run directly or published as flow-md-cli.
   cliJs: {
     file: 'dist/cli/flow.cjs',
-    required: ['Obsidian-style', 'cli-storage'],
+    required: ['Workflow recipes', 'cli-storage'],
   },
 };
 
