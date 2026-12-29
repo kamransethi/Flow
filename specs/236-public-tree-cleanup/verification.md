@@ -89,11 +89,12 @@ spec, tasks.
 ## Guards and focused tests
 
 - `src/__tests__/architecture/copyGuards.test.ts` added a tracked-tree scan:
-  `git ls-files -z`, text extensions only, binary/lockfile skips, explicit
-  allowlist (`LICENSE.md` AGPL text, spreadsheet PMT description, third-party
-  model vocabulary), both banned patterns split in source, and a temporary
-  fixture test proving it catches a violation (and skips a binary). GitHub
-  Actions/gate runtime: single-file Jest 1.7 s (wall + npx startup 3.2 s).
+  `git ls-files -z`, all non-binary text files (binary-extension skip plus
+  NUL-byte sniff), lockfile/allowlist skips, explicit allowlist (`LICENSE.md`
+  AGPL text, spreadsheet PMT description, third-party model vocabulary), both
+  banned patterns split in source, and a temporary fixture test proving it
+  catches a violating `.ts`, `.md` and extensionless text file while skipping
+  binaries. Gate runtime: single-file Jest 1.7 s (wall + npx startup 3.2 s).
 - `listingManifest.test.ts` reworked its README hype regex to build the
   employer-name fragment pattern at runtime.
 - Focused Jest: 5 suites / 40 tests passed (`documentIdentity`,

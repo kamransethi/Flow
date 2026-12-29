@@ -27,7 +27,7 @@ rewrite history — permanent removal").
 3. **Fresh mirror rewrite**: clone `--mirror` into scratch; use
    `git filter-repo` (installed via pip because absent; no global npm).
    - `--invert-paths` with the exact brief-1B deleted paths (including the
-     whole `specs/216-docs-site-open-source/` folder) removes them from all
+     whole `specs/216-docs-site-open-source/` folder) removes them from all <!-- lint-docs-ignore -->
      history and refs (`develop`, `gh-pages`, tags).
    - `--replace-text` with a private replacements file (phrase-level only) and
      `--replace-message` scrub remaining copy in blobs and commit messages.

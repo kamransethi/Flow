@@ -59,7 +59,7 @@ The public repository contains employer-named internal analysis/spec records and
 
 ## Acceptance criteria
 
-- **AC-001** (FR-001): Deleted paths are absent at final HEAD; `git grep` for their paths returns nothing and `lint:docs`/`lint:specs`/`lint:acceptance` are clean.
+- **AC-001** (FR-001): Deleted paths are absent at final HEAD; `git grep` for their paths returns nothing outside this spec's removal record and `lint:docs`/`lint:specs`/`lint:acceptance` are clean.
 - **AC-002** (FR-002): Neutral copy is present in tests, theme harness/mockup, 208 files and both presentation-skill copies; Playwright themes run and `acceptance:verify` for 001 and 208 pass with fresh evidence/screenshots.
 - **AC-003** (FR-003): `copyGuards.test.ts` scans tracked text quickly inside Jest, fails on a temporary fixture containing a banned term and passes on the tree; `listingManifest.test.ts` passes with fragment-built regex.
 - **AC-004** (FR-004): Backup clones and contains all refs; rewritten mirror has zero unjustified employer-term hits and only allowed generic hits across all refs/messages; remote refs/tags match the rewritten mirror; fresh-clone verification is clean; mapping and residuals are recorded.

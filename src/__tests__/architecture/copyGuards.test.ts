@@ -53,16 +53,9 @@ const ALLOWED = new Map<string, string>([
 const SKIPPED = new Set(["package-lock.json"]);
 const BINARY =
   /\.(png|jpe?g|gif|webp|ico|woff2?|ttf|otf|onnx|wasm|vsix|zip|mp4|webm|pdf|docx|xlsx|pptx)$/i;
-const TEXT =
-  /\.(md|markdown|txt|json|jsonc|ts|tsx|js|mjs|cjs|mts|css|html|htm|vue|yml|yaml|xml|svg|toml|sh|ps1|py|bat|cmd|tsv|bpmn|dmn|form|excalidraw|ofk|registry|csv|ironcalc|gitattributes|gitignore|gitkeep|ignore|vscodeignore)$/i;
 
 function shouldScan(rel: string): boolean {
-  if (SKIPPED.has(rel) || ALLOWED.has(rel)) return false;
-  if (BINARY.test(rel)) return false;
-  if (TEXT.test(rel)) return true;
-  return (
-    rel === "harness/githooks/pre-commit" || rel === "harness/githooks/pre-push"
-  );
+  return !SKIPPED.has(rel) && !ALLOWED.has(rel) && !BINARY.test(rel);
 }
 
 function scanFiles(base: string, paths: string[]): string[] {
@@ -71,7 +64,9 @@ function scanFiles(base: string, paths: string[]): string[] {
     if (!shouldScan(rel)) continue;
     const abs = path.join(base, rel);
     if (!fs.existsSync(abs)) continue;
-    if (BANNED.test(fs.readFileSync(abs, "utf8"))) hits.push(rel);
+    const bytes = fs.readFileSync(abs);
+    if (bytes.includes(0)) continue;
+    if (BANNED.test(bytes.toString("utf8"))) hits.push(rel);
   }
   return hits;
 }
@@ -109,11 +104,15 @@ describe("copy guards", () => {
         path.join(dir, "bad2.md"),
         "Old " + "R" + "B" + "C" + " notes\n",
       );
+      fs.writeFileSync(
+        path.join(dir, "bad"),
+        "Old " + "pay" + "ments" + " notes\n",
+      );
       fs.writeFileSync(path.join(dir, "image.png"), "ignored");
-      expect(scanFiles(dir, ["bad.ts", "bad2.md", "image.png"])).toEqual([
-        "bad.ts",
-        "bad2.md",
-      ]);
+      fs.writeFileSync(path.join(dir, "data.bin"), Buffer.from([0, 1, 2]));
+      expect(
+        scanFiles(dir, ["bad.ts", "bad2.md", "bad", "image.png", "data.bin"]),
+      ).toEqual(["bad.ts", "bad2.md", "bad"]);
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
     }

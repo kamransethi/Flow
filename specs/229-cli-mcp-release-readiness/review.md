@@ -8,7 +8,7 @@
   fc17038..5deee3f`, spec/plan, `cliInstall` trust boundary, CLI program/
   help/parse/version/mcp, review-comments query, build script, budgets,
   tests and docs/checklist.
-- **Files inspected**: `specs/229-cli-mcp-release-readiness/{spec,plan,audit,release-checklist}.md`,
+- **Files inspected**: `specs/229-cli-mcp-release-readiness/{spec,plan,audit}.md`,
   `src/services/cliInstall.ts`, `src/cli/{version,didYouMean,parseArgs,program,help,mcp}.ts`,
   `src/core/graph/queries/reviewComments.ts`, `scripts/build-cli.js`,
   `scripts/lib/bundleBudgets.js`, `docs/adr/0037-cli-path-and-mcp.md`,
