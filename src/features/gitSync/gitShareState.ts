@@ -1,6 +1,6 @@
 /**
  * Pure git-share types, parsing and per-repo memory for the Flow Home Share
- * card (spec 237) and restore/recovery (spec 242). No VS Code API and no
+ * card (spec 237) and restore/recovery (spec 244). No VS Code API and no
  * subprocess here.
  */
 

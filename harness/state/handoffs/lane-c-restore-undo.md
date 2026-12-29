@@ -1,10 +1,10 @@
-# 2026-12-29 — Lane C restore/undo and no-terminal recovery (spec 242)
+# 2026-12-29 — Lane C restore/undo and no-terminal recovery (spec 244)
 
-Completed the two approved gaps in `specs/242-wordlike-restore-recovery`: restore a past version from the Properties History list (last 10 commits) as a new working change with a safety snapshot and Undo toast, plus Undo last share on the Share card (safe one-tap reverting change; unsafe plain explanation + Restore a past version), and plain no-terminal recovery plans/actions for every Save & share / Get latest failure and blocked state. Lane C finishes serial: not merged, not finished, nothing published.
+Completed the two approved gaps in `specs/244-wordlike-restore-recovery`: restore a past version from the Properties History list (last 10 commits) as a new working change with a safety snapshot and Undo toast, plus Undo last share on the Share card (safe one-tap reverting change; unsafe plain explanation + Restore a past version), and plain no-terminal recovery plans/actions for every Save & share / Get latest failure and blocked state. Lane C finishes serial: not merged, not finished, nothing published.
 
 ## Commits (branch `lane-c/restore-undo`)
 
-- `f361b76` spec(242): wordlike restore/undo and no-terminal recovery (spec, plan, tasks, checklist; provisional number 242)
+- `f361b76` spec(242): wordlike restore/undo and no-terminal recovery (spec, plan, tasks, checklist; provisional 242, renumbered to 244 at finish)
 - `2f696ab` feat(gitSync): restore versions, undo share and plain recovery plans (host services, pure recovery/copy, payloads/message, handler, host tests)
 - `c148ce5` feat(home): restore button and undo/recovery share UI (inspector history restore, Share card recovery + undo, CSS, webview tests, re-verified acceptance evidence for 181/237/238)
 - final docs/handoff commit on top of `c148ce5`.
@@ -26,7 +26,7 @@ Completed the two approved gaps in `specs/242-wordlike-restore-recovery`: restor
 
 ## Decisions / residuals
 
-- Routine decisions recorded in `specs/242-wordlike-restore-recovery/spec.md § Decisions` (restore/undo create working changes only; blob snapshots; undo-safe rules; retry/keep both/park semantics; unchanged stash name; provisional spec number 242).
+- Routine decisions recorded in `specs/244-wordlike-restore-recovery/spec.md § Decisions` (restore/undo create working changes only; blob snapshots; undo-safe rules; retry/keep both/park semantics; unchanged stash name; provisional 242 renumbered to 244 at finish).
 - Safety snapshot for undo share is reachable via the Undo toast after Undo last share; snapshot refs are repo objects under `refs/flow/safety/`.
 - Restore/undo do not rewrite history or force; no new Git menu, no drafts/branches UI, no PR/publish.
 - Legacy editor "Save to Git" failure copy was made plain for the stale-update case; one existing realgit expectation updated accordingly.
@@ -34,6 +34,6 @@ Completed the two approved gaps in `specs/242-wordlike-restore-recovery`: restor
 
 ## Exact next step for finish-token holder
 
-1. Check `specs/242-wordlike-restore-recovery/spec.md` number against other lanes; renumber the folder/spec if another lane took 242.
+1. Spec 242 was taken by diagram-tools; renumbered to `specs/244-wordlike-restore-recovery` at finish.
 2. From this worktree run `npm run gate` on HEAD (expects visual level because `src/webview/`/`src/shared/` changed); if green, set spec status to `Implemented (2026-12-29)` and commit that status update (or accept In validation if finish flow sets it), then run `npm run feature:finish` for this branch. Do not force-push; do not publish.
 3. If gate reveals unrelated flake, rerun the failing level; do not force a finish with a red gate.

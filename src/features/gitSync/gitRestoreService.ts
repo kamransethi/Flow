@@ -1,6 +1,6 @@
 /**
  * Restore a past version and undo the last share as new working changes
- * (spec 242). Never rewrites history and never forces. Every action records a
+ * (spec 244). Never rewrites history and never forces. Every action records a
  * safety snapshot first so the action itself can be undone.
  */
 

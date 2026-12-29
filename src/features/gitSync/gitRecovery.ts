@@ -1,6 +1,6 @@
 /**
  * Pure recovery plans and plain copy for restore/undo and failed sharing
- * (spec 242). No VS Code API, no subprocess and no Git vocabulary: these
+ * (spec 244). No VS Code API, no subprocess and no Git vocabulary: these
  * strings are shown to product people on the Share card and in Properties.
  */
 

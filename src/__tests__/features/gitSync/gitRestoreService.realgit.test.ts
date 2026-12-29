@@ -1,6 +1,6 @@
 /**
  * Real-git tests for restore version, undo last share, safety snapshot and
- * history showing the restore as a new version (spec 242).
+ * history showing the restore as a new version (spec 244).
  */
 
 import * as fs from "fs";

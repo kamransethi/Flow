@@ -1,6 +1,6 @@
 /** @jest-environment node */
 /**
- * Copy guard for spec 242: restore, undo and recovery copy must not contain
+ * Copy guard for spec 244: restore, undo and recovery copy must not contain
  * terminal instructions or Git vocabulary. Also fails on injected violations
  * and checks the source modules carry no banned surface strings.
  */

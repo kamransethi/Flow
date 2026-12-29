@@ -1,6 +1,6 @@
 # Feature Specification: wordlike-restore-recovery
 
-**Spec**: `242-wordlike-restore-recovery` (provisional number; renumber at finish if another lane took 242)
+**Spec**: `244-wordlike-restore-recovery` (renumbered from provisional 242 at finish)
 **Mockup**: `(manual)`
 **Created**: 2026-12-29
 **Status**: In validation (focused tests, lint:all and build green; full gate pending finish holder)
@@ -67,7 +67,7 @@ Flow Home v0 makes sharing a note feel like Word/Confluence, but read-only file 
 - Stash recovery uses the existing `git-sync-temp-stash` entry; no new stash names.
 - "Undo last share" on unsafe state shows explanation in the Share card footer area and the existing History action is labelled "Restore a past version" there.
 - Ask-for-help opens a plain notification pointing at the Flow log, no terminal or Git command text.
-- Spec number 242 is provisional; renumber at finish if another lane collides.
+- Renumbered from provisional spec 242 to 244 at finish because another lane took 242.
 
 ## Acceptance criteria
 
@@ -94,7 +94,7 @@ Flow Home v0 makes sharing a note feel like Word/Confluence, but read-only file 
 
 | File | Role |
 | --- | --- |
-| `specs/242-wordlike-restore-recovery/*` | Spec, plan, tasks, checklist (provisional number) |
+| `specs/244-wordlike-restore-recovery/*` | Spec, plan, tasks, checklist |
 | `src/features/gitSync/gitRecovery.ts` | Pure recovery kinds, classifier and plain plans |
 | `src/features/gitSync/gitShareState.ts` | Per-repo recovery + safety snapshot memory, detached parsing |
 | `src/features/gitSync/gitRestoreService.ts` | Restore version, undo share, safety snapshot and undo |

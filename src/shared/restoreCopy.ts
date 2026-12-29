@@ -1,6 +1,6 @@
 /**
  * Plain user-facing copy for restoring a past version and undoing the last
- * share (spec 242). Shared by host actions and the webview so the wording and
+ * share (spec 244). Shared by host actions and the webview so the wording and
  * the copy guard stay in one place; no Git or terminal vocabulary.
  */
 

@@ -1,5 +1,5 @@
 /**
- * Real-git tests for no-terminal recovery states (spec 242): leftover update
+ * Real-git tests for no-terminal recovery states (spec 244): leftover update
  * abort/continue, failed local-change restore retry/keep both/park, and a
  * rejected share recovered inside Flow.
  */

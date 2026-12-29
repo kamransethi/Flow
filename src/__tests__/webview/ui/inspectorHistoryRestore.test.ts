@@ -1,7 +1,7 @@
 /**
  * @jest-environment jsdom
  *
- * Properties History "Restore this version" (spec 242): each past version has
+ * Properties History "Restore this version" (spec 244): each past version has
  * the restore button and it reports the commit hash to the editor host.
  */
 

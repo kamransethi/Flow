@@ -1,5 +1,5 @@
 /**
- * Apply a plain Share recovery choice inside Flow (spec 242): finish or put
+ * Apply a plain Share recovery choice inside Flow (spec 244): finish or put
  * back an unfinished team update, retry or park saved local changes, retry the
  * failed share, or dismiss. No terminal or Git instructions reach the surface.
  */
