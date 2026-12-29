@@ -130,7 +130,7 @@ const snapshotByRepo = new Map<string, RestoreSnapshot>();
 /** Pre-action file contents kept reachable by refs so the action can be undone. */
 export interface RestoreSnapshot {
   label: string;
-  files: { filePath: string; blob: string }[];
+  files: { filePath: string; blob: string; existed: boolean }[];
 }
 
 export function setShareRecovery(

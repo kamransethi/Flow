@@ -18,7 +18,10 @@ import {
   saveAndShareGitFiles,
 } from "../../../features/gitSync/gitShareService";
 import { RESTORE_UNDO_COPY } from "../../../shared/restoreCopy";
-import { resetShareStateForTests } from "../../../features/gitSync/gitShareState";
+import {
+  getRestoreSnapshot,
+  resetShareStateForTests,
+} from "../../../features/gitSync/gitShareState";
 
 const WEBSITE = "Website Redesign.md";
 
@@ -169,6 +172,79 @@ describe("restore a past version", () => {
     );
     expect(missing.restored).toBe(false);
     expect(fs.readFileSync(file, "utf-8")).toContain("yesterday version");
+
+    const bad = await restoreFileVersion(file, "--output=/tmp/escape");
+    expect(bad.restored).toBe(false);
+  });
+
+  it("snapshots unsaved open-editor content before restoring", async () => {
+    const oldHash = historyHashes(cloneA)[1];
+    const file = path.join(cloneA, WEBSITE);
+    const unsaved = "# Website Redesign\n\nunsaved draft\n";
+    const workspace = vscode.workspace as unknown as {
+      textDocuments: readonly vscode.TextDocument[];
+    };
+    const original = workspace.textDocuments;
+    workspace.textDocuments = [
+      {
+        uri: vscode.Uri.file(file),
+        getText: () => unsaved,
+        isDirty: true,
+        save: jest.fn(async () => true),
+        positionAt: (offset: number) => ({ line: 0, character: offset }),
+      } as unknown as vscode.TextDocument,
+    ];
+    try {
+      const result = await restoreFileVersion(file, oldHash);
+      expect(result.restored).toBe(true);
+      expect(fs.readFileSync(file, "utf-8")).toContain("yesterday version");
+      const undone = await undoLastRestore(cloneA);
+      expect(undone.restored).toBe(true);
+      expect(fs.readFileSync(file, "utf-8")).toBe(unsaved);
+    } finally {
+      workspace.textDocuments = original;
+    }
+  });
+
+  it("refuses undo when the safety snapshot blob is missing", async () => {
+    const oldHash = historyHashes(cloneA)[1];
+    const file = path.join(cloneA, WEBSITE);
+    await restoreFileVersion(file, oldHash);
+    const snapshot = getRestoreSnapshot(cloneA);
+    expect(snapshot).toBeDefined();
+    snapshot!.files[0].blob = "0000000000000000000000000000000000000000";
+    const undone = await undoLastRestore(cloneA);
+    expect(undone.restored).toBe(false);
+    expect(undone.message).toBe(RESTORE_UNDO_COPY.restoreFailed);
+    expect(fs.readFileSync(file, "utf-8")).toContain("yesterday version");
+  });
+
+  it("does not overwrite disk with a stale buffer when buffer update fails", async () => {
+    const oldHash = historyHashes(cloneA)[1];
+    const file = path.join(cloneA, WEBSITE);
+    const workspace = vscode.workspace as unknown as {
+      textDocuments: readonly vscode.TextDocument[];
+    };
+    const original = workspace.textDocuments;
+    workspace.textDocuments = [
+      {
+        uri: vscode.Uri.file(file),
+        getText: () => "unsaved draft",
+        isDirty: true,
+        save: jest.fn(async () => true),
+        positionAt: (offset: number) => ({ line: 0, character: offset }),
+      } as unknown as vscode.TextDocument,
+    ];
+    jest
+      .spyOn(vscode.workspace, "applyEdit")
+      .mockRejectedValue(new Error("editor busy"));
+    try {
+      const result = await restoreFileVersion(file, oldHash);
+      expect(result.restored).toBe(false);
+      expect(fs.readFileSync(file, "utf-8")).toContain("today version");
+    } finally {
+      workspace.textDocuments = original;
+    }
   });
 });
 
@@ -255,5 +331,52 @@ describe("undo last share", () => {
     const result = await undoLastShare(cloneA);
     expect(result.undone).toBe(false);
     expect(result.message).toBe(RESTORE_UNDO_COPY.unsafeUndo.localPending);
+  });
+
+  it("treats an unsaved open editor buffer as pending local work", async () => {
+    const file = path.join(cloneA, WEBSITE);
+    const workspace = vscode.workspace as unknown as {
+      textDocuments: readonly vscode.TextDocument[];
+    };
+    const original = workspace.textDocuments;
+    workspace.textDocuments = [
+      {
+        uri: vscode.Uri.file(file),
+        getText: () => "unsaved draft",
+        isDirty: true,
+      } as unknown as vscode.TextDocument,
+    ];
+    try {
+      const info = await readGitShareInfo(cloneA);
+      expect(info.undoSafe).toBe(false);
+      expect(info.undoUnsafeReason).toBe(
+        RESTORE_UNDO_COPY.unsafeUndo.localPending,
+      );
+      const result = await undoLastShare(cloneA);
+      expect(result.undone).toBe(false);
+    } finally {
+      workspace.textDocuments = original;
+    }
+  });
+
+  it("undoes a first share and can undo that undo", async () => {
+    const firstRemote = path.join(root, "first-remote.git");
+    const firstClone = path.join(root, "first");
+    git(root, "init", "--bare", "-b", "main", firstRemote);
+    git(root, "clone", firstRemote, firstClone);
+    configure(firstClone);
+    write(firstClone, WEBSITE, "# Website Redesign\n\nfirst version\n");
+    git(firstClone, "add", ".");
+    git(firstClone, "commit", "-m", "First share");
+    git(firstClone, "push", "-u", "origin", "main");
+
+    const result = await undoLastShare(firstClone);
+    expect(result.undone).toBe(true);
+    expect(fs.existsSync(path.join(firstClone, WEBSITE))).toBe(false);
+    const undone = await undoLastRestore(firstClone);
+    expect(undone.restored).toBe(true);
+    expect(fs.readFileSync(path.join(firstClone, WEBSITE), "utf-8")).toContain(
+      "first version",
+    );
   });
 });

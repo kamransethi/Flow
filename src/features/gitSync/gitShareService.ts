@@ -167,11 +167,14 @@ export async function readGitShareInfo(
     recovery = null;
   }
   if (!recovery && rebasing) recovery = buildRecoveryPlan("rebase");
+  const dirtyDocuments = openDocumentsInRepo(repoRoot).filter(
+    (document) => document.isDirty === true,
+  ).length;
   const undoSafety = evaluateUndoShareSafety({
     healthy: state === "ok",
     conflict: parsed.conflict,
     detached: parsed.detached === true,
-    unsharedFiles: parsed.files.length,
+    unsharedFiles: parsed.files.length + dirtyDocuments,
     ahead: parsed.ahead,
     behind: parsed.behind,
     lastOwn,

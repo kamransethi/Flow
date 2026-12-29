@@ -167,6 +167,10 @@ const handleRestoreFileVersion: MessageHandler = async (message, ctx) => {
   const commitHash =
     typeof message.commitHash === "string" ? message.commitHash : "";
   if (!commitHash) return;
+  if (!/^[0-9a-f]{7,40}$/i.test(commitHash)) {
+    void showWarningWithActions(RESTORE_UNDO_COPY.emptyVersion);
+    return;
+  }
   const result = await restoreFileVersion(filePath, commitHash);
   if (!result.restored) {
     void showWarningWithActions(result.message);

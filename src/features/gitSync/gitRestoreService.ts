@@ -46,28 +46,32 @@ async function writeFileContent(
   filePath: string,
   content: string,
 ): Promise<void> {
-  fs.mkdirSync(path.dirname(filePath), { recursive: true });
-  fs.writeFileSync(filePath, content, "utf8");
   const document = findOpenDocument(filePath);
-  if (!document) return;
-  if (document.getText() !== content) {
+  if (document && document.getText() !== content) {
     const fullRange = new vscode.Range(
       document.positionAt(0),
       document.positionAt(document.getText().length),
     );
     const edit = new vscode.WorkspaceEdit();
     edit.replace(document.uri, fullRange, content);
-    try {
-      await vscode.workspace.applyEdit(edit);
-    } catch {
-      // Disk already has the content; reopening the editor reads it fresh.
-    }
+    // Update the buffer before disk: a failed edit must not let save write a
+    // stale buffer over the new disk content.
+    await vscode.workspace.applyEdit(edit);
   }
+  fs.mkdirSync(path.dirname(filePath), { recursive: true });
+  fs.writeFileSync(filePath, content, "utf8");
+  if (!document) return;
   try {
     await document.save();
   } catch {
     // Saving is best effort; the file on disk is already current.
   }
+}
+
+function currentFileContent(filePath: string): string {
+  const document = findOpenDocument(filePath);
+  if (document) return document.getText();
+  return fs.existsSync(filePath) ? fs.readFileSync(filePath, "utf8") : "";
 }
 
 async function hashBlob(repoRoot: string, content: string): Promise<string> {
@@ -94,21 +98,17 @@ async function recordSafetySnapshot(
   const files: RestoreSnapshot["files"] = [];
   for (let i = 0; i < filePaths.length; i += 1) {
     const absolute = path.resolve(filePaths[i]);
-    const content = fs.existsSync(absolute)
-      ? fs.readFileSync(absolute, "utf8")
-      : "";
+    const document = findOpenDocument(absolute);
+    const existed = !!document || fs.existsSync(absolute);
+    const content = currentFileContent(absolute);
     const blob = await hashBlob(repoRoot, content);
-    if (blob) {
-      try {
-        await runGit(
-          ["update-ref", `refs/flow/safety/${stamp}-${i}`, blob],
-          repoRoot,
-        );
-      } catch {
-        // The blob is still referenced until the session ends; undo uses it.
-      }
-    }
-    files.push({ filePath: absolute, blob });
+    // The ref keeps the blob alive past the session; without it undo cannot
+    // be trusted, so fail the action before touching any file.
+    await runGit(
+      ["update-ref", `refs/flow/safety/${stamp}-${i}`, blob],
+      repoRoot,
+    );
+    files.push({ filePath: absolute, blob, existed });
   }
   const snapshot: RestoreSnapshot = { label, files };
   setRestoreSnapshot(repoRoot, snapshot);
@@ -143,6 +143,13 @@ export async function restoreFileVersion(
     };
   }
   try {
+    if (!/^[0-9a-f]{7,40}$/i.test(commitHash)) {
+      return {
+        restored: false,
+        message: RESTORE_UNDO_COPY.emptyVersion,
+        canUndo: false,
+      };
+    }
     const relPath = repoRelativePath(repoRoot, filePath);
     let content: string;
     try {
@@ -202,14 +209,27 @@ export async function undoLastRestore(
     };
   }
   try {
+    // Read every snapshot blob before touching files so a missing blob cannot
+    // erase content or leave a half-applied undo.
+    const contents: string[] = [];
     for (const file of snapshot.files) {
-      let content = "";
       try {
-        content = await runGit(["cat-file", "-p", file.blob], repoRoot);
+        contents.push(await runGit(["cat-file", "-p", file.blob], repoRoot));
       } catch {
-        content = "";
+        return {
+          restored: false,
+          message: RESTORE_UNDO_COPY.restoreFailed,
+          canUndo: false,
+        };
       }
-      await writeFileContent(file.filePath, content);
+    }
+    for (let i = 0; i < snapshot.files.length; i += 1) {
+      const file = snapshot.files[i];
+      if (!file.existed) {
+        fs.rmSync(file.filePath, { force: true });
+        continue;
+      }
+      await writeFileContent(file.filePath, contents[i]);
     }
     clearRestoreSnapshot(repoRoot);
     return {
@@ -274,7 +294,7 @@ export async function undoLastShare(
     }
     const changed = (
       await runGit(
-        ["diff-tree", "--no-commit-id", "--name-only", "-r", "HEAD"],
+        ["diff-tree", "--root", "--no-commit-id", "--name-only", "-r", "HEAD"],
         repoRoot,
       )
     )

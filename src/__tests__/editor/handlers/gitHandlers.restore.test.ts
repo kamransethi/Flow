@@ -95,12 +95,37 @@ describe("RESTORE_FILE_VERSION handler", () => {
 
     await router.dispatch(
       MessageType.RESTORE_FILE_VERSION,
-      { type: MessageType.RESTORE_FILE_VERSION, commitHash: "missing" },
+      { type: MessageType.RESTORE_FILE_VERSION, commitHash: "0000000" },
       context(),
     );
 
+    expect(restoreMock).toHaveBeenCalledWith(
+      "/workspace/Website Redesign.md",
+      "0000000",
+    );
     expect(warn).toHaveBeenCalledWith(RESTORE_UNDO_COPY.emptyVersion);
     expect(undoMock).not.toHaveBeenCalled();
+    jest.restoreAllMocks();
+  });
+
+  it("rejects an option-like commit hash before calling the restore service", async () => {
+    const warn = jest
+      .spyOn(vscode.window, "showWarningMessage")
+      .mockResolvedValue(undefined as never);
+    const router = makeRouter();
+    registerGitHandlers(router as never);
+
+    await router.dispatch(
+      MessageType.RESTORE_FILE_VERSION,
+      {
+        type: MessageType.RESTORE_FILE_VERSION,
+        commitHash: "--output=/tmp/escape",
+      },
+      context(),
+    );
+
+    expect(restoreMock).not.toHaveBeenCalled();
+    expect(warn).toHaveBeenCalledWith(RESTORE_UNDO_COPY.emptyVersion);
     jest.restoreAllMocks();
   });
 });

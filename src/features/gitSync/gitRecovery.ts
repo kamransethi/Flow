@@ -33,15 +33,18 @@ export const GIT_RECOVERY_KINDS: readonly GitRecoveryKind[] = [
   "other",
 ];
 
-export type GitRecoveryAction =
-  | "continueRebase"
-  | "abortRebase"
-  | "retryStash"
-  | "keepBoth"
-  | "parkStash"
-  | "retry"
-  | "askForHelp"
-  | "dismiss";
+export const GIT_RECOVERY_ACTIONS = [
+  "continueRebase",
+  "abortRebase",
+  "retryStash",
+  "keepBoth",
+  "parkStash",
+  "retry",
+  "askForHelp",
+  "dismiss",
+] as const;
+
+export type GitRecoveryAction = (typeof GIT_RECOVERY_ACTIONS)[number];
 
 export interface GitRecoveryChoice {
   action: GitRecoveryAction;

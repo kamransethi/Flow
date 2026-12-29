@@ -26,6 +26,7 @@ import {
   showWarningWithActions,
 } from "../notifications";
 import {
+  GIT_RECOVERY_ACTIONS,
   RESTORE_UNDO_COPY,
   type GitRecoveryAction,
 } from "../gitSync/gitRecovery";
@@ -123,7 +124,12 @@ export async function runShareResolve(): Promise<void> {
 }
 
 export async function runShareRecovery(action: unknown): Promise<void> {
-  if (typeof action !== "string" || !action) return;
+  if (
+    typeof action !== "string" ||
+    !(GIT_RECOVERY_ACTIONS as readonly string[]).includes(action)
+  ) {
+    return;
+  }
   const root = currentWorkspacePath();
   if (!root) return;
   const result = await runGitRecovery(root, action as GitRecoveryAction);
