@@ -3,7 +3,7 @@
 **Spec**: `248-flow-doctor`
 **Mockup**: `(manual)`
 **Created**: 2026-12-29
-**Status**: Draft
+**Status**: Implemented (2026-12-29)
 **Workflow**: spec-kit
 
 ## Sections

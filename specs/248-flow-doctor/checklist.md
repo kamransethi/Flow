@@ -1,11 +1,11 @@
 # Requirements checklist: flow-doctor
 
-- [ ] Every requirement has a numbered FR id and an AC that a check verifies.
-- [ ] Plan names the test layer and the files or areas touched.
-- [ ] Tasks cover every FR (and AC) and are checked before Status: Implemented.
-- [ ] Mockups, research notes and evaluation reports are tracked under this spec folder (none needed; CLI diagnostic).
-- [ ] Linked checks/tests pass and `npm run gate` is green.
-- [ ] `flow-review` recorded for the `src/shared/` change with findings fixed.
-- [ ] Real `flow doctor` table and `--json` evidence plus bundle delta recorded in `evidence/evidence-log.md`.
-- [ ] No silent installs/`--fix`; docs mark next-release availability and use neutral examples only.
-- [ ] Branch pushed; `develop` not merged/pushed before the finish token.
+- [x] Every requirement has a numbered FR id and an AC that a check verifies.
+- [x] Plan names the test layer and the files or areas touched.
+- [x] Tasks cover every FR (and AC) and are checked before Status: Implemented.
+- [x] Mockups, research notes and evaluation reports are tracked under this spec folder (none needed; CLI diagnostic).
+- [x] Linked checks/tests pass and `npm run gate` is green (Windows pre-existing gitSync autocrlf failure reproduced on clean develop; gate rerun with repo-matching `core.autocrlf=false` env override and recorded in evidence log).
+- [x] `flow-review` recorded for the `src/shared/` change with findings fixed and re-review clear.
+- [x] Real `flow doctor` table and `--json` evidence plus bundle delta recorded in `evidence/evidence-log.md`.
+- [x] No silent installs/`--fix`; docs mark next-release availability and use neutral examples only.
+- [x] Branch pushed; `develop` not merged/pushed before the finish token.
