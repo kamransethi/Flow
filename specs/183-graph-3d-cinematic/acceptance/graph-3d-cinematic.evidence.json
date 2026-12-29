@@ -2,18 +2,18 @@
   "version": 2,
   "checklist": "specs/183-graph-3d-cinematic/acceptance/graph-3d-cinematic.md",
   "spec": "specs/183-graph-3d-cinematic/spec.md",
-  "verifiedAt": "2026-12-29T16:56:09.635Z",
+  "verifiedAt": "2026-12-29T18:27:19.049Z",
   "items": {
     "graph-3d — Cinematic 3D graph": {
       "check": "npx playwright test src/__tests__/playwright/graph-webview.spec.ts",
       "screenshot": "specs/183-graph-3d-cinematic/acceptance/graph-3d-cinematic/overview.png",
-      "sha256": "211a5a4ac66ab0362ed0eba0128eaa94ee7523c63f352d9e9ae2a3989fa27376",
+      "sha256": "64127464b8b227cb90efa1b052c7f086cef633617cba15a35493e1bc86312841",
       "change": "Replace the `3d-force-graph` wrapper with a bespoke three.js cinematic renderer: real-folder constellations (busiest eight + Other folders) around golden tag hubs, GPU-instanced shaded orbs, additive glow/link shaders, focus flight with neighbourhood framing and blue outbound/amber backlink arcs and sparks, dense-focus LOD, shared label-mode collision culling, hover tooltip, keyboard arrows/Enter/F/0/Esc parity and Auto-orbit, keeping the existing shell, legend and toolbar (the shared detail panel was removed by the 2026-12-29 spec 221 follow-up).",
       "surface": "src/webview/graph-panel/foam/components/graph-canvas-3d.ts`, `src/webview/graph-panel/foam/foam-graph.ts`, `src/webview/graph-panel/graphWebview.ts`, `src/webview/graph-panel/graphSettings.ts`, `src/webview/graph-panel/graphSettingsSheet.ts`, `src/shared/payloads/graphPayloads.ts",
       "surfaceHashes": {
         "src/webview/graph-panel/foam/components/graph-canvas-3d.ts": "bcb8cec15781e1e9ef675aefc588de8649fdcf207a1426fa6a8ce99f24c4a9aa",
         "src/webview/graph-panel/foam/foam-graph.ts": "bad632368ac4c21b953b9ea7b0ecbc5ca9e64f0be60edeb61116e05be4722c6f",
-        "src/webview/graph-panel/graphWebview.ts": "e696c50d3981adf9aeba7e6aac464b5fc700dcf3a544e69d99ca747b01fd063d",
+        "src/webview/graph-panel/graphWebview.ts": "9c351fca1ce5f5e918462e1da08ed07036b11a223b1660a2a75ff80bd139e9c5",
         "src/webview/graph-panel/graphSettings.ts": "c454b2aa9f5571665bc10f83fc56e38ceb2fef9eb109fed14d957409ff01a216",
         "src/webview/graph-panel/graphSettingsSheet.ts": "11048eff1a10f8b6b8ee8dde41b1cc0464e0864d208ee08fa5e54011e0429194",
         "src/shared/payloads/graphPayloads.ts": "2506984a130fc9057b275c51257432061b2846726f46569fa8001a874d125bdd"
