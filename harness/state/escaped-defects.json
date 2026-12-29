@@ -43,6 +43,18 @@
       ]
     },
     {
+      "id": "2026-12-29-page-view-default",
+      "date": "2026-12-29",
+      "spec": "specs/245-page-view/spec.md",
+      "fixLane": "page-view-default-pagination",
+      "summary": "Page view shipped opt-in and authored-divider-only, so README (no frontmatter, no ---) opened with page view disabled and no pagination in Mac hand-test.",
+      "classification": "default-state",
+      "status": "covered",
+      "regressionTests": [
+        "src/__tests__/features/pageView.test.tsx"
+      ]
+    },
+    {
       "id": "2026-12-29-ofk-canvas-dev-build",
       "date": "2026-12-29",
       "spec": "specs/252-ofk-canvas-dev-build-fix/spec.md",
