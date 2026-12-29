@@ -219,6 +219,7 @@ function createOfkNodeView({ node, getPos, editor }: NodeViewProps) {
     errorOptions,
     commit,
     selectNode,
+    editInlineTarget: { editor, getPos },
     openViewer: fence.viewer
       ? (svg: string, source: string) => {
           const pos = getPos();
