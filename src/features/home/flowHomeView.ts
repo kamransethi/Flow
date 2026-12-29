@@ -5,37 +5,26 @@
  * `WebviewView`: HTML, theme, debounced refresh, badge and `reveal(tab)`.
  */
 
-import * as path from "path";
 import * as vscode from "vscode";
 import { getExtensionConfig, SECTION } from "../../config/extensionConfig";
 import { logWarn } from "../../core/logger";
 import { postToWebview } from "../../core/postToWebview";
 import { registerFlowWebview } from "../../services/flowThemeBroadcaster";
 import type { FlowHomeState } from "../../services/flowHomeState";
+import { getFlowStatus } from "../../services/flowStatusState";
 import { MessageType } from "../../shared/messageTypes";
 import type { HostToWebviewPayloadMap } from "../../shared/messageTypes";
-import {
-  isHomeTab,
-  type HomeSnapshot,
-  type HomeTab,
+import type {
+  HomeSectionId,
+  HomeSnapshot,
 } from "../../shared/payloads/homePayloads";
-import { isPlaceholderTarget } from "../../shared/placeholderLinks";
 import { flashSuccess, showWarningWithActions } from "../notifications";
-import type { LinkIssue } from "../../core/graph/linkHealthModel";
-import { getLinkHealthRegistration } from "../flow/linkGuardian/linkHealthView";
 import { FLOW_HOME_VIEW_ID } from "./homeTree";
 import { buildFlowHomeHtml } from "./flowHomeHtml";
-import {
-  appendLinkToNote,
-  createFixAllPorts,
-  describeFixAll,
-  fixAllSingleCandidate,
-  pickLinkScope,
-  type FixAllResult,
-} from "./homeLinkActions";
+import { computeHomeBadge } from "./homeLeftPanelModel";
 import type { HomeCommand } from "./homeRows";
 import { buildHomeSnapshot, type HomeSources } from "./homeSnapshot";
-import { readHomeBadge, readHomeSources } from "./homeSources";
+import { readHomeSources } from "./homeSources";
 import { HOME_SHARE_COMMANDS } from "./homeShareCommands";
 import type { GitState } from "./integrationsView";
 
@@ -56,17 +45,13 @@ export interface HomeControllerDeps {
     type: K,
     payload: HostToWebviewPayloadMap[K],
   ): void;
-  state: Pick<FlowHomeState, "setTab" | "setDismissed">;
+  state: Pick<FlowHomeState, "setDismissed">;
   /** Runs one action from the snapshot's registry. */
   runCommand(cmd: HomeCommand, commitMessage?: string): void;
   /** Panel opened: kick the background check for team updates. */
   onOpen?: () => void;
-  fixAll(issues: LinkIssue[]): Promise<FixAllResult>;
-  /** Appends `[[linkPath]]` to the note at the absolute path. */
-  linkRelated(notePath: string, linkPath: string): Promise<boolean>;
-  pickScope(): Promise<void>;
   /** The sidebar badge; 0 clears it. */
-  setBadge(count: number): void;
+  setBadge(count: number, tooltip?: string): void;
   notify(text: string): void;
   warn(text: string): void;
   log(text: string): void;
@@ -85,7 +70,6 @@ export function createFlowHomeController(
 ): FlowHomeController {
   let snapshot: HomeSnapshot | undefined;
   let actions = new Map<string, HomeCommand>();
-  let sources: HomeSources | undefined;
   let seq = 0;
 
   const push = async (): Promise<void> => {
@@ -93,40 +77,11 @@ export function createFlowHomeController(
     const read = await deps.read();
     if (mine !== seq) return; // a newer read superseded this one
     const built = buildHomeSnapshot(read);
-    sources = read;
     snapshot = built.snapshot;
     actions = built.actions;
     deps.post(MessageType.HOME_SNAPSHOT, { snapshot: built.snapshot });
-    deps.setBadge(built.snapshot.badges.note);
+    deps.setBadge(built.snapshot.left.badge, built.snapshot.left.badgeTooltip);
   };
-
-  async function fixAll(group: unknown): Promise<void> {
-    if (group !== "broken" && group !== "ambiguous") return;
-    const issues = (sources?.workspace?.issues ?? []).filter(
-      (i) => i.kind === group && !isPlaceholderTarget(i.target),
-    );
-    const result = await deps.fixAll(issues);
-    const text = describeFixAll(result);
-    if (result.needChoice + result.unfixable > 0) deps.warn(text);
-    else deps.notify(text);
-    await push();
-  }
-
-  async function linkRelated(msg: Record<string, unknown>): Promise<void> {
-    const note = sources?.note.note;
-    const related = snapshot?.note.related.find(
-      (r) => r.workspacePath === msg.workspacePath && r.path === msg.path,
-    );
-    if (!note || !related) {
-      deps.log("Ignored a link request for a note that is not related.");
-      return;
-    }
-    await deps.linkRelated(
-      path.join(note.workspacePath, note.path),
-      related.linkPath,
-    );
-    await push();
-  }
 
   return {
     lastSnapshot: () => snapshot,
@@ -151,18 +106,8 @@ export function createFlowHomeController(
           }
           return;
         }
-        case MessageType.HOME_SET_TAB:
-          if (isHomeTab(msg.tab)) await deps.state.setTab(msg.tab);
-          return;
         case MessageType.HOME_DISMISS_GET_STARTED:
           await deps.state.setDismissed(true);
-          return push();
-        case MessageType.HOME_FIX_ALL:
-          return fixAll(msg.group);
-        case MessageType.HOME_LINK_RELATED:
-          return linkRelated(msg);
-        case MessageType.HOME_PICK_SCOPE:
-          await deps.pickScope();
           return push();
         default:
           return;
@@ -176,6 +121,8 @@ export interface FlowHomeViewDeps {
   git: () => Promise<GitState | undefined>;
   /** Background fetch for the Share card; resolved when the check finishes. */
   refreshRemote?: () => Promise<void>;
+  /** First time the view resolves: start watchers and polling lazily. */
+  onViewResolved?: () => void;
 }
 
 /** Light/dark of the active VS Code color theme, for the first paint. */
@@ -220,21 +167,7 @@ export class FlowHomeViewProvider implements vscode.WebviewViewProvider {
             logWarn(SCOPE, `Background check failed: ${String(err)}`),
           );
       },
-      fixAll: async (issues) => {
-        const reg = getLinkHealthRegistration();
-        if (!reg) return { fixed: 0, needChoice: 0, unfixable: issues.length };
-        return fixAllSingleCandidate(
-          issues,
-          createFixAllPorts(reg.deps, reg.store),
-        );
-      },
-      linkRelated: (notePath, linkPath) =>
-        appendLinkToNote(vscode.Uri.file(notePath), linkPath),
-      pickScope: async () => {
-        const reg = getLinkHealthRegistration();
-        if (reg) await pickLinkScope(reg.store);
-      },
-      setBadge: (count) => this.applyBadge(count),
+      setBadge: (count, tooltip) => this.applyBadge(count, tooltip),
       notify: (text) => flashSuccess(text),
       warn: (text) => void showWarningWithActions(text),
       log: (text) => logWarn(SCOPE, text),
@@ -243,6 +176,7 @@ export class FlowHomeViewProvider implements vscode.WebviewViewProvider {
 
   resolveWebviewView(view: vscode.WebviewView): void {
     this.view = view;
+    this.deps.onViewResolved?.();
     view.webview.options = {
       enableScripts: true,
       localResourceRoots: [
@@ -255,7 +189,7 @@ export class FlowHomeViewProvider implements vscode.WebviewViewProvider {
         view.webview,
         this.context.extensionUri,
         homePanelTheme === "vscode" ? vscodeThemeName() : theme,
-        this.deps.state.tab(),
+        this.deps.state.section(),
         homePanelTheme,
         themePreset,
       );
@@ -295,7 +229,7 @@ export class FlowHomeViewProvider implements vscode.WebviewViewProvider {
       this.timer = undefined;
       if (!this.view?.visible) {
         this.dirty = true;
-        this.applyBadge(readHomeBadge());
+        this.applyHiddenBadge();
         return;
       }
       this.dirty = false;
@@ -303,13 +237,13 @@ export class FlowHomeViewProvider implements vscode.WebviewViewProvider {
     }, FLOW_HOME_REFRESH_MS);
   }
 
-  /** Opens the Flow container and shows `tab`. */
-  async reveal(tab: HomeTab): Promise<void> {
-    await this.deps.state.setTab(tab);
+  /** Opens the Flow container and focuses a section of the column. */
+  async reveal(section: HomeSectionId): Promise<void> {
+    await this.deps.state.setSection(section);
     await vscode.commands.executeCommand(FLOW_CONTAINER_FOCUS_COMMAND);
     if (this.view) {
-      void postToWebview(this.view.webview, MessageType.HOME_SELECT_TAB, {
-        tab,
+      void postToWebview(this.view.webview, MessageType.HOME_FOCUS_SECTION, {
+        section,
       });
     }
   }
@@ -318,14 +252,23 @@ export class FlowHomeViewProvider implements vscode.WebviewViewProvider {
     if (this.timer) clearTimeout(this.timer);
   }
 
-  private applyBadge(count: number): void {
+  /** Hidden refresh never rebuilds the snapshot: only the interrupt badge. */
+  private applyHiddenBadge(): void {
+    const share = this.controller.lastSnapshot()?.share ?? null;
+    const badge = computeHomeBadge(share, getFlowStatus().graph);
+    this.applyBadge(badge.count, badge.tooltip);
+  }
+
+  private applyBadge(count: number, tooltip?: string): void {
     this.badge = count;
     if (!this.view) return;
     this.view.badge =
       count > 0
         ? {
             value: count,
-            tooltip: `${count} problem${count === 1 ? "" : "s"} in this note`,
+            tooltip:
+              tooltip ??
+              `${count} item${count === 1 ? "" : "s"} need attention`,
           }
         : undefined;
   }

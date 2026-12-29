@@ -5,7 +5,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { MessageType } from "../../../shared/messageTypes";
 import type { HomeSnapshot } from "../../../shared/payloads/homePayloads";
 import { FlowHomeApp } from "../../../webview/home-panel/FlowHomeApp";
-import { makeNote, makeSnapshot, neighbour, ref } from "./homeFixtures";
+import { makeLeft, makeNote, makeSnapshot } from "./homeFixtures";
 
 (
   globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }
@@ -46,133 +46,184 @@ function snapshot(overrides: Partial<HomeSnapshot> = {}): void {
   host(MessageType.HOME_SNAPSHOT, { snapshot: makeSnapshot(overrides) });
 }
 
-function tabs(): HTMLElement[] {
-  return Array.from(container.querySelectorAll<HTMLElement>("[role=tab]"));
-}
+const click = (el: Element | null | undefined): void => {
+  act(() => {
+    (el as HTMLElement | null)?.click();
+  });
+};
 
-function selectedTab(): string {
-  return (
-    tabs()
-      .find((t) => t.getAttribute("aria-selected") === "true")
-      ?.querySelector(".ui-tab-label")?.textContent ?? ""
+const button = (name: string): HTMLButtonElement | undefined =>
+  Array.from(container.querySelectorAll<HTMLButtonElement>("button")).find(
+    (b) =>
+      b.getAttribute("aria-label") === name || b.textContent?.trim() === name,
   );
-}
 
-describe("FlowHomeApp", () => {
-  it("renders four tabs in a tablist", () => {
+describe("FlowHomeApp one-column panel", () => {
+  it("renders the header with Flow, New note and overflow actions, with no search or gear", () => {
     snapshot();
-    expect(container.querySelector("[role=tablist]")).not.toBeNull();
-    expect(
-      tabs().map((t) => t.querySelector(".ui-tab-label")?.textContent),
-    ).toEqual(["Note", "Workspace", "Skills", "Setup"]);
-    expect(selectedTab()).toBe("Note");
+    expect(container.querySelector(".home-brand")?.textContent).toBe("Flow");
+    expect(container.querySelector(".home-search")).toBeNull();
+    expect(button("Flow settings")).toBeUndefined();
+    click(button("New note"));
+    expect(posted.pop()).toMatchObject({
+      type: MessageType.HOME_RUN_ACTION,
+      actionId: "newNote",
+    });
+    click(button("More actions"));
+    const labels = Array.from(
+      container.querySelectorAll('[role="menuitem"]'),
+    ).map((e) => e.textContent);
+    expect(labels).toEqual([
+      "Skills library",
+      "Get started",
+      "Settings",
+      "Show log",
+    ]);
+    click(
+      container.querySelector('[role="menuitem"][data-id]') ??
+        container.querySelector('[role="menuitem"]'),
+    );
+    expect(posted.pop()).toMatchObject({
+      type: MessageType.HOME_RUN_ACTION,
+      actionId: "skillsLibrary",
+    });
   });
 
-  it("moves with arrows, Home and End and posts HOME_SET_TAB", () => {
+  it("orders sections in one scrolling column and has no tabs", () => {
     snapshot();
-    const key = (k: string) =>
-      act(() => {
-        tabs()
-          .find((t) => t.getAttribute("aria-selected") === "true")
-          ?.dispatchEvent(
-            new KeyboardEvent("keydown", { key: k, bubbles: true }),
-          );
+    expect(container.querySelector("[role=tablist]")).toBeNull();
+    const text = container.textContent ?? "";
+    const at = (s: string) => text.indexOf(s);
+    expect(at("Main workspace")).toBeGreaterThanOrEqual(0);
+    expect(at("Main workspace")).toBeLessThan(at("Needs attention"));
+    expect(at("Needs attention")).toBeLessThan(at("Continue"));
+    expect(at("Continue")).toBeLessThan(at("This note"));
+    expect(at("This note")).toBeLessThan(at("Create"));
+    expect(at("Create")).toBeLessThan(at("Workspace health"));
+    const details = container.querySelector("details.home-health");
+    expect(details?.hasAttribute("open")).toBe(false);
+  });
+
+  it("puts the self-deleting Get started checklist above Continue", () => {
+    snapshot();
+    const text = container.textContent ?? "";
+    expect(text.indexOf("Get started")).toBeLessThan(text.indexOf("Continue"));
+    expect(text).toContain("Open walkthrough");
+    snapshot({ left: makeLeft({ getStarted: undefined }) });
+    expect(container.textContent).not.toContain("Get started");
+  });
+
+  it("shows at most 3 attention items, then View all; hides the section at 0", () => {
+    const items = Array.from({ length: 4 }, (_, i) => ({
+      id: `p${i}`,
+      problem: `Problem ${i}`,
+      actionLabel: "Open note",
+      actionId: `open:${i}`,
+    }));
+    snapshot({
+      left: makeLeft({ attention: items, attentionTotal: items.length }),
+    });
+    expect(container.textContent).toContain("Problem 0");
+    expect(container.textContent).not.toContain("Problem 3");
+    click(button("View all 4"));
+    expect(container.textContent).toContain("Problem 3");
+    snapshot({ left: makeLeft({ attention: [], attentionTotal: 0 }) });
+    expect(container.textContent).not.toContain("Needs attention");
+  });
+
+  it("shows Continue max 5 recent notes", () => {
+    snapshot();
+    const heading = Array.from(container.querySelectorAll("h3")).find(
+      (h) => h.textContent === "Continue",
+    );
+    const section = heading?.closest("section");
+    expect(section?.querySelectorAll("li")).toHaveLength(5);
+  });
+
+  it("shows This note only for an open note, with 5 each, more, and graph actions", () => {
+    snapshot();
+    const noteSection = container.querySelector("#section-note");
+    expect(noteSection?.textContent).toContain("BRD Template");
+    expect(noteSection?.querySelectorAll("li")).toHaveLength(10);
+    expect(noteSection?.textContent).toContain("Show all 7");
+    expect(noteSection?.textContent).not.toContain("Spell check");
+    expect(noteSection?.textContent).not.toContain("words");
+    click(button("Show in graph"));
+    expect(posted.pop()).toMatchObject({ actionId: "showInGraph" });
+    click(button("Open full graph"));
+    expect(posted.pop()).toMatchObject({ actionId: "openGraph" });
+    snapshot({
+      note: makeNote({ kind: "none" }),
+      left: makeLeft({ thisNote: undefined }),
+    });
+    expect(container.querySelector("#section-note")).toBeNull();
+  });
+
+  it("offers New note and From template in Create", () => {
+    snapshot();
+    const create = container.querySelector("#section-create");
+    const buttons = Array.from(create?.querySelectorAll("button") ?? []);
+    expect(buttons).toHaveLength(2);
+    expect(buttons[0].textContent).toContain("New note");
+    expect(buttons[1].textContent).toContain("From template");
+    click(buttons[1]);
+    expect(posted.pop()).toMatchObject({ actionId: "fromTemplate" });
+  });
+
+  it("opens Workspace health to show totals, index state, Quick scan and Rebuild", () => {
+    snapshot();
+    const details = container.querySelector("details.home-health");
+    act(() => {
+      (details as HTMLDetailsElement).open = true;
+    });
+    expect(container.textContent).toContain("158");
+    expect(container.textContent).toContain("412");
+    expect(container.textContent).toContain("158 notes");
+    click(button("Quick scan"));
+    expect(posted.pop()).toMatchObject({ actionId: "quick" });
+    click(button("Rebuild"));
+    expect(posted.pop()).toMatchObject({ actionId: "rebuild" });
+  });
+
+  it("renders each designed state as one calm line with at most one action", () => {
+    const states = [
+      { kind: "noFolder" as const, text: "Open a folder to see your notes." },
+      { kind: "emptyFolder" as const, text: "No Markdown notes here yet." },
+      { kind: "restricted" as const, text: "Restricted mode is on." },
+      {
+        kind: "outside" as const,
+        text: "This note is outside your workspace.",
+      },
+      { kind: "indexing" as const, text: "Indexing your notes…" },
+      { kind: "indexError" as const, text: "The link index couldn't finish." },
+    ];
+    for (const state of states) {
+      snapshot({
+        left: makeLeft({
+          state: {
+            ...state,
+            actionLabel: state.kind === "outside" ? undefined : "Open",
+            actionId: state.kind === "outside" ? undefined : "act",
+          },
+        }),
       });
-    key("ArrowRight");
-    expect(selectedTab()).toBe("Workspace");
-    expect(posted.pop()).toEqual({
-      type: MessageType.HOME_SET_TAB,
-      tab: "workspace",
-    });
-    key("End");
-    expect(selectedTab()).toBe("Setup");
-    key("Home");
-    expect(selectedTab()).toBe("Note");
+      const el = container.querySelector(".home-state");
+      expect(el?.textContent).toContain(state.text);
+      expect(el?.querySelectorAll("button").length ?? 0).toBeLessThanOrEqual(1);
+    }
   });
 
-  it("switches when the host selects a tab", () => {
+  it("keeps the share strip and Share card and scrolls to share on strip click", () => {
     snapshot();
-    host(MessageType.HOME_SELECT_TAB, { tab: "setup" });
-    expect(selectedTab()).toBe("Setup");
-  });
-
-  it("hides zero badges and shows the Setup dot", () => {
-    snapshot({
-      badges: { note: 0, workspace: 0, skillsDot: false, setupDot: false },
-    });
-    expect(container.querySelectorAll(".home-tab-badge")).toHaveLength(0);
-    expect(container.querySelector(".home-tab-dot")).toBeNull();
-    snapshot({
-      badges: { note: 1, workspace: 12, skillsDot: true, setupDot: true },
-    });
-    expect(container.querySelectorAll(".home-tab-badge")).toHaveLength(2);
-    expect(container.querySelector(".home-tab-dot")).not.toBeNull();
-  });
-
-  it("posts the search and settings actions", () => {
-    snapshot();
-    const press = (label: string) =>
-      act(() =>
-        container
-          .querySelector<HTMLElement>(`[aria-label="${label}"]`)
-          ?.click(),
-      );
-    press("Search notes");
-    expect(posted.pop()).toEqual({
-      type: MessageType.HOME_RUN_ACTION,
-      actionId: "search",
-    });
-    press("Flow settings");
-    expect(posted.pop()).toEqual({
-      type: MessageType.HOME_RUN_ACTION,
-      actionId: "settings",
-    });
-  });
-
-  it("gives the graph a text alternative listing neighbours", () => {
-    snapshot({
-      note: makeNote({
-        graph: {
-          kind: "ok",
-          centre: ref("Hub"),
-          neighbours: [neighbour("Alpha"), neighbour("Beta")],
-          total: 2,
-        },
-      }),
-    });
-    const label =
-      container.querySelector(".home-graph svg")?.getAttribute("aria-label") ??
-      "";
-    expect(label).toContain("Hub");
-    expect(label).toContain("Alpha");
-    expect(label).toContain("Beta");
-  });
-
-  it("renders a stub for the other tabs until Leg 5", () => {
-    snapshot({ tab: "workspace" });
-    expect(selectedTab()).toBe("Workspace");
-    expect(container.querySelector("[role=tabpanel]")).not.toBeNull();
-  });
-
-  it("shows the Share status strip on every tab and click opens Workspace", () => {
-    snapshot({ tab: "note" });
     const strip =
       container.querySelector<HTMLButtonElement>(".home-share-strip");
     expect(strip?.textContent).toContain("3 changes not shared");
-    act(() => strip?.click());
-    expect(selectedTab()).toBe("Workspace");
-    expect(posted.pop()).toEqual({
-      type: MessageType.HOME_SET_TAB,
-      tab: "workspace",
-    });
-    host(MessageType.HOME_SELECT_TAB, { tab: "skills" });
-    expect(container.querySelector(".home-share-strip")?.textContent).toContain(
-      "3 changes not shared",
+    click(strip);
+    expect(container.querySelector("#section-share")?.textContent).toContain(
+      "Main workspace",
     );
-  });
-
-  it("hides the status strip without a workspace share model", () => {
-    snapshot({ share: null });
-    expect(container.querySelector(".home-share-strip")).toBeNull();
+    expect(container.querySelector("#section-share")?.textContent).toContain(
+      "Save & share 3",
+    );
   });
 });

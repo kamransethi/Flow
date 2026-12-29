@@ -1,0 +1,90 @@
+/* Flow Home one-column left panel (spec 242): layout only, tokens only.
+   Imported by home-panel.css. */
+@layer features {
+  .home-left {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+    min-width: 0;
+  }
+
+  .home-header-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    margin-left: auto;
+  }
+
+  .home-scroll {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-12);
+    min-width: 0;
+  }
+
+  .home-state {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-6);
+    padding: var(--space-8);
+    border-radius: var(--r-md);
+    background: var(--color-bg-subtle);
+    color: var(--color-fg-muted);
+    font-size: var(--font-size-xs);
+  }
+
+  .home-state-text {
+    overflow-wrap: anywhere;
+  }
+
+  .home-attention-item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-8);
+    min-width: 0;
+    padding: var(--space-2) 0;
+  }
+
+  .home-attention-text {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    font-size: var(--font-size-sm);
+  }
+
+  .home-this-title {
+    margin: 0;
+    font-size: var(--font-size-md);
+    font-weight: var(--weight-semibold);
+    overflow-wrap: anywhere;
+  }
+
+  .home-this-group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    min-width: 0;
+  }
+
+  .home-sub-label {
+    margin: 0;
+    color: var(--color-fg-subtle);
+    font-size: var(--font-size-xs);
+    font-weight: var(--weight-semibold);
+  }
+
+  .home-create-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-4);
+  }
+
+  @container home (max-width: 240px) {
+    .home-attention-item {
+      flex-wrap: wrap;
+    }
+  }
+
+}

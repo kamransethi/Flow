@@ -4,12 +4,18 @@
  * Also owns `plugins.refresh` and `openWalkthrough`.
  */
 
+import * as fs from "fs";
+import * as path from "path";
 import * as vscode from "vscode";
+import { createNoteFromTemplate } from "../../core/graph/writeTools";
 import { onConfigChange } from "../../config/extensionConfig";
 import { createFlowHomeState } from "../../services/flowHomeState";
 import { onFlowStatusChange } from "../../services/flowStatusState";
-import { sanitizeHomeTab } from "../../shared/flowHomeState";
-import type { HomeTab } from "../../shared/payloads/homePayloads";
+import { migrateLegacyTab } from "../../shared/flowHomeState";
+import {
+  isHomeSectionId,
+  type HomeSectionId,
+} from "../../shared/payloads/homePayloads";
 import { getProgressState } from "../flow/flowCallbacks";
 import { onWikilinkIndexChange } from "../flow/flowWikilinkQueries";
 import { onDidChangeLinkIgnore } from "../flow/linkGuardian/linkIgnore";
@@ -26,9 +32,11 @@ import {
   getGitApi,
   readActiveNote,
   readGitState,
+  readTemplateNotes,
   type GitApi,
   type GitApiRepository,
 } from "./homeSources";
+import { showError, showWarningWithActions } from "../notifications";
 import { HOME_SHARE_COMMANDS } from "./homeShareCommands";
 import {
   openShareDiff,
@@ -46,20 +54,51 @@ const SECRET_PREFIX = "flow.";
 const GRAPH_POLL_MS = 1000;
 
 /** Former view ids whose `.focus` commands keep working for user keybindings (plan § 7). */
-export const LEGACY_FOCUS_ALIASES: Readonly<Record<string, HomeTab>> = {
-  "flow.view.graph.focus": "workspace",
-  "flow.view.linkHealth.focus": "workspace",
+export const LEGACY_FOCUS_ALIASES: Readonly<Record<string, HomeSectionId>> = {
+  "flow.view.graph.focus": "health",
+  "flow.view.linkHealth.focus": "attention",
   "flow.view.writing.focus": "note",
-  "flow.view.integrations.focus": "setup",
-  "flow.view.plugins.focus": "setup",
-  "flow.view.getStarted.focus": "setup",
+  "flow.view.integrations.focus": "share",
+  "flow.view.plugins.focus": "health",
+  "flow.view.getStarted.focus": "get-started",
 };
+
+function workspaceRoot(): string | undefined {
+  const active = readActiveNote();
+  if (active.folder) return active.folder.uri.fsPath;
+  return vscode.workspace.workspaceFolders?.[0]?.uri.fsPath;
+}
+
+async function createHomeNote(template?: string): Promise<void> {
+  const root = workspaceRoot();
+  if (!root) {
+    void showWarningWithActions("Open a folder before creating a note.");
+    return;
+  }
+  try {
+    let name = "Untitled.md";
+    for (let i = 2; fs.existsSync(path.join(root, name)); i++) {
+      name = `Untitled ${i}.md`;
+    }
+    const result = createNoteFromTemplate(root, {
+      path: name,
+      ...(template ? { template } : {}),
+    });
+    await vscode.commands.executeCommand(
+      "vscode.open",
+      vscode.Uri.file(path.join(root, result.file)),
+    );
+  } catch (err) {
+    void showError(err, "Could not create the note");
+  }
+}
 
 export function registerFlowHome(
   context: vscode.ExtensionContext,
 ): vscode.Disposable[] {
   const disposables: vscode.Disposable[] = [];
   const state = createFlowHomeState(context);
+  void state.migrateLegacyTab();
 
   let gitApi: GitApi | undefined;
   let gitWatched = false;
@@ -86,7 +125,77 @@ export function registerFlowHome(
       return readGitState(gitApi);
     },
     refreshRemote: refreshShareRemote,
+    onViewResolved: () => setupLazy(),
   });
+
+  let lazy = false;
+  function setupLazy(): void {
+    if (lazy) return;
+    lazy = true;
+    const lazyDisposables: vscode.Disposable[] = [];
+    const keep = (...items: vscode.Disposable[]) => {
+      lazyDisposables.push(...items);
+      context.subscriptions.push(...items);
+    };
+    const touchActiveNote = () => {
+      const note = readActiveNote();
+      if (note.kind === "note" && note.folder && note.rel) {
+        void state.touch(note.folder.uri.fsPath, note.rel);
+      }
+    };
+    // The indexer reports progress through a single-slot callback owned by the
+    // status bar, so Home polls while visible and the phase moves.
+    let lastPhase = getProgressState().phase;
+    const poll = setInterval(() => {
+      if (!provider.visible) return;
+      const { phase } = getProgressState();
+      if (phase !== lastPhase || phase === "indexing") refresh();
+      lastPhase = phase;
+    }, GRAPH_POLL_MS);
+    keep({ dispose: () => clearInterval(poll) });
+
+    const watchers = [getPluginsRuntimeDir(), getExternalPluginsDir()].map(
+      (dir) =>
+        vscode.workspace.createFileSystemWatcher(
+          new vscode.RelativePattern(
+            vscode.Uri.file(dir),
+            "*/.install-state.json",
+          ),
+        ),
+    );
+    for (const w of watchers) {
+      keep(
+        w,
+        w.onDidCreate(refresh),
+        w.onDidChange(refresh),
+        w.onDidDelete(refresh),
+      );
+    }
+
+    const linkStore = getLinkHealthRegistration()?.store;
+    if (linkStore) keep(linkStore.onDidChange(refresh));
+
+    const onEditorChange = () => {
+      touchActiveNote();
+      refresh();
+    };
+    keep(
+      onSkillCatalogChange(refresh),
+      vscode.window.onDidChangeActiveTextEditor(onEditorChange),
+      vscode.window.tabGroups.onDidChangeTabs(onEditorChange),
+      onFlowStatusChange(refresh),
+      onWikilinkIndexChange(refresh),
+      onConfigChange(refresh),
+      onDidChangeLinkIgnore(refresh),
+      onPluginsChanged(refresh),
+      vscode.workspace.onDidChangeWorkspaceFolders(refresh),
+      context.secrets.onDidChange((e) => {
+        if (e.key.startsWith(SECRET_PREFIX)) refresh();
+      }),
+    );
+    disposables.push(...lazyDisposables);
+    touchActiveNote();
+  }
 
   const shareOperation = (run: () => Promise<void>) => async () => {
     try {
@@ -101,77 +210,59 @@ export function registerFlowHome(
     }
   };
 
-  const touchActiveNote = () => {
-    const note = readActiveNote();
-    if (note.kind === "note" && note.folder && note.rel) {
-      void state.touch(note.folder.uri.fsPath, note.rel);
-    }
-  };
-
-  // The indexer reports progress through a single-slot callback owned by the
-  // status bar, so Home polls while visible and the phase moves.
-  let lastPhase = getProgressState().phase;
-  const poll = setInterval(() => {
-    if (!provider.visible) return;
-    const { phase } = getProgressState();
-    if (phase !== lastPhase || phase === "indexing") refresh();
-    lastPhase = phase;
-  }, GRAPH_POLL_MS);
-
-  const watchers = [getPluginsRuntimeDir(), getExternalPluginsDir()].map(
-    (dir) =>
-      vscode.workspace.createFileSystemWatcher(
-        new vscode.RelativePattern(
-          vscode.Uri.file(dir),
-          "*/.install-state.json",
-        ),
-      ),
-  );
-  // The skills library refreshes, installs and removes (spec 162).
-  disposables.push(onSkillCatalogChange(refresh));
-  for (const w of watchers) {
-    disposables.push(
-      w,
-      w.onDidCreate(refresh),
-      w.onDidChange(refresh),
-      w.onDidDelete(refresh),
-    );
-  }
-
-  const linkStore = getLinkHealthRegistration()?.store;
-  if (linkStore) disposables.push(linkStore.onDidChange(refresh));
-
   const openHome = (tab?: unknown) =>
-    provider.reveal(tab === undefined ? state.tab() : sanitizeHomeTab(tab));
-  const onEditorChange = () => {
-    touchActiveNote();
-    refresh();
-  };
+    provider.reveal(
+      tab === undefined
+        ? state.section()
+        : (migrateLegacyTab(tab) ??
+            (isHomeSectionId(tab) ? tab : state.section())),
+    );
 
   disposables.push(
     provider,
-    { dispose: () => clearInterval(poll) },
     vscode.window.registerWebviewViewProvider(FLOW_HOME_VIEW_ID, provider, {
       webviewOptions: { retainContextWhenHidden: false },
-    }),
-    vscode.window.onDidChangeActiveTextEditor(onEditorChange),
-    vscode.window.tabGroups.onDidChangeTabs(onEditorChange),
-    onFlowStatusChange(refresh),
-    onWikilinkIndexChange(refresh),
-    onConfigChange(refresh),
-    onDidChangeLinkIgnore(refresh),
-    onPluginsChanged(refresh),
-    vscode.workspace.onDidChangeWorkspaceFolders(refresh),
-    context.secrets.onDidChange((e) => {
-      if (e.key.startsWith(SECRET_PREFIX)) refresh();
     }),
     vscode.commands.registerCommand(HOME_OPEN_COMMAND, openHome),
     vscode.commands.registerCommand("flow.home.showGetStarted", async () => {
       await state.showGetStarted();
-      await provider.reveal("note");
+      await provider.reveal("get-started");
       refresh();
     }),
     vscode.commands.registerCommand("flow.home.refresh", refresh),
+    vscode.commands.registerCommand("flow.home.newNote", () =>
+      createHomeNote(),
+    ),
+    vscode.commands.registerCommand("flow.home.newFromTemplate", async () => {
+      const root = workspaceRoot();
+      if (!root) {
+        void showWarningWithActions("Open a folder before creating a note.");
+        return;
+      }
+      const templates = readTemplateNotes(root);
+      if (templates.length === 0) {
+        void showWarningWithActions(
+          "No templates found. Add a note under templates/ to use it as a template.",
+        );
+        return;
+      }
+      const picked = await vscode.window.showQuickPick(
+        templates.map((t) => ({ label: t.title, description: t.path })),
+        { title: "New note from template" },
+      );
+      if (picked) {
+        await createHomeNote(
+          templates.find((t) => t.title === picked.label)?.path,
+        );
+      }
+    }),
+    vscode.commands.registerCommand("flow.home.retryShare", () => {
+      void refreshShareRemote()
+        .then(refresh)
+        .catch((err: unknown) =>
+          logWarn("[Flow home]", `Share retry failed: ${String(err)}`),
+        );
+    }),
     vscode.commands.registerCommand(
       HOME_SHARE_COMMANDS.getLatest,
       shareOperation(runShareGetLatest),
@@ -205,12 +296,11 @@ export function registerFlowHome(
         false,
       );
     }),
-    ...Object.entries(LEGACY_FOCUS_ALIASES).map(([id, tab]) =>
-      vscode.commands.registerCommand(id, () => provider.reveal(tab)),
+    ...Object.entries(LEGACY_FOCUS_ALIASES).map(([id, section]) =>
+      vscode.commands.registerCommand(id, () => provider.reveal(section)),
     ),
   );
 
-  touchActiveNote();
   context.subscriptions.push(...disposables);
   return disposables;
 }

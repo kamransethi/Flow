@@ -16,7 +16,7 @@ import { homeReady } from "./homeActions";
 
 declare global {
   interface Window {
-    FLOW_HOME_INIT?: { theme?: string; source?: string };
+    FLOW_HOME_INIT?: { theme?: string; source?: string; section?: string };
   }
 }
 

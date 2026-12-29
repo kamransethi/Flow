@@ -77,7 +77,7 @@ test.describe("Flow Home (spec 160)", () => {
         .click({ force: true });
 
       const home = await findFrame(window, (f) =>
-        f.evaluate(() => !!document.querySelector(".home-card")),
+        f.evaluate(() => !!document.querySelector(".home-app")),
       );
 
       // Home is the only Flow view.
@@ -90,45 +90,38 @@ test.describe("Flow Home (spec 160)", () => {
         expect(sidebarText).not.toContain(old.toLowerCase());
       }
 
-      // Note tab counts.
-      await expect(home.getByRole("tab", { name: "Note" })).toHaveAttribute(
-        "aria-selected",
-        "true",
+      // One column: no tabs, This note lists the open note's links.
+      await expect(home.getByRole("tab")).toHaveCount(0);
+      await expect(home.locator("#section-note")).toContainText("This note");
+      await expect(home.locator("#section-note")).toContainText(
+        "Linked from 1",
       );
-      await expect(
-        home
-          .getByRole("tab", { name: "Linked from 1" })
-          .or(home.getByText("Linked from 1", { exact: true })),
-      ).toBeVisible();
-      const problems = home.getByRole("group", { name: "Link problems" });
-      await expect(problems.getByText("1 broken link")).toBeVisible();
-      await expect(problems.getByRole("button", { name: /^Fix / })).toHaveCount(
-        1,
+      const attention = home.locator("#section-attention");
+      await expect(attention).toContainText(
+        "1 broken link in flow-home-note.md",
       );
-      await expect(home.getByText("1 placeholder · ignored")).toBeVisible();
+      await expect(attention).toContainText("Open note");
+      // Placeholders and orphans are never attention items.
+      await expect(attention).not.toContainText("placeholder");
 
-      // Activity bar badge: the one broken link, not the placeholder.
+      // Badge is interrupt-only: a broken link does not badge the sidebar.
       await expect(
         window.locator(
           ".part.activitybar .action-item:has(a[aria-label^='Flow']) .badge-content",
         ),
-      ).toHaveText("1");
+      ).toHaveCount(0);
 
-      // Fix repoints the link at the single candidate and saves the file.
-      await problems.getByRole("button", { name: /^Fix / }).click();
-      const file = path.join(session.workspaceDir, NOTE);
+      // Open note opens the note (no direct Fix in the panel).
+      await attention.getByRole("button", { name: "Open note" }).click();
       await expect
-        .poll(() => fs.readFileSync(file, "utf8"), { timeout: 20_000 })
-        .toContain("](./flow-home-source.md)");
-      expect(fs.readFileSync(file, "utf8")).not.toContain("old/");
-      await expect(problems).toHaveCount(0, { timeout: 20_000 });
-      await expect(home.getByText("1 placeholder · ignored")).toBeVisible();
+        .poll(() => fs.existsSync(path.join(session.workspaceDir, NOTE)))
+        .toBe(true);
 
-      // The legacy link health focus command opens Home on Workspace.
+      // The legacy link health focus command opens Home and focuses attention.
       await window.keyboard.press("Control+Alt+Shift+F9");
-      await expect(
-        home.getByRole("tab", { name: "Workspace" }),
-      ).toHaveAttribute("aria-selected", "true", { timeout: 10_000 });
+      await expect(home.locator("#section-attention")).toBeVisible({
+        timeout: 10_000,
+      });
     } finally {
       await session.teardown("flow-home");
     }

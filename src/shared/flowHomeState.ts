@@ -4,7 +4,12 @@
  * values into valid ones.
  */
 
-import { isHomeTab, type HomeTab } from "./payloads/homePayloads";
+import {
+  isHomeSectionId,
+  LEGACY_HOME_TABS,
+  type HomeSectionId,
+  type LegacyHomeTab,
+} from "./payloads/homePayloads";
 
 /** Recently opened notes kept per workspace. */
 export const RECENT_NOTES_LIMIT = 8;
@@ -39,8 +44,26 @@ export function touchRecent(list: readonly string[], rel: string): string[] {
   return sanitizeRecentNotes([rel, ...list.filter((x) => x !== rel)]);
 }
 
-export function sanitizeHomeTab(raw: unknown): HomeTab {
-  return isHomeTab(raw) ? raw : "note";
+/** Old tab -> the section of the one-column panel that replaces it. */
+export const LEGACY_TAB_SECTIONS: Readonly<
+  Record<LegacyHomeTab, HomeSectionId>
+> = {
+  note: "note",
+  workspace: "share",
+  skills: "create",
+  setup: "health",
+};
+
+/** Maps a remembered pre-one-panel tab to its new section, or undefined. */
+export function migrateLegacyTab(raw: unknown): HomeSectionId | undefined {
+  return typeof raw === "string" &&
+    (LEGACY_HOME_TABS as readonly string[]).includes(raw)
+    ? LEGACY_TAB_SECTIONS[raw as LegacyHomeTab]
+    : undefined;
+}
+
+export function sanitizeHomeSection(raw: unknown): HomeSectionId {
+  return isHomeSectionId(raw) ? raw : "share";
 }
 
 /**

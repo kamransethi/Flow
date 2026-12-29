@@ -1,4 +1,5 @@
 import type {
+  HomeLeftPanel,
   HomeNeighbour,
   HomeNoteModel,
   HomeNoteRef,
@@ -6,7 +7,6 @@ import type {
   HomeRow,
   HomeSetupModel,
   HomeShareModel,
-  HomeSkillsModel,
   HomeSnapshot,
   HomeWorkspaceModel,
 } from "../../../shared/payloads/homePayloads";
@@ -203,77 +203,55 @@ export function makeSetup(
   };
 }
 
-export function makeSkills(
-  overrides: Partial<HomeSkillsModel> = {},
-): HomeSkillsModel {
+export function makeLeft(
+  overrides: Partial<HomeLeftPanel> = {},
+): HomeLeftPanel {
   return {
-    skills: [
-      { id: "markdown", label: "Markdown skill", state: "current" },
-      {
-        id: "presentation",
-        label: "Presentation skill",
-        state: "missing",
-        action: { actionId: "skill:add", label: "Add" },
-      },
-    ],
-    libraryActionId: "library",
-    installed: {
-      total: 3,
-      workspace: { count: 1, label: ".opencode/skills", actionId: "inst:ws" },
-      global: {
-        count: 2,
-        label: "~/.config/opencode/skills",
-        actionId: "inst:gl",
-      },
-      updateLine: "2 updates: demo 1.4.0, example 2.1",
-      updateCount: 2,
-      updateActionId: "inst:up",
-      checking: false,
-      unmanaged: 1,
-      updateAllActionId: "updateAll",
+    getStarted: makeSetup().getStarted,
+    header: {
+      newNoteActionId: "newNote",
+      overflow: [
+        { actionId: "skillsLibrary", label: "Skills library" },
+        { actionId: "showGetStarted", label: "Get started" },
+        { actionId: "settings", label: "Settings" },
+        { actionId: "log", label: "Show log" },
+      ],
     },
-    sources: [
+    attention: [
       {
-        id: "s.hub",
-        label: "Best Skills",
-        description: "42 skills",
-        tone: "ok",
-        tooltip: "Built into Flow",
+        id: "share:decision",
+        problem: "Some changes need your choice before they can be shared.",
+        actionLabel: "Resolve",
+        actionId: "share:resolve",
       },
       {
-        id: "s.other",
-        label: "example/skills",
-        description: "No access",
-        tone: "warn",
-        children: [
-          {
-            id: "s.other.req",
-            label: "Request access",
-            actionId: "src:request",
-          },
-        ],
-      },
-      {
-        id: "s.acme",
-        label: "acme/agent-skills",
-        description: "9 skills",
-        tone: "ok",
-        secondary: "ghe.example.com · workspace settings",
-        children: [
-          {
-            id: "s.acme.rm",
-            label: "Remove",
-            actionId: "src:remove",
-            danger: true,
-          },
-        ],
+        id: "link:broken:Hub.md",
+        problem: "2 broken links in Hub.md",
+        actionLabel: "Open note",
+        actionId: "openp:b1",
       },
     ],
-    addSourceActionId: "addSource",
-    refreshActionId: "refresh",
-    fetchedAt: Date.now() - 3 * 60_000,
-    restricted: false,
-    attention: true,
+    attentionTotal: 2,
+    recent: Array.from({ length: 7 }, (_, i) => ref(`Recent${i}`)),
+    thisNote: {
+      title: "BRD Template",
+      linkedFrom: Array.from({ length: 7 }, (_, i) => ref(`Back${i}`)),
+      linksTo: Array.from({ length: 7 }, (_, i) => neighbour(`Out${i}`)),
+      openGraphActionId: "openGraph",
+      showInGraphActionId: "showInGraph",
+    },
+    create: {
+      newNoteActionId: "newNote",
+      fromTemplateActionId: "fromTemplate",
+    },
+    health: {
+      totals: { notes: 158, links: 412, orphans: 7 },
+      rows: [row("i.state", "158 notes", "up to date", "ok")],
+      quickScanActionId: "quick",
+      rebuildActionId: "rebuild",
+    },
+    badge: 1,
+    badgeTooltip: "Sharing needs your decision",
     ...overrides,
   };
 }
@@ -325,23 +303,14 @@ export function makeSnapshot(
   overrides: Partial<HomeSnapshot> = {},
 ): HomeSnapshot {
   return {
-    tab: "note",
     hasFolder: true,
     note: makeNote(),
     workspace: null,
     share: makeShare(),
-    skills: makeSkills({ skills: [], attention: false }),
-    setup: {
-      plugins: [],
-      pluginsEmpty: true,
-      connections: [],
-      attention: false,
-    },
-    footer: { tone: "ok", text: "Flow ready", services: [] },
-    badges: { note: 1, workspace: 12, skillsDot: false, setupDot: true },
+    setup: makeSetup(),
+    left: makeLeft(),
     settingsActionId: "settings",
     showLogActionId: "log",
-    searchActionId: "search",
     ...overrides,
   };
 }

@@ -11,6 +11,7 @@ export const SKILLS_COMMANDS = {
   signIn: "flow.skills.signIn",
   requestAccess: "flow.skills.requestAccess",
   openInstalled: "flow.skills.openInstalled",
+  openLibrary: "flow.skills.openLibrary",
   refresh: "flow.skills.refresh",
 } as const;
 

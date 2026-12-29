@@ -27,7 +27,6 @@ function sources(over: Partial<HomeSources> = {}): HomeSources {
   const a = { workspacePath: "/ws", path: "a.md", title: "a" };
   const issues = [issue("gone"), issue("dup", "ambiguous")];
   return {
-    tab: "note",
     hasFolder: true,
     note: {
       kind: "note",
@@ -88,18 +87,10 @@ function setup(src: HomeSources = sources()) {
     read: jest.fn(async () => src),
     post: jest.fn(),
     state: {
-      setTab: jest.fn(async () => {}),
       setDismissed: jest.fn(async () => {}),
     },
     runCommand: jest.fn(),
     onOpen: jest.fn(),
-    fixAll: jest.fn(async (_issues: LinkIssue[]) => ({
-      fixed: 1,
-      needChoice: 0,
-      unfixable: 0,
-    })),
-    linkRelated: jest.fn(async () => true),
-    pickScope: jest.fn(async () => {}),
     setBadge: jest.fn(),
     notify: jest.fn(),
     warn: jest.fn(),
@@ -121,10 +112,10 @@ describe("Flow Home controller", () => {
     expect(deps.post).toHaveBeenCalledWith(
       MessageType.HOME_SNAPSHOT,
       expect.objectContaining({
-        snapshot: expect.objectContaining({ tab: "note" }),
+        snapshot: expect.objectContaining({ hasFolder: true }),
       }),
     );
-    expect(deps.setBadge).toHaveBeenCalledWith(2);
+    expect(deps.setBadge).toHaveBeenCalledWith(0, undefined);
   });
 
   it("passes a Save & share message through with its action id", async () => {
@@ -157,15 +148,31 @@ describe("Flow Home controller", () => {
     );
   });
 
-  it("clears the badge at 0", async () => {
-    const base = sources();
-    const clean = sources({
-      note: { ...base.note, issues: [] },
-      workspace: null,
-    });
-    const { deps, controller } = setup(clean);
+  it("sets only the interrupt-worthy badge and clears it at 0", async () => {
+    const { deps, controller } = setup();
     await controller.handle(msg(MessageType.HOME_READY));
-    expect(deps.setBadge).toHaveBeenCalledWith(0);
+    expect(deps.setBadge).toHaveBeenCalledWith(0, undefined);
+    const decision = setup(
+      sources({
+        share: {
+          workspaceLabel: "Main workspace",
+          state: "ok",
+          repoRoot: "/ws",
+          files: [],
+          ahead: 0,
+          behind: 0,
+          conflict: true,
+          offline: false,
+          arrivals: [],
+          lastCommit: null,
+        },
+      }),
+    );
+    await decision.controller.handle(msg(MessageType.HOME_READY));
+    expect(decision.deps.setBadge).toHaveBeenCalledWith(
+      1,
+      "Sharing needs your decision",
+    );
   });
 
   it("runs a known action id and ignores unknown or non-string ids", async () => {
@@ -188,106 +195,10 @@ describe("Flow Home controller", () => {
     expect(deps.log).toHaveBeenCalledTimes(2);
   });
 
-  it("runs a source's Remove action with that source id", async () => {
-    const base = sources();
-    const { deps, controller } = setup({
-      ...base,
-      setup: {
-        ...base.setup,
-        summary: {
-          installed: [],
-          fetchedAt: 1,
-          sources: [
-            {
-              id: "acme",
-              label: "acme/agent-skills",
-              status: "ok",
-              count: 9,
-              repoUrl: "https://github.com/acme/agent-skills",
-              host: "github.com",
-              origin: "workspace",
-              removable: true,
-            },
-          ],
-        },
-      },
-    });
-    await controller.handle(msg(MessageType.HOME_READY));
-    await controller.handle(
-      msg(MessageType.HOME_RUN_ACTION, {
-        actionId: "skills:source:acme:remove",
-      }),
-    );
-    expect(deps.runCommand).toHaveBeenCalledWith({
-      command: "flow.skills.removeSource",
-      args: ["acme"],
-    });
-  });
-
-  it("persists a valid tab and ignores an invalid one", async () => {
-    const { deps, controller } = setup();
-    await controller.handle(
-      msg(MessageType.HOME_SET_TAB, { tab: "workspace" }),
-    );
-    await controller.handle(msg(MessageType.HOME_SET_TAB, { tab: "x" }));
-    expect(deps.state.setTab).toHaveBeenCalledTimes(1);
-    expect(deps.state.setTab).toHaveBeenCalledWith("workspace");
-  });
-
   it("dismisses Get started and re-posts", async () => {
     const { deps, controller } = setup();
     await controller.handle(msg(MessageType.HOME_DISMISS_GET_STARTED));
     expect(deps.state.setDismissed).toHaveBeenCalledWith(true);
-    expect(deps.post).toHaveBeenCalledTimes(1);
-  });
-
-  it("links only a note in the related list", async () => {
-    const { deps, controller } = setup();
-    await controller.handle(msg(MessageType.HOME_READY));
-    await controller.handle(
-      msg(MessageType.HOME_LINK_RELATED, {
-        workspacePath: "/ws",
-        path: "zzz.md",
-      }),
-    );
-    expect(deps.linkRelated).not.toHaveBeenCalled();
-    await controller.handle(
-      msg(MessageType.HOME_LINK_RELATED, {
-        workspacePath: "/ws",
-        path: "b.md",
-      }),
-    );
-    expect(deps.linkRelated).toHaveBeenCalledWith(
-      expect.stringMatching(/a\.md$/),
-      "b",
-    );
-  });
-
-  it("fixes one group and reports what is left", async () => {
-    const { deps, controller } = setup();
-    await controller.handle(msg(MessageType.HOME_READY));
-    deps.fixAll.mockResolvedValueOnce({
-      fixed: 1,
-      needChoice: 2,
-      unfixable: 0,
-    });
-    await controller.handle(msg(MessageType.HOME_FIX_ALL, { group: "broken" }));
-    expect(deps.fixAll.mock.calls[0][0].map((i) => i.target)).toEqual(["gone"]);
-    expect(deps.warn).toHaveBeenCalledWith(
-      expect.stringContaining("2 need a choice"),
-    );
-    await controller.handle(msg(MessageType.HOME_FIX_ALL, { group: "orphan" }));
-    expect(deps.fixAll).toHaveBeenCalledTimes(1);
-    await controller.handle(
-      msg(MessageType.HOME_FIX_ALL, { group: "ambiguous" }),
-    );
-    expect(deps.notify).toHaveBeenCalledWith("Fixed 1 link");
-  });
-
-  it("picks a scope and re-posts", async () => {
-    const { deps, controller } = setup();
-    await controller.handle(msg(MessageType.HOME_PICK_SCOPE));
-    expect(deps.pickScope).toHaveBeenCalled();
     expect(deps.post).toHaveBeenCalledTimes(1);
   });
 });

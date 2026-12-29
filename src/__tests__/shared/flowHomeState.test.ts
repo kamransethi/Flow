@@ -1,7 +1,8 @@
 import {
   sanitizeRecentNotes,
   touchRecent,
-  sanitizeHomeTab,
+  sanitizeHomeSection,
+  migrateLegacyTab,
   sanitizeGetStarted,
   sanitizeLinkScope,
   RECENT_NOTES_LIMIT,
@@ -71,13 +72,20 @@ describe("touchRecent", () => {
   });
 });
 
-describe("sanitizeHomeTab", () => {
-  it("keeps known tabs, defaults to note", () => {
-    expect(sanitizeHomeTab("workspace")).toBe("workspace");
-    expect(sanitizeHomeTab("setup")).toBe("setup");
-    expect(sanitizeHomeTab("skills")).toBe("skills");
-    expect(sanitizeHomeTab("nope")).toBe("note");
-    expect(sanitizeHomeTab(undefined)).toBe("note");
+describe("one-column section state and legacy tab migration", () => {
+  it("keeps known sections and defaults to share", () => {
+    expect(sanitizeHomeSection("attention")).toBe("attention");
+    expect(sanitizeHomeSection("note")).toBe("note");
+    expect(sanitizeHomeSection("nope")).toBe("share");
+    expect(sanitizeHomeSection(undefined)).toBe("share");
+  });
+  it("maps remembered tabs to sections and ignores junk", () => {
+    expect(migrateLegacyTab("note")).toBe("note");
+    expect(migrateLegacyTab("workspace")).toBe("share");
+    expect(migrateLegacyTab("skills")).toBe("create");
+    expect(migrateLegacyTab("setup")).toBe("health");
+    expect(migrateLegacyTab("nope")).toBeUndefined();
+    expect(migrateLegacyTab(undefined)).toBeUndefined();
   });
 });
 

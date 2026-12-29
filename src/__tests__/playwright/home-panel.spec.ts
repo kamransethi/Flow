@@ -1,15 +1,14 @@
 /**
- * Flow Home sidebar (spec 160) — Playwright tests.
- *
- * Drives the real `src/webview/home-panel/index.tsx` bundle the way the
- * extension host does: a flattened `{ type: "homeSnapshot", snapshot }`
- * message. The host side (snapshot builder, action map) is covered by Jest.
+ * Flow Home sidebar (spec 160, one-column left panel spec 242) — Playwright
+ * tests. Drives the real `src/webview/home-panel/index.tsx` bundle the way
+ * the extension host does: a flattened `{ type: "homeSnapshot", snapshot }`
+ * message.
  */
 
 import { test, expect, type Page } from "@playwright/test";
 import {
+  makeLeft,
   makeSetup,
-  makeSkills,
   makeSnapshot,
   makeWorkspace,
 } from "../webview/home-panel/homeFixtures";
@@ -19,7 +18,6 @@ const PAGE_URL = "/home-panel.html";
 const fixtureSnapshot = () =>
   makeSnapshot({
     workspace: makeWorkspace(),
-    skills: makeSkills(),
     setup: makeSetup(),
   });
 
@@ -48,144 +46,74 @@ const posted = (page: Page) =>
   );
 
 test.describe("Flow Home panel", () => {
-  test("@smoke renders the Note, Workspace, Skills and Setup tabs", async ({
+  test("@smoke renders one column with no tabs, header actions and section order", async ({
     page,
   }) => {
-    await page.setViewportSize({ width: 320, height: 640 });
+    await page.setViewportSize({ width: 320, height: 720 });
     await load(page);
-    const tabs = page.getByRole("tab");
-    await expect(tabs).toHaveCount(4);
-    await expect(tabs.nth(0)).toContainText("Note");
-    await expect(tabs.nth(1)).toContainText("Workspace");
-    await expect(tabs.nth(2)).toContainText("Skills");
-    await expect(tabs.nth(3)).toContainText("Setup");
-    await expect(tabs.nth(0)).toHaveAttribute("aria-selected", "true");
-    await expect(page.getByRole("tabpanel")).toBeVisible();
-  });
-
-  test("all four tabs fit a 320px sidebar without clipping", async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width: 320, height: 640 });
-    await load(page);
-    const fit = await page.evaluate(() => {
-      const list = document.querySelector<HTMLElement>(
-        ".home-tabs [role=tablist]",
-      )!;
-      const listRight = list.getBoundingClientRect().right;
-      return Array.from(
-        list.querySelectorAll<HTMLElement>("[role=tab]"),
-        (tab) => {
-          const label = tab.querySelector<HTMLElement>(".ui-tab-label")!;
-          return {
-            inside: tab.getBoundingClientRect().right <= listRight + 0.5,
-            whole: label.scrollWidth <= label.clientWidth,
-          };
-        },
-      );
-    });
-    expect(fit).toEqual(
-      Array.from({ length: 4 }, () => ({ inside: true, whole: true })),
+    await expect(page.getByRole("tab")).toHaveCount(0);
+    await expect(page.locator(".home-brand")).toHaveText("Flow");
+    await expect(page.getByRole("button", { name: "New note" })).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "More actions" }),
+    ).toBeVisible();
+    const text = await page.locator(".home-app").innerText();
+    const at = (s: string) => text.indexOf(s);
+    expect(at("Main workspace")).toBeGreaterThanOrEqual(0);
+    expect(at("Main workspace")).toBeLessThan(at("Needs attention"));
+    expect(at("Needs attention")).toBeLessThan(at("Continue"));
+    expect(at("Continue")).toBeLessThan(at("This note"));
+    expect(at("This note")).toBeLessThan(at("Create"));
+    expect(at("Create")).toBeLessThan(at("Workspace health"));
+    await expect(page.locator("details.home-health")).not.toHaveAttribute(
+      "open",
+      "",
     );
   });
 
-  test("arrow keys move between tabs and tell the host", async ({ page }) => {
-    await page.setViewportSize({ width: 320, height: 640 });
-    await load(page);
-    await page.getByRole("tab").nth(0).focus();
-    await page.keyboard.press("ArrowRight");
-    await expect(page.getByRole("tab").nth(1)).toHaveAttribute(
-      "aria-selected",
-      "true",
-    );
-    await page.keyboard.press("ArrowRight");
-    await expect(page.getByRole("tab").nth(2)).toHaveAttribute(
-      "aria-selected",
-      "true",
-    );
-    await page.keyboard.press("ArrowRight");
-    await expect(page.getByRole("tab").nth(3)).toHaveAttribute(
-      "aria-selected",
-      "true",
-    );
-    await page.keyboard.press("ArrowLeft");
-    await expect(page.getByRole("tab").nth(2)).toHaveAttribute(
-      "aria-selected",
-      "true",
-    );
-    await page.keyboard.press("ArrowLeft");
-    await expect(page.getByRole("tab").nth(1)).toHaveAttribute(
-      "aria-selected",
-      "true",
-    );
-    expect(await posted(page)).toContainEqual({
-      type: "homeSetTab",
-      tab: "setup",
-    });
-  });
-
-  test("clicking an action row posts homeRunAction with its id", async ({
+  test("overflow menu lists Skills library, Get started, Settings and Show log", async ({
     page,
   }) => {
-    await page.setViewportSize({ width: 320, height: 640 });
+    await page.setViewportSize({ width: 320, height: 720 });
     await load(page);
-    await page.getByRole("button", { name: "Flow settings" }).click();
+    await page.getByRole("button", { name: "More actions" }).click();
+    const items = page.getByRole("menuitem");
+    await expect(items).toHaveCount(4);
+    await expect(items.nth(0)).toContainText("Skills library");
+    await expect(items.nth(1)).toContainText("Get started");
+    await expect(items.nth(2)).toContainText("Settings");
+    await expect(items.nth(3)).toContainText("Show log");
+    await items.nth(2).click();
     expect(await posted(page)).toContainEqual({
       type: "homeRunAction",
       actionId: "settings",
     });
-    await page.getByRole("button", { name: "Search notes" }).click();
-    expect(await posted(page)).toContainEqual({
-      type: "homeRunAction",
-      actionId: "search",
-    });
   });
 
-  test("Skills tab shows Installed and Sources, with Remove in red", async ({
+  test("keyboard: Tab reaches New note then More actions, Enter opens the menu, Escape closes it", async ({
     page,
   }) => {
-    await page.setViewportSize({ width: 320, height: 640 });
+    await page.setViewportSize({ width: 320, height: 720 });
     await load(page);
-    await page.getByRole("tab", { name: /Skills/ }).click();
-    await expect(page.getByText("Installed · 3")).toBeVisible();
-    await expect(page.getByText("Sources · 3")).toBeVisible();
-    await expect(page.getByText("Updated 3 min ago")).toBeVisible();
-    const remove = page.getByRole("button", {
-      name: "Remove acme/agent-skills",
-    });
-    const color = await remove.evaluate((el) => getComputedStyle(el).color);
-    const [r, g, b] = color.match(/\d+/g)?.map(Number) ?? [0, 0, 0];
-    expect(r).toBeGreaterThan(g + 40);
-    expect(r).toBeGreaterThan(b + 40);
-    await remove.click();
-    expect(await posted(page)).toContainEqual({
-      type: "homeRunAction",
-      actionId: "src:remove",
-    });
+    const brand = page.locator(".home-brand");
+    await brand.click();
+    await page.getByRole("button", { name: "New note" }).focus();
+    await page.keyboard.press("Tab");
+    const more = page.getByRole("button", { name: "More actions" });
+    await expect(more).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("menu")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("menu")).toHaveCount(0);
   });
 
-  test("the mini graph hides its labels at 220px", async ({ page }) => {
-    await page.setViewportSize({ width: 420, height: 640 });
-    await load(page);
-    const labels = page.locator(".home-graph-label");
-    await expect(labels.first()).toBeVisible();
-    await page.setViewportSize({ width: 220, height: 640 });
-    await expect(labels).toHaveCount(0);
-    await expect(page.locator(".home-graph svg")).toBeVisible();
-  });
-
-  test("@smoke shows the status strip, opens Workspace and renders the Share card", async ({
+  test("@smoke shows the status strip, Share card, file diff action and no Git words", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 320, height: 720 });
     await load(page);
     const strip = page.locator(".home-share-strip");
     await expect(strip).toContainText("3 changes not shared");
-    await strip.click();
-    await expect(page.getByRole("tab", { name: /Workspace/ })).toHaveAttribute(
-      "aria-selected",
-      "true",
-    );
     await expect(page.getByText("Main workspace")).toBeVisible();
     await expect(
       page.getByRole("button", { name: "Save & share 3" }),
@@ -194,15 +122,65 @@ test.describe("Flow Home panel", () => {
       page.getByRole("button", { name: "Get latest" }),
     ).toBeDisabled();
     await expect(page.getByText("Last shared by Alex · 2h ago")).toBeVisible();
-    await expect(page.locator("details.home-health")).not.toHaveAttribute(
-      "open",
-      "",
-    );
     await page.getByRole("button", { name: /Website Redesign/ }).click();
     expect(await posted(page)).toContainEqual({
       type: "homeRunAction",
       actionId: "share:diff:Website Redesign.md",
     });
     await expect(page.locator("body")).not.toContainText(/\bgit\b/i);
+  });
+
+  test("shows at most 3 attention items with View all", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 720 });
+    await page.goto(PAGE_URL);
+    await page.waitForFunction(() =>
+      (
+        window as unknown as { __posted: Array<{ type: string }> }
+      ).__posted.some((m) => m.type === "homeReady"),
+    );
+    const items = Array.from({ length: 4 }, (_, i) => ({
+      id: `p${i}`,
+      problem: `Problem ${i}`,
+      actionLabel: "Open note",
+      actionId: `open:${i}`,
+    }));
+    await post(page, {
+      type: "homeSnapshot",
+      snapshot: makeSnapshot({
+        left: makeLeft({ attention: items, attentionTotal: items.length }),
+      }),
+    });
+    await expect(page.getByText("Problem 0")).toBeVisible();
+    await expect(page.getByText("Problem 3")).toHaveCount(0);
+    await page.getByRole("button", { name: "View all 4" }).click();
+    await expect(page.getByText("Problem 3")).toBeVisible();
+  });
+
+  test("shows one designed state line with at most one action", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 720 });
+    await page.goto(PAGE_URL);
+    await page.waitForFunction(() =>
+      (
+        window as unknown as { __posted: Array<{ type: string }> }
+      ).__posted.some((m) => m.type === "homeReady"),
+    );
+    await post(page, {
+      type: "homeSnapshot",
+      snapshot: makeSnapshot({
+        left: makeLeft({
+          state: {
+            kind: "noFolder",
+            text: "Open a folder to see your notes.",
+            actionLabel: "Open folder",
+            actionId: "openFolder",
+          },
+        }),
+      }),
+    });
+    const state = page.locator(".home-state");
+    await expect(state).toContainText("Open a folder to see your notes.");
+    await expect(state.getByRole("button")).toHaveCount(1);
   });
 });

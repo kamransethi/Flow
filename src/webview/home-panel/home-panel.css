@@ -7,6 +7,7 @@
 @import "../shared/ui/index.css";
 @import "./home-setup.css";
 @import "./home-share.css";
+@import "./home-left.css";
 
 @layer base {
   *,

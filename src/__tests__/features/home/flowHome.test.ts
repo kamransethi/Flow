@@ -17,25 +17,32 @@ const providerMock = {
   dispose: jest.fn(),
   visible: true,
 };
+let providerDeps: { onViewResolved?: () => void } = {};
 jest.mock("../../../features/home/flowHomeView", () => ({
   FLOW_HOME_VIEW_ID: "flow.view.home",
-  FlowHomeViewProvider: jest.fn(() => providerMock),
+  FlowHomeViewProvider: jest.fn((_ctx: unknown, deps: object) => {
+    providerDeps = deps as { onViewResolved?: () => void };
+    return providerMock;
+  }),
 }));
 const touch = jest.fn(async () => undefined);
 const showGetStarted = jest.fn(async () => undefined);
 const markWalkthroughOpened = jest.fn(async () => undefined);
+const migrateLegacyTab = jest.fn(async () => undefined);
 jest.mock("../../../services/flowHomeState", () => ({
   createFlowHomeState: jest.fn(() => ({
     touch,
     showGetStarted,
     markWalkthroughOpened,
-    tab: () => "workspace",
+    migrateLegacyTab,
+    section: () => "share",
   })),
 }));
 jest.mock("../../../features/home/homeSources", () => ({
   getGitApi: jest.fn(async () => undefined),
   readGitState: jest.fn(() => undefined),
   readActiveNote: jest.fn(() => ({ kind: "none" })),
+  readTemplateNotes: jest.fn(() => []),
 }));
 jest.mock("../../../features/flow/flowCallbacks", () => ({
   getProgressState: jest.fn(() => ({ phase: "ready" })),
@@ -64,6 +71,13 @@ jest.mock("../../../features/plugins/index", () => ({
 jest.mock("../../../features/plugins/pythonEnv", () => ({
   getPluginsRuntimeDir: jest.fn(() => "/runtime"),
 }));
+jest.mock("../../../services/skillLibraryRuntime", () => ({
+  onSkillCatalogChange: jest.fn(() => ({ dispose: jest.fn() })),
+}));
+jest.mock("../../../features/notifications", () => ({
+  showError: jest.fn(),
+  showWarningWithActions: jest.fn(),
+}));
 
 const win = vscode.window as unknown as Record<string, jest.Mock>;
 const contexts: vscode.ExtensionContext[] = [];
@@ -91,12 +105,22 @@ function commandHandler(id: string): (...args: unknown[]) => unknown {
 
 beforeEach(() => {
   jest.clearAllMocks();
-  wikilinkListeners.length = 0;
+  wikiLinkReset();
   win.registerWebviewViewProvider = jest.fn(() => ({ dispose: jest.fn() }));
   win.onDidChangeActiveTextEditor = jest.fn(() => ({ dispose: jest.fn() }));
   (win.tabGroups as unknown as { onDidChangeTabs: jest.Mock }).onDidChangeTabs =
     jest.fn(() => ({ dispose: jest.fn() }));
+  vscode.workspace.createFileSystemWatcher = jest.fn(() => ({
+    dispose: jest.fn(),
+    onDidCreate: jest.fn(() => ({ dispose: jest.fn() })),
+    onDidChange: jest.fn(() => ({ dispose: jest.fn() })),
+    onDidDelete: jest.fn(() => ({ dispose: jest.fn() })),
+  })) as never;
 });
+
+function wikiLinkReset(): void {
+  wikilinkListeners.length = 0;
+}
 
 afterEach(() => {
   for (const c of contexts.splice(0))
@@ -113,48 +137,80 @@ describe("registerFlowHome", () => {
     );
   });
 
-  it("puts every disposable on the extension context", () => {
-    const context = makeContext();
-    const disposables = registerFlowHome(context);
-    expect(disposables.length).toBeGreaterThan(0);
-    for (const d of disposables) expect(context.subscriptions).toContain(d);
+  it("migrates the remembered legacy tab once", () => {
+    registerFlowHome(makeContext());
+    expect(migrateLegacyTab).toHaveBeenCalledTimes(1);
   });
 
-  it("schedules a refresh from the index, editor and tab triggers", () => {
+  it("registers no refresh listeners or poll until the panel is first resolved (lazy)", () => {
+    const context = makeContext();
+    registerFlowHome(context);
+    expect(wikilinkListeners).toHaveLength(0);
+    expect(win.onDidChangeActiveTextEditor).not.toHaveBeenCalled();
+    providerDeps.onViewResolved?.();
+    expect(wikilinkListeners).toHaveLength(1);
+    expect(win.onDidChangeActiveTextEditor).toHaveBeenCalled();
+  });
+
+  it("schedules a refresh from the index, editor and tab triggers once opened", () => {
     registerFlowHome(makeContext());
+    providerDeps.onViewResolved?.();
     wikilinkListeners.forEach((l) => l());
     (win.onDidChangeActiveTextEditor.mock.calls[0][0] as () => void)();
     expect(providerMock.scheduleRefresh).toHaveBeenCalledTimes(2);
   });
 
-  it("opens Home on a tab, defaulting to the saved tab and ignoring junk", async () => {
+  it("puts every disposable on the extension context", () => {
+    const context = makeContext();
+    const disposables = registerFlowHome(context);
+    providerDeps.onViewResolved?.();
+    expect(disposables.length).toBeGreaterThan(0);
+    for (const d of disposables) expect(context.subscriptions).toContain(d);
+  });
+
+  it("opens Home on a section, mapping legacy tab names and ignoring junk", async () => {
     registerFlowHome(makeContext());
     const open = commandHandler("flow.home.open");
     await open("setup");
-    expect(providerMock.reveal).toHaveBeenLastCalledWith("setup");
-    await open();
-    expect(providerMock.reveal).toHaveBeenLastCalledWith("workspace");
+    expect(providerMock.reveal).toHaveBeenLastCalledWith("health");
+    await open("workspace");
+    expect(providerMock.reveal).toHaveBeenLastCalledWith("share");
+    await open("attention");
+    expect(providerMock.reveal).toHaveBeenLastCalledWith("attention");
     await open("nope");
-    expect(providerMock.reveal).toHaveBeenLastCalledWith("note");
+    expect(providerMock.reveal).toHaveBeenLastCalledWith("share");
+    await open();
+    expect(providerMock.reveal).toHaveBeenLastCalledWith("share");
   });
 
   it("re-shows the get-started checklist and refreshes Home on command", async () => {
     registerFlowHome(makeContext());
     await commandHandler("flow.home.showGetStarted")();
     expect(showGetStarted).toHaveBeenCalled();
-    expect(providerMock.reveal).toHaveBeenCalledWith("note");
+    expect(providerMock.reveal).toHaveBeenCalledWith("get-started");
     commandHandler("flow.home.refresh")();
     expect(providerMock.scheduleRefresh).toHaveBeenCalled();
   });
 
   it.each(Object.entries(LEGACY_FOCUS_ALIASES))(
     "keeps %s working by opening Home on %s",
-    async (id, tab) => {
+    async (id, section) => {
       registerFlowHome(makeContext());
       await commandHandler(id)();
-      expect(providerMock.reveal).toHaveBeenCalledWith(tab);
+      expect(providerMock.reveal).toHaveBeenCalledWith(section);
     },
   );
+
+  it("registers New note, From template and share retry commands", () => {
+    registerFlowHome(makeContext());
+    for (const id of [
+      "flow.home.newNote",
+      "flow.home.newFromTemplate",
+      "flow.home.retryShare",
+    ]) {
+      expect(() => commandHandler(id)).not.toThrow();
+    }
+  });
 
   it("re-discovers plugins from flow.plugins.refresh", () => {
     registerFlowHome(makeContext());

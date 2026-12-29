@@ -6,7 +6,8 @@ function memento() {
   return {
     get: jest.fn((k: string, d?: unknown) => (store.has(k) ? store.get(k) : d)),
     update: jest.fn((k: string, v: unknown) => {
-      store.set(k, v);
+      if (v === undefined) store.delete(k);
+      else store.set(k, v);
       return Promise.resolve();
     }),
     keys: () => [...store.keys()],
@@ -39,13 +40,32 @@ describe("createFlowHomeState (spec 160)", () => {
     );
   });
 
-  it("round-trips the tab and sanitises garbage", async () => {
+  it("round-trips the section and sanitises garbage", async () => {
     const { state, workspaceState } = setup();
-    expect(state.tab()).toBe("note");
-    await state.setTab("workspace");
-    expect(state.tab()).toBe("workspace");
-    workspaceState.store.set("flowHome.tab", 42);
-    expect(state.tab()).toBe("note");
+    expect(state.section()).toBe("share");
+    await state.setSection("attention");
+    expect(state.section()).toBe("attention");
+    workspaceState.store.set("flowHome.section", 42);
+    expect(state.section()).toBe("share");
+  });
+
+  it("migrates a remembered legacy tab into the new section key and clears it", async () => {
+    const { state, workspaceState } = setup();
+    workspaceState.store.set("flowHome.tab", "workspace");
+    expect(state.section()).toBe("share");
+    workspaceState.store.set("flowHome.tab", "note");
+    workspaceState.store.delete("flowHome.section");
+    expect(state.section()).toBe("note");
+    await state.migrateLegacyTab();
+    expect(workspaceState.update).toHaveBeenCalledWith(
+      "flowHome.section",
+      "note",
+    );
+    expect(workspaceState.update).toHaveBeenCalledWith(
+      "flowHome.tab",
+      undefined,
+    );
+    expect(workspaceState.store.has("flowHome.tab")).toBe(false);
   });
 
   it("tracks dismissed and walkthrough flags in globalState", async () => {

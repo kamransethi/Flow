@@ -38,17 +38,10 @@ import { readPluginInstallState } from "../plugins/pythonEnv";
 import { discoverPlugins } from "../plugins/registry";
 import { readIntegrations, type GitState } from "./integrationsView";
 import { readGitShareInfo } from "../gitSync/gitShareService";
-import { computeHomeBadge, type HomeSources } from "./homeSnapshot";
+import type { HomeSources } from "./homeSnapshot";
 import type { NoteLink, NoteModelInput, OutgoingLink } from "./homeNoteModel";
 import { fileKey, type WorkspaceModelInput } from "./homeWorkspaceModel";
 import type { SkillState } from "./homeSetupModel";
-import type { SkillsSummary } from "./homeSkillsModel";
-import {
-  getSkillCatalog,
-  hasIgnoredWorkspaceSources,
-  installerEnv,
-  listInstalledWithUpdates,
-} from "../../services/skillLibraryRuntime";
 import {
   getBundledSkillsDir,
   loadBundledSkills,
@@ -127,24 +120,6 @@ export function readActiveNote(): ActiveNote {
     folder,
     rel: posix(path.relative(folder.uri.fsPath, uri.fsPath)),
   };
-}
-
-/** The badge: the active note's link problems and Markdown problems. Cheap; also used while hidden. */
-export function readHomeBadge(): number {
-  const active = readActiveNote();
-  const store = getLinkHealthRegistration()?.store;
-  const markdown = getFlowStatus().writing.markdownProblems;
-  if (active.kind !== "note" || !active.folder || !active.rel) return 0;
-  const ignored = isLinkIgnored(active.rel);
-  const issues =
-    ignored || !store
-      ? []
-      : store.allIssues.filter(
-          (i) =>
-            i.workspacePath === active.folder?.uri.fsPath &&
-            i.file === active.rel,
-        );
-  return computeHomeBadge(issues, markdown);
 }
 
 function titleOf(db: GraphDatabase | undefined, rel: string): string {
@@ -256,6 +231,26 @@ function readOrphans(workspacePath: string): NoteLink[] {
   }
 }
 
+/** Template notes: Markdown files inside a `templates` (or `_templates`) folder, max two. */
+export function readTemplateNotes(
+  workspacePath: string,
+): { path: string; title: string }[] {
+  try {
+    const { graph } = snapshotCache.get(workspacePath);
+    return Object.keys(graph.documents)
+      .filter((p) => /\.md$/i.test(p) && /(^|\/)_?templates?(\/|$)/i.test(p))
+      .sort((a, b) => a.localeCompare(b))
+      .slice(0, 2)
+      .map((p) => ({
+        path: p,
+        title: graph.documents[p]?.title || stemOf(p),
+      }));
+  } catch {
+    // No graph.json yet: no templates.
+    return [];
+  }
+}
+
 function scopeLabel(scope: string | undefined): string {
   if (!scope) return "Whole workspace";
   for (const f of vscode.workspace.workspaceFolders ?? []) {
@@ -347,25 +342,6 @@ async function readSkills(
   return { markdown, presentation };
 }
 
-/**
- * Installed skills, sources and catalog age for the Skills tab. Reads the
- * catalog cache only: Home never starts a network fetch (spec 162 FR-12).
- */
-export function readSkillsSummary(
-  context: vscode.ExtensionContext,
-): SkillsSummary {
-  const catalog = getSkillCatalog(context);
-  return {
-    installed: listInstalledWithUpdates(
-      installerEnv(),
-      (id) => catalog.findSkill(id)?.version,
-    ),
-    sources: catalog.sources(),
-    fetchedAt: catalog.fetchedAt(),
-    restricted: hasIgnoredWorkspaceSources(),
-  };
-}
-
 export async function readHomeSources(
   ctx: HomeSourcesContext,
 ): Promise<HomeSources> {
@@ -426,8 +402,8 @@ export async function readHomeSources(
   const started = state.getStarted();
 
   return {
-    tab: state.tab(),
     hasFolder: folders.length > 0,
+    restricted: vscode.workspace.isTrusted === false,
     note,
     workspace: workspacePath ? await readWorkspace(workspacePath, state) : null,
     share: workspacePath
@@ -452,7 +428,6 @@ export async function readHomeSources(
       readPluginInstallState: (p) => readPluginInstallState(p.projectDir),
       installingPlugins: isInstallingPlugins(),
       skills: await readSkills(workspaceFolder, context.extensionPath),
-      summary: readSkillsSummary(context),
       getStarted: {
         dismissed: started.dismissed,
         walkthroughOpened: started.walkthroughOpened,

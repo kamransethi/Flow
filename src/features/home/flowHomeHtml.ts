@@ -14,21 +14,22 @@ import {
   type FlowThemeMode,
   type ThemeSource,
 } from "../../shared/flowThemeHtml";
-import type { HomeTab } from "../../shared/payloads/homePayloads";
+import type { HomeSectionId } from "../../shared/payloads/homePayloads";
 import { getNonce, webviewHtml } from "../../editor/webviewShell";
 
 export interface FlowHomeInit {
   theme: FlowThemeMode;
   /** "vscode": follow the VS Code color theme; "flow": use `theme`. */
   source: ThemeSource;
-  tab: HomeTab;
+  /** Section to scroll to on first paint (legacy tab migration/commands). */
+  section: HomeSectionId;
 }
 
 export function buildFlowHomeHtml(
   webview: vscode.Webview,
   extensionUri: vscode.Uri,
   theme: unknown,
-  initialTab: HomeTab,
+  initialSection: HomeSectionId,
   source: ThemeSource = "vscode",
   preset: unknown = "flow",
 ): string {
@@ -37,7 +38,7 @@ export function buildFlowHomeHtml(
   const init: FlowHomeInit = {
     theme: toFlowThemeMode(theme),
     source: toThemeSource(source),
-    tab: initialTab,
+    section: initialSection,
   };
 
   return webviewHtml({

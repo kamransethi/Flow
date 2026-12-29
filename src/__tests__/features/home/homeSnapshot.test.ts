@@ -1,6 +1,5 @@
 import {
   buildHomeSnapshot,
-  computeHomeBadge,
   type HomeSources,
 } from "../../../features/home/homeSnapshot";
 import type { ShareModelInput } from "../../../features/home/homeShareModel";
@@ -22,21 +21,23 @@ function share(over: Partial<ShareModelInput> = {}): ShareModelInput {
   };
 }
 
-const issue = (target: string): LinkIssue => ({
+const issue = (
+  target: string,
+  kind: LinkIssue["kind"] = "broken",
+): LinkIssue => ({
   workspacePath: "/ws",
   file: "a.md",
   line: 1,
   target,
   text: "",
   linkType: "wikilink",
-  kind: "broken",
-  reason: "unresolved-wikilink",
+  kind,
+  reason: kind === "broken" ? "unresolved-wikilink" : "ambiguous-wikilink",
   candidates: [],
 });
 
 function sources(over: Partial<HomeSources> = {}): HomeSources {
   return {
-    tab: "note",
     hasFolder: true,
     note: {
       kind: "note",
@@ -86,10 +87,7 @@ function sources(over: Partial<HomeSources> = {}): HomeSources {
       plugins: [],
       readPluginInstallState: () => undefined,
       skills: { markdown: "current", presentation: "current" },
-      getStarted: {
-        dismissed: true,
-        walkthroughOpened: true,
-      },
+      getStarted: { dismissed: true, walkthroughOpened: true },
     },
     graphStatus: { phase: "ready" },
     logSeverity: "none",
@@ -97,103 +95,151 @@ function sources(over: Partial<HomeSources> = {}): HomeSources {
   };
 }
 
-describe("computeHomeBadge", () => {
-  it("counts links except placeholders, plus Markdown problems", () => {
-    expect(computeHomeBadge([issue("x"), issue("tbd")], 2)).toBe(3);
-    expect(computeHomeBadge([], 0)).toBe(0);
-  });
-});
-
 describe("buildHomeSnapshot", () => {
-  it("says Flow is ready with the note count and connected services", () => {
-    const { snapshot } = buildHomeSnapshot(sources());
-    expect(snapshot.footer.tone).toBe("ok");
-    expect(snapshot.footer.text).toBe("Flow ready · 12 notes");
-    expect(snapshot.footer.services).toEqual([]);
-  });
-
-  it("names the first problem with a warn or danger tone", () => {
-    const warn = buildHomeSnapshot(sources({ logSeverity: "warn" })).snapshot;
-    expect(warn.footer.tone).toBe("warn");
-    const danger = buildHomeSnapshot(
-      sources({ graphStatus: { phase: "error", errorMessage: "disk full" } }),
-    ).snapshot;
-    expect(danger.footer).toMatchObject({
-      tone: "danger",
-      text: "Index error: disk full",
-    });
-    const conn = buildHomeSnapshot(sources({ logSeverity: "warn" })).snapshot;
-    expect(conn.footer.tone).toBe("warn");
-  });
-
-  it("computes the badges", () => {
-    const s = sources();
-    s.note.issues = [issue("x"), issue("tbd")];
-    s.note.writing.markdownProblems = 1;
-    s.workspace = {
-      ...(s.workspace as object),
-      issues: [issue("x")],
-      orphans: [],
-    } as never;
-    s.setup.update = { version: "2" };
-    s.setup.skills = { markdown: "outdated", presentation: "current" };
-    const { snapshot } = buildHomeSnapshot(s);
-    expect(snapshot.badges).toEqual({
-      note: 2,
-      workspace: 0,
-      skillsDot: true,
-      setupDot: true,
-    });
-  });
-
-  it("counts changes to share plus team updates waiting in the Workspace badge", () => {
-    const s = sources({
-      share: share({
-        files: [{ path: "Website Redesign.md", kind: "edited" }],
-        ahead: 1,
-        behind: 2,
-      }),
-    });
-    const { snapshot, actions } = buildHomeSnapshot(s);
-    expect(snapshot.badges.workspace).toBe(4);
-    expect(snapshot.share?.changesCount).toBe(2);
-    expect(snapshot.share?.updatesCount).toBe(2);
-    expect(actions.has(snapshot.share?.saveActionId ?? "")).toBe(true);
-    expect(actions.has(snapshot.share?.getLatestActionId ?? "")).toBe(true);
-    expect(actions.has(snapshot.share?.historyActionId ?? "")).toBe(true);
-  });
-
-  it("zeroes the badges when nothing needs attention", () => {
-    const { snapshot } = buildHomeSnapshot(sources());
-    expect(snapshot.badges).toEqual({
-      note: 0,
-      workspace: 0,
-      skillsDot: false,
-      setupDot: false,
-    });
-    expect(snapshot.share).toBeNull();
-  });
-
-  it("has no workspace model and no note badge without a folder or for ignored notes", () => {
-    const s = sources({ workspace: null, hasFolder: false });
-    s.note.ignored = true;
-    s.note.issues = [issue("x")];
-    const { snapshot } = buildHomeSnapshot(s);
-    expect(snapshot.workspace).toBeNull();
-    expect(snapshot.badges.note).toBe(0);
-  });
-
-  it("returns an action map covering every action id", () => {
+  it("builds the one-column left panel with header, create and health actions", () => {
     const { snapshot, actions } = buildHomeSnapshot(sources());
+    expect(snapshot.left.header.newNoteActionId).toBe("newNote");
+    expect(snapshot.left.header.overflow.map((a) => a.label)).toEqual([
+      "Skills library",
+      "Get started",
+      "Settings",
+      "Show log",
+    ]);
+    expect(snapshot.left.create.fromTemplateActionId).toBe("fromTemplate");
+    expect(snapshot.left.health?.quickScanActionId).toBe("quickScan");
     for (const id of [
       snapshot.settingsActionId,
       snapshot.showLogActionId,
-      snapshot.searchActionId,
-      snapshot.note.openGraphActionId,
-      snapshot.workspace?.index.rebuildActionId ?? "",
-      snapshot.skills.libraryActionId,
+      snapshot.left.header.newNoteActionId,
+      snapshot.left.create.fromTemplateActionId,
+      snapshot.left.health?.rebuildActionId ?? "",
+      ...snapshot.left.header.overflow.map((a) => a.actionId),
     ]) {
       expect(actions.has(id)).toBe(true);
     }
+  });
+
+  it("maps broken/ambiguous link issues to open-note attention items and never orphans/placeholders", () => {
+    const base = sources();
+    base.workspace = {
+      ...base.workspace!,
+      issues: [issue("x"), issue("dup", "ambiguous"), issue("tbd")],
+      orphans: [{ workspacePath: "/ws", path: "lonely.md", title: "Lonely" }],
+    };
+    const { snapshot, actions } = buildHomeSnapshot(base);
+    const attention = snapshot.left.attention;
+    expect(attention.map((a) => a.problem)).toEqual([
+      "1 broken link in a.md",
+      "1 ambiguous link in a.md",
+    ]);
+    expect(attention.every((a) => a.actionLabel === "Open note")).toBe(true);
+    expect(attention.some((a) => a.problem.includes("orphan"))).toBe(false);
+    expect(attention.some((a) => a.problem.includes("placeholder"))).toBe(
+      false,
+    );
+    for (const a of attention) expect(actions.has(a.actionId)).toBe(true);
+  });
+
+  it("adds share decision, offline and index error to attention", () => {
+    const base = sources({
+      share: share({
+        files: [{ path: "Website Redesign.md", kind: "edited" }],
+        conflict: true,
+      }),
+      graphStatus: { phase: "error", errorMessage: "disk full" },
+    });
+    const { snapshot } = buildHomeSnapshot(base);
+    expect(snapshot.left.attention.map((a) => a.id)).toEqual([
+      "share:decision",
+      "index:error",
+    ]);
+    const offline = buildHomeSnapshot(
+      sources({ share: share({ offline: true }) }),
+    ).snapshot;
+    expect(offline.left.attention[0]).toMatchObject({
+      id: "share:offline",
+      actionLabel: "Try again",
+    });
+  });
+
+  it("keeps the badge interrupt-only (decision, failed share, index error)", () => {
+    expect(buildHomeSnapshot(sources()).snapshot.left.badge).toBe(0);
+    const unshared = buildHomeSnapshot(
+      sources({
+        share: share({
+          files: [{ path: "Q1 Roadmap.md", kind: "new" }],
+          behind: 2,
+        }),
+      }),
+    ).snapshot;
+    expect(unshared.left.badge).toBe(0);
+    expect(
+      buildHomeSnapshot(sources({ share: share({ conflict: true }) })).snapshot
+        .left.badge,
+    ).toBe(1);
+    expect(
+      buildHomeSnapshot(sources({ share: share({ offline: true }) })).snapshot
+        .left.badge,
+    ).toBe(1);
+    expect(
+      buildHomeSnapshot(sources({ graphStatus: { phase: "error" } })).snapshot
+        .left.badge,
+    ).toBe(1);
+  });
+
+  it("limits Continue to 5 recent notes and copies the open note's links", () => {
+    const base = sources();
+    base.workspace = {
+      ...base.workspace!,
+      recent: Array.from({ length: 7 }, (_, i) => ({
+        workspacePath: "/ws",
+        path: `r${i}.md`,
+        title: `R${i}`,
+      })),
+    };
+    base.note.backlinks = [{ workspacePath: "/ws", path: "b.md", title: "B" }];
+    const { snapshot } = buildHomeSnapshot(base);
+    expect(snapshot.left.recent).toHaveLength(5);
+    expect(snapshot.left.thisNote?.linkedFrom.map((r) => r.title)).toEqual([
+      "B",
+    ]);
+  });
+
+  it("derives the designed states (no folder, empty folder, restricted, outside, indexing, index error)", () => {
+    const kind = (s: HomeSources) => buildHomeSnapshot(s).snapshot.left.state;
+    expect(kind(sources({ hasFolder: false, workspace: null }))?.kind).toBe(
+      "noFolder",
+    );
+    const empty = sources();
+    empty.workspace = {
+      ...empty.workspace!,
+      totals: { notes: 0, links: 0, orphans: 0 },
+    };
+    expect(kind(empty)?.kind).toBe("emptyFolder");
+    expect(kind(sources({ restricted: true }))?.kind).toBe("restricted");
+    const outside = sources();
+    outside.note = { ...outside.note, kind: "outside" };
+    expect(kind(outside)?.kind).toBe("outside");
+    expect(kind(sources({ graphStatus: { phase: "indexing" } }))?.kind).toBe(
+      "indexing",
+    );
+    const err = kind(
+      sources({ graphStatus: { phase: "error", errorMessage: "x" } }),
+    );
+    expect(err).toMatchObject({ kind: "indexError", actionLabel: "Show log" });
+  });
+
+  it("includes Get started only when the setup model has it", () => {
+    const base = sources();
+    base.setup = {
+      ...base.setup,
+      getStarted: { dismissed: false, walkthroughOpened: false },
+    };
+    expect(
+      buildHomeSnapshot(base).snapshot.left.getStarted?.steps,
+    ).toHaveLength(2);
+    expect(
+      buildHomeSnapshot(sources()).snapshot.left.getStarted,
+    ).toBeUndefined();
   });
 });
