@@ -10,8 +10,8 @@
 
 ## Phase 2: Comment visual and evidence
 
-- [x] T004 Rebuild the comment NodeView and CSS in the warm highlight form with icon, initials chip, inline pill, states and print/presentation handling (FR-003; AC-002)
-- [x] T005 Extend Playwright review-comments for `/comme`, author prefill/cancel and visual distinctness; capture and review light/dark evidence screenshots (FR-004, FR-007; AC-002, AC-003)
+- [x] T004 Rebuild the comment NodeView and CSS in the warm highlight form with icon, initials chip, inline author + text pill with ellipsis truncation, states and print/presentation handling (FR-003; AC-002)
+- [x] T005 Extend Playwright review-comments for `/comme`, author prefill/cancel, inline text visibility/truncation and visual distinctness; capture and review light/dark evidence screenshots (FR-004, FR-007; AC-002, AC-003)
 
 ## Phase 3: Validation loop and docs
 

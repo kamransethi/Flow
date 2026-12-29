@@ -143,7 +143,7 @@ function createCommentNodeView(
   rawEl.hidden = true;
 
   if (kind === "inline") {
-    dom.append(iconEl, authorEl, rawEl);
+    dom.append(iconEl, authorEl, textEl, rawEl);
   } else {
     const headerEl = document.createElement("span");
     headerEl.className = "obsidian-comment-header";
@@ -160,15 +160,20 @@ function createCommentNodeView(
 
   const render = (raw: string): void => {
     const parsed = parseObsidianComments(raw)[0];
-    const author = parsed?.author ?? "Comment";
-    const text = parsed?.text ?? parsed?.body ?? raw;
-    authorEl.textContent = author;
+    const author = parsed?.author ?? null;
+    const text =
+      (parsed?.text ?? parsed?.body ?? raw.replace(/^%%|%%$/g, "")).trim() ||
+      "Comment";
+    authorEl.textContent = author ?? "";
+    authorEl.hidden = !author;
+    textEl.textContent = text;
     if (kind === "block") {
-      avatarEl.textContent = authorInitials(author);
-      if (parsed?.author) textEl.textContent = text;
+      avatarEl.textContent = author ? authorInitials(author) : "";
+      avatarEl.hidden = !author;
     }
-    dom.setAttribute("aria-label", `${author}: ${text}`);
-    dom.title = `${author}: ${text}`;
+    const label = author ? `${author}: ${text}` : text;
+    dom.setAttribute("aria-label", label);
+    dom.title = label;
   };
 
   render(props.node.textContent);

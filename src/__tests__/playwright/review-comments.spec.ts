@@ -267,12 +267,28 @@ test.describe("review comments", () => {
     ).toHaveCount(1);
     await expect(block.locator(".obsidian-comment-avatar")).toHaveText("SR");
     await expect(inline.locator(".obsidian-comment-icon")).toHaveCount(1);
+    await expect(inline.locator(".obsidian-comment-author")).toHaveText(
+      "Dana Scully",
+    );
+    const inlineText = inline.locator(".obsidian-comment-text");
+    await expect(inlineText).toBeVisible();
+    await expect(inlineText).toHaveText("Confirm the Q1 Roadmap date");
+    expect(await inline.innerText()).not.toContain("%%");
     const styles = await page.evaluate(() => {
       const blockEl = document.querySelector<HTMLElement>(
         '[data-obsidian-comment="block"]',
       )!;
       const inlineEl = document.querySelector<HTMLElement>(
         '[data-obsidian-comment="inline"]',
+      )!;
+      const inlineTextEl = inlineEl.querySelector<HTMLElement>(
+        ".obsidian-comment-text",
+      )!;
+      const inlineAuthorEl = inlineEl.querySelector<HTMLElement>(
+        ".obsidian-comment-author",
+      )!;
+      const inlineRawEl = inlineEl.querySelector<HTMLElement>(
+        ".obsidian-comment-raw",
       )!;
       const note = document.querySelector<HTMLElement>(".github-alert-note")!;
       const warning = document.querySelector<HTMLElement>(
@@ -281,6 +297,8 @@ test.describe("review comments", () => {
       const b = getComputedStyle(blockEl);
       const n = getComputedStyle(note);
       const w = getComputedStyle(warning);
+      const t = getComputedStyle(inlineTextEl);
+      const a = getComputedStyle(inlineAuthorEl);
       return {
         blockBorderLeft: b.borderLeftWidth,
         blockBorderStyle: b.borderStyle,
@@ -291,6 +309,20 @@ test.describe("review comments", () => {
         inlineBefore: getComputedStyle(inlineEl, "::before").content,
         inlineAfter: getComputedStyle(inlineEl, "::after").content,
         inlineBg: getComputedStyle(inlineEl).backgroundColor,
+        inlineTextDisplay: t.display,
+        inlineTextVisibility: t.visibility,
+        inlineTextOpacity: t.opacity,
+        inlineTextOverflow: t.textOverflow,
+        inlineTextOverflowX: t.overflowX,
+        inlineTextWhiteSpace: t.whiteSpace,
+        inlineTextMaxWidth: t.maxWidth,
+        inlineAuthorText: inlineAuthorEl.textContent,
+        inlineTextText: inlineTextEl.textContent,
+        inlineAuthorWeight: a.fontWeight,
+        inlineTextWeight: t.fontWeight,
+        inlineAuthorColor: a.color,
+        inlineTextColor: t.color,
+        inlineRawDisplay: getComputedStyle(inlineRawEl).display,
       };
     });
     expect(styles.blockBorderLeft).not.toBe("3px");
@@ -300,6 +332,44 @@ test.describe("review comments", () => {
     expect(styles.inlineBefore).toBe("none");
     expect(styles.inlineAfter).toBe("none");
     expect(styles.inlineBg).not.toBe("rgba(0, 0, 0, 0)");
+    expect(styles.inlineTextDisplay).not.toBe("none");
+    expect(styles.inlineTextVisibility).toBe("visible");
+    expect(styles.inlineTextOpacity).not.toBe("0");
+    expect(styles.inlineTextOverflow).toBe("ellipsis");
+    expect(styles.inlineTextOverflowX).toBe("hidden");
+    expect(styles.inlineTextWhiteSpace).toBe("nowrap");
+    expect(styles.inlineTextMaxWidth).not.toBe("none");
+    expect(styles.inlineAuthorText).toBe("Dana Scully");
+    expect(styles.inlineTextText).toBe("Confirm the Q1 Roadmap date");
+    expect(styles.inlineAuthorWeight).not.toBe(styles.inlineTextWeight);
+    expect(styles.inlineAuthorColor).not.toBe(styles.inlineTextColor);
+    expect(styles.inlineRawDisplay).toBe("none");
+
+    // A long inline comment truncates inside the pill without widening the paragraph.
+    await page.evaluate(() => {
+      (window as W).reviewAPI?.setMarkdown(
+        `A paragraph with %% Dana: ${"a long comment that must truncate gracefully in the pill ".repeat(3)} %% and trailing words.`,
+      );
+    });
+    const longMetrics = await page.evaluate(() => {
+      const pill = document.querySelector<HTMLElement>(
+        '[data-obsidian-comment="inline"]',
+      )!;
+      const text = pill.querySelector<HTMLElement>(".obsidian-comment-text")!;
+      const paragraph = pill.closest("p")!;
+      const pillRect = pill.getBoundingClientRect();
+      const paragraphRect = paragraph.getBoundingClientRect();
+      return {
+        clipped: text.scrollWidth > text.clientWidth,
+        withinParagraph:
+          pillRect.left >= paragraphRect.left - 1 &&
+          pillRect.right <= paragraphRect.right + 1,
+        title: pill.title,
+      };
+    });
+    expect(longMetrics.clipped).toBe(true);
+    expect(longMetrics.withinParagraph).toBe(true);
+    expect(longMetrics.title).toContain("must truncate gracefully");
   });
 
   test("captures light and dark comment-vs-alert evidence screenshots when requested", async ({
@@ -314,7 +384,7 @@ test.describe("review comments", () => {
       "../../../specs/250-comments-slash-validation/evidence",
     );
     fs.mkdirSync(outDir, { recursive: true });
-    await page.setViewportSize({ width: 1100, height: 900 });
+    await page.setViewportSize({ width: 960, height: 720 });
     await page.goto("/review-comments.html");
     await page.waitForFunction(
       () => (window as W).reviewAPI?.isReady() === true,
@@ -339,10 +409,14 @@ test.describe("review comments", () => {
         ].join("\n"),
       );
     });
+    await expect(
+      page.locator('[data-obsidian-comment="inline"] .obsidian-comment-text'),
+    ).toHaveText("Confirm the Q1 Roadmap date");
+    const card = page.locator("#editor .markdown-editor");
     for (const theme of ["light", "dark"] as const) {
       await page.evaluate((t) => (window as W).reviewAPI?.setTheme(t), theme);
       await page.waitForTimeout(50);
-      await page.locator("#editor").screenshot({
+      await card.screenshot({
         path: path.join(outDir, `comments-vs-alerts-${theme}.png`),
       });
     }
