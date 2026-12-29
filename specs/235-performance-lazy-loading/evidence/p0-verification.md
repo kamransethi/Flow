@@ -9,17 +9,17 @@
 
 | Item | Before P0 (spike, 2026-12-28) | After P0 (release) | Change |
 | --- | ---: | ---: | --- |
-| `dist/extension.js` | 3,074,252 B | 3,074,825 B | +573 B |
-| `dist/webview.js` | 4,610,766 B | 4,615,704 B | +4,938 B |
+| `dist/extension.js` | 3,074,252 B | 3,076,133 B | +1,881 B |
+| `dist/webview.js` | 4,610,766 B | 4,616,744 B | +5,978 B |
 | `dist/mermaid.min.js` | 5,494,801 B eager on every tab | 5,494,801 B on-demand asset | removed from eager |
-| Plain Markdown tab JS (real VS Code release) | 10,105,567 B (webview + Mermaid) | **4,615,704 B** (webview.js only) | **-5,489,863 B (-54.3%)** |
-| Eager JS total (`extension.js` + `webview.js`; Mermaid no longer eager) | 13,179,819 B (with Mermaid) / 7,685,018 B projection | **7,690,529 B** | **-5,489,290 B vs before**; under P0 gate 7,700,000 B by 9,471 B (P1 hard gate 6,000,000 B) |
+| Plain Markdown tab JS (real VS Code release) | 10,105,567 B (webview + Mermaid) | **4,616,744 B** final (webview.js only; live capture 4,615,704 B before pending-image fixes) | **-5,488,823 B (-54.3%)** |
+| Eager JS total (`extension.js` + `webview.js`; Mermaid no longer eager) | 13,179,819 B (with Mermaid) / 7,685,018 B projection | **7,692,877 B** | **-5,486,942 B vs before**; under P0 gate 7,700,000 B by 7,123 B (P1 hard gate 6,000,000 B) |
 | `dist/webview.css` | 451,284 B | 451,284 B | unchanged |
 
-Release `node scripts/verify-build.js` passed all critical-feature, asset, budget checks and printed:
+Final release `node scripts/verify-build.js` passed all critical-feature, asset, budget checks and printed:
 
 ```text
-✓ eager JS 7690529 bytes <= 7700000 (P0 ratchet; P1 hard gate 6000000)
+✓ eager JS 7692877 bytes <= 7700000 (P0 ratchet; P1 hard gate 6000000)
 ```
 
 ### Plain-tab real VS Code evidence
@@ -63,8 +63,8 @@ Hidden Markdown webviews are destroyed (1 live frame at 10 tabs vs 10 with retai
 
 ## Residuals
 
-- The P0 budget headroom is only 9,471 bytes; P1's host split (Phase 2) is required before the 6,000,000 B hard gate.
+- The P0 budget headroom is only 7,123 bytes; P1's host split (Phase 2) is required before the 6,000,000 B hard gate.
 - Persisted undo/redo keeps at most 50 events / 1.5 MB of document snapshots; huge documents or older history beyond the cap restore without the oldest snapshots (current document always comes from the TextDocument).
 - Real undo grouping after reload is replay-based (one event per persisted snapshot); selection restoration was verified for a keyboard marker selection and scroll via `window.scrollY`; read-mostly non-Markdown panels are covered by provider-option tests, not live hide/show runs.
 - Dynamic Mermaid insertion was verified through an external file revert updating an open note (real webview lazy loader); first-diagram loading latency was not re-benchmarked beyond the E2E visibility wait.
-- `npm run gate` / `flow-review` results are recorded in the final session handoff; no publish/release or P1/P2 work in this phase.
+- `flow-review` rounds 1-5 completed (no open Blocker/High/Medium findings; see `review.md`); full `npm run gate` passed on `caf0e9f` (build:debug, lint:all, Jest 863 passed suites / 9485 tests with 2 skipped suites / 40 skipped tests, Playwright smoke, E2E smoke, visual) and the final docs commit is gated by `feature:finish`; no publish/release or P1/P2 work in this phase.

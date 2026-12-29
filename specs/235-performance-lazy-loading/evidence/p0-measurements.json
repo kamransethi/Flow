@@ -5,9 +5,10 @@
     "arch": "x64",
     "node": "v24.12.0"
   },
+  "note": "releaseSizes and eagerJs are from the final release build after pending-image review fixes; plainTab and retainOffTabs were captured on the earlier build (webview.js 4615704 B, extension.js 3074825 B).",
   "releaseSizes": {
-    "extensionJs": 3074825,
-    "webviewJs": 4615704,
+    "extensionJs": 3076133,
+    "webviewJs": 4616744,
     "webviewCss": 451284,
     "mermaidMinJs": 5494801
   },
@@ -23,7 +24,7 @@
     "mermaidRequested": false
   },
   "eagerJs": {
-    "extensionPlusWebview": 7690529,
+    "extensionPlusWebview": 7692877,
     "gaugeBudget": 7700000,
     "p1HardGate": 6000000,
     "beforeP0WithEagerMermaid": 13179819

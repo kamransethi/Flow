@@ -39,15 +39,22 @@ Round 3 re-review: main path resolved (no Blocker/High). Medium requested lifecy
 - `src/shared/pendingImage.ts`: whitespace destinations wrapped in `<...>` for Markdown, raw path inside HTML `src="..."`, plus `<img>` token removal for resized pending images.
 - Tests: `documentSyncHandlerApplyEdit.test.ts` (late completion with whitespace escaping, failed token removal, unknown token untouched), `pendingImagePlaceholder.test.ts` (whitespace, HTML src, removal), `imagePlaceholder.test.ts` (token-only fallback), `inMemoryFiles.test.ts` (record + replacement; failed upload cleanup).
 
+## Round 5 re-check (`caf0e9f`)
+
+- Forced-UPDATE Medium resolved: `src/editor/saveImage.ts` never sends an external UPDATE; live and recreated webviews update via `IMAGE_SAVED`/`IMAGE_ERROR` with the token fallback in `imageUploadPlugin.getUploadPos`.
+- HTML/whitespace handling verified. No Blocker/High/Medium findings remain. Low residual: single-quoted `<img src='token'>` and duplicate token copies are not handled; the fallback test covers both `src` and `markdown-src`.
+
 ## Tests run
 
-- Focused Jest: `mermaid-split-editor`, `htmlOutlineEditor`, `editorViewState`, `editorSyncFlush`, `editorSync`, `settingsPanelHtml`, `settingsPanelLifecycle`, `adrCatalog` (pass).
-- Playwright browser: `mermaid-lazy-csp.spec.ts` (both @smoke tests pass); `embed-card` + `visual` mermaid colour-scheme tests pass; `test:playwright:smoke` 193 passed / 1 skipped.
-- E2E: `41-performance-p0.spec.ts` (3 @smoke tests, last HTML Outline fix re-run pass).
-- Full gate and cost/handoff evidence recorded in the final session handoff.
+- Focused Jest: pending-image suites (`documentSyncHandlerApplyEdit`, `inMemoryFiles`, `pendingImagePlaceholder`, `imagePlaceholder`, `customImageStates`, `editorSyncFlush`, `imageHandlers`) 7 suites / 87 tests pass; earlier focused suites `mermaid-split-editor`, `htmlOutlineEditor`, `editorViewState`, `editorSync`, `settingsPanelHtml`, `settingsPanelLifecycle`, `adrCatalog` pass.
+- Playwright: `mermaid-lazy-csp.spec.ts` both @smoke tests; full `test:playwright` at `fb44c54` 685 passed / 7 skipped; `test:playwright:smoke` passed in the final gate.
+- E2E: `41-performance-p0.spec.ts` (3 @smoke tests); `test:e2e:smoke` passed in the final gate.
+- Final gate on `caf0e9f`: build:debug, lint:all, Jest 863 passed suites / 9485 tests (2 skipped suites, 40 skipped tests), Playwright smoke 129.1 s, E2E smoke 203.6 s, visual 59.8 s; `test:visual` passed; full release `verify-build` passed (`eager JS 7,692,877 <= 7,700,000`).
+- Acceptance evidence refreshed for specs 181, 184 and 215 and committed with the P0 changes. Full gate, release budget and handoff recorded in `specs/235-performance-lazy-loading/evidence/p0-verification.md` and the 2026-12-28 performance P0 handoff.
 
 ## Residual risk
 
-- P0 eager-JS headroom is 9,471 bytes (`7,690,529 <= 7,700,000`); P1 host split remains required for the 6,000,000 B gate.
+- P0 eager-JS headroom is 7,123 bytes (`7,692,877 <= 7,700,000`); P1 host split remains required for the 6,000,000 B gate.
 - Persisted history is capped at 50 events / 1.5 MB of snapshots; older history beyond that is not restored.
 - Non-HTML-Outline read-mostly panels (Office/Settings/Graph/Home/Skills) are covered by provider-option tests, not live hide/show E2E; their reload paths rebuild from host state.
+- Full Playwright and real-VS-Code heap/plain-tab measurements were captured on the build before the final pending-image review fixes; final release sizes were re-measured and the release budget passes.

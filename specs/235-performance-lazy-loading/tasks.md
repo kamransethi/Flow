@@ -1,7 +1,7 @@
 # Tasks: performance-lazy-loading
 
 **Input**: [spec.md](spec.md), [plan.md](plan.md), [spike-report.md](spike-report.md)
-**Status**: In progress - G1-G4 approved 2026-12-28 17:38 EST (G2 change: persist undo/redo history before Markdown retain-off); Phase 1 P0 implementing, Phase 2-3 blocked.
+**Status**: In progress - G1-G4 approved 2026-12-28 17:38 EST (G2 change: persist undo/redo history before Markdown retain-off); Phase 1 P0 implemented, reviewed and gate-passed; Phase 2-3 pending.
 
 ## Phase 0: Spike evidence (done)
 
