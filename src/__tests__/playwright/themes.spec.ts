@@ -174,12 +174,14 @@ test.describe("Curated Flow theme presets", () => {
         },
         { name: preset.name },
       );
-      await page.mouse.move(0, 0);
-      await page.locator("#board").screenshot({
-        path: path.join(SCREENSHOT_DIR, `${preset.id}.png`),
-        animations: "disabled",
-        caret: "hide",
-      });
+      if (process.env.FLOW_ACCEPTANCE_CAPTURE === "1") {
+        await page.mouse.move(0, 0);
+        await page.locator("#board").screenshot({
+          path: path.join(SCREENSHOT_DIR, `${preset.id}.png`),
+          animations: "disabled",
+          caret: "hide",
+        });
+      }
     });
   }
 
@@ -324,15 +326,17 @@ test.describe("Curated Flow theme presets", () => {
         mode === "light" ? "rgb(176, 84, 56)" : "rgb(188, 75, 40)",
       );
 
-      await page.mouse.move(0, 0);
-      await page.screenshot({
-        path: path.join(
-          CONTROLS_SCREENSHOT_DIR,
-          mode === "light" ? "theme-controls.png" : "theme-controls-dark.png",
-        ),
-        animations: "disabled",
-        caret: "hide",
-      });
+      if (process.env.FLOW_ACCEPTANCE_CAPTURE === "1") {
+        await page.mouse.move(0, 0);
+        await page.screenshot({
+          path: path.join(
+            CONTROLS_SCREENSHOT_DIR,
+            mode === "light" ? "theme-controls.png" : "theme-controls-dark.png",
+          ),
+          animations: "disabled",
+          caret: "hide",
+        });
+      }
     });
   }
 
@@ -399,11 +403,13 @@ test.describe("Curated Flow theme presets", () => {
       rgb("#C95D76"),
       rgb("#2E1F24"),
     ]);
-    await page.screenshot({
-      path: path.join(SCREENSHOT_DIR, "theme-switcher.png"),
-      animations: "disabled",
-      caret: "hide",
-    });
+    if (process.env.FLOW_ACCEPTANCE_CAPTURE === "1") {
+      await page.screenshot({
+        path: path.join(SCREENSHOT_DIR, "theme-switcher.png"),
+        animations: "disabled",
+        caret: "hide",
+      });
+    }
 
     await page.keyboard.press("Escape");
     await expect(picker).not.toHaveAttribute("data-open", "true");
@@ -440,11 +446,13 @@ test.describe("Curated Flow theme presets", () => {
       rgb("#E87A93"),
       rgb("#F4EBEF"),
     ]);
-    await page.screenshot({
-      path: path.join(EVENING_SCREENSHOT_DIR, "evening-statusbar.png"),
-      animations: "disabled",
-      caret: "hide",
-    });
+    if (process.env.FLOW_ACCEPTANCE_CAPTURE === "1") {
+      await page.screenshot({
+        path: path.join(EVENING_SCREENSHOT_DIR, "evening-statusbar.png"),
+        animations: "disabled",
+        caret: "hide",
+      });
+    }
     await page.keyboard.press("Escape");
 
     await modeToggle.click();
@@ -538,11 +546,13 @@ test.describe("Curated Flow theme presets", () => {
       expect(tokens.paperBg).toBe(rgb(expected.light.bg));
       expect(tokens.chromeBg).toBe(rgb(expected.dark.bg));
       expect(tokens.chromeSidebar).toBe(rgb(expected.dark.surface));
-      await page.screenshot({
-        path: path.join(EVENING_SCREENSHOT_DIR, `evening-${presetId}.png`),
-        animations: "disabled",
-        caret: "hide",
-      });
+      if (process.env.FLOW_ACCEPTANCE_CAPTURE === "1") {
+        await page.screenshot({
+          path: path.join(EVENING_SCREENSHOT_DIR, `evening-${presetId}.png`),
+          animations: "disabled",
+          caret: "hide",
+        });
+      }
     }
 
     await page.evaluate(() =>
@@ -590,10 +600,12 @@ test.describe("Curated Flow theme presets", () => {
     });
     expect(chromeMenuBg).toBe(chromeBg);
     expect(chromeMenuBg).not.toBe(paperMenuBg);
-    await page.screenshot({
-      path: path.join(EVENING_SCREENSHOT_DIR, "evening-chrome-menu.png"),
-      animations: "disabled",
-      caret: "hide",
-    });
+    if (process.env.FLOW_ACCEPTANCE_CAPTURE === "1") {
+      await page.screenshot({
+        path: path.join(EVENING_SCREENSHOT_DIR, "evening-chrome-menu.png"),
+        animations: "disabled",
+        caret: "hide",
+      });
+    }
   });
 });

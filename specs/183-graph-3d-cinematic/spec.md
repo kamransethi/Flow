@@ -55,15 +55,16 @@ Required elements from the mockup:
   Cluster pill labels show the real folder names in overview and hide during
   focus; the existing shell keeps Search graph, counts, Export, Graph settings,
   the bottom toolbar and the colour legend with Tags and Missing note rows.
-- **Focus flight and detail card** — Clicking a node (or choosing a search
+- **Focus flight and direct open** — Clicking a node (or choosing a search
   result) eases the camera along an arc to the angle that best spreads its
   local neighbourhood. The focused note gains a pulsing selection ring and a
   highlighted label; its neighbours stay lit as shaded glowing orbs while the
   rest of the vault dims to a faint starfield. Outbound arcs glow blue and
   backlinks amber, fade in over a clear gap around the focused core, carry
   travelling sparks and leave brighter ends at the neighbour; `Esc` pulls back
-  to the overview. The existing detail card opens for notes with folder, title,
-  path, tag chips, counts, exact links and actions.
+  to the overview. Clicking a resolved note opens it directly in Flow; the
+  shared detail panel was removed by the 2026-12-29 spec 221 follow-up (no
+  panel DOM), while tags/missing/folder nodes only focus.
 - **Tag hub focus and dense-neighbourhood LOD** — Focusing a tag lights its
   linked notes across folders and draws a bounded sampled set of directional
   arcs and sparks from the hub to its notes. When a focus has more than 200
@@ -177,8 +178,9 @@ the existing Graph settings display section.
 ## Design
 
 - Always-dark canvas through `--graph-*` tokens; the existing Flow shell
-  (header, search, toolbar, legend, detail card, theme/status bar) stays on the
-  shared current contract rather than introducing new chrome.
+  (header, search, toolbar, legend, theme/status bar, no detail panel after the
+  2026-12-29 spec 221 follow-up) stays on the shared current contract rather
+  than introducing new chrome.
 - DOM labels/tooltips are styled inside the component's shadow root with
   grammar/palette variables; pills use the muted label colour, selected labels
   use the active label colour and background, and missing labels are italic.
@@ -191,8 +193,9 @@ the existing Graph settings display section.
   and the semantic graph capabilities from later roadmap phases.
 - Shipping the prototype's synthetic vault generator, vault-size buttons, FPS
   readout or dev strip.
-- A 3D-native tag detail card beyond the existing selection/lock behaviour and
-  the existing detail card for notes; tag nodes are still searchable/focusable.
+- A 3D-native tag detail card beyond the existing selection/lock behaviour
+  (the shared note detail panel was removed 2026-12-29); tag nodes are still
+  searchable/focusable.
 - Theme-following exception for the dark graph canvas or changes to the
   existing shared status bar/theme surface contract.
 
@@ -205,8 +208,8 @@ the existing Graph settings display section.
 - Playwright: `src/__tests__/playwright/graph-webview.spec.ts` includes the
   cinematic 3D suite using the realistic vault fixture (`?fixture=vault`) to
   verify real-folder cluster labels vs legend, hover tooltip, keyboard focus
-  with detail card and Escape release, search note/tag focus and the Auto-orbit
-  setting, plus the existing 3D toggle/node-click coverage.
+  with no detail panel and Escape release, search note/tag focus and the
+  Auto-orbit setting, plus the existing 3D toggle/node-click coverage.
 - Acceptance: fresh rendered production-harness screenshot under
   `specs/183-graph-3d-cinematic/acceptance/graph-3d-cinematic/`, checklist verified with
   `npm run acceptance:verify -- specs/183-graph-3d-cinematic/acceptance/graph-3d-cinematic.md`.

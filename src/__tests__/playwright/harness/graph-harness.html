@@ -369,12 +369,178 @@
         });
       }
       const largeFixture = { nodes: largeNodes, edges: largeEdges };
+      // ?fixture=orphan: hand-test shape (spec 221 regression) — 19 notes
+      // (root README + unlinked root CREDITS, 01_writing 3, 02_diagrams 8,
+      // 03_office 4, 04_forms 1, 05_outlines 1), 21 tags, 4 missing notes and
+      // 128 links (44 nodes). CREDITS has no links or tags and is the orphan.
+      const orphanFolders = [
+        ["01_writing", 3],
+        ["02_diagrams", 8],
+        ["03_office", 4],
+        ["04_forms", 1],
+        ["05_outlines", 1],
+      ];
+      const orphanTags = [
+        "planning",
+        "research",
+        "review",
+        "drafting",
+        "editing",
+        "layout",
+        "diagrams",
+        "forms",
+        "outlines",
+        "handbook",
+        "roadmap",
+        "checklist",
+        "onboarding",
+        "templates",
+        "archive",
+        "meetings",
+        "notes",
+        "style",
+        "publishing",
+        "assets",
+        "reference",
+      ];
+      const orphanMissing = [
+        "style-guide",
+        "onboarding-form",
+        "meeting-template",
+        "archive-index",
+      ];
+      const orphanNodes = [];
+      const orphanEdges = [];
+      const orphanIds = [];
+      const orphanTagIndex = new Map();
+      let orphanTagCursor = 0;
+      const orphanAddTags = (node) => {
+        const tags = [];
+        for (let t = 0; t < 2; t++) {
+          const tag = orphanTags[orphanTagCursor++ % orphanTags.length];
+          if (!tags.includes(tag)) tags.push(tag);
+        }
+        node.tags = tags.map((label) => ({ label }));
+      };
+      const orphanNote = (folder, name, title, withTags = true) => {
+        const rel = folder ? folder + "/" + name + ".md" : name + ".md";
+        const id = "/workspace::" + rel;
+        const node = {
+          nodeId: id,
+          title,
+          kind: "resolved",
+          isActive: false,
+          uri: "file:///workspace/" + rel,
+          workspacePath: "/workspace",
+          relativePath: rel,
+        };
+        if (withTags) orphanAddTags(node);
+        orphanNodes.push(node);
+        const short = folder ? folder + "/" + name : name;
+        orphanIds.push(short);
+        return short;
+      };
+      const orphanReadme = orphanNote(null, "README", "Workspace README");
+      const orphanCredits = orphanNote(null, "CREDITS", "Project Credits", false);
+      const orphanFolderIds = {};
+      for (const [folder, count] of orphanFolders) {
+        const ids = [];
+        for (let i = 0; i < count; i++) {
+          const titles = {
+            "01_writing": ["Website Redesign", "Team Handbook", "Q1 Roadmap"],
+            "02_diagrams": [
+              "Launch Checklist",
+              "Diagram Overview",
+              "Flow Chart Notes",
+              "Sequence Plan",
+              "System Map",
+              "Data Model",
+              "Process Sketch",
+              "Timeline Canvas",
+            ],
+            "03_office": [
+              "Office Guide",
+              "Meeting Notes",
+              "Supply List",
+              "Schedule Plan",
+            ],
+            "04_forms": ["Request Form"],
+            "05_outlines": ["Course Outline"],
+          };
+          const title = titles[folder][i];
+          const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+          ids.push(orphanNote(folder, slug + "-overview", title));
+        }
+        orphanFolderIds[folder] = ids;
+      }
+      const orphanEdgeKeys = new Set();
+      const orphanEdge = (from, to, resolved = true) => {
+        const sourceNodeId = "/workspace::" + from + ".md";
+        const targetNodeId = to.startsWith("missing:")
+          ? "/workspace::" + to
+          : "/workspace::" + to + ".md";
+        const key = sourceNodeId + "->" + targetNodeId;
+        if (orphanEdgeKeys.has(key)) return false;
+        orphanEdgeKeys.add(key);
+        orphanEdges.push({
+          edgeId: key,
+          sourceNodeId,
+          targetNodeId,
+          isResolved: resolved,
+        });
+        return true;
+      };
+      const orphanLinked = orphanIds.filter(
+        (id) => id !== orphanCredits && id !== orphanReadme,
+      );
+      // Missing notes join their source folder; 4 missing x 2 links = 8.
+      orphanMissing.forEach((name, index) => {
+        const folderIds = orphanFolderIds[orphanFolders[index % 3][0]];
+        orphanNodes.push({
+          nodeId: "/workspace::missing:note:" + name,
+          title: name,
+          kind: "unresolved",
+          isActive: false,
+          workspacePath: "/workspace",
+          isMissing: true,
+          occurrences: [
+            { sourcePath: folderIds[0] + ".md", lineNumber: 1, rawTarget: name },
+          ],
+        });
+        orphanEdge(folderIds[0], "missing:note:" + name, false);
+        orphanEdge(folderIds[1 % folderIds.length], "missing:note:" + name, false);
+      });
+      // 18 tagged notes x 2 tags = 36 tag links; 84 note-to-note links.
+      let orphanNoteEdges = 0;
+      const orphanNoteEdge = (from, to) => {
+        if (orphanEdge(from, to)) orphanNoteEdges++;
+      };
+      orphanFolderIds["01_writing"].forEach((id) =>
+        orphanNoteEdge(orphanReadme, id),
+      );
+      orphanNoteEdge(orphanReadme, orphanFolderIds["02_diagrams"][0]);
+      orphanNoteEdge(orphanReadme, orphanFolderIds["03_office"][0]);
+      orphanNoteEdge(orphanReadme, orphanFolderIds["04_forms"][0]);
+      orphanNoteEdge(orphanReadme, orphanFolderIds["05_outlines"][0]);
+      for (const [, ids] of Object.entries(orphanFolderIds)) {
+        for (let i = 0; i < ids.length; i++) {
+          if (ids.length > 1) orphanNoteEdge(ids[i], ids[(i + 1) % ids.length]);
+        }
+      }
+      for (let k = 0; orphanNoteEdges < 84; k++) {
+        const from = orphanLinked[(k * 7) % orphanLinked.length];
+        const to =
+          orphanLinked[(k * 5 + 3 + Math.floor(k / 19)) % orphanLinked.length];
+        if (from !== to && orphanEdge(from, to)) orphanNoteEdges++;
+      }
+      const orphanFixture = { nodes: orphanNodes, edges: orphanEdges };
       const fixtures = {
         missing: missingFixture,
         folders: foldersFixture,
         vault: vaultFixture,
         bloom: bloomFixture,
         large: largeFixture,
+        orphan: orphanFixture,
       };
       window.acquireVsCodeApi = function () {
         return {

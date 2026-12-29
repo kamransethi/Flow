@@ -149,27 +149,99 @@ describe("2D label layer (spec 221 T013)", () => {
     );
   });
 
-  it("caps non-focused labels at 64 while ranking tags above notes", () => {
+  it("caps non-focused labels at 64 while ranking notes above tags and missing notes", () => {
     const { canvas, fillText } = fakeCanvas();
     const layer = new Graph2DLabelLayer(canvas, document.createElement("div"));
     const nodes: Graph2DNode[] = [];
     for (let i = 0; i < 80; i++) {
       const column = i % 10;
       const row = Math.floor(i / 10);
-      const isTag = i < 4;
+      const type = i < 4 ? "tag" : i < 8 ? "placeholder" : "note";
       nodes.push(
         node(
-          isTag ? `tag-${i}` : `note-${i}`,
+          type === "tag"
+            ? `tag-${i}`
+            : type === "placeholder"
+              ? `missing-${i}`
+              : `note-${i}`,
           (column - 5) * 90,
           (row - 4) * 40,
-          isTag ? "tag" : "note",
+          type,
         ),
       );
     }
     layer.draw(drawInput(nodes));
     expect(fillText).toHaveBeenCalledTimes(MAX_NON_FOCUSED_LABELS_2D);
     const drawn = fillText.mock.calls.map((call) => call[0] as string);
-    for (let i = 0; i < 4; i++) expect(drawn).toContain(`tag-${i}`);
+    expect(drawn.every((text) => text.startsWith("note-"))).toBe(true);
+  });
+
+  it("labels the overview by default in zoom mode at the fit camera", () => {
+    const { canvas, fillText } = fakeCanvas();
+    const layer = new Graph2DLabelLayer(canvas, document.createElement("div"));
+    layer.draw({
+      ...drawInput([node("alpha", 0, 0)], "zoom"),
+      camera: { x: 0, y: 0, zoom: 0.5 },
+      fitZoom: 0.5,
+    });
+    expect(fillText).toHaveBeenCalledWith(
+      "alpha",
+      expect.any(Number),
+      expect.any(Number),
+    );
+  });
+
+  it("hides zoom-mode labels at fit when the fade setting requires zooming in", () => {
+    const { canvas, fillText } = fakeCanvas();
+    const layer = new Graph2DLabelLayer(canvas, document.createElement("div"));
+    layer.draw({
+      ...drawInput([node("alpha", 0, 0)], "zoom"),
+      camera: { x: 0, y: 0, zoom: 0.5 },
+      fitZoom: 0.5,
+      labels: { fade: -2 },
+    });
+    expect(fillText).not.toHaveBeenCalled();
+  });
+
+  it("keeps a keyboard-focused label visible below the zoom threshold", () => {
+    const { canvas, fillText } = fakeCanvas();
+    const layer = new Graph2DLabelLayer(canvas, document.createElement("div"));
+    layer.draw({
+      ...drawInput([node("alpha", 0, 0)], "zoom"),
+      camera: { x: 0, y: 0, zoom: 0.5 },
+      fitZoom: 0.5,
+      labels: { fade: -2 },
+      keyboardFocusId: "alpha",
+    });
+    expect(fillText).toHaveBeenCalledWith(
+      "alpha",
+      expect.any(Number),
+      expect.any(Number),
+    );
+  });
+
+  it("keeps a label on screen when its primary box is clipped by the edge", () => {
+    const { canvas, fillText } = fakeCanvas();
+    const layer = new Graph2DLabelLayer(canvas, document.createElement("div"));
+    layer.draw(drawInput([node("edge", 0, 400)]));
+    expect(fillText).toHaveBeenCalledTimes(1);
+    expect((fillText.mock.calls[0] as unknown[])[2]).toBeLessThan(800);
+  });
+
+  it("moves a colliding label to an alternate box around its node", () => {
+    const { canvas, fillText } = fakeCanvas();
+    const layer = new Graph2DLabelLayer(canvas, document.createElement("div"));
+    // Same screen position: the higher-degree node keeps the first box and
+    // the lower-degree node is placed in a fallback box.
+    const first = node("higher", 0, 0);
+    first.degree = 4;
+    const second = node("lower", 0, 0);
+    second.degree = 1;
+    layer.draw(drawInput([second, first]));
+    expect(fillText).toHaveBeenCalledTimes(2);
+    const highY = (fillText.mock.calls[0] as unknown[])[2] as number;
+    const lowY = (fillText.mock.calls[1] as unknown[])[2] as number;
+    expect(lowY).not.toBe(highY);
   });
 
   it("keeps constant label size regardless of zoom", () => {

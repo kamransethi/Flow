@@ -89,27 +89,146 @@ export function mountDiagramViewer(
   });
   readout.setAttribute("aria-haspopup", "menu");
 
+  const zoomOut = createIconButton({
+    icon: "zoom-out",
+    label: "Zoom out",
+    onClick: () => zoomCentre(1 / ZOOM_STEP),
+  });
+  const zoomIn = createIconButton({
+    icon: "zoom-in",
+    label: "Zoom in",
+    onClick: () => zoomCentre(ZOOM_STEP),
+  });
+  const fitButton = createIconButton({
+    icon: "fit",
+    label: "Fit to window",
+    onClick: () => fit(),
+  });
+  const editButton = createButton({
+    label: "Edit source",
+    variant: "secondary",
+    size: "sm",
+    iconStart: "edit",
+    onClick: () => enterEditMode(),
+  });
+  const cancelButton = createButton({
+    label: "Cancel",
+    variant: "ghost",
+    size: "sm",
+    onClick: () => cancelEdit(),
+  });
+  cancelButton.hidden = true;
+  const applyButton = createButton({
+    label: "Apply to note",
+    variant: "primary",
+    size: "sm",
+    onClick: () => applyEdit(),
+  });
+  applyButton.hidden = true;
+  const openEditorButton = createButton({
+    label: init.editorLabel ?? "Open editor",
+    variant: "secondary",
+    size: "sm",
+    iconStart: "go-to-file",
+    onClick: () =>
+      postTypedMessage(MessageType.OPEN_FILE_LINK, {
+        path: init.filePath ?? "",
+      }),
+  });
+  openEditorButton.hidden = true;
+
   const shell = createPanelShell({
     title: init.title,
     fileName: init.fileName,
-    zoom: [
-      createIconButton({
-        icon: "zoom-out",
+    items: [
+      {
+        id: "zoom.out",
+        slot: "zoom",
+        node: zoomOut,
+        tier: "essential",
+        unit: "zoom",
+        menuGroup: "Zoom",
         label: "Zoom out",
-        onClick: () => zoomCentre(1 / ZOOM_STEP),
-      }),
-      readout,
-      createIconButton({
-        icon: "zoom-in",
+        icon: "zoom-out",
+        rank: 20,
+        compact: "hide",
+      },
+      {
+        id: "zoom.readout",
+        slot: "zoom",
+        node: readout,
+        tier: "essential",
+        unit: "zoom",
+        menuGroup: "Zoom",
+        label: "Zoom presets",
+        rank: 20,
+        compact: "min",
+      },
+      {
+        id: "zoom.in",
+        slot: "zoom",
+        node: zoomIn,
+        tier: "essential",
+        unit: "zoom",
+        menuGroup: "Zoom",
         label: "Zoom in",
-        onClick: () => zoomCentre(ZOOM_STEP),
-      }),
+        icon: "zoom-in",
+        rank: 20,
+        compact: "hide",
+      },
+      {
+        id: "fit",
+        slot: "fit",
+        node: fitButton,
+        tier: "standard",
+        rank: 15,
+        menuGroup: "Zoom",
+        label: "Fit to window",
+        icon: "fit",
+      },
+      {
+        id: "source.edit",
+        slot: "actions",
+        node: editButton,
+        tier: "standard",
+        rank: 10,
+        menuGroup: "Source",
+        label: "Edit source",
+        icon: "edit",
+        dropLabel: true,
+        labelRank: 1,
+      },
+      {
+        id: "source.cancel",
+        slot: "actions",
+        node: cancelButton,
+        tier: "standard",
+        rank: 20,
+        menuGroup: "Source",
+        label: "Cancel",
+      },
+      {
+        id: "source.apply",
+        slot: "actions",
+        node: applyButton,
+        tier: "commit",
+        menuGroup: "Source",
+        label: "Apply to note",
+        icon: "check",
+      },
+      {
+        id: "source.open",
+        slot: "actions",
+        node: openEditorButton,
+        tier: "standard",
+        rank: 10,
+        menuGroup: "Source",
+        label: () => openEditorButton.textContent?.trim() || "Open editor",
+        icon: "go-to-file",
+        dropLabel: true,
+        labelRank: 1,
+      },
     ],
-    fit: createIconButton({
-      icon: "screen-normal",
-      label: "Fit to window",
-      onClick: () => fit(),
-    }),
     body: stage,
   });
   root.replaceChildren(shell.el);
@@ -372,11 +491,6 @@ export function mountDiagramViewer(
   let liveVersion = 0;
   let awaitingApply = false;
 
-  const setActions = (nodes: HTMLElement[]) => {
-    shell.slots.actions.replaceChildren(...nodes);
-    shell.slots.actions.hidden = nodes.length === 0;
-  };
-
   const setSvgMarkup = (markup: string) => {
     const next = parseSvgMarkup(markup);
     if (!next) return;
@@ -436,7 +550,7 @@ export function mountDiagramViewer(
     }, LIVE_PREVIEW_DEBOUNCE_MS);
   };
 
-  const exitEditMode = () => {
+  function exitEditMode(): void {
     editing = false;
     liveVersion++;
     if (liveTimer) clearTimeout(liveTimer);
@@ -446,9 +560,9 @@ export function mountDiagramViewer(
     textarea = null;
     status = null;
     updateActions();
-  };
+  }
 
-  const enterEditMode = () => {
+  function enterEditMode(): void {
     if (!editable || editing) return;
     editing = true;
     sourcePane = el("div", "diagram-viewer-source");
@@ -478,16 +592,16 @@ export function mountDiagramViewer(
     stage.insertBefore(sourcePane, previewPane);
     updateActions();
     textarea.focus();
-  };
+  }
 
-  const cancelEdit = () => {
+  function cancelEdit(): void {
     if (!editing) return;
     if (textarea) textarea.value = originalSource;
     setSvgMarkup(originalSvg);
     exitEditMode();
-  };
+  }
 
-  const applyEdit = () => {
+  function applyEdit(): void {
     if (!editing || !textarea) return;
     awaitingApply = true;
     postTypedMessage(MessageType.DIAGRAM_VIEWER_APPLY, {
@@ -496,7 +610,7 @@ export function mountDiagramViewer(
       source: textarea.value,
       expectedSource: originalSource,
     });
-  };
+  }
 
   const onApplyResult = (event: MessageEvent) => {
     const data = event.data as {
@@ -534,53 +648,17 @@ export function mountDiagramViewer(
   };
   window.addEventListener("message", onApplyResult);
 
-  const updateActions = () => {
-    if (editing) {
-      setActions([
-        createButton({
-          label: "Cancel",
-          variant: "ghost",
-          size: "sm",
-          onClick: cancelEdit,
-        }),
-        createButton({
-          label: "Apply to note",
-          variant: "primary",
-          size: "sm",
-          onClick: applyEdit,
-        }),
-      ]);
-      return;
-    }
-    if (editable) {
-      setActions([
-        createButton({
-          label: "Edit source",
-          variant: "secondary",
-          size: "sm",
-          iconStart: "edit",
-          onClick: enterEditMode,
-        }),
-      ]);
-      return;
-    }
-    if (linkedFile && init.filePath) {
-      setActions([
-        createButton({
-          label: init.editorLabel ?? "Open editor",
-          variant: "secondary",
-          size: "sm",
-          iconStart: "go-to-file",
-          onClick: () =>
-            postTypedMessage(MessageType.OPEN_FILE_LINK, {
-              path: init.filePath ?? "",
-            }),
-        }),
-      ]);
-      return;
-    }
-    setActions([]);
-  };
+  function updateActions(): void {
+    const inEdit = editing;
+    const showEdit = !inEdit && editable;
+    const showLinked =
+      !inEdit && !editable && linkedFile && Boolean(init.filePath);
+    editButton.hidden = !showEdit;
+    cancelButton.hidden = !inEdit;
+    applyButton.hidden = !inEdit;
+    openEditorButton.hidden = !showLinked;
+    shell.refreshOverflow();
+  }
   updateActions();
 
   fit();

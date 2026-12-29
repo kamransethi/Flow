@@ -4,20 +4,15 @@
  * registers the Doctor check.
  */
 import {
-  DIAGRAM_CLI_DESCRIPTORS,
   type DiagramCliDescriptor,
-  type DiagramCliId,
   type DiagramCliOptions,
   type DiagramCliRunner,
   type DiagramCliRunnerOptions,
   type DiagramProbe,
 } from "../core/graph/diagramCli";
 import { probeTool } from "../core/graph/toolProbe";
-import {
-  registerDoctorCheck,
-  type DoctorCheckResult,
-  type DoctorToolReport,
-} from "./doctorChecks";
+import { detectDiagramCliTools } from "../core/graph/doctorTools";
+import { registerDoctorCheck, type DoctorCheckResult } from "./doctorChecks";
 
 export * from "../core/graph/diagramCli";
 
@@ -25,21 +20,7 @@ export async function checkDiagramClis(
   options: DiagramCliOptions = {},
 ): Promise<DoctorCheckResult> {
   const probe = options.probe ?? probeTool;
-  const tools: DoctorToolReport[] = (
-    Object.keys(DIAGRAM_CLI_DESCRIPTORS) as DiagramCliId[]
-  ).map((id) => {
-    const descriptor = DIAGRAM_CLI_DESCRIPTORS[id];
-    const found = probeDescriptor(descriptor, probe);
-    const name = descriptor.commandCandidates[0] ?? descriptor.id;
-    return found.probe.found
-      ? {
-          name,
-          status: "pass" as const,
-          version: found.probe.version,
-          path: found.probe.resolvedPath,
-        }
-      : { name, status: "warn" as const, note: found.probe.output };
-  });
+  const tools = detectDiagramCliTools(probe);
   const missing = tools.filter((t) => t.status !== "pass").map((t) => t.name);
   return missing.length === 0
     ? {
@@ -54,24 +35,6 @@ export async function checkDiagramClis(
           "Install a missing CLI from the project's download page, then choose Check again in its diagram preview.",
         tools,
       };
-}
-
-function probeDescriptor(
-  descriptor: DiagramCliDescriptor,
-  probe: DiagramProbe,
-): { probe: ReturnType<DiagramProbe> } {
-  let firstFailure: ReturnType<DiagramProbe> | undefined;
-  for (const command of descriptor.commandCandidates) {
-    const result = probe(command, [...descriptor.versionArgs]);
-    if (result.found) return { probe: result };
-    firstFailure ??= result;
-  }
-  return {
-    probe: firstFailure ?? {
-      found: false,
-      output: `${descriptor.id} not found on PATH`,
-    },
-  };
 }
 
 registerDoctorCheck({

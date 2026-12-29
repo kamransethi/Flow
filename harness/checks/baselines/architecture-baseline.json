@@ -121,7 +121,7 @@
     "src/webview/core/uiDomOverlays.ts": 803,
     "src/webview/extensions/LinkedContentNode.ts": 1121,
     "src/webview/features/image/dragDrop.ts": 1239,
-    "src/webview/pdf-panel/pdfViewerApp.ts": 836,
+    "src/webview/pdf-panel/pdfViewerApp.ts": 835,
     "src/webview/utils/pasteHandler.ts": 1039,
     "src/core/graph/database.ts": 952
   },

@@ -183,7 +183,9 @@ function renderToolRegistryRegion(registry) {
     );
     lines.push("");
     lines.push(
-      "**Exit codes (CLI):** `0` success · `1` not found / validation issues found / refused write · `2` usage error.",
+      cap.stem === "doctor"
+        ? "**Exit codes (CLI):** `0` all core checks (Flow CLI, Node, git) ok · `1` a core check failed (missing optional tools only warn) · `2` usage error."
+        : "**Exit codes (CLI):** `0` success · `1` not found / validation issues found / refused write · `2` usage error.",
     );
     lines.push("");
   }

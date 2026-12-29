@@ -13,9 +13,8 @@ import { spawn } from "child_process";
 import {
   registerDoctorCheck,
   type DoctorCheckResult,
-  type DoctorToolReport,
 } from "../../services/doctorChecks";
-import { probeTool, type ToolProbeResult } from "../../services/toolProbe";
+import { detectPythonEnv } from "../../core/graph/doctorTools";
 import { getFlowHomeDir } from "../../core/graph/storagePaths";
 import {
   parseProtocolLine,
@@ -52,32 +51,10 @@ export function getPluginsRuntimeDir(): string {
   return path.join(getFlowHomeDir(), "plugins-runtime");
 }
 
-function toolReport(
-  name: string,
-  probe: ToolProbeResult,
-  missingStatus: "fail" | "warn",
-): DoctorToolReport {
-  return probe.found
-    ? {
-        name,
-        status: "pass",
-        version: probe.version,
-        path: probe.resolvedPath,
-      }
-    : { name, status: missingStatus, note: probe.output };
-}
-
 export async function checkPythonEnv(): Promise<DoctorCheckResult> {
   const uvCmd = getSystemUvCommand();
   const pythonLabel = process.platform === "win32" ? "python" : "python3";
-  const uv = probeTool(uvCmd);
-  const python = probeTool(pythonLabel);
-  const node = probeTool("node");
-  const tools: DoctorToolReport[] = [
-    toolReport("uv", uv, "fail"),
-    toolReport(pythonLabel, python, "warn"),
-    toolReport("node", node, "warn"),
-  ];
+  const { uv, python, node, tools } = detectPythonEnv();
   if (!uv.found) {
     return {
       status: "fail",

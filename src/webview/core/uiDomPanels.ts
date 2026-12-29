@@ -24,8 +24,14 @@
  */
 
 import { createButton, createIcon } from "./uiDomButtons";
-import { openMenu, type MenuEntry, type OpenMenuHandle } from "./uiDomOverlays";
+import type { MenuEntry } from "./uiDomOverlays";
 import { createFlowStatusbar } from "../shared/flowStatusbar";
+import { fileNameRestatesTitle } from "../shared/panelTitle";
+import {
+  attachPanelOverflow,
+  type PanelOverflowDeclaration,
+  type PanelOverflowHandle,
+} from "./panelOverflow";
 
 export type SlotContent = Node | readonly Node[] | null | undefined;
 
@@ -64,6 +70,16 @@ function div(className: string, slot?: string): HTMLDivElement {
 
 export const OVERFLOW_TRIGGER_LABEL = "More actions";
 
+export type PanelShellHeaderSlot = Exclude<
+  PanelShellSlotName,
+  "body" | "status"
+>;
+
+export interface PanelShellDomItem extends PanelOverflowDeclaration {
+  slot: PanelShellHeaderSlot;
+  node: Node;
+}
+
 export interface PanelShellOptions {
   title: string;
   fileName?: string;
@@ -80,6 +96,8 @@ export interface PanelShellOptions {
   export?: SlotContent;
   help?: SlotContent;
   actions?: SlotContent;
+  /** Declared measured-overflow items (ADR 0042). */
+  items?: readonly PanelShellDomItem[];
   /** Entries of the "more actions" menu. Omit or leave empty for no trigger. */
   overflow?: readonly MenuEntry[];
   overflowLabel?: string;
@@ -99,6 +117,7 @@ export interface PanelShellHandle {
   setTag: (tag?: string) => void;
   setOverflow: (entries: readonly MenuEntry[]) => void;
   setStatus: (content: SlotContent) => void;
+  refreshOverflow: () => void;
   destroy: () => void;
 }
 
@@ -122,12 +141,15 @@ export function createPanelShell(opts: PanelShellOptions): PanelShellHandle {
   markEl.hidden = true;
   const nameEl = document.createElement("span");
   nameEl.className = "ui-panel-shell-name";
+  const fileWrap = document.createElement("span");
+  fileWrap.className = "ui-overflow-item";
   const fileEl = document.createElement("span");
   fileEl.className = "ui-panel-shell-file";
+  fileWrap.append(fileEl);
   const tagEl = document.createElement("span");
   tagEl.className = "ui-panel-shell-tag";
   tagEl.hidden = true;
-  title.append(markEl, nameEl, fileEl, tagEl);
+  title.append(markEl, nameEl, fileWrap, tagEl);
 
   const setMark = (mark?: string) => {
     markEl.replaceChildren();
@@ -143,12 +165,22 @@ export function createPanelShell(opts: PanelShellOptions): PanelShellHandle {
   setMark(opts.mark);
   setTag(opts.tag);
 
+  let overflowController: PanelOverflowHandle | null = null;
+
   const setTitle = (t: string, f?: string) => {
     nameEl.textContent = t;
-    fileEl.textContent = f ?? "";
-    fileEl.hidden = !f;
-    if (f) fileEl.title = f;
-    else fileEl.removeAttribute("title");
+    nameEl.title = f && !fileNameRestatesTitle(t, f) ? `${t} — ${f}` : t;
+    const showFile = Boolean(f) && !fileNameRestatesTitle(t, f);
+    fileEl.textContent = showFile ? (f ?? "") : "";
+    fileEl.hidden = !showFile;
+    fileWrap.hidden = !showFile;
+    if (showFile) {
+      fileEl.title = f ?? "";
+      fileWrap.dataset.overflowItem = "__file";
+    } else {
+      fileEl.removeAttribute("title");
+      delete fileWrap.dataset.overflowItem;
+    }
   };
   setTitle(opts.title, opts.fileName);
 
@@ -164,24 +196,19 @@ export function createPanelShell(opts: PanelShellOptions): PanelShellHandle {
   trigger.append(createIcon("ellipsis", 16));
 
   let overflow: readonly MenuEntry[] = opts.overflow ?? [];
-  let openHandle: OpenMenuHandle | null = null;
-  trigger.addEventListener("click", () => {
-    if (openHandle) {
-      openHandle.close();
-      return;
-    }
-    openHandle = openMenu(trigger, overflow, {
-      placement: "bottom-end",
-      label: opts.overflowLabel ?? OVERFLOW_TRIGGER_LABEL,
-      onClose: () => {
-        openHandle = null;
-      },
-    });
-  });
-  const setOverflow = (entries: readonly MenuEntry[]) => {
-    overflow = entries;
-    setSlotContent(slots.overflow, entries.length ? trigger : null);
-  };
+  const declarations: PanelOverflowDeclaration[] = (opts.items ?? []).map(
+    ({ node: _node, slot: _slot, ...decl }) => decl,
+  );
+  const itemWrappers = new Map<PanelShellHeaderSlot, HTMLElement[]>();
+  for (const item of opts.items ?? []) {
+    const wrapper = document.createElement("span");
+    wrapper.className = "ui-overflow-item";
+    wrapper.dataset.overflowItem = item.id;
+    wrapper.append(item.node);
+    const list = itemWrappers.get(item.slot) ?? [];
+    list.push(wrapper);
+    itemWrappers.set(item.slot, list);
+  }
 
   const content: Partial<Record<PanelShellSlotName, SlotContent>> = {
     leading: opts.leading,
@@ -201,19 +228,40 @@ export function createPanelShell(opts: PanelShellOptions): PanelShellHandle {
           ? "ui-panel-shell-overflow"
           : "ui-panel-shell-group";
     make(name, className);
-    if (name !== "overflow") setSlotContent(slots[name], content[name]);
+    if (name === "overflow") {
+      slots.overflow.append(trigger);
+    } else if (opts.items && itemWrappers.has(name)) {
+      setSlotContent(slots[name], itemWrappers.get(name) ?? null);
+    } else if (opts.items) {
+      setSlotContent(slots[name], null);
+    } else {
+      setSlotContent(slots[name], content[name]);
+    }
   }
-  setOverflow(overflow);
+  const updateTriggerVisibility = () => {
+    const hasFoldable = declarations.some(
+      (d) => d.tier !== "commit" && !d.hideInMenu,
+    );
+    const hasAux = overflow.length > 0;
+    slots.overflow.hidden = !(hasFoldable || hasAux);
+    trigger.hidden = slots.overflow.hidden;
+  };
+  const setOverflow = (entries: readonly MenuEntry[]) => {
+    overflow = entries;
+    updateTriggerVisibility();
+    overflowController?.refresh();
+  };
+  updateTriggerVisibility();
 
   for (const name of PANEL_SHELL_HEADER_SLOTS) header.append(slots[name]);
 
-  make("body", "ui-panel-shell-body");
-  setSlotContent(slots.body, opts.body);
-  make("status", "ui-panel-shell-status");
   const setStatus = (c: SlotContent) => {
     setSlotContent(slots.status, c);
     root.dataset.status = String(!slots.status.hidden);
   };
+  make("body", "ui-panel-shell-body");
+  setSlotContent(slots.body, opts.body);
+  make("status", "ui-panel-shell-status");
   setStatus(opts.status);
 
   const statusbarSlot = div("flow-statusbar-slot");
@@ -224,15 +272,36 @@ export function createPanelShell(opts: PanelShellOptions): PanelShellHandle {
   statusbarSlot.append(statusbar.el);
 
   root.append(header, slots.body, slots.status, statusbarSlot);
+
+  const controller = attachPanelOverflow({
+    header,
+    trigger,
+    triggerSlot: slots.overflow,
+    declarations: () => declarations,
+    auxiliary: () => overflow,
+    overflowLabel: opts.overflowLabel,
+  });
+  overflowController = controller;
+
+  const setTitleAndRefresh = (t: string, f?: string) => {
+    setTitle(t, f);
+    updateTriggerVisibility();
+    controller.refresh();
+  };
+
   return {
     el: root,
     slots,
-    setTitle,
+    setTitle: setTitleAndRefresh,
     setMark,
     setTag,
     setOverflow,
     setStatus,
-    destroy: () => statusbar.destroy(),
+    refreshOverflow: () => controller.refresh(),
+    destroy: () => {
+      controller.destroy();
+      statusbar.destroy();
+    },
   };
 }
 

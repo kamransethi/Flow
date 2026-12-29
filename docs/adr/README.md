@@ -105,4 +105,5 @@ The index below and `docs/adr/adr-catalog.tsv` (one TSV row per ADR, queryable w
 | [0039](0039-typed-properties-ephemeral-sheet.md) | Typed properties and ephemeral sheet | active | 2026-12-28 |
 | [0040](0040-lazy-loading-and-retained-state.md) | Lazy loading, retained webview state and the eager-JS budget | active | 2026-12-28 |
 | [0041](0041-canvas2d-d3-force-graph-engine.md) | Canvas2D d3-force knowledge-graph engine and lazy 2D bundle | active | 2026-12-28 |
+| [0042](0042-toolbar-overflow.md) | One measured overflow contract for every toolbar and panel header | active | 2026-12-29 |
 <!-- END GENERATED: adr-index -->

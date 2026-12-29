@@ -117,13 +117,13 @@ describe("Flow Activity Bar container", () => {
     expect(svg).not.toMatch(/#[0-9a-fA-F]{3,6}\b/);
   });
 
-  it("lists exactly one view, the Home webview, behind the feature flag", () => {
+  it("lists exactly one view, the Home webview, always available", () => {
     const views = c.views.flow;
     expect(views).toHaveLength(1);
     expect(views[0].id).toBe(HOME_VIEW);
     expect(views[0].type).toBe("webview");
     expect(resolve(views[0].name)).toBe("Home");
-    expect(views[0].when).toBe("config.flow.home.enabled");
+    expect(views[0].when).toBeUndefined();
     expect(resolve(views[0].contextualTitle)).toBe("Flow");
   });
 
@@ -209,14 +209,13 @@ describe("spec 125 commands", () => {
     expect(entry?.when).toBe("false");
   });
 
-  it("gates the panel commands on flow.home.enabled but leaves Skills Library commands ungated", () => {
+  it("leaves the panel and Skills Library palette commands ungated", () => {
     const palette = c.menus.commandPalette;
-    expect(
-      palette.find((m) => m.command === "flow.home.showGetStarted")?.when,
-    ).toBe("config.flow.home.enabled");
-    expect(palette.find((m) => m.command === "flow.home.refresh")?.when).toBe(
-      "config.flow.home.enabled",
-    );
+    for (const id of ["flow.home.showGetStarted", "flow.home.refresh"]) {
+      const entry = palette.find((m) => m.command === id);
+      expect(entry).toBeDefined();
+      expect(entry?.when).toBeUndefined();
+    }
     for (const id of [
       "flow.skills.openLibrary",
       "flow.skills.updateAll",
@@ -227,17 +226,23 @@ describe("spec 125 commands", () => {
     }
   });
 
-  it("describes flow.home.enabled as gating only the panel", () => {
+  it("keeps flow.home.enabled only as a deprecated, ignored setting", () => {
     const props = (
       pkg.contributes as unknown as {
         configuration: {
-          properties: Record<string, { markdownDescription?: string }>;
+          properties: Record<
+            string,
+            { markdownDescription?: string; deprecationMessage?: string }
+          >;
         };
       }
     ).configuration.properties;
-    const desc = props["flow.home.enabled"].markdownDescription ?? "";
-    expect(desc).toContain("panel");
-    expect(desc).not.toContain("marketplace commands");
+    const prop = props["flow.home.enabled"];
+    const desc = prop.markdownDescription ?? "";
+    expect(desc).toContain("Deprecated");
+    expect(desc).toContain("ignored");
+    expect(desc).not.toContain("Beta");
+    expect(prop.deprecationMessage ?? "").toContain("Deprecated");
   });
 
   it("gates the manual update check behind the auto-update feature flag", () => {

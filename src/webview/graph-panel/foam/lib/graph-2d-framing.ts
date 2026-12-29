@@ -1,6 +1,6 @@
 /**
  * Camera fitting helpers for the 2D canvas engine (spec 221): whole-graph fit
- * and selection neighbourhood framing (reserving room for the detail card).
+ * and selection neighbourhood framing.
  */
 import type { Graph2DNode } from "./graph-2d-data";
 import {
@@ -77,7 +77,7 @@ export function focusFrameCamera(
     viewport,
     {
       left: compact ? 36 : 66,
-      right: compact ? 54 : 336,
+      right: compact ? 36 : 66,
       top: 66,
       bottom: 94,
     },

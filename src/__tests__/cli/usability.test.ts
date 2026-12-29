@@ -151,6 +151,25 @@ describe("CLI usability fixes", () => {
     expect(inherited.body).toMatchObject({ total: 0, results: [] });
   });
 
+  it("prints doctor help with its default table and exit-code contract", async () => {
+    const { ws, storageRoot } = makeVault();
+    let out = "";
+    const code = await runCli(["help", "doctor"], {
+      stdout: (t) => {
+        out += t;
+      },
+      stderr: () => {},
+      cwd: ws,
+      env: {},
+      storageRoot,
+    });
+    expect(code).toBe(0);
+    expect(out).toContain("Usage: flow doctor");
+    expect(out).toContain("flow doctor --json");
+    expect(out).toContain("human table");
+    expect(out).toContain("core check");
+  });
+
   it("reports missing write targets clearly and resolves template basenames", async () => {
     const { ws, storageRoot } = makeVault();
     for (const args of [

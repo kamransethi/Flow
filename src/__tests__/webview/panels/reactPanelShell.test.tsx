@@ -160,7 +160,9 @@ describe("BpmnApp", () => {
     );
     expect(actionLabels()).toEqual(["Cancel", "Apply to note"]);
     expect(
-      host.querySelector('[data-slot="actions"] button:last-child')?.className,
+      host.querySelector(
+        '[data-slot="actions"] .ui-overflow-item:last-child button',
+      )?.className,
     ).toContain("ui-button-primary");
     expect(host.querySelector(".bpmn-panel-btn")).toBeNull();
   });
@@ -215,6 +217,12 @@ describe("ExcalidrawApp", () => {
     expect(actionLabels()).toEqual([]);
     expect(host.querySelector(".ui-panel-shell-file")?.textContent).toBe(
       "sketch.excalidraw",
+    );
+    expect(
+      host.querySelector<HTMLElement>('[data-slot="overflow"]')?.hidden,
+    ).toBe(true);
+    expect(host.querySelector<HTMLElement>(".ui-menu-trigger")?.hidden).toBe(
+      true,
     );
   });
 

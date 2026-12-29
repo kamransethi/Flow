@@ -208,21 +208,7 @@ describe("Link health store", () => {
 });
 
 describe("fixBrokenLinks (Show all broken links)", () => {
-  it("opens the Problems panel while Flow Home is hidden", async () => {
-    await command("flow.fixBrokenLinks")();
-    expect(vscode.commands.executeCommand).toHaveBeenCalledWith(
-      "workbench.actions.view.problems",
-    );
-    expect(vscode.window.showQuickPick).not.toHaveBeenCalled();
-  });
-
-  it("opens Flow Home on the Workspace tab when the feature flag is on", async () => {
-    (vscode.workspace.getConfiguration as jest.Mock).mockReturnValueOnce({
-      get: (_key: string, fallback?: unknown) =>
-        _key === "home.enabled" ? true : fallback,
-      inspect: () => undefined,
-      update: jest.fn(),
-    });
+  it("opens Flow Home on the attention section; there is no feature flag", async () => {
     await command("flow.fixBrokenLinks")();
     expect(vscode.commands.executeCommand).toHaveBeenCalledWith(
       "flow.home.open",
@@ -386,20 +372,7 @@ describe("showIssues and audit.start", () => {
     );
   });
 
-  it("showIssues opens the Problems panel without a Flow editor while Flow Home is hidden", async () => {
-    await command("flow.linkHealth.showIssues")();
-    expect(vscode.commands.executeCommand).toHaveBeenCalledWith(
-      "workbench.actions.view.problems",
-    );
-  });
-
-  it("showIssues opens Home on the Workspace tab without a Flow editor when enabled", async () => {
-    (vscode.workspace.getConfiguration as jest.Mock).mockReturnValueOnce({
-      get: (_key: string, fallback?: unknown) =>
-        _key === "home.enabled" ? true : fallback,
-      inspect: () => undefined,
-      update: jest.fn(),
-    });
+  it("showIssues opens Home on the attention section without a Flow editor", async () => {
     await command("flow.linkHealth.showIssues")();
     expect(vscode.commands.executeCommand).toHaveBeenCalledWith(
       "flow.home.open",

@@ -29,7 +29,7 @@ async function findGraphFrame(
 }
 
 test.describe("Knowledge Graph", () => {
-  test("opens the panel, loads the lazy Canvas2D engine under webview CSP and focuses a search result", async () => {
+  test("opens the panel, loads the lazy Canvas2D engine under webview CSP and focuses a search result with no detail panel", async () => {
     test.setTimeout(120_000);
     const session = await launchVSCode();
     try {
@@ -117,18 +117,15 @@ test.describe("Knowledge Graph", () => {
       const firstResult = graph.locator(".graph-find-result").first();
       await expect(firstResult).toBeVisible({ timeout: 10_000 });
       await firstResult.click();
-      await expect(graph.locator("#graphDetailCard")).toBeVisible({
-        timeout: 10_000,
-      });
+      await expect(graph.locator("#graphDetailCard")).toHaveCount(0);
       await expect(graph.locator("#graphFocusStatus")).toContainText(
         "Focused:",
+        { timeout: 10_000 },
       );
       await search.fill("");
       await graph.locator("#canvas-container").focus();
       await window.keyboard.press("Escape");
-      await expect(graph.locator("#graphDetailCard")).toBeHidden({
-        timeout: 10_000,
-      });
+      await expect(graph.locator("#graphDetailCard")).toHaveCount(0);
       await expect(graph.locator("#graphFocusStatus")).toBeHidden({
         timeout: 10_000,
       });

@@ -12,6 +12,7 @@ import { graphToScreen } from "./graph-2d-camera";
 import {
   labelFocusSets,
   selectLabels,
+  type LabelBox,
   type LabelCandidate,
 } from "./label-selection";
 import {
@@ -20,7 +21,6 @@ import {
   paletteOf,
   tooltipMeta,
 } from "./colors";
-import { LESSENED_NODE_OPACITY } from "./colors";
 import { isMissingNode } from "./palette";
 import type { EntranceRenderState } from "./graph-2d-entrance";
 import type { GraphStates, Labels, ResolvedStyle } from "./types";
@@ -38,29 +38,22 @@ export interface LabelDrawInput {
   keyboardFocusId: string | null;
   hoverId?: string | null;
   entrance?: EntranceRenderState | null;
+  /** Camera zoom at which the whole graph fits the viewport (zoom-mode anchor). */
+  fitZoom?: number;
+}
+
+function clamp(value: number, lo: number, hi: number): number {
+  return Math.min(hi, Math.max(lo, value));
 }
 
 /** Non-focused labels drawn in the 2D overview (spec 221 T013). */
 export const MAX_NON_FOCUSED_LABELS_2D = 64;
 
-interface LabelBox {
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-}
-
 interface DrawCandidate extends LabelCandidate {
   node: Graph2DNode;
   state: "regular" | "highlighted" | "lessened";
   text: string;
-  screenX: number;
-  screenY: number;
   textWidth: number;
-}
-
-function clamp(v: number, lo: number, hi: number): number {
-  return Math.min(hi, Math.max(lo, v));
 }
 
 export class Graph2DLabelLayer {
@@ -121,18 +114,22 @@ export class Graph2DLabelLayer {
     const { focusIds, neighborIds } = labelFocusSets(states);
     const hoverIds = new Set<string>();
     if (input.hoverId) hoverIds.add(input.hoverId);
-    const focusActive = focusIds.size > 0 || hoverIds.size > 0;
     const focus = new Set(focusIds);
     for (const id of hoverIds) focus.add(id);
+    let keyboardFocusActive = false;
     if (input.keyboardFocusId) {
       const exists = nodes.some((n) => n.id === input.keyboardFocusId);
-      if (exists) focus.add(input.keyboardFocusId);
+      if (exists) {
+        focus.add(input.keyboardFocusId);
+        keyboardFocusActive = true;
+      }
     }
+    const focusActive =
+      focusIds.size > 0 || hoverIds.size > 0 || keyboardFocusActive;
     const selectedIds = new Set<string>();
     for (const id of focus) if (!hoverIds.has(id)) selectedIds.add(id);
 
     const candidates: DrawCandidate[] = [];
-    const avoid: LabelBox[] = [];
     for (const node of nodes) {
       const screen = graphToScreen(
         camera,
@@ -148,19 +145,6 @@ export class Graph2DLabelLayer {
       ) {
         continue;
       }
-      if (
-        screen.x > -radiusPx - 4 &&
-        screen.x < viewport.width + radiusPx + 4 &&
-        screen.y > -radiusPx - 4 &&
-        screen.y < viewport.height + radiusPx + 4
-      ) {
-        avoid.push({
-          x: screen.x - radiusPx - 2,
-          y: screen.y - radiusPx - 2,
-          width: radiusPx * 2 + 4,
-          height: radiusPx * 2 + 4,
-        });
-      }
       const labelEntrance = input.entrance?.nodeLabel.get(node.id) ?? 1;
       if (labelEntrance <= 0.02) continue;
       const text = getNodeLabelText(node.info);
@@ -172,17 +156,42 @@ export class Graph2DLabelLayer {
         textWidth = ctx.measureText(text).width;
         this.widths.set(widthKey, textWidth);
       }
-      const labelY = screen.y + radiusPx + 4;
+      const gap = 4;
       const labelHeight = fontSize + 2;
-      const labelX = screen.x - textWidth / 2;
-      if (
-        labelX + textWidth < 0 ||
-        labelX > viewport.width ||
-        labelY + labelHeight < 0 ||
-        labelY > viewport.height
-      ) {
-        continue;
-      }
+      const boxes: LabelBox[] = [
+        {
+          x: screen.x - textWidth / 2,
+          y: screen.y + radiusPx + gap,
+          width: textWidth,
+          height: labelHeight,
+        },
+        {
+          x: screen.x - textWidth / 2,
+          y: screen.y - radiusPx - gap - labelHeight,
+          width: textWidth,
+          height: labelHeight,
+        },
+        {
+          x: screen.x + radiusPx + 6,
+          y: screen.y - labelHeight / 2,
+          width: textWidth,
+          height: labelHeight,
+        },
+        {
+          x: screen.x - radiusPx - 6 - textWidth,
+          y: screen.y - labelHeight / 2,
+          width: textWidth,
+          height: labelHeight,
+        },
+      ].filter(
+        (box) =>
+          box.x + box.width > 0 &&
+          box.x < viewport.width &&
+          box.y + box.height > 0 &&
+          box.y < viewport.height,
+      );
+      if (boxes.length === 0) continue;
+      const primary = boxes[0];
       const state = states?.nodeStates.get(node.id) ?? "regular";
       candidates.push({
         id: node.id,
@@ -191,29 +200,43 @@ export class Graph2DLabelLayer {
         text,
         degree: node.degree,
         tag: node.info.type === "tag",
-        x: labelX,
-        y: labelY,
-        width: textWidth,
-        height: labelHeight,
-        screenX: screen.x,
-        screenY: labelY,
+        // Overview labels keep notes readable first; tags/missing yield.
+        kindRank: node.info.type === "note" ? 3 : 2,
+        x: primary.x,
+        y: primary.y,
+        width: primary.width,
+        height: primary.height,
+        boxes,
         textWidth,
       });
     }
 
-    const zoomThreshold =
-      typeof input.labels === "object" ? 3 - input.labels.fade : undefined;
+    const entranceActive = input.entrance != null;
+    const fade = typeof input.labels === "object" ? input.labels.fade : 0;
+    const fitZoom = input.fitZoom ?? camera.zoom;
+    const zoomThreshold = fitZoom * 0.75 * Math.pow(2, -fade / 2);
+    const zoomRamp = Math.max(0.01, fitZoom * 0.25);
+    const zoomOpacity =
+      input.labelMode === "zoom" && !entranceActive
+        ? clamp((zoom - zoomThreshold) / zoomRamp, 0, 1)
+        : 1;
+    const selectionMode = focusActive
+      ? "hover"
+      : input.labelMode === "zoom" && entranceActive
+        ? "always"
+        : input.labelMode;
+    const pickedBoxes = new Map<string, LabelBox>();
     const picked = selectLabels({
-      mode: focusActive ? "hover" : input.labelMode,
+      mode: selectionMode,
       zoom,
+      zoomThreshold: selectionMode === "zoom" ? zoomThreshold : undefined,
       focusIds: focus,
       neighborIds,
       hoverIds,
       selectedIds,
       maxNonFocused: MAX_NON_FOCUSED_LABELS_2D,
       nodes: candidates,
-      avoid,
-      zoomThreshold,
+      pickedBoxes,
     });
 
     const visible = candidates.filter((c) => picked.has(c.id));
@@ -224,37 +247,30 @@ export class Graph2DLabelLayer {
       return fa - fb;
     });
 
-    const labelsForOpacity: Labels | "always" =
-      input.labelMode === "zoom" ? input.labels : "always";
-    const zoomOpacity =
-      typeof labelsForOpacity === "object"
-        ? clamp((zoom - (3 - labelsForOpacity.fade)) / 0.8, 0, 1)
-        : 1;
-
     for (const cand of visible) {
       const { node, state, text } = cand;
       const missing = isMissingNode(node.info);
-      const labelEntrance = input.entrance?.nodeLabel.get(node.id) ?? 1;
-      const focusNeighbor = focusActive && neighborIds.has(node.id);
       const baseOpacity =
-        labelsForOpacity === "always" ||
-        state === "highlighted" ||
-        focusNeighbor
-          ? 1
-          : state === "regular"
-            ? zoomOpacity
-            : Math.min(zoomOpacity, LESSENED_NODE_OPACITY);
-      const opacity = baseOpacity * labelEntrance;
+        input.labelMode === "zoom" &&
+        !entranceActive &&
+        !focusActive &&
+        state !== "highlighted"
+          ? zoomOpacity
+          : 1;
+      const opacity =
+        baseOpacity * (input.entrance?.nodeLabel.get(node.id) ?? 1);
       if (opacity <= 0.02) continue;
       const color = getNodeLabelColor(state, opacity, style, missing);
       const colorCss = color.toString();
       const bold = state === "highlighted";
-      const cy = cand.y + cand.height / 2;
+      const box = pickedBoxes.get(node.id) ?? cand;
+      const cx = box.x + box.width / 2;
+      const cy = box.y + box.height / 2;
       ctx.save();
       if (bold) {
         const padX = 8;
         const pillHeight = fontSize + 7;
-        const pillX = cand.screenX - cand.textWidth / 2 - padX;
+        const pillX = cx - cand.textWidth / 2 - padX;
         const pillY = cy - pillHeight / 2;
         ctx.globalAlpha = opacity;
         ctx.fillStyle = background.copy({ opacity: 0.82 }).toString();
@@ -268,7 +284,7 @@ export class Graph2DLabelLayer {
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
         ctx.fillStyle = colorCss;
-        ctx.fillText(text, cand.screenX, cy + 0.5);
+        ctx.fillText(text, cx, cy + 0.5);
       } else {
         ctx.globalAlpha = Math.max(0.05, opacity);
         ctx.font = `${missing ? "italic " : ""}${fontSize}px ${family}`;
@@ -276,9 +292,9 @@ export class Graph2DLabelLayer {
         ctx.textBaseline = "middle";
         ctx.lineWidth = 3;
         ctx.strokeStyle = background.copy({ opacity: 0.82 }).toString();
-        ctx.strokeText(text, cand.screenX, cy + 0.5);
+        ctx.strokeText(text, cx, cy + 0.5);
         ctx.fillStyle = color.copy({ opacity: 1 }).toString();
-        ctx.fillText(text, cand.screenX, cy + 0.5);
+        ctx.fillText(text, cx, cy + 0.5);
       }
       ctx.restore();
     }

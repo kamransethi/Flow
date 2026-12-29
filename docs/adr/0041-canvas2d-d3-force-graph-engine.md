@@ -21,7 +21,7 @@ date: 2026-12-28
 
 ## Why
 
-The bespoke WebGL 2D renderer added spec 184 but the owner asked for the Foam-style opening, hover neighbourhood, focus arcs and alive drag that the `force-graph` prototypes showed. The prototype comparison chose Variant A Constellation Bloom built directly on `d3-force`, which removes the wrapper and lets the 2D path render crisp constant-screen-size nodes and labels on Canvas2D. Splitting the engine into a lazy bundle keeps the always-loaded graph shell smaller (`graph.js` dropped from 975,774 B to 915,192 B in the 2026-12-28 release build) and pays the 81,473 B engine only when 2D or Folders opens; 3D and the shell still load without it. Keeping one guarded contract preserves search, detail card, keyboard navigation, theme refresh and export while Folders and 3D stay as shipped.
+The bespoke WebGL 2D renderer added spec 184 but the owner asked for the Foam-style opening, hover neighbourhood, focus arcs and alive drag that the `force-graph` prototypes showed. The prototype comparison chose Variant A Constellation Bloom built directly on `d3-force`, which removes the wrapper and lets the 2D path render crisp constant-screen-size nodes and labels on Canvas2D. Splitting the engine into a lazy bundle keeps the always-loaded graph shell smaller (`graph.js` dropped from 975,774 B to 915,192 B in the 2026-12-28 release build) and pays the 81,473 B engine only when 2D or Folders opens; 3D and the shell still load without it. Keeping one guarded contract preserves search, direct note open (no detail panel after the 2026-12-29 spec 221 follow-up), keyboard navigation, theme refresh and export while Folders and 3D stay as shipped.
 
 ## Consequences
 

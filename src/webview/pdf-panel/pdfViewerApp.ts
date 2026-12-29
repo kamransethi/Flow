@@ -40,6 +40,7 @@ import {
   createPanelStatus,
 } from "../core/uiDomFields";
 import { deriveDocTitle } from "../shared/panelTitle";
+import { pdfHeaderItems, setPressedState } from "./pdfHeaderItems";
 import { showPdfOpenError } from "./pdfStatus";
 import {
   clampPreRenderPages,
@@ -131,11 +132,6 @@ function el<K extends keyof HTMLElementTagNameMap>(
   if (className) node.className = className;
   if (text !== undefined) node.textContent = text;
   return node;
-}
-
-function setPressed(btn: HTMLButtonElement, pressed: boolean): void {
-  btn.setAttribute("aria-pressed", String(pressed));
-  btn.classList.toggle("ui-icon-button-pressed", pressed);
 }
 
 export class PdfViewerApp {
@@ -443,7 +439,7 @@ export class PdfViewerApp {
       pressed: false,
       onClick: () => {
         this.sidebar.hidden = !this.sidebar.hidden;
-        setPressed(sidebarToggle, !this.sidebar.hidden);
+        setPressedState(sidebarToggle, !this.sidebar.hidden);
         this.scheduleResize();
       },
     });
@@ -461,40 +457,43 @@ export class PdfViewerApp {
     body.append(this.sidebar, main);
     this.notice.hidden = true;
 
+    const prevPage = createIconButton({
+      icon: "chevron-left",
+      label: "Previous page",
+      onClick: () => this.viewer.previousPage(),
+    });
+    const nextPage = createIconButton({
+      icon: "chevron-right",
+      label: "Next page",
+      onClick: () => this.viewer.nextPage(),
+    });
+    const zoomOut = createIconButton({
+      icon: "zoom-out",
+      label: ZOOM_LABELS.zoomOut,
+      onClick: () => this.viewer.decreaseScale(),
+    });
+    const zoomIn = createIconButton({
+      icon: "zoom-in",
+      label: ZOOM_LABELS.zoomIn,
+      onClick: () => this.viewer.increaseScale(),
+    });
     this.shell = createPanelShell({
       title: this.config.title ? deriveDocTitle(this.config.title) : "PDF",
       fileName: this.config.title,
       mark: "file-pdf",
-      leading: sidebarToggle,
-      primary: [
-        createIconButton({
-          icon: "chevron-left",
-          label: "Previous page",
-          onClick: () => this.viewer.previousPage(),
-        }),
-        this.pageInput,
-        this.pageCount,
-        createIconButton({
-          icon: "chevron-right",
-          label: "Next page",
-          onClick: () => this.viewer.nextPage(),
-        }),
-        this.find.toggle,
-      ],
-      zoom: [
-        createIconButton({
-          icon: "zoom-out",
-          label: ZOOM_LABELS.zoomOut,
-          onClick: () => this.viewer.decreaseScale(),
-        }),
-        this.zoomReadout,
-        createIconButton({
-          icon: "zoom-in",
-          label: ZOOM_LABELS.zoomIn,
-          onClick: () => this.viewer.increaseScale(),
-        }),
-      ],
-      actions: [this.highlightButton, this.textButton],
+      items: pdfHeaderItems({
+        sidebarToggle,
+        prevPage,
+        nextPage,
+        pageInput: this.pageInput,
+        pageCount: this.pageCount,
+        findToggle: this.find.toggle,
+        zoomOut,
+        zoomReadout: this.zoomReadout,
+        zoomIn,
+        highlightButton: this.highlightButton,
+        textButton: this.textButton,
+      }),
       body,
     });
 
@@ -659,7 +658,7 @@ export class PdfViewerApp {
       [this.textButton, "text"],
     ] as const) {
       btn.disabled = !this.editable;
-      setPressed(btn, mode === m);
+      setPressedState(btn, mode === m);
     }
   }
 

@@ -1,17 +1,30 @@
-import type { ReactNode } from "react";
-import { MenuButton } from "./Menu";
+import { useEffect, useRef, type ReactNode } from "react";
 import { Icon } from "./Icon";
 import type { MenuEntry } from "../core/uiDomOverlays";
-import { OVERFLOW_TRIGGER_LABEL } from "../core/uiDomPanels";
+import {
+  OVERFLOW_TRIGGER_LABEL,
+  type PanelShellHeaderSlot,
+} from "../core/uiDomPanels";
+import {
+  attachPanelOverflow,
+  type PanelOverflowDeclaration,
+  type PanelOverflowHandle,
+} from "../core/panelOverflow";
+import { FILE_NAME_ITEM_ID } from "../core/panelOverflow";
+import { fileNameRestatesTitle } from "../shared/panelTitle";
 import { FlowStatusbar } from "./FlowStatusbar";
+
+export interface PanelShellItem extends PanelOverflowDeclaration {
+  slot: PanelShellHeaderSlot;
+  content: ReactNode;
+}
 
 export interface PanelShellProps {
   title: string;
-  /** Muted file name next to the title. */
+  /** Muted file name next to the title; dropped when it restates the title. */
   fileName?: string;
   /** Icon name for the panel's brand mark. */
   mark?: string;
-  // shortcut: the tag pill keeps its phase-1 labels until spec 182's real state model reuses it; remove the API if still unused then.
   /** Small status pill next to the file name. */
   tag?: string;
   /** Accessible name of the panel. Defaults to `title`. */
@@ -26,6 +39,8 @@ export interface PanelShellProps {
   help?: ReactNode;
   /** Cancel / Apply. The primary action goes last. */
   actions?: ReactNode;
+  /** Declared measured-overflow items (ADR 0042). */
+  items?: readonly PanelShellItem[];
   /** Entries of the "more actions" menu; no trigger when empty. */
   overflow?: readonly MenuEntry[];
   overflowLabel?: string;
@@ -52,6 +67,18 @@ function Slot({
   );
 }
 
+const HEADER_SLOTS: readonly PanelShellHeaderSlot[] = [
+  "leading",
+  "title",
+  "primary",
+  "zoom",
+  "fit",
+  "export",
+  "help",
+  "overflow",
+  "actions",
+];
+
 /**
  * One header for the Graph, PDF, BPMN, Drawing and Spreadsheet panels.
  * Slot order, left to right: leading, title, primary, zoom, fit, export, help,
@@ -70,12 +97,165 @@ export function PanelShell({
   export: exportSlot,
   help,
   actions,
+  items,
   overflow,
   overflowLabel = OVERFLOW_TRIGGER_LABEL,
   status,
   children,
 }: PanelShellProps) {
   const hasStatus = status != null && status !== false;
+  const showFile =
+    Boolean(fileName) && !fileNameRestatesTitle(title, fileName ?? "");
+  const fileTitleText =
+    fileName && !fileNameRestatesTitle(title, fileName)
+      ? `${title} — ${fileName}`
+      : title;
+  const hasFoldable =
+    items?.some((item) => item.tier !== "commit" && !item.hideInMenu) ?? false;
+  const hasOverflow = hasFoldable || (overflow?.length ?? 0) > 0;
+
+  const headerRef = useRef<HTMLElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const triggerSlotRef = useRef<HTMLDivElement>(null);
+  const controllerRef = useRef<PanelOverflowHandle | null>(null);
+  const declarationsRef = useRef<readonly PanelOverflowDeclaration[]>([]);
+  const auxiliaryRef = useRef<readonly MenuEntry[]>([]);
+  declarationsRef.current = (items ?? []).map(
+    ({ content: _content, slot: _slot, ...decl }) => decl,
+  );
+  auxiliaryRef.current = overflow ?? [];
+  const overflowLabelRef = useRef(overflowLabel);
+  overflowLabelRef.current = overflowLabel;
+
+  useEffect(() => {
+    const header = headerRef.current;
+    const trigger = triggerRef.current;
+    const triggerSlot = triggerSlotRef.current;
+    if (!header || !trigger || !triggerSlot) return;
+    const controller = attachPanelOverflow({
+      header,
+      trigger,
+      triggerSlot,
+      declarations: () => declarationsRef.current,
+      auxiliary: () => auxiliaryRef.current,
+      overflowLabel: overflowLabelRef.current,
+    });
+    controllerRef.current = controller;
+    return () => {
+      controller.destroy();
+      controllerRef.current = null;
+    };
+  }, []);
+
+  const itemSignature = (items ?? [])
+    .map((item) => `${item.id}:${item.slot}:${item.tier}`)
+    .join("|");
+  useEffect(() => {
+    controllerRef.current?.refresh();
+  }, [title, fileName, mark, tag, itemSignature, overflow?.length]);
+
+  const slotContent = (slot: PanelShellHeaderSlot): ReactNode => {
+    if (slot === "title") {
+      return (
+        <>
+          <span className="ui-panel-shell-mark" hidden={!mark}>
+            {mark ? <Icon name={mark} size={16} /> : null}
+          </span>
+          <span className="ui-panel-shell-name" title={fileTitleText}>
+            {title}
+          </span>
+          <span
+            className="ui-overflow-item"
+            data-overflow-item={showFile ? FILE_NAME_ITEM_ID : undefined}
+            hidden={!showFile}
+          >
+            <span
+              className="ui-panel-shell-file"
+              hidden={!showFile}
+              title={showFile ? fileName : undefined}
+            >
+              {showFile ? fileName : ""}
+            </span>
+          </span>
+          <span className="ui-panel-shell-tag" hidden={!tag}>
+            {tag}
+          </span>
+        </>
+      );
+    }
+    if (slot === "overflow") {
+      return (
+        <button
+          ref={triggerRef}
+          type="button"
+          className="ui-menu-trigger"
+          aria-haspopup="menu"
+          aria-expanded="false"
+          aria-label={overflowLabel}
+          hidden={!hasOverflow}
+        >
+          <Icon name="ellipsis" size={16} />
+        </button>
+      );
+    }
+    if (items) {
+      const list = items.filter((item) => item.slot === slot);
+      if (list.length === 0) return null;
+      return list.map((item) => (
+        <span
+          key={item.id}
+          className="ui-overflow-item"
+          data-overflow-item={item.id}
+        >
+          {item.content}
+        </span>
+      ));
+    }
+    return null;
+  };
+
+  const legacy: Partial<Record<PanelShellHeaderSlot, ReactNode>> = {
+    leading,
+    primary,
+    zoom,
+    fit,
+    export: exportSlot,
+    help,
+    actions,
+  };
+
+  const renderSlot = (slot: PanelShellHeaderSlot, className: string) => {
+    const declared = items ? slotContent(slot) : null;
+    const content =
+      items && slot !== "title" && slot !== "overflow"
+        ? declared
+        : slot === "title" || slot === "overflow"
+          ? slotContent(slot)
+          : legacy[slot];
+    const empty =
+      slot === "overflow" ? !hasOverflow : content == null || content === false;
+    return (
+      <div
+        key={slot}
+        ref={slot === "overflow" ? triggerSlotRef : undefined}
+        className={className}
+        data-slot={slot}
+        hidden={empty}
+      >
+        {empty && slot !== "overflow" ? null : content}
+      </div>
+    );
+  };
+
+  const classFor = (slot: PanelShellHeaderSlot) =>
+    slot === "primary" || slot === "actions" || slot === "leading"
+      ? `ui-panel-shell-${slot}`
+      : slot === "overflow"
+        ? "ui-panel-shell-overflow"
+        : slot === "title"
+          ? "ui-panel-shell-title"
+          : "ui-panel-shell-group";
+
   return (
     <div
       className="ui-panel-shell"
@@ -85,49 +265,8 @@ export function PanelShell({
       data-mark={mark}
       data-tag={tag}
     >
-      <header className="ui-panel-shell-header">
-        <Slot name="leading" className="ui-panel-shell-leading">
-          {leading}
-        </Slot>
-        <div className="ui-panel-shell-title" data-slot="title">
-          <span className="ui-panel-shell-mark" hidden={!mark}>
-            {mark ? <Icon name={mark} size={16} /> : null}
-          </span>
-          <span className="ui-panel-shell-name">{title}</span>
-          <span
-            className="ui-panel-shell-file"
-            hidden={!fileName}
-            title={fileName}
-          >
-            {fileName}
-          </span>
-          <span className="ui-panel-shell-tag" hidden={!tag}>
-            {tag}
-          </span>
-        </div>
-        <Slot name="primary" className="ui-panel-shell-primary">
-          {primary}
-        </Slot>
-        <Slot name="zoom" className="ui-panel-shell-group">
-          {zoom}
-        </Slot>
-        <Slot name="fit" className="ui-panel-shell-group">
-          {fit}
-        </Slot>
-        <Slot name="export" className="ui-panel-shell-group">
-          {exportSlot}
-        </Slot>
-        <Slot name="help" className="ui-panel-shell-group">
-          {help}
-        </Slot>
-        <Slot name="overflow" className="ui-panel-shell-overflow">
-          {overflow?.length ? (
-            <MenuButton label={overflowLabel} items={overflow} />
-          ) : null}
-        </Slot>
-        <Slot name="actions" className="ui-panel-shell-actions">
-          {actions}
-        </Slot>
+      <header ref={headerRef} className="ui-panel-shell-header">
+        {HEADER_SLOTS.map((slot) => renderSlot(slot, classFor(slot)))}
       </header>
       <Slot name="body" className="ui-panel-shell-body">
         {children}

@@ -178,6 +178,47 @@ describe("selectLabels: collision culling by degree", () => {
     expect(out.has("focused")).toBe(true);
   });
 
+  it("tries alternate boxes when the primary box collides and reports placements", () => {
+    const pickedBoxes = new Map<
+      string,
+      { x: number; y: number; width: number; height: number }
+    >();
+    const out = selectLabels({
+      mode: "always",
+      zoom: 1,
+      focusIds: none,
+      neighborIds: none,
+      nodes: [
+        box("first", 2, 0),
+        {
+          ...box("second", 1, 0),
+          boxes: [
+            { x: 0, y: 0, width: 40, height: 12 },
+            { x: 0, y: 40, width: 40, height: 12 },
+          ],
+        },
+      ],
+      pickedBoxes,
+    });
+    expect(ids(out)).toEqual(["first", "second"]);
+    expect(pickedBoxes.get("first")).toMatchObject({ x: 0, y: 0 });
+    expect(pickedBoxes.get("second")).toMatchObject({ x: 0, y: 40 });
+  });
+
+  it("uses an explicit kind rank over the default tag priority", () => {
+    const out = selectLabels({
+      mode: "always",
+      zoom: 1,
+      focusIds: none,
+      neighborIds: none,
+      nodes: [
+        { ...box("tag", 1, 0), tag: true },
+        { ...box("note", 1, 10), kindRank: 3 },
+      ],
+    });
+    expect(ids(out)).toEqual(["note"]);
+  });
+
   it("culls at ~3k nodes without blowing up", () => {
     const nodes: LabelCandidate[] = [];
     for (let i = 0; i < 3000; i++) {

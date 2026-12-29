@@ -89,46 +89,91 @@ export function FormApp({
           "Fit is available in the form designer",
         );
         return {
-          zoom: (
-            <>
-              <IconButton
-                size="sm"
-                icon="zoom-out"
-                label={ZOOM_LABELS.zoomOut}
-                disabled={!modeler || !toolbarState.ready}
-                disabledReason={zoomReason}
-                onClick={() => zoomTo(actionZoomStep(zoomPercent, -1))}
-              />
-              <button
-                type="button"
-                className="form-toolbar-zoom"
-                aria-label={`Reset zoom to 100%, current ${zoomPercent}%`}
-                title={ZOOM_LABELS.reset}
-                disabled={!modeler || !toolbarState.ready}
-                onClick={() => zoomTo(100)}
-              >
-                {zoomPercent}%
-              </button>
-              <IconButton
-                size="sm"
-                icon="zoom-in"
-                label={ZOOM_LABELS.zoomIn}
-                disabled={!modeler || !toolbarState.ready}
-                disabledReason={zoomReason}
-                onClick={() => zoomTo(actionZoomStep(zoomPercent, 1))}
-              />
-            </>
-          ),
-          fit: (
-            <IconButton
-              size="sm"
-              icon="fit"
-              label={ZOOM_LABELS.fit}
-              disabled={!modeler || !toolbarState.ready}
-              disabledReason={fitReason}
-              onClick={() => zoomTo(100)}
-            />
-          ),
+          items: [
+            {
+              id: "zoom.out",
+              slot: "zoom" as const,
+              tier: "essential" as const,
+              unit: "zoom",
+              rank: 20,
+              menuGroup: "Zoom",
+              label: ZOOM_LABELS.zoomOut,
+              icon: "zoom-out",
+              compact: "hide" as const,
+              content: (
+                <IconButton
+                  size="sm"
+                  icon="zoom-out"
+                  label={ZOOM_LABELS.zoomOut}
+                  disabled={!modeler || !toolbarState.ready}
+                  disabledReason={zoomReason}
+                  onClick={() => zoomTo(actionZoomStep(zoomPercent, -1))}
+                />
+              ),
+            },
+            {
+              id: "zoom.readout",
+              slot: "zoom" as const,
+              tier: "essential" as const,
+              unit: "zoom",
+              rank: 20,
+              menuGroup: "Zoom",
+              label: "Reset zoom to 100%",
+              compact: "min" as const,
+              content: (
+                <button
+                  type="button"
+                  className="form-toolbar-zoom"
+                  aria-label={`Reset zoom to 100%, current ${zoomPercent}%`}
+                  title={ZOOM_LABELS.reset}
+                  disabled={!modeler || !toolbarState.ready}
+                  onClick={() => zoomTo(100)}
+                >
+                  {zoomPercent}%
+                </button>
+              ),
+            },
+            {
+              id: "zoom.in",
+              slot: "zoom" as const,
+              tier: "essential" as const,
+              unit: "zoom",
+              rank: 20,
+              menuGroup: "Zoom",
+              label: ZOOM_LABELS.zoomIn,
+              icon: "zoom-in",
+              compact: "hide" as const,
+              content: (
+                <IconButton
+                  size="sm"
+                  icon="zoom-in"
+                  label={ZOOM_LABELS.zoomIn}
+                  disabled={!modeler || !toolbarState.ready}
+                  disabledReason={zoomReason}
+                  onClick={() => zoomTo(actionZoomStep(zoomPercent, 1))}
+                />
+              ),
+            },
+            {
+              id: "fit",
+              slot: "fit" as const,
+              tier: "standard" as const,
+              rank: 25,
+              menuGroup: "Zoom",
+              label: ZOOM_LABELS.fit,
+              icon: "fit",
+              content: (
+                <IconButton
+                  size="sm"
+                  icon="fit"
+                  label={ZOOM_LABELS.fit}
+                  disabled={!modeler || !toolbarState.ready}
+                  disabledReason={fitReason}
+                  onClick={() => zoomTo(100)}
+                />
+              ),
+            },
+          ],
         };
       }}
       toolbar={({ modeler, revision, onToolbarState }) => (

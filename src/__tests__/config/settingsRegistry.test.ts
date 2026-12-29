@@ -244,15 +244,16 @@ describe("homePanelTheme setting", () => {
 });
 
 describe("release defaults", () => {
-  it("hides Flow Home behind an off-by-default feature flag", () => {
-    expect(
-      SETTINGS_REGISTRY.find((e) => e.key === "home.enabled"),
-    ).toMatchObject({
+  it("keeps flow.home.enabled deprecated and ignored; Flow Home is always available", () => {
+    const entry = SETTINGS_REGISTRY.find((e) => e.key === "home.enabled");
+    expect(entry).toMatchObject({
       configField: "homeEnabled",
       type: "boolean",
-      default: false,
+      default: true,
       uiVisible: false,
     });
+    expect(entry?.deprecationMessage ?? "").toContain("Deprecated");
+    expect(entry?.markdownDescription ?? "").toContain("ignored");
   });
 
   it("disables the built-in GitHub auto-update behind an off-by-default feature flag", () => {

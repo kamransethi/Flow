@@ -58,6 +58,7 @@ const EXPECTED_STEMS = [
   "list_vaults",
   "index_vault",
   "mcp_server",
+  "doctor",
 ];
 
 const EXPECTED_WAIVERS: Array<[string, string, string]> = [
@@ -189,13 +190,13 @@ function allSourceFiles(dir: string, out: string[] = []): string[] {
 }
 
 describe("canonical tool registry", () => {
-  it("has the 27 design capabilities in order with exact surface counts", () => {
+  it("has the design capabilities plus doctor in order with exact surface counts", () => {
     expect(caps.map((c) => c.stem)).toEqual(EXPECTED_STEMS);
-    expect(cliCapabilities()).toHaveLength(23);
-    expect(mcpCapabilities()).toHaveLength(23);
-    expect(lmCapabilities()).toHaveLength(23);
-    expect(MCP_TOOL_NAMES).toHaveLength(23);
-    expect(TOOL_CATALOG).toHaveLength(23);
+    expect(cliCapabilities()).toHaveLength(24);
+    expect(mcpCapabilities()).toHaveLength(24);
+    expect(lmCapabilities()).toHaveLength(24);
+    expect(MCP_TOOL_NAMES).toHaveLength(24);
+    expect(TOOL_CATALOG).toHaveLength(24);
   });
 
   it("enforces the exhaustive waiver table exactly", () => {
@@ -344,7 +345,7 @@ describe("CLI help parity", () => {
     const commands = Object.keys(COMMAND_HELP);
     for (const old of DELETED_CLI) expect(commands).not.toContain(old);
     expect(commands).toContain("help");
-    expect(commands).toHaveLength(24);
+    expect(commands).toHaveLength(25);
     for (const old of DELETED_CLI) {
       expect(HELP).not.toMatch(new RegExp(`^\\s+${old}(?:\\s|$)`, "m"));
     }

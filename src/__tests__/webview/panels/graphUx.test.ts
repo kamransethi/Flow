@@ -271,68 +271,61 @@ describe("graph chrome at scale", () => {
   });
 });
 
-describe("selected-note detail card (spec 182 item 3)", () => {
-  it("shows folder, tags, properties, links and actions; opens the note", async () => {
+describe("node click routing (spec 221 follow-up)", () => {
+  it("opens a resolved note directly and renders no detail panel", async () => {
     const graph = await loadGraphWebview();
     init();
     reportVisible(graph);
     graph.dispatchEvent(new CustomEvent("node-click", { detail: A }));
-    const card = document.getElementById("graphDetailCard") as HTMLElement;
-    expect(card.hidden).toBe(false);
-    expect(card.textContent).toContain("Alpha");
-    expect(card.textContent).toContain("docs");
-    expect(card.textContent).toContain("#project");
-    expect(card.textContent).toContain("status: draft");
-    expect(card.textContent).toContain("2 outgoing");
-    expect(card.textContent).toContain("launch checklist");
-
-    byText(card, "Open note")?.click();
     expect(posted).toContainEqual({
       type: MessageType.GRAPH_OPEN_NOTE,
       payload: { uri: "file:///ws/docs/a.md" },
     });
-    byText(card, "Local graph")?.click();
-    expect(
-      (graph.settings as { display?: { localGraph?: boolean } }).display
-        ?.localGraph,
-    ).toBe(true);
-    expect(graph.focusNode).toHaveBeenCalledWith(A);
-    byText(card, "Show issues")?.click();
-    expect(document.getElementById("graphIssuesTray")?.hidden).toBe(false);
+    expect(document.getElementById("graphDetailCard")).toBeNull();
+    const chip = document.getElementById("graphFocusStatus") as HTMLElement;
+    expect(chip.hidden).toBe(false);
+    expect(chip.textContent).toContain("Focused: Alpha");
   });
 
-  it("refocuses a linked node from a detail-card link row (spec 221)", async () => {
-    const graph = await loadGraphWebview();
-    init();
-    reportVisible(graph);
-    graph.dispatchEvent(new CustomEvent("node-click", { detail: A }));
-    const card = document.getElementById("graphDetailCard") as HTMLElement;
-    const row = Array.from(card.querySelectorAll("button")).find((btn) =>
-      btn.textContent?.includes("Beta"),
-    );
-    expect(row).toBeDefined();
-    row?.click();
-    expect(graph.focusNode).toHaveBeenCalledWith(B);
-  });
-
-  it("offers Fix link and Create note on a missing node", async () => {
+  it("focuses a missing note without opening or showing a panel", async () => {
     const graph = await loadGraphWebview();
     init();
     reportVisible(graph);
     graph.dispatchEvent(new CustomEvent("node-click", { detail: MISSING }));
-    const card = document.getElementById("graphDetailCard") as HTMLElement;
-    expect(card.textContent).toContain("q3-plan (missing)");
-    expect(byText(card, "Open note")).toBeUndefined();
-    byText(card, "Create note")?.click();
-    expect(posted).toContainEqual({
-      type: MessageType.GRAPH_CREATE_NOTE,
-      payload: { workspacePath: "/ws", target: "q3-plan" },
-    });
-    byText(card, "Fix link")?.click();
-    expect(posted).toContainEqual({
-      type: MessageType.GRAPH_JUMP_TO_LOCATION,
-      payload: { workspacePath: "/ws", path: "docs/a.md", lineNumber: 3 },
-    });
+    expect(posted.some((m) => m.type === MessageType.GRAPH_OPEN_NOTE)).toBe(
+      false,
+    );
+    expect(posted.some((m) => m.type === MessageType.GRAPH_CREATE_NOTE)).toBe(
+      false,
+    );
+    expect(document.getElementById("graphDetailCard")).toBeNull();
+    const chip = document.getElementById("graphFocusStatus") as HTMLElement;
+    expect(chip.hidden).toBe(false);
+    expect(chip.textContent).toContain("Focused: q3-plan (missing)");
+  });
+
+  it("focuses tags and folder hubs without opening or showing a panel", async () => {
+    const graph = await loadGraphWebview();
+    init();
+    reportVisible(graph, [
+      ...nodes.map((n) => ({ id: n.nodeId, title: n.title })),
+      { id: "#project", title: "#project" },
+      { id: "folder:/ws", title: "docs" },
+    ]);
+    graph.dispatchEvent(new CustomEvent("node-click", { detail: "#project" }));
+    const chip = document.getElementById("graphFocusStatus") as HTMLElement;
+    expect(posted.some((m) => m.type === MessageType.GRAPH_OPEN_NOTE)).toBe(
+      false,
+    );
+    expect(chip.textContent).toContain("Focused: #project");
+    graph.dispatchEvent(
+      new CustomEvent("node-click", { detail: "folder:/ws" }),
+    );
+    expect(posted.some((m) => m.type === MessageType.GRAPH_OPEN_NOTE)).toBe(
+      false,
+    );
+    expect(chip.textContent).toContain("Focused: docs");
+    expect(document.getElementById("graphDetailCard")).toBeNull();
   });
 });
 

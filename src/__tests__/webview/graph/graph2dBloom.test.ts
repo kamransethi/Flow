@@ -13,7 +13,9 @@ import {
   graph2DScreenRadius,
 } from "../../../webview/graph-panel/foam/lib/graph-2d-data";
 import {
+  clampDisconnectedToMainBounds,
   createGraph2DSimulation,
+  disconnectedBloomNodes,
   layoutModeFor,
   SIMULATION_SEED,
   warmupTicksFor,
@@ -263,6 +265,82 @@ describe("Constellation Bloom simulation and Folders depth (T006/T007)", () => {
     );
     expect(warmupTicksFor(76)).toBe(180);
     expect(warmupTicksFor(1200)).toBe(60);
+  });
+
+  it("keeps an unlinked root note inside the main graph bounds instead of flinging it", () => {
+    const notes = [
+      node("/ws::docs/a.md"),
+      node("/ws::docs/b.md"),
+      node("/ws::docs/c.md"),
+      node("/ws::journal/x.md"),
+      node("/ws::CREDITS.md"),
+    ];
+    const fixture = visibleOf(notes, [
+      { source: "/ws::docs/a.md", target: "/ws::docs/b.md" },
+      { source: "/ws::docs/b.md", target: "/ws::docs/c.md" },
+      { source: "/ws::docs/c.md", target: "/ws::journal/x.md" },
+    ]);
+    const data = makeGraph2DData(fixture);
+    const orphan = data.byId.get("/ws::CREDITS.md")!;
+    const disconnected = disconnectedBloomNodes(data);
+    expect([...disconnected]).toEqual(["/ws::CREDITS.md"]);
+
+    const handle = createGraph2DSimulation(data, { forces: FORCES });
+    const linked = data.nodes.filter((n) => !disconnected.has(n.id));
+    const minX = Math.min(...linked.map((n) => (n.x ?? 0) - n.radius));
+    const maxX = Math.max(...linked.map((n) => (n.x ?? 0) + n.radius));
+    const minY = Math.min(...linked.map((n) => (n.y ?? 0) - n.radius));
+    const maxY = Math.max(...linked.map((n) => (n.y ?? 0) + n.radius));
+    expect(orphan.x!).toBeGreaterThanOrEqual(minX - 1e-6);
+    expect(orphan.x!).toBeLessThanOrEqual(maxX + 1e-6);
+    expect(orphan.y!).toBeGreaterThanOrEqual(minY - 1e-6);
+    expect(orphan.y!).toBeLessThanOrEqual(maxY + 1e-6);
+    expect(Number.isFinite(orphan.x)).toBe(true);
+    expect(Number.isFinite(orphan.y)).toBe(true);
+    handle.stop();
+  });
+
+  it("clamps isolated nodes inside main bounds but leaves detached multi-node components intact", () => {
+    const notes = [
+      node("/ws::main/a.md"),
+      node("/ws::main/b.md"),
+      node("/ws::pair/c.md"),
+      node("/ws::pair/d.md"),
+      node("/ws::solo/e.md"),
+    ];
+    const fixture = visibleOf(notes, [
+      { source: "/ws::main/a.md", target: "/ws::main/b.md" },
+      { source: "/ws::pair/c.md", target: "/ws::pair/d.md" },
+    ]);
+    const data = makeGraph2DData(fixture);
+    const place = (id: string, x: number, y: number) => {
+      const n = data.byId.get(id)!;
+      n.x = x;
+      n.y = y;
+    };
+    place("/ws::main/a.md", 0, 0);
+    place("/ws::main/b.md", 10, 10);
+    place("/ws::pair/c.md", 100, 100);
+    place("/ws::pair/d.md", 120, 110);
+    place("/ws::solo/e.md", 200, 200);
+    const disconnected = disconnectedBloomNodes(data);
+    expect([...disconnected].sort()).toEqual([
+      "/ws::pair/c.md",
+      "/ws::pair/d.md",
+      "/ws::solo/e.md",
+    ]);
+    clampDisconnectedToMainBounds(data, disconnected);
+    expect(data.byId.get("/ws::pair/c.md")?.x).toBe(100);
+    expect(data.byId.get("/ws::pair/d.md")?.y).toBe(110);
+    const solo = data.byId.get("/ws::solo/e.md")!;
+    const main = [
+      data.byId.get("/ws::main/a.md")!,
+      data.byId.get("/ws::main/b.md")!,
+    ];
+    const maxX = Math.max(...main.map((n) => (n.x ?? 0) + n.radius));
+    const maxY = Math.max(...main.map((n) => (n.y ?? 0) + n.radius));
+    expect(solo.x!).toBeLessThanOrEqual(maxX - solo.radius + 1e-6);
+    expect(solo.y!).toBeLessThanOrEqual(maxY - solo.radius + 1e-6);
   });
 
   it("keeps Folders depth rings instead of Bloom choreography", () => {

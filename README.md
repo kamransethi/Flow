@@ -166,7 +166,7 @@ AI in Flow is optional and human-gated. Leave it disabled and no note data leave
 - **Ask AI on images.** Explain an image, extract its text or ask your own question.
 - **Quick prompts.** Build toolbar and right-click AI actions from Settings > Quick prompts with document or selection scopes, custom icons and `{{document}}` / `{{title}}` placeholders. Import and export prompt libraries for a team.
 - **Review agent changes.** When an agent or external tool edits the open note, Flow marks each changed block. Accept or revert block by block or all at once, open a side-by-side diff, or resolve conflicts when you were typing too.
-- **Agent tools.** Flow exposes one canonical capability set of 27 across the CLI, the MCP server (23 tools) and 23 `flow_*` Language Model tools for VS Code agents: vault overview and search, doc reading, vault-wide review comments, neighbourhood and blast radius, link suggestions, broken-link fixes, tags and properties, note create/update/append with `dry_run`, Markdown and diagram validation, diagram reading and syntax, icon search and editor context. Write tools ask for confirmation, preview with `dry_run`/`--dry-run`, stay inside your workspace and touch only Markdown files. The full generated listing is in the [agent tools and CLI reference](https://kamransethi.github.io/Flow/docs/ai/agent-tools-and-cli). A `@flow` chat participant answers questions about the current document.
+- **Agent tools.** Flow exposes one canonical capability set of 28 across the CLI, the MCP server (24 tools) and 24 `flow_*` Language Model tools for VS Code agents: vault overview and search, doc reading, vault-wide review comments, neighbourhood and blast radius, link suggestions, broken-link fixes, tags and properties, note create/update/append with `dry_run`, Markdown and diagram validation, diagram reading and syntax, icon search, editor context and environment diagnostics (`flow doctor`). Write tools ask for confirmation, preview with `dry_run`/`--dry-run`, stay inside your workspace and touch only Markdown files. The full generated listing is in the [agent tools and CLI reference](https://kamransethi.github.io/Flow/docs/ai/agent-tools-and-cli). A `@flow` chat participant answers questions about the current document.
 
 ## Git, import and export
 
@@ -189,7 +189,7 @@ Flow installs `flow` on your PATH automatically and refreshes the installed copy
 
 Flow 2026.12.2401 bundled the CLI without automatic PATH installation or `flow mcp`; on that version run the bundled CLI directly with `node <extension-folder>/dist/cli/flow.cjs`.
 
-Read the [Flow CLI guide](https://kamransethi.github.io/Flow/docs/ai/cli?ref=readme) for install, PATH, exit codes and troubleshooting; the [agent tools and CLI reference](https://kamransethi.github.io/Flow/docs/ai/agent-tools-and-cli?ref=readme) lists every capability and the 23 MCP tools.
+Read the [Flow CLI guide](https://kamransethi.github.io/Flow/docs/ai/cli?ref=readme) for install, PATH, `flow doctor`, exit codes and troubleshooting; the [agent tools and CLI reference](https://kamransethi.github.io/Flow/docs/ai/agent-tools-and-cli?ref=readme) lists every capability and the 24 MCP tools.
 
 ## Install Flow
 

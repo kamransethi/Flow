@@ -141,7 +141,7 @@ afterAll(() => {
 });
 
 describe("flow mcp adapter (canonical registry)", () => {
-  it("answers initialize, ignores notifications and lists 23 canonical tools", async () => {
+  it("answers initialize, ignores notifications and lists 24 canonical tools", async () => {
     const { ws, storageRoot } = fixture();
     const init = await rpc(
       {
@@ -183,7 +183,7 @@ describe("flow mcp adapter (canonical registry)", () => {
       }
     ).tools;
     expect(tools.map((t) => t.name)).toEqual(MCP_TOOL_NAMES);
-    expect(tools).toHaveLength(23);
+    expect(tools).toHaveLength(24);
     expect(tools.map((t) => t.name)).toEqual(
       mcpCapabilities().map((c) => toolNameOf(c.stem)),
     );
@@ -649,7 +649,7 @@ describe("flow mcp adapter (canonical registry)", () => {
     });
     expect(code).toBe(0);
     expect(lines).toHaveLength(2);
-    expect(JSON.parse(lines[1]).result.tools).toHaveLength(23);
+    expect(JSON.parse(lines[1]).result.tools).toHaveLength(24);
   });
 
   it("parses mcp arguments and rejects unknown ones", () => {

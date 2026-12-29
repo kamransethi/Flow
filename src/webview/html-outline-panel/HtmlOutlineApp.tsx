@@ -36,7 +36,6 @@ import {
 import { OutlineSync } from "./outlineSync";
 import { fieldDomId, OutlineGroups } from "./OutlineGroups";
 import { PreviewFrame, type PreviewHandle } from "./PreviewFrame";
-import { SlideNav } from "./SlideNav";
 
 const FLUSH_DELAY_MS = 300;
 /** Save and Save to Git give up waiting for a stuck edit after this long. */
@@ -377,132 +376,337 @@ export function HtmlOutlineApp({ title }: HtmlOutlineAppProps) {
     setOutlineWidth(clampWidth(current + (e.key === "ArrowLeft" ? 24 : -24)));
   };
 
+  const firstSlide = slideIndex <= 0 && slideIndex !== -1;
+  const lastSlide = slideIndex === slides.length - 1;
+  const prevReason =
+    firstSlide && slides.length > 0 ? "This is the first slide" : undefined;
+  const nextReason =
+    lastSlide && slides.length > 0 ? "This is the last slide" : undefined;
+  const stepSlide = (dir: 1 | -1) => preview.current?.step(dir);
+
   return (
     <PanelShell
       title="Outline"
       fileName={fileName}
       label={`Outline of ${fileName}`}
-      primary={
-        <>
-          <Input
-            type="search"
-            size="sm"
-            className="ho-filter"
-            placeholder="Filter text"
-            aria-label="Filter fields"
-            value={query}
-            onChange={(e) => setQuery(e.currentTarget.value)}
-          />
-          <span className="ho-count">{fieldsLabel}</span>
-          {slides.length > 1 ? (
-            <SlideNav
-              index={slideIndex}
-              count={slides.length}
-              onStep={(dir) => preview.current?.step(dir)}
+      items={[
+        {
+          id: "filter",
+          slot: "primary",
+          tier: "essential",
+          rank: 1,
+          menuGroup: "Outline",
+          label: "Filter fields",
+          compact: "min",
+          neverFold: true,
+          content: (
+            <Input
+              type="search"
+              size="sm"
+              className="ho-filter"
+              placeholder="Filter text"
+              aria-label="Filter fields"
+              value={query}
+              onChange={(e) => setQuery(e.currentTarget.value)}
             />
-          ) : null}
-        </>
-      }
-      actions={
-        <>
-          <Button
-            variant={unsaved ? "primary" : "secondary"}
-            size="sm"
-            iconStart="save"
-            disabled={!unsaved}
-            disabledReason="No unsaved changes"
-            onClick={save}
-          >
-            Save
-          </Button>
-          <IconButton
-            tooltip="bottom"
-            icon="git-commit"
-            label="Save to Git"
-            onClick={saveToGit}
-          />
-          <Button
-            variant="secondary"
-            size="sm"
-            iconStart="link-external"
-            onClick={openInBrowser}
-          >
-            Open in browser
-          </Button>
-          <Button
-            variant="secondary"
-            size="sm"
-            iconStart="file-code"
-            onClick={openAsText}
-          >
-            Open as text
-          </Button>
-          <IconButton
-            tooltip="bottom"
-            icon="go-to-file"
-            label="Show in source"
-            disabled={lastFocused === null}
-            disabledReason={
-              lastFocused === null ? "Select a field first" : undefined
-            }
-            onClick={() => {
-              if (lastFocused !== null) {
-                postTypedMessage(MessageType.HTML_OUTLINE_REVEAL_SOURCE, {
-                  id: lastFocused,
-                });
+          ),
+          onSelect: (wrapper) =>
+            wrapper.querySelector<HTMLInputElement>("input")?.focus(),
+        },
+        {
+          id: "count",
+          slot: "primary",
+          tier: "decorative",
+          rank: 1,
+          menuGroup: "Outline",
+          label: fieldsLabel,
+          hideInMenu: true,
+          content: <span className="ho-count">{fieldsLabel}</span>,
+        },
+        ...(slides.length > 1
+          ? [
+              {
+                id: "slide.prev",
+                slot: "primary" as const,
+                tier: "standard" as const,
+                unit: "slide",
+                rank: 10,
+                menuGroup: "Slides",
+                label: "Previous slide",
+                icon: "chevron-left",
+                content: (
+                  <IconButton
+                    tooltip="bottom"
+                    icon="chevron-left"
+                    label="Previous slide"
+                    size="sm"
+                    disabled={prevReason !== undefined}
+                    disabledReason={prevReason}
+                    onClick={() => stepSlide(-1)}
+                  />
+                ),
+              },
+              {
+                id: "slide.label",
+                slot: "primary" as const,
+                tier: "standard" as const,
+                unit: "slide",
+                rank: 10,
+                menuGroup: "Slides",
+                label: "Slide position",
+                hideInMenu: true,
+                content: (
+                  <span className="ho-slide-label" aria-live="polite">
+                    {slideIndex >= 0
+                      ? `Slide ${slideIndex + 1} of ${slides.length}`
+                      : `${slides.length} slides`}
+                  </span>
+                ),
+              },
+              {
+                id: "slide.next",
+                slot: "primary" as const,
+                tier: "standard" as const,
+                unit: "slide",
+                rank: 10,
+                menuGroup: "Slides",
+                label: "Next slide",
+                icon: "chevron-right",
+                content: (
+                  <IconButton
+                    tooltip="bottom"
+                    icon="chevron-right"
+                    label="Next slide"
+                    size="sm"
+                    disabled={nextReason !== undefined}
+                    disabledReason={nextReason}
+                    onClick={() => stepSlide(1)}
+                  />
+                ),
+              },
+            ]
+          : []),
+        {
+          id: "save",
+          slot: "actions",
+          tier: "commit",
+          menuGroup: "Save",
+          label: "Save",
+          icon: "save",
+          content: (
+            <Button
+              variant={unsaved ? "primary" : "secondary"}
+              size="sm"
+              iconStart="save"
+              disabled={!unsaved}
+              disabledReason="No unsaved changes"
+              onClick={save}
+            >
+              Save
+            </Button>
+          ),
+        },
+        {
+          id: "save.git",
+          slot: "actions",
+          tier: "standard",
+          rank: 10,
+          menuGroup: "Save",
+          label: "Save to Git",
+          icon: "git-commit",
+          content: (
+            <IconButton
+              tooltip="bottom"
+              icon="git-commit"
+              label="Save to Git"
+              onClick={saveToGit}
+            />
+          ),
+        },
+        {
+          id: "open.browser",
+          slot: "actions",
+          tier: "standard",
+          rank: 20,
+          menuGroup: "Open",
+          label: "Open in browser",
+          icon: "link-external",
+          dropLabel: true,
+          labelRank: 1,
+          content: (
+            <Button
+              variant="secondary"
+              size="sm"
+              iconStart="link-external"
+              onClick={openInBrowser}
+            >
+              Open in browser
+            </Button>
+          ),
+        },
+        {
+          id: "open.text",
+          slot: "actions",
+          tier: "standard",
+          rank: 30,
+          menuGroup: "Open",
+          label: "Open as text",
+          icon: "file-code",
+          dropLabel: true,
+          labelRank: 2,
+          content: (
+            <Button
+              variant="secondary"
+              size="sm"
+              iconStart="file-code"
+              onClick={openAsText}
+            >
+              Open as text
+            </Button>
+          ),
+        },
+        {
+          id: "show.source",
+          slot: "actions",
+          tier: "secondary",
+          rank: 10,
+          menuGroup: "Edit",
+          label: "Show in source",
+          icon: "go-to-file",
+          content: (
+            <IconButton
+              tooltip="bottom"
+              icon="go-to-file"
+              label="Show in source"
+              disabled={lastFocused === null}
+              disabledReason={
+                lastFocused === null ? "Select a field first" : undefined
               }
-            }}
-          />
-          <IconButton
-            tooltip="bottom"
-            icon="edit"
-            label="Edit text on the slide"
-            pressed={editOnSlide}
-            onClick={() => setPref("editOnSlide", !editOnSlide)}
-          />
-          <IconButton
-            tooltip="bottom"
-            icon="eye"
-            label="Show editable text"
-            pressed={showHints && editOnSlide}
-            disabled={!editOnSlide}
-            disabledReason={
-              editOnSlide ? undefined : "Turn on editing on the slide first"
-            }
-            onClick={() => setPref("showEditableHints", !showHints)}
-          />
-          <IconButton
-            tooltip="bottom"
-            icon="layout-sidebar-right"
-            label={showOutline ? "Hide outline" : "Show outline"}
-            pressed={showOutline && !fullScreen}
-            disabled={fullScreen}
-            disabledReason={fullScreen ? "Exit full screen first" : undefined}
-            onClick={() => setPref("showOutline", !showOutline)}
-          />
-          <IconButton
-            tooltip="bottom"
-            icon={fullScreen ? "screen-normal" : "screen-full"}
-            label={fullScreen ? "Exit full screen" : "Full screen"}
-            pressed={fullScreen}
-            onClick={toggleFullScreen}
-          />
-          <IconButton
-            tooltip="bottom"
-            icon="expand-all"
-            label="Expand all groups"
-            onClick={() => setClosed(new Set())}
-          />
-          <IconButton
-            tooltip="bottom"
-            icon="collapse-all"
-            label="Collapse all groups"
-            onClick={() =>
-              setClosed(new Set((outline?.groups ?? []).map((g) => g.id)))
-            }
-          />
-        </>
-      }
+              onClick={() => {
+                if (lastFocused !== null) {
+                  postTypedMessage(MessageType.HTML_OUTLINE_REVEAL_SOURCE, {
+                    id: lastFocused,
+                  });
+                }
+              }}
+            />
+          ),
+        },
+        {
+          id: "edit.slide",
+          slot: "actions",
+          tier: "standard",
+          rank: 40,
+          menuGroup: "Edit",
+          label: "Edit text on the slide",
+          icon: "edit",
+          content: (
+            <IconButton
+              tooltip="bottom"
+              icon="edit"
+              label="Edit text on the slide"
+              pressed={editOnSlide}
+              onClick={() => setPref("editOnSlide", !editOnSlide)}
+            />
+          ),
+        },
+        {
+          id: "edit.hints",
+          slot: "actions",
+          tier: "secondary",
+          rank: 20,
+          menuGroup: "Edit",
+          label: "Show editable text",
+          icon: "eye",
+          content: (
+            <IconButton
+              tooltip="bottom"
+              icon="eye"
+              label="Show editable text"
+              pressed={showHints && editOnSlide}
+              disabled={!editOnSlide}
+              disabledReason={
+                editOnSlide ? undefined : "Turn on editing on the slide first"
+              }
+              onClick={() => setPref("showEditableHints", !showHints)}
+            />
+          ),
+        },
+        {
+          id: "outline.toggle",
+          slot: "actions",
+          tier: "secondary",
+          rank: 30,
+          menuGroup: "View",
+          label: () => (showOutline ? "Hide outline" : "Show outline"),
+          icon: "layout-sidebar-right",
+          content: (
+            <IconButton
+              tooltip="bottom"
+              icon="layout-sidebar-right"
+              label={showOutline ? "Hide outline" : "Show outline"}
+              pressed={showOutline && !fullScreen}
+              disabled={fullScreen}
+              disabledReason={fullScreen ? "Exit full screen first" : undefined}
+              onClick={() => setPref("showOutline", !showOutline)}
+            />
+          ),
+        },
+        {
+          id: "fullscreen",
+          slot: "actions",
+          tier: "secondary",
+          rank: 40,
+          menuGroup: "View",
+          label: () => (fullScreen ? "Exit full screen" : "Full screen"),
+          icon: "screen-full",
+          content: (
+            <IconButton
+              tooltip="bottom"
+              icon={fullScreen ? "screen-normal" : "screen-full"}
+              label={fullScreen ? "Exit full screen" : "Full screen"}
+              pressed={fullScreen}
+              onClick={toggleFullScreen}
+            />
+          ),
+        },
+        {
+          id: "expand.all",
+          slot: "actions",
+          tier: "decorative",
+          rank: 2,
+          menuGroup: "View",
+          label: "Expand all groups",
+          icon: "expand-all",
+          content: (
+            <IconButton
+              tooltip="bottom"
+              icon="expand-all"
+              label="Expand all groups"
+              onClick={() => setClosed(new Set())}
+            />
+          ),
+        },
+        {
+          id: "collapse.all",
+          slot: "actions",
+          tier: "decorative",
+          rank: 3,
+          menuGroup: "View",
+          label: "Collapse all groups",
+          icon: "collapse-all",
+          content: (
+            <IconButton
+              tooltip="bottom"
+              icon="collapse-all"
+              label="Collapse all groups"
+              onClick={() =>
+                setClosed(new Set((outline?.groups ?? []).map((g) => g.id)))
+              }
+            />
+          ),
+        },
+      ]}
       status={status}
     >
       <div

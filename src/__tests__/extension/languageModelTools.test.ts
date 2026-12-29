@@ -60,6 +60,7 @@ const EXPECTED_TOOLS = [
   "flow_get_diagram",
   "flow_search_icons",
   "flow_diagram_syntax",
+  "flow_doctor",
   "flow_editor_context",
 ];
 

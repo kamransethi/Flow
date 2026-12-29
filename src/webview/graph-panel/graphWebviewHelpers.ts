@@ -1,7 +1,4 @@
-import type {
-  GraphContractNode,
-  GraphMissingOccurrence,
-} from "../../shared/messageTypes";
+import type { GraphContractNode } from "../../shared/messageTypes";
 import { NOTE_EXTENSIONS } from "../../shared/noteExtensions";
 import type { NodeType } from "./foam/protocol";
 
@@ -33,7 +30,7 @@ export function nodeRelativePath(
   return raw.replace(/\\/g, "/");
 }
 
-/** Folder shown on the detail card; empty means the workspace root. */
+/** Folder shown for a note; empty means the workspace root. */
 export function nodeFolder(
   node: Pick<GraphContractNode, "nodeId" | "relativePath">,
 ): string {
@@ -107,30 +104,14 @@ export interface GraphJumpTarget {
   lineNumber: number;
 }
 
-export type MissingNodeClickAction =
-  | { kind: "none" }
-  | { kind: "jump"; target: GraphJumpTarget }
-  | { kind: "list"; items: Array<{ label: string; target: GraphJumpTarget }> };
-
-/**
- * What clicking a missing note does (spec 130): one linking occurrence opens
- * it; several are listed so the user picks one. A front-matter link (line 0)
- * opens line 1.
- */
-export function missingNodeClickAction(
-  workspacePath: string,
-  occurrences: readonly GraphMissingOccurrence[],
-): MissingNodeClickAction {
-  const items = occurrences.map((o) => {
-    const lineNumber = Math.max(1, o.lineNumber);
-    return {
-      label: `${o.sourcePath}:${lineNumber}`,
-      target: { workspacePath, path: o.sourcePath, lineNumber },
-    };
-  });
-  if (items.length === 0) return { kind: "none" };
-  if (items.length === 1) return { kind: "jump", target: items[0].target };
-  return { kind: "list", items };
+/** The URI a node click opens directly, or null for tags, missing notes and folder hubs. */
+export function openableNoteUri(
+  node: Pick<GraphContractNode, "kind" | "isMissing" | "uri"> | undefined,
+): string | null {
+  if (!node || node.kind !== "resolved" || node.isMissing || !node.uri) {
+    return null;
+  }
+  return node.uri;
 }
 
 /**
