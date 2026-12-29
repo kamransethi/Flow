@@ -76,9 +76,29 @@ function buildFeedbackDigest(rows, scriptNames) {
   return lines;
 }
 
+/**
+ * Three-machine sync warning (spec 243): read-only ahead/behind/dirty state
+ * vs origin/develop. Returns null when current and clean, or when unknown
+ * (offline fetch failed) — session start never blocks on sync state.
+ */
+function buildSyncLines(sync) {
+  if (!sync) return null;
+  const { ahead = 0, behind = 0, dirty = 0 } = sync;
+  if (ahead === 0 && behind === 0 && dirty === 0) return null;
+  const parts = [];
+  if (behind > 0) parts.push(`${behind} behind origin/develop`);
+  if (ahead > 0) parts.push(`${ahead} ahead of origin/develop`);
+  if (dirty > 0) parts.push(`${dirty} dirty file(s)`);
+  return [
+    "",
+    `SYNC WARNING: ${parts.join(", ")}. Start clean or stop: pull --ff-only when clean on develop, push or report ahead commits, and never code on stale develop (AGENTS.md § Three-machine sync).`,
+  ];
+}
+
 function buildSessionContext({
   branch,
   worktree,
+  sync,
   state,
   branchNotes,
   handoffs = [],
@@ -95,6 +115,7 @@ function buildSessionContext({
     "# Flow session state (harness/bin/session-start.js)",
     "",
     `Branch: ${branch}  Worktree: ${worktree}`,
+    ...(buildSyncLines(sync) ?? []),
     "Read this, then start from Next. Add a handoff fragment under harness/state/handoffs/ before ending the session; curate harness/state/STATE.md on develop only.",
     "",
     "## harness/state/STATE.md",
@@ -175,4 +196,4 @@ function buildSessionContext({
   return `${lines.join("\n")}\n`;
 }
 
-module.exports = { branchSlug, buildSessionContext, compareFragmentNames };
+module.exports = { branchSlug, buildSessionContext, buildSyncLines, compareFragmentNames };
