@@ -16,9 +16,10 @@ export interface PageViewLayout {
 
 /** Pure page plan: top-level hr divides pages; a leading hr never makes page 0. */
 export function computePageViewLayout(
-  items: ReadonlyArray<{ isHr: boolean }>,
+  items: ReadonlyArray<{ isHr: boolean; isBlankLine?: boolean }>,
 ): PageViewLayout {
   let page = 0;
+  let seenContent = false;
   const nodePage: number[] = [];
   const nodeKind: PageViewNodeKind[] = [];
   const contentIndices: number[][] = [[]];
@@ -31,12 +32,13 @@ export function computePageViewLayout(
       false,
     );
     if (!isDivider) {
+      if (!item.isBlankLine) seenContent = true;
       contentIndices[page].push(index);
       nodePage.push(page);
       nodeKind.push("content");
       return;
     }
-    if (index === 0) {
+    if (!seenContent) {
       nodePage.push(0);
       nodeKind.push("leading-divider");
       return;
@@ -78,15 +80,23 @@ export function buildPageViewDecorations(doc: ProseMirrorNode): DecorationSet {
     node: ProseMirrorNode;
     pos: number;
     isHr: boolean;
+    isBlankLine: boolean;
   }> = [];
   doc.forEach((node, pos) => {
     children.push({
       node,
       pos,
       isHr: node.type.name === "horizontalRule",
+      isBlankLine: node.type.name === "blankLinePlaceholder",
     });
   });
   const layout = computePageViewLayout(children);
+  const pageStartPos = new Array<number>(layout.pageCount).fill(0);
+  children.forEach((child, index) => {
+    if (layout.nodeKind[index] === "divider") {
+      pageStartPos[layout.nodePage[index]] = child.pos + child.node.nodeSize;
+    }
+  });
   const decos: Decoration[] = [];
 
   children.forEach((child, index) => {
@@ -111,15 +121,7 @@ export function buildPageViewDecorations(doc: ProseMirrorNode): DecorationSet {
 
   for (let page = 0; page < layout.pageCount; page++) {
     const pageEnd = layout.pageFirstNode[page] === -1;
-    let startPos = 0;
-    if (page > 0) {
-      const divider = children.find(
-        (_, index) =>
-          layout.nodeKind[index] === "divider" &&
-          layout.nodePage[index] === page,
-      );
-      if (divider) startPos = divider.pos + divider.node.nodeSize;
-    }
+    const startPos = page === 0 ? 0 : pageStartPos[page];
     decos.push(
       Decoration.widget(startPos, () => createPageMarker(page + 1, pageEnd), {
         key: `page-view-marker-${page + 1}-${pageEnd ? "empty" : "full"}`,

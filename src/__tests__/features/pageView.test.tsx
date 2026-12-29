@@ -17,6 +17,12 @@ import {
   deleteFrontmatterField,
   editFrontmatterField,
 } from "../../shared/frontmatterUtils";
+import "../../webview/core/appCommands";
+import { runEditorCommand } from "../../webview/core/editorCommands";
+import {
+  applyFrontmatterPropertyChange,
+  createFrontmatterService,
+} from "../../webview/core/frontmatterService";
 
 let editor: Editor;
 let cleanups: Array<() => void> = [];
@@ -100,6 +106,21 @@ describe("computePageViewLayout", () => {
     expect(layout.pageFirstNode).toEqual([0, -1, 3, -1]);
     expect(layout.pageLastNode).toEqual([0, -1, 3, -1]);
   });
+
+  it("treats consecutive leading dividers and leading blank lines as leading", () => {
+    expect(computePageViewLayout([hr, hr, p]).nodeKind).toEqual([
+      "leading-divider",
+      "leading-divider",
+      "content",
+    ]);
+    const layout = computePageViewLayout([
+      { isHr: false, isBlankLine: true },
+      hr,
+      p,
+    ]);
+    expect(layout.pageCount).toBe(1);
+    expect(layout.nodeKind).toEqual(["content", "leading-divider", "content"]);
+  });
 });
 
 describe("page view feature", () => {
@@ -174,6 +195,31 @@ describe("page view feature", () => {
     expect(document.body.classList.contains("page-view-active")).toBe(true);
     expect(document.body.classList.contains("flow-focus-mode")).toBe(true);
     document.body.classList.remove("flow-focus-mode");
+  });
+
+  it("view.pageView command toggles through the frontmatter service", () => {
+    initEditor("<p>one</p><hr><p>two</p>");
+    const service = createFrontmatterService();
+    service.loadFromDocument("---\ntitle: Example\n---\n\n<p>one</p>");
+    const off = onExtensionEvent("flowPropertyChange", (change) =>
+      applyFrontmatterPropertyChange(service, change),
+    );
+    try {
+      expect(document.body.classList.contains("page-view-active")).toBe(false);
+      runEditorCommand("view.pageView", editor);
+      expect(service.getParsed()).toMatchObject({
+        title: "Example",
+        "page-view": true,
+      });
+      expect(document.body.classList.contains("page-view-active")).toBe(true);
+      expect(labels()).toEqual(["Page 1", "Page 2"]);
+      runEditorCommand("view.pageView", editor);
+      expect(service.getParsed()).not.toHaveProperty("page-view");
+      expect(document.body.classList.contains("page-view-active")).toBe(false);
+      expect(labels()).toEqual([]);
+    } finally {
+      off();
+    }
   });
 
   it("toggle writes page-view: true and removes the key when turning off", () => {
