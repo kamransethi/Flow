@@ -266,7 +266,7 @@ test.describe("@smoke Graph Webview Adapter", () => {
     );
   });
 
-  test("selecting a node shows its detail card and Open note posts graph.openNote", async ({
+  test("clicking a resolved node posts graph.openNote directly with no detail panel", async ({
     page,
   }) => {
     page.on("pageerror", (err) =>
@@ -287,8 +287,6 @@ test.describe("@smoke Graph Webview Adapter", () => {
 
     // Dispatch a node-click CustomEvent on the foam-graph element.
     // The detail is the nodeId string — this is the contract from graph-canvas.ts.
-    // The adapter looks up the URI from its internal uriByNodeId map and posts
-    // graph.openNote to the host.
     await page.evaluate(() => {
       const foamGraph = document.querySelector("foam-graph") as HTMLElement;
       foamGraph.dispatchEvent(
@@ -299,18 +297,7 @@ test.describe("@smoke Graph Webview Adapter", () => {
       );
     });
 
-    const card = page.locator("#graphDetailCard");
-    await expect(card).toBeVisible();
-    expect(
-      await page.evaluate(() =>
-        (window as any).__vscodeMessageQueue.some(
-          (m: any) => m.type === "graph.openNote",
-        ),
-      ),
-    ).toBe(false);
-    await card.getByRole("button", { name: "Open note" }).click();
-
-    // The detail card's Open note button posts graph.openNote to the host.
+    await expect(page.locator("#graphDetailCard")).toHaveCount(0);
     await page.waitForFunction(
       () =>
         (window as any).__vscodeMessageQueue.some(
@@ -329,6 +316,9 @@ test.describe("@smoke Graph Webview Adapter", () => {
       type: "graph.openNote",
       payload: { uri: "file:///workspace/note1.md" },
     });
+    await expect(page.locator("#graphFocusStatus")).toContainText(
+      "Focused: Note 1",
+    );
   });
 
   test("toggling to 3D swaps the rendered canvas element and preserves node-click behavior", async ({
@@ -376,10 +366,7 @@ test.describe("@smoke Graph Webview Adapter", () => {
         new CustomEvent("node-click", { bubbles: true, detail: "note1" }),
       );
     });
-    await page
-      .locator("#graphDetailCard")
-      .getByRole("button", { name: "Open note" })
-      .click();
+    await expect(page.locator("#graphDetailCard")).toHaveCount(0);
     await page.waitForFunction(
       () =>
         (window as any).__vscodeMessageQueue.some(
@@ -697,9 +684,10 @@ test.describe("Graph explorer UX (spec 182)", () => {
     const result = page.locator('#graphFindResults [role="option"]').first();
     await expect(result).toContainText("roadmap");
     await result.click();
-    const card = page.locator("#graphDetailCard");
-    await expect(card).toBeVisible();
-    await expect(card).toContainText("roadmap");
+    await expect(page.locator("#graphDetailCard")).toHaveCount(0);
+    await expect(page.locator("#graphFocusStatus")).toContainText(
+      "Focused: roadmap",
+    );
     await page.getByRole("button", { name: "Clear search" }).click();
     await expect(find).toHaveValue("");
 
@@ -750,7 +738,8 @@ test.describe("Graph explorer UX (spec 182)", () => {
     await container.focus();
     await page.keyboard.press("ArrowRight");
     await page.keyboard.press("Enter");
-    await expect(page.locator("#graphDetailCard")).toBeVisible();
+    await expect(page.locator("#graphDetailCard")).toHaveCount(0);
+    await expect(page.locator("#graphFocusStatus")).toBeVisible();
   });
 });
 
@@ -857,7 +846,7 @@ test.describe("Canvas2D graph (spec 221)", () => {
     expect(errors).toEqual([]);
   });
 
-  test("hover tooltip, click focus arcs/sparks, detail card and background clear work in 2D", async ({
+  test("hover tooltip, click focus arcs/sparks, direct open and background clear work in 2D", async ({
     page,
   }) => {
     const errors: string[] = [];
@@ -879,10 +868,35 @@ test.describe("Canvas2D graph (spec 221)", () => {
     await expect(tooltip).toContainText("guides 2");
     await expect(tooltip).toContainText("docs/guides/note-02.md");
 
+    await page.evaluate(() => {
+      (
+        window as unknown as { __vscodeMessageQueue: unknown[] }
+      ).__vscodeMessageQueue = [];
+    });
     await page.mouse.click(box!.x + pos!.x, box!.y + pos!.y);
-    const card = page.locator("#graphDetailCard");
-    await expect(card).toBeVisible({ timeout: 5_000 });
-    await expect(card).toContainText("guides 2");
+    await expect(page.locator("#graphDetailCard")).toHaveCount(0);
+    await page.waitForFunction(
+      () =>
+        (
+          window as unknown as {
+            __vscodeMessageQueue: Array<{ type: string }>;
+          }
+        ).__vscodeMessageQueue.some((m) => m.type === "graph.openNote"),
+      { timeout: 5_000 },
+    );
+    const openNote = await page.evaluate(() =>
+      (
+        window as unknown as {
+          __vscodeMessageQueue: Array<{
+            type: string;
+            payload?: { uri?: string };
+          }>;
+        }
+      ).__vscodeMessageQueue.find((m) => m.type === "graph.openNote"),
+    );
+    expect(openNote?.payload?.uri).toBe(
+      "file:///workspace/docs/guides/note-02.md",
+    );
     const focusCounts = async () =>
       host.evaluate((el) => {
         const canvas = el as HTMLElement & {
@@ -895,9 +909,12 @@ test.describe("Canvas2D graph (spec 221)", () => {
       .poll(async () => (await focusCounts()).arcs)
       .toBeGreaterThan(0);
     expect((await focusCounts()).sparks).toBeGreaterThan(0);
+    await expect(page.locator("#graphFocusStatus")).toBeVisible();
 
     await page.mouse.click(box!.x + 18, box!.y + 18);
-    await expect(card).toBeHidden({ timeout: 5_000 });
+    await expect(page.locator("#graphFocusStatus")).toBeHidden({
+      timeout: 5_000,
+    });
     expect(errors).toEqual([]);
   });
 
@@ -915,7 +932,8 @@ test.describe("Canvas2D graph (spec 221)", () => {
     await expect(tooltip).toBeVisible({ timeout: 5_000 });
     await expect(tooltip).not.toBeEmpty();
     await page.keyboard.press("Enter");
-    await expect(page.locator("#graphDetailCard")).toBeVisible({
+    await expect(page.locator("#graphDetailCard")).toHaveCount(0);
+    await expect(page.locator("#graphFocusStatus")).toBeVisible({
       timeout: 5_000,
     });
     expect(errors).toEqual([]);
@@ -1026,7 +1044,7 @@ test.describe("Cinematic 3D graph (spec 183)", () => {
     expect(errors).toEqual([]);
   });
 
-  test("hover tooltip, keyboard focus, detail card and Escape release work in 3D", async ({
+  test("hover tooltip, keyboard focus and Escape release work in 3D with no detail panel", async ({
     page,
   }) => {
     const errors: string[] = [];
@@ -1043,15 +1061,10 @@ test.describe("Cinematic 3D graph (spec 183)", () => {
     await container.focus();
     await page.keyboard.press("ArrowRight");
     await page.keyboard.press("Enter");
-    await expect(page.locator("#graphDetailCard")).toBeVisible({
-      timeout: 5_000,
-    });
+    await expect(page.locator("#graphDetailCard")).toHaveCount(0);
     await expect(page.locator("#graphFocusStatus")).toContainText("Focused:");
     await page.keyboard.press("Escape");
     await expect(page.locator("#graphFocusStatus")).toBeHidden({
-      timeout: 5_000,
-    });
-    await expect(page.locator("#graphDetailCard")).toBeHidden({
       timeout: 5_000,
     });
     expect(errors).toEqual([]);
@@ -1071,9 +1084,7 @@ test.describe("Cinematic 3D graph (spec 183)", () => {
     await search.fill("projects 1");
     await expect(page.locator(".graph-find-result").first()).toBeVisible();
     await page.locator(".graph-find-result").first().click();
-    await expect(page.locator("#graphDetailCard")).toBeVisible({
-      timeout: 5_000,
-    });
+    await expect(page.locator("#graphDetailCard")).toHaveCount(0);
     await expect(page.locator("#graphFocusStatus")).toContainText(
       "Focused: projects 1",
     );

@@ -42,7 +42,7 @@ const BUNDLE_BUDGETS = {
   "pdf-panel.css": 141312, // 127923 measured 2026-12-22
   "office-panel.js": 4097024, // 3724018 measured 2026-12-22
   "office-panel.css": 9216, // 7883 measured 2026-12-22
-  "diagram-viewer.js": 166912, // 150913 measured 2026-12-22
+  "diagram-viewer.js": 197632, // 179621 measured 2026-12-29 (spec 249 toolbar header items; +10% KiB headroom; was 150913 on 2026-12-22)
   "diagram-viewer.css": 4096, // 3257 measured 2026-12-24 (viewer scrollbars and Edit source pane; spec 215)
   "html-outline-panel.js": 440320, // 400127 measured 2026-12-22
   "html-outline-panel.css": 10240, // 9094 measured 2026-12-22

@@ -50,40 +50,7 @@ export function resolveWorkspace(
   return { path: fs.realpathSync(ws), implicit: !explicit };
 }
 
-/**
- * Guard for an implicit cwd workspace: refuse to recursively index a directory
- * with no indexed files and no common workspace marker at its root.
- */
-const VAULT_MARKERS = [".git", ".vscode", ".flow"];
-
-export function isLikelyVaultRoot(
-  workspace: string,
-  settings: Pick<CliSettings, "indexedFileTypes">,
-): boolean {
-  let entries: fs.Dirent[];
-  try {
-    entries = fs.readdirSync(workspace, { withFileTypes: true });
-  } catch {
-    return false;
-  }
-  if (entries.some((entry) => VAULT_MARKERS.includes(entry.name))) return true;
-  const exts = settings.indexedFileTypes.map((e) => e.toLowerCase());
-  const hasRootFile = entries.some((entry) => {
-    if (!entry.isFile()) return false;
-    const lower = entry.name.toLowerCase();
-    return exts.some((ext) => lower.endsWith(ext));
-  });
-  if (!hasRootFile) return false;
-  // A folder that directly contains other vault roots is a container (repo or
-  // parent folder), not one vault; refuse the implicit cwd guess.
-  return !entries.some(
-    (entry) =>
-      entry.isDirectory() &&
-      VAULT_MARKERS.some((marker) =>
-        fs.existsSync(path.join(workspace, entry.name, marker)),
-      ),
-  );
-}
+export { isLikelyVaultRoot } from "../core/graph/vaultDetection";
 
 function settingValue(
   settings: Record<string, unknown>,
@@ -94,10 +61,10 @@ function settingValue(
   return value === undefined ? fallback : value;
 }
 
-export function readWorkspaceSettings(
+function readSettingsObject(
   workspace: string,
   warn?: (message: string) => void,
-): CliSettings {
+): Record<string, unknown> {
   let settings: Record<string, unknown> = {};
   const settingsPath = path.join(workspace, ".vscode", "settings.json");
   if (fs.existsSync(settingsPath)) {
@@ -133,6 +100,20 @@ export function readWorkspaceSettings(
       );
     }
   }
+  return settings;
+}
+
+/** Workspace `flow.chromePath` without requiring the folder to be a vault. */
+export function readChromePathSetting(workspace: string): string | undefined {
+  const value = readSettingsObject(workspace)["flow.chromePath"];
+  return typeof value === "string" && value.trim() ? value.trim() : undefined;
+}
+
+export function readWorkspaceSettings(
+  workspace: string,
+  warn?: (message: string) => void,
+): CliSettings {
+  const settings = readSettingsObject(workspace, warn);
   const indexedFileTypesRaw = String(
     settingValue(
       settings,

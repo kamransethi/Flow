@@ -3,6 +3,22 @@
 
 export const OFK_COMMAND_META = [
   {
+    id: "ofk.canvas",
+    label: "Insert OpenFlowKit canvas",
+    description: "Create and embed an editable OpenFlowKit canvas file",
+    group: "diagrams",
+    keywords: [
+      "canvas",
+      "openflowkit",
+      "ofk",
+      "diagram",
+      "architecture",
+      "draw",
+    ],
+    icon: "preview",
+    surfaces: ["blockMenu", "slash", "palette"],
+  },
+  {
     id: "ofk.architecture",
     label: "Insert architecture diagram (OpenFlowKit)",
     description: "Diagram as code: architecture, flowchart, sequence and more",

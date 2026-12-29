@@ -306,6 +306,7 @@ export class Graph2DCanvasEngine implements Graph2DEngine {
         keyboardFocusId: this.keyboardFocusId,
         hoverId: this.pointerHoverId ?? this.hoverId,
         entrance,
+        fitZoom: this.computeFitTarget()?.zoom ?? this.camera.state.zoom,
       });
     } else {
       this.labels.clear(this.viewport, this.dpr);

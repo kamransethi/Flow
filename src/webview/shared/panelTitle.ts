@@ -30,3 +30,25 @@ export function deriveDocTitle(fileName: string): string {
     .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
     .join(" ");
 }
+
+/**
+ * True when the muted filename adds no information beside the title: the
+ * humanised title was derived from the filename stem (ADR 0042 title contract).
+ */
+export function fileNameRestatesTitle(
+  title: string,
+  fileName: string | undefined,
+): boolean {
+  const file = (fileName ?? "").trim();
+  if (!file || !title.trim()) return false;
+  const normalize = (value: string) =>
+    value
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, " ")
+      .trim();
+  const stem = file.replace(/\.[^.]+$/, "");
+  return (
+    normalize(deriveDocTitle(file)) === normalize(title) ||
+    normalize(stem) === normalize(title)
+  );
+}

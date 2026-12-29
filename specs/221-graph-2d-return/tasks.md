@@ -33,3 +33,8 @@
 - [x] T017 Measure release bundle sizes (`npm run build:webview:release`), record `graph.js` / `graph-engine.js` / `graph.css` deltas and update `scripts/lib/bundleBudgets.js` comments/budget (measured +10% KiB) plus spec evidence; confirm `force-graph` absent and package/lockfile unchanged.
 - [x] T018 Update `specs/221-graph-2d-return/spec.md` (decision and out-of-scope for B/C, status out of Draft), write ADR 0041 via `npm run adr:new` and regenerate the ADR catalog, update `CHANGELOG.md`; fill only the Variant A row and required items in `specs/221-graph-2d-return/acceptance/graph-2d-return.md`, capture fresh screenshots under `specs/221-graph-2d-return/acceptance/graph-2d-return/`, and run `npm run acceptance:verify -- specs/221-graph-2d-return/acceptance/graph-2d-return.md`. <!-- lint-docs-ignore -->
 - [x] T019 Check off tasks/checklist as proofs pass, run full `npm run gate` green on the committed HEAD, record the session handoff/branch note; stop without `feature:finish`, merge, push or publish (coordinator/SHITBOX handoff only).
+
+## Follow-up (2026-12-29 owner hand-test)
+
+- [x] T020 Remove the Knowledge Graph detail panel and route node clicks: resolved documents open directly (`graph.openNote`), tags/missing/folder hubs focus only; delete dead detail-card code/CSS/tests (keep the issues tray); add per-kind unit tests and a 44-node click E2E asserting no panel DOM.
+- [x] T021 Recapture `labels-44-light.png` with a genuine light token scope (distinct hash from dark, labels readable), capture `node-click-44.png`, update spec/plan/checklist/acceptance/debug/review docs, rerun focused tests + flow-review + full gate, refresh acceptance evidence.

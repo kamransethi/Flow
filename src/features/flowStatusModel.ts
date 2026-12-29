@@ -122,16 +122,7 @@ function pipelineStatusLine(pipeline: PipelineStatus): string {
   return `${label} ${pipeline.done}/${pipeline.total}`;
 }
 
-export interface FlowStatusModelOptions {
-  /** Flow Home feature flag; false hides Home links and opens the graph instead. */
-  homeEnabled?: boolean;
-}
-
-export function computeGraphItem(
-  graph: GraphStatus,
-  options: FlowStatusModelOptions = {},
-): StatusItemPresentation {
-  const homeEnabled = options.homeEnabled ?? true;
+export function computeGraphItem(graph: GraphStatus): StatusItemPresentation {
   const hasLinkProblems = graph.brokenLinks > 0 || graph.ambiguousLinks > 0;
   if (graph.phase === "disabled" && !hasLinkProblems) return HIDDEN;
 
@@ -200,9 +191,7 @@ export function computeGraphItem(
       : "";
   const clickCommand: StatusCommand = hasLinkProblems
     ? { command: STATUS_COMMANDS.showLinkIssues }
-    : homeEnabled
-      ? { command: STATUS_COMMANDS.openHome, arguments: ["workspace"] }
-      : { command: STATUS_COMMANDS.openGraph };
+    : { command: STATUS_COMMANDS.openHome, arguments: ["workspace"] };
 
   const tip = tooltip(
     [
@@ -282,9 +271,7 @@ export function skillActionLabel(writing: WritingStatus): string | undefined {
 
 export function computeWritingItem(
   writing: WritingStatus,
-  options: FlowStatusModelOptions = {},
 ): StatusItemPresentation {
-  const homeEnabled = options.homeEnabled ?? true;
   const note = writing.note;
   if (!note) return HIDDEN;
 
@@ -329,11 +316,7 @@ export function computeWritingItem(
     links.push(
       commandLink(skillAction, STATUS_COMMANDS.addSkill, [writing.skillName]),
     );
-  if (homeEnabled) {
-    links.push(
-      commandLink("Open Flow Home", STATUS_COMMANDS.openHome, ["note"]),
-    );
-  }
+  links.push(commandLink("Open Flow Home", STATUS_COMMANDS.openHome, ["note"]));
 
   return {
     visible: true,
@@ -454,11 +437,10 @@ export function computeUpdatesItem(
 /** Presentation of every item, in the fixed order of FLOW_STATUS_ITEMS. */
 export function computeFlowStatusItems(
   state: FlowStatusState,
-  options: FlowStatusModelOptions = {},
 ): Record<FlowStatusItemId, StatusItemPresentation> {
   return {
-    "flow.status.graph": computeGraphItem(state.graph, options),
-    "flow.status.writing": computeWritingItem(state.writing, options),
+    "flow.status.graph": computeGraphItem(state.graph),
+    "flow.status.writing": computeWritingItem(state.writing),
     "flow.status.updates": computeUpdatesItem(state.updates),
   };
 }

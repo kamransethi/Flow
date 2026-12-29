@@ -14,6 +14,7 @@ import path from "path";
 
 const DIST = path.join(__dirname, "../../../dist/ofk-canvas");
 const built = fs.existsSync(path.join(DIST, "index.html"));
+const requireCanvas = process.env.FLOW_REQUIRE_OFK_CANVAS === "1";
 
 const CSP = [
   "default-src 'none'",
@@ -47,7 +48,14 @@ let server: http.Server;
 let origin = "";
 
 test.beforeAll(async () => {
-  if (!built) return;
+  if (!built) {
+    if (requireCanvas) {
+      throw new Error(
+        "FLOW_REQUIRE_OFK_CANVAS=1 requires dist/ofk-canvas/index.html; run npm run build:ofk-canvas or npm run fetch:ofk-canvas first",
+      );
+    }
+    return;
+  }
   server = http.createServer((req, res) => {
     const url = decodeURIComponent((req.url ?? "/").split("?")[0]);
     let file = path.join(DIST, url === "/" ? "index.html" : url);
@@ -127,9 +135,9 @@ async function rename(page: Page, name: string): Promise<void> {
   await input.press("Enter");
 }
 
-test.describe("ofk canvas bundle", () => {
+test.describe("@smoke ofk canvas bundle", () => {
   test.skip(
-    !built,
+    !built && !requireCanvas,
     "dist/ofk-canvas is not built (set OPENFLOWKIT_SRC and run node scripts/build-ofk-canvas.js)",
   );
 

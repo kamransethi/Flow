@@ -275,11 +275,6 @@ export class OfficeViewerApp {
     );
     c.zoomInButton.addEventListener("click", () => void this.zoomAction("in"));
     c.zoomReadout.addEventListener("click", () => this.toggleZoomMenu());
-    c.fitButton.addEventListener("click", () => {
-      const viewer = this.viewer;
-      if (!viewer) return;
-      this.applyZoomPreset("fit-width", () => viewer.fitWidth());
-    });
     c.presentButton.addEventListener("click", () => void this.openPresent());
     window.addEventListener("keydown", this.onWindowKeyDown, true);
   }

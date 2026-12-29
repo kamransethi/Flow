@@ -12,16 +12,13 @@ import { MessageType } from "../shared/messageTypes";
 import type { FlowStatusbarSnapshot } from "../shared/flowStatusbar";
 import { getFlowStatus, onFlowStatusChange } from "../services/flowStatusState";
 import { broadcastToFlowWebviews } from "../services/flowThemeBroadcaster";
-import { getExtensionConfig } from "../config/extensionConfig";
 import { computeFlowStatusItems, STATUS_COMMANDS } from "./flowStatusModel";
 
 /** Structured snapshot for the shared webview status bar. */
 export function buildFlowStatusSnapshot(): FlowStatusbarSnapshot {
   const flash = getSuccessFlash();
   return {
-    items: computeFlowStatusItems(getFlowStatus(), {
-      homeEnabled: getExtensionConfig().homeEnabled,
-    }),
+    items: computeFlowStatusItems(getFlowStatus()),
     ...(flash
       ? {
           flash: {
@@ -48,9 +45,6 @@ export function registerFlowStatusBar(context: vscode.ExtensionContext): void {
   context.subscriptions.push(
     onFlowStatusChange(() => broadcastFlowStatus()),
     onSuccessFlashChange(() => broadcastFlowStatus()),
-    vscode.workspace.onDidChangeConfiguration((e) => {
-      if (e.affectsConfiguration("flow.home.enabled")) broadcastFlowStatus();
-    }),
     vscode.commands.registerCommand(STATUS_COMMANDS.showLog, () =>
       getOutputChannel().show(true),
     ),

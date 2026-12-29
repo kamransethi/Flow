@@ -253,6 +253,18 @@ registerEditorCommand({
 });
 
 registerEditorCommand({
+  id: "ofk.canvas",
+  run: (editor, args) => {
+    startCommandChain(editor, args).run();
+    const suffix = Math.random().toString(36).slice(2, 10);
+    emitExtensionEvent("ofk:create-canvas", {
+      documentPath: globalThis.window?.__editorDocumentFsPath ?? "",
+      requestId: `ofk-canvas-${Date.now().toString(36)}-${suffix}`,
+    });
+  },
+});
+
+registerEditorCommand({
   id: "htmlComment.insert",
   run: (editor) => {
     startCommandChain(editor)

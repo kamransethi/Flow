@@ -34,7 +34,6 @@ tmp/
 !.env.example
 **/.env
 **/.env.*
-!**/.env.example
 *.env
 **/*.env
 CREDENTIALS.env
@@ -88,3 +87,8 @@ dist/dmn-*.svg
 !LICENSE.md
 !THIRD_PARTY_LICENSES.md
 !media/walkthrough/*.md
+
+# Scratch checkouts (e.g. tmp/ofk-canvas-src) stay out even where the
+# .env.example re-include above would match them.
+tmp/**
+.tmp/**

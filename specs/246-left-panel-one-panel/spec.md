@@ -21,9 +21,9 @@
 
 ## Understanding
 
-- **Goal**: replace the four-tab Flow Home (Note, Workspace, Skills, Setup) with one scrolling left-panel column behind the existing off-by-default `flow.home.enabled` flag, so Share, attention items, recent notes, the open note and create actions sit in one calm order.
+- **Goal**: replace the four-tab Flow Home (Note, Workspace, Skills, Setup) with one scrolling left-panel column, so Share, attention items, recent notes, the open note and create actions sit in one calm order. (Amended 2026-12-29 by owner decision: the panel shipped behind the off-by-default `flow.home.enabled` flag; the flag is now dropped properly — panel always available, setting deprecated/ignored, Beta labelling removed.)
 - **Scope**: fixed section order with empty sections hidden; header + overflow; spec 237 Share strip/card moved into the column with no Git vocabulary; attention sources with max 3 + View all; Continue max 5; This note (no mini-graph/word count/tags); Create; collapsed Workspace health; first-run Get started checklist; interrupt-only badge; designed states; flag decoupling, lazy listeners/poll, tab migration, legacy focus aliases, ADR 0017 and docs page updates.
-- **Assumptions / exclusions**: Skills Library keeps its own panel and loses the `flow.home.enabled` gate (no separate flag exists); remembered tab migrates to a focused section; offline/no-Git/no-remote states stay in the spec 237 Share card; New note creates `Untitled.md` (or next number) in the workspace root; From template quick-picks up to two notes under a `templates`/`_templates` folder.
+- **Assumptions / exclusions**: Skills Library keeps its own panel; neither surface has a feature flag (amended 2026-12-29); remembered tab migrates to a focused section; offline/no-Git/no-remote states stay in the spec 237 Share card; New note creates `Untitled.md` (or next number) in the workspace root; From template quick-picks up to two notes under a `templates`/`_templates` folder.
 - **Confirmed paraphrase**: unattended overnight brief, Kamran full approval within scope; routine choices answered from the brief and recorded in Decisions; no owner questions; no merge, finish or publish.
 
 ## Approaches considered
@@ -39,7 +39,7 @@ The four tabs split one job across screens: Share hid on non-Workspace tabs, plu
 ## User scenarios
 
 - As a Flow Home user, I open the sidebar and see Share state, anything that needs me, recent notes, the open note and create actions in one scroll, with no tabs to hunt through.
-- As a Flow user with `flow.home.enabled` off, nothing from Home runs; Skills Library commands still work and the Skills Library panel opens independently.
+- As a Flow user, the panel is simply there in the Activity Bar on a clean profile; a legacy `flow.home.enabled: false` in settings changes nothing, and Skills Library commands work independently.
 - As an upgrading user, my old remembered tab opens the new panel on the matching section and old `.focus` keybindings still open Home on the right section.
 
 ## Requirements
@@ -56,7 +56,7 @@ The four tabs split one job across screens: Share hid on non-Workspace tabs, plu
 - **FR-010**: The first-run Get started checklist renders above Continue and disappears when completed or dismissed.
 - **FR-011**: The sidebar badge is interrupt-worthy only: share decision/conflict, failed share (offline), index error. Unshared changes, team updates, link totals, orphans and placeholders never badge.
 - **FR-012**: Designed states render as one calm line with at most one action: no folder, empty folder, restricted mode, note outside workspace, indexing, index error; no Git, no remote and offline/fetch-failed are the Share card's calm lines.
-- **FR-013**: `flow.home.enabled` gates only the panel; Skills Library commands/menus do not depend on it (no separate flag; ungated). Settings descriptions and schema regenerate accordingly.
+- **FR-013** (amended 2026-12-29): no feature flag gates the panel, its palette commands or the Skills Library; `flow.home.enabled` stays declared only as a deprecated, ignored setting for `settings.json` compatibility, with no Beta labelling anywhere. Settings schema regenerated from the registry.
 - **FR-014**: No cost while Home is off, closed or hidden: watchers, poll timer and editor/index/config/git listeners are created on first view resolve; snapshots build on open and on change while visible; hidden refresh updates only the badge; `retainContextWhenHidden` stays false.
 - **FR-015**: The remembered `flowHome.tab` key migrates once to `flowHome.section` and is cleared; legacy `flow.view.*.focus` aliases and `flow.home.open` legacy tab names open Home and focus the matching section.
 - **FR-016**: ADR 0017 and the docs site Flow Home section describe the one-column panel, flag decoupling and badge rules; focused tests, keyboard pass and light/dark screenshots at 240px, 320px and 480px are recorded.
@@ -79,7 +79,7 @@ The four tabs split one job across screens: Share hid on non-Workspace tabs, plu
 - **AC-010** (FR-010): `FlowHomeApp.test.tsx` asserts Get started above Continue and absent when self-deleted.
 - **AC-011** (FR-011): `homeSnapshot.test.ts` proves interrupt-only badge counts and `flowHomeView.test.ts` proves the controller posts it; no link/update totals badge.
 - **AC-012** (FR-012): `homeSnapshot.test.ts` covers all panel state kinds; `FlowHomeApp.test.tsx` / `home-panel.spec.ts` assert one calm line with at most one action; ShareCard tests cover its calm copy.
-- **AC-013** (FR-013): `flowHomeContributions.test.ts` asserts panel commands gated and Skills commands ungated; `settingsRegistry.test.ts` stays green and schema regenerated.
+- **AC-013** (FR-013): `flowHomeContributions.test.ts` asserts the view and panel/Skills palette commands carry no `when` gate and the setting is described as deprecated/ignored with no Beta label; `settingsRegistry.test.ts` asserts the deprecated entry; E2E `33-activation.spec.ts` proves the panel is visible on a clean profile even with a legacy `flow.home.enabled: false`.
 - **AC-014** (FR-014): `flowHome.test.ts` asserts no listeners/watchers/poll before first resolve and that they start after; existing test asserts `retainContextWhenHidden: false`; hidden path updates only badge.
 - **AC-015** (FR-015): `flowHomeState.test.ts` (service + shared) cover section round-trip, legacy tab migration and clearing; `flowHome.test.ts` covers legacy tab names and `.focus` aliases mapping to sections.
 - **AC-016** (FR-016): docs/ADR lint passes; `home-panel.spec.ts` keyboard test passes; visual spec plus evidence screenshots under `specs/246-left-panel-one-panel/evidence/`.
@@ -93,14 +93,14 @@ The four tabs split one job across screens: Share hid on non-Workspace tabs, plu
 - **D5 States**: panel state line covers noFolder, emptyFolder, restricted, outside, indexError, indexing (precedence: noFolder → restricted → emptyFolder → outside → indexError → indexing); noGit/noRemote/noUpstream/offline stay in the Share card copy to avoid duplication.
 - **D6 Create**: New note creates unique `Untitled.md`/`Untitled N.md` at workspace root via existing `createNoteFromTemplate`; From template opens a QuickPick of at most two notes under `templates`/`_templates`.
 - **D7 Migration**: old tabs map note→note, workspace→share, skills→create, setup→health into `flowHome.section`, legacy key cleared; legacy `.focus` aliases map graph→health, linkHealth→attention, writing→note, integrations→share, plugins→health, getStarted→get-started.
-- **D8 Flags**: `flow.home.enabled` gates only the panel commands/view; Skills Library has no own flag so its palette commands are ungated; settings text/schema regenerated.
+- **D8 Flags** (superseded 2026-12-29): originally `flow.home.enabled` gated only the panel commands/view; owner decision dropped the flag properly — view and palette `when` gates removed, status-bar/link-health/settings-UI reads removed, setting deprecated/ignored, Beta labelling removed.
 - **D9 Lazy**: listener/watcher/poll setup runs once on first `resolveWebviewView`; provider and commands register cheaply; `retainContextWhenHidden` stays false.
 - **D10 Deletions**: SkillsTab, SetupTab, MiniGraph, NoteTab, WorkspaceTab, AttentionGroup, HomeFooter, homeSkillsModel and homeLinkActions are removed from the panel; shared builders/tests kept where still reused.
 - **Renumber**: provisional 242 collided with diagram-tools; renumbered to 246 at finish.
 
 ## Out of scope
 
-- Default-on, publish/release, Views/Bases/Sheets in the panel, tasks, explorer/graph clones, skills tab, settings clone, drafts/PRs, pinned, AI chat, new Git behaviour beyond 242/237.
+- Publish/release (default-on was out of scope until the owner's 2026-12-29 flag-drop decision, now FR-013), Views/Bases/Sheets in the panel, tasks, explorer/graph clones, skills tab, settings clone, drafts/PRs, pinned, AI chat, new Git behaviour beyond 242/237.
 
 ## Testing
 

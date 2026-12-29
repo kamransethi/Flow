@@ -178,70 +178,134 @@ export function BpmnApp({
       modeler: ModelerLike | null;
       toolbarState: BpmnToolbarState;
     }) => ({
-      primary: (
-        <>
-          <IconButton
-            size="sm"
-            icon="grid-four"
-            label={`Grid snapping — hold ${formatShortcut({ mod: true, key: "Drag" })} to bypass`}
-            pressed={toolbarState.gridActive}
-            disabled={!toolbarState.ready}
-            disabledReason={MODELER_LOADING_REASON}
-            onClick={() => modeler && actionToggleGrid(modeler)}
-          />
-          <IconButton
-            size="sm"
-            icon="search"
-            label={`Search diagram (${formatShortcut({ mod: true, key: "F" })})`}
-            disabled={!toolbarState.ready}
-            disabledReason={MODELER_LOADING_REASON}
-            onClick={(event) => {
-              event.stopPropagation();
-              if (modeler) actionSearch(modeler);
-            }}
-          />
-        </>
-      ),
-      zoom: (
-        <>
-          <IconButton
-            size="sm"
-            icon="zoom-out"
-            label={ZOOM_LABELS.zoomOut}
-            disabled={!toolbarState.ready}
-            disabledReason={MODELER_LOADING_REASON}
-            onClick={() => modeler && actionZoomStep(modeler, -1)}
-          />
-          <button
-            type="button"
-            className="bpmn-toolbar-zoom"
-            aria-label={`Reset zoom to 100%, current ${toolbarState.zoomPercent}%`}
-            title={ZOOM_LABELS.reset}
-            disabled={!toolbarState.ready}
-            onClick={() => modeler && actionZoomReset(modeler)}
-          >
-            {toolbarState.zoomPercent}%
-          </button>
-          <IconButton
-            size="sm"
-            icon="zoom-in"
-            label={ZOOM_LABELS.zoomIn}
-            disabled={!toolbarState.ready}
-            disabledReason={MODELER_LOADING_REASON}
-            onClick={() => modeler && actionZoomStep(modeler, 1)}
-          />
-        </>
-      ),
-      fit: (
-        <IconButton
-          size="sm"
-          icon="fit"
-          label={ZOOM_LABELS.fit}
-          disabled={!toolbarState.ready}
-          disabledReason={MODELER_LOADING_REASON}
-          onClick={() => modeler && actionFit(modeler)}
-        />
-      ),
+      items: [
+        {
+          id: "bpmn.grid",
+          slot: "primary" as const,
+          tier: "standard" as const,
+          rank: 10,
+          menuGroup: "View",
+          label: "Grid snapping",
+          icon: "grid-four",
+          checked: () => toolbarState.gridActive,
+          content: (
+            <IconButton
+              size="sm"
+              icon="grid-four"
+              label={`Grid snapping — hold ${formatShortcut({ mod: true, key: "Drag" })} to bypass`}
+              pressed={toolbarState.gridActive}
+              disabled={!toolbarState.ready}
+              disabledReason={MODELER_LOADING_REASON}
+              onClick={() => modeler && actionToggleGrid(modeler)}
+            />
+          ),
+        },
+        {
+          id: "bpmn.search",
+          slot: "primary" as const,
+          tier: "standard" as const,
+          rank: 20,
+          menuGroup: "View",
+          label: "Search diagram",
+          icon: "search",
+          content: (
+            <IconButton
+              size="sm"
+              icon="search"
+              label={`Search diagram (${formatShortcut({ mod: true, key: "F" })})`}
+              disabled={!toolbarState.ready}
+              disabledReason={MODELER_LOADING_REASON}
+              onClick={(event) => {
+                event.stopPropagation();
+                if (modeler) actionSearch(modeler);
+              }}
+            />
+          ),
+        },
+        {
+          id: "zoom.out",
+          slot: "zoom" as const,
+          tier: "essential" as const,
+          unit: "zoom",
+          rank: 20,
+          menuGroup: "Zoom",
+          label: ZOOM_LABELS.zoomOut,
+          icon: "zoom-out",
+          compact: "hide" as const,
+          content: (
+            <IconButton
+              size="sm"
+              icon="zoom-out"
+              label={ZOOM_LABELS.zoomOut}
+              disabled={!toolbarState.ready}
+              disabledReason={MODELER_LOADING_REASON}
+              onClick={() => modeler && actionZoomStep(modeler, -1)}
+            />
+          ),
+        },
+        {
+          id: "zoom.readout",
+          slot: "zoom" as const,
+          tier: "essential" as const,
+          unit: "zoom",
+          rank: 20,
+          menuGroup: "Zoom",
+          label: "Reset zoom to 100%",
+          compact: "min" as const,
+          content: (
+            <button
+              type="button"
+              className="bpmn-toolbar-zoom"
+              aria-label={`Reset zoom to 100%, current ${toolbarState.zoomPercent}%`}
+              title={ZOOM_LABELS.reset}
+              disabled={!toolbarState.ready}
+              onClick={() => modeler && actionZoomReset(modeler)}
+            >
+              {toolbarState.zoomPercent}%
+            </button>
+          ),
+        },
+        {
+          id: "zoom.in",
+          slot: "zoom" as const,
+          tier: "essential" as const,
+          unit: "zoom",
+          rank: 20,
+          menuGroup: "Zoom",
+          label: ZOOM_LABELS.zoomIn,
+          icon: "zoom-in",
+          compact: "hide" as const,
+          content: (
+            <IconButton
+              size="sm"
+              icon="zoom-in"
+              label={ZOOM_LABELS.zoomIn}
+              disabled={!toolbarState.ready}
+              disabledReason={MODELER_LOADING_REASON}
+              onClick={() => modeler && actionZoomStep(modeler, 1)}
+            />
+          ),
+        },
+        {
+          id: "fit",
+          slot: "fit" as const,
+          tier: "standard" as const,
+          rank: 25,
+          menuGroup: "Zoom",
+          label: ZOOM_LABELS.fit,
+          icon: "fit",
+          content: (
+            <IconButton
+              size="sm"
+              icon="fit"
+              label={ZOOM_LABELS.fit}
+              disabled={!toolbarState.ready}
+              disabledReason={MODELER_LOADING_REASON}
+              onClick={() => modeler && actionFit(modeler)}
+            />
+          ),
+        },
+      ],
     }),
     [],
   );

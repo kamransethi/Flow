@@ -121,6 +121,13 @@ export class DiagramCliRunError extends Error {
   }
 }
 
+export function probeDiagramCliDescriptor(
+  descriptor: DiagramCliDescriptor,
+  probe: DiagramProbe,
+): { command: string; probe: ToolProbeResult } {
+  return probeDescriptor(descriptor, probe);
+}
+
 function probeDescriptor(
   descriptor: DiagramCliDescriptor,
   probe: DiagramProbe,

@@ -1,43 +1,19 @@
 /**
- * doctorChecks.ts — the "Doctor" diagnostics registry. Each subsystem with
- * a host-machine prerequisite (uv/python/node on PATH, MCP registration,
- * CLI tools, …) registers its own check here, next to the code it's
- * checking — see src/features/plugins/pythonEnv.ts,
- * src/features/flow/commands.ts, src/services/diagramCli.ts,
- * src/services/updateChecker.ts, src/features/plugins/index.ts,
- * src/features/documentExport.ts for the registered checks. This module
- * itself has no knowledge of any of them.
+ * doctorChecks.ts — the "Doctor" diagnostics registry. Each subsystem with a
+ * host-machine prerequisite (uv/python/node on PATH, MCP registration, CLI
+ * tools, ...) registers its own check here, next to the code it's checking.
+ * Tool detection itself lives in `src/core/graph/doctorTools.ts` so the CLI
+ * `flow doctor` and the Settings Doctor share one implementation.
  */
 
-export type DoctorStatus = "pass" | "warn" | "fail" | "skip";
+import type { DoctorCheckResult } from "../core/graph/doctorTools";
 
-/** One tool that a check actually ran, with what it reported. */
-export interface DoctorToolReport {
-  name: string;
-  status: DoctorStatus;
-  version?: string;
-  /** Resolved binary path, so a stale second install on PATH is visible. */
-  path?: string;
-  note?: string;
-}
-
-/** Commands the user runs themselves, plus the docs page, for checks Flow
- * only reads (macOS toolchain). The Doctor shows each command with a copy
- * button and a docs button. */
-export interface DoctorFix {
-  commands: string[];
-  docsUrl: string;
-  /** Context shown above the commands. */
-  note?: string;
-}
-
-export interface DoctorCheckResult {
-  status: DoctorStatus;
-  detail: string;
-  fixHint?: string;
-  fix?: DoctorFix;
-  tools?: DoctorToolReport[];
-}
+export type {
+  DoctorFix,
+  DoctorStatus,
+  DoctorToolReport,
+  DoctorCheckResult,
+} from "../core/graph/doctorTools";
 
 export interface DoctorCheck {
   id: string;

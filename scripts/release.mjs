@@ -64,6 +64,8 @@ const pushEnv = {
   ...process.env,
   GIT_SSH_COMMAND: process.env.GIT_SSH_COMMAND || SSH_KEEPALIVE,
 };
+// Release paths require the pinned OpenFlowKit canvas bundle (spec 251).
+const releaseEnv = { ...process.env, FLOW_REQUIRE_OFK_CANVAS: '1' };
 
 const secrets = [];
 const frictionNotes = [];
@@ -174,7 +176,7 @@ function runGate() {
   }
   console.log('Running the release gate (lint + build + unit tests + full Playwright + full E2E)...');
   try {
-    run('npm run gate:release', { stdio: 'inherit' });
+    run('npm run gate:release', { stdio: 'inherit', env: releaseEnv });
   } catch {
     fail('Release gate failed. Fix it and retry.');
   }
@@ -561,7 +563,7 @@ function rollbackRelease(version) {
 
 console.log('\nBuilding release bundles...');
 try {
-  run('npm run build:release', { stdio: 'inherit' });
+  run('npm run build:release', { stdio: 'inherit', env: releaseEnv });
   run('npm run prepackage:release', { stdio: 'inherit' });
 } catch (err) {
   rollbackRelease(nextVersion);

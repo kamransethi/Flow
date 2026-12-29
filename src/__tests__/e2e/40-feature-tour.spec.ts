@@ -22,6 +22,7 @@ const CANVAS_BUNDLE = path.resolve(
   "../../../dist/ofk-canvas/index.html",
 );
 const HAS_CANVAS_BUNDLE = fs.existsSync(CANVAS_BUNDLE);
+const REQUIRE_CANVAS = process.env.FLOW_REQUIRE_OFK_CANVAS === "1";
 
 const GUIDE_DOCS = [
   "01_writing/01_welcome_to_flow.md",
@@ -808,6 +809,12 @@ test.describe("Feature tour samples", () => {
         window,
         "02_diagrams/media/04_openflowkit_platform.openflow.json",
       );
+      if (REQUIRE_CANVAS) {
+        expect(
+          HAS_CANVAS_BUNDLE,
+          "FLOW_REQUIRE_OFK_CANVAS=1 requires dist/ofk-canvas/index.html",
+        ).toBe(true);
+      }
       if (HAS_CANVAS_BUNDLE) {
         await expect
           .poll(() => hasRenderedCanvas(window), { timeout: 30_000 })

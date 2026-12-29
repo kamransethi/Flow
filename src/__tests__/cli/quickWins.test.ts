@@ -265,7 +265,7 @@ describe("CLI quick wins", () => {
       "Flow: Install flow CLI",
       "Flow: Connect agents (MCP)",
       "flow mcp",
-      "23 tools",
+      "24 tools",
       "reindexed",
       "Unknown flag",
       "Did you mean",

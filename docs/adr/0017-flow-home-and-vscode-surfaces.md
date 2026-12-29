@@ -17,7 +17,7 @@ One `WebviewView`, `flow.view.home` ("Home"), is the only view in the `flow` Act
 - **Designed states.** No folder, empty folder, restricted mode, note outside workspace, indexing and index error render as one calm line with at most one action. No Git/no remote/offline live in the Share card copy (spec 237). No Git vocabulary on the surface.
 - **Badge.** The sidebar badge is interrupt-worthy only: share decision/conflict, failed share (offline), index error. Never unshared changes, team updates, link totals, orphans or placeholders.
 - **Needs attention sources.** Share decision/conflict, failed share, index error, a setup connection blocker, and broken/ambiguous links (open the note first; orphans and placeholders never appear).
-- **`flow.home.enabled` gates the panel only.** Default stays off. The Skills Library has no feature flag of its own and none of its commands or menus depend on `flow.home.enabled`.
+- **No feature flag (2026-12-29).** Flow Home is always available: the view and its palette commands carry no `when` gate, and there is no Beta labelling. `flow.home.enabled` remains declared only as a deprecated, ignored setting so existing `settings.json` files stay valid; no code reads it. The Skills Library likewise has no flag.
 - **No cost while closed or hidden.** Command and provider registration are cheap; watchers, poll timer, and editor/index/config/git listeners are created on first view resolve. Snapshots are built on open and on change while visible. When hidden only the interrupt badge updates. `retainContextWhenHidden` stays `false` (spec 235). Polling runs only while the view is visible.
 - **State and migration.** `src/services/flowHomeState.ts` holds recent notes per workspace, the focused section (`flowHome.section`) and the Get started flags. The retired `flowHome.tab` key is migrated once to its section (`note`→note, `workspace`→share, `skills`→create, `setup`→health) and cleared. Inside the panel the user scrolls; `flow.home.open` and the legacy `<view id>.focus` aliases open Home and focus the matching section.
 - **Host builds a snapshot.** `src/features/home/homeSources.ts` reads live state; the pure builders `homeLeftPanelModel.ts`, `homeNoteModel.ts`, `homeWorkspaceModel.ts`, `homeSetupModel.ts`, `homeShareModel.ts` and `homeRows.ts` turn it into one plain `HomeSnapshot` (`homeSnapshot.ts`). `src/features/home/flowHomeView.ts` (provider and controller) posts it to the webview.
@@ -63,7 +63,7 @@ The graph, presentation and settings were only reachable by recognising an icon,
 - A new section or row is a builder change plus an action id, not a new view; Home gets a fixed budget for its React bundle.
 - A new status indicator extends the state in `flowStatusState.ts` and the model, not a second status bar; a new webview surface must mount the shared Flow status bar/theme control and be classified in `webviewSurfaceChrome.test.ts`.
 - The badge cannot be set before the webview view resolves; the `*.focus` aliases keep keybindings and links working and are removed only with a notice.
-- `flow.home.enabled` remains off by default and gates only the panel; Skills Library commands are available regardless.
+- Flow Home and the Skills Library are always available; `flow.home.enabled` is deprecated and ignored, kept only for settings compatibility.
 - Deferred: New note from template picker beyond two templates, Linked work, Pinned and Hubs, drag to insert, drop to convert.
 
 ## Alternatives rejected

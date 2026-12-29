@@ -62,7 +62,6 @@ export const editorPage: PageDef = {
           description:
             "Flow Home sidebar: follow VS Code or use the Flow theme.",
           type: "select",
-          conditionalOn: { key: "home.enabled", value: true },
           options: [
             { value: "vscode", label: "VS Code (default)" },
             { value: "flow", label: "Flow" },

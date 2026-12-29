@@ -32,15 +32,15 @@ const GROUP_LABELS: Record<ToolGroup, string> = {
 
 export const GLOBAL_FLAGS_HELP = `Global flags:
   --workspace <path>     vault root (default FLOW_WORKSPACE_PATH or cwd; not needed by validate-markdown, validate-diagram, search-icons or diagram-syntax)
-  --json                 JSON output for writes, index-vault, help, version and errors; read commands always print JSON
+  --json                 JSON output for writes, index-vault, doctor, help, version and errors; read commands always print JSON (doctor prints a table by default)
   --flag=value           pass values that start with -- (e.g. --content="-- dashed")
   --                      treat the rest of the arguments as positionals
   --help, -h             show help for the command
   --version, -V          print CLI version and build identity`;
 
 export const EXIT_CODES_HELP = `Exit codes:
-  0  success (validate-markdown/validate-diagram: no issues)
-  1  not found / validation issues found / refused write (JSON error on stderr)
+  0  success (validate-markdown/validate-diagram: no issues; doctor: all core checks ok)
+  1  not found / validation issues found / refused write (JSON error on stderr); doctor core check failed (report on stdout)
   2  usage error (unknown command or flag; did-you-mean suggestion included)`;
 
 export const RECIPES_HELP = `Workflow recipes:
@@ -74,7 +74,7 @@ ${EXIT_CODES_HELP}
 ${RECIPES_HELP}
 
 Docs: ${DOCS_URL}
-Read commands always print JSON; write commands print JSON with --json, human summary otherwise.
+Read commands always print JSON (flow doctor prints a table by default; add --json for JSON); write commands print JSON with --json, human summary otherwise.
 The CLI cache is separate from the editor's (Flow home cli-storage/).`;
 
 function flagSpec(cap: Capability, key: string): string {
@@ -165,6 +165,11 @@ export function commandHelpFor(cap: Capability): string {
     lines.push("");
     lines.push(
       "Output: human summary by default; add --json for JSON. Writes only the CLI cache.",
+    );
+  } else if (cap.stem === "doctor") {
+    lines.push("");
+    lines.push(
+      "Output: read-only human table by default; add --json for the versioned JSON report. Exit 1 only when a core check (Flow CLI, Node, git) fails; missing optional tools only warn.",
     );
   } else {
     lines.push("");

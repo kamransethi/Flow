@@ -163,7 +163,7 @@ test.describe("@smoke Graph Smoke", () => {
     expect(box?.height).toBeGreaterThan(0);
   });
 
-  test("selecting a node shows its detail card and Open note fires graph.openNote with the correct uri", async ({
+  test("clicking a resolved node posts graph.openNote with the correct uri and no detail panel", async ({
     page,
   }) => {
     await expect(page.locator("#statusLine")).toHaveText("2 nodes · 1 link", {
@@ -178,10 +178,7 @@ test.describe("@smoke Graph Smoke", () => {
         new CustomEvent("node-click", { bubbles: true, detail: "note1" }),
       );
     });
-    await page
-      .locator("#graphDetailCard")
-      .getByRole("button", { name: "Open note" })
-      .click();
+    await expect(page.locator("#graphDetailCard")).toHaveCount(0);
     await page.waitForFunction(
       () =>
         (window as any).__vscodeMessageQueue.some(
