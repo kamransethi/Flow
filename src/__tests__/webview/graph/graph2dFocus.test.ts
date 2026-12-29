@@ -140,7 +140,7 @@ describe("Foam focus model (spec 221 T010)", () => {
     }
   });
 
-  it("frames the selected neighbourhood inside the left stage area", () => {
+  it("frames the selected neighbourhood with symmetric horizontal margins", () => {
     const nodes: Graph2DNode[] = [
       {
         id: "s",
@@ -176,8 +176,7 @@ describe("Foam focus model (spec 221 T010)", () => {
     });
     expect(camera).not.toBeNull();
     expect(camera!.zoom).toBeLessThanOrEqual(2.5);
-    expect(camera!.x).toBeGreaterThan(60);
-    expect(camera!.x).toBeLessThan(200);
+    expect(camera!.x).toBeCloseTo(120, 1);
     expect(camera!.y).toBeLessThan(200);
   });
 });

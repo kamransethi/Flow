@@ -2,25 +2,25 @@
   "version": 2,
   "checklist": "specs/183-graph-3d-cinematic/acceptance/graph-3d-cinematic.md",
   "spec": "specs/183-graph-3d-cinematic/spec.md",
-  "verifiedAt": "2026-12-29T04:31:30.403Z",
+  "verifiedAt": "2026-12-29T18:27:19.049Z",
   "items": {
     "graph-3d — Cinematic 3D graph": {
       "check": "npx playwright test src/__tests__/playwright/graph-webview.spec.ts",
       "screenshot": "specs/183-graph-3d-cinematic/acceptance/graph-3d-cinematic/overview.png",
-      "sha256": "211a5a4ac66ab0362ed0eba0128eaa94ee7523c63f352d9e9ae2a3989fa27376",
-      "change": "Replace the `3d-force-graph` wrapper with a bespoke three.js cinematic renderer: real-folder constellations (busiest eight + Other folders) around golden tag hubs, GPU-instanced shaded orbs, additive glow/link shaders, focus flight with neighbourhood framing and blue outbound/amber backlink arcs and sparks, dense-focus LOD, shared label-mode collision culling, hover tooltip, keyboard arrows/Enter/F/0/Esc parity and Auto-orbit, keeping the existing shell, detail card, legend and toolbar.",
+      "sha256": "64127464b8b227cb90efa1b052c7f086cef633617cba15a35493e1bc86312841",
+      "change": "Replace the `3d-force-graph` wrapper with a bespoke three.js cinematic renderer: real-folder constellations (busiest eight + Other folders) around golden tag hubs, GPU-instanced shaded orbs, additive glow/link shaders, focus flight with neighbourhood framing and blue outbound/amber backlink arcs and sparks, dense-focus LOD, shared label-mode collision culling, hover tooltip, keyboard arrows/Enter/F/0/Esc parity and Auto-orbit, keeping the existing shell, legend and toolbar (the shared detail panel was removed by the 2026-12-29 spec 221 follow-up).",
       "surface": "src/webview/graph-panel/foam/components/graph-canvas-3d.ts`, `src/webview/graph-panel/foam/foam-graph.ts`, `src/webview/graph-panel/graphWebview.ts`, `src/webview/graph-panel/graphSettings.ts`, `src/webview/graph-panel/graphSettingsSheet.ts`, `src/shared/payloads/graphPayloads.ts",
       "surfaceHashes": {
         "src/webview/graph-panel/foam/components/graph-canvas-3d.ts": "bcb8cec15781e1e9ef675aefc588de8649fdcf207a1426fa6a8ce99f24c4a9aa",
         "src/webview/graph-panel/foam/foam-graph.ts": "bad632368ac4c21b953b9ea7b0ecbc5ca9e64f0be60edeb61116e05be4722c6f",
-        "src/webview/graph-panel/graphWebview.ts": "23539d89de831eb779451f44cf84facaf9f5ccc83a640edbc5d7aaac1354a38f",
+        "src/webview/graph-panel/graphWebview.ts": "9c351fca1ce5f5e918462e1da08ed07036b11a223b1660a2a75ff80bd139e9c5",
         "src/webview/graph-panel/graphSettings.ts": "c454b2aa9f5571665bc10f83fc56e38ceb2fef9eb109fed14d957409ff01a216",
         "src/webview/graph-panel/graphSettingsSheet.ts": "11048eff1a10f8b6b8ee8dde41b1cc0464e0864d208ee08fa5e54011e0429194",
         "src/shared/payloads/graphPayloads.ts": "2506984a130fc9057b275c51257432061b2846726f46569fa8001a874d125bdd"
       },
       "required": [
         "**1. Cinematic overview from real workspace folders** — Up to eight busiest exact folder categories and Other folders form constellations on a tilted 3D ring; real tag nodes form the golden core; missing notes join a linked source cluster as coral dashed rings. Colours follow the existing category rules and the cluster pill labels match the legend/workspace paths (no hardcoded prototype names). The shell keeps Search graph, counts, Export, Graph settings, the bottom toolbar and the colour legend.",
-        "**2. Focus flight and detail card** — Clicking a node or choosing a search result eases the camera along an arc to the angle that best spreads its local neighbourhood. The focused note shows a pulsing selection ring and highlighted label; neighbours stay lit as shaded glowing orbs while the rest dim to a small-halo starfield; outbound arcs glow blue and backlinks amber with a gap around the core and travelling sparks; `Esc` releases focus and fits overview; the existing detail card opens for notes.",
+        "**2. Focus flight and direct open** — Clicking a node or choosing a search result eases the camera along an arc to the angle that best spreads its local neighbourhood. The focused note shows a pulsing selection ring and highlighted label; neighbours stay lit as shaded glowing orbs while the rest dim to a small-halo starfield; outbound arcs glow blue and backlinks amber with a gap around the core and travelling sparks; clicking a resolved note opens it directly in Flow with no detail panel DOM; `Esc` releases focus and fits overview.",
         "**3. Tag focus and dense-neighbourhood LOD** — Focusing a tag lights linked notes across folders and draws sampled directional arcs/sparks from the hub. Focus sets with more than 200 incident edges or neighbours cap drawn arcs, halo boosts, core sizes and nebula opacity so hubs stay legible instead of blowing out white.",
         "**4. Labels, hover and tooltip** — Cluster pills show only in overview, hide when close or focused; node labels follow the shared Hover/Zoom/Always modes with collision culling; highlighted labels are styled as pills; hover shows a pointer cursor, hover ring and compact title/path tooltip that follows the pointer.",
         "**5. Big-vault performance** — Node cores use one InstancedMesh with a fresnel rim shader, overview links one additive LineSegments, halos/sparks/arc ribbons GPU point shaders, and a deterministic settled clustered layout with no per-frame physics. Marker sizing follows layout scale; dense focuses sample arcs; missing/tag/edge data comes from the visible graph.",

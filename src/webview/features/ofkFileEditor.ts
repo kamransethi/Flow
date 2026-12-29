@@ -44,6 +44,7 @@ export function mountOfkFileEditor(
     title: "OpenFlowKit",
     fileName,
     mark: "graph",
+    items: [],
     body: content,
   });
   root.replaceChildren(shell.el);

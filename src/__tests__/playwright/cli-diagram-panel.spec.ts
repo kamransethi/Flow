@@ -99,6 +99,11 @@ test.describe("CLI diagram file editor @smoke", () => {
     await expect(readout).toHaveText("100%");
     await expect(page.locator(".cli-diagram-source-pane")).toBeHidden();
     await page.getByRole("button", { name: "Edit source" }).click();
+    const toggle = page.locator('[data-slot="actions"] button');
+    await expect(toggle).toContainText("Show preview only");
+    await expect(toggle.locator(".ui-button-label")).toHaveText(
+      "Show preview only",
+    );
     const source = page.locator(".cli-diagram-source");
     await expect(source).toBeVisible();
     await expect(source).toHaveValue("a -> b");

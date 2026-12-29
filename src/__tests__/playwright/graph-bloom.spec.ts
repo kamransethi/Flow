@@ -4,7 +4,7 @@ import path from "path";
 /**
  * Spec 221 Constellation Bloom acceptance in the real graph bundle:
  * entrance replay and reduced motion, Foam hover/focus arcs and tooltips,
- * detail-card refocus and clear paths, alive spring drag, controls/export,
+ * direct node open and clear paths, alive spring drag, controls/export,
  * lazy engine loading, Folders depth mode and the large-vault layer.
  * Prerequisite: `npm run build:webview:debug`.
  */
@@ -307,7 +307,7 @@ test.describe("@smoke Constellation Bloom", () => {
     expect(after.zoom).toBeCloseTo(before.zoom, 0);
 
     await selectNote(page, "/workspace::projects/note-01.md");
-    await expect(page.locator("#graphDetailCard")).toBeVisible();
+    await expect(page.locator("#graphDetailCard")).toHaveCount(0);
     await expect
       .poll(async () => (await snapshot(page)).arcs)
       .toBeGreaterThan(0);
@@ -377,7 +377,7 @@ test.describe("@smoke Constellation Bloom", () => {
     expect(errors).toEqual([]);
   });
 
-  test("selection opens the detail card and focus chip, frames the neighbourhood, refocuses links and clears via background, Esc, Reset and F", async ({
+  test("clicking a note opens it directly while focus chip, neighbourhood framing and background, Esc, Reset and F clear work", async ({
     page,
   }) => {
     const errors: string[] = [];
@@ -385,14 +385,39 @@ test.describe("@smoke Constellation Bloom", () => {
     await openFixture(page, BLOOM_FIXTURE, BLOOM_COUNTS);
     await waitForSettled(page);
     const host = page.locator("foam-graph-canvas");
-    const card = page.locator("#graphDetailCard");
     const chip = page.locator("#graphFocusStatus");
     const target = "/workspace::projects/note-02.md";
     const fitZoom = (await snapshot(page)).zoom;
+    await page.evaluate(() => {
+      (
+        window as unknown as { __vscodeMessageQueue: unknown[] }
+      ).__vscodeMessageQueue = [];
+    });
 
     await clickNode(page, target);
-    await expect(card).toBeVisible({ timeout: 5_000 });
-    await expect(card.locator(".graph-detail-title")).toHaveText("projects 2");
+    await expect(page.locator("#graphDetailCard")).toHaveCount(0);
+    await page.waitForFunction(
+      () =>
+        (
+          window as unknown as {
+            __vscodeMessageQueue: Array<{ type: string }>;
+          }
+        ).__vscodeMessageQueue.some((m) => m.type === "graph.openNote"),
+      { timeout: 5_000 },
+    );
+    const openNote = await page.evaluate(() =>
+      (
+        window as unknown as {
+          __vscodeMessageQueue: Array<{
+            type: string;
+            payload?: { uri?: string };
+          }>;
+        }
+      ).__vscodeMessageQueue.find((m) => m.type === "graph.openNote"),
+    );
+    expect(openNote?.payload?.uri).toBe(
+      "file:///workspace/projects/note-02.md",
+    );
     await expect(chip).toBeVisible();
     await expect(chip).toContainText("Focused: projects 2");
     await expect
@@ -406,43 +431,29 @@ test.describe("@smoke Constellation Bloom", () => {
       .not.toBeCloseTo(fitZoom, 0);
     expect((await snapshot(page)).nodeStates[target]).toBe("highlighted");
 
-    const refocus = card.locator(".graph-detail-link-button").first();
-    const nextTitle = (await refocus.getAttribute("title"))?.replace(
-      /^Focus /,
-      "",
-    );
-    await refocus.click();
-    await expect(card.locator(".graph-detail-title")).toHaveText(
-      nextTitle ?? "",
-    );
-    await expect(chip).toContainText(`Focused: ${nextTitle}`);
-
     await host
       .locator("canvas.graph-2d-canvas")
       .click({ position: { x: 25, y: 25 } });
-    await expect(card).toBeHidden({ timeout: 5_000 });
-    await expect(chip).toBeHidden();
+    await expect(chip).toBeHidden({ timeout: 5_000 });
     await expect.poll(async () => (await snapshot(page)).arcs).toBe(0);
 
     await selectNote(page, target);
-    await expect(card).toBeVisible();
+    await expect(chip).toBeVisible();
     await page.keyboard.press("Escape");
-    await expect(card).toBeHidden({ timeout: 5_000 });
-    await expect(chip).toBeHidden();
+    await expect(chip).toBeHidden({ timeout: 5_000 });
 
     await selectNote(page, target);
-    await expect(card).toBeVisible();
+    await expect(chip).toBeVisible();
     await page.getByRole("button", { name: "Reset view" }).click();
-    await expect(card).toBeHidden({ timeout: 5_000 });
-    await expect(chip).toBeHidden();
+    await expect(chip).toBeHidden({ timeout: 5_000 });
 
     await selectNote(page, target);
-    await expect(card).toBeVisible();
+    await expect(chip).toBeVisible();
     const container = host.locator("#canvas-container");
     await container.focus();
     await page.keyboard.press("f");
-    await expect(card).toBeHidden({ timeout: 5_000 });
-    await expect(chip).toBeHidden();
+    await expect(chip).toBeHidden({ timeout: 5_000 });
+    await expect(page.locator("#graphDetailCard")).toHaveCount(0);
     expect(errors).toEqual([]);
   });
 
@@ -500,7 +511,7 @@ test.describe("@smoke Constellation Bloom", () => {
         neighborBack.y - neighborHome.y,
       ),
     ).toBeLessThan(1.5);
-    await expect(page.locator("#graphDetailCard")).toBeHidden();
+    await expect(page.locator("#graphDetailCard")).toHaveCount(0);
     await expect(page.locator("#graphFocusStatus")).toBeHidden();
 
     await page.getByRole("button", { name: "Fit graph to view" }).click();
@@ -537,15 +548,11 @@ test.describe("@smoke Constellation Bloom", () => {
     const result = page.locator('#graphFindResults [role="option"]').first();
     await expect(result).toContainText("research 1");
     await result.click();
-    await expect(page.locator("#graphDetailCard")).toBeVisible({
-      timeout: 5_000,
-    });
-    await expect(page.locator("#graphDetailCard")).toContainText("research 1");
+    await expect(page.locator("#graphDetailCard")).toHaveCount(0);
     await expect(page.locator("#graphFocusStatus")).toContainText(
       "Focused: research 1",
     );
     await page.getByRole("button", { name: "Reset view" }).click();
-    await expect(page.locator("#graphDetailCard")).toBeHidden();
     await expect(page.locator("#graphFocusStatus")).toBeHidden();
 
     await page.evaluate(() => {

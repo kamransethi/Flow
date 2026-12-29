@@ -21,6 +21,7 @@
 ## Phase 3: Launch hygiene, ADR, docs, evidence (slice 3)
 
 - [x] T011 Decouple flags: `flow.home.enabled` gates panel only, Skills Library commands ungated, settings schema regenerated (FR-013; AC-013)
+- [x] T012 Drop the flag properly (owner decision 2026-12-29): remove view/palette `when` gates and every code read of `flow.home.enabled`, deprecate the setting, remove Beta labelling, update ADR 0017/docs/CHANGELOG/tests and the RC hand-test pack to panel-visible-by-default (FR-013; AC-013)
 - [x] T012 Make watchers/listeners/poll lazy on first view resolve; keep `retainContextWhenHidden` false; prove with test and hidden badge-only path (FR-014; AC-014)
 - [x] T013 Rewrite ADR 0017 Flow Home section and docs Flow Home page; update claims in tests (FR-016; AC-016)
 - [x] T014 Run focused Jest, Playwright home-panel + keyboard + visual snapshot write, lint:css/message-contracts/typecheck; record evidence screenshots (FR-016; AC-016)

@@ -1,7 +1,4 @@
-import {
-  graphIssues,
-  graphNodeDetails,
-} from "../../../webview/graph-panel/graphDetails";
+import { graphIssues } from "../../../webview/graph-panel/graphDetails";
 import type { GraphContractPayload } from "../../../shared/messageTypes";
 
 const payload: GraphContractPayload = {
@@ -78,52 +75,6 @@ const payload: GraphContractPayload = {
     ],
   },
 };
-
-describe("graphNodeDetails", () => {
-  it("collects folder, tags, properties, counts and exact links", () => {
-    const details = graphNodeDetails(payload, "/ws::docs/a.md");
-    expect(details).toMatchObject({
-      title: "Alpha",
-      folder: "docs",
-      relativePath: "docs/a.md",
-      workspacePath: "/ws",
-      tags: ["project"],
-      properties: [{ key: "status", value: "draft" }],
-    });
-    expect(details?.outbound).toHaveLength(2);
-    expect(details?.outbound[0]).toMatchObject({
-      direction: "outbound",
-      otherTitle: "Beta",
-      lineNumber: 4,
-      context: "Links to [[Beta]]",
-    });
-    expect(details?.inbound).toEqual([]);
-    const beta = graphNodeDetails(payload, "/ws::docs/b.md");
-    expect(beta?.inbound).toHaveLength(1);
-    expect(beta?.inbound[0]).toMatchObject({
-      direction: "inbound",
-      sourcePath: "docs/a.md",
-      otherTitle: "Alpha",
-    });
-  });
-
-  it("describes missing nodes with occurrences and create target", () => {
-    const details = graphNodeDetails(payload, "/ws::missing:note:q3-plan");
-    expect(details).toMatchObject({
-      isMissing: true,
-      label: "q3-plan (missing)",
-      creatableTarget: "q3-plan",
-      occurrences: [
-        expect.objectContaining({ sourcePath: "docs/a.md", lineNumber: 3 }),
-      ],
-    });
-    expect(details?.inbound).toHaveLength(1);
-  });
-
-  it("returns null for unknown nodes", () => {
-    expect(graphNodeDetails(payload, "nope")).toBeNull();
-  });
-});
 
 describe("graphIssues", () => {
   it("lists broken links and orphan notes with source details", () => {

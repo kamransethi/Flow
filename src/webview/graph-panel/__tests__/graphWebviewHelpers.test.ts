@@ -3,8 +3,8 @@ import type { GraphContractNode } from "../../../shared/messageTypes";
 import {
   duplicateTitleLabels,
   extensionFromNode,
-  missingNodeClickAction,
   nodeFolder,
+  openableNoteUri,
   resolveNodeType,
 } from "../graphWebviewHelpers";
 
@@ -110,55 +110,52 @@ describe("graphWebviewHelpers", () => {
   });
 });
 
-describe("missing notes (spec 130)", () => {
-  const missing = (title: string): GraphContractNode => ({
-    nodeId: `/ws::missing:file:${title}`,
-    title,
-    kind: "unresolved",
+describe("node click routing", () => {
+  const resolved = {
+    nodeId: "/ws::docs/a.md",
+    title: "Alpha",
+    kind: "resolved" as const,
     isActive: false,
+    uri: "file:///ws/docs/a.md",
     workspacePath: "/ws",
-    isMissing: true,
-  });
+    relativePath: "docs/a.md",
+  };
 
   it("types every missing node as a placeholder, even a missing image", () => {
+    const missing = (title: string): GraphContractNode => ({
+      nodeId: `/ws::missing:file:${title}`,
+      title,
+      kind: "unresolved",
+      isActive: false,
+      workspacePath: "/ws",
+      isMissing: true,
+    });
     expect(resolveNodeType(missing("old.png"))).toBe("placeholder");
     expect(resolveNodeType(missing("report.pdf"))).toBe("placeholder");
     expect(resolveNodeType(missing("q3-plan"))).toBe("placeholder");
   });
 
-  it("jumps straight to a single occurrence (front matter opens line 1)", () => {
+  it("opens the URI of a resolved document node", () => {
+    expect(openableNoteUri(resolved)).toBe("file:///ws/docs/a.md");
     expect(
-      missingNodeClickAction("/ws", [
-        { sourcePath: "a.md", lineNumber: 0, rawTarget: "q3-plan" },
-      ]),
-    ).toEqual({
-      kind: "jump",
-      target: { workspacePath: "/ws", path: "a.md", lineNumber: 1 },
-    });
+      openableNoteUri({ ...resolved, kind: "resolved", isMissing: false }),
+    ).toBe("file:///ws/docs/a.md");
   });
 
-  it("lists every occurrence when several notes link to it", () => {
-    const action = missingNodeClickAction("/ws", [
-      { sourcePath: "a.md", lineNumber: 4, rawTarget: "q3-plan" },
-      { sourcePath: "docs/b.md", lineNumber: 7, rawTarget: "../q3-plan.md" },
-    ]);
-    expect(action).toEqual({
-      kind: "list",
-      items: [
-        {
-          label: "a.md:4",
-          target: { workspacePath: "/ws", path: "a.md", lineNumber: 4 },
-        },
-        {
-          label: "docs/b.md:7",
-          target: { workspacePath: "/ws", path: "docs/b.md", lineNumber: 7 },
-        },
-      ],
-    });
-  });
-
-  it("does nothing without occurrences", () => {
-    expect(missingNodeClickAction("/ws", [])).toEqual({ kind: "none" });
+  it("does not open missing notes, tags or synthetic folder hubs", () => {
+    expect(
+      openableNoteUri({
+        ...resolved,
+        kind: "unresolved",
+        isMissing: true,
+      }),
+    ).toBeNull();
+    expect(openableNoteUri(undefined)).toBeNull();
+    expect(openableNoteUri({ kind: "unresolved" })).toBeNull();
+    expect(
+      openableNoteUri({ ...resolved, kind: "resolved", isMissing: true }),
+    ).toBeNull();
+    expect(openableNoteUri({ kind: "resolved" })).toBeNull();
   });
 });
 

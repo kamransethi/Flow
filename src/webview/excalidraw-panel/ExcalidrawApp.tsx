@@ -496,25 +496,47 @@ export function ExcalidrawApp({
           fileName={fileName}
           mark="pen-nib"
           status={status}
-          actions={
-            mode === "block" ? (
-              <>
-                <Button variant="ghost" onClick={handleCancel}>
-                  Cancel
-                </Button>
-                <Button
-                  variant="primary"
-                  onClick={handleSave}
-                  loading={applying}
-                  disabled={applying}
-                  disabledReason={
-                    applying ? "Applying the drawing to the note" : undefined
-                  }
-                >
-                  Apply to note
-                </Button>
-              </>
-            ) : null
+          items={
+            mode === "block"
+              ? [
+                  {
+                    id: "note.cancel",
+                    slot: "actions",
+                    tier: "standard",
+                    rank: 100,
+                    menuGroup: "Note",
+                    label: "Cancel",
+                    content: (
+                      <Button variant="ghost" onClick={handleCancel}>
+                        Cancel
+                      </Button>
+                    ),
+                  },
+                  {
+                    id: "note.apply",
+                    slot: "actions",
+                    tier: "commit",
+                    menuGroup: "Note",
+                    label: "Apply to note",
+                    icon: "check",
+                    content: (
+                      <Button
+                        variant="primary"
+                        onClick={handleSave}
+                        loading={applying}
+                        disabled={applying}
+                        disabledReason={
+                          applying
+                            ? "Applying the drawing to the note"
+                            : undefined
+                        }
+                      >
+                        Apply to note
+                      </Button>
+                    ),
+                  },
+                ]
+              : []
           }
         >
           <div className="drawing-panel-canvas" ref={canvasRef}>

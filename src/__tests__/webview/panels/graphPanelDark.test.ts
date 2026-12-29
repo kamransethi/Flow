@@ -136,13 +136,6 @@ function reportVisible(
 const button = (label: string) =>
   document.querySelector<HTMLButtonElement>(`button[aria-label="${label}"]`);
 
-const byText = (text: string) =>
-  Array.from(
-    document.querySelectorAll<HTMLElement>(
-      "button, [role='menuitem'], .ui-menu-item",
-    ),
-  ).find((e) => e.textContent?.trim() === text && !e.closest("[hidden]"));
-
 describe("graph webview", () => {
   beforeEach(() => {
     posted.length = 0;
@@ -563,63 +556,32 @@ describe("graph webview", () => {
     ]);
   });
 
-  it("selects a missing note, shows its detail card and fixes the only link", async () => {
+  it("opens a resolved note directly and focuses a missing note without a detail panel", async () => {
     const graph = await loadGraphWebview();
     sendToWebview({
       type: MessageType.GRAPH_INIT,
       payload: payload(null, twoNotes),
     });
     graph.dispatchEvent(
-      new CustomEvent("node-click", { detail: "/ws::missing:file:gone.pdf" }),
+      new CustomEvent("node-click", { detail: twoNotes[0].nodeId }),
     );
-    const card = document.getElementById("graphDetailCard");
-    expect(card?.hidden).toBe(false);
-    expect(card?.textContent).toContain("gone.pdf (missing)");
+    expect(posted).toContainEqual({
+      type: MessageType.GRAPH_OPEN_NOTE,
+      payload: { uri: "file:///ws/a.md" },
+    });
+    expect(document.getElementById("graphDetailCard")).toBeNull();
+    const chip = document.getElementById("graphFocusStatus") as HTMLElement;
+    expect(chip.hidden).toBe(false);
+    expect(chip.textContent).toContain("Focused: Alpha");
+
+    posted.length = 0;
+    graph.dispatchEvent(
+      new CustomEvent("node-click", { detail: twoNotes[1].nodeId }),
+    );
     expect(posted.some((m) => m.type === MessageType.GRAPH_OPEN_NOTE)).toBe(
       false,
     );
-    byText("Fix link")?.click();
-    expect(posted).toContainEqual({
-      type: MessageType.GRAPH_JUMP_TO_LOCATION,
-      payload: { workspacePath: "/ws", path: "a.md", lineNumber: 3 },
-    });
-  });
-
-  it("lists every link to a missing note when Fix link is chosen", async () => {
-    const graph = await loadGraphWebview();
-    sendToWebview({
-      type: MessageType.GRAPH_INIT,
-      payload: payload(null, [
-        twoNotes[0],
-        {
-          ...twoNotes[1],
-          occurrences: [
-            { sourcePath: "a.md", lineNumber: 3, rawTarget: "./gone.pdf" },
-            { sourcePath: "b.md", lineNumber: 9, rawTarget: "./gone.pdf" },
-          ],
-        },
-      ]),
-    });
-    graph.dispatchEvent(
-      new CustomEvent("node-click", { detail: "/ws::missing:file:gone.pdf" }),
-    );
-    byText("Fix link")?.click();
-    const menu = document.querySelector<HTMLElement>('[role="menu"]');
-    expect(menu?.getAttribute("aria-label")).toBe(
-      "Links to gone.pdf (missing)",
-    );
-    expect(menu?.textContent).toContain("Linked from 2 places");
-    const items = Array.from(
-      menu?.querySelectorAll<HTMLElement>(".ui-menu-item") ?? [],
-    );
-    expect(items.map((i) => i.textContent?.trim())).toEqual([
-      "a.md:3",
-      "b.md:9",
-    ]);
-    items[1].click();
-    expect(posted).toContainEqual({
-      type: MessageType.GRAPH_JUMP_TO_LOCATION,
-      payload: { workspacePath: "/ws", path: "b.md", lineNumber: 9 },
-    });
+    expect(document.getElementById("graphDetailCard")).toBeNull();
+    expect(chip.textContent).toContain("Focused: gone.pdf (missing)");
   });
 });

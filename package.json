@@ -1729,7 +1729,6 @@
           "type": "webview",
           "id": "flow.view.home",
           "name": "%view.home.name%",
-          "when": "config.flow.home.enabled",
           "contextualTitle": "%viewsContainer.flow.title%"
         }
       ]
@@ -2048,12 +2047,10 @@
           "when": "false"
         },
         {
-          "command": "flow.home.showGetStarted",
-          "when": "config.flow.home.enabled"
+          "command": "flow.home.showGetStarted"
         },
         {
-          "command": "flow.home.refresh",
-          "when": "config.flow.home.enabled"
+          "command": "flow.home.refresh"
         },
         {
           "command": "flow.editor.paragraph.set",
@@ -2339,8 +2336,9 @@
         },
         "flow.home.enabled": {
           "type": "boolean",
-          "default": false,
-          "markdownDescription": "**Flow Home (Beta)**: Show the Flow Home sidebar panel. This flag gates only the panel; the Skills Library and other Flow features do not depend on it."
+          "default": true,
+          "markdownDescription": "**Deprecated**: Flow Home is always available in the Activity Bar. This setting is kept only so existing `settings.json` files stay valid; its value is ignored.",
+          "deprecationMessage": "Deprecated: Flow Home is always available and this setting is ignored. You can remove it from settings.json."
         },
         "flow.homePanelTheme": {
           "type": "string",

@@ -11,7 +11,6 @@
 import * as fs from "fs";
 import * as vscode from "vscode";
 import { createFlowHomeState } from "../../../services/flowHomeState";
-import { getExtensionConfig } from "../../../config/extensionConfig";
 import {
   getActiveWebviewPanel,
   getReadyWebview,
@@ -62,9 +61,7 @@ export function getActiveFlowWebview(): vscode.Webview | undefined {
 }
 
 function focusLinkHealthView(): Thenable<unknown> {
-  return getExtensionConfig().homeEnabled
-    ? vscode.commands.executeCommand("flow.home.open", "workspace")
-    : vscode.commands.executeCommand("workbench.actions.view.problems");
+  return vscode.commands.executeCommand("flow.home.open", "workspace");
 }
 
 export interface LinkHealthRegistration {
