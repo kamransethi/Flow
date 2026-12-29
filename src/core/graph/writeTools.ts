@@ -192,12 +192,25 @@ function readNote(abs: string, shown: string): string {
     throw new WriteToolError(`${shown} does not exist or cannot be read.`);
   }
 }
+// Root bypasses mode bits, but a file marked read-only must still be refused.
+function isReadOnlyOnDisk(abs: string): boolean {
+  if (process.platform === "win32") return false;
+  try {
+    return (fs.statSync(abs).mode & 0o222) === 0;
+  } catch {
+    return false;
+  }
+}
 function writeNoteFile(
   abs: string,
   content: string,
   rel: string,
   flag?: "wx",
 ): void {
+  if (isReadOnlyOnDisk(abs))
+    throw new WriteToolError(
+      `Cannot write ${rel}: it is read-only, locked or permission denied.`,
+    );
   try {
     fs.writeFileSync(abs, content, flag ? { flag } : {});
   } catch (err) {
