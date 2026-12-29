@@ -398,6 +398,7 @@ export function HtmlOutlineApp({ title }: HtmlOutlineAppProps) {
           menuGroup: "Outline",
           label: "Filter fields",
           compact: "min",
+          neverFold: true,
           content: (
             <Input
               type="search"

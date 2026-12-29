@@ -79,7 +79,7 @@ test.describe("Office panel @smoke", () => {
         .filter((el) => !el.hidden)
         .map((el) => el.dataset.slot),
     );
-    expect(slots).toEqual(["title", "primary", "zoom", "export", "overflow"]);
+    expect(slots).toEqual(["title", "primary", "zoom", "overflow"]);
     await expect(
       page.locator('[data-slot="primary"]').getByRole("button", {
         name: "Next page",

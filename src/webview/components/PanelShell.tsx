@@ -110,8 +110,9 @@ export function PanelShell({
     fileName && !fileNameRestatesTitle(title, fileName)
       ? `${title} — ${fileName}`
       : title;
-  const hasFoldable = items?.some((item) => item.tier !== "commit") ?? false;
-  const hasOverflow = hasFoldable || (overflow?.length ?? 0) > 0 || showFile;
+  const hasFoldable =
+    items?.some((item) => item.tier !== "commit" && !item.hideInMenu) ?? false;
+  const hasOverflow = hasFoldable || (overflow?.length ?? 0) > 0;
 
   const headerRef = useRef<HTMLElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -241,7 +242,7 @@ export function PanelShell({
         data-slot={slot}
         hidden={empty}
       >
-        {empty ? null : content}
+        {empty && slot !== "overflow" ? null : content}
       </div>
     );
   };

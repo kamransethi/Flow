@@ -239,10 +239,11 @@ export function createPanelShell(opts: PanelShellOptions): PanelShellHandle {
     }
   }
   const updateTriggerVisibility = () => {
-    const hasFoldable = declarations.some((d) => d.tier !== "commit");
+    const hasFoldable = declarations.some(
+      (d) => d.tier !== "commit" && !d.hideInMenu,
+    );
     const hasAux = overflow.length > 0;
-    const hasFile = Boolean(fileWrap.dataset.overflowItem);
-    slots.overflow.hidden = !(hasFoldable || hasAux || hasFile);
+    slots.overflow.hidden = !(hasFoldable || hasAux);
     trigger.hidden = slots.overflow.hidden;
   };
   const setOverflow = (entries: readonly MenuEntry[]) => {

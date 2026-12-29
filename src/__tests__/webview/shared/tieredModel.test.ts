@@ -86,6 +86,30 @@ describe("planTieredOverflow", () => {
     ]);
   });
 
+  it("never folds an essential unit containing a neverFold input, but still compacts it", () => {
+    const items = [
+      item("commit", "commit", { width: 40 }),
+      item("page.input", "essential", {
+        unit: "page",
+        rank: 10,
+        width: 70,
+        compactWidth: 30,
+        neverFold: true,
+      }),
+      item("page.next", "essential", {
+        unit: "page",
+        rank: 10,
+        width: 40,
+      }),
+      item("standard", "standard", { rank: 1, width: 40 }),
+    ];
+    const result = plan(items, 1);
+    expect(ids(result.hidden)).toEqual(["standard"]);
+    expect(result.hidden.has("page.input")).toBe(false);
+    expect(result.hidden.has("page.next")).toBe(false);
+    expect(ids(result.compacted)).toEqual(["page.input", "page.next"]);
+  });
+
   it("compacts essential units before folding standard and folds essential last", () => {
     const items = [
       item("commit", "commit", { width: 40 }),

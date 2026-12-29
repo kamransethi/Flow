@@ -27,6 +27,7 @@ export function graphHeaderItems(el: GraphHeaderElements): PanelShellDomItem[] {
       menuGroup: "Find",
       label: "Find node",
       compact: "min",
+      neverFold: true,
       onSelect: () => el.searchFocus(),
     },
     {

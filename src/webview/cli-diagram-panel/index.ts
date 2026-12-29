@@ -202,7 +202,9 @@ export function mountCliDiagramPanel(
     sourcePane.hidden = !editing;
     root.classList.toggle("is-editing-source", editing);
     toggle.setAttribute("aria-pressed", editing ? "true" : "false");
-    toggle.textContent = editing ? "Show preview only" : "Edit source";
+    toggle
+      .querySelector(".ui-button-label")
+      ?.replaceChildren(editing ? "Show preview only" : "Edit source");
     if (editing) textarea.focus();
   };
 

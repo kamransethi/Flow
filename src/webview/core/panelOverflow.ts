@@ -35,6 +35,8 @@ export interface PanelOverflowDeclaration {
   dropLabel?: boolean;
   /** Essential floor compaction: hide in the compacted unit, or shrink. */
   compact?: "hide" | "min";
+  /** Essential input-bearing items stay visible rather than folding away. */
+  neverFold?: boolean;
   /** Omit the folded item from the ⋯ menu (decorative info like filename). */
   hideInMenu?: boolean;
   disabled?: boolean | (() => boolean);
@@ -384,6 +386,7 @@ export function attachPanelOverflow(
         rank: decl.rank,
         labelRank: decl.labelRank,
         unit: decl.unit,
+        neverFold: decl.neverFold,
       });
     }
     return out;
@@ -422,6 +425,39 @@ export function attachPanelOverflow(
     }
     void planItemsNow;
 
+    // Hide slots whose declared wrappers are all folded/shed (keep title and
+    // overflow in charge of their own visibility) so empty slots add no gap,
+    // padding or dangling separator to the real row.
+    const slots = new Set<HTMLElement>();
+    for (const entry of entries) {
+      if (!entry.wrapper) continue;
+      const slot = entry.wrapper.closest<HTMLElement>(
+        ".ui-panel-shell-header > [data-slot]",
+      );
+      if (
+        slot &&
+        slot.dataset.slot !== "title" &&
+        slot.dataset.slot !== "overflow"
+      ) {
+        slots.add(slot);
+      }
+    }
+    for (const slot of slots) {
+      const wrappers = Array.from(
+        slot.querySelectorAll<HTMLElement>("[data-overflow-item]"),
+      );
+      if (wrappers.length === 0) continue;
+      const hasVisibleWrapper = wrappers.some((wrapper) => !wrapper.hidden);
+      const hasOtherContent = Array.from(slot.children).some(
+        (child) =>
+          !(child as HTMLElement).matches("[data-overflow-item]") &&
+          !(child as HTMLElement).hidden,
+      );
+      const empty = !hasVisibleWrapper && !hasOtherContent;
+      slot.hidden = empty;
+      slot.classList.toggle("ui-overflow-slot-empty", empty);
+    }
+
     // Focus preservation: focused item folded -> ⋯; ⋯ hidden -> first control.
     const triggerHidden = triggerSlot.hidden;
     if (active && active !== document.body) {
@@ -438,10 +474,13 @@ export function attachPanelOverflow(
   };
 
   const syncTriggerSlot = (): void => {
-    const hasFoldable = getDeclarations().some((d) => d.tier !== "commit");
+    // Only menu-capable declarations count: commit actions, decorative info
+    // hidden from the menu (filename/counts) and auxiliary actions decide.
+    const hasFoldable = getDeclarations().some(
+      (d) => d.tier !== "commit" && !d.hideInMenu,
+    );
     const hasAux = config.auxiliary().length > 0;
-    const hasFile = Boolean(wrapperFor(header, FILE_ID));
-    const show = hasFoldable || hasAux || hasFile;
+    const show = hasFoldable || hasAux;
     triggerSlot.hidden = !show;
     trigger.hidden = !show;
   };
@@ -450,14 +489,10 @@ export function attachPanelOverflow(
     rebuildDeclarations();
     const out: MenuEntry[] = [];
     let currentGroup: string | null = null;
-    for (const entry of entries) {
-      const decl = declById.get(entry.id) ?? entry.decl;
-      const compactHidden =
-        plan.compacted.has(entry.id) && decl.compact === "hide";
-      if (!plan.hidden.has(entry.id) && !compactHidden) continue;
+    const pushEntry = (entry: Entry, decl: PanelOverflowDeclaration) => {
       const wrapper = entry.wrapper;
-      if (!wrapper) continue;
-      if (decl.hideInMenu) continue;
+      if (!wrapper || decl.hideInMenu) return;
+      if (entry.control?.hasAttribute("hidden")) return;
       const group = decl.menuGroup ?? "Actions";
       if (group !== currentGroup) {
         if (out.length > 0) out.push({ type: "separator" });
@@ -518,8 +553,26 @@ export function attachPanelOverflow(
             }
           : { ...entryBase, type: "item" },
       );
+    };
+
+    for (const entry of entries) {
+      const decl = declById.get(entry.id) ?? entry.decl;
+      const compactHidden =
+        plan.compacted.has(entry.id) && decl.compact === "hide";
+      if (!plan.hidden.has(entry.id) && !compactHidden) continue;
+      pushEntry(entry, decl);
     }
+
     const aux = config.auxiliary();
+    if (out.length === 0 && aux.length === 0) {
+      // Nothing is folded yet but the bar has foldable actions: keep the one
+      // trigger useful by listing those actions instead of opening an empty menu.
+      for (const entry of entries) {
+        const decl = declById.get(entry.id) ?? entry.decl;
+        if (decl.tier === "commit" || decl.hideInMenu) continue;
+        pushEntry(entry, decl);
+      }
+    }
     if (aux.length > 0) {
       if (out.length > 0) {
         out.push({ type: "separator" });

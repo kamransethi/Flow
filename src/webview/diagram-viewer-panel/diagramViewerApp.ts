@@ -99,6 +99,11 @@ export function mountDiagramViewer(
     label: "Zoom in",
     onClick: () => zoomCentre(ZOOM_STEP),
   });
+  const fitButton = createIconButton({
+    icon: "fit",
+    label: "Fit to window",
+    onClick: () => fit(),
+  });
   const editButton = createButton({
     label: "Edit source",
     variant: "secondary",
@@ -170,6 +175,16 @@ export function mountDiagramViewer(
         icon: "zoom-in",
         rank: 20,
         compact: "hide",
+      },
+      {
+        id: "fit",
+        slot: "fit",
+        node: fitButton,
+        tier: "standard",
+        rank: 15,
+        menuGroup: "Zoom",
+        label: "Fit to window",
+        icon: "fit",
       },
       {
         id: "source.edit",

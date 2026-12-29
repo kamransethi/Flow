@@ -102,6 +102,21 @@ async function measureHeader(
           `slot ${slot.dataset.slot} overflows ${slot.scrollWidth}/${slot.clientWidth}`,
         );
       }
+      const hasVisibleChild = Array.from(slot.children).some((child) => {
+        const el = child as HTMLElement;
+        if (el.hidden) return false;
+        const style = getComputedStyle(el);
+        const box = el.getBoundingClientRect();
+        return (
+          style.display !== "none" &&
+          style.visibility !== "hidden" &&
+          box.width > 0.5 &&
+          box.height > 0.5
+        );
+      });
+      if (!hasVisibleChild && !(slot.textContent ?? "").trim()) {
+        violations.push(`empty visible slot: ${slot.dataset.slot}`);
+      }
     }
     const title = header.querySelector<HTMLElement>(".ui-panel-shell-name");
     if (title) {
@@ -137,9 +152,13 @@ async function measureHeader(
     const trigger = header.querySelector<HTMLElement>(
       ".ui-panel-shell-overflow .ui-menu-trigger",
     );
-    if (options.expectOverflowTrigger) {
+    if (options.expectOverflowTrigger === true) {
       if (!trigger || !visible(trigger)) {
         violations.push("overflow trigger not visible");
+      }
+    } else if (options.expectOverflowTrigger === false) {
+      if (trigger && visible(trigger)) {
+        violations.push("overflow trigger visible for file-only header");
       }
     }
     return { height: rect.height, violations, controls: controls.length };
@@ -147,11 +166,11 @@ async function measureHeader(
 }
 
 async function checkReachability(page: Page): Promise<string[]> {
-  const hiddenLabels = await page.evaluate(() => {
+  const state = await page.evaluate(() => {
     const header = document.querySelector<HTMLElement>(
       ".ui-panel-shell-header",
     );
-    if (!header) return [];
+    if (!header) return { hiddenLabels: [], triggerVisible: false };
     const labels: string[] = [];
     for (const wrapper of Array.from(
       header.querySelectorAll<HTMLElement>("[data-overflow-item]"),
@@ -168,27 +187,43 @@ async function checkReachability(page: Page): Promise<string[]> {
         control.textContent?.trim();
       if (label) labels.push(label);
     }
-    return labels;
-  });
-  if (hiddenLabels.length === 0) return [];
-  const trigger = page.locator(".ui-panel-shell-overflow .ui-menu-trigger");
-  if ((await trigger.count()) === 0) {
-    return hiddenLabels.map((l) => `no trigger for folded ${l}`);
-  }
-  await trigger.click();
-  const menuLabels = await page
-    .locator(".ui-menu-floating .ui-menu-item")
-    .evaluateAll((nodes) =>
-      nodes.map(
-        (n) =>
-          n.querySelector(".ui-menu-text")?.textContent?.trim() ||
-          n.textContent?.trim() ||
-          "",
-      ),
+    const trigger = header.querySelector<HTMLElement>(
+      ".ui-panel-shell-overflow .ui-menu-trigger",
     );
-  await page.keyboard.press("Escape");
-  const missing: string[] = [];
-  for (const label of hiddenLabels) {
+    const triggerVisible = Boolean(
+      trigger &&
+      !trigger.hidden &&
+      !trigger.closest("[hidden]") &&
+      trigger.getBoundingClientRect().width > 0.5 &&
+      trigger.getBoundingClientRect().height > 0.5,
+    );
+    return { hiddenLabels: labels, triggerVisible };
+  });
+  const problems: string[] = [];
+  let menuLabels: string[] = [];
+  if (state.triggerVisible) {
+    const trigger = page.locator(".ui-panel-shell-overflow .ui-menu-trigger");
+    await trigger.click();
+    const menu = page.locator(".ui-menu-floating");
+    if ((await menu.count()) === 0) {
+      problems.push("visible trigger opens no menu");
+    } else {
+      menuLabels = await menu
+        .locator(".ui-menu-item")
+        .evaluateAll((nodes) =>
+          nodes.map(
+            (n) =>
+              n.querySelector(".ui-menu-text")?.textContent?.trim() ||
+              n.textContent?.trim() ||
+              "",
+          ),
+        );
+      if (menuLabels.length === 0)
+        problems.push("visible trigger opens empty menu");
+      await page.keyboard.press("Escape");
+    }
+  }
+  for (const label of state.hiddenLabels) {
     const match = menuLabels.some(
       (m) =>
         m === label ||
@@ -196,9 +231,9 @@ async function checkReachability(page: Page): Promise<string[]> {
         label.includes(m) ||
         (m === "Reset zoom to 100%" && label.startsWith("Reset zoom")),
     );
-    if (!match) missing.push(`folded ${label} not in ⋯`);
+    if (!match) problems.push(`folded ${label} not in ⋯`);
   }
-  return missing;
+  return problems;
 }
 
 async function assertSurfaceGeometry(
@@ -497,6 +532,9 @@ test.describe("Panel overflow geometry matrix @geometry", () => {
         height,
       );
     }
+    await expect(
+      page.getByRole("button", { name: "Fit to window" }),
+    ).toBeVisible();
   });
 
   test("CLI diagram viewer header across widths", async ({ page }) => {
@@ -624,7 +662,7 @@ test.describe("Panel overflow geometry matrix @geometry", () => {
       height = await assertSurfaceGeometry(
         page,
         width,
-        { expectOverflowTrigger: true },
+        { expectOverflowTrigger: false },
         height,
       );
     }
@@ -656,6 +694,245 @@ test.describe("Panel overflow geometry matrix @geometry", () => {
         height,
       );
     }
+  });
+
+  test("compacted search inputs keep their surface widths", async ({
+    page,
+  }) => {
+    await openPage(page, "/html-outline.html");
+    await page.waitForFunction(() =>
+      (
+        window as unknown as { __posted?: Array<{ type: string }> }
+      ).__posted?.some((m) => m.type === "htmlOutlineReady"),
+    );
+    const deck = fs.readFileSync(
+      path.resolve(__dirname, "../fixtures/html-outline-deck.html"),
+      "utf8",
+    );
+    const parsed = parseHtmlOutline(deck);
+    await page.evaluate(
+      ({ outline, previewHtml }) => {
+        window.dispatchEvent(
+          new MessageEvent("message", {
+            data: {
+              type: "htmlOutlineLoad",
+              version: 1,
+              fileName: "deck.html",
+              outline,
+              previewHtml,
+              prefs: {
+                editOnSlide: true,
+                showEditableHints: true,
+                showOutline: true,
+              },
+            },
+          }),
+        );
+      },
+      {
+        outline: parsed.outline,
+        previewHtml: buildPreviewDocument(deck, parsed, { nonce: "n" }),
+      },
+    );
+    await expect(page.locator(".ho-count")).toContainText("fields", {
+      timeout: 10_000,
+    });
+    await page.setViewportSize({ width: 280, height: 800 });
+    await waitForPlan(page);
+    const filter = await page.locator(".ho-filter").evaluate((el) => ({
+      compact: Boolean(
+        el
+          .closest("[data-overflow-item]")
+          ?.classList.contains("ui-overflow-compacted"),
+      ),
+      width: el.getBoundingClientRect().width,
+    }));
+    expect(filter.compact).toBe(true);
+    expect(filter.width).toBeGreaterThanOrEqual(90);
+    expect(filter.width).toBeLessThanOrEqual(110);
+
+    await page.goto(`file://${path.join(HARNESS, "graph-harness.html")}`);
+    await expect(page.locator("#statusLine")).toHaveText("2 nodes · 1 link", {
+      timeout: 15_000,
+    });
+    await page.setViewportSize({ width: 280, height: 800 });
+    await waitForPlan(page);
+    const search = await page.locator(".graph-find-input").evaluate((el) => ({
+      compact: Boolean(
+        el
+          .closest("[data-overflow-item]")
+          ?.classList.contains("ui-overflow-compacted"),
+      ),
+      width: el.getBoundingClientRect().width,
+    }));
+    expect(search.compact).toBe(true);
+    expect(search.width).toBeGreaterThanOrEqual(110);
+    expect(search.width).toBeLessThanOrEqual(140);
+  });
+
+  test("300px threshold keeps no empty slots and no clipped trigger", async ({
+    page,
+  }) => {
+    await openPage(page, "/pdf-panel.html", () => {
+      (
+        window as unknown as { FLOW_PDF_INIT: Record<string, unknown> }
+      ).FLOW_PDF_INIT = {
+        workerSrc: "pdfjs/pdf.worker.min.mjs",
+        cMapUrl: "pdfjs/cmaps/",
+        standardFontDataUrl: "pdfjs/standard_fonts/",
+        wasmUrl: "pdfjs/wasm/",
+        title: "Quarterly-Website-Redesign-Launch-Checklist-Final-Review.pdf",
+        theme: "light",
+      };
+    });
+    await sendPdf(page);
+    await assertSurfaceGeometry(
+      page,
+      300,
+      { pageInput: true, expectOverflowTrigger: true },
+      undefined,
+    );
+  });
+
+  test("essential text inputs stay visible and focusable at 240px", async ({
+    page,
+  }) => {
+    // PDF page input
+    await openPage(page, "/pdf-panel.html", () => {
+      (
+        window as unknown as { FLOW_PDF_INIT: Record<string, unknown> }
+      ).FLOW_PDF_INIT = {
+        workerSrc: "pdfjs/pdf.worker.min.mjs",
+        cMapUrl: "pdfjs/cmaps/",
+        standardFontDataUrl: "pdfjs/standard_fonts/",
+        wasmUrl: "pdfjs/wasm/",
+        title: "Quarterly-Website-Redesign-Launch-Checklist-Final-Review.pdf",
+        theme: "light",
+      };
+    });
+    await sendPdf(page);
+    await assertSurfaceGeometry(
+      page,
+      240,
+      { pageInput: true, expectOverflowTrigger: true },
+      undefined,
+    );
+    const pdfPage = page.locator(".pdf-page-input");
+    await pdfPage.focus();
+    await expect(pdfPage).toBeFocused();
+
+    // Office page input
+    await openPage(page, "/office-panel.html", () => {
+      (
+        window as unknown as { FLOW_OFFICE_INIT: Record<string, unknown> }
+      ).FLOW_OFFICE_INIT = {
+        docxWasmUrl: "ooxml/docx_parser_bg.wasm",
+        pptxWasmUrl: "ooxml/pptx_parser_bg.wasm",
+        title: LONG_DOCX,
+        theme: "light",
+      };
+    });
+    await page.waitForFunction(() =>
+      (
+        window as unknown as { __posted?: Array<{ type: string }> }
+      ).__posted?.some((m) => m.type === "officePanelReady"),
+    );
+    const docxBytes = Array.from(
+      fs.readFileSync(
+        path.join(__dirname, "..", "e2e", "fixtures", "report.docx"),
+      ),
+    );
+    await page.evaluate(
+      ({ data, fileName }) => {
+        window.dispatchEvent(
+          new MessageEvent("message", {
+            data: {
+              type: "officePanelLoad",
+              bytes: Uint8Array.from(data),
+              fileName,
+              fileType: "docx",
+            },
+          }),
+        );
+      },
+      { data: docxBytes, fileName: LONG_DOCX },
+    );
+    await expect(page.locator(".office-page-count")).toHaveText("/ 2", {
+      timeout: 20_000,
+    });
+    await assertSurfaceGeometry(
+      page,
+      240,
+      { pageInput: true, expectOverflowTrigger: true },
+      undefined,
+    );
+    const officePage = page.locator(".office-page-input");
+    await officePage.focus();
+    await expect(officePage).toBeFocused();
+
+    // Graph search
+    await page.goto(`file://${path.join(HARNESS, "graph-harness.html")}`);
+    await expect(page.locator("#statusLine")).toHaveText("2 nodes · 1 link", {
+      timeout: 15_000,
+    });
+    await assertSurfaceGeometry(
+      page,
+      240,
+      { expectOverflowTrigger: true },
+      undefined,
+    );
+    const graphSearch = page.locator("#graphFindInput");
+    await graphSearch.focus();
+    await expect(graphSearch).toBeFocused();
+
+    // HTML outline filter
+    await openPage(page, "/html-outline.html");
+    await page.waitForFunction(() =>
+      (
+        window as unknown as { __posted?: Array<{ type: string }> }
+      ).__posted?.some((m) => m.type === "htmlOutlineReady"),
+    );
+    const deck = fs.readFileSync(
+      path.resolve(__dirname, "../fixtures/html-outline-deck.html"),
+      "utf8",
+    );
+    const parsed = parseHtmlOutline(deck);
+    await page.evaluate(
+      ({ outline, previewHtml }) => {
+        window.dispatchEvent(
+          new MessageEvent("message", {
+            data: {
+              type: "htmlOutlineLoad",
+              version: 1,
+              fileName: "deck.html",
+              outline,
+              previewHtml,
+              prefs: {
+                editOnSlide: true,
+                showEditableHints: true,
+                showOutline: true,
+              },
+            },
+          }),
+        );
+      },
+      {
+        outline: parsed.outline,
+        previewHtml: buildPreviewDocument(deck, parsed, { nonce: "n" }),
+      },
+    );
+    await expect(page.locator(".ho-count")).toContainText("fields", {
+      timeout: 10_000,
+    });
+    await assertSurfaceGeometry(
+      page,
+      240,
+      { expectOverflowTrigger: true },
+      undefined,
+    );
+    const filter = page.locator(".ho-filter");
+    await filter.focus();
+    await expect(filter).toBeFocused();
   });
 
   test("focus moves to ⋯ when the focused action folds and Escape returns it", async ({
@@ -776,7 +1053,7 @@ const SCREENSHOT_DIR = path.resolve(
 const SCREENSHOT_WIDTHS = [320, 480, 720, 1280] as const;
 
 test.describe("Panel overflow evidence screenshots @screenshots", () => {
-  test("PDF, DOCX and PPTX long-path headers at 320/480/720/1280", async ({
+  test("PDF, DOCX, PPTX and XLSX long-path headers at 320/480/720/1280", async ({
     page,
   }) => {
     fs.mkdirSync(SCREENSHOT_DIR, { recursive: true });
@@ -912,6 +1189,37 @@ test.describe("Panel overflow evidence screenshots @screenshots", () => {
       );
       await page.screenshot({
         path: path.join(SCREENSHOT_DIR, `pptx-${width}.png`),
+        animations: "disabled",
+      });
+    }
+
+    // XLSX Flow header (vendor IronCalc toolbar inside the canvas)
+    await openPage(page, "/spreadsheet.html", () => {
+      (
+        window as unknown as { FLOW_SHEET_INIT: Record<string, unknown> }
+      ).FLOW_SHEET_INIT = {
+        csv: "Name,Q1,Q2,Total\nSales,100,200,\nCosts,40,80,",
+        meta: null,
+        requestId: "screenshots",
+        standalone: false,
+        title:
+          "Quarterly Website Redesign Launch Checklist Final Review — Quarterly-Website-Redesign-Launch-Checklist-Final-Review.xlsx",
+        theme: "light",
+      };
+    });
+    await page.waitForSelector("#ironcalc-root button", { timeout: 20_000 });
+    for (const width of SCREENSHOT_WIDTHS) {
+      await assertSurfaceGeometry(
+        page,
+        width,
+        {
+          expectOverflowTrigger: true,
+          commitLabels: ["Apply to note"],
+        },
+        undefined,
+      );
+      await page.screenshot({
+        path: path.join(SCREENSHOT_DIR, `xlsx-${width}.png`),
         animations: "disabled",
       });
     }

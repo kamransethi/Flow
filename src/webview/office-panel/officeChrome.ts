@@ -186,6 +186,7 @@ export function buildOfficeChrome(
         menuGroup: "Page",
         label: () => pageInput.getAttribute("aria-label") ?? "Page number",
         rank: 50,
+        neverFold: true,
         onSelect: () => pageInput.focus(),
       },
       {

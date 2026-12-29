@@ -36,6 +36,8 @@ export interface TieredPlanItem {
   labelRank?: number;
   /** Members of one unit fold and compact together. */
   unit?: string;
+  /** Essential input-bearing units stay visible at every floor (no fold). */
+  neverFold?: boolean;
 }
 
 export interface TieredPlanMetrics {
@@ -154,13 +156,20 @@ export function overflowSteps(items: readonly TieredPlanItem[]): Step[] {
     (item, index) => (item.labelRank ?? 0) * 1000 + index,
   ).map((e): Step => ({ kind: "label", ids: e.ids }));
 
+  const frozenUnits = new Set(
+    items
+      .filter((item) => item.neverFold && item.unit)
+      .map((item) => item.unit as string),
+  );
   const foldEntities = (tiers: readonly Exclude<OverflowTier, "commit">[]) =>
     items
       .map((item, index) => ({ item, index }))
       .filter(
         (e) =>
           e.item.tier !== "commit" &&
-          tiers.includes(e.item.tier as Exclude<OverflowTier, "commit">),
+          tiers.includes(e.item.tier as Exclude<OverflowTier, "commit">) &&
+          !e.item.neverFold &&
+          !(e.item.unit && frozenUnits.has(e.item.unit)),
       )
       .reduce<
         Array<{ key: string; ids: string[]; tier: number; order: number }>

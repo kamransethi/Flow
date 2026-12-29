@@ -44,7 +44,7 @@ describe("panel overflow architecture (ADR 0042)", () => {
       .filter((file) => !WAVE_2_ALLOWLIST.has(rel(file)))
       .filter((file) => {
         const source = fs.readFileSync(file, "utf8");
-        return !/\bitems\b/.test(source);
+        return !/\bitems\s*[=:]/.test(source);
       })
       .map(rel);
     expect(missing).toEqual([]);

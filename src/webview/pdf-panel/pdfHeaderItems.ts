@@ -49,6 +49,7 @@ export function pdfHeaderItems(el: PdfHeaderElements): PanelShellDomItem[] {
       menuGroup: "Page",
       label: "Page number",
       rank: 50,
+      neverFold: true,
       onSelect: () => el.pageInput.focus(),
     },
     {
