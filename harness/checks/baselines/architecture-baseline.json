@@ -114,7 +114,7 @@
   "eslint:max-lines": {
     "src/editor/handlers/fileHandlers.ts": 1029,
     "src/editor/handlers/imageHandlers.ts": 1044,
-    "src/shared/editorCommandMeta.ts": 1373,
+    "src/shared/editorCommandMeta.ts": 1330,
     "src/shared/messageTypes.ts": 1214,
     "src/webview/chrome/settings/SettingsPageRenderer.tsx": 817,
     "src/webview/editor.ts": 1380,

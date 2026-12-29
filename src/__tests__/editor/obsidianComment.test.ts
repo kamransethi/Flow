@@ -1,9 +1,14 @@
 /** @jest-environment jsdom */
-import type { JSONContent } from "@tiptap/core";
+import { Editor, type JSONContent } from "@tiptap/core";
+import StarterKit from "@tiptap/starter-kit";
 import { productionMarkdownPipeline } from "../helpers/productionSchema";
 import { makeSyncEditor } from "../helpers/syncSaveEditor";
 import { getEditorMarkdownForSync } from "../../webview/utils/markdownSerialization";
 import { parseObsidianComments } from "../../shared/reviewComments";
+import {
+  ObsidianCommentBlock,
+  ObsidianCommentInline,
+} from "../../webview/extensions/obsidianComment";
 
 const { markdown } = productionMarkdownPipeline();
 
@@ -126,5 +131,98 @@ describe("Obsidian comment nodes (spec 203)", () => {
     const found: Array<{ type: string; text: string }> = [];
     collect(doc, found);
     expect(found).toEqual([]);
+  });
+});
+
+describe("Obsidian comment node views (spec 250)", () => {
+  function mount(raw: string): {
+    inline: HTMLElement | null;
+    block: HTMLElement | null;
+    destroy: () => void;
+  } {
+    const element = document.body.appendChild(document.createElement("div"));
+    const editor = new Editor({
+      element,
+      extensions: [StarterKit, ObsidianCommentInline, ObsidianCommentBlock],
+      content: {
+        type: "doc",
+        content: [
+          {
+            type: "paragraph",
+            content: [
+              { type: "text", text: "Inline " },
+              {
+                type: "obsidianCommentInline",
+                content: [{ type: "text", text: raw }],
+              },
+            ],
+          },
+          {
+            type: "obsidianCommentBlock",
+            content: [{ type: "text", text: raw }],
+          },
+        ],
+      },
+    });
+    return {
+      inline: element.querySelector<HTMLElement>(
+        '[data-obsidian-comment="inline"]',
+      ),
+      block: element.querySelector<HTMLElement>(
+        '[data-obsidian-comment="block"]',
+      ),
+      destroy: () => {
+        editor.destroy();
+        element.remove();
+      },
+    };
+  }
+
+  it("renders inline author and comment text without literal %%", () => {
+    const view = mount("%% Dana Scully: Confirm the date. %%");
+    try {
+      const inline = view.inline!;
+      const author = inline.querySelector<HTMLElement>(
+        ".obsidian-comment-author",
+      )!;
+      const text = inline.querySelector<HTMLElement>(".obsidian-comment-text")!;
+      const raw = inline.querySelector<HTMLElement>(".obsidian-comment-raw")!;
+      expect(author.textContent).toBe("Dana Scully");
+      expect(author.hidden).toBe(false);
+      expect(text.textContent).toBe("Confirm the date.");
+      expect(author.textContent).not.toBe(text.textContent);
+      expect(raw.textContent).toBe("%% Dana Scully: Confirm the date. %%");
+      expect(raw.hidden).toBe(true);
+      expect(inline.getAttribute("aria-label")).toBe(
+        "Dana Scully: Confirm the date.",
+      );
+      expect(inline.title).toBe("Dana Scully: Confirm the date.");
+    } finally {
+      view.destroy();
+    }
+  });
+
+  it("shows a plain authorless comment's text without a fake author", () => {
+    const view = mount("%% check this later %%");
+    try {
+      const inline = view.inline!;
+      const author = inline.querySelector<HTMLElement>(
+        ".obsidian-comment-author",
+      )!;
+      const text = inline.querySelector<HTMLElement>(".obsidian-comment-text")!;
+      expect(author.hidden).toBe(true);
+      expect(author.textContent).toBe("");
+      expect(text.textContent).toBe("check this later");
+      expect(inline.getAttribute("aria-label")).toBe("check this later");
+      const block = view.block!;
+      expect(
+        block.querySelector<HTMLElement>(".obsidian-comment-avatar")!.hidden,
+      ).toBe(true);
+      expect(
+        block.querySelector<HTMLElement>(".obsidian-comment-text")!.textContent,
+      ).toBe("check this later");
+    } finally {
+      view.destroy();
+    }
   });
 });

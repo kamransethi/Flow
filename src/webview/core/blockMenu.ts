@@ -20,7 +20,6 @@ import {
   formatShortcut,
   getEditorCommand,
   runEditorCommand,
-  startCommandChain,
   type EditorCommandArgs,
   type EditorCommandId,
   type EditorCommandMeta,
@@ -67,26 +66,15 @@ export interface BlockMenuHandle {
 }
 
 /**
- * Commands that open their own dialog or picker on the current selection and
- * ignore `args.range`; the slash text is removed first so it does not remain.
+ * Runs a catalogue command. Slash trigger consumption is owned by
+ * runEditorCommand (spec 250); only `slashRange: "self"` commands receive
+ * the range to validate first and delete it themselves.
  */
-const IGNORES_RANGE: ReadonlySet<EditorCommandId> = new Set([
-  "link.edit",
-  "emoji.insert",
-  "panels.openDialog",
-]);
-
-/** Runs a catalogue command, removing the slash text the command may ignore. */
 export function runBlockMenuCommand(
   editor: Editor,
   id: EditorCommandId,
   args: EditorCommandArgs = {},
 ): void {
-  if (args.range && IGNORES_RANGE.has(id)) {
-    startCommandChain(editor, args).run();
-    runEditorCommand(id, editor);
-    return;
-  }
   runEditorCommand(id, editor, args);
 }
 

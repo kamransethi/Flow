@@ -30,6 +30,7 @@
 
 const fs = require("fs");
 const path = require("path");
+const { spawnSync } = require("child_process");
 const { isNonPathMockup, splitSections } = require("../lib/specs");
 
 const ALLOWED = ["Draft", "In progress", "In validation", "Implemented", "Superseded"];
@@ -44,6 +45,19 @@ const TEXT_FILE = /\.(md|markdown|json|txt|ya?ml)$/i;
 const UNDERSTANDING_BASELINE = "harness/checks/baselines/spec-understanding-baseline.json";
 const BASELINE_ENTRY = /^specs\/\d{3}-[a-z0-9][a-z0-9-]*$/;
 const PLACEHOLDER_VALUES = new Set(["none", "n a", "na", "todo", "tbd", "tba", "unknown", "placeholder"]);
+/** Specs created after this date must dogfood the validation-loop rules. */
+const NEW_RULES_CUTOFF = "2026-12-29";
+const ESCAPED_DEFECTS = "harness/state/escaped-defects.json";
+const DEFECT_CLASSIFICATIONS = new Set([
+  "spec-gap",
+  "seam-untested",
+  "fixture-scale",
+  "default-state",
+  "visual-judgement",
+]);
+const SURFACES_EXEMPT = /^none\s*\(\s*internal\s*[,:][^)]+\)/i;
+const NO_UI_VISUAL_EXEMPT = /^none\s*\(\s*no ui\s*,[^)]+\)/i;
+const DEFAULT_OFF_RE = /\b(?:off by default|default[- ]off|disabled by default|opt-in|behind (?:a |the )?flag|flag[- ]gated)\b/i;
 
 /** The status value of a spec, or null when it has no status line. */
 function readStatus(text) {
@@ -76,6 +90,42 @@ function readMockup(text) {
 function readWorkflow(text) {
   const m = /^\*\*Workflow(?:\*\*:|:\*\*)\s*(.+)$/m.exec(text);
   return m ? m[1].trim().split(/\s+/)[0] : null;
+}
+
+function readMetaLine(text, label) {
+  const escaped = label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const m = new RegExp(
+    `^\\*\\*${escaped}(?:\\*\\*:|:\\*\\*)\\s*(.+)$`,
+    "m",
+  ).exec(text);
+  return m ? m[1].trim() : null;
+}
+
+function readCreated(text) {
+  const value = readMetaLine(text, "Created");
+  return value && /^\d{4}-\d{2}-\d{2}/.test(value) ? value.slice(0, 10) : null;
+}
+
+function isTrackedFile(root, rel) {
+  const abs = path.join(root, rel);
+  if (!fs.existsSync(abs) || !fs.statSync(abs).isFile()) return false;
+  if (!fs.existsSync(path.join(root, ".git"))) return true;
+  const result = spawnSync(
+    "git",
+    ["-C", root, "ls-files", "--error-unmatch", "--", rel],
+    { stdio: "ignore" },
+  );
+  return result.status === 0;
+}
+
+function isPlaceholder(value) {
+  const normalized = String(value ?? "")
+    .trim()
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}\s]/gu, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  return !normalized || PLACEHOLDER_VALUES.has(normalized);
 }
 
 /** Spec metadata lines only count outside fenced code blocks. */
@@ -294,6 +344,143 @@ function lintSpecKit(root, dirRel, specText, status, problems) {
   }
 }
 
+function lintNewSpecRules(root, dirRel, specRel, metaText, problems) {
+  const created = readCreated(metaText);
+  if (!created || created <= NEW_RULES_CUTOFF) return;
+  const surfaces = readMetaLine(metaText, "Surfaces");
+  if (!surfaces) {
+    problems.push(
+      `${specRel} is created after ${NEW_RULES_CUTOFF} and needs a **Surfaces**: line (or "none (internal, why)")`,
+    );
+  } else if (!SURFACES_EXEMPT.test(surfaces)) {
+    const acceptance = (splitSections(metaText).get("acceptance criteria") || []).join("\n");
+    const journey = acceptance
+      .split(/\n(?=\s*[-*]\s+\*\*AC-\d+)/)
+      .some((block) => /\bjourney\b/i.test(block));
+    if (!journey) {
+      problems.push(
+        `${specRel} is user-facing and needs at least one Journey AC (e.g. "AC-001 (Journey, FR-001)")`,
+      );
+    }
+    const visual = readMetaLine(metaText, "Visual evidence");
+    const noUiVisual = Boolean(visual && NO_UI_VISUAL_EXEMPT.test(visual));
+    if (!visual) {
+      problems.push(
+        `${specRel} is user-facing and needs a **Visual evidence**: line naming a tracked screenshot under specs/ (or "none (no UI, why)")`,
+      );
+    } else if (!noUiVisual) {
+      const paths = visual.match(/specs\/[^\s`),]+\.(?:png|jpe?g|webp)/gi) || [];
+      if (paths.length === 0) {
+        problems.push(
+          `${specRel} **Visual evidence** must name a tracked PNG/JPG/WebP under specs/ or "none (no UI, why)"`,
+        );
+      }
+      for (const rel of paths) {
+        if (!isTrackedFile(root, rel)) {
+          problems.push(
+            `${specRel} **Visual evidence** path is missing or untracked: ${rel}`,
+          );
+        }
+      }
+    }
+    if (!noUiVisual) {
+      const distinct = readMetaLine(metaText, "Distinct from");
+      const distinctProse = /\bdistinct from\b[^\n]+\bby\b/i.test(metaText);
+      if (!distinct && !distinctProse) {
+        problems.push(
+          `${specRel} is user-facing and needs a "Distinct from X by Y" line`,
+        );
+      } else if (distinct && !/\bby\s+\S/i.test(distinct)) {
+        problems.push(
+          `${specRel} **Distinct from** must say how it differs ("... by ...")`,
+        );
+      }
+    }
+  }
+  const defaultState = readMetaLine(metaText, "Default state");
+  if (!defaultState || isPlaceholder(defaultState)) {
+    problems.push(
+      `${specRel} is created after ${NEW_RULES_CUTOFF} and needs a **Default state**: line`,
+    );
+  } else if (DEFAULT_OFF_RE.test(defaultState)) {
+    const ownerDecision = readMetaLine(metaText, "Owner decision");
+    const handTest = readMetaLine(metaText, "Hand-test");
+    if (!ownerDecision || isPlaceholder(ownerDecision)) {
+      problems.push(
+        `${specRel} ships default-off and needs a recorded **Owner decision**: line`,
+      );
+    }
+    if (!handTest || isPlaceholder(handTest) || !/flow\.[\w.-]+/i.test(handTest)) {
+      problems.push(
+        `${specRel} ships default-off and needs **Hand-test**: instructions naming the flow.* flag`,
+      );
+    }
+  }
+}
+
+function lintEscapedDefects(root, problems, rel, abs) {
+  let data;
+  try {
+    data = JSON.parse(fs.readFileSync(abs, "utf8"));
+  } catch (err) {
+    problems.push(`${rel} is not valid JSON: ${err.message}`);
+    return;
+  }
+  if (!data || !Array.isArray(data.defects)) {
+    problems.push(`${rel} must be an object with a "defects" array`);
+    return;
+  }
+  const ids = new Set();
+  data.defects.forEach((entry, index) => {
+    const where = `${rel} defects[${index}]`;
+    if (!entry || typeof entry !== "object") {
+      problems.push(`${where} must be an object`);
+      return;
+    }
+    if (typeof entry.id !== "string" || !entry.id.trim()) {
+      problems.push(`${where} needs a non-empty id`);
+    } else if (ids.has(entry.id)) {
+      problems.push(`${where} duplicates id ${entry.id}`);
+    } else {
+      ids.add(entry.id);
+    }
+    if (!DEFECT_CLASSIFICATIONS.has(entry.classification)) {
+      problems.push(
+        `${where} classification must be one of: ${[...DEFECT_CLASSIFICATIONS].join(", ")}`,
+      );
+    }
+    for (const field of ["summary", "spec", "fixLane"]) {
+      if (typeof entry[field] !== "string" || !entry[field].trim()) {
+        problems.push(`${where} needs a non-empty ${field}`);
+      }
+    }
+    if (typeof entry.spec === "string" && entry.spec.trim()) {
+      if (!isTrackedFile(root, entry.spec)) {
+        problems.push(`${where} linked spec path does not exist: ${entry.spec}`);
+      }
+    }
+    const tests = Array.isArray(entry.regressionTests)
+      ? entry.regressionTests
+      : [];
+    for (const testPath of tests) {
+      if (typeof testPath !== "string" || !isTrackedFile(root, testPath)) {
+        problems.push(`${where} linked regression test does not exist: ${testPath}`);
+      }
+    }
+    if (entry.status === "covered") {
+      if (tests.length === 0) {
+        problems.push(`${where} is covered but lists no regressionTests`);
+      }
+    } else if (entry.status === "test-pending") {
+      if (typeof entry.pendingReason !== "string" || !entry.pendingReason.trim()) {
+        problems.push(`${where} is test-pending but has no pendingReason`);
+      }
+    } else {
+      problems.push(`${where} status must be "covered" or "test-pending"`);
+    }
+  });
+}
+
 function lintSpecs(root) {
   const specsDir = path.join(root, "specs");
   if (!fs.existsSync(specsDir)) return { checked: 0, problems: [] };
@@ -324,6 +511,10 @@ function lintSpecs(root) {
     checked++;
     const specText = fs.readFileSync(path.join(root, specRel), "utf8");
     const metaText = stripFenced(specText);
+    const created = readCreated(metaText);
+    if (!created) {
+      problems.push(`${specRel} needs a **Created**: YYYY-MM-DD line`);
+    }
     const status = readStatus(metaText);
     const msg = checkStatus(status);
     if (msg) problems.push(`${specRel} ${msg}`);
@@ -366,6 +557,13 @@ function lintSpecs(root) {
         problems.push(`${specRel} is mockup-frames but has no "## Frame requirements" section`);
       }
     }
+    lintNewSpecRules(root, dirRel, specRel, metaText, problems);
+  }
+  const escapedAbs = path.join(root, ESCAPED_DEFECTS);
+  if (fs.existsSync(escapedAbs)) {
+    lintEscapedDefects(root, problems, ESCAPED_DEFECTS, escapedAbs);
+  } else if (fs.existsSync(path.join(root, ".git"))) {
+    problems.push(`${ESCAPED_DEFECTS} is missing`);
   }
   for (const entry of baseline.entries) {
     const info = seen.get(entry);
@@ -402,4 +600,15 @@ function main() {
 
 if (require.main === module) main();
 
-module.exports = { lintSpecs, checkStatus, readStatus, readMockup, readWorkflow, ALLOWED, WORKFLOWS };
+module.exports = {
+  lintSpecs,
+  checkStatus,
+  readStatus,
+  readMockup,
+  readWorkflow,
+  readCreated,
+  lintEscapedDefects,
+  ALLOWED,
+  WORKFLOWS,
+  NEW_RULES_CUTOFF,
+};

@@ -25,6 +25,13 @@
 - Markdown notes load Mermaid only when a note uses it, reuse cached editor assets instead of downloading them again on every tab, and release hidden editor tabs from memory while restoring scroll, selection, unsaved changes and undo/redo history when you return. Plain notes now load about 5.5 MB less JavaScript.
 - The Get started walkthrough is rewritten in plain English and matched to the current editor, Flow Home, knowledge-graph and AI settings labels.
 
+### Fixed
+
+- Review comments now save the first author entered in the composer to `flow.review.commentAuthor` (Global) and prefill later composers; editing another comment or typing a different author never overwrites it, and a failed save shows a status notice while the comment still inserts.
+- Review comments render as a warm highlight card (dashed amber border, comment icon, initials chip, foreground text) and an inline highlight pill with icon + author + comment text (long text truncated with an ellipsis, full text in the tooltip and accessible name), with no 3px alert bar or literal `%%` decorations, distinct from NOTE and WARNING alerts in light and dark themes; presentation/print still hide them.
+- The slash menu consumes its `/query` trigger through the dispatcher for every slash command (confirm and cancel, including `/comme` -> Add review comment), with explicit self-consumption only for commands that validate or capture an anchor first; validation rejection keeps the text and notifies.
+- Validation feedback loop: `lint:specs` now requires `Surfaces`, a Journey AC, visual evidence/distinct-from and a default-state declaration for specs created after 2026-12-29 (existing specs grandfathered); escaped hand-test defects are logged in `harness/state/escaped-defects.json` with classifications and checked linked test paths.
+
 ---
 
 ## [2026.12.2701](https://github.com/kamransethi/Flow/compare/v2026.12.2401...v2026.12.2701) — 2026-12-27

@@ -27,7 +27,19 @@
     "vscode": "^1.95.0"
   },
   "activationEvents": [
-    "onLanguage:markdown"
+    "onLanguage:markdown",
+    "onCustomEditor:flow.editor",
+    "onCustomEditor:flow.bpmn",
+    "onCustomEditor:flow.dmn",
+    "onCustomEditor:flow.form",
+    "onCustomEditor:flow.ofk",
+    "onCustomEditor:flow.spreadsheet",
+    "onCustomEditor:flow.pdf",
+    "onCustomEditor:flow.office",
+    "onCustomEditor:flow.htmlOutline",
+    "onCustomEditor:flow.drawing",
+    "onCustomEditor:flow.cliDiagram",
+    "onCustomEditor:flow.openflowCanvas"
   ],
   "categories": [
     "Programming Languages",
@@ -1555,6 +1567,21 @@
         "category": "%category.flow%"
       },
       {
+        "command": "flow.editor.d2.insert",
+        "title": "%command.editor.d2.insert.title%",
+        "category": "%category.flow%"
+      },
+      {
+        "command": "flow.editor.dot.insert",
+        "title": "%command.editor.dot.insert.title%",
+        "category": "%category.flow%"
+      },
+      {
+        "command": "flow.editor.drawio.insert",
+        "title": "%command.editor.drawio.insert.title%",
+        "category": "%category.flow%"
+      },
+      {
         "command": "flow.editor.bpmn.insert",
         "title": "%command.editor.bpmn.insert.title%",
         "category": "%category.flow%"
@@ -1692,6 +1719,11 @@
       {
         "command": "flow.editor.export.pdf",
         "title": "%command.editor.export.pdf.title%",
+        "category": "%category.flow%"
+      },
+      {
+        "command": "flow.editor.ofk.canvas",
+        "title": "%command.editor.ofk.canvas.title%",
         "category": "%category.flow%"
       },
       {
@@ -2133,6 +2165,18 @@
           "when": "activeCustomEditorId == flow.editor"
         },
         {
+          "command": "flow.editor.d2.insert",
+          "when": "activeCustomEditorId == flow.editor"
+        },
+        {
+          "command": "flow.editor.dot.insert",
+          "when": "activeCustomEditorId == flow.editor"
+        },
+        {
+          "command": "flow.editor.drawio.insert",
+          "when": "activeCustomEditorId == flow.editor"
+        },
+        {
           "command": "flow.editor.bpmn.insert",
           "when": "activeCustomEditorId == flow.editor"
         },
@@ -2242,6 +2286,10 @@
         },
         {
           "command": "flow.editor.export.pdf",
+          "when": "activeCustomEditorId == flow.editor"
+        },
+        {
+          "command": "flow.editor.ofk.canvas",
           "when": "activeCustomEditorId == flow.editor"
         },
         {
@@ -2385,7 +2433,7 @@
         "flow.review.commentAuthor": {
           "type": "string",
           "default": "",
-          "markdownDescription": "**Review comment author**: name written in new review comments (`%% Name: comment %%`). When empty, the composer asks for an author."
+          "markdownDescription": "**Review comment author**: name written in new review comments (`%% Name: comment %%`). When empty, the composer asks once and saves your answer here."
         },
         "flow.markdown.collapseSoftLineBreaks": {
           "type": "boolean",
@@ -2821,12 +2869,15 @@
     "prepackage:release": "node scripts/clean-vsix-artifacts.js",
     "vscode:prepublish": "npm run build:release:no-test",
     "build:debug": "concurrently \"npm run build:extension:debug\" \"npm run build:webview:debug\" \"npm run build:side-bundles\" \"npm run build:ofk-canvas\" \"npm run build:cli\" && npm run vendor:copy",
-    "build:release": "npm run build:extension:release && npm run build:webview:release && npm run build:side-bundles && npm run build:ofk-canvas && npm run build:cli:release && npm run vendor:copy && npm run test:roundtrip && npm run verify-build",
-    "build:release:no-test": "npm run build:extension:release && npm run build:webview:release && npm run build:side-bundles && npm run build:ofk-canvas && npm run build:cli:release && npm run vendor:copy && npm run verify-build",
+    "build:release": "npm run build:extension:release && npm run build:webview:release && npm run build:side-bundles && npm run build:ofk-canvas:release && npm run build:cli:release && npm run vendor:copy && npm run test:roundtrip && npm run verify-build:release",
+    "build:release:no-test": "npm run build:extension:release && npm run build:webview:release && npm run build:side-bundles && npm run build:ofk-canvas:release && npm run build:cli:release && npm run vendor:copy && npm run verify-build:release",
     "verify-build": "node scripts/verify-build.js",
+    "verify-build:release": "node scripts/verify-build.js --require",
     "build:extension:debug": "node scripts/build-extension.js",
     "build:extension:release": "node scripts/build-extension.js --prod --no-sourcemap",
     "build:ofk-canvas": "node scripts/build-ofk-canvas.js",
+    "build:ofk-canvas:release": "node scripts/build-ofk-canvas.js --require",
+    "fetch:ofk-canvas": "node scripts/fetch-ofk-canvas-src.js",
     "build:cli": "node scripts/build-cli.js",
     "build:cli:release": "node scripts/build-cli.js --prod --no-sourcemap",
     "vendor:copy": "node scripts/copy-plugins-to-dist.js && node scripts/copy-skills-to-dist.js",
@@ -2890,7 +2941,7 @@
     "wave:finish": "node harness/bin/wave-finish.js",
     "session:start": "node harness/bin/session-start.js",
     "precommit:fast": "npm run lint:all",
-    "gate:release": "npm run lint:all && npm run build:debug && jest --forceExit && npm run test:playwright && npm run test:e2e",
+    "gate:release": "node scripts/run-release-gate.js",
     "validate": "npm run lint:all && npm run test && npm run lint:health && npm run build:debug",
     "docs:delta": "node harness/bin/docs-delta.js",
     "eval:agent": "node harness/bin/agent-eval.js",

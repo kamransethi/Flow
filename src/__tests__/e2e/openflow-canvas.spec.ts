@@ -11,6 +11,7 @@ import { launchVSCode } from "./helpers/launch";
  */
 
 const BUNDLE = path.resolve(__dirname, "../../../dist/ofk-canvas/index.html");
+const REQUIRE_CANVAS = process.env.FLOW_REQUIRE_OFK_CANVAS === "1";
 
 async function hasRenderedCanvas(window: Page): Promise<boolean> {
   for (const frame of window.frames()) {
@@ -32,7 +33,13 @@ async function hasRenderedCanvas(window: Page): Promise<boolean> {
 }
 
 test.describe("OpenFlowKit canvas editor", () => {
-  test("opens a .openflow.json file in its own tab", async () => {
+  test("@smoke opens a .openflow.json file in its own tab", async () => {
+    if (REQUIRE_CANVAS) {
+      expect(
+        fs.existsSync(BUNDLE),
+        "FLOW_REQUIRE_OFK_CANVAS=1 requires dist/ofk-canvas/index.html",
+      ).toBe(true);
+    }
     const session = await launchVSCode("sample.md");
     try {
       await session.window

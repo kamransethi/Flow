@@ -37,6 +37,7 @@ import { plugin as localGraphPlugin } from "./localGraphHandler";
 import { plugin as loggingPlugin } from "./loggingHandler";
 import { plugin as navigationPlugin } from "./navigationViewHandler";
 import { plugin as ofkPlugin } from "./ofkHandler";
+import { plugin as openflowCanvasCreatePlugin } from "./openflowCanvasCreateHandler";
 import { plugin as pastedPathPlugin } from "./pastedPathHandler";
 import { plugin as settingsBridgePlugin } from "./settingsBridgeHandler";
 import { plugin as spellCheckPlugin } from "./spellCheckHandlers";
@@ -74,6 +75,7 @@ export const ALL_HANDLER_PLUGINS: readonly HostPlugin[] = [
   loggingPlugin,
   navigationPlugin,
   ofkPlugin,
+  openflowCanvasCreatePlugin,
   settingsBridgePlugin,
   spellCheckPlugin,
   spreadsheetPlugin,

@@ -10,6 +10,7 @@ import { Node, type JSONContent } from "@tiptap/core";
 import type { NodeViewRendererProps } from "@tiptap/core";
 import { parseObsidianComments } from "../../shared/reviewComments";
 import { runEditorCommand } from "../core/editorCommands";
+import { createIcon } from "../core/uiDomButtons";
 import type { TipTapPlugin } from "../core/tipTapPlugin";
 
 function isExactDelimiterAt(text: string, pos: number): boolean {
@@ -107,6 +108,14 @@ interface CommentNodeView {
   ignoreMutation?(): boolean;
 }
 
+function authorInitials(author: string): string {
+  const words = author.trim().split(/\s+/).filter(Boolean);
+  if (words.length === 0) return "?";
+  return (
+    words.length === 1 ? words[0].slice(0, 2) : `${words[0][0]}${words[1][0]}`
+  ).toUpperCase();
+}
+
 function createCommentNodeView(
   editor: NonNullable<NodeViewRendererProps["editor"]>,
   props: NodeViewRendererProps,
@@ -118,6 +127,13 @@ function createCommentNodeView(
   dom.setAttribute("role", "button");
   dom.tabIndex = 0;
 
+  const iconEl = document.createElement("span");
+  iconEl.className = "obsidian-comment-icon";
+  iconEl.setAttribute("aria-hidden", "true");
+  iconEl.append(createIcon("comment-discussion", 14));
+  const avatarEl = document.createElement("span");
+  avatarEl.className = "obsidian-comment-avatar";
+  avatarEl.setAttribute("aria-hidden", "true");
   const authorEl = document.createElement("span");
   authorEl.className = "obsidian-comment-author";
   const textEl = document.createElement("span");
@@ -126,8 +142,14 @@ function createCommentNodeView(
   rawEl.className = "obsidian-comment-raw";
   rawEl.hidden = true;
 
-  if (kind === "inline") dom.append(authorEl, rawEl);
-  else dom.append(authorEl, textEl, rawEl);
+  if (kind === "inline") {
+    dom.append(iconEl, authorEl, textEl, rawEl);
+  } else {
+    const headerEl = document.createElement("span");
+    headerEl.className = "obsidian-comment-header";
+    headerEl.append(iconEl, avatarEl, authorEl);
+    dom.append(headerEl, textEl, rawEl);
+  }
 
   const openEdit = (): void => {
     const pos = props.getPos();
@@ -138,12 +160,20 @@ function createCommentNodeView(
 
   const render = (raw: string): void => {
     const parsed = parseObsidianComments(raw)[0];
-    const author = parsed?.author ?? "Comment";
-    const text = parsed?.text ?? parsed?.body ?? raw;
-    authorEl.textContent = author;
-    if (kind === "block" && parsed?.author) textEl.textContent = text;
-    dom.setAttribute("aria-label", `${author}: ${text}`);
-    dom.title = `${author}: ${text}`;
+    const author = parsed?.author ?? null;
+    const text =
+      (parsed?.text ?? parsed?.body ?? raw.replace(/^%%|%%$/g, "")).trim() ||
+      "Comment";
+    authorEl.textContent = author ?? "";
+    authorEl.hidden = !author;
+    textEl.textContent = text;
+    if (kind === "block") {
+      avatarEl.textContent = author ? authorInitials(author) : "";
+      avatarEl.hidden = !author;
+    }
+    const label = author ? `${author}: ${text}` : text;
+    dom.setAttribute("aria-label", label);
+    dom.title = label;
   };
 
   render(props.node.textContent);

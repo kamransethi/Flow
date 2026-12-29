@@ -415,11 +415,42 @@ FR/AC/tasks), `mockup-frames` (frame-based mockup work with
 Lifecycle:
 
 1. **Assess, when non-trivial.** For a non-trivial or ambiguous feature, run the `flow-assess` skill (`.agents/skills/flow-assess/SKILL.md`) first: it runs the upstream GitHub Spec Kit `assess` stages (`intake → research → define → shape → decide`, generated skills under `.agents/skills/speckit-assess-*/SKILL.md`) and may use bounded DeepSeek subagents to prototype competing concepts in throwaway `tmp/assess/<slug>/<option>/` scratch. A `go` verdict hands its decision summary to step 2; `needs-clarification` and `kill` stop before a spec is written. Assessment artifacts live only under `.specify/assessments/<slug>/`.
-2. **Specify.** Run `npm run spec:new -- <name>` (or `npm run mockup:new -- <name> --html <path>` for a mockup frame/menu request). Fill `spec.md`: replace the `## Understanding` prompt with the owner's confirmed paraphrase plus goal, scope and assumptions/exclusions; record alternatives and the chosen approach under `## Approaches considered` (note why no alternative was needed for trivial work); number requirements `FR-###`, record clarifications/open questions, write testable `AC-###` criteria and link each to `FR-###`. Docs-, comment- and typo-only changes and behaviour-preserving refactors skip this.
+2. **Specify.** Run `npm run spec:new -- <name>` (or `npm run mockup:new -- <name> --html <path>` for a mockup frame/menu request). Fill `spec.md`: replace the `## Understanding` prompt with the owner's confirmed paraphrase plus goal, scope and assumptions/exclusions; record alternatives and the chosen approach under `## Approaches considered` (note why no alternative was needed for trivial work); number requirements `FR-###`, record clarifications/open questions, write testable `AC-###` criteria and link each to `FR-###`. Specs created after 2026-12-29 also fill `**Surfaces**:`, `**Default state**:`, `**Visual evidence**:` and `Distinct from X by Y` (or `**Surfaces**: none (internal, why)` for an internal change, and `**Visual evidence**: none (no UI, why)` for a non-UI user-facing change) and include a Journey AC. Docs-, comment- and typo-only changes and behaviour-preserving refactors skip this.
 3. **Plan.** Fill `plan.md` with the smallest complete approach, the test layer from [TESTING.md](TESTING.md) § Which layer verifies your change?, files/areas and risks.
 4. **Tasks.** Fill `tasks.md` with `T###` tasks referencing every `FR-###` (and `AC-###`). Keep tasks unchecked while working; set `**Status**: In progress` once implementation starts.
 5. **Implement and verify.** Check tasks only as their check passes. Mark a row `complete` only through `npm run acceptance:verify -- <file>` for mockup work. `**Status**: Implemented (YYYY-MM-DD)` requires all tasks checked and the linked checks/gate green; an `Implemented` line never lists uncommitted work or open items — put those on an `**Open items**:` line or in a follow-up spec. Use `In validation`, `Superseded` or `Draft` as appropriate.
-6. **Keep it tracked.** `lint:specs` requires a `**Workflow**` marker, rejects `tmp/` paths in tracked specs, mockup paths outside `specs/` or missing, missing `plan.md`/`tasks.md`/`checklist.md`, a missing, empty or placeholder `## Understanding` on spec-kit specs (a shrink-only baseline at `harness/checks/baselines/spec-understanding-baseline.json` exempts legacy spec paths from this rule only; new specs are never exempt, and an entry whose Understanding becomes concrete fails as stale until removed), untraceable `FR-###`/`AC-###`/task mappings for spec-kit, and unchecked tasks on `Implemented`. `lint:docs` resolves inline paths, sections, links and inline `npm run`/`node` script names across guidance, ADRs, specs and acceptance checklists. `lint:acceptance` rejects mockup metadata outside `specs/` or missing.
+6. **Keep it tracked.** `lint:specs` requires a `**Workflow**` marker, rejects `tmp/` paths in tracked specs, mockup paths outside `specs/` or missing, missing `plan.md`/`tasks.md`/`checklist.md`, a missing, empty or placeholder `## Understanding` on spec-kit specs (a shrink-only baseline at `harness/checks/baselines/spec-understanding-baseline.json` exempts legacy spec paths from this rule only; new specs are never exempt, and an entry whose Understanding becomes concrete fails as stale until removed), untraceable `FR-###`/`AC-###`/task mappings for spec-kit, unchecked tasks on `Implemented`, the dated validation-loop rules below, and `harness/state/escaped-defects.json` classifications and linked paths when that log exists. `lint:docs` resolves inline paths, sections, links and inline `npm run`/`node` script names across guidance, ADRs, specs and acceptance checklists. `lint:acceptance` rejects mockup metadata outside `specs/` or missing.
+
+### Validation feedback loop
+
+Spec-vs-fixture checks are not enough; the validation loop closes on the user's
+entry surface, default/clean and first-run empty state, real-scale data, and
+confusable neighbouring UI.
+
+- **Date mechanism.** A spec's creation date is its `**Created**: YYYY-MM-DD`
+  metadata line (required and emitted by `spec:new`; no git-history lookup, so
+  integration cannot move it). Specs created on or before 2026-12-29 are
+  grandfathered; specs created after 2026-12-29 must declare `**Surfaces**:`
+  (or `Surfaces: none (internal, why)`), at least one Journey AC (`AC-###
+  (Journey, FR-###)`), `**Default state**:`, a `**Visual evidence**:` line
+  naming an existing tracked image under `specs/` (or `none (no UI, why)` for
+  a non-UI surface), and a `Distinct from X by Y` line. Default-off flags also
+  need `**Owner decision**:` and `**Hand-test**:` instructions naming the
+  `flow.*` flag.
+- **Test contracts.** Feature behaviour is proved through the real
+  dispatcher/surface; catalogue contracts enumerate from the live registry at
+  runtime and are exercised on confirm and cancel; a hand-maintained allowlist
+  of contract-breakers is banned. See `harness/docs/TESTING.md § Validation
+  feedback loop`.
+- **Escaped-defect log.** Hand-test escapes are recorded in
+  `harness/state/escaped-defects.json` with classification `spec-gap`,
+  `seam-untested`, `fixture-scale`, `default-state` or `visual-judgement`, the
+  fixing spec/lane and the regression test path (or an honest test-pending
+  reason when the fixing lane is not in this tree). `lint:specs` checks the
+  linked paths exist.
+- **Finish report.** Lead with journey evidence, screenshot viewed, shipped
+  default state and residuals first; "gate green" alone is never done. See
+  `harness/docs/ACCEPTANCE.md § Finish report`.
 
 Historic specs whose mockup was lost before tracking use `Mockup: (not retained)` (or `(manual)` when no mockup exists). Never point a tracked spec or checklist at `tmp/`.
 

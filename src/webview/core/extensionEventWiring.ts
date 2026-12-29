@@ -44,6 +44,7 @@ export const EVENT_WIRING: Partial<
   "mermaid:edit-source": MessageType.EDIT_MERMAID_SOURCE,
   "ofk:edit-source": MessageType.EDIT_OFK_SOURCE,
   "ofk:edit-on-canvas": MessageType.OFK_EDIT_ON_CANVAS,
+  "ofk:create-canvas": MessageType.CREATE_OPENFLOW_CANVAS,
 
   // ── Image / DrawIO ───────────────────────────────────────────────────────
   "image:open-drawio": MessageType.OPEN_DRAWIO_FILE,

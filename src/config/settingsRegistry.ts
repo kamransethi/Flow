@@ -189,7 +189,7 @@ export const SETTINGS_REGISTRY: SettingRegistryEntry[] = [
     type: "string",
     default: "",
     markdownDescription:
-      "**Review comment author**: name written in new review comments (`%% Name: comment %%`). When empty, the composer asks for an author.",
+      "**Review comment author**: name written in new review comments (`%% Name: comment %%`). When empty, the composer asks once and saves your answer here.",
     uiVisible: true,
   },
   {

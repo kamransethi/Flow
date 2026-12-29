@@ -11,6 +11,12 @@
 
 const fs = require('fs');
 const path = require('path');
+const guards = require('./lib/ofkCanvasGuards');
+
+const REQUIRE_OFK_CANVAS = guards.isRequireMode(process.env, process.argv.slice(2));
+const OFK_LOCK = JSON.parse(
+  fs.readFileSync(path.join(__dirname, 'ofk-canvas', 'ofk-canvas.lock.json'), 'utf8'),
+);
 
 function assertNoProdConsoleCalls(bundleName, content) {
   // Use regexes that match standalone console.log/debug/info calls
@@ -317,6 +323,22 @@ function assertOfkAssets() {
     'dist/fonts/OFL.txt',
   ];
   console.log('📦 Checking OpenFlowKit assets');
+  const canvasCheck = guards.verifyCanvasDist({
+    root: process.cwd(),
+    lock: OFK_LOCK,
+    requireMode: REQUIRE_OFK_CANVAS,
+  });
+  if (REQUIRE_OFK_CANVAS) {
+    canvasCheck.problems.forEach((p) => console.error(`   ❌ ${p}`));
+    if (canvasCheck.problems.length > 0) {
+      console.error(
+        '   Fix: run npm run fetch:ofk-canvas if the pinned checkout is missing, then rebuild (release builds use the --require canvas build).\n',
+      );
+      return false;
+    }
+  } else {
+    canvasCheck.warnings.forEach((w) => console.warn(`   ⚠️  ${w}`));
+  }
   const missing = files.filter((f) => !fs.existsSync(path.join(process.cwd(), f)));
   if (missing.length > 0) {
     missing.forEach((f) => console.error(`   ❌ ${f} not found`));
@@ -350,7 +372,28 @@ function assertPackagedFiles() {
     console.error('   Fix: exclude them in .vscodeignore.\n');
     return false;
   }
-  console.log('   ✅ no scratch output or credentials\n');
+  const canvasCheck = guards.verifyCanvasPackagedFiles({
+    listingLines: listing.split(/\r?\n/),
+    canvasDir: path.join(process.cwd(), 'dist', 'ofk-canvas'),
+    requireMode: REQUIRE_OFK_CANVAS,
+  });
+  if (REQUIRE_OFK_CANVAS) {
+    if (canvasCheck.problems.length > 0) {
+      console.error(`   ❌ ${canvasCheck.problems.length} packaged OpenFlowKit canvas problem(s):`);
+      canvasCheck.problems.forEach((p) => console.error(`      - ${p}`));
+      console.error('   Fix: rebuild with npm run build:release and check .vscodeignore does not exclude dist/ofk-canvas.\n');
+      return false;
+    }
+  } else {
+    canvasCheck.warnings.forEach((w) => console.warn(`   ⚠️  ${w}`));
+  }
+  const canvasEntries =
+    REQUIRE_OFK_CANVAS || canvasCheck.warnings.length === 0;
+  console.log(
+    canvasEntries
+      ? '   ✅ no scratch output or credentials; OpenFlowKit canvas files listed\n'
+      : '   ✅ no scratch output or credentials\n',
+  );
   return true;
 }
 

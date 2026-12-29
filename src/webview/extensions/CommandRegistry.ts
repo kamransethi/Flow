@@ -20,7 +20,6 @@ import {
   COMMAND_GROUP_LABELS,
   formatShortcut,
   registerEditorCommand,
-  startCommandChain,
 } from "../core/editorCommands";
 import { runBlockMenuCommand } from "../core/blockMenu";
 import { buildCatalogue, toCommandId } from "../core/blockMenuModel";
@@ -248,9 +247,9 @@ const commandRegistryPluginKey = new PluginKey("commandRegistry");
 registerEditorCommand({
   id: "file.link",
   run: (editor, args) => {
-    const insertFrom = args?.range?.from ?? editor.state.selection.from;
-
-    startCommandChain(editor, args).run();
+    const range = args?.range;
+    const insertFrom = range?.from ?? editor.state.selection.from;
+    if (range) editor.chain().focus().deleteRange(range).run();
     openWorkspacePicker(editor, insertFrom, "fileLink");
   },
 });
@@ -258,9 +257,9 @@ registerEditorCommand({
 registerEditorCommand({
   id: "image.workspaceSearch",
   run: (editor, args) => {
-    const insertFrom = args?.range?.from ?? editor.state.selection.from;
-
-    startCommandChain(editor, args).run();
+    const range = args?.range;
+    const insertFrom = range?.from ?? editor.state.selection.from;
+    if (range) editor.chain().focus().deleteRange(range).run();
     openWorkspacePicker(editor, insertFrom, "image");
   },
 });

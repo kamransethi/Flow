@@ -3,6 +3,8 @@
  * block menu, then drive the Review tab (list, Jump, Edit, Resolve, count,
  * Copy agent prompt) and keyboard-operate a marker.
  */
+import * as fs from "fs";
+import * as path from "path";
 import { test, expect, type Page } from "@playwright/test";
 
 interface API {
@@ -11,6 +13,8 @@ interface API {
   getMarkdown(): string;
   selectText(needle: string): void;
   setCaret(needle: string): void;
+  focusEnd(): void;
+  setTheme(theme: "light" | "dark"): void;
   openInsertMenu(): void;
   getSelection(): {
     type: string;
@@ -165,6 +169,257 @@ test.describe("review comments", () => {
     await expect(keyboardDialog).toContainText("Edit review comment");
     await page.keyboard.press("Escape");
     await expect(keyboardDialog).toBeHidden();
+  });
+
+  test("slash /comme replaces its paragraph, saves the first author and prefills the next composer", async ({
+    page,
+  }) => {
+    await page.goto("/review-comments.html");
+    await page.waitForFunction(
+      () => (window as W).reviewAPI?.isReady() === true,
+      undefined,
+      { timeout: 10_000 },
+    );
+    await page.evaluate(() => {
+      (window as W).reviewAPI?.setMarkdown("# Website Redesign\n\n");
+      (window as W).reviewAPI?.focusEnd();
+    });
+    await page.keyboard.type("/comme");
+    const menu = page.locator(".slash-command-menu");
+    await expect(menu).toBeVisible();
+    const item = menu.locator(".slash-command-item", {
+      hasText: "Add review comment",
+    });
+    await expect(item).toBeVisible();
+    await item.click();
+    const dialog = page.locator("dialog.ui-dialog");
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByLabel("Author")).toHaveValue("");
+    await dialog.getByLabel("Author").fill("Dana Scully");
+    await dialog.getByLabel("Comment").fill("Confirm the launch date.");
+    await dialog.getByRole("button", { name: "Add comment" }).click();
+    await expect(dialog).toBeHidden();
+
+    const md = await getMarkdown(page);
+    expect(md).not.toContain("/comme");
+    expect(md).toContain("%% Dana Scully: Confirm the launch date. %%");
+    expect(md.trim()).toBe(
+      "# Website Redesign\n\n%% Dana Scully: Confirm the launch date. %%",
+    );
+    const posted = await page.evaluate(
+      () => (window as W).reviewAPI?.postedMessages() ?? [],
+    );
+    expect(posted).toContainEqual({
+      type: "updateSetting",
+      key: "review.commentAuthor",
+      value: "Dana Scully",
+    });
+
+    // Second composer is prefilled from the local author, and cancelling still
+    // consumes the slash trigger.
+    await page.evaluate(() => {
+      (window as W).reviewAPI?.focusEnd();
+    });
+    await page.keyboard.type("/comme");
+    await expect(menu).toBeVisible();
+    await menu
+      .locator(".slash-command-item", { hasText: "Add review comment" })
+      .click();
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByLabel("Author")).toHaveValue("Dana Scully");
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+    const afterCancel = await getMarkdown(page);
+    expect(afterCancel).not.toContain("/comme");
+    expect(afterCancel).toContain(
+      "%% Dana Scully: Confirm the launch date. %%",
+    );
+  });
+
+  test("comments use the warm highlight form, distinct from NOTE and WARNING alerts", async ({
+    page,
+  }) => {
+    await open(page);
+    await page.evaluate(() => {
+      (window as W).reviewAPI?.setMarkdown(
+        [
+          "# Website Redesign",
+          "",
+          "> [!NOTE]",
+          "> Keep the launch checklist in the Team Handbook.",
+          "",
+          "An inline note %% Dana Scully: Confirm the Q1 Roadmap date %% in a paragraph.",
+          "",
+          "> [!WARNING]",
+          "> Review the Launch Checklist before publishing.",
+          "",
+          "%% Sam Rivera: Add the owner to the Launch Checklist. %%",
+          "",
+        ].join("\n"),
+      );
+    });
+    const block = page.locator('[data-obsidian-comment="block"]');
+    const inline = page.locator('[data-obsidian-comment="inline"]');
+    await expect(block).toHaveCount(1);
+    await expect(inline).toHaveCount(1);
+    await expect(
+      block.locator(".obsidian-comment-icon svg, .obsidian-comment-icon i"),
+    ).toHaveCount(1);
+    await expect(block.locator(".obsidian-comment-avatar")).toHaveText("SR");
+    await expect(inline.locator(".obsidian-comment-icon")).toHaveCount(1);
+    await expect(inline.locator(".obsidian-comment-author")).toHaveText(
+      "Dana Scully",
+    );
+    const inlineText = inline.locator(".obsidian-comment-text");
+    await expect(inlineText).toBeVisible();
+    await expect(inlineText).toHaveText("Confirm the Q1 Roadmap date");
+    expect(await inline.innerText()).not.toContain("%%");
+    const styles = await page.evaluate(() => {
+      const blockEl = document.querySelector<HTMLElement>(
+        '[data-obsidian-comment="block"]',
+      )!;
+      const inlineEl = document.querySelector<HTMLElement>(
+        '[data-obsidian-comment="inline"]',
+      )!;
+      const inlineTextEl = inlineEl.querySelector<HTMLElement>(
+        ".obsidian-comment-text",
+      )!;
+      const inlineAuthorEl = inlineEl.querySelector<HTMLElement>(
+        ".obsidian-comment-author",
+      )!;
+      const inlineRawEl = inlineEl.querySelector<HTMLElement>(
+        ".obsidian-comment-raw",
+      )!;
+      const note = document.querySelector<HTMLElement>(".github-alert-note")!;
+      const warning = document.querySelector<HTMLElement>(
+        ".github-alert-warning",
+      )!;
+      const b = getComputedStyle(blockEl);
+      const n = getComputedStyle(note);
+      const w = getComputedStyle(warning);
+      const t = getComputedStyle(inlineTextEl);
+      const a = getComputedStyle(inlineAuthorEl);
+      return {
+        blockBorderLeft: b.borderLeftWidth,
+        blockBorderStyle: b.borderStyle,
+        blockBg: b.backgroundColor,
+        noteBg: n.backgroundColor,
+        warningBg: w.backgroundColor,
+        blockFg: b.color,
+        inlineBefore: getComputedStyle(inlineEl, "::before").content,
+        inlineAfter: getComputedStyle(inlineEl, "::after").content,
+        inlineBg: getComputedStyle(inlineEl).backgroundColor,
+        inlineTextDisplay: t.display,
+        inlineTextVisibility: t.visibility,
+        inlineTextOpacity: t.opacity,
+        inlineTextOverflow: t.textOverflow,
+        inlineTextOverflowX: t.overflowX,
+        inlineTextWhiteSpace: t.whiteSpace,
+        inlineTextMaxWidth: t.maxWidth,
+        inlineAuthorText: inlineAuthorEl.textContent,
+        inlineTextText: inlineTextEl.textContent,
+        inlineAuthorWeight: a.fontWeight,
+        inlineTextWeight: t.fontWeight,
+        inlineAuthorColor: a.color,
+        inlineTextColor: t.color,
+        inlineRawDisplay: getComputedStyle(inlineRawEl).display,
+      };
+    });
+    expect(styles.blockBorderLeft).not.toBe("3px");
+    expect(styles.blockBorderStyle).toBe("dashed");
+    expect(styles.blockBg).not.toBe(styles.noteBg);
+    expect(styles.blockBg).not.toBe(styles.warningBg);
+    expect(styles.inlineBefore).toBe("none");
+    expect(styles.inlineAfter).toBe("none");
+    expect(styles.inlineBg).not.toBe("rgba(0, 0, 0, 0)");
+    expect(styles.inlineTextDisplay).not.toBe("none");
+    expect(styles.inlineTextVisibility).toBe("visible");
+    expect(styles.inlineTextOpacity).not.toBe("0");
+    expect(styles.inlineTextOverflow).toBe("ellipsis");
+    expect(styles.inlineTextOverflowX).toBe("hidden");
+    expect(styles.inlineTextWhiteSpace).toBe("nowrap");
+    expect(styles.inlineTextMaxWidth).not.toBe("none");
+    expect(styles.inlineAuthorText).toBe("Dana Scully");
+    expect(styles.inlineTextText).toBe("Confirm the Q1 Roadmap date");
+    expect(styles.inlineAuthorWeight).not.toBe(styles.inlineTextWeight);
+    expect(styles.inlineAuthorColor).not.toBe(styles.inlineTextColor);
+    expect(styles.inlineRawDisplay).toBe("none");
+
+    // A long inline comment truncates inside the pill without widening the paragraph.
+    await page.evaluate(() => {
+      (window as W).reviewAPI?.setMarkdown(
+        `A paragraph with %% Dana: ${"a long comment that must truncate gracefully in the pill ".repeat(3)} %% and trailing words.`,
+      );
+    });
+    const longMetrics = await page.evaluate(() => {
+      const pill = document.querySelector<HTMLElement>(
+        '[data-obsidian-comment="inline"]',
+      )!;
+      const text = pill.querySelector<HTMLElement>(".obsidian-comment-text")!;
+      const paragraph = pill.closest("p")!;
+      const pillRect = pill.getBoundingClientRect();
+      const paragraphRect = paragraph.getBoundingClientRect();
+      return {
+        clipped: text.scrollWidth > text.clientWidth,
+        withinParagraph:
+          pillRect.left >= paragraphRect.left - 1 &&
+          pillRect.right <= paragraphRect.right + 1,
+        title: pill.title,
+      };
+    });
+    expect(longMetrics.clipped).toBe(true);
+    expect(longMetrics.withinParagraph).toBe(true);
+    expect(longMetrics.title).toContain("must truncate gracefully");
+  });
+
+  test("captures light and dark comment-vs-alert evidence screenshots when requested", async ({
+    page,
+  }) => {
+    test.skip(
+      process.env.FLOW_ACCEPTANCE_CAPTURE !== "1",
+      "set FLOW_ACCEPTANCE_CAPTURE=1 to refresh harness screenshots",
+    );
+    const outDir = path.resolve(
+      __dirname,
+      "../../../specs/250-comments-slash-validation/evidence",
+    );
+    fs.mkdirSync(outDir, { recursive: true });
+    await page.setViewportSize({ width: 960, height: 720 });
+    await page.goto("/review-comments.html");
+    await page.waitForFunction(
+      () => (window as W).reviewAPI?.isReady() === true,
+      undefined,
+      { timeout: 10_000 },
+    );
+    await page.evaluate(() => {
+      (window as W).reviewAPI?.setMarkdown(
+        [
+          "# Website Redesign",
+          "",
+          "> [!NOTE]",
+          "> Keep the launch checklist in the Team Handbook.",
+          "",
+          "An inline note %% Dana Scully: Confirm the Q1 Roadmap date %% in a paragraph.",
+          "",
+          "> [!WARNING]",
+          "> Review the Launch Checklist before publishing.",
+          "",
+          "%% Sam Rivera: Add the owner to the Launch Checklist. %%",
+          "",
+        ].join("\n"),
+      );
+    });
+    await expect(
+      page.locator('[data-obsidian-comment="inline"] .obsidian-comment-text'),
+    ).toHaveText("Confirm the Q1 Roadmap date");
+    const card = page.locator("#editor .markdown-editor");
+    for (const theme of ["light", "dark"] as const) {
+      await page.evaluate((t) => (window as W).reviewAPI?.setTheme(t), theme);
+      await page.waitForTimeout(50);
+      await card.screenshot({
+        path: path.join(outDir, `comments-vs-alerts-${theme}.png`),
+      });
+    }
   });
 
   test("empty state when there are no comments", async ({ page }) => {

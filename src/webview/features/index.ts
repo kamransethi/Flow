@@ -35,6 +35,7 @@ import "./aboutDialog";
 import "./linkPreviewTooltip";
 import "./openPropertiesTab";
 import "./aiRefineUI";
+import "./openflowCanvasInsert";
 import "./editorContextReporter";
 import "./deleteImpactDialog";
 import "./brokenLinksSection";

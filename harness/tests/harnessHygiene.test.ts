@@ -43,6 +43,51 @@ describe("harness hygiene (spec 209)", () => {
     expect(r.status).toBe(0);
   });
 
+  it("keeps the escaped-defect log present with seeded hand-test escapes", () => {
+    const log = JSON.parse(
+      read("harness", "state", "escaped-defects.json"),
+    ) as { defects: Array<{ classification: string; status: string }> };
+    expect(log.defects.length).toBeGreaterThanOrEqual(3);
+    expect(log.defects.map((d) => d.classification)).toEqual(
+      expect.arrayContaining([
+        "seam-untested",
+        "default-state",
+        "fixture-scale",
+      ]),
+    );
+  });
+
+  it("keeps spec 250 dogfooding the validation-loop metadata", () => {
+    const spec = read("specs", "250-comments-slash-validation", "spec.md");
+    expect(spec).toContain("**Surfaces**:");
+    expect(spec).toContain("**Default state**:");
+    expect(spec).toContain("**Visual evidence**:");
+    expect(spec).toContain("**Distinct from**:");
+    expect(spec).toMatch(/\bAC-\d+\*\* \(Journey,/);
+    expect(
+      fs.existsSync(
+        path.join(
+          ROOT,
+          "specs",
+          "250-comments-slash-validation",
+          "evidence",
+          "comments-vs-alerts-light.png",
+        ),
+      ),
+    ).toBe(true);
+    expect(
+      fs.existsSync(
+        path.join(
+          ROOT,
+          "specs",
+          "250-comments-slash-validation",
+          "evidence",
+          "comments-vs-alerts-dark.png",
+        ),
+      ),
+    ).toBe(true);
+  });
+
   it("keeps one feedback row per fragment, unique, and non-empty handoff fragments (spec 209)", () => {
     const feedbackDir = path.join(ROOT, "harness", "state", "feedback");
     const rows = fs

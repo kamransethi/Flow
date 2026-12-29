@@ -26,6 +26,7 @@ const pkg = JSON.parse(
   contributes: {
     commands: Command[];
     menus: { commandPalette: PaletteEntry[] };
+    customEditors?: Array<{ viewType: string }>;
   };
 };
 const nls = JSON.parse(
@@ -116,5 +117,42 @@ describe("activation events (AC 14)", () => {
 
   it("still activates for a markdown file", () => {
     expect(events).toContain("onLanguage:markdown");
+  });
+
+  it("activates for every contributed custom editor view type", () => {
+    const viewTypes = (pkg.contributes.customEditors ?? []).map(
+      (editor) => editor.viewType,
+    );
+    expect(viewTypes).toEqual(
+      expect.arrayContaining([
+        "flow.editor",
+        "flow.bpmn",
+        "flow.dmn",
+        "flow.form",
+        "flow.ofk",
+        "flow.spreadsheet",
+        "flow.pdf",
+        "flow.office",
+        "flow.htmlOutline",
+        "flow.drawing",
+        "flow.cliDiagram",
+        "flow.openflowCanvas",
+      ]),
+    );
+    for (const viewType of viewTypes) {
+      expect(events).toContain(`onCustomEditor:${viewType}`);
+    }
+  });
+
+  it("has no onCustomEditor activation event for an unregistered view type", () => {
+    const viewTypes = new Set(
+      (pkg.contributes.customEditors ?? []).map((editor) => editor.viewType),
+    );
+    const customEvents = events
+      .filter((event) => event.startsWith("onCustomEditor:"))
+      .map((event) => event.slice("onCustomEditor:".length));
+    for (const viewType of customEvents) {
+      expect(viewTypes.has(viewType)).toBe(true);
+    }
   });
 });

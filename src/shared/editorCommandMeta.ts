@@ -9,10 +9,10 @@
  * names. Array order breaks ties in listings. OpenFlowKit: `ofkCommandMeta.ts`.
  */
 import { OFK_COMMAND_META } from "./ofkCommandMeta";
+import { DIAGRAM_COMMAND_META } from "./diagramCommandMeta";
 import { REVIEW_COMMENT_COMMAND_META } from "./reviewCommentCommandMeta";
 import { PRODUCT } from "./productIdentity";
 import { PAGE_VIEW_COMMAND_META } from "./pageViewCommandMeta";
-
 export type EditorCommandGroup =
   // Block menu groups, in the order the catalogue shows them.
   | "text"
@@ -45,12 +45,10 @@ export type EditorCommandSurface =
   | "palette"
   /** The toolbar's ⋯ app menu. */
   | "more";
-
 /** A provider the command needs; surfaces hide it while that provider is Disabled. */
 export type EditorCommandRequirement = "aiText" | "aiVision";
 /** Kind of selection a command applies to. Omitted means any. */
 export type EditorCommandContext = "text" | "table" | "image" | "any";
-
 export interface EditorShortcut {
   /** Cmd on macOS, Ctrl elsewhere. */
   mod?: boolean;
@@ -58,7 +56,6 @@ export interface EditorShortcut {
   alt?: boolean;
   key: string;
 }
-
 export type ShortcutPlatform = "mac" | "win" | "linux";
 export interface EditorCommandMeta {
   id: string;
@@ -76,6 +73,8 @@ export interface EditorCommandMeta {
   requires?: EditorCommandRequirement;
   /** Shown in the tooltip or menu hint while the command is disabled. */
   disabledReason?: string;
+  /** Slash trigger: omitted/"consume" = dispatcher deletes; "self" = command deletes args.range after validating. */
+  slashRange?: "consume" | "self";
 }
 
 export const COMMAND_GROUP_ORDER: readonly EditorCommandGroup[] = [
@@ -309,6 +308,7 @@ export const EDITOR_COMMAND_META = [
     keywords: ["picture", "photo", "img", "image"],
     icon: "file-media",
     surfaces: CATALOG,
+    slashRange: "self",
   },
   {
     id: "image.hostPicker",
@@ -327,6 +327,7 @@ export const EDITOR_COMMAND_META = [
     keywords: ["file", "attachment", "document", "link"],
     icon: "file",
     surfaces: CATALOG,
+    slashRange: "self",
   },
   {
     id: "emoji.insert",
@@ -338,51 +339,7 @@ export const EDITOR_COMMAND_META = [
     surfaces: ["context", ...CATALOG],
   },
   // ── Diagrams ────────────────────────────────────────────────────────────
-  {
-    id: "mermaid.flowchart",
-    label: "Insert Mermaid diagram",
-    description: "Flowchart or diagram",
-    group: "diagrams",
-    keywords: ["flowchart", "graph", "sequence", "chart", "diagram"],
-    icon: "type-hierarchy",
-    surfaces: CATALOG,
-  },
-  {
-    id: "drawing.insert",
-    label: "Insert drawing",
-    description: "Freeform drawing canvas",
-    group: "diagrams",
-    keywords: ["excalidraw", "sketch", "whiteboard", "draw"],
-    icon: "pencil",
-    surfaces: CATALOG,
-  },
-  {
-    id: "bpmn.insert",
-    label: "Insert BPMN diagram",
-    description: "Business process diagram",
-    group: "diagrams",
-    keywords: ["process", "workflow", "business", "bpmn"],
-    icon: "server-process",
-    surfaces: CATALOG,
-  },
-  {
-    id: "dmn.insert",
-    label: "Insert DMN decision",
-    description: "Decision requirements diagram",
-    group: "diagrams",
-    keywords: ["decision", "decision table", "rules", "dmn"],
-    icon: "graph-left",
-    surfaces: CATALOG,
-  },
-  {
-    id: "form.insert",
-    label: "Insert form",
-    description: "Form designer schema",
-    group: "diagrams",
-    keywords: ["form", "fields", "input", "schema"],
-    icon: "symbol-structure",
-    surfaces: CATALOG,
-  },
+  ...DIAGRAM_COMMAND_META,
   // ── Data ────────────────────────────────────────────────────────────────
   {
     id: "table.insertDefault",

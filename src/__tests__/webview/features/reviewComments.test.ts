@@ -22,6 +22,7 @@ import {
 } from "../../../shared/reviewComments";
 import { MessageType } from "../../../shared/messageTypes";
 import { featureRegistry } from "../../../webview/core/featureRegistry";
+import { dispatchHostMessage } from "../../../webview/core/hostMessageRouter";
 
 const Frontmatter = Node.create({
   name: "frontmatter",
@@ -138,6 +139,10 @@ beforeEach(() => {
   formSpy = jest
     .spyOn(DialogSystem, "form")
     .mockResolvedValue({ author: "Dana", text: "Check this" });
+  featureRegistry.applySettings(
+    { reviewCommentAuthor: "" } as never,
+    {} as never,
+  );
 });
 
 afterEach(() => {
@@ -195,6 +200,103 @@ describe("review comment commands", () => {
       { reviewCommentAuthor: "" } as never,
       {} as never,
     );
+  });
+
+  it("saves the first entered author to review.commentAuthor and prefills the next composer", async () => {
+    editor = createEditor({
+      type: "doc",
+      content: [paragraph("Target"), paragraph("Next")],
+    });
+    editor.commands.setTextSelection(3);
+    runEditorCommand("reviewComment.insert", editor);
+    await flush();
+    expect(posted).toContainEqual({
+      type: MessageType.UPDATE_SETTING,
+      key: "review.commentAuthor",
+      value: "Dana",
+    });
+    expect(comments()).toHaveLength(1);
+
+    formSpy.mockClear();
+    editor.commands.setTextSelection(editor.state.doc.content.size - 2);
+    runEditorCommand("reviewComment.insert", editor);
+    await flush();
+    expect(formSpy).toHaveBeenCalledTimes(1);
+    expect(formSpy.mock.calls[0][0].fields[0].value).toBe("Dana");
+    dispatchHostMessage(
+      {
+        type: MessageType.SETTINGS_UPDATE_RESULT,
+        key: "review.commentAuthor",
+        ok: true,
+      },
+      {
+        getEditor: () => editor,
+        vscode: { postMessage: () => {} },
+        getCurrentFrontmatter: () => null,
+      },
+    );
+  });
+
+  it("does not overwrite a saved author in edit mode or on a different-author insert", async () => {
+    editor = createEditor({
+      type: "doc",
+      content: [paragraph("Text"), commentBlock("%% Sam: Original %%")],
+    });
+    const pos = comments()[0].pos;
+    editor.commands.setNodeSelection(pos);
+    formSpy.mockResolvedValue({ author: "Dana", text: "Updated" });
+    runEditorCommand("reviewComment.edit", editor);
+    await flush();
+    expect(posted.filter((m) => m.type === MessageType.UPDATE_SETTING)).toEqual(
+      [],
+    );
+
+    featureRegistry.applySettings(
+      { reviewCommentAuthor: "Rin" } as never,
+      {} as never,
+    );
+    editor.commands.setTextSelection(2);
+    formSpy.mockResolvedValue({ author: "Sam", text: "Different author" });
+    runEditorCommand("reviewComment.insert", editor);
+    await flush();
+    expect(posted.filter((m) => m.type === MessageType.UPDATE_SETTING)).toEqual(
+      [],
+    );
+  });
+
+  it("keeps the comment and notifies when saving the first author fails", async () => {
+    editor = createEditor({
+      type: "doc",
+      content: [paragraph("Target")],
+    });
+    editor.commands.setTextSelection(3);
+    runEditorCommand("reviewComment.insert", editor);
+    await flush();
+    expect(comments()).toHaveLength(1);
+    expect(posted).toContainEqual(
+      expect.objectContaining({
+        type: MessageType.UPDATE_SETTING,
+        key: "review.commentAuthor",
+        value: "Dana",
+      }),
+    );
+    dispatchHostMessage(
+      {
+        type: MessageType.SETTINGS_UPDATE_RESULT,
+        key: "review.commentAuthor",
+        ok: false,
+        error: "disk full",
+      },
+      {
+        getEditor: () => editor,
+        vscode: { postMessage: () => {} },
+        getCurrentFrontmatter: () => null,
+      },
+    );
+    expect(statusMessages().join(" ")).toMatch(
+      /could not save review comment author: disk full/i,
+    );
+    expect(comments()).toHaveLength(1);
   });
 
   it("inserts a block comment as its own line after the target block", async () => {

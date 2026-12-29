@@ -82,11 +82,12 @@ async function run() {
         console.log(`Version: ${nextVersion} (package.json is restored after packaging)`);
 
         console.log('\n--- Step 3: Running Release Build ---');
+        const releaseEnv = { ...process.env, FLOW_REQUIRE_OFK_CANVAS: '1' };
         const distDir = path.join(__dirname, '..', 'dist');
         if (fs.existsSync(distDir)) {
             fs.rmSync(distDir, { recursive: true, force: true });
         }
-        execSync('npm run build:release:no-test', { stdio: 'inherit' });
+        execSync('npm run build:release:no-test', { stdio: 'inherit', env: releaseEnv });
 
         console.log('\n--- Step 4: Packaging VSIX to releases/ ---');
         // Ensure releases directory exists

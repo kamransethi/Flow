@@ -1,7 +1,8 @@
 /** @jest-environment jsdom */
 
-import { getSchema, type JSONContent } from "@tiptap/core";
+import { Editor, getSchema, type JSONContent } from "@tiptap/core";
 import StarterKit from "@tiptap/starter-kit";
+import Image from "@tiptap/extension-image";
 import { EditorState } from "@tiptap/pm/state";
 import type { CommandProviderItem } from "../../webview/extensions/CommandRegistry";
 
@@ -122,5 +123,57 @@ describe("slash menu allow", () => {
         content: [{ type: "text", text: "/", marks: [{ type: "code" }] }],
       }),
     ).toBe(false);
+  });
+});
+
+describe("slash menu file and image suggestion items", () => {
+  it("replace the slash range once and insert the file link or image at the range start", async () => {
+    jest.resetModules();
+    const { fileCache } = await import("../../webview/utils/fileCache");
+    fileCache.setFiles([
+      { filename: "Notes.md", path: "docs/Notes.md" },
+      { filename: "cover.png", path: "media/cover.png" },
+    ]);
+    capturedConfig = null;
+    const { CommandRegistry } =
+      await import("../../webview/extensions/CommandRegistry");
+    CommandRegistry.config.addProseMirrorPlugins!.call({
+      editor: {},
+    } as never);
+    const editor = new Editor({
+      element: document.body.appendChild(document.createElement("div")),
+      extensions: [StarterKit, Image],
+      content: "<p>/link notes</p>",
+    });
+    try {
+      const fileItem = capturedConfig!.items({ query: "link notes" })[0];
+      expect(fileItem).toBeDefined();
+      fileItem.command({ editor, range: { from: 1, to: 12 } });
+      expect(editor.state.doc.textContent).not.toContain("/link");
+      let href = "";
+      editor.state.doc.descendants((node) => {
+        if (node.isText) {
+          const mark = node.marks.find((m) => m.type.name === "link");
+          if (mark) href = String(mark.attrs.href);
+        }
+        return true;
+      });
+      expect(href).toBe("docs/Notes.md");
+
+      editor.commands.setContent("<p>/image cover</p>");
+      const imageItem = capturedConfig!.items({ query: "image cover" })[0];
+      expect(imageItem).toBeDefined();
+      imageItem.command({ editor, range: { from: 1, to: 13 } });
+      expect(editor.state.doc.textContent).not.toContain("/image");
+      let src = "";
+      editor.state.doc.descendants((node) => {
+        if (node.type.name === "image") src = String(node.attrs.src);
+        return true;
+      });
+      expect(src).toBe("media/cover.png");
+    } finally {
+      editor.destroy();
+      document.body.innerHTML = "";
+    }
   });
 });

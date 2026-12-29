@@ -12,6 +12,7 @@
 [Layer 2 — Playwright browser harness](#layer-2--playwright-browser-harness) ·
 [Layer 3 — VS Code E2E](#layer-3--vs-code-e2e) (gotchas: `ELECTRON_RUN_AS_NODE`, worktrees, modifier keys, nested iframe) ·
 [The Testing Contract](#the-testing-contract) ·
+[Validation feedback loop](#validation-feedback-loop) ·
 [Test quality rules](#test-quality-rules) ·
 [Verification gates](#verification-gates--run-before-saying-done) ·
 ["Am I allowed to ask the user to test this?"](#am-i-allowed-to-ask-the-user-to-test-this)
@@ -33,6 +34,9 @@ layers can cover it — that is rare.
  automatically and precisely what is left for a human.
 4. **If you are unsure whether your change works, that is a missing test, not a**
  **question for the user.** Write the test that removes your doubt.
+5. **Walk the user's journey, not only your function.** Exercise the entry
+ surface (real slash dispatcher, menu, dialog) from the shipped default state
+ and first-run empty state, with UI it could be confused with.
 
 ## The three layers
 
@@ -433,6 +437,30 @@ new test a row requires was written: that is review-only.
 | Agent docs only | `npm run lint:docs` (pointers resolve) | — |
 | Refactor (no behaviour change) | All existing tests still pass | — |
 
+
+## Validation feedback loop
+
+Kamran hand-tests catch what spec-vs-fixture tests miss. Keep the loop closed:
+
+- **Journey acceptance.** New user-facing specs (created after 2026-12-29;
+  see `harness/docs/WORKFLOW.md § Validation feedback loop`) declare
+  `**Surfaces**:` and at least one Journey AC that starts from the shipped
+  default/first-run state and runs through the real entry surface.
+- **Catalogue contracts.** Every command in a catalogue whose behaviour shares a
+  contract (for example slash trigger consumption) is enumerated from the live
+  registry at runtime and exercised through the real dispatcher, on confirm and
+  cancel, with dialogs/pickers/composer mocked. Hand-maintained allowlists of
+  contract-breakers are banned.
+- **Default state.** A default-off flag gating a user-facing surface needs a
+  recorded owner decision and hand-test instructions naming the flag.
+- **Escaped defects.** Every hand-test escape gets an entry in
+  `harness/state/escaped-defects.json` with one classification (`spec-gap`,
+  `seam-untested`, `fixture-scale`, `default-state`, `visual-judgement`), its
+  fixing spec/lane and the regression test path that now catches it (or an
+  honest test-pending reason); `lint:specs` checks the linked paths exist.
+- **Finish report.** Start with journey evidence, viewed screenshots, default
+  state and residuals before test counts; "gate green" alone is not done
+  (`harness/docs/ACCEPTANCE.md § Finish report`).
 
 ## Test quality rules
 

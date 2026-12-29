@@ -38,8 +38,12 @@ for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"]) {
 }
 
 try {
+  const releaseEnv = { ...process.env, FLOW_REQUIRE_OFK_CANVAS: "1" };
   if (!prebuilt) {
-    execSync("npm run build:release:no-test", { cwd: root, stdio: "inherit" });
+    execSync("npm run build:release:no-test", { cwd: root, stdio: "inherit", env: releaseEnv });
+  } else {
+    // --prebuilt must not bypass the release canvas guard (spec 251).
+    execSync("npm run verify-build:release", { cwd: root, stdio: "inherit", env: releaseEnv });
   }
   fs.writeFileSync(
     packageJsonPath,

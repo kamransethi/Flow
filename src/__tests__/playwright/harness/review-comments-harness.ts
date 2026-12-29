@@ -84,6 +84,8 @@ export interface ReviewHarnessApi {
   getMarkdown(): string;
   selectText(needle: string): void;
   setCaret(needle: string): void;
+  focusEnd(): void;
+  setTheme(theme: "light" | "dark"): void;
   openInsertMenu(): void;
   getSelection(): {
     type: string;
@@ -130,6 +132,18 @@ const api: ReviewHarnessApi = {
         TextSelection.create(editor.state.doc, start),
       ),
     );
+  },
+  focusEnd(): void {
+    editor.view.focus();
+    const pos = Math.max(1, editor.state.doc.content.size - 1);
+    editor.view.dispatch(
+      editor.state.tr.setSelection(TextSelection.create(editor.state.doc, pos)),
+    );
+  },
+  setTheme(theme: "light" | "dark"): void {
+    document.documentElement.setAttribute("data-theme", theme);
+    document.documentElement.setAttribute("data-theme-preset", "flow");
+    document.body.setAttribute("data-theme", theme);
   },
   openInsertMenu(): void {
     const { from } = editor.state.selection;

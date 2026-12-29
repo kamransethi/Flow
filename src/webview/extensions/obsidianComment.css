@@ -1,16 +1,19 @@
-/* Obsidian review comment markers (obsidianComment.ts, spec 203). */
+/* Obsidian review comment markers (obsidianComment.ts, spec 203/250). */
 
 @layer features {
+  /* Warm highlight family, deliberately a note-shaped card rather than the
+     GitHub alert form (no 3px hue bar, no flat tint over the page edge). */
   .obsidian-comment-node {
     font-family: var(--font-sans);
     font-size: var(--font-size-xs);
     line-height: var(--lh-compact);
-    color: var(--color-fg-muted);
+    color: var(--color-fg);
     cursor: pointer;
     user-select: none;
   }
 
-  .obsidian-comment-node:focus-visible {
+  .obsidian-comment-node:focus-visible,
+  .obsidian-comment-node.ProseMirror-selectednode {
     outline: var(--focus-ring);
     outline-offset: var(--space-2);
   }
@@ -19,57 +22,111 @@
     display: inline-flex;
     align-items: center;
     gap: var(--space-4);
-    padding: 0 var(--space-6);
+    max-width: 100%;
+    padding: var(--space-2) var(--space-8);
     margin: 0 var(--space-2);
-    border: 1px solid var(--color-border);
+    border: 1px dashed color-mix(in srgb, var(--color-warning) 55%, transparent);
     border-radius: var(--r-full);
-    background-color: var(--color-bg-subtle);
+    background-color: var(--content-highlight-bg);
     vertical-align: baseline;
   }
 
   .obsidian-comment-inline:hover {
-    border-color: var(--color-border-strong);
-    color: var(--color-fg);
+    border-color: var(--color-warning);
+    background-color: var(--accent-yellow-light);
   }
 
   .obsidian-comment-block {
     display: flex;
     flex-direction: column;
-    gap: var(--space-2);
+    gap: var(--space-6);
     padding: var(--space-8) var(--space-12);
-    margin: var(--space-8) 0;
-    border: 1px solid var(--color-border);
-    border-left: 3px solid var(--color-accent-solid);
+    margin: var(--flow-space-4) 0;
+    border: 1px dashed color-mix(in srgb, var(--color-warning) 60%, transparent);
     border-radius: var(--r-md);
-    background-color: var(--color-bg-subtle);
+    background-color: var(--content-highlight-bg);
   }
 
   .obsidian-comment-block:hover {
-    border-color: var(--color-border-strong);
-    border-left-color: var(--color-accent-solid);
+    border-color: var(--color-warning);
+    background-color: var(--accent-yellow-light);
+  }
+
+  .obsidian-comment-header {
+    display: flex;
+    align-items: center;
+    gap: var(--space-6);
+  }
+
+  .obsidian-comment-icon {
+    display: inline-flex;
+    align-items: center;
+    flex: none;
+    color: var(--color-warning);
+  }
+
+  .obsidian-comment-avatar {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: var(--space-20);
+    height: var(--space-20);
+    border: 1px solid color-mix(in srgb, var(--color-warning) 45%, transparent);
+    border-radius: var(--r-full);
+    background-color: var(--accent-yellow-light);
+    color: var(--color-fg);
+    font-size: var(--font-size-2xs);
+    font-weight: var(--weight-semibold);
+    line-height: 1;
+  }
+
+  .obsidian-comment-avatar[hidden] {
+    display: none;
   }
 
   .obsidian-comment-author {
     font-weight: var(--weight-semibold);
     color: var(--color-fg);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
-  .obsidian-comment-inline .obsidian-comment-author::before {
-    content: "%% ";
-    color: var(--color-fg-subtle);
-  }
-
-  .obsidian-comment-inline .obsidian-comment-author::after {
-    content: " %%";
-    color: var(--color-fg-subtle);
+  .obsidian-comment-author[hidden] {
+    display: none;
   }
 
   .obsidian-comment-text {
     white-space: pre-wrap;
+    color: var(--color-fg);
+    font-size: var(--font-size-base);
+    line-height: var(--lh-body);
+  }
+
+  .obsidian-comment-inline .obsidian-comment-author {
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 16ch;
+  }
+
+  .obsidian-comment-inline .obsidian-comment-text {
+    display: inline-block;
+    min-width: 0;
+    max-width: 32ch;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
     color: var(--color-fg-muted);
+    vertical-align: bottom;
   }
 
   .obsidian-comment-raw {
     display: none;
+  }
+
+  @media print {
+    .obsidian-comment-node {
+      display: none;
+    }
   }
 }
