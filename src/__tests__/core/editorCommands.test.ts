@@ -5,6 +5,7 @@
  */
 import * as fs from "fs";
 import * as path from "path";
+import type { EditorCommandMeta } from "../../shared/editorCommandMeta";
 
 jest.mock("@tiptap/suggestion", () => ({
   Suggestion: jest.fn(() => ({})),
@@ -162,8 +163,10 @@ describe("editor command registry", () => {
     }
   });
 
-  it("runs a command and deletes the slash range first when one is passed", async () => {
-    const reg = await import("../../webview/core/editorCommands");
+  it("runs a default slash command through the dispatcher that deletes the slash range first", async () => {
+    await import("../../webview/core/editorCommands");
+    const { runBlockMenuCommand } =
+      await import("../../webview/core/blockMenu");
     const calls: string[] = [];
     const chain: Record<string, unknown> = {
       focus: () => chain,
@@ -179,12 +182,79 @@ describe("editor command registry", () => {
     };
     const editor = { chain: () => chain };
 
-    reg.runEditorCommand("toc.insert", editor as never, {
+    runBlockMenuCommand(editor as never, "toc.insert", {
       range: { from: 1, to: 3 },
     });
 
     expect(calls[0]).toBe('delete:{"from":1,"to":3}');
     expect(calls[1]).toContain("```toc");
+    expect(calls[1]).not.toContain("delete");
+  });
+
+  it("keeps slash trigger consumption out of startCommandChain", () => {
+    const src = read("core/editorCommands.ts");
+    const helper = src.slice(
+      src.indexOf("export function startCommandChain"),
+      src.indexOf(
+        "registerEditorCommand({",
+        src.indexOf("export function startCommandChain"),
+      ),
+    );
+    expect(helper).not.toContain("deleteRange");
+    for (const file of [
+      "core/editorCommands.ts",
+      "core/builtinCommands.ts",
+      "extensions/CommandRegistry.ts",
+    ]) {
+      expect(read(file)).not.toContain("startCommandChain(editor, args)");
+    }
+  });
+
+  it("declares every slash-surface command as dispatcher-consumed or self-consuming with args.range", async () => {
+    const { EDITOR_COMMAND_META } =
+      await import("../../shared/editorCommandMeta");
+    const slash = (EDITOR_COMMAND_META as readonly EditorCommandMeta[]).filter(
+      (m) => m.surfaces.includes("slash"),
+    );
+    expect(slash.length).toBeGreaterThan(20);
+    expect(
+      slash
+        .filter((m) => m.slashRange === "self")
+        .map((m) => m.id)
+        .sort(),
+    ).toEqual(["file.link", "image.workspaceSearch", "reviewComment.insert"]);
+    for (const meta of slash) {
+      if (meta.slashRange === "self") expect(meta.slashRange).toBe("self");
+      else expect(meta.slashRange ?? "consume").toBe("consume");
+    }
+
+    const sources = new Map<string, string>();
+    const walk = (dir: string): void => {
+      for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+        const full = path.join(dir, entry.name);
+        if (entry.isDirectory()) walk(full);
+        else if (entry.name.endsWith(".ts")) {
+          sources.set(
+            path.relative(WEBVIEW, full),
+            fs.readFileSync(full, "utf8"),
+          );
+        }
+      }
+    };
+    walk(WEBVIEW);
+    for (const meta of slash.filter((m) => m.slashRange === "self")) {
+      const owners = [...sources].filter(([, src]) =>
+        src.includes(`id: "${meta.id}"`),
+      );
+      expect({ id: meta.id, owners: owners.length }).toEqual({
+        id: meta.id,
+        owners: 1,
+      });
+      expect(owners[0][1]).toMatch(/\bargs\??\.range\b/);
+    }
+    const blockMenu = read("core/blockMenu.ts");
+    expect(blockMenu).not.toContain("IGNORES_RANGE");
+    expect(blockMenu).toContain('command?.slashRange !== "self"');
   });
 
   it("defines the duplicated action bodies only in the registry", () => {
@@ -227,13 +297,18 @@ describe("editor command registry", () => {
     expect(src).not.toMatch(/title:\s*"(Heading|Bullet|Code)/);
   });
 
-  it("runs slash headings and callouts with the same chains as before", async () => {
-    const reg = await import("../../webview/core/editorCommands");
+  it("runs slash headings and callouts through the dispatcher with the same chains as before", async () => {
+    await import("../../webview/core/editorCommands");
     await import("../../webview/core/builtinCommands");
+    const { runBlockMenuCommand } =
+      await import("../../webview/core/blockMenu");
     const calls: string[] = [];
     const chain: Record<string, unknown> = {
       focus: () => chain,
-      deleteRange: () => chain,
+      deleteRange: (r: unknown) => {
+        calls.push(`delete:${JSON.stringify(r)}`);
+        return chain;
+      },
       setHeading: (a: unknown) => {
         calls.push(`heading:${JSON.stringify(a)}`);
         return chain;
@@ -247,10 +322,15 @@ describe("editor command registry", () => {
     const editor = { chain: () => chain };
     const range = { from: 1, to: 2 };
 
-    reg.runEditorCommand("heading.set2", editor as never, { range });
-    reg.runEditorCommand("callout.tip", editor as never, { range });
+    runBlockMenuCommand(editor as never, "heading.set2", { range });
+    runBlockMenuCommand(editor as never, "callout.tip", { range });
 
-    expect(calls).toEqual(['heading:{"level":2}', "insert:> [!TIP]\n> "]);
+    expect(calls).toEqual([
+      'delete:{"from":1,"to":2}',
+      'heading:{"level":2}',
+      'delete:{"from":1,"to":2}',
+      "insert:> [!TIP]\n> ",
+    ]);
   });
 
   it("keeps the toolbar free of inline editor chains and alert toggles", () => {

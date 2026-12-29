@@ -15,6 +15,7 @@ export const REVIEW_COMMENT_COMMAND_META = [
     keywords: ["comment", "review", "annotation", "note", "feedback"],
     icon: "comment-discussion",
     surfaces: CATALOG,
+    slashRange: "self",
   },
   {
     id: "reviewComment.edit",

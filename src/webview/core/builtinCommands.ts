@@ -15,7 +15,7 @@ import { emitExtensionEvent } from "./extensionEventBus";
 import "./blockCommands";
 import "./tableCommands";
 import { registerEditorCommand, startCommandChain } from "./editorCommands";
-import type { EditorCommandArgs, EditorCommandId } from "./editorCommands";
+import type { EditorCommandId } from "./editorCommands";
 import { pasteMarkdownIntoEditor } from "../utils/copyMarkdown";
 import { toggleListAcrossCellSelection } from "../utils/tableCellListToggle";
 
@@ -30,26 +30,22 @@ const HEADING_IDS = ["heading.set1", "heading.set2", "heading.set3"] as const;
 HEADING_IDS.forEach((id, index) => {
   registerEditorCommand({
     id,
-    run: (editor, args) => {
-      startCommandChain(editor, args)
+    run: (editor) => {
+      startCommandChain(editor)
         .setHeading({ level: (index + 1) as 1 | 2 | 3 })
         .run();
     },
   });
 });
 
-function runList(
-  editor: Editor,
-  kind: "bulletList" | "orderedList",
-  args?: EditorCommandArgs,
-): void {
+function runList(editor: Editor, kind: "bulletList" | "orderedList"): void {
   // A multi-cell selection needs the per-cell toggle; plain text does not.
   if (editor.state.selection instanceof CellSelection) {
     toggleListAcrossCellSelection(editor, kind);
     return;
   }
 
-  const chain = startCommandChain(editor, args);
+  const chain = startCommandChain(editor);
   if (kind === "bulletList") {
     chain.toggleBulletList().run();
   } else {
@@ -66,47 +62,45 @@ for (const [id, kind] of LISTS) {
   registerEditorCommand({
     id,
     isActive: (editor) => editor.isActive(kind),
-    run: (editor, args) => runList(editor, kind, args),
+    run: (editor) => runList(editor, kind),
   });
 }
 
 registerEditorCommand({
   id: "list.task",
   isActive: (editor) => editor.isActive("taskList"),
-  run: (editor, args) => {
-    startCommandChain(editor, args).toggleTaskList().run();
+  run: (editor) => {
+    startCommandChain(editor).toggleTaskList().run();
   },
 });
 
 registerEditorCommand({
   id: "blockquote.set",
-  run: (editor, args) => {
-    startCommandChain(editor, args).setBlockquote().run();
+  run: (editor) => {
+    startCommandChain(editor).setBlockquote().run();
   },
 });
 
 registerEditorCommand({
   id: "codeBlock.insertPlain",
-  run: (editor, args) => {
-    startCommandChain(editor, args)
-      .setCodeBlock({ language: "plaintext" })
-      .run();
+  run: (editor) => {
+    startCommandChain(editor).setCodeBlock({ language: "plaintext" }).run();
   },
 });
 
 registerEditorCommand({
   id: "horizontalRule.insert",
-  run: (editor, args) => {
-    startCommandChain(editor, args).setHorizontalRule().run();
+  run: (editor) => {
+    startCommandChain(editor).setHorizontalRule().run();
   },
 });
 
 registerEditorCommand({
   id: "spreadsheet.insert",
-  run: (editor, args) => {
+  run: (editor) => {
     // Spreadsheets are external-only, so insert the node directly; the
     // NodeView prompts for a filename on mount when filePath is null.
-    startCommandChain(editor, args)
+    startCommandChain(editor)
       .insertContent({
         type: "linkedContentTable",
         attrs: {
@@ -130,8 +124,8 @@ const FENCES: Array<[EditorCommandId, string]> = [
 for (const [id, fence] of FENCES) {
   registerEditorCommand({
     id,
-    run: (editor, args) => {
-      startCommandChain(editor, args)
+    run: (editor) => {
+      startCommandChain(editor)
         .insertContent(fence, { contentType: "markdown" })
         .run();
     },
@@ -149,8 +143,8 @@ const CALLOUTS: Array<[EditorCommandId, string]> = [
 for (const [id, kind] of CALLOUTS) {
   registerEditorCommand({
     id,
-    run: (editor, args) => {
-      startCommandChain(editor, args)
+    run: (editor) => {
+      startCommandChain(editor)
         .insertContent(`> [!${kind}]\n> `, { contentType: "markdown" })
         .run();
     },
@@ -162,8 +156,8 @@ for (const [id, kind] of CALLOUTS) {
 registerEditorCommand({
   id: "paragraph.set",
   isActive: (editor) => editor.isActive("paragraph"),
-  run: (editor, args) => {
-    startCommandChain(editor, args).setParagraph().run();
+  run: (editor) => {
+    startCommandChain(editor).setParagraph().run();
   },
 });
 
@@ -346,9 +340,9 @@ registerEditorCommand({
 
 registerEditorCommand({
   id: "wikiLink.insert",
-  run: (editor, args) => {
+  run: (editor) => {
     // The "[[" suggestion plugin opens its note picker when this text appears.
-    startCommandChain(editor, args).insertContent("[[").run();
+    startCommandChain(editor).insertContent("[[").run();
   },
 });
 

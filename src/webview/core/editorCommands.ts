@@ -32,6 +32,7 @@ import { OFK_DEFAULT_TEMPLATE } from "../ofkTemplates";
 import { DEFAULT_TABLE_SIZE } from "./tablePickerModel";
 import { currentPlatform, formatShortcut } from "../utils/platform";
 import { registerSettingsListener } from "./featureRegistry";
+import { onHostMessage } from "./hostMessageRouter";
 import { DialogSystem } from "./dialogSystem";
 import { copyToClipboard } from "../utils/clipboardUtils";
 import { getCurrentDocumentPath } from "./documentPath";
@@ -56,7 +57,10 @@ export type {
 } from "../../shared/editorCommandMeta";
 
 export interface EditorCommandArgs {
-  /** Slash-menu trigger range; deleted before the command runs. */
+  /**
+   * Slash-menu trigger range. The dispatcher deletes it before a default
+   * command runs; only `slashRange: "self"` commands receive it.
+   */
   range?: { from: number; to: number };
   /** Viewport point a floating result (the emoji picker) should open at. */
   anchor?: HTMLElement | { x: number; y: number };
@@ -196,11 +200,9 @@ function commandMeta(id: EditorCommandId): EditorCommandMeta {
   return meta;
 }
 
-/** Starts a focused chain and removes the slash trigger text when present. */
-export function startCommandChain(editor: Editor, args?: EditorCommandArgs) {
-  const chain = editor.chain().focus();
-
-  return args?.range ? chain.deleteRange(args.range) : chain;
+/** Starts a focused chain. Slash trigger removal belongs to the dispatcher. */
+export function startCommandChain(editor: Editor) {
+  return editor.chain().focus();
 }
 
 registerEditorCommand({
@@ -219,8 +221,8 @@ registerEditorCommand({
 
 registerEditorCommand({
   id: "table.insertDefault",
-  run: (editor, args) => {
-    startCommandChain(editor, args)
+  run: (editor) => {
+    startCommandChain(editor)
       .insertTable({ ...DEFAULT_TABLE_SIZE, withHeaderRow: true })
       .run();
   },
@@ -228,10 +230,10 @@ registerEditorCommand({
 
 registerEditorCommand({
   id: "mermaid.flowchart",
-  run: (editor, args) => {
+  run: (editor) => {
     const diagram = MERMAID_TEMPLATES[0]?.diagram ?? "graph TD\nA-->B";
 
-    startCommandChain(editor, args)
+    startCommandChain(editor)
       .insertContent(`\`\`\`mermaid\n${diagram}\n\`\`\``, {
         contentType: "markdown",
       })
@@ -241,8 +243,8 @@ registerEditorCommand({
 
 registerEditorCommand({
   id: "ofk.architecture",
-  run: (editor, args) => {
-    startCommandChain(editor, args)
+  run: (editor) => {
+    startCommandChain(editor)
       .insertContent(`\`\`\`ofk\n${OFK_DEFAULT_TEMPLATE}\n\`\`\``, {
         contentType: "markdown",
       })
@@ -252,8 +254,8 @@ registerEditorCommand({
 
 registerEditorCommand({
   id: "htmlComment.insert",
-  run: (editor, args) => {
-    startCommandChain(editor, args)
+  run: (editor) => {
+    startCommandChain(editor)
       .insertContent({
         type: "htmlCommentBlock",
         content: [{ type: "text", text: "<!--  -->" }],
@@ -271,8 +273,8 @@ registerEditorCommand({
 
 registerEditorCommand({
   id: "toc.insert",
-  run: (editor, args) => {
-    startCommandChain(editor, args)
+  run: (editor) => {
+    startCommandChain(editor)
       .insertContent("```toc\nlevel: 3\n```", { contentType: "markdown" })
       .run();
   },
@@ -288,10 +290,35 @@ registerEditorCommand({
 // ── Review comments (spec 203) ──────────────────────────────────────────
 
 let reviewCommentAuthor = "";
+let pendingAuthorSave = false;
 
 registerSettingsListener("reviewCommentAuthor", (message) => {
   if (typeof message.reviewCommentAuthor === "string") {
     reviewCommentAuthor = message.reviewCommentAuthor;
+  }
+});
+
+function saveReviewCommentAuthor(author: string): void {
+  reviewCommentAuthor = author;
+  pendingAuthorSave = true;
+  postTypedMessage(MessageType.UPDATE_SETTING, {
+    key: "review.commentAuthor",
+    value: author,
+  });
+}
+
+onHostMessage(MessageType.SETTINGS_UPDATE_RESULT, (message) => {
+  if (!pendingAuthorSave) return;
+  const rawKey = typeof message.key === "string" ? message.key : "";
+  const key = rawKey.startsWith("flow.") ? rawKey.slice(5) : rawKey;
+  if (key !== "review.commentAuthor") return;
+  pendingAuthorSave = false;
+  if (message.ok !== true) {
+    notify(
+      message.error
+        ? `Could not save review comment author: ${message.error}`
+        : "Could not save review comment author.",
+    );
   }
 });
 
@@ -410,6 +437,9 @@ interface ComposerContext {
   mode: "insert-inline" | "insert-block" | "edit";
   target?: CommentNodeRef;
   insertAfter?: number;
+  /** Empty slash paragraph the block comment replaces once confirmed. */
+  replaceBlockFrom?: number;
+  inlinePos?: number;
   tableCell?: boolean;
 }
 
@@ -467,6 +497,10 @@ async function openComposer(
     return;
   }
 
+  if (context.mode !== "edit" && reviewCommentAuthor === "") {
+    saveReviewCommentAuthor(author);
+  }
+
   if (context.mode === "edit" && context.target) {
     const { pos } = context.target;
     const current = editor.state.doc.nodeAt(pos);
@@ -481,7 +515,11 @@ async function openComposer(
   }
 
   if (context.mode === "insert-inline") {
-    const $to = editor.state.selection.$to;
+    const pos = Math.min(
+      context.inlinePos ?? editor.state.selection.$to.pos,
+      editor.state.doc.content.size,
+    );
+    const $to = editor.state.doc.resolve(pos);
     const offset = $to.parentOffset;
     const parentText = $to.parent.textContent;
     const prevChar = offset > 0 ? parentText[offset - 1] : "";
@@ -500,6 +538,27 @@ async function openComposer(
     return;
   }
 
+  if (context.replaceBlockFrom !== undefined) {
+    const current = editor.state.doc.nodeAt(context.replaceBlockFrom);
+    if (
+      current &&
+      current.type.name === "paragraph" &&
+      current.textContent === ""
+    ) {
+      const node = editor.schema.nodes.obsidianCommentBlock.create(
+        null,
+        editor.schema.text(raw),
+      );
+      const tr = editor.state.tr.replaceWith(
+        context.replaceBlockFrom,
+        context.replaceBlockFrom + current.nodeSize,
+        node,
+      );
+      editor.view.dispatch(tr);
+      return;
+    }
+  }
+
   const insertAfter = context.insertAfter ?? editor.state.doc.content.size;
   editor
     .chain()
@@ -511,13 +570,41 @@ async function openComposer(
     .run();
 }
 
+/**
+ * Removes the slash trigger after validation passed. If the trigger was the
+ * whole top-level slash paragraph, remember that paragraph so a confirmed
+ * block comment replaces it instead of leaving an empty line behind.
+ */
+function consumeSlashRange(
+  editor: Editor,
+  range: { from: number; to: number },
+): { replaceBlockFrom?: number } {
+  const { state } = editor;
+  const $from = state.doc.resolve(range.from);
+  const $to = state.doc.resolve(range.to);
+  const wholeParagraph =
+    $from.depth === 1 &&
+    $from.sameParent($to) &&
+    $from.parent.type.name === "paragraph" &&
+    range.from === $from.start() &&
+    range.to === $from.end();
+  const replaceBlockFrom = wholeParagraph ? $from.before(1) : undefined;
+  editor.chain().focus().deleteRange(range).run();
+  return { replaceBlockFrom };
+}
+
 registerEditorCommand({
   id: "reviewComment.insert",
-  run: (editor) => {
+  run: (editor, args) => {
+    const range = args?.range;
     const selection = editor.state.selection;
     const existing = findCommentAtSelection(editor);
     if (existing) {
-      void openComposer(editor, { mode: "edit", target: existing });
+      if (range) editor.chain().focus().deleteRange(range).run();
+      const target = range
+        ? (findCommentAtSelection(editor) ?? existing)
+        : existing;
+      void openComposer(editor, { mode: "edit", target });
       return;
     }
     if (ancestorInFrontmatter(selection.$from)) {
@@ -544,17 +631,28 @@ registerEditorCommand({
         );
         return;
       }
+      if (range) consumeSlashRange(editor, range);
       void openComposer(editor, {
         mode: "insert-inline",
         tableCell: isTableCellParent($from),
+        inlinePos: editor.state.selection.$to.pos,
       });
       return;
     }
-    // Block form: insert after the enclosing top-level block.
-    const $from = selection.$from;
+    // Block form: insert after the enclosing top-level block (or replace the
+    // slash paragraph when the slash trigger was its only content).
+    let replaceBlockFrom: number | undefined;
+    if (range) {
+      replaceBlockFrom = consumeSlashRange(editor, range).replaceBlockFrom;
+    }
+    const $from = editor.state.selection.$from;
     const insertAfter =
       $from.depth >= 1 ? $from.after(1) : editor.state.doc.content.size;
-    void openComposer(editor, { mode: "insert-block", insertAfter });
+    void openComposer(editor, {
+      mode: "insert-block",
+      insertAfter,
+      replaceBlockFrom,
+    });
   },
 });
 

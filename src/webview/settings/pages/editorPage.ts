@@ -287,7 +287,7 @@ export const editorPage: PageDef = {
           key: "review.commentAuthor",
           label: "Review comment author",
           description:
-            "Name written in new review comments (%% Name: comment %%). Leave empty to be asked in the composer.",
+            "Name written in new review comments (%% Name: comment %%). When empty, the composer asks once and saves your answer here.",
           type: "text",
           placeholder: "e.g. Dana",
         },

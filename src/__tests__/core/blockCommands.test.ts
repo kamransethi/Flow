@@ -10,6 +10,7 @@ import { NodeSelection } from "@tiptap/pm/state";
 import { MessageType } from "../../shared/messageTypes";
 import { onExtensionEvent } from "../../webview/core/extensionEventBus";
 import { runEditorCommand } from "../../webview/core/editorCommands";
+import { runBlockMenuCommand } from "../../webview/core/blockMenu";
 import "../../webview/core/builtinCommands";
 
 let editor: Editor;
@@ -286,7 +287,9 @@ describe("insert commands at a slash range", () => {
   it("wikiLink.insert replaces the slash text with an opening [[", () => {
     editor = createEditor("<p>/wiki</p>");
 
-    runEditorCommand("wikiLink.insert", editor, { range: { from: 1, to: 6 } });
+    runBlockMenuCommand(editor, "wikiLink.insert", {
+      range: { from: 1, to: 6 },
+    });
 
     expect(editor.state.doc.textContent).toBe("[[");
   });
@@ -294,7 +297,7 @@ describe("insert commands at a slash range", () => {
   it("paragraph.set removes the slash text and converts the block", () => {
     editor = createEditor("<h1>/para</h1>");
 
-    runEditorCommand("paragraph.set", editor, { range: { from: 1, to: 6 } });
+    runBlockMenuCommand(editor, "paragraph.set", { range: { from: 1, to: 6 } });
 
     expect(editor.state.doc.child(0).type.name).toBe("paragraph");
     expect(editor.state.doc.textContent).toBe("");
