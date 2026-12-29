@@ -2,7 +2,7 @@
   "version": 2,
   "checklist": "specs/215-usability-fixes/acceptance/usability-fixes.md",
   "spec": "specs/215-usability-fixes/spec.md",
-  "verifiedAt": "2026-12-29T18:08:04.912Z",
+  "verifiedAt": "2026-12-29T20:01:08.945Z",
   "items": {
     "wide-page-margins": {
       "check": "npx playwright test src/__tests__/playwright/usability-fixes.spec.ts",
@@ -13,8 +13,8 @@
       "surfaceHashes": {
         "src/webview/utils/pageMargins.ts": "22a5737e620bf727f75d0ce0706fc84d9656a60070f93fe1323c25ec627052ee",
         "src/webview/editorChrome.css": "d0bc11f81eee4000b2d3f5e8f73345a67edfc3f50f6f0780245dfc4eb85c0b1d",
-        "src/config/settingsRegistry.ts": "4a8bc46dcfe53138172c5eb1ceb2b92ba0a11984fe28ffa17fe5c5d3f4cea35a",
-        "src/webview/settings/pages/editorPage.ts": "58f5a86dccd2cd03255b95df635d8358f0d10193e78af0ec59f5d3490772e158"
+        "src/config/settingsRegistry.ts": "102102a3d46caa014005543cd4357b4ed55b92eb43c644d12989302cad92605b",
+        "src/webview/settings/pages/editorPage.ts": "71943afac2e7f16d5dd3000df83d0800379a3db4cba0f164a08c356a909f1f27"
       },
       "required": [
         "Wide page margins: `.editor-paper` gets `data-page-margins=\"wide\"` and 96px side / 64px top and bottom padding when the page is wider than the threshold",
@@ -48,7 +48,7 @@
     "card-placeholder": {
       "check": "npx playwright test src/__tests__/playwright/usability-fixes.spec.ts",
       "screenshot": "specs/215-usability-fixes/acceptance/usability-fixes/card-placeholder.png",
-      "sha256": "3564ca401ceb246f79af4832a694aa212bc8464aac1fba821fdcba3e50be80d6",
+      "sha256": "9b696f2d1d218de226b568487265a405586f1045bf234134c1e1e2d8f0b39749",
       "change": "Only paragraph and heading textblocks receive the placeholder class, so cards never show “Type / for blocks”",
       "surface": "src/webview/core/editorExtensions.ts`, `src/webview/extensions/contentRenderers/dmnRenderer.ts",
       "surfaceHashes": {
