@@ -22,9 +22,13 @@
 - `npm run lint`, `npm run typecheck`, `npm run lint:arch`, `npm run lint:message-contracts`, `npm run lint:command-registration` -> green.
 - Review fixes (commit `abafcfa`): canvas names reject `()` (+ round-trip test); handler requires message `documentPath` to resolve to `ctx.document.uri.fsPath`; fetch uses `execFileSync` git / `execSync` npm with cwd and checks `node_modules/vite`; collision `stat` treats only FileNotFound/ENOENT as absent; pending request id bounded to latest; dev verify output no longer claims canvas listed on warnings. Focused suites after fixes: 44 passed (guard/handler/insert), 99 passed across 8 focused suites.
 
+## Merged-tree gate (final integration)
+
+- **Passed** on `b7d53ba` (merge of `origin/develop` `502db66` + spec 251) with `FLOW_REQUIRE_OFK_CANVAS=1 OPENFLOWKIT_SRC=<SHITBOX pinned checkout> GIT_CONFIG_NOSYSTEM=1 npm run gate`: `build:debug` 59.0s, `lint:all` 25.6s, Jest 893 passed suites / 9755 passed tests (1 skipped suite, 40 skipped tests, 3 todo), Playwright smoke 216 passed (incl. both `ofk-canvas` @smoke tests actually running), E2E smoke 14 passed (incl. feature-tour canvas and `openflow-canvas` @smoke), visual 37 passed (doctor-refreshed snapshots, no edits), `gate: passed, HEAD stamped.`
+
 ## Gate / canvas runs
 
-- **Final require-mode gate passed** on HEAD `edff8db` with `FLOW_REQUIRE_OFK_CANVAS=1 OPENFLOWKIT_SRC=<pinned SHITBOX checkout> GIT_CONFIG_NOSYSTEM=1 npm run gate`:
+- **Branch gate before integration passed** on HEAD `edff8db` with `FLOW_REQUIRE_OFK_CANVAS=1 OPENFLOWKIT_SRC=<pinned SHITBOX checkout> GIT_CONFIG_NOSYSTEM=1 npm run gate`:
   - `build:debug` 29.8s (rebuilt canvas: 444 files / 16,719,293 bytes, stamp written)
   - `lint:all` 25.3s
   - `test` 92.7s — `Test Suites: 1 skipped, 888 passed, 888 of 889 total`; `Tests: 40 skipped, 3 todo, 9717 passed, 9760 total`

@@ -23,4 +23,12 @@
 
 ## Full merged-tree gate
 
-- Pending result will be recorded in `evidence/scope2-3-verification.md` and the handoff after the require-mode gate on the integrated tree.
+- **Passed** on merged HEAD `b7d53ba` with `FLOW_REQUIRE_OFK_CANVAS=1 OPENFLOWKIT_SRC=<pinned SHITBOX checkout> GIT_CONFIG_NOSYSTEM=1 npm run gate`:
+  - `build:debug` 59.0s (canvas rebuilt from pinned checkout, stamp written)
+  - `lint:all` 25.6s
+  - `test` 94.5s — `Test Suites: 1 skipped, 893 passed, 893 of 894 total`; `Tests: 40 skipped, 3 todo, 9755 passed, 9798 total`
+  - `test:playwright:smoke` 167.5s — `216 passed`; gate log shows `ok 147 ... @smoke ofk canvas bundle › draws, stays airgapped, hides AI, Share and Connect, and reports edits (1.5s)` and `ok 148 ... @smoke ofk canvas bundle › REPLACE swaps the document in place (1.5s)` actually ran
+  - `test:e2e:smoke` 211.1s — `14 passed`; includes `ok 10 ... @smoke opens the HTML outlines, previews and the OpenFlowKit canvas (35.4s)` and `ok 14 ... @smoke opens a .openflow.json file in its own tab (9.1s)`
+  - `test:visual` 53.0s — `37 passed` (doctor-refreshed `e10dd5d` snapshots used; no snapshot edits required; tree stayed clean)
+  - `gate: passed, HEAD stamped.`
+- Evidence docs (`b7d53ba`) were then updated for gate results and committed; `feature:finish` re-gates the final docs commit before merging.
