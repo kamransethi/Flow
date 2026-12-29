@@ -9,3 +9,4 @@
 - [x] Real `flow doctor` table and `--json` evidence plus bundle delta recorded in `evidence/evidence-log.md`.
 - [x] No silent installs/`--fix`; docs mark next-release availability and use neutral examples only.
 - [x] Branch pushed; `develop` not merged/pushed before the finish token.
+- [x] Option A finish integration: merged `origin/develop` `2802931`; 3 pre-existing Windows visual snapshots visually inspected, verdicts recorded in `evidence/visual-snapshot-verdicts.md`, only those refreshed.

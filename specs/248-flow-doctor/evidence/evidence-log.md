@@ -117,6 +117,12 @@ Install diagram tools (windows): irm https://kamransethi.github.io/Flow/install-
 
 (The real JSON contains all 11 checks; macOS/Windows/Linux fixes for draw.io are `brew install --cask drawio` / `winget install --id Jgraph.Draw -e` / `sudo snap install drawio`, and LibreOffice Linux is `sudo apt install libreoffice`.)
 
+## Option A snapshot refresh (finish integration)
+
+- Merged `origin/develop` `2802931` into `flow-doctor` as `d2acdab` (clean auto-merge; generated checks pass, parity 28/24).
+- Merged-tree gate passed build/lint/Jest/Playwright smoke/E2E smoke and failed `test:visual` on 3 Windows snapshots; identical failures reproduced on clean `develop` main checkout at `2802931`.
+- Visually inspected expected/actual/diff for each; per-snapshot verdicts in `specs/248-flow-doctor/evidence/visual-snapshot-verdicts.md`. Refreshed only those 3 snapshots via targeted Playwright `--update-snapshots` runs; no blanket update.
+
 ## Docs files changed
 
 - `docs/site/04.ai/03.cli.md` — doctor section, per-OS/exit-code/JSON schema notes, `flow.chromePath`, MCP 24 tools, troubleshooting, next-release caveat.
