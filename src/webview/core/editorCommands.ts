@@ -172,6 +172,19 @@ export function runEditorCommand(
     return;
   }
 
+  // Slash contract (spec 250): the trigger range is consumed here, at the
+  // lowest common entry point, so every surface (slash dispatcher, block
+  // menu, palette, direct call) replaces the typed /query. Only commands
+  // declaring slashRange: "self" receive the range, because they validate
+  // or capture an anchor before deleting it themselves.
+  if (args?.range && command.slashRange !== "self") {
+    editor.chain().focus().deleteRange(args.range).run();
+    const forwarded: EditorCommandArgs =
+      args.anchor !== undefined ? { anchor: args.anchor } : {};
+    command.run(editor, forwarded);
+    return;
+  }
+
   command.run(editor, args);
 }
 
@@ -200,7 +213,7 @@ function commandMeta(id: EditorCommandId): EditorCommandMeta {
   return meta;
 }
 
-/** Starts a focused chain. Slash trigger removal belongs to the dispatcher. */
+/** Starts a focused chain. Slash trigger removal belongs to runEditorCommand. */
 export function startCommandChain(editor: Editor) {
   return editor.chain().focus();
 }
@@ -254,8 +267,8 @@ registerEditorCommand({
 
 registerEditorCommand({
   id: "ofk.canvas",
-  run: (editor, args) => {
-    startCommandChain(editor, args).run();
+  run: (editor) => {
+    startCommandChain(editor).run();
     const suffix = Math.random().toString(36).slice(2, 10);
     emitExtensionEvent("ofk:create-canvas", {
       documentPath: globalThis.window?.__editorDocumentFsPath ?? "",

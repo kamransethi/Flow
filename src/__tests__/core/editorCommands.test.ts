@@ -254,7 +254,12 @@ describe("editor command registry", () => {
     }
     const blockMenu = read("core/blockMenu.ts");
     expect(blockMenu).not.toContain("IGNORES_RANGE");
-    expect(blockMenu).toContain('command?.slashRange !== "self"');
+    // Consumption lives in runEditorCommand, the lowest common entry
+    // point, so direct callers (spec 251 diagram inserts) get the same
+    // contract as the slash dispatcher.
+    const editorCommands = read("core/editorCommands.ts");
+    expect(editorCommands).toContain('command.slashRange !== "self"');
+    expect(editorCommands).toContain("deleteRange(args.range)");
   });
 
   it("defines the duplicated action bodies only in the registry", () => {
