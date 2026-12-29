@@ -43,15 +43,29 @@
       ]
     },
     {
-      "id": "2026-12-29-comment-slash-before-text",
+      "id": "2026-12-29-mmd-file-viewer",
       "date": "2026-12-29",
-      "spec": "specs/250-comments-slash-validation/spec.md",
-      "fixLane": "comment-slash-residue",
-      "summary": "RC 2026.12.2902 Mac hand-test: typing /ad at the start of a Sample paragraph showed no slash menu and left /ad residue; the Kam: Sample comment was added another way with the residue visible. The CommandRegistry allow() charAfter guard vetoed the trigger whenever a word character followed the caret, a case the spec 250 journey (slash in an empty paragraph) never exercised.",
+      "spec": "specs/253-mmd-file-viewer/spec.md",
+      "fixLane": "mmd-file-viewer",
+      "summary": "Mac hand-test: a .mmd file opened as plain text instead of the Mermaid viewer, while .d2 opened preview-first; the registry declared Mermaid with no file extensions and the generator only wrote custom-editor selectors for CLI formats.",
       "classification": "seam-untested",
       "status": "covered",
       "regressionTests": [
-        "src/__tests__/playwright/review-comments.spec.ts"
+        "src/__tests__/shared/diagramRegistry.test.ts",
+        "src/__tests__/editor/diagramCliFileEditor.test.ts",
+        "src/__tests__/playwright/cli-diagram-panel.spec.ts"
+      ]
+    },
+    {
+      "id": "2026-12-29-mermaid-insert-focus",
+      "date": "2026-12-29",
+      "spec": "specs/252-slash-insert-focus/spec.md",
+      "fixLane": "slash-insert-focus",
+      "summary": "RC visual test: slash-insert Mermaid left focus at the document top (Ln 1, Col 1) and typing corrupted the H1 instead of editing the diagram; same selection trap for OpenFlowKit/D2/DOT/linked-content fences.",
+      "classification": "seam-untested",
+      "status": "covered",
+      "regressionTests": [
+        "src/__tests__/core/slashInsertFocus.test.ts"
       ]
     },
     {
@@ -67,15 +81,29 @@
       ]
     },
     {
-      "id": "2026-12-29-mermaid-insert-focus",
+      "id": "2026-12-29-ofk-canvas-dev-build",
       "date": "2026-12-29",
-      "spec": "specs/252-slash-insert-focus/spec.md",
-      "fixLane": "slash-insert-focus",
-      "summary": "RC visual test: slash-insert Mermaid left focus at the document top (Ln 1, Col 1) and typing corrupted the H1 instead of editing the diagram; same selection trap for OpenFlowKit/D2/DOT/linked-content fences.",
+      "spec": "specs/254-ofk-canvas-dev-build-fix/spec.md",
+      "fixLane": "ofk-canvas-dev-build-fix",
+      "summary": "Mac hand-test: OFK canvas 'not available in this build' and slash /canvas opened a JSON error, although the RC VSIX contained the canvas and passed clean-profile direct-open. The RC was never installed in the real profile; the hand-test ran the dev-host build, whose build:debug silently skipped the canvas (no OFK checkout on the Mac), and slash created a 0-byte .openflow.json that fell back to the JSON editor.",
+      "classification": "default-state",
+      "status": "covered",
+      "regressionTests": [
+        "src/__tests__/architecture/ofkCanvasGuards.test.ts",
+        "src/__tests__/editor/openflowCanvasProvider.test.ts",
+        "src/__tests__/editor/handlers/openflowCanvasCreateHandler.test.ts"
+      ]
+    },
+    {
+      "id": "2026-12-29-comment-slash-before-text",
+      "date": "2026-12-29",
+      "spec": "specs/250-comments-slash-validation/spec.md",
+      "fixLane": "comment-slash-residue",
+      "summary": "RC 2026.12.2902 Mac hand-test: typing /ad at the start of a Sample paragraph showed no slash menu and left /ad residue; the Kam: Sample comment was added another way with the residue visible. The CommandRegistry allow() charAfter guard vetoed the trigger whenever a word character followed the caret, a case the spec 250 journey (slash in an empty paragraph) never exercised.",
       "classification": "seam-untested",
       "status": "covered",
       "regressionTests": [
-        "src/__tests__/core/slashInsertFocus.test.ts"
+        "src/__tests__/playwright/review-comments.spec.ts"
       ]
     }
   ]

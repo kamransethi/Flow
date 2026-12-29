@@ -1,7 +1,8 @@
 /**
- * Preview-first CLI diagram file editor (flow.cliDiagram): opens on the
- * rendered preview, Edit source reveals the editable pane, and a missing CLI
- * points at its download page and offers Check again.
+ * Preview-first diagram file editor (flow.cliDiagram): opens on the
+ * rendered preview, Edit source reveals the editable pane, a missing CLI
+ * points at its download page and offers Check again, and a .mmd file
+ * renders Mermaid in the webview with no host render round-trip (spec 253).
  */
 import { test, expect, type Page } from "@playwright/test";
 
@@ -114,6 +115,54 @@ test.describe("CLI diagram file editor @smoke", () => {
     const rerender = await nextMessage(page, "cliDiagramRender");
     expect(rerender.source).toBe("a -> b -> c");
     await replyRendered(page, rerender, { ok: true, svg: "<svg/>" });
+  });
+
+  test("opens a .mmd file preview-first and edits source in place", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1000, height: 700 });
+    await page.goto(`${PAGE_URL}#mermaid`);
+
+    // Inline SVG (not an <img>) so foreignObject labels are visible.
+    const svg = page.locator(".cli-diagram-preview svg.cli-diagram-svg");
+    await expect(svg).toBeVisible();
+    await expect(svg).toContainText("Website Redesign");
+    await expect(page.locator("img.cli-diagram-svg")).toHaveCount(0);
+    await expect(page.locator(".cli-diagram-source-pane")).toBeHidden();
+
+    // No host CLI render round-trip for Mermaid.
+    const posted = await page.evaluate(
+      () => (window as unknown as { __posted: PostedMessage[] }).__posted,
+    );
+    expect(posted.some((m) => m.type === "cliDiagramRender")).toBe(false);
+
+    await page.getByRole("button", { name: "Edit source" }).click();
+    const source = page.locator(".cli-diagram-source");
+    await expect(source).toBeVisible();
+    await expect(source).toHaveValue(
+      "flowchart TD\n  A[Website Redesign] --> B[Launch]",
+    );
+
+    await source.fill("flowchart TD\n  A[Q1 Roadmap] --> B[Launch]");
+    const changed = await nextMessage(page, "cliDiagramDocumentChanged");
+    expect(changed.text).toBe("flowchart TD\n  A[Q1 Roadmap] --> B[Launch]");
+    await expect
+      .poll(() =>
+        page.evaluate(
+          () =>
+            (window as unknown as { __mermaidRenders: string[] })
+              .__mermaidRenders.length,
+        ),
+      )
+      .toBeGreaterThan(1);
+
+    // Broken source shows the error card; fixing it recovers the preview.
+    await source.fill("BROKEN");
+    await expect(page.locator(".ui-inline-error-title")).toContainText(
+      "Mermaid could not render this diagram",
+    );
+    await source.fill("flowchart TD\n  A --> B");
+    await expect(svg).toBeVisible();
   });
 
   test("offers Open download page and Check again for a missing CLI", async ({

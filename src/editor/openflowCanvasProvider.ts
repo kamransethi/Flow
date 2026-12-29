@@ -41,7 +41,9 @@ import { OpenflowCanvasDocument } from "./openflowCanvasDocument";
 export const OPENFLOW_CANVAS_VIEW_TYPE = "flow.openflowCanvas";
 export const NEW_OPENFLOW_CANVAS_COMMAND = "flow.newOpenflowCanvas";
 export const OPENFLOW_CANVAS_UNAVAILABLE =
-  "OpenFlowKit canvas is not available in this build";
+  "OpenFlowKit canvas is not available in this build (dist/ofk-canvas is missing). " +
+  "In a dev build, run npm run fetch:ofk-canvas, rebuild, and reload the window; " +
+  "in an installed build, reinstall Flow Studio.";
 
 interface LivePanel {
   readonly panel: vscode.WebviewPanel;
@@ -126,6 +128,11 @@ export class OpenflowCanvasProvider implements vscode.CustomEditorProvider<Openf
   /** The live text (saved or unsaved) of the open canvas document at `uri`. */
   getDocumentText(uri: vscode.Uri): string | undefined {
     return this.documents.get(uri.toString())?.text;
+  }
+
+  /** True when the canvas bundle shipped in this build (spec 254). */
+  async hasCanvasBundle(): Promise<boolean> {
+    return (await this.readIndexHtml()) !== undefined;
   }
 
   private async readIndexHtml(): Promise<string | undefined> {
@@ -387,11 +394,70 @@ export async function promptOpenflowCanvasTarget(
   }
 }
 
-/** Existing empty-document creation (the canvas treats blank text as a new diagram). */
+/**
+ * Canonical empty OpenFlowKit document text (spec 254): the same
+ * `openflowkit.scene` v1 shape the canvas itself creates for a new diagram,
+ * as pretty JSON. A new canvas file must never be 0 bytes — blank is only
+ * meaningful inside the canvas adapter, and the JSON editor (the
+ * missing-bundle fallback) reports an empty file as a JSON error.
+ */
+export function emptyOpenflowCanvasText(
+  name: string,
+  now: Date = new Date(),
+): string {
+  const stamp = now.toISOString();
+  const document = {
+    format: "openflowkit.scene",
+    schemaVersion: 1,
+    id: "ofk-canvas",
+    name: name.trim() || "Untitled diagram",
+    createdAt: stamp,
+    updatedAt: stamp,
+    pages: [
+      {
+        id: "page-1",
+        name: "Page 1",
+        diagramKind: "flowchart",
+        layers: [
+          { id: "default", name: "Default", visible: true, locked: false },
+        ],
+        nodes: [],
+        connectors: [],
+        metadata: {},
+        extensions: {},
+      },
+    ],
+    metadata: {},
+    extensions: {},
+  };
+  return `${JSON.stringify(document, null, 2)}\n`;
+}
+
+/** Writes a new canvas file holding a valid empty OpenFlowKit document. */
 export async function writeEmptyOpenflowCanvasFile(
   target: vscode.Uri,
+  name: string,
 ): Promise<void> {
-  await vscode.workspace.fs.writeFile(target, new Uint8Array());
+  await vscode.workspace.fs.writeFile(
+    target,
+    Uint8Array.from(new TextEncoder().encode(emptyOpenflowCanvasText(name))),
+  );
+}
+
+/**
+ * Spec 252: refuse creation up front when this build has no canvas bundle,
+ * instead of creating a file (and a note embed) that can only open as a
+ * broken JSON tab. Returns true when creation may proceed.
+ */
+export async function ensureOpenflowCanvasAvailable(): Promise<boolean> {
+  const provider = getOpenflowCanvasProvider();
+  if (provider && (await provider.hasCanvasBundle())) return true;
+  logWarn(
+    "openflow-canvas",
+    "Canvas creation refused: bundle missing in this build",
+  );
+  void showWarningWithActions(OPENFLOW_CANVAS_UNAVAILABLE);
+  return false;
 }
 
 /** Creates an empty canvas beside the given note; undefined when cancelled. */
@@ -406,10 +472,11 @@ export async function createOpenflowCanvasBesideNote(
     );
     return undefined;
   }
+  if (!(await ensureOpenflowCanvasAvailable())) return undefined;
   const folder = vscode.Uri.file(path.dirname(noteUri.fsPath));
   const picked = await promptOpenflowCanvasTarget(folder);
   if (!picked) return undefined;
-  await writeEmptyOpenflowCanvasFile(picked.target);
+  await writeEmptyOpenflowCanvasFile(picked.target, picked.name);
   return {
     ...picked,
     relativePath: `./${path.basename(picked.target.fsPath)}`,
@@ -428,9 +495,10 @@ export async function createOpenflowCanvasFile(): Promise<void> {
     return;
   }
   try {
+    if (!(await ensureOpenflowCanvasAvailable())) return;
     const picked = await promptOpenflowCanvasTarget(folder);
     if (!picked) return;
-    await writeEmptyOpenflowCanvasFile(picked.target);
+    await writeEmptyOpenflowCanvasFile(picked.target, picked.name);
     await vscode.commands.executeCommand(
       "vscode.openWith",
       picked.target,

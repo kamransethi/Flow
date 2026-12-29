@@ -1,5 +1,5 @@
 /**
- * Preview-first custom text editor for registry CLI diagram files (.d2, .dot,
+ * Preview-first custom text editor for diagram files (.mmd, .d2, .dot,
  * .gv). The TextDocument stays the source of truth (dirty state, save, revert,
  * undo, hot exit); the webview opens on the rendered preview with an editable
  * source pane one click away.
@@ -17,7 +17,7 @@ import {
   type FlowThemeMode,
 } from "../shared/flowThemeHtml";
 import { MessageType } from "../shared/messageTypes";
-import { cliDiagramFormatForFilePath } from "../shared/diagramFormats";
+import { diagramFileEditorFormatForFilePath } from "../shared/diagramFormats";
 import { getNonce, webviewHtml } from "./webviewShell";
 import { openCliDiagramDocs, replyCliDiagramRender } from "./cliDiagramHost";
 
@@ -44,7 +44,14 @@ export function buildCliDiagramFileEditorHtml(
     webview,
     title,
     extensionUri,
-    assets: ["webview.css", "cli-diagram-panel.css", "cli-diagram-panel.js"],
+    assets: [
+      "webview.css",
+      "cli-diagram-panel.css",
+      // Mermaid renders in the webview from the bundled runtime (spec 253);
+      // CLI diagrams render on the host and never load it.
+      ...(init.formatId === "mermaid" ? ["mermaid.min.js"] : []),
+      "cli-diagram-panel.js",
+    ],
     init: { global: "FLOW_CLI_DIAGRAM_INIT", data: init },
     htmlAttrs: flowHtmlAttrs(theme, preset),
     bodyAttrs: flowBodyThemeAttr(theme, preset),
@@ -84,7 +91,7 @@ export class DiagramCliFileEditorProvider
   ): Promise<void> {
     const webview = webviewPanel.webview;
     webview.options = flowWebviewOptions(this.context.extensionUri);
-    const format = cliDiagramFormatForFilePath(document.uri.fsPath);
+    const format = diagramFileEditorFormatForFilePath(document.uri.fsPath);
     const formatId = format?.id ?? "";
     const label = format?.label ?? "Diagram";
     webview.html = buildCliDiagramFileEditorHtml(

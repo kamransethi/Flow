@@ -1104,6 +1104,9 @@
         "displayName": "%customEditor.cliDiagram.displayName%",
         "selector": [
           {
+            "filenamePattern": "*.mmd"
+          },
+          {
             "filenamePattern": "*.d2"
           },
           {

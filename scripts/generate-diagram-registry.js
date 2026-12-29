@@ -221,7 +221,11 @@ ${validateKinds.map((id) => `  ${JSON.stringify(id)},`).join("\n")}
 function applyCliCustomEditor(pkg, registry) {
   const selectors = [];
   for (const format of registry.formats) {
-    if (format.kind !== "cli") continue;
+    // Preview-first file editor formats: registry CLI diagrams (D2, DOT)
+    // plus Mermaid, which renders in the webview from the bundled runtime
+    // (spec 253). Keep in step with diagramFileEditorFormats() in
+    // src/shared/diagramFormats.ts.
+    if (format.kind !== "cli" && format.id !== "mermaid") continue;
     for (const ext of format.extensions) {
       selectors.push({ filenamePattern: `*${ext}` });
     }

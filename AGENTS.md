@@ -16,7 +16,7 @@ A VS Code extension: a WYSIWYG Markdown editor (tables, images, diagram embeds) 
 
 ## Three-machine sync — SHITBOX, APPSERV, MacBook Pro
 
-GitHub `origin/develop` is the only source of truth; no machine, worktree, Desktop copy or VSIX is truth. Canonical clones: SHITBOX `C:\Apps\GitHub\Flow`, APPSERV `/srv/dev/workspaces/Flow`, MacBook `/Users/kamran/Flow`. Never code in a non-canonical clone; the private backup `C:\Apps\Flow-private-backup-2026-12-28` is never pushed, inspected for work, coded in or deleted without Kamran's explicit order.
+GitHub `origin/develop` is the only source of truth; no machine, worktree, Desktop copy or VSIX is truth. Canonical clones: SHITBOX `C:\Apps\GitHub\Flow`, APPSERV `/srv/dev/workspaces/Flow`, MacBook `/Users/kamran/Documents/GitHub/Flow`. Never code in a non-canonical clone; the private backup `C:\Apps\Flow-private-backup-2026-12-28` is never pushed, inspected for work, coded in or deleted without Kamran's explicit order.
 
 - **Start clean or stop.** `npm run session:start` fetches `origin/develop` (best-effort) and warns on ahead/behind/dirty state. Before editing, verify branch, dirty state and ahead/behind vs `origin/develop`; on clean `develop`, `git pull --ff-only`. If dirty, ahead, diverged or on a stale branch, stop and report — never code on stale `develop`, never silently stash or rebase someone else's work.
 - **Branch from origin, one owner.** New work branches from freshly fetched `origin/develop`, one machine owns a branch at a time, and the branch is pushed early (first commit) and at each checkpoint. A machine without a GitHub credential relays its push through a credentialed machine the same session; local-only commits are reported, never left overnight unreported.
