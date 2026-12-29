@@ -12,7 +12,9 @@
  * caller.
  */
 
+import type { Editor } from "@tiptap/core";
 import { formatShortcut } from "../core/editorCommands";
+import { onExtensionEvent } from "../core/extensionEventBus";
 import { createButton, createIcon } from "../core/uiDomButtons";
 import {
   createEmbedCard,
@@ -74,12 +76,19 @@ export interface TextDiagramCardConfig<E, S extends { svg: string }> {
   selectNode: () => void;
   /** Initial source. */
   content: string;
+  /**
+   * Identity for `diagram:edit-inline` requests (spec 252): an insert
+   * command naming this editor and node position opens the split editor.
+   */
+  editInlineTarget?: { editor: Editor; getPos: () => number | undefined };
 }
 
 export interface TextDiagramCardHandle {
   card: EmbedCardHandle;
   root: HTMLElement;
   isEditing: () => boolean;
+  /** Open the split editor focused; `selectAll` selects the whole source. */
+  startEditing: (selectAll?: boolean) => void;
   /** The document changed under the card. */
   setContent: (next: string) => void;
   /** Re-render the preview or the live pane (theme or scheme change). */
@@ -295,9 +304,10 @@ export function createTextDiagramCard<E, S extends { svg: string }>(
     else startEditing();
   }
 
-  function startEditing() {
+  function startEditing(selectAll = false) {
     if (editing) {
       editing.textarea.focus();
+      if (selectAll) editing.textarea.select();
       return;
     }
     const source = div("ui-embed-card-source");
@@ -396,7 +406,19 @@ export function createTextDiagramCard<E, S extends { svg: string }>(
     card.showEditor(wrapper);
     void renderLive();
     textarea.focus();
+    if (selectAll) textarea.select();
   }
+
+  // An insert command for this card opens the source editor straight away,
+  // template selected, so typing edits the diagram (spec 252).
+  const offEditInline = config.editInlineTarget
+    ? onExtensionEvent("diagram:edit-inline", ({ editor, pos }) => {
+        const target = config.editInlineTarget;
+        if (target && editor === target.editor && target.getPos() === pos) {
+          startEditing(true);
+        }
+      })
+    : null;
 
   // ── Events ─────────────────────────────────────────────────────────────
   // Everything interactive inside the card belongs to the card, not to
@@ -430,6 +452,7 @@ export function createTextDiagramCard<E, S extends { svg: string }>(
     card,
     root,
     isEditing: () => editing !== null,
+    startEditing,
     setContent: (next) => {
       if (currentContent === next) return;
       currentContent = next;
@@ -438,6 +461,7 @@ export function createTextDiagramCard<E, S extends { svg: string }>(
     },
     rerender,
     destroy: () => {
+      offEditInline?.();
       renderVersion++;
       liveVersion++;
       if (editing?.timer) clearTimeout(editing.timer);

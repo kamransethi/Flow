@@ -15,6 +15,7 @@ import { emitExtensionEvent } from "./extensionEventBus";
 import "./blockCommands";
 import "./tableCommands";
 import { registerEditorCommand, startCommandChain } from "./editorCommands";
+import { insertFenceBlock } from "./fenceInsert";
 import type { EditorCommandId } from "./editorCommands";
 import { pasteMarkdownIntoEditor } from "../utils/copyMarkdown";
 import { toggleListAcrossCellSelection } from "../utils/tableCellListToggle";
@@ -133,11 +134,9 @@ const FENCES: Array<[EditorCommandId, string]> = [
 for (const [id, fence] of FENCES) {
   registerEditorCommand({
     id,
-    run: (editor) => {
-      startCommandChain(editor)
-        .insertContent(fence, { contentType: "markdown" })
-        .run();
-    },
+    // Shared landing spot: card fences must not leave the selection inside
+    // a NodeView with no editable contentDOM (spec 252).
+    run: (editor) => insertFenceBlock(editor, fence),
   });
 }
 

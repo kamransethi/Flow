@@ -57,6 +57,16 @@
       ]
     },
     {
+      "id": "2026-12-29-mermaid-insert-focus",
+      "date": "2026-12-29",
+      "spec": "specs/252-slash-insert-focus/spec.md",
+      "fixLane": "slash-insert-focus",
+      "summary": "RC visual test: slash-insert Mermaid left focus at the document top (Ln 1, Col 1) and typing corrupted the H1 instead of editing the diagram; same selection trap for OpenFlowKit/D2/DOT/linked-content fences.",
+      "classification": "seam-untested",
+      "status": "covered",
+      "regressionTests": ["src/__tests__/core/slashInsertFocus.test.ts"]
+    },
+    {
       "id": "2026-12-29-page-view-default",
       "date": "2026-12-29",
       "spec": "specs/245-page-view/spec.md",
@@ -64,9 +74,7 @@
       "summary": "Page view shipped opt-in and authored-divider-only, so README (no frontmatter, no ---) opened with page view disabled and no pagination in Mac hand-test.",
       "classification": "default-state",
       "status": "covered",
-      "regressionTests": [
-        "src/__tests__/features/pageView.test.tsx"
-      ]
+      "regressionTests": ["src/__tests__/features/pageView.test.tsx"]
     }
   ]
 }

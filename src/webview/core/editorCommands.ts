@@ -26,6 +26,7 @@ import {
 } from "../../shared/editorCommandMeta";
 import { isRequirementMet } from "./aiState";
 import { emitExtensionEvent } from "./extensionEventBus";
+import { insertFenceBlock } from "./fenceInsert";
 import { showLinkDialog } from "./linkDialog";
 import { MERMAID_TEMPLATES } from "../mermaidTemplates";
 import { OFK_DEFAULT_TEMPLATE } from "../ofkTemplates";
@@ -245,23 +246,14 @@ registerEditorCommand({
   id: "mermaid.flowchart",
   run: (editor) => {
     const diagram = MERMAID_TEMPLATES[0]?.diagram ?? "graph TD\nA-->B";
-
-    startCommandChain(editor)
-      .insertContent(`\`\`\`mermaid\n${diagram}\n\`\`\``, {
-        contentType: "markdown",
-      })
-      .run();
+    insertFenceBlock(editor, `\`\`\`mermaid\n${diagram}\n\`\`\``);
   },
 });
 
 registerEditorCommand({
   id: "ofk.architecture",
   run: (editor) => {
-    startCommandChain(editor)
-      .insertContent(`\`\`\`ofk\n${OFK_DEFAULT_TEMPLATE}\n\`\`\``, {
-        contentType: "markdown",
-      })
-      .run();
+    insertFenceBlock(editor, `\`\`\`ofk\n${OFK_DEFAULT_TEMPLATE}\n\`\`\``);
   },
 });
 

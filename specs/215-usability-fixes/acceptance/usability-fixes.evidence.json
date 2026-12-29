@@ -2,7 +2,7 @@
   "version": 2,
   "checklist": "specs/215-usability-fixes/acceptance/usability-fixes.md",
   "spec": "specs/215-usability-fixes/spec.md",
-  "verifiedAt": "2026-12-29T20:01:08.945Z",
+  "verifiedAt": "2026-12-29T20:43:34.009Z",
   "items": {
     "wide-page-margins": {
       "check": "npx playwright test src/__tests__/playwright/usability-fixes.spec.ts",
@@ -67,7 +67,7 @@
       "change": "Download page appears only on the missing-CLI error card, never in a rendered card’s More menu",
       "surface": "src/webview/extensions/cliDiagram.ts`, `src/webview/extensions/contentRenderers/cliDiagramRenderer.ts`, `src/webview/shared/cliDiagramInstall.ts",
       "surfaceHashes": {
-        "src/webview/extensions/cliDiagram.ts": "9a522051273dc8ab20d8b8be4570cd35689617339826c407f1a1acb61e99d9e5",
+        "src/webview/extensions/cliDiagram.ts": "d285266ea116a0f7bd38073a3ee0fd5517c9fefd5f9102fd7a27c8003c1c0313",
         "src/webview/extensions/contentRenderers/cliDiagramRenderer.ts": "6349b26669f483522991bfc93225d8c32c594a43242277343414f72fc954894b",
         "src/webview/shared/cliDiagramInstall.ts": "4d338bc60ee64131ce7c89f12630d0a6ebbb69c5853dcd2b381a44170e126fc9"
       },
