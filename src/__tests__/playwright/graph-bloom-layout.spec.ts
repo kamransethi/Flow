@@ -535,6 +535,97 @@ test.describe("@smoke graph layout regression (spec 221)", () => {
     expect(errors).toEqual([]);
   });
 
+  test("tag, missing and folder-hub clicks focus only with no detail panel", async ({
+    page,
+  }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (err) => errors.push(err.message));
+    await openOrphan(page);
+    await page.evaluate(() => {
+      (
+        window as unknown as { __vscodeMessageQueue: unknown[] }
+      ).__vscodeMessageQueue = [];
+    });
+    const host = page.locator("foam-graph-canvas");
+    const box = await host.boundingBox();
+    expect(box).not.toBeNull();
+    const chip = page.locator("#graphFocusStatus");
+
+    const tagPos = await nodePosition(page, "planning");
+    await page.mouse.click(box!.x + tagPos.x, box!.y + tagPos.y);
+    await expect(page.locator("#graphDetailCard")).toHaveCount(0);
+    await expect(chip).toContainText("Focused: #planning");
+    expect(
+      await page.evaluate(() =>
+        (
+          window as unknown as {
+            __vscodeMessageQueue: Array<{ type: string }>;
+          }
+        ).__vscodeMessageQueue.some((m) => m.type === "graph.openNote"),
+      ),
+    ).toBe(false);
+
+    const missingPos = await nodePosition(
+      page,
+      "/workspace::missing:note:style-guide",
+    );
+    await page.mouse.click(box!.x + missingPos.x, box!.y + missingPos.y);
+    await expect(page.locator("#graphDetailCard")).toHaveCount(0);
+    await expect(chip).toContainText("Focused: style-guide (missing)");
+    expect(
+      await page.evaluate(() =>
+        (
+          window as unknown as {
+            __vscodeMessageQueue: Array<{ type: string }>;
+          }
+        ).__vscodeMessageQueue.some((m) => m.type === "graph.openNote"),
+      ),
+    ).toBe(false);
+
+    await page.keyboard.press("Escape");
+    await page
+      .getByRole("radiogroup", { name: /Graph shows/ })
+      .getByRole("radio", { name: "Folders" })
+      .click();
+    await expect(page.locator("#statusLine")).toHaveText(
+      "25 nodes · 24 links",
+      { timeout: 10_000 },
+    );
+    await page.waitForFunction(
+      () => {
+        const hostEl = document
+          .querySelector("foam-graph")
+          ?.shadowRoot?.querySelector("foam-graph-canvas") as
+          | (HTMLElement & {
+              rendererScene?: {
+                engine?: {
+                  entrance?: { isActive: boolean };
+                  raf: number | null;
+                };
+              };
+            })
+          | null;
+        const engine = hostEl?.rendererScene?.engine;
+        return !!engine && !engine.entrance?.isActive && engine.raf === null;
+      },
+      { timeout: 15_000 },
+    );
+    const folderPos = await nodePosition(page, "folder:/workspace::01_writing");
+    await page.mouse.click(box!.x + folderPos.x, box!.y + folderPos.y);
+    await expect(page.locator("#graphDetailCard")).toHaveCount(0);
+    await expect(chip).toContainText("Focused: 01_writing");
+    expect(
+      await page.evaluate(() =>
+        (
+          window as unknown as {
+            __vscodeMessageQueue: Array<{ type: string }>;
+          }
+        ).__vscodeMessageQueue.some((m) => m.type === "graph.openNote"),
+      ),
+    ).toBe(false);
+    expect(errors).toEqual([]);
+  });
+
   test("large-vault default labels degrade to a capped subset", async ({
     page,
   }) => {

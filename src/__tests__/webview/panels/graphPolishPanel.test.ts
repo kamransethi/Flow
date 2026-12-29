@@ -365,8 +365,8 @@ describe("Reduced motion and Replay entrance (spec 221)", () => {
   });
 });
 
-describe("Create note on a missing node", () => {
-  it("is offered on a missing node and posts graph.createNote with its target", async () => {
+describe("Missing node click and Create note", () => {
+  it("focuses a missing node without a panel and offers Create note in the issues tray", async () => {
     const graph = await loadGraphWebview();
     init(
       nodes([
@@ -375,6 +375,21 @@ describe("Create note on a missing node", () => {
       ]),
     );
     graph.dispatchEvent(new CustomEvent("node-click", { detail: MISSING_ID }));
+    expect(document.getElementById("graphDetailCard")).toBeNull();
+    expect(posted.some((m) => m.type === MessageType.GRAPH_OPEN_NOTE)).toBe(
+      false,
+    );
+    expect(posted.some((m) => m.type === MessageType.GRAPH_CREATE_NOTE)).toBe(
+      false,
+    );
+    const chip = document.getElementById("graphFocusStatus") as HTMLElement;
+    expect(chip.hidden).toBe(false);
+    expect(chip.textContent).toContain("Focused: q3-plan (missing)");
+
+    document.getElementById("graphIssuesToggle")?.click();
+    expect(
+      (document.getElementById("graphIssuesTray") as HTMLElement).hidden,
+    ).toBe(false);
     const create = byText("Create note");
     expect(create).toBeDefined();
     create?.click();
@@ -386,10 +401,15 @@ describe("Create note on a missing node", () => {
     );
   });
 
-  it("is not offered on a resolved note", async () => {
+  it("opens a resolved note directly and does not create one", async () => {
     const graph = await loadGraphWebview();
     init(nodes([{ sourcePath: "a.md", lineNumber: 3 }]));
     graph.dispatchEvent(new CustomEvent("node-click", { detail: "/ws::a.md" }));
+    expect(document.getElementById("graphDetailCard")).toBeNull();
+    expect(posted).toContainEqual({
+      type: MessageType.GRAPH_OPEN_NOTE,
+      payload: { uri: "file:///ws/a.md" },
+    });
     expect(byText("Create note")).toBeUndefined();
     expect(posted.some((m) => m.type === "graph.createNote")).toBe(false);
   });
