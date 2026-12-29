@@ -186,7 +186,7 @@ describe("OpenflowCanvasProvider", () => {
   });
 });
 
-describe("canvas creation (spec 252)", () => {
+describe("canvas creation (spec 254)", () => {
   it("empty canvas text is a valid canonical OpenFlowKit document, never blank", () => {
     const text = emptyOpenflowCanvasText("Launch Checklist");
     expect(text.endsWith("\n")).toBe(true);

@@ -1,4 +1,4 @@
-# Spec 252 evidence (2026-12-29)
+# Spec 254 evidence (2026-12-29)
 
 ## Root cause (MacBook, verified)
 - Real VS Code profile has no installed Flow extension (`~/.vscode/extensions/` + extensions.json: 12 extensions, none `kamransethi.gpt-ai-markdown-editor`). Hand-test ran the dev-host build from `~/Documents/GitHub/Flow` at develop `7d87300`, not RC 2026.12.2902 (VSIX at `~/flow-rc-evidence/`, 38,405,381 B, 445 ofk-canvas entries — never installed in the real profile).
@@ -11,6 +11,6 @@
 - Clean-profile Electron, dev-host build (Kamran's hand-test surface), slash `/canvas` → name `launch-plan` → canvas editor opens and renders; created file 583 bytes, valid `openflowkit.scene` v1 JSON; no "not available" warning; direct open of the sample launch-canvas file renders the canvas editor. Mac screenshots viewed (real WebGL canvas, toolbar/shapes); APPSERV Xvfb screenshots viewed (canvas editor opens, graceful WebGL-off message — Xvfb limit, same as RC report). Screenshot sets: Mac `~/flow-spec252-evidence/screenshots/`, APPSERV `/srv/dev/workspaces/flow-spec252-evidence/screenshots/`, copies in Pepper workspace `flow-spec252-evidence/screenshots/`.
 - Note embed: note tab shows dirty dot after slash (embed inserted, unsaved in the harness run; file-on-disk check therefore unchanged — same residual class as RC B2).
 - Pre-existing gate blocker fixed en route: spec 221 acceptance evidence was stale after Kamran's Refresh rename (`2e20813`); re-verified (15 Playwright tests passed, 1 skipped) and committed separately. The graph-refresh-label lane also carries label-following changes; expect a small evidence/docs overlap when it integrates.
-- Spec-number collision: slash-insert-focus lane also created a spec 252 (uncommitted at time of writing). This lane finishes first and keeps 252; that lane renumbers on integration.
+- Spec-number collision: slash-insert-focus landed first as spec 252 (develop ff5ece7); this spec renumbered 252 -> 254 at finish (253 claimed by mmd-file-viewer), duplicate spec-221 evidence commit superseded by landed evidence.
 - SHITBOX: no SSH/shell (GUI-only, in active use) — scripted Windows screenshot not possible; Windows rows remain owed. No publish; launch held.
 - Gate follow-through: with the bundle now built in worktree gates, the canvas E2E assertions actually run on APPSERV and exposed WebGL-off under Xvfb (previously skipped for lack of bundle — false green). E2E launch helper now passes SwiftShader flags on Linux; openflow-canvas E2E passes headless with a rendered canvas.

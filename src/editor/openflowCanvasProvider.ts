@@ -130,7 +130,7 @@ export class OpenflowCanvasProvider implements vscode.CustomEditorProvider<Openf
     return this.documents.get(uri.toString())?.text;
   }
 
-  /** True when the canvas bundle shipped in this build (spec 252). */
+  /** True when the canvas bundle shipped in this build (spec 254). */
   async hasCanvasBundle(): Promise<boolean> {
     return (await this.readIndexHtml()) !== undefined;
   }
@@ -395,7 +395,7 @@ export async function promptOpenflowCanvasTarget(
 }
 
 /**
- * Canonical empty OpenFlowKit document text (spec 252): the same
+ * Canonical empty OpenFlowKit document text (spec 254): the same
  * `openflowkit.scene` v1 shape the canvas itself creates for a new diagram,
  * as pretty JSON. A new canvas file must never be 0 bytes — blank is only
  * meaningful inside the canvas adapter, and the JSON editor (the

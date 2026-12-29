@@ -1,6 +1,6 @@
 # Feature Specification: ofk-canvas-dev-build-fix
 
-**Spec**: `252-ofk-canvas-dev-build-fix`
+**Spec**: `254-ofk-canvas-dev-build-fix`
 **Mockup**: `(manual)`
 **Created**: 2026-12-29
 **Status**: Implemented (2026-12-29)

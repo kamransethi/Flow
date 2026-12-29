@@ -25,7 +25,7 @@ beforeEach(() => {
   executeCommand.mockResolvedValue(undefined);
   fs.writeFile.mockResolvedValue(undefined);
   fs.stat.mockRejectedValue(new Error("ENOENT"));
-  // Bundle present by default (spec 252 creation guard reads index.html).
+  // Bundle present by default (spec 254 creation guard reads index.html).
   fs.readFile.mockResolvedValue(new TextEncoder().encode("<html></html>"));
   (
     vscode.window as unknown as { registerCustomEditorProvider: jest.Mock }
@@ -85,7 +85,7 @@ describe("createOpenflowCanvasFile", () => {
     expect(executeCommand).toHaveBeenCalledTimes(1);
   });
 
-  it("refuses cleanly when the bundle is missing (spec 252)", async () => {
+  it("refuses cleanly when the bundle is missing (spec 254)", async () => {
     fs.readFile.mockRejectedValue(new Error("ENOENT index.html"));
     await createOpenflowCanvasFile();
     expect(showInputBox).not.toHaveBeenCalled();

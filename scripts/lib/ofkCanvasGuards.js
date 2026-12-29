@@ -24,7 +24,7 @@ function isRequireMode(env = process.env, argv = process.argv.slice(2)) {
   return env[REQUIRE_ENV] === "1" || argv.includes("--require");
 }
 
-/** Explicit opt-out for a dev build that intentionally has no canvas (spec 252). */
+/** Explicit opt-out for a dev build that intentionally has no canvas (spec 254). */
 function isSkipMode(env = process.env) {
   return env[SKIP_ENV] === "1";
 }
@@ -36,7 +36,7 @@ function defaultCanvasSource(homedir = os.homedir()) {
 /**
  * OPENFLOWKIT_SRC, else the first existing candidate: this checkout's fetched
  * tmp source, the main checkout's fetched tmp source (worktrees share the
- * canonical fetch, spec 252), a sibling `openflowkit` checkout of either, then
+ * canonical fetch, spec 254), a sibling `openflowkit` checkout of either, then
  * the old home default (returned even when missing, for the error message).
  */
 function resolveCanvasSource({

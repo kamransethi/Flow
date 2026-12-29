@@ -253,7 +253,7 @@ describe("openflowCanvasCreateHandler", () => {
   });
 });
 
-describe("openflowCanvasCreateHandler without the bundle (spec 252)", () => {
+describe("openflowCanvasCreateHandler without the bundle (spec 254)", () => {
   it("warns actionably and creates, replies and opens nothing", async () => {
     fs.readFile.mockRejectedValue(new Error("ENOENT index.html"));
     const ctx = ctxFor();

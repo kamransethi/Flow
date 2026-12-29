@@ -153,7 +153,7 @@ export async function launchVSCode(
     args: [
       // Headless Linux (Xvfb) has no GPU: software WebGL via SwiftShader so
       // the OpenFlowKit canvas actually renders instead of its WebGL-off
-      // fallback (spec 252 — the bundle now builds in every worktree gate,
+      // fallback (spec 254 — the bundle now builds in every worktree gate,
       // so the canvas E2E assertions really run there).
       ...(process.platform === "linux"
         ? [

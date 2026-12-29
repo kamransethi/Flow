@@ -162,7 +162,7 @@ describe("require-mode build decision", () => {
     );
   });
 
-  it("resolves the main checkout fetch and sibling checkouts for worktrees (spec 252)", () => {
+  it("resolves the main checkout fetch and sibling checkouts for worktrees (spec 254)", () => {
     const mainFetch = path.join("/repo", "tmp", "ofk-canvas-src");
     expect(
       guards.resolveCanvasSource({
@@ -194,7 +194,7 @@ describe("require-mode build decision", () => {
     ).toBe(path.join("/srv/Flow", "tmp", "ofk-canvas-src"));
   });
 
-  it("fails in dev and require mode when the checkout is missing and no bundle exists (spec 252)", () => {
+  it("fails in dev and require mode when the checkout is missing and no bundle exists (spec 254)", () => {
     const args = {
       hasCheckout: false,
       hasVite: false,
@@ -213,7 +213,7 @@ describe("require-mode build decision", () => {
     expect(required.message).toContain("OPENFLOWKIT_SRC");
   });
 
-  it("skips in dev only with an existing bundle or the explicit skip opt-out (spec 252)", () => {
+  it("skips in dev only with an existing bundle or the explicit skip opt-out (spec 254)", () => {
     const args = {
       hasCheckout: false,
       hasVite: false,

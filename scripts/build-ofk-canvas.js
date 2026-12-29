@@ -4,7 +4,7 @@
  *
  *   OPENFLOWKIT_SRC=<checkout> node scripts/build-ofk-canvas.js
  *
- * A dev build never silently omits the canvas (spec 252): without a usable
+ * A dev build never silently omits the canvas (spec 254): without a usable
  * source checkout it fails with the fix, unless a bundle already exists in
  * dist/ofk-canvas or FLOW_SKIP_OFK_CANVAS=1 opts out explicitly. Release
  * paths set FLOW_REQUIRE_OFK_CANVAS=1 (or pass --require) and always fail

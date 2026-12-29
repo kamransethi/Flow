@@ -43,6 +43,18 @@
       ]
     },
     {
+      "id": "2026-12-29-mermaid-insert-focus",
+      "date": "2026-12-29",
+      "spec": "specs/252-slash-insert-focus/spec.md",
+      "fixLane": "slash-insert-focus",
+      "summary": "RC visual test: slash-insert Mermaid left focus at the document top (Ln 1, Col 1) and typing corrupted the H1 instead of editing the diagram; same selection trap for OpenFlowKit/D2/DOT/linked-content fences.",
+      "classification": "seam-untested",
+      "status": "covered",
+      "regressionTests": [
+        "src/__tests__/core/slashInsertFocus.test.ts"
+      ]
+    },
+    {
       "id": "2026-12-29-page-view-default",
       "date": "2026-12-29",
       "spec": "specs/245-page-view/spec.md",
@@ -57,7 +69,7 @@
     {
       "id": "2026-12-29-ofk-canvas-dev-build",
       "date": "2026-12-29",
-      "spec": "specs/252-ofk-canvas-dev-build-fix/spec.md",
+      "spec": "specs/254-ofk-canvas-dev-build-fix/spec.md",
       "fixLane": "ofk-canvas-dev-build-fix",
       "summary": "Mac hand-test: OFK canvas 'not available in this build' and slash /canvas opened a JSON error, although the RC VSIX contained the canvas and passed clean-profile direct-open. The RC was never installed in the real profile; the hand-test ran the dev-host build, whose build:debug silently skipped the canvas (no OFK checkout on the Mac), and slash created a 0-byte .openflow.json that fell back to the JSON editor.",
       "classification": "default-state",
