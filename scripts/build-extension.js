@@ -49,6 +49,8 @@ const buildOptions = {
   external: ['vscode', 'sharp', '@excalidraw/excalidraw'],
   format: 'cjs',
   platform: 'node',
+  // Emit UTF-8 directly; ASCII escapes bloat the minified release bundle.
+  charset: 'utf8',
   sourcemap: !noSourcemap && !isProduction,
   minify: isProduction,
   treeShaking: true,

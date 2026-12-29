@@ -235,4 +235,15 @@ describe("packaging scripts", () => {
     expect(wrapper).toContain('process.on("exit", restore)');
     expect(wrapper).toMatch(/finally\s*\{\s*restore\(\);/);
   });
+
+  it("emits UTF-8 bundles so release builds stay inside the eager-JS budget", () => {
+    for (const rel of [
+      "scripts/build-extension.js",
+      "scripts/build-webview.js",
+    ]) {
+      expect(fs.readFileSync(path.join(ROOT, rel), "utf8")).toContain(
+        "charset: 'utf8'",
+      );
+    }
+  });
 });

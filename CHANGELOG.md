@@ -7,10 +7,12 @@
 ### Added
 
 - Flow Sheets (`Flow: Open Flow Sheets`): an ephemeral IronCalc sheet generated from the knowledge-graph index with typed frontmatter properties, link property-key provenance, Team/Mine/Needs my decision/Blocked/Due this week/Unassigned presets, conditional formatting, read-only derived cells, Flow-owned mapped-cell editing with mtime conflict stops and exact-byte undo, a dedicated `flow.sheet.identity` setting with the Use Git name helper, and labelled snapshot CSV export. Notes and frontmatter remain the source of truth.
+- Flow Home (Beta, turn on with `flow.home.enabled`): a one-line Share status strip under the header on every tab, and a Share card at the top of the Workspace tab listing changed files with **Get latest**, **Save & share** and **History** in plain English. The Workspace tab now puts **Needs attention** above a new collapsed **Workspace health** section.
 
 ### Changed
 
-- Markdown tabs now load Mermaid on demand instead of shipping 5.5 MB on every plain note (fences and linked `.mmd` files still render immediately; later insertions load it with the page nonce), cache `webview.js`/`webview.css` with a build-versioned token instead of `Date.now()`, and drop retained hidden webviews for the Markdown editor and read-mostly panels. Markdown tabs restore scroll, selection, dirty state and undo/redo history when reopened; pending edits flush on hide. An eager-JS budget ratchet (<=7.7 MB in P0 toward the 6 MB P1 gate) is enforced by the release build.
+- Markdown notes load Mermaid only when a note uses it, reuse cached editor assets instead of downloading them again on every tab, and release hidden editor tabs from memory while restoring scroll, selection, unsaved changes and undo/redo history when you return. Plain notes now load about 5.5 MB less JavaScript.
+- The Get started walkthrough is rewritten in plain English and matched to the current editor, Flow Home, knowledge-graph and AI settings labels.
 
 ---
 

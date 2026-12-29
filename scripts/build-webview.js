@@ -263,6 +263,8 @@ const buildOptions = {
   outdir: 'dist',
   format: 'iife',
   target: ['es2020'],
+  // Emit UTF-8 directly; ASCII escapes bloat the minified release bundle.
+  charset: 'utf8',
   tsconfigRaw: {
     compilerOptions: {
       experimentalDecorators: true,

@@ -1,0 +1,17 @@
+{
+  "vsix": "C:\\Apps\\GitHub\\Flow\\releases\\v2026.12.2701\\gpt-ai-markdown-editor-2026.12.2701.vsix",
+  "version": "2026.12.2701",
+  "installedFolder": "kamransethi.gpt-ai-markdown-editor-2026.12.2701",
+  "markdownOpened": true,
+  "mermaidRendered": true,
+  "officeDocx": true,
+  "pdfViewer": true,
+  "cliVersion": {
+    "version": "2026.12.2701",
+    "build": "381a977"
+  },
+  "mcpHandshake": {
+    "toolCount": 23
+  },
+  "activationClean": true
+}
