@@ -102,6 +102,7 @@ export class Graph2DCanvasEngine implements Graph2DEngine {
   private lastEmittedHover: string | null = null;
   private keyboardFocusId: string | null = null;
   private fittedOnce = false;
+  private homesOutdated = false;
 
   private width = 1;
   private height = 1;
@@ -413,6 +414,7 @@ export class Graph2DCanvasEngine implements Graph2DEngine {
 
   private capturePositions(): Map<string, NodePositionCacheEntry> {
     const positions = new Map<string, NodePositionCacheEntry>();
+    const refreshHomes = this.homesOutdated && !this.entrance.isActive;
     for (const node of this.data?.nodes ?? []) {
       if (Number.isFinite(node.x) && Number.isFinite(node.y)) {
         positions.set(node.id, {
@@ -422,11 +424,12 @@ export class Graph2DCanvasEngine implements Graph2DEngine {
           vy: node.vy,
           fx: node.fx,
           fy: node.fy,
-          homeX: node.homeX,
-          homeY: node.homeY,
+          homeX: refreshHomes ? node.x : node.homeX,
+          homeY: refreshHomes ? node.y : node.homeY,
         });
       }
     }
+    if (refreshHomes) this.homesOutdated = false;
     return positions;
   }
 
@@ -434,6 +437,7 @@ export class Graph2DCanvasEngine implements Graph2DEngine {
   setVisibleGraph(visibleGraph: VisibleGraph | null): void {
     if (this.entrance.isActive) {
       this.entrance.finish(this.data?.nodes ?? []);
+      this.camera.cancel();
     }
     this.entrance.reset();
     this.liveDrag.cancel(false);
@@ -451,15 +455,20 @@ export class Graph2DCanvasEngine implements Graph2DEngine {
         const depth = data.byId.get(id)?.info.properties.depth;
         return typeof depth === "number" ? depth : undefined;
       };
-      this.sim = createGraph2DSimulation(data, {
+      const sim = createGraph2DSimulation(data, {
         forces: this.forces,
         ...(depthMode ? { depthOf } : {}),
         seed: SIMULATION_SEED,
       });
+      this.sim = sim;
       if (!depthMode) restoreCachedHomes(data.nodes);
       else captureNodeHomes(data.nodes);
-      this.sim.simulation.on("tick", () => {
+      sim.simulation.on("tick", () => {
         if (this.disposed) return;
+        if (sim.layout === "bloom" && !this.entrance.isActive) {
+          captureNodeHomes(data.nodes);
+          this.homesOutdated = false;
+        }
         this.labelsDirty = true;
         this.requestRender();
       });
@@ -501,6 +510,7 @@ export class Graph2DCanvasEngine implements Graph2DEngine {
 
   setForces(forces: Forces): void {
     this.forces = { ...forces };
+    if (this.sim?.layout === "bloom") this.homesOutdated = true;
     this.sim?.updateForces(this.forces);
   }
 
@@ -554,6 +564,8 @@ export class Graph2DCanvasEngine implements Graph2DEngine {
   setHoverNode(id: string | null): void {
     if (this.hoverId === id) return;
     this.hoverId = id;
+    this.labelsDirty = true;
+    this.requestRender();
     if (!id) {
       if (this.pointerHoverId === null) this.labels.hideTooltip();
       return;

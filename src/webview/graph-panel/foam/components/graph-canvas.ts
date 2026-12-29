@@ -306,6 +306,14 @@ export class GraphCanvas extends LitElement {
     }
   }
 
+  connectedCallback() {
+    super.connectedCallback();
+    if (this.hasUpdated && !this.rendererScene) {
+      this.engineState = "loading";
+      void this.mountRenderer();
+    }
+  }
+
   retry2DEngine(): void {
     if (this.engineState !== "error") return;
     void this.mountRenderer();

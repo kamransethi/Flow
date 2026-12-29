@@ -323,6 +323,44 @@ describe("2D canvas engine integration (spec 221)", () => {
     engine.dispose();
   });
 
+  it("refreshes Bloom homes after a force change so a filter rebuild does not snap back", () => {
+    const { engine } = mount();
+    engine.setReducedMotion(true);
+    engine.setVisibleGraph(visible());
+    flush();
+    const first = graphData(engine).byId.get("/ws::a.md")!;
+    const oldHome = { x: first.homeX!, y: first.homeY! };
+
+    engine.setForces({
+      collide: 3,
+      repel: 60,
+      link: 60,
+      velocityDecay: 0.4,
+    });
+    const sim = (
+      engine as unknown as {
+        sim: {
+          simulation: { stop(): void; tick(iterations?: number): void };
+        };
+      }
+    ).sim;
+    sim.simulation.stop();
+    sim.simulation.tick(40);
+    const moved = { x: first.x!, y: first.y! };
+    expect(
+      Math.hypot(moved.x - oldHome.x, moved.y - oldHome.y),
+    ).toBeGreaterThan(0.5);
+
+    engine.setVisibleGraph(visible(["/ws::a.md", "/ws::b.md"]));
+    flush();
+    const after = graphData(engine).byId.get("/ws::a.md")!;
+    expect(after.x).toBeCloseTo(moved.x);
+    expect(after.y).toBeCloseTo(moved.y);
+    expect(after.homeX).toBeCloseTo(moved.x);
+    expect(after.homeY).toBeCloseTo(moved.y);
+    engine.dispose();
+  });
+
   it("dispose cancels pending frames, disconnects observers, drops listeners and is idempotent", () => {
     const observers: Array<{ observed: Element[]; disconnected: boolean }> = [];
     class FakeResizeObserver {
