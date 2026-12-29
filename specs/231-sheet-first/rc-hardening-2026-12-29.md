@@ -85,6 +85,11 @@ Re-run on the rebuilt `fa4bac0` candidate (`51a09f55…19fbc`). VS Code 1.151.1 
 
 Added `specs/235-performance-lazy-loading/p1-plan.md` with the safe order (T016 hard-gate flip only after measurements clear 6,000,000 B; T015 webview lazy features; T013 host side bundles; T014 deferred indexing last), risks and per-step gates. No T013/T014/T015 implementation. T016 infrastructure is already landed in P0/spec 239 (`EAGER_JS_BUDGET`, `EAGER_JS_P1_HARD_BUDGET`, verify-build sum gate and `bundleBudgets.test.ts` coverage); `tasks.md` T016 is now checked with that note.
 
+## Gate
+
+- Documentation-tier gate passed against the real base `origin/develop` `fa4bac0` (same gate queue and stamp, `base: "origin/develop"`): `lint:docs`, `lint:specs`, `lint:acceptance`, `lint:evals`, `lint:adr-catalog` and `test:harness` (109.6 s), HEAD stamped.
+- The default `npm run gate` resolves `develop...HEAD` against the main checkout's local `develop` ref, which is still `5c697c8` and must not be touched during Lane B. It therefore ran the full tier: `build:debug` and `lint:all` passed, but the full Jest run hit the pre-existing timing flake in `src/__tests__/features/featureTour.test.ts` 40 ms timeout cases on two runs (fetch called once instead of twice under full-suite load); the file passes in isolation (20/20, 0.87 s) and is unrelated to this docs/Specs-only branch. The accurate docs-tier gate above is the required gate for the changed paths.
+
 ## Finish steps awaiting the token
 
 1. Wait for the Machine Sync finish token and for the coordinator to clear/finish the main checkout's staged Phase 0 work; do not finish while the main checkout is dirty/staged.
