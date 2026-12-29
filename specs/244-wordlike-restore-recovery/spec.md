@@ -3,9 +3,9 @@
 **Spec**: `244-wordlike-restore-recovery` (renumbered from provisional 242 at finish)
 **Mockup**: `(manual)`
 **Created**: 2026-12-29
-**Status**: In validation (focused tests, lint:all and build green; full gate pending finish holder)
+**Status**: Implemented (2026-12-29)
 **Workflow**: spec-kit
-**Open items**: full `npm run gate` and `npm run feature:finish` are left to the serial finish-token holder (lane C must not merge/finish).
+**Open items**: none; full gate and finish completed by the serial finish-token holder.
 
 ## Sections
 

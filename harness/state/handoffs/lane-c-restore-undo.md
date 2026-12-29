@@ -1,6 +1,6 @@
 # 2026-12-29 — Lane C restore/undo and no-terminal recovery (spec 244)
 
-Completed the two approved gaps in `specs/244-wordlike-restore-recovery`: restore a past version from the Properties History list (last 10 commits) as a new working change with a safety snapshot and Undo toast, plus Undo last share on the Share card (safe one-tap reverting change; unsafe plain explanation + Restore a past version), and plain no-terminal recovery plans/actions for every Save & share / Get latest failure and blocked state. Lane C finishes serial: not merged, not finished, nothing published.
+Completed the two approved gaps in `specs/244-wordlike-restore-recovery`: restore a past version from the Properties History list (last 10 commits) as a new working change with a safety snapshot and Undo toast, plus Undo last share on the Share card (safe one-tap reverting change; unsafe plain explanation + Restore a past version), and plain no-terminal recovery plans/actions for every Save & share / Get latest failure and blocked state. Lane C finished 2026-12-29 via the serial finish-token holder on APPSERV: merged fresh origin/develop (ec3cf36), renumbered the spec from provisional 242 to 244, passed flow-review (High/Medium fixes in 8afb55d, re-review CLEAR) and local finish; nothing published.
 
 ## Commits (branch `lane-c/restore-undo`)
 
@@ -32,8 +32,8 @@ Completed the two approved gaps in `specs/244-wordlike-restore-recovery`: restor
 - Legacy editor "Save to Git" failure copy was made plain for the stale-update case; one existing realgit expectation updated accordingly.
 - No full gate stamp; finish-token holder should run the gate before finish.
 
-## Exact next step for finish-token holder
+## Finish record
 
-1. Spec 242 was taken by diagram-tools; renumbered to `specs/244-wordlike-restore-recovery` at finish.
-2. From this worktree run `npm run gate` on HEAD (expects visual level because `src/webview/`/`src/shared/` changed); if green, set spec status to `Implemented (2026-12-29)` and commit that status update (or accept In validation if finish flow sets it), then run `npm run feature:finish` for this branch. Do not force-push; do not publish.
-3. If gate reveals unrelated flake, rerun the failing level; do not force a finish with a red gate.
+1. Spec 242 was taken by diagram-tools; renumbered to `specs/244-wordlike-restore-recovery` before finish.
+2. Flow-review initial and re-review recorded in `specs/244-wordlike-restore-recovery/review.md`; High/Medium data-safety and hash-validation findings fixed in `8afb55d`, re-review CLEAR.
+3. Full `npm run gate` run on the final merged HEAD; local `feature:finish` merged into local develop and recorded the cost row. Push unavailable (no credential on APPSERV), so origin/develop remains at `ec3cf36` until relayed. Do not force-push; do not publish.
