@@ -189,7 +189,7 @@ const CHECK_META = {
     fixes: {
       macos: "brew install --cask drawio",
       windows: "winget install --id Jgraph.Draw -e",
-      linux: "brew install --cask drawio",
+      linux: "sudo snap install drawio",
     },
     docsUrl: DOCTOR_DOCS_URL,
   },
@@ -207,7 +207,7 @@ const CHECK_META = {
     fixes: {
       macos: "brew install --cask libreoffice",
       windows: "winget install --id TheDocumentFoundation.LibreOffice -e",
-      linux: "brew install --cask libreoffice",
+      linux: "sudo apt install libreoffice",
     },
     docsUrl: DOCTOR_DOCS_URL,
   },
@@ -464,7 +464,7 @@ function checkChrome(
       "chrome",
       platform,
       "missing",
-      "Chrome/Chromium/Edge not found (set CHROME_PATH or flow.export.chromePath)",
+      "Chrome/Chromium/Edge not found (set CHROME_PATH or flow.chromePath)",
     );
   }
   if (!exists(found.path)) {

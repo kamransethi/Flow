@@ -136,6 +136,12 @@ describe("flow doctor report", () => {
       windows: "winget install --id Terrastruct.D2 -e --scope user",
       linux: "brew install d2",
     });
+    expect(check(report, "drawio").fixes.linux).toBe(
+      "sudo snap install drawio",
+    );
+    expect(check(report, "libreoffice").fixes.linux).toBe(
+      "sudo apt install libreoffice",
+    );
     expect(check(report, "git").core).toBe(true);
     expect(check(report, "d2").core).toBe(false);
     // JSON round-trip works and has no functions/undefined values.
@@ -252,6 +258,27 @@ describe("flow doctor report", () => {
     expect(check(installedNotOnPath, "flow-cli").fix).toContain(
       "Flow: Install flow CLI",
     );
+  });
+
+  it("uses the configured flow.chromePath before PATH detection", async () => {
+    const dir = tmpDir("flow-doctor-chrome-");
+    const configured = path.join(dir, "my-chrome.exe");
+    fs.writeFileSync(configured, "stub");
+    const report = await buildDoctorReport(
+      baseOptions({
+        chromeConfiguredPath: configured,
+        env: { PATH: "", CHROME_PATH: "" },
+        probe: (command, args) =>
+          command === configured
+            ? found("126.0.0", configured)
+            : allPresentProbe()(command, args),
+      }),
+    );
+    expect(check(report, "chrome")).toMatchObject({
+      status: "ok",
+      path: configured,
+      version: "126.0.0",
+    });
   });
 
   it("treats a non-vault workspace as a warning, not a core failure", async () => {

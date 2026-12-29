@@ -40,7 +40,7 @@ export const GLOBAL_FLAGS_HELP = `Global flags:
 
 export const EXIT_CODES_HELP = `Exit codes:
   0  success (validate-markdown/validate-diagram: no issues; doctor: all core checks ok)
-  1  not found / validation issues found / refused write / doctor core check failed (JSON error on stderr)
+  1  not found / validation issues found / refused write (JSON error on stderr); doctor core check failed (report on stdout)
   2  usage error (unknown command or flag; did-you-mean suggestion included)`;
 
 export const RECIPES_HELP = `Workflow recipes:

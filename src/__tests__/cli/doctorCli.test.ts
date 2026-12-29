@@ -86,6 +86,12 @@ describe("flow doctor CLI", () => {
   it("prints a human table by default and a versioned JSON report with --json", async () => {
     const cwd = fs.mkdtempSync(path.join(os.tmpdir(), "flow-doctor-cli-"));
     cleanup.push(cwd);
+    const configuredChrome = path.join(cwd, "my-chrome.exe");
+    fs.mkdirSync(path.join(cwd, ".vscode"), { recursive: true });
+    fs.writeFileSync(
+      path.join(cwd, ".vscode", "settings.json"),
+      JSON.stringify({ "flow.chromePath": configuredChrome }),
+    );
     const build = jest
       .spyOn(doctorReport, "buildDoctorReport")
       .mockResolvedValue(makeReport(0));
@@ -103,7 +109,10 @@ describe("flow doctor CLI", () => {
     expect(body.schemaVersion).toBe(1);
     expect(body.checks.map((c) => c.id)).toEqual(["flow-cli", "d2"]);
     expect(build).toHaveBeenCalledWith(
-      expect.objectContaining({ explicitWorkspace: cwd }),
+      expect.objectContaining({
+        explicitWorkspace: cwd,
+        chromeConfiguredPath: configuredChrome,
+      }),
     );
   });
 
@@ -122,14 +131,15 @@ describe("flow doctor CLI", () => {
     expect(usage.err).toContain('Unknown flag "--fix"');
   });
 
-  it("runs without a vault", async () => {
+  it("runs without a vault through the real report path", async () => {
     const cwd = fs.mkdtempSync(path.join(os.tmpdir(), "flow-doctor-cli-"));
     cleanup.push(cwd);
-    jest
-      .spyOn(doctorReport, "buildDoctorReport")
-      .mockResolvedValue(makeReport(0));
     const res = await run(["doctor", "--json"], cwd);
-    expect(res.code).toBe(0);
     expect(res.out).not.toContain("Not a Flow vault");
+    const body = JSON.parse(res.out) as doctorReport.DoctorReport;
+    expect(body.schemaVersion).toBe(1);
+    expect(body.exitCode).toBe(res.code);
+    expect(body.checks.map((c) => c.id)).toContain("workspace");
+    expect(body.checks).toHaveLength(11);
   });
 });

@@ -506,6 +506,7 @@ export function registerLanguageModelTools(
           cwd: process.cwd(),
           env: process.env,
           explicitWorkspace: getDefaultWorkspacePath() || undefined,
+          chromeConfiguredPath: getExtensionConfig().chromePath || undefined,
         }),
       ),
 

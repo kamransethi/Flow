@@ -594,7 +594,7 @@ export const EXTRA_CAPABILITIES = [
       call: "flow_doctor({})",
     },
     next: "help",
-    lmIcon: "$(stethoscope)",
+    lmIcon: "$(pulse)",
     lmDisplayName: "Flow: Doctor",
   },
 ] as const satisfies readonly Capability[];

@@ -938,7 +938,7 @@
         "displayName": "Flow: Doctor",
         "modelDescription": "Check the local Flow environment and report each tool with its status (ok, warn or missing), version/path, what it enables and exact install or repair commands for macOS, Windows and Linux. Checks Flow CLI version and PATH resolution, Node >= 22, git, mmdc, d2, dot, draw.io, Excalidraw CLI, LibreOffice, Chrome/Chromium/Edge and workspace/vault detection. Read-only: never installs anything and has no --fix. Inputs: none. Returns a stable versioned JSON report (schemaVersion 1) with checks, summary, docsUrl and per-OS fixes. Exit code 0 when every core check (Flow CLI, Node, git) is ok, 1 when a core check fails; missing optional tools only warn. Next step: run the listed fix command, then doctor again. Example: flow doctor --json.",
         "canBeReferencedInPrompt": true,
-        "icon": "$(stethoscope)",
+        "icon": "$(pulse)",
         "inputSchema": {
           "type": "object",
           "properties": {}

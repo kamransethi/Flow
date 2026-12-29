@@ -61,10 +61,10 @@ function settingValue(
   return value === undefined ? fallback : value;
 }
 
-export function readWorkspaceSettings(
+function readSettingsObject(
   workspace: string,
   warn?: (message: string) => void,
-): CliSettings {
+): Record<string, unknown> {
   let settings: Record<string, unknown> = {};
   const settingsPath = path.join(workspace, ".vscode", "settings.json");
   if (fs.existsSync(settingsPath)) {
@@ -100,6 +100,20 @@ export function readWorkspaceSettings(
       );
     }
   }
+  return settings;
+}
+
+/** Workspace `flow.chromePath` without requiring the folder to be a vault. */
+export function readChromePathSetting(workspace: string): string | undefined {
+  const value = readSettingsObject(workspace)["flow.chromePath"];
+  return typeof value === "string" && value.trim() ? value.trim() : undefined;
+}
+
+export function readWorkspaceSettings(
+  workspace: string,
+  warn?: (message: string) => void,
+): CliSettings {
+  const settings = readSettingsObject(workspace, warn);
   const indexedFileTypesRaw = String(
     settingValue(
       settings,

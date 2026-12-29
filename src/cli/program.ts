@@ -60,6 +60,7 @@ import { CLI_BUILD, CLI_VERSION, formatCliVersion } from "./version";
 import { ensureIndexed, readVaultState } from "./vaultCache";
 import { resolveCliAssets } from "./assets";
 import {
+  readChromePathSetting,
   readWorkspaceSettings,
   resolveWorkspace,
   type CliSettings,
@@ -419,12 +420,17 @@ async function runCapability(
       typeof parsed.flags.workspace === "string"
         ? parsed.flags.workspace
         : undefined;
+    const workspaceDir = path.resolve(
+      io.cwd,
+      explicitWorkspace || io.env.FLOW_WORKSPACE_PATH || io.cwd,
+    );
     const report = await buildDoctorReport({
       cliVersion: CLI_VERSION,
       cliBuild: CLI_BUILD,
       cwd: io.cwd,
       env: io.env,
       explicitWorkspace,
+      chromeConfiguredPath: readChromePathSetting(workspaceDir),
     });
     if (parsed.json) io.stdout(`${JSON.stringify(report, null, 2)}\n`);
     else io.stdout(`${formatDoctorReport(report)}\n`);
