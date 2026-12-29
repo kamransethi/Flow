@@ -31,9 +31,9 @@ const BUNDLE_BUDGETS = {
   "ofk-file-editor.css": 2048, // 1308 measured 2026-12-22
   "cli-diagram-panel.js": 166912, // 151130 measured 2026-12-22
   "cli-diagram-panel.css": 3072, // 2047 measured 2026-12-22
-  "graph.js": 1069056, // 971490 measured 2026-12-22
-  "graph-engine.js": 676864, // 615071 measured 2026-12-28 (spec 221 Phase 1 lazy seam; T017 re-measures after the Canvas2D engine rewrite)
-  "graph.css": 234496, // 213026 measured 2026-12-22
+  "graph.js": 1006592, // 914962 measured 2026-12-28 (spec 221 Canvas2D engine split; baseline 975774)
+  "graph-engine.js": 90112, // 81078 measured 2026-12-28 (spec 221 lazy d3-force Canvas2D engine)
+  "graph.css": 233472, // 211804 measured 2026-12-28 (spec 221 Canvas2D shell)
   "settings.js": 553984, // 503023 measured 2026-12-22
   "settings.css": 245760, // 223319 measured 2026-12-22
   "drawing-panel.js": 10399744, // 9454221 measured 2026-12-22
