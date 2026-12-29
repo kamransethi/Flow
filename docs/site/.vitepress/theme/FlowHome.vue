@@ -211,14 +211,14 @@ const installTabs = [
     id: 'marketplace',
     label: 'VS Code Marketplace',
     icon: 'store',
-    title: 'Flow Markdown Editor',
+    title: 'Flow Studio',
     note: 'VS Code 1.95+ · macOS, Windows and Linux',
     badge: 'Recommended',
     primary: { label: 'Open in Marketplace', href: LINKS.marketplace, external: true },
     detail: 'code --install-extension kamransethi.gpt-ai-markdown-editor',
     prompt: '>',
     detailNote:
-      'VS Code installs updates automatically. You can also search for Flow Markdown Editor in the Extensions view.',
+      'VS Code installs updates automatically. You can also search for Flow Studio in the Extensions view.',
   },
   {
     id: 'openvsx',

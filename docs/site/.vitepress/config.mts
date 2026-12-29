@@ -27,7 +27,7 @@ const GOATCOUNTER_CODE = 'flowdocs'
 const SOFTWARE_APPLICATION_LD = {
   '@context': 'https://schema.org',
   '@type': 'SoftwareApplication',
-  name: 'Flow Markdown Editor',
+  name: 'Flow Studio',
   alternateName: 'Flow',
   applicationCategory: 'DeveloperApplication',
   operatingSystem: 'macOS, Windows, Linux',
@@ -182,6 +182,7 @@ export default ({ command }: ConfigEnv) => {
       '07.reference/01.settings-and-privacy.md': 'docs/reference/settings-and-privacy.md',
       '07.reference/02.keyboard-shortcuts.md': 'docs/reference/keyboard-shortcuts.md',
       '07.reference/03.website-privacy.md': 'docs/reference/website-privacy.md',
+      '08.guides/01.obsidian-alternative-vs-code.md': 'docs/guides/obsidian-alternative-vs-code.md',
       '10.releases/:page': 'releases/:page',
     },
     themeConfig: {
@@ -228,6 +229,12 @@ export default ({ command }: ConfigEnv) => {
             items: [
               { text: 'Knowledge & views', link: '/docs/knowledge/knowledge-and-views' },
               { text: 'Git, import & export', link: '/docs/integrations/git-and-export' },
+            ],
+          },
+          {
+            text: 'Guides',
+            items: [
+              { text: 'Obsidian alternative', link: '/docs/guides/obsidian-alternative-vs-code' },
             ],
           },
           {

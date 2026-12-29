@@ -52,7 +52,7 @@ const command = computed(() => {
       Code, then open any <b>.md</b> file. Re-run the command to update.
     </p>
     <p class="ic-note">
-      You can also install <b>Flow Markdown Editor</b> from the VS Code Marketplace or Open VSX to
+      You can also install <b>Flow Studio</b> from the VS Code Marketplace or Open VSX to
       get automatic updates.
     </p>
   </div>
