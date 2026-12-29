@@ -13,6 +13,10 @@ import {
   onExtensionEvent,
 } from "../../webview/core/extensionEventBus";
 import { isPageViewEnabled, isPageViewYaml } from "../../shared/pageView";
+import {
+  deleteFrontmatterField,
+  editFrontmatterField,
+} from "../../shared/frontmatterUtils";
 
 let editor: Editor;
 let cleanups: Array<() => void> = [];
@@ -147,6 +151,29 @@ describe("page view feature", () => {
     expect(document.body.classList.contains("page-view-active")).toBe(false);
     emitExtensionEvent("presentationModeChanged", { active: false });
     expect(document.body.classList.contains("page-view-active")).toBe(true);
+  });
+
+  it("toggle on changes only the page-view key and toggle off restores the bytes", () => {
+    const original =
+      "---\ntitle: Example\n# keep this comment\ntags: [a, b]\n---\n\nBody line\n";
+    const on = editFrontmatterField(original, "page-view", true);
+    expect(on.ok).toBe(true);
+    if (!on.ok) return;
+    expect(on.content).toBe(
+      "---\ntitle: Example\n# keep this comment\ntags: [a, b]\npage-view: true\n---\n\nBody line\n",
+    );
+    const off = deleteFrontmatterField(on.content, "page-view");
+    expect(off.ok).toBe(true);
+    if (off.ok) expect(off.content).toBe(original);
+  });
+
+  it("can combine with focus mode", () => {
+    initEditor("<p>one</p><hr><p>two</p>");
+    document.body.classList.add("flow-focus-mode");
+    emitExtensionEvent("frontmatterChanged", { yaml: "page-view: true" });
+    expect(document.body.classList.contains("page-view-active")).toBe(true);
+    expect(document.body.classList.contains("flow-focus-mode")).toBe(true);
+    document.body.classList.remove("flow-focus-mode");
   });
 
   it("toggle writes page-view: true and removes the key when turning off", () => {

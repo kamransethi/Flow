@@ -3,7 +3,7 @@
 **Spec**: `242-page-view` (provisional number — renumber at finish if another lane collides)
 **Mockup**: `(manual)`
 **Created**: 2026-12-29
-**Status**: In progress
+**Status**: Implemented (2026-12-29)
 **Workflow**: spec-kit
 
 ## Sections
@@ -64,7 +64,16 @@ Long Markdown notes need an authored page layout for printing and Word/PDF expor
 
 ## Clarifications
 
-- Unattended brief decisions recorded above: frontmatter toggle, delete-on-off, PDF numbers omitted, toolbar beside Present.
+- None.
+
+## Decisions
+
+- Use frontmatter `page-view: true` as the switch, with a View toolbar toggle beside Present writing/deleting only that key (option 1 over a global setting).
+- Turning the toggle off deletes the key with the byte-preserving frontmatter editor so the rest of the file stays byte-identical.
+- Editor rendering uses ProseMirror node/widget decorations (like presentation mode) rather than DOM rewriting; the divider stays a real editable node for Backspace and Undo.
+- PDF export ships page breaks without page numbers: Chrome `--print-to-pdf` has no margin-box page number option without a new dependency/DevTools protocol.
+- Leading dividers are hidden and never create page 0; consecutive dividers render a visible empty authored page in the editor but collapse to one break in export.
+- Provisional spec number 242 may be renumbered at finish if another lane collides.
 
 ## Acceptance criteria
 
@@ -85,20 +94,20 @@ Long Markdown notes need an authored page layout for printing and Word/PDF expor
 ## Testing
 
 - Layer: `harness/docs/TESTING.md § Which layer verifies your change?` — pure/Jest for page plan, feature event wiring, decoration DOM, export markup/OOXML; Playwright for screenshots/layout if feasible.
-- Proof: `src/__tests__/features/pageView.test.tsx`, `src/__tests__/features/pageViewExport.test.ts`, `src/__tests__/integration/docx-export-fidelity.test.ts`, focused toolbar tests, `npm run typecheck`, `npm run lint:css`.
-- `npm run gate` (if time permits).
+- Proof: `src/__tests__/features/pageView.test.tsx`, `src/__tests__/features/pageViewExport.test.ts`, `src/__tests__/integration/docx-export-fidelity.test.ts`, focused toolbar tests, `npm run build:debug`, `npm run lint:all` (all green).
+- `npm run gate` was attempted: `build:debug` and `lint:all` passed; full Jest halted on 4 unrelated pre-existing suites (`mcp`, `cli`, `sheetHandler`, `sheetWrite`) before later gate levels ran.
+- Residual: light/dark Playwright screenshots were not captured (no page-view harness entry); CSS/decoration DOM behavior is covered by Jest and the production build.
 
 ## Files
 
-| File | Role |
-| --- | --- |
-| `src/shared/pageView.ts` | Frontmatter page-view helper. |
-| `src/webview/features/pageView.ts` | Decoration plugin, page plan, feature lifecycle/toggle events. |
-| `src/webview/features/pageView.css` | Stacked page layout styles. |
-| `src/webview/shared/tokens/semantic.css` | Page-edge shadow token. |
-| `src/webview/core/appCommands.ts` | `view.pageView` command. |
-| `src/webview/toolbar/toolbarGroups.ts` | Toolbar button beside Present. |
-| `src/webview/core/extensionEventBus.ts`, `src/webview/editor.ts`, `src/webview/features/presentation.ts` | Frontmatter/presentation event wiring. |
-| `src/features/pageViewExport.ts` | Export page splitting/markup helpers. |
-| `src/webview/core/pageViewPlugin.ts` | ProseMirror decoration plugin and page plan. |
-| `src/features/documentExport.ts`, `src/features/exportStyles.ts` | Word/PDF page breaks and footer options. |
+| File                                                                                                                      | Role                                                           |
+| ------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| `src/shared/pageView.ts`                                                                                                  | Frontmatter page-view helper.                                  |
+| `src/webview/features/pageView.ts`                                                                                        | Decoration plugin, page plan, feature lifecycle/toggle events. |
+| `src/webview/features/pageView.css`                                                                                       | Stacked page layout styles.                                    |
+| `src/webview/core/appCommands.ts`                                                                                         | `view.pageView` command.                                       |
+| `src/webview/toolbar/toolbarGroups.ts`                                                                                    | Toolbar button beside Present.                                 |
+| `src/webview/core/extensionEventBus.ts`, `src/webview/core/frontmatterService.ts`, `src/webview/features/presentation.ts` | Frontmatter/presentation event wiring and plugin composition.  |
+| `src/features/pageViewExport.ts`                                                                                          | Export page splitting/markup helpers.                          |
+| `src/webview/core/pageViewPlugin.ts`                                                                                      | ProseMirror decoration plugin and page plan.                   |
+| `src/features/documentExport.ts`, `src/features/exportStyles.ts`                                                          | Word/PDF page breaks and footer options.                       |

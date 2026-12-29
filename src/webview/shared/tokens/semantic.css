@@ -39,8 +39,6 @@
 
   /* Presentation: the page lifts off the dark stage in both themes. */
   --presentation-page-shadow: 0 12px 48px rgba(0, 0, 0, 0.45);
-  /* Page view: stacked page edges cast a soft horizontal shadow on the desk. */
-  --page-view-page-shadow: -6px 0 16px -8px rgba(0, 0, 0, 0.18), 6px 0 16px -8px rgba(0, 0, 0, 0.18);
 
   /* Soft second layer under a large elevation (emoji picker). */
   --shadow-color-soft:       rgba(0, 0, 0, 0.08);

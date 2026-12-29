@@ -18,7 +18,7 @@
 ## Files and layers
 
 - `src/shared/pageView.ts` + `src/features/pageViewExport.ts`: pure helpers; Jest unit/integration.
-- `src/webview/features/pageView.ts/.css`, toolbar/command/event wiring: Jest editor + toolbar tests; Playwright layout/screenshot if feasible.
+- `src/webview/features/pageView.ts`, `src/webview/features/pageView.css`, toolbar/command/event wiring: Jest editor + toolbar tests; Playwright layout/screenshot if feasible.
 - `src/features/documentExport.ts`, `src/features/exportStyles.ts`: Jest export tests + real `@turbodocx/html-to-docx` OOXML tests.
 
 ## Risks and out of scope

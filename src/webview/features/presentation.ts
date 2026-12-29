@@ -11,6 +11,7 @@ import { PresentationControls } from "../components/PresentationControls";
 import { registerEditorFeature } from "../core/featureRegistry";
 import { onHostMessage } from "../core/hostMessageRouter";
 import { MessageType } from "../../shared/messageTypes";
+import { pageViewPlugin } from "../core/pageViewPlugin";
 import {
   createPresentationOverlay,
   isPresentationSlideBoundary as isSlideBoundary,
@@ -24,7 +25,6 @@ import "./presentation.css";
 
 export { parseDirectivesFromComment, partitionSlides, presentationKeyAction };
 export type { PresentationKeyAction } from "../utils/presentationPanels";
-
 // ─── Module Level State ──────────────────────────────────────────────────────
 let activeEditor: Editor | null = null;
 let isPresentationActive = false;
@@ -156,7 +156,7 @@ export const presentationPlugin = new Plugin({
 export const PresentationModeExtension = Extension.create({
   name: "presentationMode",
   addProseMirrorPlugins() {
-    return [presentationPlugin];
+    return [presentationPlugin, pageViewPlugin];
   },
 });
 

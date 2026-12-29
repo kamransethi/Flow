@@ -38,10 +38,6 @@ function applyPageViewState(): void {
   );
 }
 
-export function isPageViewActive(): boolean {
-  return pageViewEnabled;
-}
-
 function togglePageView(): void {
   if (pageViewEnabled) {
     emitExtensionEvent("flowPropertyChange", {

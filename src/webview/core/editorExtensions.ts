@@ -87,7 +87,6 @@ import {
 import type { Node as ProseMirrorNode } from "@tiptap/pm/model";
 import { TextSelection } from "@tiptap/pm/state";
 import { PresentationModeExtension } from "../features/presentation";
-import { PageViewExtension } from "./pageViewPlugin";
 import type { EditorExtensionContext } from "./tipTapPlugin";
 import { registerSettingsListener } from "./featureRegistry";
 import { stripObsidianComments } from "../../shared/reviewComments";
@@ -765,7 +764,6 @@ export function buildEditorExtensions(ctx: EditorExtensionContext): any[] {
     // Slot 8: WikilinkNode, WikilinkSuggestion, HashtagDecoration, BlockGapIndicator
     ...buildSegment(EXTENSIONS_AFTER_GAPCURSOR, ctx),
     PresentationModeExtension,
-    PageViewExtension,
     // Front matter support with collapsible details panel
   ];
 
