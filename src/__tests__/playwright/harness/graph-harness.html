@@ -168,7 +168,214 @@
       vaultEdge(vaultIds[2][2], "missing:note:q3-plan", false);
       vaultEdge(vaultIds[1][1], "missing:note:q3-plan", false);
       const vaultFixture = { nodes: vaultNodes, edges: vaultEdges };
-      const fixtures = { missing: missingFixture, folders: foldersFixture, vault: vaultFixture };
+      // ?fixture=bloom: the neutral Constellation Bloom sample vault — 64 notes
+      // across 8 folders, 7 tags and 4 missing notes (75 nodes, 218 links).
+      const bloomFolders = [
+        ["projects", 10],
+        ["docs/guides", 9],
+        ["docs/specs", 8],
+        ["journal", 8],
+        ["research", 7],
+        ["people", 7],
+        ["meetings", 8],
+        ["release-notes", 7],
+      ];
+      const bloomTags = [
+        "alpha",
+        "beta",
+        "gamma",
+        "delta",
+        "epsilon",
+        "zeta",
+        "eta",
+      ];
+      const bloomMissing = [
+        "plan-draft",
+        "release-checklist",
+        "api-migration",
+        "meeting-notes",
+      ];
+      const bloomNodes = [];
+      const bloomEdges = [];
+      const bloomIds = [];
+      const bloomEdgeKeys = new Set();
+      let bloomTagIndex = 0;
+      for (const [folder, count] of bloomFolders) {
+        const ids = [];
+        for (let i = 0; i < count; i++) {
+          const rel = folder + "/note-" + String(i + 1).padStart(2, "0") + ".md";
+          const id = "/workspace::" + rel;
+          const short = rel.replace(/\.md$/, "");
+          ids.push(short);
+          bloomNodes.push({
+            nodeId: id,
+            title: folder.split("/").pop() + " " + (i + 1),
+            kind: "resolved",
+            isActive: false,
+            uri: "file:///workspace/" + rel,
+            workspacePath: "/workspace",
+            relativePath: rel,
+            tags: [{ label: bloomTags[bloomTagIndex++ % bloomTags.length] }],
+          });
+        }
+        bloomIds.push(ids);
+      }
+      bloomMissing.forEach((name, index) => {
+        bloomNodes.push({
+          nodeId: "/workspace::missing:note:" + name,
+          title: name,
+          kind: "unresolved",
+          isActive: false,
+          workspacePath: "/workspace",
+          isMissing: true,
+          occurrences: [
+            {
+              sourcePath:
+                bloomIds[index % bloomIds.length][0] + ".md",
+              lineNumber: 1,
+              rawTarget: name,
+            },
+          ],
+        });
+      });
+      const bloomEdge = (from, to, resolved = true) => {
+        const sourceNodeId = "/workspace::" + from + ".md";
+        const targetNodeId = to.startsWith("missing:")
+          ? "/workspace::" + to
+          : "/workspace::" + to + ".md";
+        const key = sourceNodeId + "->" + targetNodeId;
+        if (bloomEdgeKeys.has(key)) return false;
+        bloomEdgeKeys.add(key);
+        bloomEdges.push({
+          edgeId: key,
+          sourceNodeId,
+          targetNodeId,
+          isResolved: resolved,
+        });
+        return true;
+      };
+      bloomIds.forEach((ids) => {
+        for (let i = 0; i < ids.length; i++) {
+          bloomEdge(ids[i], ids[(i + 1) % ids.length]);
+          bloomEdge(ids[i], ids[(i + 2) % ids.length]);
+        }
+      });
+      let crossLinks = 0;
+      for (let k = 0; crossLinks < 18 && k < 1000; k++) {
+        const fromIds = bloomIds[k % bloomIds.length];
+        const toIds = bloomIds[(k + 3) % bloomIds.length];
+        const from = fromIds[(k * 3) % fromIds.length];
+        const to = toIds[(k * 5 + 1) % toIds.length];
+        if (bloomEdge(from, to)) crossLinks++;
+      }
+      bloomMissing.forEach((name, index) => {
+        const ids = bloomIds[(index * 2) % bloomIds.length];
+        bloomEdge(ids[0], "missing:note:" + name, false);
+        bloomEdge(ids[1], "missing:note:" + name, false);
+      });
+      const bloomFixture = { nodes: bloomNodes, edges: bloomEdges };
+      // ?fixture=large: a neutral 1k+ node vault for the large-vault layer.
+      const largeFolders = [
+        "archive",
+        "docs/guides",
+        "docs/specs",
+        "journal",
+        "meetings",
+        "people",
+        "projects",
+        "research",
+      ];
+      const largeTags = [
+        "alpha",
+        "beta",
+        "gamma",
+        "delta",
+        "epsilon",
+        "zeta",
+        "eta",
+      ];
+      const largeNodes = [];
+      const largeEdges = [];
+      const largeIds = [];
+      const largeEdgeKeys = new Set();
+      let largeTagIndex = 0;
+      for (const folder of largeFolders) {
+        const ids = [];
+        for (let i = 0; i < 128; i++) {
+          const rel = folder + "/item-" + String(i + 1).padStart(3, "0") + ".md";
+          const id = "/workspace::" + rel;
+          const short = rel.replace(/\.md$/, "");
+          ids.push(short);
+          largeNodes.push({
+            nodeId: id,
+            title: folder.split("/").pop() + " item " + (i + 1),
+            kind: "resolved",
+            isActive: false,
+            uri: "file:///workspace/" + rel,
+            workspacePath: "/workspace",
+            relativePath: rel,
+            tags: [{ label: largeTags[largeTagIndex++ % largeTags.length] }],
+          });
+        }
+        largeIds.push(ids);
+      }
+      const largeEdge = (from, to, resolved = true) => {
+        const sourceNodeId = "/workspace::" + from + ".md";
+        const targetNodeId = "/workspace::" + to + ".md";
+        const key = sourceNodeId + "->" + targetNodeId;
+        if (largeEdgeKeys.has(key)) return;
+        largeEdgeKeys.add(key);
+        largeEdges.push({
+          edgeId: key,
+          sourceNodeId,
+          targetNodeId,
+          isResolved: resolved,
+        });
+      };
+      largeIds.forEach((ids) => {
+        for (let i = 0; i < ids.length; i++) {
+          largeEdge(ids[i], ids[(i + 1) % ids.length]);
+          if (i % 5 === 0) largeEdge(ids[i], ids[(i + 7) % ids.length]);
+        }
+      });
+      for (let k = 0; k < 16; k++) {
+        const fromIds = largeIds[k % largeIds.length];
+        const toIds = largeIds[(k + 3) % largeIds.length];
+        largeEdge(fromIds[k % fromIds.length], toIds[(k + 1) % toIds.length]);
+      }
+      const largeMissing = ["draft-a", "draft-b", "draft-c", "draft-d"];
+      for (const [index, name] of largeMissing.entries()) {
+        largeNodes.push({
+          nodeId: "/workspace::missing:note:" + name,
+          title: name,
+          kind: "unresolved",
+          isActive: false,
+          workspacePath: "/workspace",
+          isMissing: true,
+          occurrences: [
+            {
+              sourcePath: largeIds[index % largeIds.length][0] + ".md",
+              lineNumber: 1,
+              rawTarget: name,
+            },
+          ],
+        });
+        const ids = largeIds[index % largeIds.length];
+        largeEdges.push({
+          edgeId: ids[0] + "->missing:" + name,
+          sourceNodeId: "/workspace::" + ids[0] + ".md",
+          targetNodeId: "/workspace::missing:note:" + name,
+          isResolved: false,
+        });
+      }
+      const largeFixture = { nodes: largeNodes, edges: largeEdges };
+      const fixtures = {
+        missing: missingFixture,
+        folders: foldersFixture,
+        vault: vaultFixture,
+        bloom: bloomFixture,
+        large: largeFixture,
+      };
       window.acquireVsCodeApi = function () {
         return {
           postMessage(message) {
