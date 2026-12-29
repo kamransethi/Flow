@@ -5,7 +5,7 @@
  */
 import { rgb } from "d3-color";
 import type { GraphLabelMode } from "../../../../shared/messageTypes";
-import type { Graph2DNode } from "./graph-2d-data";
+import { graph2DScreenRadius, type Graph2DNode } from "./graph-2d-data";
 import type { NodeInfo } from "../protocol";
 import type { Graph2DCameraState, CameraViewport } from "./graph-2d-camera";
 import { graphToScreen } from "./graph-2d-camera";
@@ -127,7 +127,7 @@ export class Graph2DLabelLayer {
         { x: node.x ?? 0, y: node.y ?? 0 },
         viewport,
       );
-      const radiusPx = node.radius * zoom;
+      const radiusPx = graph2DScreenRadius(node);
       if (
         screen.x < -160 ||
         screen.x > viewport.width + 160 ||

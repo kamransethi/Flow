@@ -1,10 +1,9 @@
 /**
- * Bespoke GPU 2D graph renderer (spec 184): three.js orthographic WebGL scene,
- * d3-force layout wiring, camera flights, pointer/keyboard input, demand-driven
- * frames and PNG export. Driven by graph-canvas.ts through the existing props.
+ * Canvas2D + d3-force 2D graph engine (spec 221). Deterministic warmup,
+ * constant screen-space nodes, camera pan/zoom/tween, focus arcs and
+ * particles, pointer input with capture, ResizeObserver tracking, theme
+ * repaints, PNG export and complete dispose.
  */
-import * as THREE from "three";
-import type { GraphLabelMode } from "../../../../shared/messageTypes";
 import type { GroupRule } from "../protocol";
 import type { VisibleGraph } from "./graph-view-model";
 import type {
@@ -14,12 +13,12 @@ import type {
   LinkAnimation,
   ResolvedStyle,
 } from "./types";
+import type { GraphLabelMode } from "../../../../shared/messageTypes";
 import {
   Graph2DCamera,
   clampCameraZoom,
   computeFitCamera,
   prefersReducedMotion2D,
-  screenToGraph,
   graphToScreen,
   type CameraBounds,
   type CameraViewport,
@@ -28,6 +27,8 @@ import {
 import {
   buildGraph2DData,
   graph2DNodeRadius,
+  graph2DScreenRadius,
+  hasDepthNodes,
   type Graph2DData,
   type Graph2DNode,
   type NodePositionCacheEntry,
@@ -38,11 +39,18 @@ import {
   SIMULATION_SEED,
   type Graph2DSimulationHandle,
 } from "./graph-2d-simulation";
-import { Graph2DScene } from "./graph-2d-scene";
+import {
+  arcStateFromGraphStates,
+  planFocusArcs,
+  type FocusArcPlan,
+} from "./graph-2d-focus";
 import { Graph2DLabelLayer } from "./graph-2d-labels";
-import { arcStateFromGraphStates, planFocusArcs } from "./graph-2d-focus";
-import { getDefaultStyle } from "./defaults";
-import { getCSSVar } from "./defaults";
+import {
+  clearGraph2DCanvas,
+  drawGraph2DScene,
+  focusSparkCount,
+} from "./graph-2d-render";
+import { getCSSVar, getDefaultStyle } from "./defaults";
 import type {
   Graph2DEngine,
   Graph2DEngineOptions,
@@ -62,32 +70,20 @@ interface DragState {
   moved: boolean;
 }
 
-function hasDepthNodes(data: Graph2DData): boolean {
-  for (const node of data.nodes) {
-    if (typeof node.info.properties.depth === "number") return true;
-  }
-  return false;
-}
-
-// The previous force-graph view started 1.5x zoomed in and eased out to fit
-// the settled layout over 500 ms; keep that opening zoom flight.
 const STARTUP_ZOOM_BOOST = 1.5;
 const STARTUP_ZOOM_MS = 500;
-const AMBIENT_PULSE = 0.12;
 
 export class Graph2DCanvasEngine implements Graph2DEngine {
-  private readonly threeRenderer: THREE.WebGLRenderer;
-  private readonly threeScene = new THREE.Scene();
-  private readonly threeCamera: THREE.OrthographicCamera;
-  private readonly scene = new Graph2DScene();
-  private readonly camera: Graph2DCamera;
+  private readonly canvas: HTMLCanvasElement;
+  private readonly ctx: CanvasRenderingContext2D | null;
   private readonly labels: Graph2DLabelLayer;
-  private readonly resizeObserver: ResizeObserver;
-  private readonly labelCanvas: HTMLCanvasElement;
+  private readonly camera: Graph2DCamera;
+  private readonly resizeObserver: ResizeObserver | null;
 
   private data: Graph2DData | null = null;
   private sim: Graph2DSimulationHandle | null = null;
   private graphStates: GraphStates | null = null;
+  private focusPlan: FocusArcPlan | null = null;
   private style: ResolvedStyle = getDefaultStyle();
   private groups: GroupRule[] = [];
   private forces: Forces = {
@@ -122,26 +118,20 @@ export class Graph2DCanvasEngine implements Graph2DEngine {
   private disposed = false;
 
   constructor(private readonly opts: Graph2DEngineOptions) {
-    this.labelCanvas = opts.labelCanvas;
-    this.threeCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 100);
-    this.threeRenderer = new THREE.WebGLRenderer({
-      canvas: opts.canvas,
-      antialias: true,
-      alpha: true,
-      powerPreference: "high-performance",
-      preserveDrawingBuffer: true,
-    });
-    this.threeRenderer.setClearColor(new THREE.Color(), 0);
-    this.threeRenderer.outputColorSpace = THREE.SRGBColorSpace;
-    this.threeRenderer.toneMapping = THREE.NoToneMapping;
-    this.threeScene.add(this.scene.root);
+    this.canvas = opts.canvas;
+    this.ctx = opts.canvas.getContext("2d");
     this.labels = new Graph2DLabelLayer(opts.labelCanvas, opts.tooltip);
-    this.camera = new Graph2DCamera((state) => {
-      this.onCameraChange(state);
-    });
+    this.camera = new Graph2DCamera((state) => this.onCameraChange(state));
     this.bindEvents();
-    this.resizeObserver = new ResizeObserver(() => this.resize());
-    this.resizeObserver.observe(opts.container);
+    this.resizeObserver =
+      typeof ResizeObserver !== "undefined"
+        ? new ResizeObserver(() => this.resize())
+        : null;
+    if (this.resizeObserver) {
+      this.resizeObserver.observe(opts.container);
+    } else if (typeof window !== "undefined") {
+      window.addEventListener("resize", this.onWindowResize);
+    }
     this.resize();
   }
 
@@ -149,8 +139,16 @@ export class Graph2DCanvasEngine implements Graph2DEngine {
     return { width: this.width, height: this.height };
   }
 
+  private get background(): string {
+    return this.style.background || getCSSVar("--graph-bg");
+  }
+
+  private readonly onWindowResize = (): void => {
+    this.resize();
+  };
+
   private bindEvents(): void {
-    const canvas = this.opts.canvas;
+    const canvas = this.canvas;
     canvas.addEventListener("pointerdown", this.onPointerDown);
     canvas.addEventListener("pointermove", this.onPointerMove);
     canvas.addEventListener("pointerup", this.onPointerUp);
@@ -170,37 +168,19 @@ export class Graph2DCanvasEngine implements Graph2DEngine {
       1,
       Math.round(rect.height || this.opts.container.clientHeight || 1),
     );
-    if (width === this.width && height === this.height && this.raf !== null) {
-      return;
-    }
     this.width = width;
     this.height = height;
     this.dpr = Math.min(window.devicePixelRatio || 1, 2);
-    this.threeRenderer.setPixelRatio(this.dpr);
-    this.threeRenderer.setSize(width, height, false);
+    const pixelWidth = Math.max(1, Math.round(width * this.dpr));
+    const pixelHeight = Math.max(1, Math.round(height * this.dpr));
+    if (this.canvas.width !== pixelWidth) this.canvas.width = pixelWidth;
+    if (this.canvas.height !== pixelHeight) this.canvas.height = pixelHeight;
     this.labels.resize(width, height, this.dpr);
-    this.threeCamera.left = -width / 2;
-    this.threeCamera.right = width / 2;
-    this.threeCamera.top = height / 2;
-    this.threeCamera.bottom = -height / 2;
-    this.threeCamera.updateProjectionMatrix();
-    this.scene.setCameraUniforms(this.camera.state.zoom, this.dpr);
-    this.updateThreeCamera();
     this.labelsDirty = true;
     this.requestRender();
   }
 
-  private updateThreeCamera(): void {
-    const state = this.camera.state;
-    this.threeCamera.position.set(state.x, -state.y, 10);
-    this.threeCamera.lookAt(state.x, -state.y, 0);
-    this.threeCamera.zoom = state.zoom;
-    this.threeCamera.updateProjectionMatrix();
-  }
-
   private onCameraChange(state: Graph2DCameraState): void {
-    this.scene.setCameraUniforms(state.zoom, this.dpr);
-    this.updateThreeCamera();
     this.opts.onZoom(Math.round(state.zoom * 100));
     this.labelsDirty = true;
     this.requestRender();
@@ -219,32 +199,52 @@ export class Graph2DCanvasEngine implements Graph2DEngine {
     this.inFrame = true;
     const dt = Math.min(64, Math.max(0, now - this.lastFrameTime));
     this.lastFrameTime = now;
-    this.time += dt / 994;
+    this.time += dt / 1000;
     let cameraAnimating = false;
     if (this.camera.isAnimating()) {
       cameraAnimating = this.camera.step(now);
     }
     const reducedMotion = prefersReducedMotion2D();
-    const sparksActive = this.scene.updateSparks(
-      this.time,
-      this.animateLinks,
-      reducedMotion,
-    );
-    this.scene.setPulse(
-      this.time,
-      !reducedMotion && (cameraAnimating || sparksActive) ? AMBIENT_PULSE : 0,
-    );
-    this.renderNow();
+    const sparksActive = this.activeSparks(reducedMotion);
+    this.renderNow(reducedMotion);
     this.inFrame = false;
     if (cameraAnimating || sparksActive) {
       this.raf = requestAnimationFrame((t) => this.frame(t));
     }
   }
 
-  private renderNow(): void {
-    this.threeRenderer.render(this.threeScene, this.threeCamera);
-    if (!this.labelsDirty) return;
+  private activeSparks(reducedMotion: boolean): boolean {
+    return (
+      !reducedMotion &&
+      this.animateLinks !== "off" &&
+      (this.focusPlan?.arcs.length ?? 0) > 0
+    );
+  }
+
+  private renderNow(reducedMotion = prefersReducedMotion2D()): void {
     const data = this.data;
+    if (this.ctx) {
+      if (data) {
+        drawGraph2DScene(this.ctx, {
+          data,
+          states: this.graphStates,
+          style: this.style,
+          groups: this.groups,
+          camera: this.camera.state,
+          viewport: this.viewport,
+          dpr: this.dpr,
+          focusPlan: this.focusPlan,
+          linkWidthMultiplier: this.linkWidthMultiplier,
+          animation: this.animateLinks,
+          reducedMotion,
+          time: this.time,
+          background: this.background,
+        });
+      } else {
+        clearGraph2DCanvas(this.ctx, this.viewport, this.dpr, this.background);
+      }
+    }
+    if (!this.labelsDirty) return;
     if (data) {
       this.labels.draw({
         nodes: data.nodes,
@@ -264,24 +264,24 @@ export class Graph2DCanvasEngine implements Graph2DEngine {
     this.labelsDirty = false;
   }
 
-  private applySceneState(): void {
-    if (!this.data) return;
+  private updateFocusPlan(): void {
+    if (!this.data) {
+      this.focusPlan = null;
+      return;
+    }
     const { nodeStates, linkStates } = arcStateFromGraphStates(
       this.graphStates,
     );
-    const focusPlan = planFocusArcs(
+    this.focusPlan = planFocusArcs(
       this.data.links,
       linkStates,
       nodeStates,
       this.style,
     );
-    this.scene.updateStyles({
-      style: this.style,
-      groups: this.groups,
-      states: this.graphStates,
-      focusPlan,
-      linkWidthMultiplier: this.linkWidthMultiplier,
-    });
+  }
+
+  private applySceneChange(): void {
+    this.updateFocusPlan();
     this.labelsDirty = true;
     this.requestRender();
   }
@@ -308,6 +308,7 @@ export class Graph2DCanvasEngine implements Graph2DEngine {
       { nodeSizeMultiplier: this.nodeSizeMultiplier, positions },
     );
     this.data = data;
+    const depthMode = hasDepthNodes(data);
     if (data.nodes.length > 0) {
       const depthOf = (id: string): number | undefined => {
         const depth = data.byId.get(id)?.info.properties.depth;
@@ -315,21 +316,18 @@ export class Graph2DCanvasEngine implements Graph2DEngine {
       };
       this.sim = createGraph2DSimulation(data, {
         forces: this.forces,
-        ...(hasDepthNodes(data) ? { depthOf } : {}),
+        ...(depthMode ? { depthOf } : {}),
         seed: SIMULATION_SEED,
       });
       this.sim.simulation.on("tick", () => {
         if (this.disposed) return;
-        this.scene.syncPositions();
         this.labelsDirty = true;
         this.requestRender();
       });
     } else {
       this.sim = null;
     }
-    this.scene.setData(data);
-    this.scene.setCameraUniforms(this.camera.state.zoom, this.dpr);
-    this.applySceneState();
+    this.applySceneChange();
     if (!this.fittedOnce && data.nodes.length > 0) {
       this.fittedOnce = true;
       const fit = this.computeFitTarget();
@@ -348,13 +346,13 @@ export class Graph2DCanvasEngine implements Graph2DEngine {
 
   setStates(states: GraphStates | null): void {
     this.graphStates = states;
-    this.applySceneState();
+    this.applySceneChange();
   }
 
   setStyle(style: ResolvedStyle, groups?: GroupRule[]): void {
     this.style = style;
     this.groups = [...(groups ?? style.groups ?? [])];
-    this.applySceneState();
+    this.applySceneChange();
   }
 
   setForces(forces: Forces): void {
@@ -380,13 +378,13 @@ export class Graph2DCanvasEngine implements Graph2DEngine {
         nodeTypeSizeScale(node.info),
       );
     }
-    this.applySceneState();
+    this.requestRender();
   }
 
   setLinkWidthMultiplier(multiplier: number): void {
     if (multiplier === this.linkWidthMultiplier) return;
     this.linkWidthMultiplier = multiplier;
-    this.applySceneState();
+    this.requestRender();
   }
 
   setAnimateLinks(animation: LinkAnimation): void {
@@ -530,20 +528,18 @@ export class Graph2DCanvasEngine implements Graph2DEngine {
 
   exportImage(): string | null {
     if (!this.data) return null;
-    const source = this.threeRenderer.domElement;
-    if (source.width === 0 || source.height === 0) return null;
+    if (this.canvas.width === 0 || this.canvas.height === 0) return null;
     this.labelsDirty = true;
     this.renderNow();
     const out = document.createElement("canvas");
-    out.width = source.width;
-    out.height = source.height;
+    out.width = this.canvas.width;
+    out.height = this.canvas.height;
     const ctx = out.getContext("2d");
     if (!ctx) return null;
-    const background = this.style.background || getCSSVar("--graph-bg");
-    ctx.fillStyle = background;
+    ctx.fillStyle = this.background;
     ctx.fillRect(0, 0, out.width, out.height);
-    ctx.drawImage(source, 0, 0);
-    ctx.drawImage(this.labelCanvas, 0, 0, out.width, out.height);
+    ctx.drawImage(this.canvas, 0, 0);
+    ctx.drawImage(this.opts.labelCanvas, 0, 0, out.width, out.height);
     return out.toDataURL("image/png");
   }
 
@@ -552,7 +548,7 @@ export class Graph2DCanvasEngine implements Graph2DEngine {
     clientX: number,
     clientY: number,
   ): { x: number; y: number } {
-    const rect = this.opts.canvas.getBoundingClientRect();
+    const rect = this.canvas.getBoundingClientRect();
     return { x: clientX - rect.left, y: clientY - rect.top };
   }
 
@@ -561,7 +557,6 @@ export class Graph2DCanvasEngine implements Graph2DEngine {
     const local = this.localPoint(clientX, clientY);
     let best: Graph2DNode | null = null;
     let bestScore = Infinity;
-    const zoom = this.camera.state.zoom;
     for (const node of this.data.nodes) {
       const screen = graphToScreen(
         this.camera.state,
@@ -576,7 +571,7 @@ export class Graph2DCanvasEngine implements Graph2DEngine {
       ) {
         continue;
       }
-      const radiusPx = node.radius * zoom;
+      const radiusPx = graph2DScreenRadius(node);
       const distance = Math.hypot(screen.x - local.x, screen.y - local.y);
       if (distance <= Math.max(radiusPx + 6, 9)) {
         const score = distance - radiusPx;
@@ -599,8 +594,6 @@ export class Graph2DCanvasEngine implements Graph2DEngine {
     if (event.button !== 0) return;
     this.opts.container.focus({ preventScroll: true });
     this.camera.cancel();
-    const local = this.localPoint(event.clientX, event.clientY);
-    const graph = screenToGraph(this.camera.state, local, this.viewport);
     const hit = this.pickNode(event.clientX, event.clientY);
     this.drag = {
       pointerId: event.pointerId,
@@ -615,16 +608,18 @@ export class Graph2DCanvasEngine implements Graph2DEngine {
       moved: false,
     };
     if (hit) {
-      hit.fx = graph.x;
-      hit.fy = graph.y;
+      hit.fx = hit.x ?? 0;
+      hit.fy = hit.y ?? 0;
       this.sim?.reheat(0.35, 0.12);
+      this.labelsDirty = true;
+      this.requestRender();
     }
     try {
-      this.opts.canvas.setPointerCapture(event.pointerId);
+      this.canvas.setPointerCapture(event.pointerId);
     } catch {
       // Pointer capture can fail for synthetic events.
     }
-    this.opts.canvas.style.cursor = "grabbing";
+    this.canvas.style.cursor = "grabbing";
     event.preventDefault();
   };
 
@@ -641,7 +636,6 @@ export class Graph2DCanvasEngine implements Graph2DEngine {
         drag.node.y = ny;
         drag.node.fx = nx;
         drag.node.fy = ny;
-        this.scene.syncPositions();
         this.labelsDirty = true;
         this.requestRender();
       } else if (drag.mode === "pan") {
@@ -654,7 +648,7 @@ export class Graph2DCanvasEngine implements Graph2DEngine {
       return;
     }
     const hit = this.pickNode(event.clientX, event.clientY);
-    this.opts.canvas.style.cursor = hit ? "pointer" : "grab";
+    this.canvas.style.cursor = hit ? "pointer" : "grab";
     if (hit) {
       this.pointerHoverId = hit.id;
       this.labels.showTooltip(hit.info, event.clientX, event.clientY);
@@ -670,15 +664,17 @@ export class Graph2DCanvasEngine implements Graph2DEngine {
     const drag = this.drag;
     if (!drag) return;
     this.drag = null;
-    this.opts.canvas.style.cursor = "grab";
+    this.canvas.style.cursor = "grab";
     try {
-      this.opts.canvas.releasePointerCapture(event.pointerId);
+      this.canvas.releasePointerCapture(event.pointerId);
     } catch {
       // Pointer capture may already be gone.
     }
     if (drag.mode === "node" && drag.node) {
       this.sim?.release();
       if (!drag.moved) {
+        drag.node.fx = undefined;
+        drag.node.fy = undefined;
         this.opts.onNodeClick({
           nodeId: drag.node.id,
           append: event.shiftKey,
@@ -687,12 +683,22 @@ export class Graph2DCanvasEngine implements Graph2DEngine {
     } else if (!drag.moved) {
       this.opts.onBackgroundClick({ append: event.shiftKey });
     }
+    this.labelsDirty = true;
+    this.requestRender();
   };
 
-  private readonly onPointerCancel = (): void => {
-    if (this.drag?.mode === "node") this.sim?.release();
+  private readonly onPointerCancel = (_event: PointerEvent): void => {
+    const drag = this.drag;
+    if (drag?.mode === "node") this.sim?.release();
+    if (drag) {
+      try {
+        this.canvas.releasePointerCapture(drag.pointerId);
+      } catch {
+        // Pointer capture may already be gone.
+      }
+    }
     this.drag = null;
-    this.opts.canvas.style.cursor = "grab";
+    this.canvas.style.cursor = "grab";
   };
 
   private readonly onPointerLeave = (): void => {
@@ -707,16 +713,20 @@ export class Graph2DCanvasEngine implements Graph2DEngine {
     const local = this.localPoint(event.clientX, event.clientY);
     const factor = Math.exp(-event.deltaY * 0.0014);
     this.camera.zoomAtScreen(local, this.viewport, factor);
+    this.requestRender();
   };
 
   // ── Reactivity for tests / shell sync ─────────────────────────────────────
   sparkCount(): number {
-    if (this.animateLinks === "off" || prefersReducedMotion2D()) return 0;
-    return this.scene.sparkCountForTests();
+    return focusSparkCount(
+      this.focusPlan,
+      this.animateLinks,
+      prefersReducedMotion2D(),
+    );
   }
 
   arcCount(): number {
-    return this.scene.arcCountForTests();
+    return this.focusPlan?.arcs.length ?? 0;
   }
 
   dispose(): void {
@@ -724,20 +734,37 @@ export class Graph2DCanvasEngine implements Graph2DEngine {
     this.disposed = true;
     if (this.raf !== null) cancelAnimationFrame(this.raf);
     this.raf = null;
-    this.resizeObserver.disconnect();
-    const canvas = this.opts.canvas;
+    if (this.resizeObserver) {
+      this.resizeObserver.disconnect();
+    } else if (typeof window !== "undefined") {
+      window.removeEventListener("resize", this.onWindowResize);
+    }
+    const canvas = this.canvas;
     canvas.removeEventListener("pointerdown", this.onPointerDown);
     canvas.removeEventListener("pointermove", this.onPointerMove);
     canvas.removeEventListener("pointerup", this.onPointerUp);
     canvas.removeEventListener("pointercancel", this.onPointerCancel);
     canvas.removeEventListener("pointerleave", this.onPointerLeave);
     canvas.removeEventListener("wheel", this.onWheel);
+    if (this.drag) {
+      try {
+        canvas.releasePointerCapture(this.drag.pointerId);
+      } catch {
+        // Pointer capture may already be gone.
+      }
+      this.drag = null;
+    }
     this.sim?.stop();
     this.sim?.simulation.on("tick", null);
     this.sim = null;
+    this.data = null;
+    this.focusPlan = null;
+    this.graphStates = null;
     this.labels.hideTooltip();
-    this.scene.dispose();
-    this.threeRenderer.dispose();
+    this.labels.clear(this.viewport, this.dpr);
+    if (this.ctx) {
+      clearGraph2DCanvas(this.ctx, this.viewport, this.dpr, this.background);
+    }
   }
 }
 

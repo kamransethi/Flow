@@ -32,6 +32,24 @@ export function graph2DNodeRadius(
   );
 }
 
+/** Rendered 2D radius in CSS pixels: stays constant on screen at any zoom. */
+export const NODE_SCREEN_RADIUS_SCALE = 2;
+export const NODE_SCREEN_RADIUS_MIN = 4.6;
+
+export function graph2DScreenRadius(node: Pick<Graph2DNode, "radius">): number {
+  return Math.max(
+    NODE_SCREEN_RADIUS_MIN,
+    node.radius * NODE_SCREEN_RADIUS_SCALE,
+  );
+}
+
+/** Folders structure mode carries a numeric depth; Links mode does not. */
+export function hasDepthNodes(data: Graph2DData): boolean {
+  return data.nodes.some(
+    (node) => typeof node.info.properties.depth === "number",
+  );
+}
+
 export interface Graph2DNode extends SimulationNodeDatum {
   id: string;
   info: GraphModelNode;

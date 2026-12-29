@@ -76,8 +76,8 @@ dependencies.
 ## Decisions
 
 - **Renderer split:** `graph-canvas.ts` keeps the exported viewport/fit helpers
-  and Lit element plumbing; `graph-2d-shaders.ts` owns GLSL and materials;
-  `graph-2d-scene.ts` owns instanced geometry and attribute buffers;
+  and Lit element plumbing; `graph-2d-shaders.ts` owns GLSL and materials; <!-- lint-docs-ignore -->
+  `graph-2d-scene.ts` owns instanced geometry and attribute buffers; <!-- lint-docs-ignore -->
   `graph-2d-camera.ts` owns fit/zoom/flight/projection; `graph-2d-labels.ts`
   owns canvas label layout (`selectLabels`), badges, tooltip and PNG label
   drawing; `graph-2d-focus.ts` owns focused arc/spark descriptors;
@@ -156,8 +156,8 @@ dependencies.
 | File | Role |
 | --- | --- |
 | `src/webview/graph-panel/foam/components/graph-canvas.ts` | Thin Lit shell around the new GPU 2D renderer, props, events, keyboard and export. |
-| `src/webview/graph-panel/foam/lib/graph-2d-shaders.ts` | GLSL shaders and material factories for nodes, halos, links, arcs and sparks. |
-| `src/webview/graph-panel/foam/lib/graph-2d-scene.ts` | Instanced geometry/builders, buffers and scene attribute updates. |
+| `src/webview/graph-panel/foam/lib/graph-2d-shaders.ts` | GLSL shaders and material factories for nodes, halos, links, arcs and sparks. <!-- lint-docs-ignore --> |
+| `src/webview/graph-panel/foam/lib/graph-2d-scene.ts` | Instanced geometry/builders, buffers and scene attribute updates. <!-- lint-docs-ignore --> |
 | `src/webview/graph-panel/foam/lib/graph-2d-camera.ts` | Camera state, fit/zoom/flight/projection and screen/world conversion. |
 | `src/webview/graph-panel/foam/lib/graph-2d-labels.ts` | Shared-selectLabels overlay, badges, tooltip and export label drawing. |
 | `src/webview/graph-panel/foam/lib/graph-2d-focus.ts` | Focus arc/spark descriptors, curve sampling and dense-focus scaling. |

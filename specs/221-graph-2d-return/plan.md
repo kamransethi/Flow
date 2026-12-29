@@ -18,7 +18,7 @@ No open product questions; plan approval accepts these defaults or requests chan
 ## Fact-check against the current tree
 
 - `d3-force` 3.0.0 is already a devDependency in `package.json` and in `package-lock.json`; `src/webview/graph-panel/foam/lib/graph-2d-simulation.ts` already imports it. No new dependency or lockfile change is needed, and `force-graph` stays absent.
-- The 2D path is a bespoke Three.js WebGL renderer (`graph-2d-renderer.ts`, `graph-2d-scene.ts`, `graph-2d-shaders.ts`); `graph-canvas.ts` mounts it and emits the events consumed by `foam-graph.ts`. The 3D path is separate and shares Three.js.
+- The 2D path was a bespoke Three.js WebGL renderer (`graph-2d-renderer.ts`, `graph-2d-scene.ts`, `graph-2d-shaders.ts`); `graph-canvas.ts` mounts it and emits the events consumed by `foam-graph.ts`. The 3D path is separate and shares Three.js. <!-- lint-docs-ignore -->
 - The production shell already has search with arrow-key navigation, toolbar zoom/Fit/Reset, settings sheet, detail card, PNG export, Folders/2D/3D switches and a 3D focus chip. The 2D hover tooltip and focus states exist but do not yet have the Foam-style hover neighbourhood, curved arcs with travelling particles, Bloom entrance, halo or spring drag.
 - The prototype draws all nodes/links/labels on one Canvas2D canvas, uses hard-coded colours, has a prototype-only dev strip and a custom collide force that is O(N²). Production must map colours to `--graph-*` tokens/palette helpers, reuse the shell, and use `d3-force`'s `forceCollide` (quadtree) for large vaults.
 - Baseline release measurement on this branch (2026-12-28): `dist/graph.js` = **975,774 B** (budget 1,069,056 B, headroom 93,282 B); `dist/graph.css` = **213,026 B** (unchanged planned).
