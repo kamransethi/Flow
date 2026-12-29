@@ -2,7 +2,9 @@
 import * as vscode from "vscode";
 import {
   createOpenflowCanvasFile,
+  OPENFLOW_CANVAS_UNAVAILABLE,
   OPENFLOW_CANVAS_VIEW_TYPE,
+  registerOpenflowCanvasEditor,
 } from "../../editor/openflowCanvasProvider";
 import {
   canvasNameError,
@@ -15,6 +17,7 @@ const executeCommand = vscode.commands.executeCommand as jest.Mock;
 const fs = vscode.workspace.fs as unknown as {
   stat: jest.Mock;
   writeFile: jest.Mock;
+  readFile: jest.Mock;
 };
 
 beforeEach(() => {
@@ -22,6 +25,14 @@ beforeEach(() => {
   executeCommand.mockResolvedValue(undefined);
   fs.writeFile.mockResolvedValue(undefined);
   fs.stat.mockRejectedValue(new Error("ENOENT"));
+  // Bundle present by default (spec 252 creation guard reads index.html).
+  fs.readFile.mockResolvedValue(new TextEncoder().encode("<html></html>"));
+  (
+    vscode.window as unknown as { registerCustomEditorProvider: jest.Mock }
+  ).registerCustomEditorProvider = jest.fn(() => ({ dispose: jest.fn() }));
+  registerOpenflowCanvasEditor({
+    extensionUri: vscode.Uri.file("/ext"),
+  } as unknown as vscode.ExtensionContext);
   (vscode.window as unknown as { activeTextEditor: unknown }).activeTextEditor =
     {
       document: { uri: vscode.Uri.file("/notes/Q1 Roadmap.md") },
@@ -32,13 +43,20 @@ beforeEach(() => {
 });
 
 describe("createOpenflowCanvasFile", () => {
-  it("creates an empty canvas beside the active note and opens it", async () => {
+  it("creates a valid-JSON canvas beside the active note and opens it", async () => {
     showInputBox.mockResolvedValue("diagram");
     await createOpenflowCanvasFile();
     expect(fs.writeFile).toHaveBeenCalledWith(
       expect.objectContaining({ fsPath: "/notes/diagram.openflow.json" }),
       expect.any(Uint8Array),
     );
+    const written = new TextDecoder().decode(
+      fs.writeFile.mock.calls[0][1] as Uint8Array,
+    );
+    expect(JSON.parse(written)).toMatchObject({
+      format: "openflowkit.scene",
+      name: "diagram",
+    });
     expect(executeCommand).toHaveBeenCalledWith(
       "vscode.openWith",
       expect.objectContaining({ fsPath: "/notes/diagram.openflow.json" }),
@@ -65,6 +83,17 @@ describe("createOpenflowCanvasFile", () => {
       expect.any(Uint8Array),
     );
     expect(executeCommand).toHaveBeenCalledTimes(1);
+  });
+
+  it("refuses cleanly when the bundle is missing (spec 252)", async () => {
+    fs.readFile.mockRejectedValue(new Error("ENOENT index.html"));
+    await createOpenflowCanvasFile();
+    expect(showInputBox).not.toHaveBeenCalled();
+    expect(fs.writeFile).not.toHaveBeenCalled();
+    expect(executeCommand).not.toHaveBeenCalled();
+    expect(vscode.window.showWarningMessage).toHaveBeenCalledWith(
+      OPENFLOW_CANVAS_UNAVAILABLE,
+    );
   });
 
   it("writes nothing and opens nothing when cancelled", async () => {
