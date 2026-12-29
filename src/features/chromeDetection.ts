@@ -5,10 +5,14 @@
  */
 
 import * as vscode from "vscode";
-import * as path from "path";
 import * as fs from "fs";
 import { spawn } from "child_process";
 import { getExtensionConfig, SECTION } from "../config/extensionConfig";
+import {
+  findChromeExecutableCore,
+  resolveChromeExecutable as resolveChromeExecutableCore,
+  type ChromeDetectionResult,
+} from "../core/graph/chromeExecutable";
 
 // ── Types ───────────────────────────────────────────────────────────
 
@@ -17,10 +21,7 @@ export interface ChromeValidationResult {
   error?: string;
 }
 
-export interface ChromeDetectionResult {
-  path: string | null;
-  detected: boolean;
-}
+export type { ChromeDetectionResult };
 
 // ── Path normalisation ──────────────────────────────────────────────
 
@@ -28,22 +29,7 @@ export interface ChromeDetectionResult {
  * Normalize platform-specific Chrome paths (e.g. macOS .app bundles → inner executable)
  */
 export function resolveChromeExecutable(rawPath: string): string {
-  if (process.platform === "darwin" && rawPath.endsWith(".app")) {
-    const candidate = path.join(rawPath, "Contents", "MacOS", "Google Chrome");
-    if (fs.existsSync(candidate)) {
-      return candidate;
-    }
-    const chromiumCandidate = path.join(
-      rawPath,
-      "Contents",
-      "MacOS",
-      "Chromium",
-    );
-    if (fs.existsSync(chromiumCandidate)) {
-      return chromiumCandidate;
-    }
-  }
-  return rawPath;
+  return resolveChromeExecutableCore(rawPath, process.platform);
 }
 
 // ── Validation ──────────────────────────────────────────────────────
@@ -88,77 +74,11 @@ export async function validateChromePath(
 // ── Detection ───────────────────────────────────────────────────────
 
 export async function findChromeExecutable(): Promise<ChromeDetectionResult> {
-  const customChromePathRaw = getExtensionConfig().chromePath || undefined;
-  const customChromePath = customChromePathRaw
-    ? resolveChromeExecutable(customChromePathRaw)
-    : undefined;
-  if (customChromePath && fs.existsSync(customChromePath)) {
-    return { path: customChromePath, detected: false };
-  }
-
-  const envCandidates = [
-    process.env.CHROME_PATH,
-    process.env.CHROMIUM_PATH,
-  ].filter(Boolean) as string[];
-  for (const candidate of envCandidates) {
-    if (fs.existsSync(candidate)) {
-      return { path: candidate, detected: true };
-    }
-  }
-
-  const platform = process.platform;
-  const candidates: string[] = [];
-
-  if (platform === "darwin") {
-    candidates.push(
-      "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
-      "/Applications/Google Chrome Canary.app/Contents/MacOS/Google Chrome Canary",
-      "/Applications/Chromium.app/Contents/MacOS/Chromium",
-    );
-  } else if (platform === "win32") {
-    candidates.push(
-      "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
-      "C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe",
-      "C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe",
-      "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
-      "C:\\Program Files\\Chromium\\Application\\chrome.exe",
-    );
-  } else if (platform === "linux") {
-    candidates.push(
-      "/usr/bin/google-chrome",
-      "/usr/bin/google-chrome-stable",
-      "/usr/bin/chromium",
-      "/usr/bin/chromium-browser",
-      "/snap/bin/chromium",
-    );
-  }
-
-  const pathExecutables =
-    platform === "win32"
-      ? ["chrome.exe", "msedge.exe", "chromium.exe"]
-      : [
-          "google-chrome",
-          "google-chrome-stable",
-          "chromium-browser",
-          "chromium",
-        ];
-
-  const pathDirs = (process.env.PATH || "")
-    .split(path.delimiter)
-    .filter(Boolean);
-  for (const dir of pathDirs) {
-    for (const binary of pathExecutables) {
-      candidates.push(path.join(dir, binary));
-    }
-  }
-
-  for (const candidate of candidates) {
-    if (fs.existsSync(candidate)) {
-      return { path: candidate, detected: true };
-    }
-  }
-
-  return { path: null, detected: false };
+  return findChromeExecutableCore({
+    configuredPath: getExtensionConfig().chromePath || undefined,
+    env: process.env,
+    platform: process.platform,
+  });
 }
 
 // ── User prompts ────────────────────────────────────────────────────

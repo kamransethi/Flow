@@ -14,7 +14,7 @@ import {
   type DoctorCheckResult,
 } from "../services/doctorChecks";
 import { logWarn } from "../core/logger";
-import { probeTool } from "../services/toolProbe";
+import { detectGit } from "../core/graph/doctorTools";
 
 interface GitCommit {
   hash: string;
@@ -132,27 +132,20 @@ function executeGitCommand(args: string[], cwd: string): string {
 }
 
 export async function checkGitCli(): Promise<DoctorCheckResult> {
-  const probe = probeTool("git");
-  if (!probe.found) {
+  const { tool, output } = detectGit();
+  if (tool.status !== "pass") {
     return {
       status: "fail",
-      detail: `git could not be run: ${probe.output}`,
+      detail: `git could not be run: ${output}`,
       fixHint:
         "Install git from https://git-scm.com/downloads, then reload the window.",
-      tools: [{ name: "git", status: "fail", note: probe.output }],
+      tools: [tool],
     };
   }
   return {
     status: "pass",
-    detail: probe.output,
-    tools: [
-      {
-        name: "git",
-        status: "pass",
-        version: probe.version,
-        path: probe.resolvedPath,
-      },
-    ],
+    detail: output,
+    tools: [tool],
   };
 }
 

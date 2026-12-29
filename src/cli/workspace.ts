@@ -50,40 +50,7 @@ export function resolveWorkspace(
   return { path: fs.realpathSync(ws), implicit: !explicit };
 }
 
-/**
- * Guard for an implicit cwd workspace: refuse to recursively index a directory
- * with no indexed files and no common workspace marker at its root.
- */
-const VAULT_MARKERS = [".git", ".vscode", ".flow"];
-
-export function isLikelyVaultRoot(
-  workspace: string,
-  settings: Pick<CliSettings, "indexedFileTypes">,
-): boolean {
-  let entries: fs.Dirent[];
-  try {
-    entries = fs.readdirSync(workspace, { withFileTypes: true });
-  } catch {
-    return false;
-  }
-  if (entries.some((entry) => VAULT_MARKERS.includes(entry.name))) return true;
-  const exts = settings.indexedFileTypes.map((e) => e.toLowerCase());
-  const hasRootFile = entries.some((entry) => {
-    if (!entry.isFile()) return false;
-    const lower = entry.name.toLowerCase();
-    return exts.some((ext) => lower.endsWith(ext));
-  });
-  if (!hasRootFile) return false;
-  // A folder that directly contains other vault roots is a container (repo or
-  // parent folder), not one vault; refuse the implicit cwd guess.
-  return !entries.some(
-    (entry) =>
-      entry.isDirectory() &&
-      VAULT_MARKERS.some((marker) =>
-        fs.existsSync(path.join(workspace, entry.name, marker)),
-      ),
-  );
-}
+export { isLikelyVaultRoot } from "../core/graph/vaultDetection";
 
 function settingValue(
   settings: Record<string, unknown>,

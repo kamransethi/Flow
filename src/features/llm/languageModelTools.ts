@@ -61,6 +61,7 @@ import {
   appendNoteContent,
   updateNoteContent,
 } from "../../core/graph/noteContent";
+import { buildDoctorReport } from "../../core/graph/doctorReport";
 
 const snapshotCache = createSnapshotCache();
 
@@ -491,6 +492,22 @@ export function registerLanguageModelTools(
       }
       return formatResult(await getDiagramSyntax(input, ofkEngine));
     },
+
+    flow_doctor: async () =>
+      formatResult(
+        await buildDoctorReport({
+          cliVersion: String(
+            (
+              context.extension?.packageJSON as
+                { version?: unknown } | undefined
+            )?.version ?? "0.0.0",
+          ),
+          cliBuild: "extension",
+          cwd: process.cwd(),
+          env: process.env,
+          explicitWorkspace: getDefaultWorkspacePath() || undefined,
+        }),
+      ),
 
     flow_editor_context: async (input) => {
       const workspacePath = ws(input);

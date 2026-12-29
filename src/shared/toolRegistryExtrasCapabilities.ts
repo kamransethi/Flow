@@ -556,7 +556,7 @@ export const EXTRA_CAPABILITIES = [
     group: "Session",
     summary: "Start the stdio MCP server (not a tool).",
     description:
-      "Start the stdio MCP server for external agents (JSON-RPC 2.0 over newline-delimited stdin/stdout), exposing the 23 MCP tools in this registry. Not itself a tool: it is the process entry point. Inputs: workspace (optional default vault). Register it from VS Code with Flow: Connect agents (MCP) or add `flow mcp` to an MCP client config. Example: flow mcp --workspace .",
+      "Start the stdio MCP server for external agents (JSON-RPC 2.0 over newline-delimited stdin/stdout), exposing the 24 MCP tools in this registry. Not itself a tool: it is the process entry point. Inputs: workspace (optional default vault). Register it from VS Code with Flow: Connect agents (MCP) or add `flow mcp` to an MCP client config. Example: flow mcp --workspace .",
     hints: null,
     cli: true,
     mcp: false,
@@ -573,5 +573,28 @@ export const EXTRA_CAPABILITIES = [
     next: "vault-overview",
     lmIcon: "$(server)",
     lmDisplayName: "Flow: MCP Server",
+  },
+  {
+    stem: "doctor",
+    group: "Orient",
+    summary:
+      "Diagnose Flow CLI, Node, git, diagram and export tools with fixes.",
+    description:
+      "Check the local Flow environment and report each tool with its status (ok, warn or missing), version/path, what it enables and exact install or repair commands for macOS, Windows and Linux. Checks Flow CLI version and PATH resolution, Node >= 22, git, mmdc, d2, dot, draw.io, Excalidraw CLI, LibreOffice, Chrome/Chromium/Edge and workspace/vault detection. Read-only: never installs anything and has no --fix. Inputs: none. Returns a stable versioned JSON report (schemaVersion 1) with checks, summary, docsUrl and per-OS fixes. Exit code 0 when every core check (Flow CLI, Node, git) is ok, 1 when a core check fails; missing optional tools only warn. Next step: run the listed fix command, then doctor again. Example: flow doctor --json.",
+    hints: "read",
+    cli: true,
+    mcp: true,
+    lm: true,
+    waivers: {},
+    inputSchema: { type: "object", properties: {} },
+    output:
+      "{ schemaVersion: 1, cli: { version, build }, platform, ok, exitCode, summary, docsUrl, installer, checks: [{ id, label, core, status, version?, path?, detail, enables, fix, fixes, docsUrl? }] }.",
+    example: {
+      cli: "flow doctor --json",
+      call: "flow_doctor({})",
+    },
+    next: "help",
+    lmIcon: "$(stethoscope)",
+    lmDisplayName: "Flow: Doctor",
   },
 ] as const satisfies readonly Capability[];

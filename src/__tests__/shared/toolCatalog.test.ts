@@ -25,9 +25,9 @@ function runGenerator(args: string[]) {
 }
 
 describe("derived tool catalog", () => {
-  it("has 23 unique flow_ names and unique reference names", () => {
+  it("has 24 unique flow_ names and unique reference names", () => {
     const names = TOOL_CATALOG.map((t) => t.name);
-    expect(names).toHaveLength(23);
+    expect(names).toHaveLength(24);
     expect(new Set(names).size).toBe(names.length);
     for (const name of names) expect(name).toMatch(/^flow_[a-z_]+$/);
     const refs = TOOL_CATALOG.map((t) => t.toolReferenceName);
