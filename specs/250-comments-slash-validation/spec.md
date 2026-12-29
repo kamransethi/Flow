@@ -7,7 +7,7 @@
 **Workflow**: spec-kit
 **Surfaces**: `src/webview/core/editorCommands.ts`, `src/webview/core/blockMenu.ts`, `src/webview/extensions/CommandRegistry.ts`, `src/webview/extensions/obsidianComment.ts`, `src/webview/extensions/obsidianComment.css`, `src/webview/settings/pages/editorPage.ts`, `src/config/settingsRegistry.ts`, `harness/checks/lint-specs.js`, `harness/state/escaped-defects.json`
 **Default state**: On by default — no feature flag; author write-back, comment highlight presentation, slash trigger consumption and the validation-loop harness rules ship enabled.
-**Visual evidence**: `specs/250-comments-slash-validation/evidence/comments-vs-alerts-light.png`, `specs/250-comments-slash-validation/evidence/comments-vs-alerts-dark.png`
+**Visual evidence**: `specs/250-comments-slash-validation/evidence/comments-vs-alerts-light.png`, `specs/250-comments-slash-validation/evidence/comments-vs-alerts-dark.png`, `specs/250-comments-slash-validation/evidence/comments250-mac-vscode-light.png`, `specs/250-comments-slash-validation/evidence/comments250-mac-vscode-dark.png`
 **Distinct from**: NOTE and WARNING alerts by a dashed warm highlight card with a comment icon and initials avatar chip (alerts use a 3px hue left bar and tinted block with no author chip), and an inline highlight pill with icon + author + comment text (truncated with ellipsis, full text in the title and accessible name) and no literal `%%` decorations.
 
 ## Sections

@@ -23,3 +23,21 @@ No critical or high findings. Implementation matches the briefs' core requiremen
 - Post-review harness tests: `npx jest harness/tests/lintSpecs.test.ts harness/tests/harnessHygiene.test.ts harness/tests/specNew.test.ts` — 3 suites / 45 tests passed; `npm run lint:specs` whole tree passed after staging the new tracked paths.
 - Pre-review focused evidence: Jest 10 suites / 128 tests passed; Playwright `review-comments.spec.ts` 5 passed (with evidence capture); whole-tree `lint:all`, `lint:specs`, `lint:acceptance`, Playwright smoke (207 passed, 1 skipped) and `test:visual` passed; full `npm run gate` run on the final commit.
 - Residual risks (documented, non-blocking): undo after `/comme` is two steps (insert, then slash restore) and is specified/asserted indirectly by separate transactions rather than a UI undo test; dark-theme distinctness rests on the viewed evidence screenshot while computed-style assertions run in light; `DEFAULT_OFF_RE` is phrase-based; the static slash guard pins the current three `slashRange: "self"` ids, so a future legitimate self command updates that test deliberately.
+
+## Monitor visual verification (Pepper, 2026-12-29)
+
+- APPSERV harness evidence viewed personally: block option A (warm
+  highlight wash, dashed amber border, initials chip) distinct from
+  NOTE/WARNING in light and dark. First capture failed Kamran option C
+  (inline pill showed author only); delta commit ac94dc4 renders
+  author + text with truncation; recaptured evidence viewed and passes.
+- Real VS Code visual test on Kamran MacBook Pro (approved 11:26 EST):
+  worktree at ac94dc4, Extension Development Host, fixture with NOTE +
+  WARNING alerts, inline pill and block comment, flow.theme light and
+  dark (VS Code theme alone does not change Flow content theme; first
+  dark capture caught that and was rerun with flow.theme=dark).
+  2 Playwright Electron tests passed; screenshots
+  evidence/comments250-mac-vscode-{light,dark}.png viewed personally:
+  comments distinct from alerts by form in both themes, inline pill
+  shows author + text. Temporary fixture/spec removed afterwards;
+  Mac worktree left clean at ac94dc4 for hand-test.
