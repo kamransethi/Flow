@@ -89,5 +89,5 @@
 
 - `src/shared/diagramFormats.json`, `src/shared/diagramRegistry.generated.ts`, `src/shared/diagramFormats.ts`
 - `scripts/generate-diagram-registry.js`, `package.json`, `package.nls.json`
-- `src/editor/diagramCliFileEditor.ts`, `src/webview/cli-diagram-panel/index.ts`, `src/webview/cli-diagram-panel/cli-diagram-panel.css`
+- `src/editor/diagramCliFileEditor.ts`, `src/webview/cli-diagram-panel/index.ts`, `src/webview/cli-diagram-panel/cli-diagram-panel.css`, `src/webview/shared/mermaidRender.ts`, `scripts/lib/bundleBudgets.js`
 - Tests and harness above; `CHANGELOG.md`; `harness/state/escaped-defects.json`

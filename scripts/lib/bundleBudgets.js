@@ -29,7 +29,7 @@ const BUNDLE_BUDGETS = {
   "ofk-canvas": 18392064, // 16719293 measured 2026-12-22 (OpenFlowKit airgapped canvas)
   "ofk-file-editor.js": 166912, // 151592 measured 2026-12-22
   "ofk-file-editor.css": 2048, // 1308 measured 2026-12-22
-  "cli-diagram-panel.js": 166912, // 151130 measured 2026-12-22
+  "cli-diagram-panel.js": 191488, // 173305 measured 2026-12-29 (spec 253: .mmd Mermaid render + theme config in the preview-first file editor; on-demand panel, not eager)
   "cli-diagram-panel.css": 3072, // 2047 measured 2026-12-22
   "graph.js": 1007616, // 915192 measured 2026-12-28 (spec 221 Canvas2D engine split; baseline 975774)
   "graph-engine.js": 90112, // 81473 measured 2026-12-28 (spec 221 lazy d3-force Canvas2D engine)

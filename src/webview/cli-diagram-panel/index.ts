@@ -27,7 +27,7 @@ import {
   requestCliDiagramRender,
 } from "../shared/cliDiagramClient";
 import { cliDiagramErrorModel } from "../shared/cliDiagramInstall";
-import { renderDiagramSource } from "../diagram-viewer-panel/renderSource";
+import { renderMermaidSource } from "../shared/mermaidRender";
 import {
   parseSvgMarkup,
   prepareForViewer,
@@ -284,7 +284,7 @@ export function mountCliDiagramPanel(
   };
 
   const renderMermaid = async (seq: number) => {
-    const outcome = await renderDiagramSource("mermaid", textarea.value);
+    const outcome = await renderMermaidSource(textarea.value);
     if (seq !== renderSeq) return;
     if (!outcome.ok) {
       showError({
