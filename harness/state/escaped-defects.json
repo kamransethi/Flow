@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "description": "Kamran hand-test escapes, classified and linked to the regression test that now catches them (harness/docs/WORKFLOW.md § Validation feedback loop).",
+  "description": "Kamran hand-test escapes, classified and linked to the regression test that now catches them (harness/docs/WORKFLOW.md \u00a7 Validation feedback loop).",
   "defects": [
     {
       "id": "2026-12-29-review-comments",
@@ -23,9 +23,11 @@
       "fixLane": "left-panel-hand-test-docs",
       "summary": "Spec 246 acceptance passed with flow.home.enabled on, but the panel ships default-off and was invisible in hand-test.",
       "classification": "default-state",
-      "status": "test-pending",
-      "regressionTests": [],
-      "pendingReason": "The default-state flag-drop docs and regression check live in the left-panel-hand-test-docs lane, not yet in this tree."
+      "status": "covered",
+      "regressionTests": [
+        "src/__tests__/architecture/flowHomeContributions.test.ts",
+        "src/__tests__/e2e/33-activation.spec.ts"
+      ]
     },
     {
       "id": "2026-12-29-graph-labels",
@@ -34,9 +36,11 @@
       "fixLane": "spec-221-labels-orphan-fix",
       "summary": "Spec 221 was gate-green with zero labels and a flung orphan on a real 44-node/128-link repo because the fixture scale and shape did not match.",
       "classification": "fixture-scale",
-      "status": "test-pending",
-      "regressionTests": [],
-      "pendingReason": "The real-shape label-count and orphan-placement regression test lives in the spec-221-labels-orphan-fix lane, not yet in this tree."
+      "status": "covered",
+      "regressionTests": [
+        "src/__tests__/playwright/graph-bloom-layout.spec.ts",
+        "src/__tests__/webview/graph/graph2dLabels.test.ts"
+      ]
     }
   ]
 }
