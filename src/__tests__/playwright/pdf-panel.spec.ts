@@ -520,21 +520,26 @@ test.describe("PDF panel editing @smoke", () => {
     };
 
     const narrow = await boxes();
-    expect(narrow.length).toBeGreaterThan(5);
+    expect(narrow.length).toBeGreaterThanOrEqual(4);
     expect(overlaps(narrow)).toEqual([]);
     for (const box of narrow) {
       expect(box.right).toBeLessThanOrEqual(301);
     }
-    const toggle = page.getByRole("button", { name: "Find in PDF" });
     const popup = page.locator(".pdf-find-popup");
     await expect(popup).toBeHidden();
-    await toggle.click();
+    // Find folds into ⋯ in a narrow pane and stays reachable in two clicks.
+    await page.locator(".ui-panel-shell-overflow .ui-menu-trigger").click();
+    await page
+      .locator(".ui-menu-floating .ui-menu-item")
+      .filter({ hasText: "Find in PDF" })
+      .click();
     await expect(popup).toBeVisible();
     const narrowPopup = await popup.boundingBox();
     expect(narrowPopup!.x).toBeGreaterThanOrEqual(0);
     expect(narrowPopup!.x + narrowPopup!.width).toBeLessThanOrEqual(301);
     await page.keyboard.press("Escape");
     await expect(popup).toBeHidden();
+    const toggle = page.getByRole("button", { name: "Find in PDF" });
 
     await page.setViewportSize({ width: 1100, height: 600 });
     const wide = await boxes();

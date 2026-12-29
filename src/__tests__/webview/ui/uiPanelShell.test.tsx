@@ -95,6 +95,31 @@ describe("createPanelShell (DOM)", () => {
     ).toBe(true);
   });
 
+  it("shows a non-duplicate filename as truncated decorative info that drops first", () => {
+    const { slots } = createPanelShell({
+      title: "Quarterly Website Redesign",
+      fileName: "Quarterly-Website-Redesign-Launch-Checklist-Final-Review.docx",
+    });
+    const name = slots.title.querySelector<HTMLElement>(
+      ".ui-panel-shell-name",
+    )!;
+    const file = slots.title.querySelector<HTMLElement>(
+      ".ui-panel-shell-file",
+    )!;
+    const wrapper = file.closest<HTMLElement>("[data-overflow-item]")!;
+    expect(file.hidden).toBe(false);
+    expect(file.textContent).toBe(
+      "Quarterly-Website-Redesign-Launch-Checklist-Final-Review.docx",
+    );
+    expect(file.title).toBe(
+      "Quarterly-Website-Redesign-Launch-Checklist-Final-Review.docx",
+    );
+    expect(name.title).toBe(
+      "Quarterly Website Redesign — Quarterly-Website-Redesign-Launch-Checklist-Final-Review.docx",
+    );
+    expect(wrapper.dataset.overflowItem).toBe("__file");
+  });
+
   it("renders and updates the mark and status tag", () => {
     const { slots, setMark, setTag } = createPanelShell({
       title: "PDF",
@@ -143,6 +168,44 @@ describe("createPanelShell (DOM)", () => {
     );
     trigger.click();
     expect(document.querySelector(".ui-menu")).toBeNull();
+  });
+
+  it("hides the trigger for a file-only header with no menu-capable actions", () => {
+    const { slots } = createPanelShell({
+      title: "OpenFlowKit",
+      fileName: "Quarterly-Website-Redesign-Launch-Checklist-Final-Review.ofk",
+      items: [],
+    });
+    expect(slots.overflow.hidden).toBe(true);
+    expect(slots.overflow.querySelector<HTMLElement>("button")?.hidden).toBe(
+      true,
+    );
+  });
+
+  it("opens a non-empty menu from the trigger when foldable actions are all visible", () => {
+    const button = document.createElement("button");
+    button.textContent = "Beta";
+    const { el, slots } = createPanelShell({
+      title: "Tools",
+      items: [
+        {
+          id: "beta",
+          slot: "actions",
+          node: button,
+          tier: "standard",
+          label: "Beta action",
+        },
+      ],
+    });
+    document.body.append(el);
+    expect(slots.overflow.hidden).toBe(false);
+    const trigger = slots.overflow.querySelector("button") as HTMLElement;
+    trigger.click();
+    const menu = document.querySelector(".ui-menu");
+    expect(menu).not.toBeNull();
+    expect(menu?.querySelectorAll(".ui-menu-item").length).toBeGreaterThan(0);
+    expect(menu?.textContent).toContain("Beta action");
+    trigger.click();
   });
 
   it("setOverflow adds and removes the trigger", () => {
@@ -217,6 +280,25 @@ describe("React/DOM class parity", () => {
     );
     act(() => (shell.querySelector(".ui-menu-trigger") as HTMLElement).click());
     expect(document.querySelectorAll(".ui-menu-item")).toHaveLength(2);
+  });
+
+  it("PanelShell hides the trigger for a file-only header", () => {
+    act(() =>
+      root.render(
+        <PanelShell
+          title="OpenFlowKit"
+          fileName="Quarterly-Website-Redesign-Launch-Checklist-Final-Review.ofk"
+          items={[]}
+        />,
+      ),
+    );
+    const shell = container.querySelector(".ui-panel-shell") as HTMLElement;
+    expect(
+      shell.querySelector<HTMLElement>('[data-slot="overflow"]')?.hidden,
+    ).toBe(true);
+    expect(shell.querySelector<HTMLElement>(".ui-menu-trigger")?.hidden).toBe(
+      true,
+    );
   });
 
   it("FloatingBar matches createFloatingBar and navigates with arrows", () => {

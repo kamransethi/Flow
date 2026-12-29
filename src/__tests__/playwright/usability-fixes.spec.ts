@@ -28,6 +28,7 @@ interface HarnessWindow extends Window {
 }
 
 async function shot(page: Page, name: string): Promise<void> {
+  if (process.env.FLOW_ACCEPTANCE_CAPTURE !== "1") return;
   fs.mkdirSync(SHOTS, { recursive: true });
   await page.screenshot({ path: path.join(SHOTS, `${name}.png`) });
 }

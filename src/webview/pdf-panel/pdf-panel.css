@@ -35,7 +35,8 @@ body {
 }
 
 .pdf-page-input {
-  width: 56px;
+  width: calc(3ch + var(--space-16) + 2px);
+  min-width: calc(3ch + var(--space-8) + 2px);
   text-align: right;
 }
 
@@ -72,24 +73,13 @@ body {
   display: none;
 }
 
-/* Narrow split panes: the header wraps instead of overlapping. This sheet
-   loads only in the PDF webview, so the graph panel, which shares
-   ui-panel-shell, keeps its layout. */
+/* The header folds through the shared PanelShell overflow contract (ADR 0042);
+   only the floating find popup responds to narrow panes. */
 #root {
   container-type: inline-size;
 }
 
 @container (max-width: 640px) {
-  #root .ui-panel-shell-header {
-    flex-wrap: wrap;
-  }
-
-  #root .ui-panel-shell-primary {
-    flex: 1 1 100%;
-    flex-wrap: wrap;
-    order: 1;
-  }
-
   .pdf-find-popup {
     left: var(--space-12);
     right: var(--space-12);
@@ -99,13 +89,6 @@ body {
     flex: 1 1 6ch;
     width: auto;
     min-width: 6ch;
-  }
-}
-
-@container (max-width: 400px) {
-  .pdf-find-result,
-  #root .ui-panel-shell-file {
-    display: none;
   }
 }
 

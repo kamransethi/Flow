@@ -18,14 +18,16 @@
           },
         };
       };
-      window.FLOW_PDF_INIT = {
-        workerSrc: "pdfjs/pdf.worker.min.mjs",
-        cMapUrl: "pdfjs/cmaps/",
-        standardFontDataUrl: "pdfjs/standard_fonts/",
-        wasmUrl: "pdfjs/wasm/",
-        title: "harness.pdf",
-        theme: "light",
-      };
+      if (!window.FLOW_PDF_INIT) {
+        window.FLOW_PDF_INIT = {
+          workerSrc: "pdfjs/pdf.worker.min.mjs",
+          cMapUrl: "pdfjs/cmaps/",
+          standardFontDataUrl: "pdfjs/standard_fonts/",
+          wasmUrl: "pdfjs/wasm/",
+          title: "harness.pdf",
+          theme: "light",
+        };
+      }
     </script>
   </head>
   <body data-theme="light">

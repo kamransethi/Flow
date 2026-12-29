@@ -43,6 +43,7 @@ import { createGraphIssuesTray } from "./graphIssuesTray";
 import { graphIssues, type GraphIssue } from "./graphDetails";
 import { initFlowTheme, onFlowThemeChange } from "../shared/flowTheme";
 import { createPanelShell } from "../core/uiDomPanels";
+import { graphHeaderItems, graphOverflowEntries } from "./graphHeaderItems";
 import {
   createButton,
   createIcon,
@@ -52,7 +53,6 @@ import { createPanelStatus } from "../core/uiDomFields";
 import { createGraphLegend } from "./graphLegend";
 import { createGraphToolbar } from "./graphToolbar";
 import { buildFolderGraph } from "./foam/lib/folder-graph";
-import type { MenuEntry } from "../core/uiDomOverlays";
 import { getVscodeApi } from "../utils/vscodeApi";
 
 // The Knowledge Graph always stays in dark mode, while following the active
@@ -250,26 +250,20 @@ layout.addEventListener("keydown", (event) => {
   setSheetOpen(false);
 });
 
-const overflowEntries = (): MenuEntry[] => [
-  {
-    type: "item",
-    id: "graph.groupLock",
-    label: groupLocked ? "Unlock editor group" : "Lock editor group",
-    icon: groupLocked ? "unlock" : "lock",
-    onSelect: () =>
-      post({
-        type: MessageType.GRAPH_SET_GROUP_LOCK,
-        payload: { locked: !groupLocked },
-      }),
-  },
-];
-
 const shell = createPanelShell({
   title: "Graph",
-  primary: [searchBox.el, statusLine, focusStatus],
-  export: exportButton,
-  overflow: overflowEntries(),
-  actions: [settingsToggle, issuesToggle],
+  items: graphHeaderItems({
+    searchRoot: searchBox.el,
+    searchFocus: () => searchBox.focus(),
+    statusLine,
+    focusStatus,
+    exportButton,
+    settingsToggle,
+    issuesToggle,
+    getSettingsToggle: () => settingsToggle,
+    getIssuesToggle: () => issuesToggle,
+  }),
+  overflow: graphOverflowEntries(() => groupLocked, post),
   body: layout,
   status: null,
   showThemeControls: false,
@@ -627,7 +621,7 @@ window.addEventListener("message", (event) => {
     }
     case MessageType.GRAPH_GROUP_LOCK_STATE:
       groupLocked = message.payload.locked;
-      shell.setOverflow(overflowEntries());
+      shell.setOverflow(graphOverflowEntries(() => groupLocked, post));
       return;
     case MessageType.GRAPH_SELECT_NODE: {
       const nodeId = message.payload.nodeId;

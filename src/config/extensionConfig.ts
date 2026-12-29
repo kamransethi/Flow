@@ -53,7 +53,7 @@ export interface ExtensionConfig {
   themePreset: FlowThemePresetId;
   /** @deprecated Raw legacy value; read `theme` instead. */
   themeOverride: "light" | "dark";
-  /** Feature flag for the Beta Flow Home sidebar and marketplace commands. */
+  /** @deprecated Flow Home is always available; `flow.home.enabled` is ignored. */
   homeEnabled: boolean;
   /** Flow Home sidebar theme: follow VS Code (default) or the Flow theme. */
   homePanelTheme: "vscode" | "flow";
