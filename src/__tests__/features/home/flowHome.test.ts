@@ -1,8 +1,16 @@
+import * as fs from "fs";
+import * as os from "os";
+import * as path from "path";
 import * as vscode from "vscode";
 import {
   LEGACY_FOCUS_ALIASES,
   registerFlowHome,
 } from "../../../features/home/flowHome";
+import * as homeSources from "../../../features/home/homeSources";
+import {
+  showError,
+  showWarningWithActions,
+} from "../../../features/notifications";
 import * as pluginsIndex from "../../../features/plugins/index";
 
 jest.mock("../../../core/logger", () => ({
@@ -231,5 +239,83 @@ describe("registerFlowHome", () => {
       "kamransethi.gpt-ai-markdown-editor#flow.getStarted",
       false,
     );
+  });
+});
+
+describe("registerFlowHome new note commands", () => {
+  let wsDir = "";
+  const workspaceMock = vscode.workspace as unknown as {
+    workspaceFolders?: Array<{ uri: vscode.Uri }>;
+  };
+
+  beforeEach(() => {
+    wsDir = fs.mkdtempSync(path.join(os.tmpdir(), "flow-home-new-note-"));
+    workspaceMock.workspaceFolders = [{ uri: vscode.Uri.file(wsDir) }];
+  });
+
+  afterEach(() => {
+    workspaceMock.workspaceFolders = undefined;
+    fs.rmSync(wsDir, { recursive: true, force: true });
+  });
+
+  it("creates the first free Untitled note and opens it", async () => {
+    fs.writeFileSync(path.join(wsDir, "Untitled.md"), "keep");
+    fs.writeFileSync(path.join(wsDir, "Untitled 2.md"), "keep 2");
+    registerFlowHome(makeContext());
+    await commandHandler("flow.home.newNote")();
+    expect(fs.readFileSync(path.join(wsDir, "Untitled 3.md"), "utf8")).toBe(
+      "# Untitled 3\n",
+    );
+    expect(fs.readFileSync(path.join(wsDir, "Untitled.md"), "utf8")).toBe(
+      "keep",
+    );
+    expect(vscode.commands.executeCommand).toHaveBeenCalledWith(
+      "vscode.open",
+      expect.objectContaining({ fsPath: path.join(wsDir, "Untitled 3.md") }),
+    );
+  });
+
+  it("creates a note from the picked template and warns when none exist", async () => {
+    fs.mkdirSync(path.join(wsDir, "templates"));
+    fs.writeFileSync(
+      path.join(wsDir, "templates", "brief.md"),
+      "# {{title}}\nBody {{title}}\n",
+    );
+    (homeSources.readTemplateNotes as jest.Mock).mockReturnValueOnce([
+      { path: "templates/brief.md", title: "Brief" },
+    ]);
+    win.showQuickPick.mockResolvedValueOnce({
+      label: "Brief",
+      description: "templates/brief.md",
+      templatePath: "templates/brief.md",
+    });
+    registerFlowHome(makeContext());
+    await commandHandler("flow.home.newFromTemplate")();
+    expect(fs.readFileSync(path.join(wsDir, "Untitled.md"), "utf8")).toBe(
+      "# Untitled\nBody Untitled\n",
+    );
+    (homeSources.readTemplateNotes as jest.Mock).mockReturnValueOnce([]);
+    await commandHandler("flow.home.newFromTemplate")();
+    expect(showWarningWithActions).toHaveBeenCalledWith(
+      expect.stringContaining("No templates found"),
+    );
+  });
+
+  it("warns instead of creating a note without an open folder or on write errors", async () => {
+    workspaceMock.workspaceFolders = undefined;
+    registerFlowHome(makeContext());
+    await commandHandler("flow.home.newNote")();
+    expect(showWarningWithActions).toHaveBeenCalledWith(
+      "Open a folder before creating a note.",
+    );
+    workspaceMock.workspaceFolders = [{ uri: vscode.Uri.file(wsDir) }];
+    const blocked = path.join(wsDir, "not-a-dir");
+    fs.writeFileSync(blocked, "x");
+    (homeSources.readActiveNote as jest.Mock).mockReturnValueOnce({
+      kind: "note",
+      folder: { uri: vscode.Uri.file(blocked) },
+    });
+    await commandHandler("flow.home.newNote")();
+    expect(showError).toHaveBeenCalled();
   });
 });
