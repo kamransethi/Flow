@@ -55,6 +55,14 @@ export interface WriteToolResult {
   preview?: string;
 }
 
+function dryRunResult(
+  file: string,
+  summary: string,
+  preview: string,
+): WriteToolResult {
+  return { file, summary, dryRun: true, preview };
+}
+
 function text(value: unknown, name: string): string {
   if (typeof value !== "string" || value.trim() === "") {
     throw new WriteToolError(`${name} must be a non-empty string.`);
@@ -414,12 +422,11 @@ export function fixBrokenLink(
     );
   }
   if (options.dryRun) {
-    return {
-      file: rel,
-      summary: `Would replace ${count} link(s) to "${target}" with "${replacement}" in ${rel}.`,
-      dryRun: true,
-      preview: next,
-    };
+    return dryRunResult(
+      rel,
+      `Would replace ${count} link(s) to "${target}" with "${replacement}" in ${rel}.`,
+      next,
+    );
   }
   writeNoteFile(abs, next, rel);
   return {
@@ -457,12 +464,7 @@ export function addTag(
   if (!fm) {
     const next = joinFrontmatter([formatTagsLine([tag], "")], eol, body, bom);
     if (options.dryRun) {
-      return {
-        file: rel,
-        summary: `Would add tag "${tag}" to ${rel}.`,
-        dryRun: true,
-        preview: next,
-      };
+      return dryRunResult(rel, `Would add tag "${tag}" to ${rel}.`, next);
     }
     writeNoteFile(abs, next, rel);
     return { file: rel, summary: `Added tag "${tag}" to ${rel}.` };
@@ -500,12 +502,7 @@ export function addTag(
   }
   const next = joinFrontmatter(fm, eol, body, bom);
   if (options.dryRun) {
-    return {
-      file: rel,
-      summary: `Would add tag "${tag}" to ${rel}.`,
-      dryRun: true,
-      preview: next,
-    };
+    return dryRunResult(rel, `Would add tag "${tag}" to ${rel}.`, next);
   }
   writeNoteFile(abs, next, rel);
   return { file: rel, summary: `Added tag "${tag}" to ${rel}.` };
@@ -542,12 +539,7 @@ export function setProperty(
     next = joinFrontmatter(fm, eol, body, bom);
   }
   if (options.dryRun) {
-    return {
-      file: rel,
-      summary: `Would set ${key} in ${rel}.`,
-      dryRun: true,
-      preview: next,
-    };
+    return dryRunResult(rel, `Would set ${key} in ${rel}.`, next);
   }
   writeNoteFile(abs, next, rel);
   return { file: rel, summary: `Set ${key} in ${rel}.` };
@@ -582,12 +574,7 @@ export function createNoteFromTemplate(
   }
   const content = template.replace(/\{\{\s*title\s*\}\}/g, () => title);
   if (options.dryRun) {
-    return {
-      file: rel,
-      summary: `Would create ${rel}.`,
-      dryRun: true,
-      preview: content,
-    };
+    return dryRunResult(rel, `Would create ${rel}.`, content);
   }
   fs.mkdirSync(path.dirname(abs), { recursive: true });
   // `wx`: fail instead of overwriting if the note appeared in the meantime.
