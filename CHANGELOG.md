@@ -27,6 +27,8 @@
 
 ### Fixed
 
+- Page view is now on by default with automatic pagination: a long document with no frontmatter and no `---` dividers (such as README) opens as stacked, numbered pages instead of one continuous card, headings near a page bottom start the next page, and authored dividers still force a break. Opening a document never writes frontmatter; the **Page view** toggle off writes `page-view: false` to opt that document out (export included), and toggling back on removes the key, restoring the original bytes.
+
 - Review comments now save the first author entered in the composer to `flow.review.commentAuthor` (Global) and prefill later composers; editing another comment or typing a different author never overwrites it, and a failed save shows a status notice while the comment still inserts.
 - Review comments render as a warm highlight card (dashed amber border, comment icon, initials chip, foreground text) and an inline highlight pill with icon + author + comment text (long text truncated with an ellipsis, full text in the tooltip and accessible name), with no 3px alert bar or literal `%%` decorations, distinct from NOTE and WARNING alerts in light and dark themes; presentation/print still hide them.
 - Typing a slash command at the start of a paragraph (or after a space mid-paragraph) with existing text after the caret now opens the slash menu; previously the following text silently vetoed the trigger and left the typed `/query` in the document as residue (Mac hand-test: `/ad` before a Sample paragraph, comment added another way with the residue still visible).
