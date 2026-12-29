@@ -9,7 +9,17 @@ Implemented Wave 0+1 of spec 249 end to end on branch `spec-249-toolbar-overflow
 - `5be2f5f` feat(panels): convert Wave 1 headers to declared overflow items (spec 249)
 - `734c22a` test(playwright): geometry matrix, vendor verdicts and refreshed acceptance evidence
 - `f371473` docs(changelog): note measured panel header overflow and Office Fit cleanup
-- final docs commit: this handoff + cost row + gate evidence in `specs/249-toolbar-overflow/evidence.md`
+- `a866135` fix(ui): compact essential overflow units before folding standard actions (spec 249 amendment)
+- final docs commit: amended ADR/spec/evidence, 12 long-path screenshots, this handoff and cost row
+
+## Kamran-approved amendment (2026-12-29)
+
+- Planner ladder is now labels → fold `decorative`/`secondary` → compact `essential` units → fold `standard` → fold `essential` last resort at the floor (~320px); commit actions and `⋯` never fold/clip. Planner comments, ADR 0042, spec and unit tests updated (tests prove compact-essential precedes fold-standard, essential-fold is last, and decorative filename drops before controls).
+- Explicit non-duplicate filename step documented and tested: a restating filename is dropped; a materially different filename truncates (bounded 24ch ellipsis) and drops before any control folds, tooltip/status retaining full text. Screenshots were checked visually: title truncates with tooltip, page unit stays readable, Present remains visible, and right-side utility controls are reachable in the overflow menu (≤2 clicks).
+- Remaining Wave 2 and Wave 3 are explicitly listed in `specs/249-toolbar-overflow/spec.md` (graph floating bar + legend, selection toolbar, Flow Sheets toolbar, Skills/Settings header + rail, status bar prioritise/fold; ribbon `»`→`⋯` merge, floor degradation, focus preservation, exact width, zoom/UI-scale re-measure).
+- Evidence screenshots: 12 long-path PDF/DOCX/PPTX PNGs at 320/480/720/1280 under `specs/249-toolbar-overflow/evidence/screenshots/` (geometry-asserted first, then captured; all 12 visually inspected).
+- RC rebuild implication recorded: webview bundles changed, so RC `2026.12.2902` is superseded and a new RC VSIX must be rebuilt at the landed HEAD + clean-profile smoke before any launch decision. Launch held; nothing published.
+- Amendment verification: focused Jest 5 suites / 41 tests passed; geometry matrix 15 passed; vendor 6 passed; `npm run lint:all` passed all 22 checks. Previous local full gate passed on `f371473` before the amendment; Pepper runs flow-review + full gate on the merged tree.
 
 ## What shipped
 
@@ -17,7 +27,7 @@ Implemented Wave 0+1 of spec 249 end to end on branch `spec-249-toolbar-overflow
 - Shared controller (`src/webview/core/panelOverflow.ts`): inert probe natural/icon/compact widths, cached; `ResizeObserver` + rAF on the header row; 8px hysteresis; re-measure on font/theme/zoom/label changes; one `⋯` menu with folded items first grouped by heading and auxiliary entries after; focus preservation (`focused item folds -> ⋯`), Esc/ARIA parity, compact-hidden actions remain reachable in `⋯`.
 - PanelShell React + DOM twins share declared items, controller and CSS; title shrink contract (`min-width: 0`, ellipsis, tooltip); shared `fileNameRestatesTitle` drops restating filenames and folds materially different ones as decorative; page input floor + atomic page/zoom units; Office duplicate Fit removed; PDF local wrap/filename breakpoint patch removed.
 - Wave 1 surfaces converted: PDF, DOCX, PPTX, XLSX Flow header, HTML outline, graph header, diagram viewer, CLI-diagram viewer, BPMN/DMN/Form modeler headers, Excalidraw Flow header, OFK Flow header. Flow Sheets remains Wave 2 (architecture allowlist) and ribbon `»`→`⋯` remains Wave 3.
-- Tests: pure planner/title tests (24 passed), architecture guard for declared items + banned surface header breakpoints, Playwright geometry matrix at 320/480/600/720/900/1024/1280 with long neutral titles (15 passed, smoke subset tagged `@smoke`), vendor verdicts at 480px (6 passed) and refreshed acceptance screenshots/evidence for all surfaces whose production files changed.
+- Tests: focused planner/title/DOM/architecture tests (41 passed after amendment), architecture guard for declared items + banned surface header breakpoints, Playwright geometry matrix at 320/480/600/720/900/1024/1280 with long neutral titles (15 passed, smoke subset tagged `@smoke`), vendor verdicts at 480px (6 passed) and refreshed acceptance screenshots/evidence for all surfaces whose production files changed.
 - Vendor verdicts recorded in `specs/249-toolbar-overflow/evidence.md`: IronCalc toolbar clips right controls at 480px with no fold; Excalidraw switches to compact mobile toolbar with no page overflow; bpmn-js/dmn-js/form-js palettes fit 480px (bpmn secondary align/arrange toolbar wraps 61px, recorded exception); OFK preview/canvas scales and picker fits.
 
 ## Local gate

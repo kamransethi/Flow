@@ -17,3 +17,4 @@
 - [x] T008 Add Playwright 7-width geometry matrix and @smoke subset; live 480px vendor verdict checks recorded in evidence (FR-009, FR-012; AC-009, AC-012)
 - [x] T009 Update existing suites intentionally affected (dropped duplicate filename, Office Fit removal, menu item wrappers) and keep ribbon/PanelShell/surface suites green (FR-013; AC-013)
 - [x] T010 Run full gate, record evidence, update CHANGELOG and handoff/cost/review artifacts (FR-013, FR-014, FR-015; AC-013, AC-014, AC-015)
+- [x] T011 Fold Kamran-approved amendment: planner order labels → fold decorative/secondary → compact essential → fold standard → fold essential last resort with tests, explicit non-duplicate filename truncate/drop test, remaining Wave 2/3 lists, PDF/DOCX/PPTX long-path screenshots at 320/480/720/1280, RC rebuild implication, rerun focused tests + geometry + lint:all (FR-001, FR-004, FR-008, FR-009, FR-012, FR-013, FR-014; AC-001, AC-004, AC-008, AC-009, AC-012, AC-013, AC-014)

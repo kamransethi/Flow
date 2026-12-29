@@ -5,13 +5,13 @@
 
 ## Approach
 
-1. Extract the ribbon planner into `src/webview/shared/overflow/rankedModel.ts`, keep `src/webview/toolbar/overflowModel.ts` as a re-export shim with byte-equivalent behaviour and existing tests green; add the pure tiered planner in `src/webview/shared/overflow/tieredModel.ts`.
+1. Extract the ribbon planner into `src/webview/shared/overflow/rankedModel.ts`, keep `src/webview/toolbar/overflowModel.ts` as a re-export shim with byte-equivalent behaviour and existing tests green; add the pure tiered planner in `src/webview/shared/overflow/tieredModel.ts` with the amended ladder order (labels → fold decorative/secondary → compact essential units → fold standard → fold essential last resort) and the explicit non-duplicate filename truncate/drop step documented and tested.
 2. Add `src/webview/core/panelOverflow.ts`: inert probe measurement, cached natural/icon/compact widths, `ResizeObserver` + rAF planning, 8px hysteresis, mutation/font/theme/resize re-measure, single `⋯` trigger with folded groups + auxiliary section, focus preservation and aria state.
 3. Update `PanelShell` DOM (`uiDomPanels.ts`) and React (`PanelShell.tsx`) twins to render declared item wrappers, share the controller, adopt the title contract (`fileNameRestatesTitle`), and keep legacy slot callers working.
 4. Update `src/webview/shared/ui/panel.css`: title shrink, rigid groups, overflow wrappers, probe, override-layer icon-only/compact/hidden state, page input floor.
 5. Convert Wave 1 surfaces with tiered item declarations; remove Office duplicate Fit and PDF wrap patch.
-6. Add pure planner/title/architecture Jest tests and the Playwright geometry matrix + smoke subset; record vendor verdicts live at 480px.
-7. Fill ADR/spec/tasks/evidence/changelog/handoff, run full gate and report to Pepper without merging or pushing.
+6. Add pure planner/title/architecture Jest tests and the Playwright geometry matrix + smoke subset; record vendor verdicts live at 480px; capture long-path PDF/DOCX/PPTX screenshots at 320/480/720/1280 under `specs/249-toolbar-overflow/evidence/screenshots/` and visually inspect them.
+7. Fold the Kamran-approved amendment into ADR/spec/tasks/evidence: ladder order, explicit filename step, remaining Wave 2/3 list, screenshots and the RC rebuild implication (RC `2026.12.2902` superseded; rebuild at landed HEAD + clean-profile smoke before launch decision). Fill changelog/handoff, run focused tests + geometry + `lint:all`, and report to Pepper without merging or pushing.
 
 ## Architecture and contracts
 
