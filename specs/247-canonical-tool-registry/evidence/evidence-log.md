@@ -1,7 +1,7 @@
 # Evidence log — spec 247 canonical-tool-registry
 
 Branch `spec-247-canonical-tool-registry`, base `origin/develop` `6dba19934d942a8371019d110f2c9eacd494045a`.
-Checkpoint commit: `e7b1770 feat(tools): one canonical registry for CLI, MCP, LM and docs (spec 247)`.
+Commits: `e7b1770 feat(tools): one canonical registry for CLI, MCP, LM and docs (spec 247)`; `50c62c9 fix(tools): resolve review findings for spec 247`; final spec/evidence commit follows.
 
 ## Implementation checkpoints
 
@@ -20,4 +20,6 @@ Checkpoint commit: `e7b1770 feat(tools): one canonical registry for CLI, MCP, LM
 - Focused Jest (`toolRegistryParity`, `toolCatalog`, `reviewComments`, `cli/*`, `features/llm`, `core/graph`, `mcpClientConfig`, `cliInstall`, `diagramCli`, `cliCommands`, `extension languageModelTools`, `sheetHandler`): 52 suites / 588 tests PASS.
 - `npm run docs:build`: PASS (VitePress build complete in 3.97s; `docs/ai/agent-tools-and-cli.html` contains Capability table and Surface waivers). <!-- lint-docs-ignore -->
 - Pre-existing doc lint ignores added on historical specs 217/232 lines referencing the deleted `src/cli/mcpTolaria.ts`. <!-- lint-docs-ignore -->
-- Last full Jest before final fixes: 876/882 suites passed (6 failures: sheetHandler expected_mtime canonical fix, eslintRatchets before split, skills before generator, lint docs/specs before spec fill, toolProbe spyOn before wrapper); all fixed; gate re-runs full suite.
+- Review: `review.md` records one bounded fresh reviewer (`ses_d3e0db0d9ffednLKAOgR2afdrX`), verdict no Critical; 1 High, 1 Medium, 4 Low — High/Medium and all Low findings fixed and covered by tests.
+- Full gate (HEAD `50c62c9`, `xvfb-run -a npm run gate`): PASS in 487.3s — build:debug 4.2s, lint:all 33.1s, test 53.9s (882 suites passed, 9652 tests passed, 36 skipped, 3 todo), test:playwright:smoke 170.5s, test:e2e:smoke 204.6s, test:visual 20.6s; HEAD stamped.
+- `npm run docs:build` on the final tree: PASS (VitePress build complete in 3.79s; generated agent-tools listing rendered at docs/ai/agent-tools-and-cli.html with Capability table, Surface waivers, Factory AI and vault_overview entries).

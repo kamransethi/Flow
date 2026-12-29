@@ -3,7 +3,7 @@
 **Spec**: `247-canonical-tool-registry`
 **Mockup**: `(manual)`
 **Created**: 2026-12-29
-**Status**: In progress
+**Status**: Implemented (2026-12-29)
 **Workflow**: spec-kit
 
 ## Sections
@@ -98,6 +98,9 @@ CLI help, MCP tool specs and the LM catalog were three hand-written copies that 
 - **D7 LM confirmations**: dry-run calls skip `prepareInvocation` confirmationMessages; normal writes keep confirmation naming the file and change.
 - **D8 Append hints**: `append_note` keeps the additive non-destructive label (AW) with `idempotentHint: false` (spec-232 truthful mapping), matching create/patch non-idempotence.
 - **D9 Library split**: registry data lives in two internal modules beside `toolRegistry.ts` (`toolRegistryModel.ts`, `toolRegistryCoreCapabilities.ts`, `toolRegistryExtrasCapabilities.ts`) only to satisfy the 800-line file limit; `src/shared/toolRegistry.ts` remains the single public registry module imported by every generator/surface.
+- **D10 Zod dependency**: the registry/LM generator is zod-free as required; the pre-existing `zod` dependency remains needed by `scripts/ofk-canvas/adapter/zodJitless.ts` for the pinned OpenFlowKit canvas build, so it is listed under `knip.json` `ignoreDependencies` rather than removed.
+- **D11 Headless gate display**: the full gate includes Playwright visual and VS Code E2E smoke, which need a display on APPSERV; run as `xvfb-run -a npm run gate` (DISPLAY unset otherwise fails in Electron with "Missing X server or $DISPLAY", unrelated to the change).
+- **D12 Review fixes**: flow-review (`review.md`) High/Medium fixed: LM `flow_get_doc` now returns `content`+`mtimeMs` via shared `getDocWithContent`; LM write handlers resolve bare note/template names via the shared graph resolver. Low fixes: vault-wide comments filter Markdown, `flow mcp` bad args exit 2, CLI asset copy prunes stale bundles, dead `createNoteWithContent` removed, generated docs list CLI-only flags, dry-run tests snapshot the cache too, provider auto-installs the CLI if missing.
 
 ## Out of scope
 
