@@ -97,6 +97,7 @@ describe("AC20: link.edit reads Edit link on a link, Insert link otherwise", () 
       "file.openAsText",
       "file.copyLink",
       "file.copyLinkAndOpen",
+      "view.pageView",
       "view.present",
       "view.toggleProperties",
     ].forEach((id) =>

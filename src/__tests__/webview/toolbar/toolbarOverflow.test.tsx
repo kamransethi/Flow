@@ -171,7 +171,7 @@ afterEach(() => {
 
 describe("toolbar overflow (spec 124)", () => {
   it("shows every item and no » when the row is wide enough", () => {
-    mount(888);
+    mount(920);
     expect(overflow()).toBeNull();
     expect(toolbar.querySelector(".toolbar-probe")).toBeNull();
     expect(
@@ -250,6 +250,7 @@ describe("toolbar overflow (spec 124)", () => {
       commandLabel("codeBlock.plaintext"),
       commandLabel("file.openAsText"),
       commandLabel("file.copyLink"),
+      commandLabel("view.pageView"),
       commandLabel("view.present"),
     ]);
     const redo = Array.from(
@@ -326,7 +327,7 @@ describe("toolbar overflow (spec 124)", () => {
   });
 
   it("re-measures when the AI switch turns Ask AI on", () => {
-    mount(888);
+    mount(916);
     expect(overflow()).toBeNull();
     act(() => setAiState({ text: true, vision: false }));
     expect(has("askAi")).toBe(true);

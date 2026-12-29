@@ -12,6 +12,11 @@ import type {
 } from "../../shared/payloads/homePayloads";
 import { pathStyleFor } from "../../core/graph/pathStyle";
 import type { ShareGitInfo } from "../gitSync/gitShareState";
+import {
+  buildRecoveryPlan,
+  RESTORE_UNDO_COPY,
+  type GitRecoveryPlan,
+} from "../gitSync/gitRecovery";
 import { registerCommand, type ActionRegistry } from "./homeRows";
 import { HOME_SHARE_COMMANDS } from "./homeShareCommands";
 
@@ -98,6 +103,11 @@ export function buildShareModel(
     tone = "muted";
     statusText = "Sharing not set up yet";
     note = "This workspace isn't connected to a shared copy yet.";
+  } else if (input.state === "detached") {
+    kind = "detached";
+    tone = "warn";
+    statusText = "Sharing needs a check";
+    note = "Flow isn't sure which shared copy this workspace belongs to.";
   } else if (conflict) {
     kind = "decision";
     tone = "danger";
@@ -200,6 +210,64 @@ export function buildShareModel(
         HOME_SHARE_COMMANDS.resolve,
       );
     }
+  }
+  const plan: GitRecoveryPlan | null = (() => {
+    if (input.recovery) return input.recovery;
+    if (input.state === "detached") return buildRecoveryPlan("detached");
+    if (input.state === "noRemote") return buildRecoveryPlan("noRemote");
+    if (input.state === "noUpstream") return buildRecoveryPlan("noUpstream");
+    return null;
+  })();
+  if (plan) {
+    const recoveryAction = (action: string, label: string) => ({
+      actionId: registerCommand(
+        registry,
+        `share:recovery:${action}`,
+        HOME_SHARE_COMMANDS.recovery,
+        action,
+      ),
+      label,
+    });
+    const recommended = recoveryAction(
+      plan.recommended.action,
+      plan.recommended.label,
+    );
+    const escape = recoveryAction(plan.escape.action, plan.escape.label);
+    model.recovery = {
+      kind: plan.kind,
+      title: plan.title,
+      safeText: plan.safeText,
+      recommendedLabel: recommended.label,
+      recommendedActionId: recommended.actionId,
+      escapeLabel: escape.label,
+      escapeActionId: escape.actionId,
+    };
+    if (plan.extra) {
+      const extra = recoveryAction(plan.extra.action, plan.extra.label);
+      model.recovery.extraLabel = extra.label;
+      model.recovery.extraActionId = extra.actionId;
+    }
+  }
+  if (normal && input.lastCommit) {
+    const reason = input.conflict
+      ? RESTORE_UNDO_COPY.unsafeUndo.conflict
+      : input.undoSafe
+        ? undefined
+        : (input.undoUnsafeReason ?? RESTORE_UNDO_COPY.unsafeUndo.unavailable);
+    model.undoLastShare = reason
+      ? {
+          canUndo: false,
+          reason,
+          restoreActionId: model.historyActionId,
+        }
+      : {
+          canUndo: true,
+          actionId: registerCommand(
+            registry,
+            "share:undoLastShare",
+            HOME_SHARE_COMMANDS.undoShare,
+          ),
+        };
   }
   return model;
 }

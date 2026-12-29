@@ -11,6 +11,7 @@
 import { OFK_COMMAND_META } from "./ofkCommandMeta";
 import { REVIEW_COMMENT_COMMAND_META } from "./reviewCommentCommandMeta";
 import { PRODUCT } from "./productIdentity";
+import { PAGE_VIEW_COMMAND_META } from "./pageViewCommandMeta";
 
 export type EditorCommandGroup =
   // Block menu groups, in the order the catalogue shows them.
@@ -47,7 +48,6 @@ export type EditorCommandSurface =
 
 /** A provider the command needs; surfaces hide it while that provider is Disabled. */
 export type EditorCommandRequirement = "aiText" | "aiVision";
-
 /** Kind of selection a command applies to. Omitted means any. */
 export type EditorCommandContext = "text" | "table" | "image" | "any";
 
@@ -60,7 +60,6 @@ export interface EditorShortcut {
 }
 
 export type ShortcutPlatform = "mac" | "win" | "linux";
-
 export interface EditorCommandMeta {
   id: string;
   label: string;
@@ -1135,6 +1134,7 @@ export const EDITOR_COMMAND_META = [
     icon: "link-external",
     surfaces: ["toolbar"],
   },
+  PAGE_VIEW_COMMAND_META,
   {
     id: "view.present",
     label: "Start presentation",

@@ -177,6 +177,7 @@ export default ({ command }: ConfigEnv) => {
       '04.ai/01.ai.md': 'docs/ai/ai.md',
       '04.ai/02.agent-tools-and-cli.md': 'docs/ai/agent-tools-and-cli.md',
       '04.ai/03.cli.md': 'docs/ai/cli.md',
+      '04.ai/04.diagram-tools.md': 'docs/ai/diagram-tools.md',
       '05.knowledge/01.knowledge-and-views.md': 'docs/knowledge/knowledge-and-views.md',
       '06.integrations/01.git-and-export.md': 'docs/integrations/git-and-export.md',
       '07.reference/01.settings-and-privacy.md': 'docs/reference/settings-and-privacy.md',
@@ -222,6 +223,7 @@ export default ({ command }: ConfigEnv) => {
               { text: 'AI', link: '/docs/ai/ai' },
               { text: 'Agent tools', link: '/docs/ai/agent-tools-and-cli' },
               { text: 'CLI & MCP', link: '/docs/ai/cli' },
+              { text: 'Diagram tools', link: '/docs/ai/diagram-tools' },
             ],
           },
           {

@@ -29,6 +29,12 @@ registerEditorCommand({
 });
 
 registerEditorCommand({
+  id: "view.pageView",
+  isActive: () => document.body.classList.contains("page-view-active"),
+  run: () => emitExtensionEvent("togglePageView"),
+});
+
+registerEditorCommand({
   id: "view.present",
   run: () => emitExtensionEvent("togglePresentationMode"),
 });

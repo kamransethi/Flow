@@ -25,6 +25,7 @@
     "src/webview/home-panel/index.tsx!",
     "src/webview/settings/settingsPanelEntry.tsx!",
     "src/webview/graph-panel/graphWebview.ts!",
+    "src/webview/graph-panel/graph-engine.ts!",
     "src/__tests__/playwright/harness/*.{ts,tsx}",
     "src/__tests__/playwright/**/*.spec.ts",
     "src/__tests__/e2e/**/*.spec.ts",

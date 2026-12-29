@@ -43,6 +43,12 @@ describe("parsePorcelainStatus", () => {
     expect(conflict.conflict).toBe(true);
   });
 
+  it("marks a detached workspace copy", () => {
+    const detached = parsePorcelainStatus("## HEAD (no branch)\u0000");
+    expect(detached.detached).toBe(true);
+    expect(detached.hasUpstream).toBe(false);
+  });
+
   it("uses the new path for renames and skips the old path token", () => {
     const files = parsePorcelainStatus(
       "## main...origin/main\u0000R  Q1 Roadmap.md\u0000old-roadmap.md\u0000?? Notes.md\u0000",

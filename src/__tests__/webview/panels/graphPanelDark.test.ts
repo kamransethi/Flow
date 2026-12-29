@@ -31,6 +31,7 @@ type FakeGraph = HTMLElement & {
   refreshTheme: jest.Mock;
   previewGroupMatchCount: jest.Mock;
   groupValueOptions: jest.Mock;
+  retry2DEngine?: jest.Mock;
 };
 
 function sendToWebview(data: unknown): void {
@@ -51,6 +52,7 @@ async function loadGraphWebview(): Promise<FakeGraph> {
   graph.focusNode = jest.fn();
   graph.selectNote = jest.fn();
   graph.refreshTheme = jest.fn();
+  graph.retry2DEngine = jest.fn();
   graph.previewGroupMatchCount = jest.fn(() => 0);
   graph.groupValueOptions = jest.fn(() => []);
   (globalThis as unknown as { acquireVsCodeApi: unknown }).acquireVsCodeApi =
@@ -328,6 +330,43 @@ describe("graph webview", () => {
       payload: { reason: "user_requested" },
     });
     expect(document.querySelector(".ui-panel-status-loading")).not.toBeNull();
+  });
+
+  it("shows lazy 2D engine load errors with Retry and retries the engine", async () => {
+    const graph = await loadGraphWebview();
+    sendToWebview({
+      type: MessageType.GRAPH_INIT,
+      payload: payload(null, twoNotes),
+    });
+    const message = "The 2D graph engine could not be loaded.";
+    graph.dispatchEvent(
+      new CustomEvent("canvas-engine-error", { detail: { message } }),
+    );
+    expect(
+      document.querySelector(".ui-panel-status-error")?.textContent,
+    ).toContain(message);
+    // A graph payload arriving after the failure must not hide the error.
+    sendToWebview({
+      type: MessageType.GRAPH_INIT,
+      payload: payload(null, twoNotes),
+    });
+    const status = document.querySelector(".ui-panel-status-error");
+    expect(status?.textContent).toContain(message);
+
+    posted.length = 0;
+    status?.querySelector("button")?.click();
+    expect(graph.retry2DEngine).toHaveBeenCalled();
+    expect(posted).toContainEqual({
+      type: MessageType.GRAPH_REFRESH,
+      payload: { reason: "user_requested" },
+    });
+    expect(document.querySelector(".ui-panel-status-loading")).not.toBeNull();
+
+    sendToWebview({
+      type: MessageType.GRAPH_INIT,
+      payload: payload(null, twoNotes),
+    });
+    expect(document.querySelector(".ui-panel-status-error")).toBeNull();
   });
 
   it("renders the colour legend from the canvas categories", async () => {

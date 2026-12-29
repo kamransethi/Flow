@@ -169,6 +169,7 @@ export type HomeShareKind =
   | "noRepo"
   | "noRemote"
   | "noUpstream"
+  | "detached"
   | "offline";
 
 export interface HomeShareFile {
@@ -189,6 +190,25 @@ export interface HomeShareLast {
   when: string;
 }
 
+export interface HomeShareRecovery {
+  kind: string;
+  title: string;
+  safeText: string;
+  recommendedLabel: string;
+  recommendedActionId: string;
+  escapeLabel: string;
+  escapeActionId: string;
+  extraLabel?: string;
+  extraActionId?: string;
+}
+
+export interface HomeShareUndo {
+  canUndo: boolean;
+  reason?: string;
+  actionId?: string;
+  restoreActionId?: string;
+}
+
 export interface HomeShareModel {
   kind: HomeShareKind;
   tone: HomeTone;
@@ -206,6 +226,8 @@ export interface HomeShareModel {
   saveActionId?: string;
   historyActionId?: string;
   resolveActionId?: string;
+  recovery?: HomeShareRecovery;
+  undoLastShare?: HomeShareUndo;
   canGetLatest: boolean;
   canShare: boolean;
   getDisabledReason?: string;

@@ -3,7 +3,7 @@
 **Spec**: `241-docs-phase0-leaks`
 **Mockup**: `(manual)`
 **Created**: 2026-12-29
-**Status**: In validation
+**Status**: Implemented (2026-12-28)
 **Workflow**: spec-kit
 
 ## Sections

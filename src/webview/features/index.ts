@@ -14,6 +14,7 @@ import "./inspector/inspectorFeature";
 import "./aiPromptsLoader";
 import "./extensionBridge";
 import "./presentation";
+import "./pageView";
 import "./focusMode";
 import "./ofkToDrawing"; // Convert to drawing… on ofk cards
 import "./mermaidToOfk"; // Convert to OpenFlowKit… on mermaid cards

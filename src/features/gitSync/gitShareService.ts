@@ -21,42 +21,53 @@ import {
   unlockSyncRepo,
 } from "./gitSyncService";
 import {
+  buildRecoveryPlan,
+  classifyGitFailure,
+  evaluateUndoShareSafety,
+} from "./gitRecovery";
+import {
   clearShareArrivals,
   getShareArrivals,
+  getShareRecovery,
   isShareOffline,
   parseArrivalsLog,
   parsePorcelainStatus,
   setShareArrivals,
   setShareOffline,
+  setShareRecovery,
   type ShareGitInfo,
 } from "./gitShareState";
+import type { LongRunningOperation } from "../../core/longRunningOperation";
 
 const OFFLINE_SHARE_MESSAGE =
   "Can't reach your team right now. Your work is safe here.";
 const CALM_RESTORE_WARNING =
-  "Couldn't restore some local changes automatically. Check your files before continuing.";
+  "Couldn't restore some local changes automatically. Your changes are still saved safely.";
 
-function shareCalmError(err: unknown, fallback: string): Error {
+function cancelMessage(message: string): boolean {
+  return /sync cancelled|could not continue the rebase/i.test(message);
+}
+
+/** Turn a raw failure into a plain recovery plan, store it, and report it. */
+function presentShareFailure(
+  repoRoot: string | null,
+  err: unknown,
+  operation: LongRunningOperation,
+  title: string,
+): void {
   const message = errMessage(err);
-  if (
-    message === OFFLINE_SHARE_MESSAGE ||
-    /could not resolve host|unable to access|failed to connect|could not read from remote|network|timed out|authentication failed|permission denied|repository not found/i.test(
-      message,
-    )
-  ) {
-    return new Error(OFFLINE_SHARE_MESSAGE);
+  operation.log(message);
+  if (cancelMessage(message)) {
+    operation.failure(new Error("Cancelled. Your work is still here."), title);
+    return;
   }
-  if (/sync cancelled|could not continue the rebase/i.test(message)) {
-    return new Error("Cancelled. Your work is still here.");
-  }
-  if (
-    /rebase --abort|rebase --continue|rebase from an earlier sync/i.test(
-      message,
-    )
-  ) {
-    return new Error("Some changes still need your decision first.");
-  }
-  return new Error(fallback);
+  const plan = buildRecoveryPlan(classifyGitFailure(message));
+  if (repoRoot) setShareRecovery(repoRoot, plan);
+  const text =
+    plan.kind === "offline"
+      ? OFFLINE_SHARE_MESSAGE
+      : `${plan.title} ${plan.safeText}`;
+  operation.failure(new Error(text), title);
 }
 
 function sharePathKey(filePath: string): string {
@@ -64,7 +75,9 @@ function sharePathKey(filePath: string): string {
   return process.platform === "win32" ? norm.toLowerCase() : norm;
 }
 
-async function findRepoRoot(workspacePath: string): Promise<string | null> {
+export async function findRepoRoot(
+  workspacePath: string,
+): Promise<string | null> {
   try {
     const out = (
       await runGit(["rev-parse", "--show-toplevel"], workspacePath)
@@ -97,7 +110,7 @@ export async function readGitShareInfo(
     arrivals: [],
     lastCommit: null,
   };
-  const repoRoot = await findRepoRoot(workspacePath);
+  const repoRoot = (await findRepoRoot(workspacePath)) ?? "";
   if (!repoRoot) return empty;
   let parsed;
   try {
@@ -110,7 +123,9 @@ export async function readGitShareInfo(
     return empty;
   }
   let state: ShareGitInfo["state"] = "ok";
-  if (!parsed.hasUpstream) {
+  if (parsed.detached) {
+    state = "detached";
+  } else if (!parsed.hasUpstream) {
     let remotes: string;
     try {
       remotes = (await runGit(["remote"], repoRoot)).trim();
@@ -120,17 +135,50 @@ export async function readGitShareInfo(
     state = remotes ? "noUpstream" : "noRemote";
   }
   let lastCommit: ShareGitInfo["lastCommit"] = null;
+  let lastOwn = false;
   if (state === "ok") {
     try {
       const raw = (
-        await runGit(["log", "-1", "--format=%an%x00%aI"], repoRoot)
+        await runGit(["log", "-1", "--format=%an%x00%aI%x00%ae"], repoRoot)
       ).trim();
-      const [author, date] = raw.split("\u0000");
+      const [author, date, email] = raw.split("\u0000");
       if (author && date) lastCommit = { author, date };
+      if (email) {
+        let configured = "";
+        try {
+          configured = (
+            await runGit(["config", "user.email"], repoRoot)
+          ).trim();
+        } catch {
+          configured = "";
+        }
+        lastOwn =
+          configured.length > 0 &&
+          configured.toLowerCase() === email.toLowerCase();
+      }
     } catch {
       // A repository with no commits yet has no last shared line.
     }
   }
+  let recovery = getShareRecovery(repoRoot);
+  const rebasing = await isRebaseInProgress(repoRoot);
+  if (recovery?.kind === "rebase" && !rebasing) {
+    setShareRecovery(repoRoot, null);
+    recovery = null;
+  }
+  if (!recovery && rebasing) recovery = buildRecoveryPlan("rebase");
+  const dirtyDocuments = openDocumentsInRepo(repoRoot).filter(
+    (document) => document.isDirty === true,
+  ).length;
+  const undoSafety = evaluateUndoShareSafety({
+    healthy: state === "ok",
+    conflict: parsed.conflict,
+    detached: parsed.detached === true,
+    unsharedFiles: parsed.files.length + dirtyDocuments,
+    ahead: parsed.ahead,
+    behind: parsed.behind,
+    lastOwn,
+  });
   return {
     state,
     repoRoot,
@@ -141,12 +189,18 @@ export async function readGitShareInfo(
     offline: state === "ok" ? isShareOffline(repoRoot) : false,
     arrivals: state === "ok" ? getShareArrivals(repoRoot) : [],
     lastCommit,
+    ...(parsed.detached ? { detachedHead: true } : {}),
+    recovery,
+    undoSafe: undoSafety.safe,
+    ...(!undoSafety.safe && undoSafety.reason
+      ? { undoUnsafeReason: undoSafety.reason }
+      : {}),
   };
 }
 
 /** Background fetch on panel open and after each share operation. */
 export async function fetchGitShare(workspacePath: string): Promise<boolean> {
-  const repoRoot = await findRepoRoot(workspacePath);
+  const repoRoot = (await findRepoRoot(workspacePath)) ?? "";
   if (!repoRoot) return false;
   try {
     await runGit(["fetch"], repoRoot);
@@ -182,8 +236,9 @@ export async function getLatestGitShare(workspacePath: string): Promise<void> {
     statusMessage: "Checking for team updates…",
     scope: LOG_SCOPE,
   });
+  let repoRoot = "";
   try {
-    const repoRoot = await findRepoRoot(workspacePath);
+    repoRoot = (await findRepoRoot(workspacePath)) ?? "";
     if (!repoRoot) {
       operation.failure(
         new Error("This workspace isn't shared yet."),
@@ -236,6 +291,9 @@ export async function getLatestGitShare(workspacePath: string): Promise<void> {
         CALM_RESTORE_WARNING,
       );
       setShareArrivals(repoRoot, arrivals);
+      if (getShareRecovery(repoRoot)?.kind !== "stash") {
+        setShareRecovery(repoRoot, null);
+      }
       operation.flash(
         arrivals.length ? "Team updates received" : "Already up to date",
       );
@@ -243,14 +301,7 @@ export async function getLatestGitShare(workspacePath: string): Promise<void> {
       unlockSyncRepo(repoRoot);
     }
   } catch (err) {
-    operation.log(errMessage(err));
-    operation.failure(
-      shareCalmError(
-        err,
-        "Couldn't get the latest right now. Your work is safe here.",
-      ),
-      "Get latest failed",
-    );
+    presentShareFailure(repoRoot, err, operation, "Get latest failed");
   } finally {
     operation.dispose();
   }
@@ -273,8 +324,9 @@ export async function saveAndShareGitFiles(
     statusMessage: "Saving changes…",
     scope: LOG_SCOPE,
   });
+  let repoRoot = "";
   try {
-    const repoRoot = await findRepoRoot(workspacePath);
+    repoRoot = (await findRepoRoot(workspacePath)) ?? "";
     if (!repoRoot) {
       operation.failure(
         new Error("This workspace isn't shared yet."),
@@ -329,19 +381,15 @@ export async function saveAndShareGitFiles(
       await runGit(["push"], repoRoot, operation.log);
       setShareOffline(repoRoot, false);
       clearShareArrivals(repoRoot);
+      if (getShareRecovery(repoRoot)?.kind !== "stash") {
+        setShareRecovery(repoRoot, null);
+      }
       operation.flash("Saved and shared");
     } finally {
       unlockSyncRepo(repoRoot);
     }
   } catch (err) {
-    operation.log(errMessage(err));
-    operation.failure(
-      shareCalmError(
-        err,
-        "Something went wrong while saving. Your work is safe here.",
-      ),
-      "Save failed",
-    );
+    presentShareFailure(repoRoot, err, operation, "Save failed");
   } finally {
     operation.dispose();
   }
@@ -356,8 +404,9 @@ export async function resolveGitShareConflict(
     statusMessage: "Checking changes…",
     scope: LOG_SCOPE,
   });
+  let repoRoot = "";
   try {
-    const repoRoot = await findRepoRoot(workspacePath);
+    repoRoot = (await findRepoRoot(workspacePath)) ?? "";
     if (!repoRoot) return;
     if (!(await isRebaseInProgress(repoRoot))) {
       const conflicts = await getConflictedFiles(repoRoot, operation);
@@ -389,6 +438,7 @@ export async function resolveGitShareConflict(
         operation,
       );
       clearShareArrivals(repoRoot);
+      setShareRecovery(repoRoot, null);
       operation.flash("Changes resolved");
     } catch (err) {
       try {
@@ -396,19 +446,13 @@ export async function resolveGitShareConflict(
       } catch {
         // Nothing to abort.
       }
+      setShareRecovery(repoRoot, buildRecoveryPlan("rebase"));
       throw err;
     } finally {
       unlockSyncRepo(repoRoot);
     }
   } catch (err) {
-    operation.log(errMessage(err));
-    operation.failure(
-      shareCalmError(
-        err,
-        "Couldn't finish resolving changes. Your work is safe here.",
-      ),
-      "Resolve failed",
-    );
+    presentShareFailure(repoRoot, err, operation, "Resolve failed");
   } finally {
     operation.dispose();
   }

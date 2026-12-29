@@ -237,3 +237,110 @@ describe("buildShareModel — card details", () => {
     }
   });
 });
+
+describe("buildShareModel — recovery and undo last share", () => {
+  it("exposes a plain recovery plan for a leftover update", () => {
+    const { model, registry } = build({
+      conflict: true,
+      recovery: {
+        kind: "rebase",
+        title: "A previous team update didn't finish.",
+        safeText: "Your work is saved on this device.",
+        recommended: { action: "continueRebase", label: "Finish the update" },
+        escape: { action: "abortRebase", label: "Put things back" },
+      },
+    });
+    expect(model.recovery?.title).toBe("A previous team update didn't finish.");
+    expect(model.recovery?.safeText).toBe("Your work is saved on this device.");
+    expect(model.recovery?.recommendedLabel).toBe("Finish the update");
+    expect(model.recovery?.escapeLabel).toBe("Put things back");
+    expect(registry.get(model.recovery!.recommendedActionId!)?.command).toBe(
+      "flow.home.share.recovery",
+    );
+    expect(registry.get(model.recovery!.recommendedActionId!)?.args).toEqual([
+      "continueRebase",
+    ]);
+    expect(registry.get(model.recovery!.escapeActionId!)?.args).toEqual([
+      "abortRebase",
+    ]);
+  });
+
+  it("adds the keep-both extra button for saved local changes", () => {
+    const { model } = build({
+      recovery: {
+        kind: "stash",
+        title: "Some of your changes couldn't be put back yet.",
+        safeText: "Your changes are still saved safely.",
+        recommended: { action: "retryStash", label: "Try putting them back" },
+        escape: { action: "parkStash", label: "Leave them saved for now" },
+        extra: { action: "keepBoth", label: "Keep both copies" },
+      },
+    });
+    expect(model.recovery?.extraLabel).toBe("Keep both copies");
+    expect(model.recovery?.extraActionId).toBeDefined();
+  });
+
+  it.each([
+    ["noRemote", "noRemote"],
+    ["noUpstream", "noUpstream"],
+    ["detached", "detached"],
+  ] as const)(
+    "gives %s a plain plan with a recommended button and escape hatch",
+    (state, kind) => {
+      const { model } = build({ state, files: [], repoRoot: undefined });
+      expect(model.kind).toBe(state);
+      expect(model.recovery?.kind).toBe(kind);
+      expect(model.recovery?.recommendedLabel).toBeTruthy();
+      expect(model.recovery?.escapeLabel).toBeTruthy();
+    },
+  );
+
+  it("offers one-tap undo when the own latest share is safe to undo", () => {
+    const { model, registry } = build({
+      lastCommit: { author: "Alex", date: "2026-12-28T16:00:00Z" },
+      undoSafe: true,
+    });
+    expect(model.undoLastShare).toEqual({
+      canUndo: true,
+      actionId: "share:undoLastShare",
+    });
+    expect(registry.get("share:undoLastShare")?.command).toBe(
+      "flow.home.share.undoShare",
+    );
+  });
+
+  it("explains plainly and offers restore when undo is unsafe", () => {
+    const { model, registry } = build({
+      lastCommit: { author: "Alex", date: "2026-12-28T16:00:00Z" },
+      undoSafe: false,
+      undoUnsafeReason: "New team changes arrived after your last share.",
+    });
+    expect(model.undoLastShare?.canUndo).toBe(false);
+    expect(model.undoLastShare?.reason).toBe(
+      "New team changes arrived after your last share.",
+    );
+    expect(model.undoLastShare?.restoreActionId).toBe("share:history");
+    expect(registry.get("share:history")?.command).toBe(
+      "flow.home.share.history",
+    );
+  });
+
+  it("keeps recovery and undo copy free of Git vocabulary", () => {
+    const banned =
+      /\b(git|branch|commit|push|pull|rebase|stash|merge|remote|repo|repository|upstream|origin|fetch|ahead|behind|terminal)\b/i;
+    const states = (["ok", "detached", "noRemote", "noUpstream"] as const).map(
+      (state) => build({ state } as Partial<ShareModelInput>).model,
+    );
+    for (const model of states) {
+      const copy = [
+        model.recovery?.title ?? "",
+        model.recovery?.safeText ?? "",
+        model.recovery?.recommendedLabel ?? "",
+        model.recovery?.escapeLabel ?? "",
+        model.recovery?.extraLabel ?? "",
+        model.undoLastShare?.reason ?? "",
+      ].join(" ");
+      expect(copy).not.toMatch(banned);
+    }
+  });
+});

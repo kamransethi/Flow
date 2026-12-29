@@ -10,6 +10,7 @@ import type {
   HomeShareFile,
   HomeShareModel,
 } from "../../shared/payloads/homePayloads";
+import { RESTORE_UNDO_COPY } from "../../shared/restoreCopy";
 import { runAction } from "./homeActions";
 
 const MARKERS: Record<HomeShareFile["state"], string> = {
@@ -85,6 +86,40 @@ export function ShareCard({ share }: { share: HomeShareModel }) {
         </div>
       ) : null}
 
+      {share.recovery ? (
+        <div className="home-share-recovery" role="alert">
+          <p className="home-share-recovery-title">{share.recovery.title}</p>
+          <p className="home-share-recovery-safe">{share.recovery.safeText}</p>
+          <div className="home-share-actions">
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={() =>
+                runAction(share.recovery?.recommendedActionId ?? "")
+              }
+            >
+              {share.recovery.recommendedLabel}
+            </Button>
+            {share.recovery.extraActionId ? (
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => runAction(share.recovery?.extraActionId ?? "")}
+              >
+                {share.recovery.extraLabel}
+              </Button>
+            ) : null}
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => runAction(share.recovery?.escapeActionId ?? "")}
+            >
+              {share.recovery.escapeLabel}
+            </Button>
+          </div>
+        </div>
+      ) : null}
+
       {share.note ? (
         <p className="home-share-note" role="status">
           {share.note}
@@ -121,6 +156,39 @@ export function ShareCard({ share }: { share: HomeShareModel }) {
             </Button>
           ) : null}
         </div>
+      ) : null}
+
+      {share.undoLastShare ? (
+        share.undoLastShare.canUndo && share.undoLastShare.actionId ? (
+          <div className="home-share-undo">
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => runAction(share.undoLastShare?.actionId ?? "")}
+            >
+              {RESTORE_UNDO_COPY.undoShareLabel}
+            </Button>
+          </div>
+        ) : (
+          <div className="home-share-undo">
+            {share.undoLastShare.reason ? (
+              <p className="home-share-undo-reason" role="status">
+                {share.undoLastShare.reason}
+              </p>
+            ) : null}
+            {share.undoLastShare.restoreActionId ? (
+              <button
+                type="button"
+                className="home-share-link"
+                onClick={() =>
+                  runAction(share.undoLastShare?.restoreActionId ?? "")
+                }
+              >
+                {RESTORE_UNDO_COPY.restorePastLabel}
+              </button>
+            ) : null}
+          </div>
+        )
       ) : null}
 
       {share.lastShared || share.historyActionId ? (

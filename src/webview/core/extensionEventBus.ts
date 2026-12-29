@@ -7,10 +7,17 @@
  */
 
 import type { Editor } from "@tiptap/core";
-import type { FrontmatterPropertyChange } from "./frontmatterService";
 import type { SettingsTarget } from "../../shared/settingsPages";
 import type { DiagramViewerKind } from "../../shared/payloads/diagramViewerPayloads";
 import type { DiagramFormatId } from "../../shared/diagramRegistry.generated";
+
+/** `detail` of a `flowPropertyChange` event (properties pane/meta chips). */
+export interface FrontmatterPropertyChange {
+  key: string;
+  value?: unknown;
+  /** Delete `key` from the YAML instead of setting it. */
+  remove?: boolean;
+}
 
 export type ExtensionEventMap = {
   "linkedContent:open": { nodeId: string; filePath: string; format?: string };
@@ -143,6 +150,9 @@ export type ExtensionEventMap = {
   toggleTocPane: void;
   togglePresentationMode: void;
   toggleFocusMode: void;
+  togglePageView: void;
+  frontmatterChanged: { yaml: string | null };
+  presentationModeChanged: { active: boolean };
   auxToolbarShowAbout: void;
 };
 
@@ -150,6 +160,7 @@ export function emitExtensionEvent<K extends keyof ExtensionEventMap>(
   type: K,
   ...[detail]: ExtensionEventMap[K] extends void ? [] : [ExtensionEventMap[K]]
 ): void {
+  if (typeof window === "undefined") return;
   window.dispatchEvent(new CustomEvent(type, { detail, bubbles: false }));
 }
 

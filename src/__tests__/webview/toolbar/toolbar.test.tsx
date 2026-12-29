@@ -93,6 +93,7 @@ beforeEach(() => {
   stubCommand("file.openAsText");
   stubCommand("file.copyLink");
   stubCommand("file.copyLinkAndOpen");
+  stubCommand("view.pageView");
   stubCommand("view.present");
   stubCommand("view.toggleProperties", () => propertiesOpen);
   editor = new Editor({
@@ -172,12 +173,13 @@ describe("main toolbar layout (FR-001, FR-002)", () => {
     ).toContain("Assist");
   });
 
-  it("puts Find, Open as text, Copy link, Present, Properties and ⋯ on the right", () => {
+  it("puts Find, Open as text, Copy link, Page view, Present, Properties and ⋯ on the right", () => {
     mount();
     expect(itemsIn(".toolbar-end")).toEqual([
       "find",
       "file.openAsText",
       "file.copyLink",
+      "view.pageView",
       "view.present",
       "view.toggleProperties",
       "more",
@@ -447,6 +449,7 @@ describe("right-hand cluster (US3.4)", () => {
     for (const id of [
       "file.openAsText",
       "file.copyLink",
+      "view.pageView",
       "view.present",
       "view.toggleProperties",
     ]) {

@@ -24,7 +24,6 @@ import "./presentation.css";
 
 export { parseDirectivesFromComment, partitionSlides, presentationKeyAction };
 export type { PresentationKeyAction } from "../utils/presentationPanels";
-
 // ─── Module Level State ──────────────────────────────────────────────────────
 let activeEditor: Editor | null = null;
 let isPresentationActive = false;
@@ -591,6 +590,7 @@ function enterPresentationMode() {
   overlay?.close();
   overlay?.resetTimer();
   document.body.classList.add("presentation-mode-active");
+  emitExtensionEvent("presentationModeChanged", { active: true });
   // A stage, not an editor: Space and the arrows advance slides instead of
   // typing or moving the caret. Restored on exit.
   wasEditable = activeEditor.isEditable;
@@ -696,6 +696,7 @@ function exitPresentationMode() {
   overlay?.close();
   overlay?.resetTimer();
   document.body.classList.remove("presentation-mode-active");
+  emitExtensionEvent("presentationModeChanged", { active: false });
   stopControlsAutoHide(
     document.querySelector<HTMLElement>(`.${CONTROLS_MOUNT_CLASS}`),
   );

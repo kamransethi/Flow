@@ -31,6 +31,7 @@ See Flow in action — feature tour, guides, CLI reference and downloads on the 
 - [Office documents inside VS Code](#office-documents-inside-vs-code)
 - [Diagrams as code](#diagrams-as-code)
 - [Knowledge graph, links and search](#knowledge-graph-links-and-search)
+- [Flow Sheets](#flow-sheets)
 - [AI and agents](#ai-and-agents)
 - [Git, import and export](#git-import-and-export)
 - [Headless CLI and MCP](#headless-cli-and-mcp)
@@ -48,6 +49,7 @@ See Flow in action — feature tour, guides, CLI reference and downloads on the 
 | **[Diagrams and drawings](https://kamransethi.github.io/Flow/docs/diagrams/diagrams)** | Render and edit Mermaid, OpenFlowKit, BPMN, DMN, Excalidraw, D2 and Graphviz diagrams inline or in dedicated tabs. |
 | **[Office and PDF files](https://kamransethi.github.io/Flow/docs/documents/office-files)** | Open Word, PowerPoint and PDF files in read-only Flow viewers, edit spreadsheets in the Flow Spreadsheet Editor, and edit HTML page or slide text in Flow Outline. |
 | **[Knowledge graph and links](https://kamransethi.github.io/Flow/docs/knowledge/knowledge-and-views)** | Index the workspace locally, browse 2D and 3D graphs, follow backlinks and wikilinks, search notes, and let Link Guardian repair or report links. |
+| **[Flow Sheets](https://kamransethi.github.io/Flow/docs/knowledge/knowledge-and-views?ref=readme#flow-sheets)** | View notes and typed frontmatter as an ephemeral sheet with Team, Mine, Needs my decision, Blocked, Due this week and Unassigned presets, safe mapped-cell editing and labelled CSV snapshot export. |
 | **[AI and agents](https://kamransethi.github.io/Flow/docs/ai/ai)** | Keep AI disabled or connect VS Code's chat models or an Ollama-compatible endpoint. Use selection and document actions, image prompts, `flow_*` language model tools, a `@flow` chat participant and MCP. |
 | **[CLI and automation](https://kamransethi.github.io/Flow/docs/ai/cli)** | Query and edit vaults from a terminal with the headless `flow` CLI, or connect agents through `flow mcp`. |
 | **[Git and export](https://kamransethi.github.io/Flow/docs/integrations/git-and-export)** | Commit, pull and push from the toolbar, paste content from browsers or Office apps, and export to Word (`.docx`) or PDF with diagrams and tables intact. |
@@ -138,6 +140,17 @@ Flow indexes your workspace in the background and turns links, tags and titles i
 - **Link Guardian.** Renames and moves update links automatically. Deleting a linked file warns you first, and renamed headings repair `#anchor` links. Broken and ambiguous links appear in Properties > Issues and the Problems panel, with placeholder links such as `[[tbd]]` listed separately.
 - **Search.** Full-text search covers indexed files. Optional semantic search uses a local embedding model, runs without a cloud service and stays off by default.
 
+## Flow Sheets
+
+Run **Flow: Open Flow Sheets** from the Command Palette to see your notes and typed frontmatter as an ephemeral sheet built from the knowledge-graph index. Notes and frontmatter remain the source of truth and no workbook file is saved.
+
+- **Presets.** Switch between Team (default), Mine, Needs my decision, Blocked, Due this week and Unassigned, or sort from the sheet toolbar. Each view regenerates from the typed index.
+- **Identity.** Set `flow.sheet.identity` (or use **Use Git name** in Settings) for Mine and Needs my decision. Ownership matches owner and assignee; last-committed-by never counts, and an empty identity opens Team.
+- **Safe edits.** Only mapped cells edit through the Flow overlay editor. **Title** is read-only and opens the note; derived cells are read-only. Invalid values revert with a plain-word reason, a note changed on disk stops the write with a conflict and keeps the external edit, and **Undo** restores the exact previous bytes.
+- **Snapshot export.** **Export snapshot** saves a clearly labelled CSV copy. It never writes to your notes and is never loaded back as source of truth.
+
+Read the [Flow Sheets guide](https://kamransethi.github.io/Flow/docs/knowledge/knowledge-and-views?ref=readme#flow-sheets) for presets, identity and editing details.
+
 ## AI and agents
 
 AI in Flow is optional and human-gated. Leave it disabled and no note data leaves your machine.
@@ -215,6 +228,7 @@ Updates come from the VS Code Marketplace or Open VSX.
 ### Good to know
 
 - `.docx` and `.pptx` open read-only in Flow Office. `.xlsx`, `.csv` and `.tsv` are editable in the Flow Spreadsheet Editor.
+- Flow Sheets is an ephemeral view over notes and frontmatter, separate from the Flow Spreadsheet Editor for `.xlsx`, `.csv` and `.tsv` files. It saves no workbook file.
 - IronCalc preserves the workbook features it models. Excel charts, images and pivot tables are not round-tripped.
 - Footnotes, `$math$` and `==highlight==` typed in source are preserved as written. Use Flow's inline `<mark>` highlight markup in source files.
 - AI image analysis requires an Ollama-compatible endpoint with a vision model.

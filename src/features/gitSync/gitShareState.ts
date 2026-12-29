@@ -1,7 +1,10 @@
 /**
  * Pure git-share types, parsing and per-repo memory for the Flow Home Share
- * card (spec 237). No VS Code API and no subprocess here.
+ * card (spec 237) and restore/recovery (spec 244). No VS Code API and no
+ * subprocess here.
  */
+
+import type { GitRecoveryPlan } from "./gitRecovery";
 
 export type ShareFileKind = "new" | "edited" | "deleted";
 
@@ -10,7 +13,8 @@ export interface ShareChangedFile {
   kind: ShareFileKind;
 }
 
-export type ShareRepoState = "ok" | "noRepo" | "noRemote" | "noUpstream";
+export type ShareRepoState =
+  "ok" | "noRepo" | "noRemote" | "noUpstream" | "detached";
 
 export interface ShareArrival {
   path: string;
@@ -32,6 +36,10 @@ export interface ShareGitInfo {
   offline: boolean;
   arrivals: ShareArrival[];
   lastCommit: ShareLastCommit | null;
+  detachedHead?: boolean;
+  recovery?: GitRecoveryPlan | null;
+  undoSafe?: boolean;
+  undoUnsafeReason?: string;
 }
 
 export interface ParsedPorcelain {
@@ -40,6 +48,7 @@ export interface ParsedPorcelain {
   hasUpstream: boolean;
   files: ShareChangedFile[];
   conflict: boolean;
+  detached?: boolean;
 }
 
 const CONFLICT_CODES = new Set(["UU", "AA", "DU", "UD", "AU", "UA", "DD"]);
@@ -60,7 +69,9 @@ export function parsePorcelainStatus(out: string): ParsedPorcelain {
   const tokens = out.split("\0");
   const header = tokens[0] ?? "";
   const counts = /\[([^\]]*)\]/.exec(header)?.[1] ?? "";
+  const detached = /^## HEAD \(no branch\)/.test(header);
   const hasUpstream =
+    !detached &&
     header.includes("...") &&
     !/\bgone\b/.test(counts) &&
     !/^## No commits yet/.test(header);
@@ -83,13 +94,15 @@ export function parsePorcelainStatus(out: string): ParsedPorcelain {
     if (CONFLICT_CODES.has(code)) conflict = true;
     files.push({ path, kind: fileKind(code) });
   }
-  return {
+  const parsed: ParsedPorcelain = {
     ahead: countFrom(counts, "ahead"),
     behind: countFrom(counts, "behind"),
     hasUpstream,
     files,
     conflict,
   };
+  if (detached) parsed.detached = true;
+  return parsed;
 }
 
 /** Parse `git log --format=%x1e%an --name-only <range>` output, newest first. */
@@ -111,6 +124,43 @@ export function parseArrivalsLog(out: string): ShareArrival[] {
 // Per-repo state kept in memory for the session; cleared on the next operation.
 const offlineRepos = new Map<string, boolean>();
 const arrivalsByRepo = new Map<string, ShareArrival[]>();
+const recoveryByRepo = new Map<string, GitRecoveryPlan>();
+const snapshotByRepo = new Map<string, RestoreSnapshot>();
+
+/** Pre-action file contents kept reachable by refs so the action can be undone. */
+export interface RestoreSnapshot {
+  label: string;
+  files: { filePath: string; blob: string; existed: boolean }[];
+}
+
+export function setShareRecovery(
+  repoRoot: string,
+  plan: GitRecoveryPlan | null,
+): void {
+  if (plan) recoveryByRepo.set(repoRoot, plan);
+  else recoveryByRepo.delete(repoRoot);
+}
+
+export function getShareRecovery(repoRoot: string): GitRecoveryPlan | null {
+  return recoveryByRepo.get(repoRoot) ?? null;
+}
+
+export function setRestoreSnapshot(
+  repoRoot: string,
+  snapshot: RestoreSnapshot,
+): void {
+  snapshotByRepo.set(repoRoot, snapshot);
+}
+
+export function getRestoreSnapshot(
+  repoRoot: string,
+): RestoreSnapshot | undefined {
+  return snapshotByRepo.get(repoRoot);
+}
+
+export function clearRestoreSnapshot(repoRoot: string): void {
+  snapshotByRepo.delete(repoRoot);
+}
 
 export function setShareOffline(repoRoot: string, offline: boolean): void {
   offlineRepos.set(repoRoot, offline);
@@ -139,4 +189,6 @@ export function clearShareArrivals(repoRoot: string): void {
 export function resetShareStateForTests(): void {
   offlineRepos.clear();
   arrivalsByRepo.clear();
+  recoveryByRepo.clear();
+  snapshotByRepo.clear();
 }

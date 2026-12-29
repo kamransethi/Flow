@@ -41,6 +41,8 @@ import { buildExportHTML, getDocxDocumentOptions } from "./exportStyles";
 import { postProcessDocx } from "./docxPostProcess";
 import { walkPmJson } from "./documentSerializer/walker";
 import { createHtmlRenderer } from "./documentSerializer/renderers/htmlRenderer";
+import { renderPageViewExportHtml } from "./pageViewExport";
+import { isPageViewEnabled } from "../shared/pageView";
 import { renderExcalidraw } from "./diagramRenderer";
 import { nextDiagramId } from "../shared/diagramIds";
 import {
@@ -148,6 +150,7 @@ export async function exportDocument(
   _mermaidImages: MermaidImage[],
   title: string,
   document: vscode.TextDocument,
+  pageView = false,
 ): Promise<void> {
   const userConfirmed = await showExportWarning(format);
   if (!userConfirmed) {
@@ -198,6 +201,7 @@ export async function exportDocument(
         uri.fsPath,
         operation,
         document,
+        pageView,
       );
     } else if (format === "docx") {
       exportSucceeded = await exportToWord(
@@ -206,6 +210,7 @@ export async function exportDocument(
         uri.fsPath,
         defaultFilename,
         operation,
+        pageView,
       );
     }
 
@@ -331,11 +336,11 @@ export async function exportDocumentFromPayload(
     localImages: localImagesMap,
   };
 
-  const html = walkPmJson(
-    payload.doc as unknown as ProseMirrorJSON,
-    createHtmlRenderer(),
-    context,
-  );
+  const pageView = isPageViewEnabled(payload.frontmatter);
+  const doc = payload.doc as unknown as ProseMirrorJSON;
+  const html = pageView
+    ? renderPageViewExportHtml(doc, createHtmlRenderer(), context)
+    : walkPmJson(doc, createHtmlRenderer(), context);
 
   // @turbodocx/html-to-docx and puppeteer only fetch http/https — file://
   // URLs are silently skipped. Inline local images as base64 data URLs so
@@ -349,6 +354,7 @@ export async function exportDocumentFromPayload(
     [],
     payload.title,
     document,
+    pageView,
   );
 }
 
@@ -395,6 +401,7 @@ async function exportToPDF(
   outputPath: string,
   operation: LongRunningOperation,
   document: vscode.TextDocument,
+  pageView = false,
 ): Promise<boolean> {
   operation.report("Preparing PDF export…");
 
@@ -410,7 +417,7 @@ async function exportToPDF(
     return false;
   }
 
-  const completeHtml = buildExportHTML(html, theme, "pdf");
+  const completeHtml = buildExportHTML(html, theme, "pdf", pageView);
   const docDir = getDocumentBasePath(document);
   const htmlWithBase = completeHtml.replace(
     "<head>",
@@ -534,12 +541,13 @@ async function exportToWord(
   outputPath: string,
   title: string,
   operation: LongRunningOperation,
+  pageView = false,
 ): Promise<boolean> {
   operation.report("Preparing document…");
 
   const cleanHtml = stripFrontmatter(html);
-  const fullHtml = buildExportHTML(cleanHtml, theme, "docx");
-  const options = getDocxDocumentOptions(title);
+  const fullHtml = buildExportHTML(cleanHtml, theme, "docx", pageView);
+  const options = getDocxDocumentOptions(title, pageView);
 
   operation.report("Converting to Word format…");
 

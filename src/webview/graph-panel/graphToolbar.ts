@@ -65,6 +65,20 @@ export function createGraphToolbar(
     ),
   );
 
+  const replayButton = createButton({
+    label: "Replay entrance",
+    variant: "ghost",
+    size: "sm",
+    iconStart: "refresh",
+    extraClass: "graph-replay-entrance",
+    title: "Replay the 2D entrance",
+    onClick: () => {
+      opts.graph.replayEntrance();
+      updateReadout();
+    },
+  });
+  replayButton.id = "graphReplayEntrance";
+
   const bar = createFloatingBar({
     label: "Graph view",
     children: [
@@ -99,6 +113,7 @@ export function createGraphToolbar(
         size: "sm",
         onClick: () => opts.onReset(),
       }),
+      replayButton,
       divider(),
       switches.structure,
       divider(),
@@ -110,7 +125,9 @@ export function createGraphToolbar(
 
   let toolbarStop = 0;
   const items = (): HTMLElement[] =>
-    Array.from(bar.querySelectorAll<HTMLElement>("button:not(:disabled)"));
+    Array.from(
+      bar.querySelectorAll<HTMLElement>("button:not(:disabled):not([hidden])"),
+    );
 
   const applyRoving = (): void => {
     items().forEach((item, i) => {
@@ -161,6 +178,7 @@ export function createGraphToolbar(
     el: bar,
     render(settings) {
       switches.render(settings);
+      replayButton.hidden = settings.viewMode === "3d";
     },
     updateReadout,
     applyRoving,

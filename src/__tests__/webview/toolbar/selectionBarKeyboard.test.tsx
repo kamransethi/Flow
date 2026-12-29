@@ -79,6 +79,7 @@ beforeEach(() => {
     "file.openAsText",
     "file.copyLink",
     "file.copyLinkAndOpen",
+    "view.pageView",
     "view.present",
     "view.toggleProperties",
   ].forEach((id) =>

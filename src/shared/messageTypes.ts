@@ -279,7 +279,6 @@ export const MessageType = {
   LINKED_FILE_CHANGED: "linkedFileChanged",
   // Embed card Export ▾ → "Save as SVG…/CSV…": the host asks where and writes it.
   EXPORT_EMBED_FILE: "exportEmbedFile",
-
   // ── Git History ──
   GET_GIT_HISTORY: "git.getHistory",
   GIT_HISTORY_RESULT: "git.historyResult",
@@ -287,7 +286,7 @@ export const MessageType = {
   GIT_DIFF_RESULT: "git.diffResult",
   GET_WORKING_DIFF: "git.getWorkingDiff",
   WORKING_DIFF_RESULT: "git.workingDiffResult",
-
+  RESTORE_FILE_VERSION: "git.restoreVersion",
   // ── Wikilink & tag navigation ──
   CREATE_WIKILINK: "createWikilink",
   OPEN_WIKILINK: "openWikilink",
@@ -456,6 +455,7 @@ export type WebviewToHostPayloadMap = Panels.PanelToHostPayloads & {
   [MessageType.GET_GIT_HISTORY]: Record<string, never>;
   [MessageType.GET_GIT_DIFF]: { commitHash: string };
   [MessageType.GET_WORKING_DIFF]: Record<string, never>;
+  [MessageType.RESTORE_FILE_VERSION]: { commitHash: string };
   [MessageType.OPEN_EXTERNAL_LINK]: { url: string };
   [MessageType.OPEN_FILE_LINK]: { path: string; openToSide?: boolean };
   [MessageType.OPEN_IMAGE]: { path: string };

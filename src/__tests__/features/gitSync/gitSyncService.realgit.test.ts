@@ -320,7 +320,7 @@ describe("runGitSync against a real diverged remote", () => {
     );
 
     expect(errorSpy).toHaveBeenCalledWith(
-      expect.stringContaining("git rebase --abort"),
+      expect.stringContaining("A previous update didn't finish"),
       OPEN_OUTPUT_ACTION,
     );
     expect(warnSpy).not.toHaveBeenCalled();
