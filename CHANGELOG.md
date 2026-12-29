@@ -15,6 +15,7 @@
 
 ### Changed
 
+- Panel headers across PDF, Office viewers, XLSX, HTML outline, graph, diagram viewers and BPMN/DMN/Form now fit their own width: one title (ellipsis + tooltip), no repeated filename, page inputs keep a usable floor, and actions fold into a single `⋯` menu by priority tier while Save/Apply, Present and the trigger stay visible. Releasing a split pane no longer overlaps or clips header controls; Flow Sheets stays on the next wave.
 - The agent tools and CLI docs page is now the canonical generated capability listing (table, per-capability inputs, examples, safety and exit codes) with hand-written install matrix, recipes and safety notes; the CLI guide keeps install, PATH and troubleshooting and links in.
 - Every Flow LM catalog tool (19) and MCP tool (23) now declares all four tool hints (`readOnlyHint`, `destructiveHint`, `idempotentHint`, `openWorldHint`) from one shared preset module; MCP `tools/list` emits them as `annotations`. Hints are metadata only and change no tool behaviour.
 - Three-machine development sync is now a repo rule (`AGENTS.md`): `session:start` fetches `origin/develop` and warns when a clone is ahead, behind or dirty, git hooks are stored executable so Unix clones stay clean after `npm ci`, and Linux E2E runs find VS Code at `/opt/vscode/code`.
@@ -50,6 +51,7 @@
 
 ### Fixed
 
+- Office viewer no longer shows a duplicate Fit button beside the zoom menu.
 - About dialog hides the built-in GitHub update check unless `flow.autoUpdate.enabled` is on, reports the AGPL-3.0 license, and points the Features and AI help links at the current documentation pages.
 - CLI: a fresh `flow index` reports that the index is up to date, and `flow comments` uses the same `file` key for found, missing and ambiguous notes. Errors keep exit code 1 and return stable `{ "error": ... }` JSON on stderr with `--json`.
 - The `@flow` chat participant contribution now uses the name `flow`; `SECURITY.md` lists calendar-version support instead of the old 3.x table.
