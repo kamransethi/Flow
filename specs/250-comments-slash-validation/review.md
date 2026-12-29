@@ -41,3 +41,27 @@ No critical or high findings. Implementation matches the briefs' core requiremen
   comments distinct from alerts by form in both themes, inline pill
   shows author + text. Temporary fixture/spec removed afterwards;
   Mac worktree left clean at ac94dc4 for hand-test.
+
+
+## Serial finish integration (2026-12-29)
+
+- Integrated fresh `origin/develop` `e4758c0` (OFK spec 251 landed) into
+  `comments-slash-author-ux` (merge `1991b4c`). Conflicts: `CHANGELOG.md`
+  (union), evening-mode/usability acceptance evidence + diagram-viewer
+  screenshot (took develop, then re-verified both checklists with
+  `acceptance:verify`, commit `0f3cc92`).
+- Slash catalogue re-derived from the live registry: **36 slash commands**
+  including `ofk.canvas`, `d2.insert`, `dot.insert`, `drawio.insert`;
+  registry contract test passes confirm + cancel, trigger gone, following
+  block kept. `ofk.canvas` needs no `slashRange: "self"` (no validation or
+  anchor capture); consumption moved into `runEditorCommand` (commit
+  `c940962`) so direct callers (spec 251 diagram-insert tests) get the
+  same contract as the slash dispatcher, with no double-delete.
+- Escaped-defect log: Left Panel flag and graph-labels entries moved from
+  test-pending to covered, linked to their landed regression tests
+  (commit `e828149`).
+- Full gate on the merged tree under Xvfb: **passed** — build:debug,
+  lint:all, Jest 895 suites / 9,778 tests passed (36 skipped, 3 todo),
+  Playwright smoke 214 passed, E2E smoke 14 passed, visual 6 passed,
+  HEAD stamped. (First run without a display failed only E2E launch:
+  missing X server.)
