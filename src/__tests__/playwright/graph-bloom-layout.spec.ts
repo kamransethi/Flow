@@ -286,7 +286,7 @@ test.describe("@smoke graph layout regression (spec 221)", () => {
     ).toBeLessThan(32);
   });
 
-  test("Replay entrance settles back to the same centred fit with labels visible", async ({
+  test("Refresh settles back to the same centred fit with labels visible", async ({
     page,
   }) => {
     await installLabelCounter(page);
