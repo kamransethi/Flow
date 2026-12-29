@@ -3,7 +3,7 @@
 **Spec**: `243-three-machine-sync`
 **Mockup**: `(manual)`
 **Created**: 2026-12-29
-**Status**: Implemented
+**Status**: Implemented (2026-12-29)
 **Workflow**: spec-kit
 
 ## Sections
