@@ -13,14 +13,17 @@ date: "2026-10-30"
 
 One `WebviewView`, `flow.view.home` ("Home"), is the only view in the `flow` Activity Bar container.
 
-- **Tabs.** Note, Workspace, Setup. The last tab is remembered per workspace. The webview uses the Flow light or dark theme and never follows VS Code (DESIGN.md § 8.6).
-- **Host builds a snapshot.** `src/features/home/homeSources.ts` reads live state; the pure builders `homeNoteModel.ts`, `homeWorkspaceModel.ts`, `homeSetupModel.ts` and `homeRows.ts` turn it into one plain `HomeSnapshot` (`homeSnapshot.ts`). `src/features/home/flowHomeView.ts` (provider and controller) posts it to the webview.
-- **Action ids, not commands.** Each row carries an action id. The webview may send only an id that is in the host's last snapshot; the controller maps it to a command or a link fix. There is no generic `runCommand` message. Messages are typed in `src/shared/payloads/homePayloads.ts`.
+- **One scrolling column, no tabs (spec 242).** Fixed section order: header (Flow, new note, overflow: Skills library, Get started, Settings, Show log), sync/share (spec 237 strip and Share card), Needs attention (only when >0; max 3 + View all), Get started checklist when first-run (above Continue, self-deleting), Continue (recent notes max 5), This note (only for an open workspace note; backlinks and outgoing links max 5 each, Open full graph, Show in graph), Create (New note, From template), Workspace health collapsed (totals, orphans, index state, Quick scan, Rebuild). Empty sections disappear.
+- **Designed states.** No folder, empty folder, restricted mode, note outside workspace, indexing and index error render as one calm line with at most one action. No Git/no remote/offline live in the Share card copy (spec 237). No Git vocabulary on the surface.
+- **Badge.** The sidebar badge is interrupt-worthy only: share decision/conflict, failed share (offline), index error. Never unshared changes, team updates, link totals, orphans or placeholders.
+- **Needs attention sources.** Share decision/conflict, failed share, index error, a setup connection blocker, and broken/ambiguous links (open the note first; orphans and placeholders never appear).
+- **`flow.home.enabled` gates the panel only.** Default stays off. The Skills Library has no feature flag of its own and none of its commands or menus depend on `flow.home.enabled`.
+- **No cost while closed or hidden.** Command and provider registration are cheap; watchers, poll timer, and editor/index/config/git listeners are created on first view resolve. Snapshots are built on open and on change while visible. When hidden only the interrupt badge updates. `retainContextWhenHidden` stays `false` (spec 235). Polling runs only while the view is visible.
+- **State and migration.** `src/services/flowHomeState.ts` holds recent notes per workspace, the focused section (`flowHome.section`) and the Get started flags. The retired `flowHome.tab` key is migrated once to its section (`note`→note, `workspace`→share, `skills`→create, `setup`→health) and cleared. Inside the panel the user scrolls; `flow.home.open` and the legacy `<view id>.focus` aliases open Home and focus the matching section.
+- **Host builds a snapshot.** `src/features/home/homeSources.ts` reads live state; the pure builders `homeLeftPanelModel.ts`, `homeNoteModel.ts`, `homeWorkspaceModel.ts`, `homeSetupModel.ts`, `homeShareModel.ts` and `homeRows.ts` turn it into one plain `HomeSnapshot` (`homeSnapshot.ts`). `src/features/home/flowHomeView.ts` (provider and controller) posts it to the webview.
+- **Action ids, not commands.** Each row carries an action id. The webview may send only an id that is in the host's last snapshot; the controller maps it to a command or a share action. There is no generic `runCommand` message. Messages are typed in `src/shared/payloads/homePayloads.ts`; host→webview `homeFocusSection` scrolls and opens the named section.
 - **Placeholder rule in Home only.** `src/shared/placeholderLinks.ts` treats links such as `[[tbd]]`, `[[todo]]` or `[text](link)` as placeholders. Only Flow Home applies it, to count them apart from real problems. Link Guardian, the Problems panel and the graph are unchanged.
-- **Activity bar badge.** The badge counts the active note's broken and ambiguous links (placeholders excluded) plus its Markdown syntax problems. It is not the workspace total. It shows only after the Flow sidebar has been shown once in a session.
-- **Aliases.** The old `<view id>.focus` commands stay and open Home on the matching tab. New commands: `flow.home.open` (tab argument), `home.showGetStarted`, `home.refresh`.
-- **State.** `src/services/flowHomeState.ts`: recent notes and last tab per workspace; Get started dismissed and walkthrough state in global state.
-- **Bundle.** React webview in `src/webview/home-panel/`, built to `dist/home-panel.js` and `dist/home-panel.css`, each with a byte budget in `scripts/lib/bundleBudgets.js`.
+- **Bundle.** React webview in `src/webview/home-panel/`, built to `dist/home-panel.js` and `dist/home-panel.css`, each with a byte budget in `scripts/lib/bundleBudgets.js`. Legacy Skill/Setup/MiniGraph tabs are demoted out of the panel; Skills Library is its own webview panel.
 
 ### Status bar and notifications
 
@@ -31,7 +34,7 @@ One `WebviewView`, `flow.view.home` ("Home"), is the only view in the `flow` Act
 ### Link health
 
 - **One store.** `LinkHealthStore` (`src/features/flow/linkGuardian/linkHealthStore.ts`) feeds Home, the Problems-panel diagnostics (source "Flow links") and the Markdown quick fixes, so they cannot disagree. A fix is a single-line edit computed from the document's current text; the file is saved only when it had no other unsaved changes. The Explorer folder scope applies to Home only. The same store feeds Properties → Issues: `linkHealthDocumentFeed.ts` sends each open Flow editor its own issues as `LINK_HEALTH_DOCUMENT_REPORT` on every change and when the webview becomes ready.
-- **Entry point.** The Graph status item with link problems runs `flow.linkHealth.showIssues`: in the active Flow editor it posts `OPEN_PROPERTIES_TAB { tab: "issues" }`; with no Flow editor it opens Home on the Workspace tab.
+- **Entry point.** The Graph status item with link problems runs `flow.linkHealth.showIssues`: in the active Flow editor it posts `OPEN_PROPERTIES_TAB { tab: "issues" }`; with no Flow editor it opens Home on the attention section.
 
 ### Webview → host commands
 
@@ -43,8 +46,8 @@ Flow items in the Explorer and the editor title sit under one "Flow" submenu. Ev
 
 ## Enforcement
 
-- `src/__tests__/architecture/flowHomeContributions.test.ts` (container, single view, commands, aliases, menus, submenus, walkthrough, keybinding, walkthrough files shipped in the .vsix).
-- Jest tests for each Home model, `homeLinkActions` and the controller's action-id check under `src/__tests__/features/home/`; the Playwright home-panel harness and visual specs.
+- `src/__tests__/architecture/flowHomeContributions.test.ts` (container, single view, commands, aliases, menus, submenus, walkthrough, keybinding, flag decoupling, walkthrough files shipped in the .vsix).
+- Jest tests for each Home model under `src/__tests__/features/home/`; `flowHome.test.ts` proves lazy listener/poll registration and legacy tab migration; the Playwright home-panel harness and visual specs cover the one-column panel, keyboard navigation and states.
 - `src/__tests__/features/flowStatusModel.test.ts` and `flowStatusBar.test.ts` (ids, order, backgrounds, snapshot broadcasts, no native items).
 - `src/__tests__/architecture/webviewSurfaceChrome.test.ts` (every build entry classified; covered surfaces init theme, mount the shared status bar and route the host bridge).
 - `src/__tests__/features/flow/linkGuardian/linkHealth*.test.ts` (Home, fixes, diagnostics, entry points).
@@ -53,17 +56,20 @@ Flow items in the Explorer and the editor title sit under one "Flow" submenu. Ev
 
 ## Why
 
-The graph, presentation and settings were only reachable by recognising an icon, eight status bar items competed for space, and "Fix broken links" listed problems without fixing them. Six tree views gave a column of headings, no room for explanation and no theming, and the badge counted every workspace issue so it was rarely zero. One themed Home webview shows what the open note needs first, groups workspace and setup items by task, and keeps Home, diagnostics and fixes consistent through one link-health store.
+The graph, presentation and settings were only reachable by recognising an icon, eight status bar items competed for space, and "Fix broken links" listed problems without fixing them. Six tree views gave a column of headings, no room for explanation and no theming, and the badge counted every workspace issue so it was rarely zero. One themed Home webview shows what the open note needs first, groups workspace and setup items by task, and keeps Home, diagnostics and fixes consistent through one link-health store. Spec 242 collapsed the four tabs into one scrolling column so Share, attention, recents and the open note sit in one calm order, moved Skills into its own surface, and made the badge interrupt-only.
 
 ## Consequences
 
 - A new section or row is a builder change plus an action id, not a new view; Home gets a fixed budget for its React bundle.
 - A new status indicator extends the state in `flowStatusState.ts` and the model, not a second status bar; a new webview surface must mount the shared Flow status bar/theme control and be classified in `webviewSurfaceChrome.test.ts`.
 - The badge cannot be set before the webview view resolves; the `*.focus` aliases keep keybindings and links working and are removed only with a notice.
-- Deferred: New note from template (FR-025), Linked work, Pinned and Hubs, drag to insert, drop to convert.
+- `flow.home.enabled` remains off by default and gates only the panel; Skills Library commands are available regardless.
+- Deferred: New note from template picker beyond two templates, Linked work, Pinned and Hubs, drag to insert, drop to convert.
 
 ## Alternatives rejected
 
 - Keep the tree views and add a welcome view: no per-note content, no theming.
 - A generic `runCommand` message from the webview: any compromised page script could run any command.
 - Apply the placeholder rule in the link-health store: it would hide real problems from the Problems panel and quick fixes.
+- A four-tab sidebar with Skills and Setup tabs: puts settings/plumbing beside daily work; Skills Library is its own panel and settings/health collapse.
+- A badge counting unshared changes or team updates: noisy; only decisions, failed shares and index errors interrupt.

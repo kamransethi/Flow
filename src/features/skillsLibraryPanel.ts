@@ -30,7 +30,8 @@ import {
   skillSourceKey,
 } from "../shared/skillSourceSpec";
 import type { SkillSourceDef } from "../services/skillMetadata";
-import { SKILLS_COMMANDS } from "../shared/skillCommands";
+import { OPEN_SKILLS_LIBRARY_COMMAND } from "../shared/skillCommands";
+export { OPEN_SKILLS_LIBRARY_COMMAND };
 import { getExtensionConfig } from "../config/extensionConfig";
 import { postToWebview } from "../core/postToWebview";
 import { getOutputChannel, logInfo, logWarn } from "../core/logger";
@@ -66,7 +67,6 @@ import { DEFAULT_SAVED_SKILL_FILTERS } from "../shared/skillsLibraryFilters";
 import { confirmModal, flashSuccess } from "./notifications";
 import { buildSkillsLibraryHtml } from "./skillsLibraryHtml";
 
-export const OPEN_SKILLS_LIBRARY_COMMAND = SKILLS_COMMANDS.openLibrary;
 const PANEL_VIEW_TYPE = "flow.skillsLibrary";
 const LOG_SCOPE = "[Flow][Skills]";
 const STALE_AFTER_MS = 60 * 60_000;

@@ -121,7 +121,7 @@ export const SETTINGS_REGISTRY: SettingRegistryEntry[] = [
     type: "boolean",
     default: false,
     markdownDescription:
-      "**Flow Home (Beta)**: Show the Flow Home sidebar panel and the Skills Library marketplace commands. Hidden behind this feature flag while Flow Home is in Beta.",
+      "**Flow Home (Beta)**: Show the Flow Home sidebar panel. This flag gates only the panel; the Skills Library and other Flow features do not depend on it.",
     uiVisible: false,
   },
   {
@@ -135,7 +135,7 @@ export const SETTINGS_REGISTRY: SettingRegistryEntry[] = [
       "Use the Flow theme chosen by flow.theme",
     ],
     description:
-      "Theme of the Flow Home sidebar panel (all four tabs). VS Code follows the active VS Code color theme; Flow uses the Flow palette, independent of VS Code. The editor itself is unaffected: see flow.theme.",
+      "Theme of the Flow Home sidebar panel. VS Code follows the active VS Code color theme; Flow uses the Flow palette, independent of VS Code. The editor itself is unaffected: see flow.theme.",
     uiVisible: true,
   },
   {

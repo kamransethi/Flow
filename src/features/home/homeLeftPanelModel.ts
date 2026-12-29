@@ -16,7 +16,7 @@ import type {
   HomeShareModel,
   HomeWorkspaceModel,
 } from "../../shared/payloads/homePayloads";
-import { SKILLS_COMMANDS } from "../../shared/skillCommands";
+import { OPEN_SKILLS_LIBRARY_COMMAND } from "../../shared/skillCommands";
 import { registerCommand, type ActionRegistry } from "./homeRows";
 
 export const MAX_ATTENTION_SHOWN = 3;
@@ -199,7 +199,7 @@ export function buildLeftPanelModel(
       actionId: registerCommand(
         registry,
         "skillsLibrary",
-        SKILLS_COMMANDS.openLibrary,
+        OPEN_SKILLS_LIBRARY_COMMAND,
       ),
       label: "Skills library",
     },

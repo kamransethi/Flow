@@ -72,7 +72,7 @@ Production mapping: rendered by VS Code Walkthrough from `media/walkthrough/ai.m
 
 ## Decisions
 
-- Verified labels against current source: editor title menu **Flow → Open in text editor** / **Open knowledge graph**; slash catalogue labels from `src/shared/editorCommandMeta.ts`; Flow Home Workspace tab **Needs attention** and **Workspace health** (`WorkspaceTab.tsx`, `AttentionGroup.tsx`); Settings page label **AI (Beta)** (`src/webview/settings/pages/aiPage.ts`); connection labels **Local IDE agent** / **Ollama-compatible endpoint** (`src/shared/aiConnection.ts`); agent review **Keep**/**Revert** (`agentReviewBar.ts`).
+- Verified labels against current source: editor title menu **Flow → Open in text editor** / **Open knowledge graph**; slash catalogue labels from `src/shared/editorCommandMeta.ts`; Flow Home Workspace tab **Needs attention** and **Workspace health** (`WorkspaceTab.tsx`, `AttentionGroup.tsx`<!-- lint-docs-ignore -->); Settings page label **AI (Beta)** (`src/webview/settings/pages/aiPage.ts`); connection labels **Local IDE agent** / **Ollama-compatible endpoint** (`src/shared/aiConnection.ts`); agent review **Keep**/**Revert** (`agentReviewBar.ts`).
 - Flow Home is off by default (`flow.home.enabled` default false), so the graph step gives the always-available editor-title path and qualifies the Flow Home Workspace paths with "if Flow Home is turned on".
 - The Share card/status strip from Flow Home v0 is not mentioned in the graph step: one job per step, no overload.
 - The old "You review every change before it lands" claim is corrected: Ask AI rewrite applies in place and is undoable; agent edits use the Keep/Revert review bar.

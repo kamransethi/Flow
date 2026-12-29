@@ -53,12 +53,15 @@ test.describe("Flow Home panel", () => {
     await load(page);
     await expect(page.getByRole("tab")).toHaveCount(0);
     await expect(page.locator(".home-brand")).toHaveText("Flow");
-    await expect(page.getByRole("button", { name: "New note" })).toBeVisible();
+    const header = page.locator(".home-header");
     await expect(
-      page.getByRole("button", { name: "More actions" }),
+      header.getByRole("button", { name: "New note" }),
     ).toBeVisible();
-    const text = await page.locator(".home-app").innerText();
-    const at = (s: string) => text.indexOf(s);
+    await expect(
+      header.getByRole("button", { name: "More actions" }),
+    ).toBeVisible();
+    const text = (await page.locator(".home-app").innerText()).toLowerCase();
+    const at = (s: string) => text.indexOf(s.toLowerCase());
     expect(at("Main workspace")).toBeGreaterThanOrEqual(0);
     expect(at("Main workspace")).toBeLessThan(at("Needs attention"));
     expect(at("Needs attention")).toBeLessThan(at("Continue"));
@@ -97,9 +100,10 @@ test.describe("Flow Home panel", () => {
     await load(page);
     const brand = page.locator(".home-brand");
     await brand.click();
-    await page.getByRole("button", { name: "New note" }).focus();
+    const header = page.locator(".home-header");
+    await header.getByRole("button", { name: "New note" }).focus();
     await page.keyboard.press("Tab");
-    const more = page.getByRole("button", { name: "More actions" });
+    const more = header.getByRole("button", { name: "More actions" });
     await expect(more).toBeFocused();
     await page.keyboard.press("Enter");
     await expect(page.getByRole("menu")).toBeVisible();

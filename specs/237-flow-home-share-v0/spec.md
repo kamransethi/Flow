@@ -134,7 +134,7 @@ Reuses shared Flow tokens/components (`Button`, `ToneDot`, `HomeSection`, existi
 | `src/features/gitSync/gitShareState.ts`, `gitSyncService.ts` | Share status parsing, fetch, get latest, save & share, conflict continuation |
 | `src/features/home/homeShareModel.ts`, `homeShareCommands.ts`, `homeShareActions.ts` | Pure Share model + host actions |
 | `src/features/home/homeSnapshot.ts`, `homeSources.ts`, `flowHomeView.ts`, `flowHome.ts` | Snapshot wiring, background check, internal commands |
-| `src/webview/home-panel/ShareCard.tsx`, `FlowHomeApp.tsx`, `WorkspaceTab.tsx`, `home-panel.css` | Strip, Share card, Workspace reorder and health |
+| `src/webview/home-panel/ShareCard.tsx`, `FlowHomeApp.tsx`, `LeftPanel.tsx`, `home-panel.css` | Strip, Share card, Workspace reorder and health |
 | `src/webview/core/gitSyncDialog.ts` | Optional labels/default message for Save & share |
 | `src/webview/features/openPropertiesTab.ts`, `src/core/activeWebview.ts`, `src/editor/handlers/editSaveHandler.ts`, `src/shared/messageTypes.ts` | Open Properties + working diff for a changed file |
 | `specs/237-flow-home-share-v0/*` | Spec, acceptance checklist, evidence and screenshots |

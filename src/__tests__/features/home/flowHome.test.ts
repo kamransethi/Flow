@@ -143,13 +143,17 @@ describe("registerFlowHome", () => {
   });
 
   it("registers no refresh listeners or poll until the panel is first resolved (lazy)", () => {
+    const interval = jest.spyOn(globalThis, "setInterval");
     const context = makeContext();
     registerFlowHome(context);
     expect(wikilinkListeners).toHaveLength(0);
     expect(win.onDidChangeActiveTextEditor).not.toHaveBeenCalled();
+    expect(interval).not.toHaveBeenCalled();
     providerDeps.onViewResolved?.();
     expect(wikilinkListeners).toHaveLength(1);
     expect(win.onDidChangeActiveTextEditor).toHaveBeenCalled();
+    expect(interval).toHaveBeenCalled();
+    interval.mockRestore();
   });
 
   it("schedules a refresh from the index, editor and tab triggers once opened", () => {

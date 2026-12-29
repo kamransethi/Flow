@@ -2,7 +2,7 @@
   "version": 2,
   "checklist": "specs/237-flow-home-share-v0/acceptance/flow-home-share-v0.md",
   "spec": "specs/237-flow-home-share-v0/spec.md",
-  "verifiedAt": "2026-12-29T01:26:55.281Z",
+  "verifiedAt": "2026-12-29T05:59:35.694Z",
   "items": {
     "status-up-to-date-light": {
       "check": "npx playwright test src/__tests__/playwright/home-panel.spec.ts",
@@ -11,8 +11,8 @@
       "change": "Status strip under the Flow header, Note tab, \"Up to date\"",
       "surface": "src/webview/home-panel/FlowHomeApp.tsx` `src/webview/home-panel/home-panel.css",
       "surfaceHashes": {
-        "src/webview/home-panel/FlowHomeApp.tsx": "c225fab545cf8f09184277f00f5af64c3a3684513ffa958fb5bbad8c12aacd67",
-        "src/webview/home-panel/home-panel.css": "47d9d0882d90e9d6050e4df5f4aac8c4edf50becb8f726d794d62b39f8c0612a"
+        "src/webview/home-panel/FlowHomeApp.tsx": "2840ed97d2b0a5b857a1d81f3f652cadd446a9b12685d90f0c05c332754c6d87",
+        "src/webview/home-panel/home-panel.css": "c1f7d28d5806640524946101f081b4b2729bc8468e1be2f9f454fbc8aa9e5e44"
       },
       "required": [
         "Status strip under the Flow header, visible on the Note tab, one line: \"Up to date\".",
@@ -28,8 +28,8 @@
       "change": "Status strip \"Up to date\" in dark theme",
       "surface": "src/webview/home-panel/FlowHomeApp.tsx` `src/webview/home-panel/home-panel.css",
       "surfaceHashes": {
-        "src/webview/home-panel/FlowHomeApp.tsx": "c225fab545cf8f09184277f00f5af64c3a3684513ffa958fb5bbad8c12aacd67",
-        "src/webview/home-panel/home-panel.css": "47d9d0882d90e9d6050e4df5f4aac8c4edf50becb8f726d794d62b39f8c0612a"
+        "src/webview/home-panel/FlowHomeApp.tsx": "2840ed97d2b0a5b857a1d81f3f652cadd446a9b12685d90f0c05c332754c6d87",
+        "src/webview/home-panel/home-panel.css": "c1f7d28d5806640524946101f081b4b2729bc8468e1be2f9f454fbc8aa9e5e44"
       },
       "required": [
         "Status strip under the Flow header, visible on the Note tab, one line: \"Up to date\".",
@@ -44,8 +44,8 @@
       "change": "Status strip \"3 changes not shared\" in light theme",
       "surface": "src/webview/home-panel/FlowHomeApp.tsx` `src/webview/home-panel/home-panel.css",
       "surfaceHashes": {
-        "src/webview/home-panel/FlowHomeApp.tsx": "c225fab545cf8f09184277f00f5af64c3a3684513ffa958fb5bbad8c12aacd67",
-        "src/webview/home-panel/home-panel.css": "47d9d0882d90e9d6050e4df5f4aac8c4edf50becb8f726d794d62b39f8c0612a"
+        "src/webview/home-panel/FlowHomeApp.tsx": "2840ed97d2b0a5b857a1d81f3f652cadd446a9b12685d90f0c05c332754c6d87",
+        "src/webview/home-panel/home-panel.css": "c1f7d28d5806640524946101f081b4b2729bc8468e1be2f9f454fbc8aa9e5e44"
       },
       "required": [
         "Status strip one line: \"3 changes not shared\".",
@@ -60,8 +60,8 @@
       "change": "Status strip \"3 changes not shared\" in dark theme",
       "surface": "src/webview/home-panel/FlowHomeApp.tsx` `src/webview/home-panel/home-panel.css",
       "surfaceHashes": {
-        "src/webview/home-panel/FlowHomeApp.tsx": "c225fab545cf8f09184277f00f5af64c3a3684513ffa958fb5bbad8c12aacd67",
-        "src/webview/home-panel/home-panel.css": "47d9d0882d90e9d6050e4df5f4aac8c4edf50becb8f726d794d62b39f8c0612a"
+        "src/webview/home-panel/FlowHomeApp.tsx": "2840ed97d2b0a5b857a1d81f3f652cadd446a9b12685d90f0c05c332754c6d87",
+        "src/webview/home-panel/home-panel.css": "c1f7d28d5806640524946101f081b4b2729bc8468e1be2f9f454fbc8aa9e5e44"
       },
       "required": [
         "Status strip one line: \"3 changes not shared\" in dark theme."
@@ -75,8 +75,8 @@
       "change": "Status strip \"2 team updates waiting\" in light theme",
       "surface": "src/webview/home-panel/FlowHomeApp.tsx` `src/webview/home-panel/home-panel.css",
       "surfaceHashes": {
-        "src/webview/home-panel/FlowHomeApp.tsx": "c225fab545cf8f09184277f00f5af64c3a3684513ffa958fb5bbad8c12aacd67",
-        "src/webview/home-panel/home-panel.css": "47d9d0882d90e9d6050e4df5f4aac8c4edf50becb8f726d794d62b39f8c0612a"
+        "src/webview/home-panel/FlowHomeApp.tsx": "2840ed97d2b0a5b857a1d81f3f652cadd446a9b12685d90f0c05c332754c6d87",
+        "src/webview/home-panel/home-panel.css": "c1f7d28d5806640524946101f081b4b2729bc8468e1be2f9f454fbc8aa9e5e44"
       },
       "required": [
         "Status strip one line: \"2 team updates waiting\"."
@@ -90,8 +90,8 @@
       "change": "Status strip \"2 team updates waiting\" in dark theme",
       "surface": "src/webview/home-panel/FlowHomeApp.tsx` `src/webview/home-panel/home-panel.css",
       "surfaceHashes": {
-        "src/webview/home-panel/FlowHomeApp.tsx": "c225fab545cf8f09184277f00f5af64c3a3684513ffa958fb5bbad8c12aacd67",
-        "src/webview/home-panel/home-panel.css": "47d9d0882d90e9d6050e4df5f4aac8c4edf50becb8f726d794d62b39f8c0612a"
+        "src/webview/home-panel/FlowHomeApp.tsx": "2840ed97d2b0a5b857a1d81f3f652cadd446a9b12685d90f0c05c332754c6d87",
+        "src/webview/home-panel/home-panel.css": "c1f7d28d5806640524946101f081b4b2729bc8468e1be2f9f454fbc8aa9e5e44"
       },
       "required": [
         "Status strip one line: \"2 team updates waiting\" in dark theme."
@@ -105,8 +105,8 @@
       "change": "Status strip \"3 to share + 2 updates waiting\" in light theme",
       "surface": "src/webview/home-panel/FlowHomeApp.tsx` `src/webview/home-panel/home-panel.css",
       "surfaceHashes": {
-        "src/webview/home-panel/FlowHomeApp.tsx": "c225fab545cf8f09184277f00f5af64c3a3684513ffa958fb5bbad8c12aacd67",
-        "src/webview/home-panel/home-panel.css": "47d9d0882d90e9d6050e4df5f4aac8c4edf50becb8f726d794d62b39f8c0612a"
+        "src/webview/home-panel/FlowHomeApp.tsx": "2840ed97d2b0a5b857a1d81f3f652cadd446a9b12685d90f0c05c332754c6d87",
+        "src/webview/home-panel/home-panel.css": "c1f7d28d5806640524946101f081b4b2729bc8468e1be2f9f454fbc8aa9e5e44"
       },
       "required": [
         "Status strip one line: \"3 to share + 2 updates waiting\"."
@@ -120,8 +120,8 @@
       "change": "Status strip \"3 to share + 2 updates waiting\" in dark theme",
       "surface": "src/webview/home-panel/FlowHomeApp.tsx` `src/webview/home-panel/home-panel.css",
       "surfaceHashes": {
-        "src/webview/home-panel/FlowHomeApp.tsx": "c225fab545cf8f09184277f00f5af64c3a3684513ffa958fb5bbad8c12aacd67",
-        "src/webview/home-panel/home-panel.css": "47d9d0882d90e9d6050e4df5f4aac8c4edf50becb8f726d794d62b39f8c0612a"
+        "src/webview/home-panel/FlowHomeApp.tsx": "2840ed97d2b0a5b857a1d81f3f652cadd446a9b12685d90f0c05c332754c6d87",
+        "src/webview/home-panel/home-panel.css": "c1f7d28d5806640524946101f081b4b2729bc8468e1be2f9f454fbc8aa9e5e44"
       },
       "required": [
         "Status strip one line: \"3 to share + 2 updates waiting\" in dark theme."
@@ -135,8 +135,8 @@
       "change": "Status strip \"Needs your decision\" in light theme",
       "surface": "src/webview/home-panel/FlowHomeApp.tsx` `src/webview/home-panel/home-panel.css",
       "surfaceHashes": {
-        "src/webview/home-panel/FlowHomeApp.tsx": "c225fab545cf8f09184277f00f5af64c3a3684513ffa958fb5bbad8c12aacd67",
-        "src/webview/home-panel/home-panel.css": "47d9d0882d90e9d6050e4df5f4aac8c4edf50becb8f726d794d62b39f8c0612a"
+        "src/webview/home-panel/FlowHomeApp.tsx": "2840ed97d2b0a5b857a1d81f3f652cadd446a9b12685d90f0c05c332754c6d87",
+        "src/webview/home-panel/home-panel.css": "c1f7d28d5806640524946101f081b4b2729bc8468e1be2f9f454fbc8aa9e5e44"
       },
       "required": [
         "Status strip one line: \"Needs your decision\"."
@@ -150,8 +150,8 @@
       "change": "Status strip \"Needs your decision\" in dark theme",
       "surface": "src/webview/home-panel/FlowHomeApp.tsx` `src/webview/home-panel/home-panel.css",
       "surfaceHashes": {
-        "src/webview/home-panel/FlowHomeApp.tsx": "c225fab545cf8f09184277f00f5af64c3a3684513ffa958fb5bbad8c12aacd67",
-        "src/webview/home-panel/home-panel.css": "47d9d0882d90e9d6050e4df5f4aac8c4edf50becb8f726d794d62b39f8c0612a"
+        "src/webview/home-panel/FlowHomeApp.tsx": "2840ed97d2b0a5b857a1d81f3f652cadd446a9b12685d90f0c05c332754c6d87",
+        "src/webview/home-panel/home-panel.css": "c1f7d28d5806640524946101f081b4b2729bc8468e1be2f9f454fbc8aa9e5e44"
       },
       "required": [
         "Status strip one line: \"Needs your decision\" in dark theme."
@@ -163,11 +163,11 @@
       "screenshot": "specs/237-flow-home-share-v0/acceptance/flow-home-share-v0/share-card-light.png",
       "sha256": "35625adbf8dd06b330a3e115fc667fde12195975262ed62bcbffedc052932e3d",
       "change": "Share card atop Workspace in light theme with file list, buttons, footer, closed Workspace health",
-      "surface": "src/webview/home-panel/WorkspaceTab.tsx` `src/webview/home-panel/ShareCard.tsx` `src/webview/home-panel/home-panel.css",
+      "surface": "src/webview/home-panel/LeftPanel.tsx` `src/webview/home-panel/ShareCard.tsx` `src/webview/home-panel/home-panel.css",
       "surfaceHashes": {
-        "src/webview/home-panel/WorkspaceTab.tsx": "3f552ce9d96606a39c003807a7562ab71acfba2e931ae4113c8b81e2a339d091",
-        "src/webview/home-panel/ShareCard.tsx": "bda2bbfa4374b9c3b3139cf012dccc547baa30ad638b702b40241abd8a460a0f",
-        "src/webview/home-panel/home-panel.css": "47d9d0882d90e9d6050e4df5f4aac8c4edf50becb8f726d794d62b39f8c0612a"
+        "src/webview/home-panel/LeftPanel.tsx": "1ff287e46bae101a5484b98ce292a3852012a7dcf8bde172795da2e16627e8cc",
+        "src/webview/home-panel/ShareCard.tsx": "a951687243ccefa604473f96939d7e94d1798698562b74593419d2a3d4d312ab",
+        "src/webview/home-panel/home-panel.css": "c1f7d28d5806640524946101f081b4b2729bc8468e1be2f9f454fbc8aa9e5e44"
       },
       "required": [
         "Share card at the top of the Workspace tab.",
@@ -185,11 +185,11 @@
       "screenshot": "specs/237-flow-home-share-v0/acceptance/flow-home-share-v0/share-card-dark.png",
       "sha256": "903d8d2ed3c09c532e1db14139d01acf3fa9f6ee78b1e1e3784599ee46fd2a7b",
       "change": "Share card atop Workspace in dark theme",
-      "surface": "src/webview/home-panel/WorkspaceTab.tsx` `src/webview/home-panel/ShareCard.tsx` `src/webview/home-panel/home-panel.css",
+      "surface": "src/webview/home-panel/LeftPanel.tsx` `src/webview/home-panel/ShareCard.tsx` `src/webview/home-panel/home-panel.css",
       "surfaceHashes": {
-        "src/webview/home-panel/WorkspaceTab.tsx": "3f552ce9d96606a39c003807a7562ab71acfba2e931ae4113c8b81e2a339d091",
-        "src/webview/home-panel/ShareCard.tsx": "bda2bbfa4374b9c3b3139cf012dccc547baa30ad638b702b40241abd8a460a0f",
-        "src/webview/home-panel/home-panel.css": "47d9d0882d90e9d6050e4df5f4aac8c4edf50becb8f726d794d62b39f8c0612a"
+        "src/webview/home-panel/LeftPanel.tsx": "1ff287e46bae101a5484b98ce292a3852012a7dcf8bde172795da2e16627e8cc",
+        "src/webview/home-panel/ShareCard.tsx": "a951687243ccefa604473f96939d7e94d1798698562b74593419d2a3d4d312ab",
+        "src/webview/home-panel/home-panel.css": "c1f7d28d5806640524946101f081b4b2729bc8468e1be2f9f454fbc8aa9e5e44"
       },
       "required": [
         "Share card, file markers, buttons and footer remain readable in dark theme."

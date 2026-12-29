@@ -208,6 +208,37 @@ describe("spec 125 commands", () => {
     expect(entry?.when).toBe("false");
   });
 
+  it("gates the panel commands on flow.home.enabled but leaves Skills Library commands ungated", () => {
+    const palette = c.menus.commandPalette;
+    expect(
+      palette.find((m) => m.command === "flow.home.showGetStarted")?.when,
+    ).toBe("config.flow.home.enabled");
+    expect(palette.find((m) => m.command === "flow.home.refresh")?.when).toBe(
+      "config.flow.home.enabled",
+    );
+    for (const id of [
+      "flow.skills.openLibrary",
+      "flow.skills.updateAll",
+      "flow.skills.addSource",
+    ]) {
+      const entry = palette.find((m) => m.command === id);
+      expect(entry?.when ?? "").not.toContain("flow.home.enabled");
+    }
+  });
+
+  it("describes flow.home.enabled as gating only the panel", () => {
+    const props = (
+      pkg.contributes as unknown as {
+        configuration: {
+          properties: Record<string, { markdownDescription?: string }>;
+        };
+      }
+    ).configuration.properties;
+    const desc = props["flow.home.enabled"].markdownDescription ?? "";
+    expect(desc).toContain("panel");
+    expect(desc).not.toContain("marketplace commands");
+  });
+
   it("gates the manual update check behind the auto-update feature flag", () => {
     const entry = c.menus.commandPalette.find(
       (m) => m.command === "flow.update.check",

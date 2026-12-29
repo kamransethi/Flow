@@ -11,9 +11,10 @@ export const SKILLS_COMMANDS = {
   signIn: "flow.skills.signIn",
   requestAccess: "flow.skills.requestAccess",
   openInstalled: "flow.skills.openInstalled",
-  openLibrary: "flow.skills.openLibrary",
   refresh: "flow.skills.refresh",
 } as const;
+
+export const OPEN_SKILLS_LIBRARY_COMMAND = "flow.skills.openLibrary";
 
 /** Argument of `openInstalled`: the Installed view filter to open. */
 export type InstalledFilterArg = "workspace" | "global" | "updates";

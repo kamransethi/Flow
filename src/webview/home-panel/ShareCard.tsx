@@ -1,5 +1,5 @@
 /**
- * ShareCard.tsx — the Share card at the top of the Workspace tab (spec 237):
+ * ShareCard.tsx — the Share card at the top of the column (spec 237, spec 242):
  * workspace name, changed files, Get latest / Save & share, arrivals and the
  * last-shared footer. Plain language only, no Git vocabulary.
  */
