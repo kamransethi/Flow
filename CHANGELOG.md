@@ -11,6 +11,7 @@
 
 ### Changed
 
+- Every Flow LM catalog tool (19) and MCP tool (23) now declares all four tool hints (`readOnlyHint`, `destructiveHint`, `idempotentHint`, `openWorldHint`) from one shared preset module; MCP `tools/list` emits them as `annotations`. Hints are metadata only and change no tool behaviour.
 - Markdown notes load Mermaid only when a note uses it, reuse cached editor assets instead of downloading them again on every tab, and release hidden editor tabs from memory while restoring scroll, selection, unsaved changes and undo/redo history when you return. Plain notes now load about 5.5 MB less JavaScript.
 - The Get started walkthrough is rewritten in plain English and matched to the current editor, Flow Home, knowledge-graph and AI settings labels.
 

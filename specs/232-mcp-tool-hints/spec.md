@@ -3,7 +3,7 @@
 **Spec**: `232-mcp-tool-hints`
 **Mockup**: `(manual)`
 **Created**: 2026-12-28
-**Status**: Draft — awaiting Kamran plan approval
+**Status**: In progress — T002-T007 implemented; T008 gate/review/finish pending
 **Workflow**: spec-kit
 
 ## Sections

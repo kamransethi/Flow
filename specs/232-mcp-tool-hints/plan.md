@@ -2,7 +2,7 @@
 
 **Spec**: [spec.md](spec.md)
 **Created**: 2026-12-28
-**Status**: Draft — awaiting Kamran plan approval. No implementation yet.
+**Status**: Approved (overnight brief 2026-12-29) — T002-T007 implemented; T008 gate/review/finish pending.
 
 ## Approach
 
