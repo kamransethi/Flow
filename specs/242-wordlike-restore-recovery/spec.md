@@ -3,8 +3,9 @@
 **Spec**: `242-wordlike-restore-recovery` (provisional number; renumber at finish if another lane took 242)
 **Mockup**: `(manual)`
 **Created**: 2026-12-29
-**Status**: In progress
+**Status**: In validation (focused tests, lint:all and build green; full gate pending finish holder)
 **Workflow**: spec-kit
+**Open items**: full `npm run gate` and `npm run feature:finish` are left to the serial finish-token holder (lane C must not merge/finish).
 
 ## Sections
 
@@ -102,4 +103,11 @@ Flow Home v0 makes sharing a note feel like Word/Confluence, but read-only file 
 | `src/shared/payloads/homePayloads.ts`, `src/shared/messageTypes.ts` | Share recovery/undo payload types and restore message |
 | `src/editor/handlers/gitHandlers.ts` | Handle restore version request |
 | `src/webview/features/inspector/historyView.ts`, `inspectorStore.ts`, `inspectorFeature.ts`, `editor.ts`, `featureRegistry.ts` | Restore button and request wiring |
-| `src/webview/home-panel/ShareCard.tsx`, `home-panel.css`, `src/webview/shared/ui/inspector.css` | Undo/share recovery UI and restore row styling |
+| `src/webview/home-panel/ShareCard.tsx`, `home-share.css`, `src/webview/shared/ui/inspector.css` | Undo/share recovery UI and restore row styling |
+| `src/shared/restoreCopy.ts` | Shared plain restore/undo/help copy scanned by the copy guard |
+| `src/__tests__/features/gitSync/gitRecovery.test.ts`, `gitRecovery.realgit.test.ts`, `gitRestoreService.realgit.test.ts` | Classifier/plan unit tests, real-git recovery and restore/undo tests |
+| `src/__tests__/features/gitSync/gitShareState.test.ts`, `gitSyncService.realgit.test.ts` | Detached parse and plain legacy failure copy expectations |
+| `src/__tests__/features/home/homeShareModel.test.ts`, `src/__tests__/webview/home-panel/ShareCard.test.tsx` | Recovery/undo model and Share card UI tests |
+| `src/__tests__/webview/ui/inspectorHistoryRestore.test.ts`, `src/__tests__/editor/handlers/gitHandlers.restore.test.ts` | Restore button/request wiring and host handler tests |
+| `src/__tests__/architecture/recoveryCopyGuard.test.ts` | Copy guard proving no terminal/Git instructions in restore, undo and recovery copy |
+| `specs/181-visual-uplift/acceptance/visual-uplift.evidence.json`, `specs/237-flow-home-share-v0/acceptance/flow-home-share-v0.evidence.json`, `specs/238-walkthrough-rewrite/acceptance/walkthrough-rewrite.evidence.json` | Re-verified acceptance evidence after production-surface edits |
