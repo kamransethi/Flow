@@ -14,12 +14,30 @@ export interface PageViewLayout {
   pageLastNode: number[];
 }
 
-/** Pure page plan: top-level hr divides pages; a leading hr never makes page 0. */
+/**
+ * Reading-page budget in estimated line units. A long document with no
+ * authored `---` dividers still paginates: a new page starts before the
+ * block that would overflow the budget, and a heading near the bottom
+ * of a page starts the next page instead of orphaning there.
+ */
+export const PAGE_VIEW_PAGE_BUDGET = 52;
+
+export interface PageViewLayoutItem {
+  isHr: boolean;
+  isBlankLine?: boolean;
+  /** Estimated height in line units; defaults to 1. */
+  weight?: number;
+  isHeading?: boolean;
+}
+
+/** Pure page plan: top-level hr divides pages; a leading hr never makes page 0; long runs auto-paginate by weight. */
 export function computePageViewLayout(
-  items: ReadonlyArray<{ isHr: boolean; isBlankLine?: boolean }>,
+  items: ReadonlyArray<PageViewLayoutItem>,
 ): PageViewLayout {
   let page = 0;
   let seenContent = false;
+  let pageWeight = 0;
+  let pageHasContent = false;
   const nodePage: number[] = [];
   const nodeKind: PageViewNodeKind[] = [];
   const contentIndices: number[][] = [[]];
@@ -32,7 +50,21 @@ export function computePageViewLayout(
       false,
     );
     if (!isDivider) {
-      if (!item.isBlankLine) seenContent = true;
+      const weight = Math.max(1, item.weight ?? 1);
+      const overflows = pageWeight + weight > PAGE_VIEW_PAGE_BUDGET;
+      const headingOrphan =
+        item.isHeading === true && pageWeight > PAGE_VIEW_PAGE_BUDGET * 0.72;
+      if (pageHasContent && !item.isBlankLine && (overflows || headingOrphan)) {
+        page++;
+        contentIndices[page] = [];
+        pageWeight = 0;
+        pageHasContent = false;
+      }
+      if (!item.isBlankLine) {
+        seenContent = true;
+        pageHasContent = true;
+      }
+      pageWeight += weight;
       contentIndices[page].push(index);
       nodePage.push(page);
       nodeKind.push("content");
@@ -45,6 +77,8 @@ export function computePageViewLayout(
     }
     page++;
     contentIndices[page] = [];
+    pageWeight = 0;
+    pageHasContent = false;
     nodePage.push(page);
     nodeKind.push("divider");
   });
@@ -75,12 +109,33 @@ function createPageMarker(pageNumber: number, empty: boolean): HTMLElement {
   return wrap;
 }
 
+/** Estimated rendered height of a top-level block, in line units. */
+export function estimatePageViewWeight(node: ProseMirrorNode): number {
+  const name = node.type.name;
+  if (name === "blankLinePlaceholder") return 1;
+  // Media/diagram embeds render tall regardless of their tiny node size.
+  if (
+    name === "image" ||
+    name.includes("diagram") ||
+    name.includes("embed") ||
+    name === "htmlBlock"
+  )
+    return 18;
+  const lines = Math.ceil(node.nodeSize / 80);
+  if (name === "heading") return lines + 3;
+  if (name === "table") return Math.max(4, Math.ceil(node.nodeSize / 55));
+  if (name === "codeBlock") return Math.max(3, lines + 2);
+  return Math.max(2, lines + 1);
+}
+
 export function buildPageViewDecorations(doc: ProseMirrorNode): DecorationSet {
   const children: Array<{
     node: ProseMirrorNode;
     pos: number;
     isHr: boolean;
     isBlankLine: boolean;
+    weight: number;
+    isHeading: boolean;
   }> = [];
   doc.forEach((node, pos) => {
     children.push({
@@ -88,6 +143,8 @@ export function buildPageViewDecorations(doc: ProseMirrorNode): DecorationSet {
       pos,
       isHr: node.type.name === "horizontalRule",
       isBlankLine: node.type.name === "blankLinePlaceholder",
+      weight: estimatePageViewWeight(node),
+      isHeading: node.type.name === "heading",
     });
   });
   const layout = computePageViewLayout(children);
@@ -97,6 +154,14 @@ export function buildPageViewDecorations(doc: ProseMirrorNode): DecorationSet {
       pageStartPos[layout.nodePage[index]] = child.pos + child.node.nodeSize;
     }
   });
+  // Auto-paginated pages have no divider node: their marker sits at the
+  // position of the page's first block.
+  for (let page = 1; page < layout.pageCount; page++) {
+    const first = layout.pageFirstNode[page];
+    if (first >= 0 && pageStartPos[page] === 0) {
+      pageStartPos[page] = children[first].pos;
+    }
+  }
   const decos: Decoration[] = [];
 
   children.forEach((child, index) => {

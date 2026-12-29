@@ -146,7 +146,7 @@ describe("page view Word export OOXML", () => {
     expect(footer).toContain('instr="PAGE"');
   });
 
-  it("keeps a divider-free export free of page breaks and footers", async () => {
+  it("keeps a page-view-off export free of page breaks and footers", async () => {
     const plain = render(doc(p("One"), p("Two")));
     const buffer = await docxBuffer(plain, false);
     const documentXml = await xml(buffer, "word/document.xml");

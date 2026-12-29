@@ -28,6 +28,7 @@
 ### Fixed
 
 - Opening a `.mmd` file now shows the Mermaid diagram preview first — with zoom and an **Edit source** toggle — exactly like `.d2` and `.dot` files, instead of plain source text. Mermaid renders from the bundled runtime, so no `mmdc` install is needed; broken source shows a readable error card and fixing it recovers the preview in place.
+- Page view is now on by default with automatic pagination: a long document with no frontmatter and no `---` dividers (such as README) opens as stacked, numbered pages instead of one continuous card, headings near a page bottom start the next page, and authored dividers still force a break. Opening a document never writes frontmatter; the **Page view** toggle off writes `page-view: false` to opt that document out (export included), and toggling back on removes the key, restoring the original bytes.
 
 - Review comments now save the first author entered in the composer to `flow.review.commentAuthor` (Global) and prefill later composers; editing another comment or typing a different author never overwrites it, and a failed save shows a status notice while the comment still inserts.
 - Review comments render as a warm highlight card (dashed amber border, comment icon, initials chip, foreground text) and an inline highlight pill with icon + author + comment text (long text truncated with an ellipsis, full text in the tooltip and accessible name), with no 3px alert bar or literal `%%` decorations, distinct from NOTE and WARNING alerts in light and dark themes; presentation/print still hide them.

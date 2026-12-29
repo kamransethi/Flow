@@ -7,6 +7,7 @@ import {
   PageViewExtension,
   computePageViewLayout,
 } from "../../webview/features/pageView";
+import { pageViewPluginKey } from "../../webview/core/pageViewPlugin";
 import { featureRegistry } from "../../webview/core/featureRegistry";
 import {
   emitExtensionEvent,
@@ -60,17 +61,21 @@ afterEach(() => {
   document.body.innerHTML = "";
 });
 
-describe("page view frontmatter opt-in", () => {
-  it("reads page-view: true only", () => {
+describe("page view default-on switch", () => {
+  it("is on by default and only explicit false opts out", () => {
+    // Hand-test regression: README has no frontmatter and must open paginated.
+    expect(isPageViewYaml(null)).toBe(true);
+    expect(isPageViewYaml("")).toBe(true);
+    expect(isPageViewYaml("title: Example")).toBe(true);
+    expect(isPageViewEnabled({})).toBe(true);
+    expect(isPageViewEnabled(null)).toBe(true);
     expect(isPageViewYaml("page-view: true")).toBe(true);
     expect(isPageViewYaml("page-view: 'true'")).toBe(true);
+    expect(isPageViewEnabled({ "page-view": true })).toBe(true);
     expect(isPageViewYaml("page-view: false")).toBe(false);
     expect(isPageViewYaml("title: Example\npage-view: false")).toBe(false);
-    expect(isPageViewYaml(null)).toBe(false);
-    expect(isPageViewYaml("")).toBe(false);
-    expect(isPageViewEnabled({ "page-view": true })).toBe(true);
     expect(isPageViewEnabled({ "page-view": false })).toBe(false);
-    expect(isPageViewEnabled({})).toBe(false);
+    expect(isPageViewEnabled({ "page-view": "false" })).toBe(false);
   });
 });
 
@@ -121,24 +126,81 @@ describe("computePageViewLayout", () => {
     expect(layout.pageCount).toBe(1);
     expect(layout.nodeKind).toEqual(["content", "leading-divider", "content"]);
   });
+
+  it("auto-paginates a long divider-free document by weight", () => {
+    const heavy = { isHr: false, weight: 20 };
+    const layout = computePageViewLayout([heavy, heavy, heavy, heavy, heavy]);
+    // 20+20 fits the 52 budget; the third block starts page 2, etc.
+    expect(layout.pageCount).toBe(3);
+    expect(layout.nodePage).toEqual([0, 0, 1, 1, 2]);
+    expect(layout.pageFirstNode).toEqual([0, 2, 4]);
+    expect(layout.pageLastNode).toEqual([1, 3, 4]);
+  });
+
+  it("a heading near the bottom starts the next page instead of orphaning", () => {
+    const layout = computePageViewLayout([
+      { isHr: false, weight: 40 },
+      { isHr: false, weight: 4, isHeading: true },
+      { isHr: false, weight: 10 },
+    ]);
+    expect(layout.pageCount).toBe(2);
+    expect(layout.nodePage).toEqual([0, 1, 1]);
+  });
+
+  it("authored dividers still force a break and reset the budget", () => {
+    const heavy = { isHr: false, weight: 40 };
+    const layout = computePageViewLayout([heavy, hr, heavy, heavy]);
+    expect(layout.pageCount).toBe(3);
+    expect(layout.nodePage).toEqual([0, 1, 1, 2]);
+  });
+
+  it("one oversized block stays on its own tall page", () => {
+    const layout = computePageViewLayout([{ isHr: false, weight: 200 }, p]);
+    expect(layout.pageCount).toBe(2);
+    expect(layout.nodePage).toEqual([0, 1]);
+  });
 });
 
 describe("page view feature", () => {
-  it("stacks pages with labels and dividers only when opted in", () => {
+  it("stacks pages with labels and dividers by default; explicit false opts out", () => {
     initEditor("<p>one</p><hr><p>two</p><hr><p>three</p>");
-    expect(document.body.classList.contains("page-view-active")).toBe(false);
-    expect(labels()).toEqual([]);
-
-    emitExtensionEvent("frontmatterChanged", { yaml: "page-view: true" });
+    // No frontmatter at all (the README case): paginated on open.
     expect(document.body.classList.contains("page-view-active")).toBe(true);
     expect(labels()).toEqual(["Page 1", "Page 2", "Page 3"]);
     expect(document.querySelectorAll(".page-view-divider")).toHaveLength(2);
     expect(document.querySelectorAll(".page-view-page-start")).toHaveLength(3);
     expect(document.querySelectorAll(".page-view-empty-page")).toHaveLength(0);
 
-    emitExtensionEvent("frontmatterChanged", { yaml: null });
+    emitExtensionEvent("frontmatterChanged", { yaml: "page-view: false" });
     expect(document.body.classList.contains("page-view-active")).toBe(false);
     expect(labels()).toEqual([]);
+
+    emitExtensionEvent("frontmatterChanged", { yaml: null });
+    expect(document.body.classList.contains("page-view-active")).toBe(true);
+    expect(labels()).toEqual(["Page 1", "Page 2", "Page 3"]);
+  });
+
+  it("reasserts decorations after the plugin state is reset (history restore)", () => {
+    initEditor("<p>one</p><hr><p>two</p>");
+    expect(labels()).toEqual(["Page 1", "Page 2"]);
+    // Simulate EditorState replacement resetting the plugin to inactive:
+    // the transaction listener reasserts page view immediately.
+    editor.view.dispatch(
+      editor.state.tr.setMeta(pageViewPluginKey, { active: false }),
+    );
+    expect(labels()).toEqual(["Page 1", "Page 2"]);
+    expect(document.body.classList.contains("page-view-active")).toBe(true);
+  });
+
+  it("auto-paginates a long divider-free document in the editor", () => {
+    const para = `<p>${"word ".repeat(120)}</p>`;
+    initEditor(para.repeat(12));
+    expect(document.body.classList.contains("page-view-active")).toBe(true);
+    expect(labels().length).toBeGreaterThan(1);
+    expect(labels()[0]).toBe("Page 1");
+    expect(document.querySelectorAll(".page-view-page-start")).toHaveLength(
+      labels().length,
+    );
   });
 
   it("shows an empty page for consecutive dividers and hides a leading divider", () => {
@@ -174,18 +236,18 @@ describe("page view feature", () => {
     expect(document.body.classList.contains("page-view-active")).toBe(true);
   });
 
-  it("toggle on changes only the page-view key and toggle off restores the bytes", () => {
+  it("toggle off writes only page-view: false and toggle on restores the bytes", () => {
     const original =
       "---\ntitle: Example\n# keep this comment\ntags: [a, b]\n---\n\nBody line\n";
-    const on = editFrontmatterField(original, "page-view", true);
-    expect(on.ok).toBe(true);
-    if (!on.ok) return;
-    expect(on.content).toBe(
-      "---\ntitle: Example\n# keep this comment\ntags: [a, b]\npage-view: true\n---\n\nBody line\n",
-    );
-    const off = deleteFrontmatterField(on.content, "page-view");
+    const off = editFrontmatterField(original, "page-view", false);
     expect(off.ok).toBe(true);
-    if (off.ok) expect(off.content).toBe(original);
+    if (!off.ok) return;
+    expect(off.content).toBe(
+      "---\ntitle: Example\n# keep this comment\ntags: [a, b]\npage-view: false\n---\n\nBody line\n",
+    );
+    const on = deleteFrontmatterField(off.content, "page-view");
+    expect(on.ok).toBe(true);
+    if (on.ok) expect(on.content).toBe(original);
   });
 
   it("can combine with focus mode", () => {
@@ -205,35 +267,37 @@ describe("page view feature", () => {
       applyFrontmatterPropertyChange(service, change),
     );
     try {
-      expect(document.body.classList.contains("page-view-active")).toBe(false);
-      runEditorCommand("view.pageView", editor);
-      expect(service.getParsed()).toMatchObject({
-        title: "Example",
-        "page-view": true,
-      });
+      // Default on with no page-view key in the file.
       expect(document.body.classList.contains("page-view-active")).toBe(true);
       expect(labels()).toEqual(["Page 1", "Page 2"]);
       runEditorCommand("view.pageView", editor);
-      expect(service.getParsed()).not.toHaveProperty("page-view");
+      expect(service.getParsed()).toMatchObject({
+        title: "Example",
+        "page-view": false,
+      });
       expect(document.body.classList.contains("page-view-active")).toBe(false);
       expect(labels()).toEqual([]);
+      runEditorCommand("view.pageView", editor);
+      expect(service.getParsed()).not.toHaveProperty("page-view");
+      expect(document.body.classList.contains("page-view-active")).toBe(true);
+      expect(labels()).toEqual(["Page 1", "Page 2"]);
     } finally {
       off();
     }
   });
 
-  it("toggle writes page-view: true and removes the key when turning off", () => {
+  it("toggle off writes page-view: false and toggle on removes the key", () => {
     initEditor("<p>one</p>");
     const changes: unknown[] = [];
     const off = onExtensionEvent("flowPropertyChange", (detail) =>
       changes.push(detail),
     );
     emitExtensionEvent("togglePageView");
-    emitExtensionEvent("frontmatterChanged", { yaml: "page-view: true" });
+    emitExtensionEvent("frontmatterChanged", { yaml: "page-view: false" });
     emitExtensionEvent("togglePageView");
     off();
     expect(changes).toEqual([
-      { key: "page-view", value: true },
+      { key: "page-view", value: false },
       { key: "page-view", remove: true },
     ]);
   });
