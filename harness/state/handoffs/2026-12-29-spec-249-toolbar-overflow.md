@@ -10,7 +10,10 @@ Implemented Wave 0+1 of spec 249 end to end on branch `spec-249-toolbar-overflow
 - `734c22a` test(playwright): geometry matrix, vendor verdicts and refreshed acceptance evidence
 - `f371473` docs(changelog): note measured panel header overflow and Office Fit cleanup
 - `a866135` fix(ui): compact essential overflow units before folding standard actions (spec 249 amendment)
-- final docs commit: amended ADR/spec/evidence, 12 long-path screenshots, this handoff and cost row
+- `465e55d` docs(spec-249): fold approved amendment, screenshots and RC rebuild note
+- `63c8b51` fix(ui): address spec 249 flow-review findings
+- `ae79b9c` docs(spec-249): record flow-review fixes, XLSX screenshots and refreshed acceptance
+- final docs commit: gate result, review/cost/handoff closeout
 
 ## Kamran-approved amendment (2026-12-29)
 
@@ -19,7 +22,8 @@ Implemented Wave 0+1 of spec 249 end to end on branch `spec-249-toolbar-overflow
 - Remaining Wave 2 and Wave 3 are explicitly listed in `specs/249-toolbar-overflow/spec.md` (graph floating bar + legend, selection toolbar, Flow Sheets toolbar, Skills/Settings header + rail, status bar prioritise/fold; ribbon `»`→`⋯` merge, floor degradation, focus preservation, exact width, zoom/UI-scale re-measure).
 - Evidence screenshots: 12 long-path PDF/DOCX/PPTX PNGs at 320/480/720/1280 under `specs/249-toolbar-overflow/evidence/screenshots/` (geometry-asserted first, then captured; all 12 visually inspected).
 - RC rebuild implication recorded: webview bundles changed, so RC `2026.12.2902` is superseded and a new RC VSIX must be rebuilt at the landed HEAD + clean-profile smoke before any launch decision. Launch held; nothing published.
-- Review-fix verification: focused Jest 6 suites / 63 tests passed; geometry matrix 18 passed; vendor 6 passed; `@screenshots` 1 passed (16 PNGs); `cli-diagram-panel.spec.ts` 4 passed; `lint:all` passed all 22 checks; full `npm run gate` result recorded below after rerun.
+- Review-fix verification: focused Jest 6 suites / 63 tests passed; geometry matrix 18 passed; vendor 6 passed; `@screenshots` 1 passed (16 PNGs); `cli-diagram-panel.spec.ts` 4 passed; `lint:all` passed all 22 checks.
+- Flow-review full `xvfb-run -a npm run gate` passed on clean `ae79b9c` after queue wait (stamped): build:debug 6.6s; lint:all 34.4s (all 22 checks); test 55.3s (886 suites, 9682 passed, 36 skipped, 3 todo); Playwright smoke 171.8s (208 passed, 1 skipped); E2E smoke 204.7s (13 passed); visual 19.8s (6 passed, 39 skipped). First attempt timed out after ~10 min waiting behind another lane; rerun completed.
 
 ## What shipped
 
@@ -36,7 +40,7 @@ Fresh reviewer `ses_d3d341c30ffe7GH6jk4X5IDSTM` reviewed `origin/develop...465e5
 
 ## Local gate
 
-`xvfb-run -a npm run gate` passed on clean `f371473`: build:debug 7.1s; lint:all 45.0s (all checks, acceptance 16/63); test 70.0s (886 suites, 9674 passed, 36 skipped, 3 todo); Playwright smoke 213.1s (208 passed, 1 skipped); E2E smoke 219.4s (13 passed); visual 21.3s (6 passed, 39 skipped). Gate stamped `f371473`; the final commit adds only docs/evidence/handoff, so Pepper's full gate on the merged tree is the final stamp.
+Pre-amendment `xvfb-run -a npm run gate` passed on clean `f371473`: build:debug 7.1s; lint:all 45.0s (all checks, acceptance 16/63); test 70.0s (886 suites, 9674 passed, 36 skipped, 3 todo); Playwright smoke 213.1s (208 passed, 1 skipped); E2E smoke 219.4s (13 passed); visual 21.3s (6 passed, 39 skipped). After flow-review fixes, full `xvfb-run -a npm run gate` passed on clean `ae79b9c`: build:debug 6.6s; lint:all 34.4s; test 55.3s (886 suites, 9682 passed, 36 skipped, 3 todo); Playwright smoke 171.8s (208 passed, 1 skipped); E2E smoke 204.7s (13 passed); visual 19.8s (6 passed, 39 skipped). Gate stamped `ae79b9c`; the final docs commit adds only review/evidence/handoff closeout, so Pepper's full gate on the merged tree is the final stamp.
 
 ## Next for Pepper
 

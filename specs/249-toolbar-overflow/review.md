@@ -34,7 +34,7 @@ No Critical findings; no security or data-loss defects were found.
 
 ## Gate
 
-Full `xvfb-run -a npm run gate` was rerun on the findings-fixed committed tree; exact results recorded in `evidence.md` and the handoff fragment. Final docs-only commit records the gate output; code is unchanged after that stamp.
+Full `xvfb-run -a npm run gate` was rerun on the findings-fixed clean tree `ae79b9c` (after queue wait) and **passed**, stamping that HEAD: `build:debug` 6.6s; `lint:all` 34.4s (all 22 checks); `test` 55.3s (**886 suites, 9682 passed**, 36 skipped, 3 todo); `test:playwright:smoke` 171.8s (**208 passed**, 1 skipped); `test:e2e:smoke` 204.7s (**13 passed**); `test:visual` 19.8s (**6 passed**, 39 skipped). The final docs-only commit records these results; no production code changed after the stamp.
 
 ## Residual risk
 
