@@ -2,7 +2,7 @@
   "version": 2,
   "checklist": "specs/204-theme-contrast/acceptance/theme-contrast.md",
   "spec": "specs/204-theme-contrast/spec.md",
-  "verifiedAt": "2026-12-29T16:45:13.726Z",
+  "verifiedAt": "2026-12-29T17:30:51.749Z",
   "items": {
     "theme-controls — Theme control contrast": {
       "check": "npx playwright test src/__tests__/playwright/themes.spec.ts",

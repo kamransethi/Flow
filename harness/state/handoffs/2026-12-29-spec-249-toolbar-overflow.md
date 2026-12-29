@@ -19,7 +19,7 @@ Implemented Wave 0+1 of spec 249 end to end on branch `spec-249-toolbar-overflow
 - Remaining Wave 2 and Wave 3 are explicitly listed in `specs/249-toolbar-overflow/spec.md` (graph floating bar + legend, selection toolbar, Flow Sheets toolbar, Skills/Settings header + rail, status bar prioritise/fold; ribbon `»`→`⋯` merge, floor degradation, focus preservation, exact width, zoom/UI-scale re-measure).
 - Evidence screenshots: 12 long-path PDF/DOCX/PPTX PNGs at 320/480/720/1280 under `specs/249-toolbar-overflow/evidence/screenshots/` (geometry-asserted first, then captured; all 12 visually inspected).
 - RC rebuild implication recorded: webview bundles changed, so RC `2026.12.2902` is superseded and a new RC VSIX must be rebuilt at the landed HEAD + clean-profile smoke before any launch decision. Launch held; nothing published.
-- Amendment verification: focused Jest 5 suites / 41 tests passed; geometry matrix 15 passed; vendor 6 passed; `npm run lint:all` passed all 22 checks. Previous local full gate passed on `f371473` before the amendment; Pepper runs flow-review + full gate on the merged tree.
+- Review-fix verification: focused Jest 6 suites / 63 tests passed; geometry matrix 18 passed; vendor 6 passed; `@screenshots` 1 passed (16 PNGs); `cli-diagram-panel.spec.ts` 4 passed; `lint:all` passed all 22 checks; full `npm run gate` result recorded below after rerun.
 
 ## What shipped
 
@@ -29,6 +29,10 @@ Implemented Wave 0+1 of spec 249 end to end on branch `spec-249-toolbar-overflow
 - Wave 1 surfaces converted: PDF, DOCX, PPTX, XLSX Flow header, HTML outline, graph header, diagram viewer, CLI-diagram viewer, BPMN/DMN/Form modeler headers, Excalidraw Flow header, OFK Flow header. Flow Sheets remains Wave 2 (architecture allowlist) and ribbon `»`→`⋯` remains Wave 3.
 - Tests: focused planner/title/DOM/architecture tests (41 passed after amendment), architecture guard for declared items + banned surface header breakpoints, Playwright geometry matrix at 320/480/600/720/900/1024/1280 with long neutral titles (15 passed, smoke subset tagged `@smoke`), vendor verdicts at 480px (6 passed) and refreshed acceptance screenshots/evidence for all surfaces whose production files changed.
 - Vendor verdicts recorded in `specs/249-toolbar-overflow/evidence.md`: IronCalc toolbar clips right controls at 480px with no fold; Excalidraw switches to compact mobile toolbar with no page overflow; bpmn-js/dmn-js/form-js palettes fit 480px (bpmn secondary align/arrange toolbar wraps 61px, recorded exception); OFK preview/canvas scales and picker fits.
+
+## Flow-review fixes (commit `63c8b51`)
+
+Fresh reviewer `ses_d3d341c30ffe7GH6jk4X5IDSTM` reviewed `origin/develop...465e55d`: no Critical; 3 High + 5 Medium fixed with tests (see `specs/249-toolbar-overflow/review.md`): (1) hide empty item slots after folding and model/check no empty slots + 300px threshold; (2) move shared compact-input width to `@layer features` so HTML/graph compact widths (92px/120px) win, with a Playwright compact-width test; (3) trigger visibility counts only menu-capable actions, file-only headers hide it and a visible trigger always opens a non-empty menu; (4) essential inputs (page/search/filter) are `neverFold` and stay focusable at 240px; (5) CLI toggle preserves `.ui-button-label`; (6) restored Diagram viewer `Fit to window` and refreshed 215 acceptance; (7) full gate rerun on findings-fixed tree; (8) geometry reachability/empty-slot/narrow tests strengthened. Low 9/12 fixed, Low 10/11 deferred with rationale in `review.md`. XLSX long-title screenshots at 320/480/720/1280 added under `specs/249-toolbar-overflow/evidence/screenshots/` (16 PNGs total; APPSERV Xvfb/Playwright harness validated; Mac/SHITBOX visual later).
 
 ## Local gate
 

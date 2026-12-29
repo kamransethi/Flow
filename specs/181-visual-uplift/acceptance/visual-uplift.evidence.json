@@ -2,7 +2,7 @@
   "version": 2,
   "checklist": "specs/181-visual-uplift/acceptance/visual-uplift.md",
   "spec": "specs/181-visual-uplift/spec.md",
-  "verifiedAt": "2026-12-29T16:34:51.683Z",
+  "verifiedAt": "2026-12-29T17:33:27.764Z",
   "items": {
     "markdown — Markdown editor": {
       "check": "npx playwright test src/__tests__/playwright/editor-meta.spec.ts",
@@ -29,12 +29,12 @@
     "word — Word document viewer": {
       "check": "npx playwright test src/__tests__/playwright/office-panel.spec.ts",
       "screenshot": "specs/181-visual-uplift/acceptance/visual-uplift/word-viewer.png",
-      "sha256": "bd1b1c6065dde00ff1d4f006b40bfc5c72afca3b716fc02b43caedcc6abb1b6f",
+      "sha256": "312bb12f34e271f5374ae3b326aeb9b9b1a13d650f763b23d346934de31c4cfc",
       "change": "Shared PanelShell header (doc mark, derived title + filename), Page/Find primary slot, zoom/fit slots, shared find bar and statusbar (page, zoom, find, theme) for the Word viewer; no duplicated ribbon or read-only/search chrome",
       "surface": "src/webview/office-panel/officeViewerApp.ts`, `src/webview/office-panel/officeChrome.ts`, `src/webview/office-panel/office-panel.css`, `src/webview/core/panelFindBar.ts`, `src/webview/core/panelZoom.ts",
       "surfaceHashes": {
         "src/webview/office-panel/officeViewerApp.ts": "e673979a881c5b95fa25b4b70513e7068e2c58adf6f5f264b72230c4177473e6",
-        "src/webview/office-panel/officeChrome.ts": "69b03e03607011e6bf26b3849ea58953fd7dd989f7bebf6875b8aa5b5f53ccfc",
+        "src/webview/office-panel/officeChrome.ts": "2bd5648297f8901cdd1f41a8e62dae923f5013cdff8fa6e0578d7a6610d3f819",
         "src/webview/office-panel/office-panel.css": "53bd11decbef03a2fec8c0d6c3278e41fddc1b762cb1d20024298b938c9fa734",
         "src/webview/core/panelFindBar.ts": "571245b511cf60f86b1d2cbe7c61eb7dd03e79d0def6667309895e61a76492c0",
         "src/webview/core/panelZoom.ts": "d26d415a6fc156321b9b25d6ea4d3caf369d37044736e65816011a4718229a16"
@@ -55,7 +55,7 @@
       "surface": "src/webview/office-panel/officeViewerApp.ts`, `src/webview/office-panel/officeChrome.ts`, `src/webview/office-panel/officePresentation.ts`, `src/webview/office-panel/office-panel.css`, `src/webview/office-panel/office-presentation.css`, `src/webview/core/panelFindBar.ts`, `src/webview/core/panelZoom.ts",
       "surfaceHashes": {
         "src/webview/office-panel/officeViewerApp.ts": "e673979a881c5b95fa25b4b70513e7068e2c58adf6f5f264b72230c4177473e6",
-        "src/webview/office-panel/officeChrome.ts": "69b03e03607011e6bf26b3849ea58953fd7dd989f7bebf6875b8aa5b5f53ccfc",
+        "src/webview/office-panel/officeChrome.ts": "2bd5648297f8901cdd1f41a8e62dae923f5013cdff8fa6e0578d7a6610d3f819",
         "src/webview/office-panel/officePresentation.ts": "a0e7f013fb5138b02e575323562d4ccfc7bc19a09e13c1d99c37be3f0181f036",
         "src/webview/office-panel/office-panel.css": "53bd11decbef03a2fec8c0d6c3278e41fddc1b762cb1d20024298b938c9fa734",
         "src/webview/office-panel/office-presentation.css": "0b00f57375c83616167bbdc0eb8eb0e7727bc576d6a1842450e024c0e16984dc",
