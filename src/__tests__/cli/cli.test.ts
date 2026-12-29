@@ -337,6 +337,7 @@ describe("flow CLI", () => {
     const { ws, storageRoot } = makeFixture();
     await run(["index-vault"], ws, storageRoot);
     const before = snapshot(ws);
+    const storageBefore = snapshot(storageRoot);
     const writes: Array<[string[], Record<string, unknown>]> = [
       [
         [
@@ -421,6 +422,7 @@ describe("flow CLI", () => {
       expect(res.body).toMatchObject(expected);
       expect(res.body).toHaveProperty("preview");
       expect(snapshot(ws)).toEqual(before);
+      expect(snapshot(storageRoot)).toEqual(storageBefore);
     }
   });
 
@@ -432,7 +434,7 @@ describe("flow CLI", () => {
     expect(
       (
         await run(
-          ["add-tag", "--file", "onboarding.md", "--tag", "starter"],
+          ["add-tag", "--file", "onboarding", "--tag", "starter"],
           ws,
           storageRoot,
         )

@@ -149,6 +149,14 @@ describe("CLI and MCP commands", () => {
         env: { ELECTRON_RUN_AS_NODE: "1" },
       });
       inspectCliMock.mockResolvedValue({ installed: false } as never);
+      expect(await provider.provideMcpServerDefinitions()).toEqual([
+        expect.objectContaining({
+          args: ["/home/u/.flow/cli/flow.cjs", "mcp"],
+        }),
+      ]);
+      installCliMock.mockRejectedValueOnce(
+        new Error("no write access") as never,
+      );
       expect(await provider.provideMcpServerDefinitions()).toEqual([]);
     } finally {
       (

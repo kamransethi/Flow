@@ -5,7 +5,11 @@ import * as path from "path";
  * Spec 140 AC9, LM side: the graph queries added to the Language Model tools
  * return exactly what the core queries return for the same input.
  */
-import { getBlastRadius, getDoc, getNeighbourhood } from "../../../core/graph";
+import {
+  getBlastRadius,
+  getDocWithContent,
+  getNeighbourhood,
+} from "../../../core/graph";
 import {
   buildGraph,
   createToolFixture,
@@ -75,7 +79,15 @@ describe("flow_get_doc (LM)", () => {
       ...input,
       workspace: fx.ws,
     });
-    expect(json).toEqual(expected(getDoc, input));
+    expect(json).toEqual(
+      JSON.parse(
+        JSON.stringify(getDocWithContent(buildGraph(fx.ws), fx.ws, input)),
+      ),
+    );
+    expect(json).toMatchObject({
+      content: expect.stringContaining("See [[q3-plan]]"),
+      mtimeMs: expect.any(Number),
+    });
     expect(JSON.stringify(json)).toContain("team-sync.md");
   });
 });
@@ -137,14 +149,15 @@ describe("flow_vault_overview context and find_issues kinds (LM)", () => {
         expect.objectContaining({ path: "lonely.md" }),
       ]),
     });
-    fs.writeFileSync(
-      path.join(fx.ws, "broken-diagram.md"),
-      "# Diagram\n\n```mermaid\nflowchart LR\n  A --> \n```\n",
+    fs.appendFileSync(
+      path.join(fx.ws, "roadmap.md"),
+      "\n```mermaid\nthis is not a diagram\n```\n",
     );
     const diagrams = await invokeLm(tools, "flow_find_issues", {
       kind: "diagrams",
       workspace: fx.ws,
     });
     expect(diagrams.json).toMatchObject({ kind: "diagrams" });
+    expect((diagrams.json as { total: number }).total).toBeGreaterThan(0);
   });
 });

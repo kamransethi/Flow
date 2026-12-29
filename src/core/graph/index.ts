@@ -19,7 +19,7 @@ export {
   type LoadedGraph,
 } from "./load";
 export { findDocs } from "./queries/search";
-export { getDoc } from "./queries/metadata";
+export { getDoc, getDocWithContent } from "./queries/metadata";
 export { getVaultStats, listDocs } from "./queries/workspace";
 export {
   comparePropertyRecords,

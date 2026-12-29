@@ -266,7 +266,9 @@ describe("flow mcp adapter (canonical registry)", () => {
 
   it("previews every write with dry_run and applies with mtime guards", async () => {
     const { ws, storageRoot } = fixture();
+    await call("flow_vault_overview", {}, ws, storageRoot);
     const before = snapshot(ws);
+    const storageBefore = snapshot(storageRoot);
     const writes: Array<[string, Record<string, unknown>]> = [
       [
         "flow_fix_broken_link",
@@ -303,7 +305,18 @@ describe("flow mcp adapter (canonical registry)", () => {
       expect(preview.json).toMatchObject({ dryRun: true });
       expect(preview.json).toHaveProperty("preview");
       expect(snapshot(ws)).toEqual(before);
+      expect(snapshot(storageRoot)).toEqual(storageBefore);
     }
+    const bareTag = await call(
+      "flow_add_tag",
+      { file: "alpha", tag: "reviewed" },
+      ws,
+      storageRoot,
+    );
+    expect(bareTag.isError).toBeUndefined();
+    expect(fs.readFileSync(path.join(ws, "alpha.md"), "utf8")).toContain(
+      "reviewed",
+    );
 
     const created = await call(
       "flow_create_note",

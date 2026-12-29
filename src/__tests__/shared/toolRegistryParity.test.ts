@@ -384,6 +384,22 @@ describe("removed names and generated docs", () => {
     for (const name of DELETED_SOURCE) {
       expect(new RegExp(`\\b${name}\\b`).test(pkg)).toBe(false);
     }
+    for (const rel of [
+      "README.md",
+      "docs/site/04.ai/02.agent-tools-and-cli.md",
+      "docs/site/04.ai/03.cli.md",
+      "skills/flow-markdown/SKILL.md",
+      ".opencode/skills/flow-markdown/SKILL.md",
+    ]) {
+      const text = fs.readFileSync(path.join(ROOT, rel), "utf8");
+      for (const name of DELETED_SOURCE) {
+        expect({
+          file: rel,
+          name,
+          hit: new RegExp(`\\b${name}\\b`).test(text),
+        }).toEqual({ file: rel, name, hit: false });
+      }
+    }
   });
 
   it("keeps the generated docs region fresh and canonical", () => {

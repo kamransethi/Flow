@@ -164,10 +164,17 @@ function registerMcpProvider(context: vscode.ExtensionContext): void {
   context.subscriptions.push(
     lmApi.registerMcpServerDefinitionProvider(MCP_PROVIDER_ID, {
       provideMcpServerDefinitions: async () => {
-        const status = await inspectCli();
-        if (!status.installed) return [];
+        let cliPath: string | undefined;
+        try {
+          const status = await inspectCli();
+          if (status.installed) cliPath = status.cliPath;
+          else cliPath = (await installFor(context)).cliPath;
+        } catch {
+          return [];
+        }
+        if (!cliPath) return [];
         return [
-          new Stdio("Flow", process.execPath, [status.cliPath, "mcp"], {
+          new Stdio("Flow", process.execPath, [cliPath, "mcp"], {
             ELECTRON_RUN_AS_NODE: "1",
           }),
         ];

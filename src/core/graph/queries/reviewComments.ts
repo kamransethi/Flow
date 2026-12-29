@@ -109,6 +109,7 @@ export function queryReviewComments(
     }> = [];
     let totalComments = 0;
     for (const rel of Object.keys(graph.documents).sort()) {
+      if (!/\.(md|markdown)$/i.test(rel)) continue;
       const found = commentsForDoc(workspace, rel);
       if (!found) continue;
       files.push(found);

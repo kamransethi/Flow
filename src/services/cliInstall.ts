@@ -426,6 +426,11 @@ export async function installCli(
   if (marker !== options.version || installedHash !== sourceHash) {
     fs.copyFileSync(sourceCli, cliPath);
     fs.copyFileSync(sourceWasm, wasmPath);
+    fs.rmSync(path.join(cliDir, "side-bundles"), {
+      recursive: true,
+      force: true,
+    });
+    fs.rmSync(path.join(cliDir, "icons"), { recursive: true, force: true });
     for (const asset of cliAssetFiles(options.extensionPath)) {
       const target = path.join(cliDir, asset.rel);
       fs.mkdirSync(path.dirname(target), { recursive: true });

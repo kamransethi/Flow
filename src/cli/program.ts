@@ -10,7 +10,7 @@ import {
   findDocs,
   findIssues,
   getBlastRadius,
-  getDoc,
+  getDocWithContent,
   getLinkSuggestions,
   getNeighbourhood,
   getVaultStats,
@@ -20,7 +20,6 @@ import {
 import { getCliStorageRoot } from "../core/graph/storagePaths";
 import {
   linkNote,
-  resolveInsideWorkspace,
   resolveNoteDocumentPath,
   runWriteTool,
   type WriteToolOptions,
@@ -307,26 +306,6 @@ function isMissingResult(result: unknown): boolean {
   );
 }
 
-function attachDocContent(workspace: string, result: unknown): unknown {
-  if (typeof result !== "object" || result === null) return result;
-  const record = result as Record<string, unknown>;
-  if (record.found !== true) return result;
-  const doc = record.document as { path?: unknown } | undefined;
-  if (!doc || typeof doc.path !== "string") return result;
-  try {
-    const abs = resolveInsideWorkspace(workspace, doc.path, "doc");
-    const stat = fs.statSync(abs);
-    if (!stat.isFile()) return result;
-    return {
-      ...record,
-      content: fs.readFileSync(abs, "utf8"),
-      mtimeMs: stat.mtimeMs,
-    };
-  } catch {
-    return result;
-  }
-}
-
 interface DiagramRuntime {
   parser: MermaidParser;
   ofk: OfkEngine;
@@ -482,7 +461,7 @@ async function runCapability(
   }
   if (cap.stem === "get_doc") {
     const { graph, bodies } = load();
-    const result = attachDocContent(workspace, getDoc(graph, args, bodies));
+    const result = getDocWithContent(graph, workspace, args, bodies);
     printResult(parsed, io, result);
     return isMissingResult(result) ? 1 : 0;
   }

@@ -1,4 +1,6 @@
+import * as fs from "fs";
 import type { GraphSnapshot, SearchBodies } from "../types";
+import { resolveInsideWorkspace } from "../writeTools";
 import { getDocLinks } from "./links";
 import {
   AMBIGUOUS_DOC_MESSAGE,
@@ -57,4 +59,34 @@ export function getDoc(
     backlinks: unknown[];
   };
   return { ...meta, outgoing, backlinks };
+}
+
+/**
+ * `getDoc` plus the note's raw content and current `mtimeMs` (CLI and LM
+ * surface contract): used to read a body and to pass the mtime guard.
+ */
+export function getDocWithContent(
+  graph: GraphSnapshot,
+  workspace: string,
+  input: unknown,
+  bodies?: SearchBodies,
+): unknown {
+  const result = getDoc(graph, input, bodies);
+  if (typeof result !== "object" || result === null) return result;
+  const record = result as Record<string, unknown>;
+  if (record.found !== true) return result;
+  const doc = record.document as { path?: unknown } | undefined;
+  if (!doc || typeof doc.path !== "string") return result;
+  try {
+    const abs = resolveInsideWorkspace(workspace, doc.path, "doc");
+    const stat = fs.statSync(abs);
+    if (!stat.isFile()) return result;
+    return {
+      ...record,
+      content: fs.readFileSync(abs, "utf8"),
+      mtimeMs: stat.mtimeMs,
+    };
+  } catch {
+    return result;
+  }
 }

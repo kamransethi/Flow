@@ -44,7 +44,8 @@ const code = (text) => `\`${String(text).replace(/`/g, "\\`")}\``;
 
 function defaultText(prop) {
   if (prop.default === undefined) return "—";
-  if (Array.isArray(prop.default)) return prop.default.length ? code(JSON.stringify(prop.default)) : "none";
+  if (Array.isArray(prop.default))
+    return prop.default.length ? code(JSON.stringify(prop.default)) : "none";
   return code(JSON.stringify(prop.default));
 }
 
@@ -59,7 +60,9 @@ function renderToolRegistryRegion(registry) {
   const lines = [];
   lines.push("### Capability table");
   lines.push("");
-  lines.push("| Capability | CLI | MCP / LM tool | Writes? | One-line summary |");
+  lines.push(
+    "| Capability | CLI | MCP / LM tool | Writes? | One-line summary |",
+  );
   lines.push("| --- | --- | --- | --- | --- |");
   for (const cap of caps) {
     const cli = cap.cli
@@ -79,16 +82,15 @@ function renderToolRegistryRegion(registry) {
     } else {
       toolCell = `— (waivers ${waiverIndex.get(`${cap.stem}:mcp`)}, ${waiverIndex.get(`${cap.stem}:lm`)})`;
     }
-    const writes =
-      registry.isWriteCapability(cap)
-        ? "Yes (dry-run)"
-        : cap.stem === "index_vault"
-          ? "Cache only"
-          : cap.hints === "attach"
-            ? "Session only"
-            : cap.hints === null
-              ? "—"
-              : "No";
+    const writes = registry.isWriteCapability(cap)
+      ? "Yes (dry-run)"
+      : cap.stem === "index_vault"
+        ? "Cache only"
+        : cap.hints === "attach"
+          ? "Session only"
+          : cap.hints === null
+            ? "—"
+            : "No";
     lines.push(
       `| ${code(cap.stem)} | ${cli} | ${toolCell} | ${writes} | ${cell(cap.summary)} |`,
     );
@@ -118,7 +120,9 @@ function renderToolRegistryRegion(registry) {
       lines.push("| Input | Type | Required | Default | Description |");
       lines.push("| --- | --- | --- | --- | --- |");
       for (const [name, prop] of props) {
-        const required = (cap.inputSchema.required ?? []).includes(name) ? "Yes" : "No";
+        const required = (cap.inputSchema.required ?? []).includes(name)
+          ? "Yes"
+          : "No";
         const type = prop.enum
           ? `${prop.type} (${prop.enum.join(" / ")})`
           : prop.type;
@@ -127,11 +131,22 @@ function renderToolRegistryRegion(registry) {
         );
       }
     }
+    if (cap.cliOnlyFlags && cap.cliOnlyFlags.length > 0) {
+      lines.push("");
+      lines.push("**CLI-only input flags**");
+      lines.push("");
+      for (const flag of cap.cliOnlyFlags) {
+        lines.push(
+          `- ${code(`--${flag.name}${flag.kind === "value" ? " <path>" : ""}`)} — ${flag.description}`,
+        );
+      }
+    }
     lines.push("");
     lines.push("**Surface names**");
     lines.push("");
     const names = [];
-    if (cap.cli) names.push(`CLI: ${code(`flow ${registry.cliCommandOf(cap)}`)}`);
+    if (cap.cli)
+      names.push(`CLI: ${code(`flow ${registry.cliCommandOf(cap)}`)}`);
     if (cap.mcp) names.push(`MCP: ${code(registry.toolNameOf(cap.stem))}`);
     if (cap.lm) names.push(`LM: ${code(registry.toolNameOf(cap.stem))}`);
     lines.push(names.join(" · "));
@@ -179,9 +194,7 @@ function applyRegion(text, region) {
   const start = text.indexOf(START);
   const end = text.indexOf(END);
   if (start < 0 || end < 0 || end < start) {
-    throw new Error(
-      `${DOCS_FILE} must contain ${START} … ${END} markers`,
-    );
+    throw new Error(`${DOCS_FILE} must contain ${START} … ${END} markers`);
   }
   return `${text.slice(0, start + START.length)}\n${region}\n${text.slice(end)}`;
 }
@@ -211,9 +224,17 @@ function main(argv = process.argv.slice(2)) {
     return;
   }
   fs.writeFileSync(file, next);
-  console.log("Generated the tool registry section in 02.agent-tools-and-cli.md.");
+  console.log(
+    "Generated the tool registry section in 02.agent-tools-and-cli.md.",
+  );
 }
 
 if (require.main === module) main();
 
-module.exports = { applyRegion, loadRegistry, renderToolRegistryRegion, START, END };
+module.exports = {
+  applyRegion,
+  loadRegistry,
+  renderToolRegistryRegion,
+  START,
+  END,
+};

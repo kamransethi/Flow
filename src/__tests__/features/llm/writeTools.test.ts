@@ -178,6 +178,63 @@ describe("LM write tools: confirmation (spec 140 AC10)", () => {
   });
 });
 
+describe("LM bare-name resolution parity (spec 247)", () => {
+  let fx: ToolFixture;
+  beforeAll(() => {
+    fx = createToolFixture();
+    (
+      vscode.workspace as unknown as { workspaceFolders: unknown }
+    ).workspaceFolders = [{ uri: { fsPath: fx.ws }, name: "vault", index: 0 }];
+    tools = captureLmTools();
+  });
+  afterAll(() => fx.cleanup());
+
+  it("resolves unique bare file and template names like CLI/MCP", async () => {
+    await invokeLm(tools, "flow_add_tag", {
+      file: "roadmap",
+      tag: "bare",
+      workspace: fx.ws,
+    });
+    expect(fx.read("roadmap.md")).toContain("bare");
+    await invokeLm(tools, "flow_set_property", {
+      file: "roadmap",
+      key: "status",
+      value: "draft",
+      workspace: fx.ws,
+    });
+    expect(fx.read("roadmap.md")).toContain("status: draft");
+    const fixed = await invokeLm(tools, "flow_fix_broken_link", {
+      file: "roadmap",
+      target: "q3-plan",
+      replacement: "okrs",
+      workspace: fx.ws,
+    });
+    expect((fixed.json as { error?: string }).error).toBeUndefined();
+    expect(fx.read("roadmap.md")).not.toContain("[[q3-plan]]");
+    const mtime = fs.statSync(path.join(fx.ws, "okrs.md")).mtimeMs;
+    await invokeLm(tools, "flow_update_note", {
+      file: "okrs",
+      content: "# OKRs\n\nUpdated.\n",
+      expected_mtime: mtime,
+      workspace: fx.ws,
+    });
+    await invokeLm(tools, "flow_append_note", {
+      file: "okrs",
+      content: "\nAppended.\n",
+      workspace: fx.ws,
+    });
+    expect(fx.read("okrs.md")).toBe("# OKRs\n\nUpdated.\n\nAppended.\n");
+    const created = await invokeLm(tools, "flow_create_note", {
+      path: "from-bare-template.md",
+      template: "roadmap",
+      title: "Bare Template",
+      workspace: fx.ws,
+    });
+    expect((created.json as { error?: string }).error).toBeUndefined();
+    expect(fx.exists("from-bare-template.md")).toBe(true);
+  });
+});
+
 describe("LM new write tools (spec 247)", () => {
   let fx: ToolFixture;
   beforeAll(() => {

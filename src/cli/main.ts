@@ -15,7 +15,7 @@ if (argv[0] === "mcp") {
   const mcpArgs = parseMcpArgs(argv.slice(1));
   if (mcpArgs.error) {
     process.stderr.write(`Error: ${mcpArgs.error}\n`);
-    process.exitCode = 1;
+    process.exitCode = 2;
   } else if (mcpArgs.help) {
     finish(
       runCli(["help", "mcp"], {

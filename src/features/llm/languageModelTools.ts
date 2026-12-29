@@ -37,7 +37,7 @@ import {
   findDocs,
   findIssues,
   getBlastRadius,
-  getDoc,
+  getDocWithContent,
   getLinkSuggestions,
   getNeighbourhood,
   getVaultStats,
@@ -52,6 +52,7 @@ import {
 import {
   describeWriteTool,
   linkNote,
+  resolveNoteDocumentPath,
   resolveWriteWorkspace,
   runWriteTool,
 } from "../../core/graph/writeTools";
@@ -195,10 +196,31 @@ export function registerLanguageModelTools(
     async (input: Record<string, unknown>): Promise<string> => {
       const root = writeRoot(input);
       const dryRun = isDry(input);
+      const prepared = { ...input };
+      const graph = loadCacheForWorkspace(root).graph;
+      if (typeof prepared.file === "string") {
+        prepared.file = resolveNoteDocumentPath(
+          graph,
+          root,
+          prepared.file,
+          "file",
+        );
+      }
+      if (
+        name === "flow_create_note" &&
+        typeof prepared.template === "string"
+      ) {
+        prepared.template = resolveNoteDocumentPath(
+          graph,
+          root,
+          prepared.template,
+          "template",
+        );
+      }
       const result = runWriteTool(
         name,
         root,
-        input,
+        prepared,
         getExtensionConfig().linkGuardianIgnore,
         { dryRun },
       );
@@ -232,8 +254,14 @@ export function registerLanguageModelTools(
     async (input: Record<string, unknown>): Promise<string> => {
       const root = writeRoot(input);
       const dryRun = isDry(input);
+      const file = resolveNoteDocumentPath(
+        loadCacheForWorkspace(root).graph,
+        root,
+        input.file,
+        "file",
+      );
       const payload: Record<string, unknown> = {
-        file: input.file,
+        file,
         content: input.content,
       };
       if (input.expected_mtime !== undefined) {
@@ -333,7 +361,14 @@ export function registerLanguageModelTools(
 
     flow_get_doc: async (input) => {
       const { cache, input: args } = withWorkspace(input);
-      return formatResult(getDoc(cache.graph, args, cache.bodies));
+      return formatResult(
+        getDocWithContent(
+          cache.graph,
+          String(args.workspace),
+          args,
+          cache.bodies,
+        ),
+      );
     },
 
     flow_review_comments: async (input) => {
@@ -441,7 +476,7 @@ export function registerLanguageModelTools(
       if (isCliDiagramFormatId(kind)) {
         return formatResult({
           kind,
-          family: null,
+          family: typeof input.family === "string" ? input.family : null,
           text: CLI_SYNTAX_HELP[kind],
         });
       }

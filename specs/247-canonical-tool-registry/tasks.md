@@ -27,5 +27,5 @@
 
 ## Phase 4: Review, gate, docs build, evidence
 
-- [ ] T015 Run flow-review for the `src/shared/` change, record findings/resolutions in `review.md`, fix High/Medium findings (FR-015; AC-015)
+- [x] T015 Run flow-review for the `src/shared/` change, record findings/resolutions in `review.md`, fix High/Medium findings (FR-015; AC-015)
 - [ ] T016 Run full `npm run gate`, `npm run docs:build`, fill evidence log and mark spec Implemented (FR-015, FR-016; AC-015, AC-016)
