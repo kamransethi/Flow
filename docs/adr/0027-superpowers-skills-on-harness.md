@@ -25,7 +25,7 @@ Do not install the upstream plugin or add a second lifecycle.
   root-cause isolation before a fix. UI work keeps the mandatory mockup and
   acceptance flow. Changes to `src/shared/`, `harness/`, `.opencode/agents/`
   or security/trust boundaries (including `src/editor/webviewShell.ts`,
-  `src/services/uvRuntime.ts`, `src/services/diagramCli.ts`, CSP, auth,
+  `src/core/graph/uvRuntime.ts`, `src/core/graph/diagramCli.ts`, CSP, auth,
   credential and secret handling) route through `flow-review` after focused
   implementation checks and before the gate/finish. Review never replaces the
   gate. Unattended waves receive only the exact-HEAD completion-proof rule,

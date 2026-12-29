@@ -5,7 +5,6 @@
  * never touch non-Markdown files. vscode-free (lint:arch core-graph-boundary).
  */
 
-import * as crypto from "crypto";
 import * as fs from "fs";
 import * as path from "path";
 import {
@@ -14,6 +13,7 @@ import {
   type WriteToolOptions,
   type WriteToolResult,
 } from "./writeTools";
+import { writeAtomicReplace } from "./writeToolFs";
 
 export interface NoteContentResult extends WriteToolResult {
   changed: boolean;
@@ -57,41 +57,6 @@ function readNote(abs: string, rel: string): string {
   } catch {
     throw new WriteToolError(`${rel} does not exist or cannot be read.`);
   }
-}
-
-function writeAtomic(
-  abs: string,
-  content: string,
-  verify: () => void,
-  keepMode: boolean,
-): number {
-  let mode: number | undefined;
-  if (keepMode) {
-    try {
-      mode = fs.statSync(abs).mode & 0o777;
-    } catch {
-      mode = undefined;
-    }
-  }
-  const tmp = path.join(
-    path.dirname(abs),
-    `.${path.basename(abs)}.flow-${crypto.randomBytes(6).toString("hex")}.tmp`,
-  );
-  fs.writeFileSync(tmp, content, "utf8");
-  try {
-    if (mode !== undefined) fs.chmodSync(tmp, mode);
-    // Re-check the mtime guard as late as possible before the rename.
-    verify();
-    fs.renameSync(tmp, abs);
-  } catch (err) {
-    try {
-      fs.rmSync(tmp, { force: true });
-    } catch {
-      // best-effort cleanup
-    }
-    throw err;
-  }
-  return fs.statSync(abs).mtimeMs;
 }
 
 function checkMtime(
@@ -142,14 +107,10 @@ export function updateNoteContent(
       changed: true,
     };
   }
-  const nextMtime = writeAtomic(
-    abs,
-    content,
-    () => {
-      checkMtime(abs, rel, input);
-    },
-    true,
-  );
+  const nextMtime = writeAtomicReplace(abs, content, rel, () => {
+    // Re-check the mtime guard as late as possible before the rename.
+    checkMtime(abs, rel, input);
+  });
   return {
     file: rel,
     summary: `Updated ${rel}.`,
@@ -179,14 +140,10 @@ export function appendNoteContent(
       changed: true,
     };
   }
-  const mtimeMs = writeAtomic(
-    abs,
-    next,
-    () => {
-      checkMtime(abs, rel, input);
-    },
-    true,
-  );
+  const mtimeMs = writeAtomicReplace(abs, next, rel, () => {
+    // Re-check the mtime guard as late as possible before the rename.
+    checkMtime(abs, rel, input);
+  });
   return {
     file: rel,
     summary: `Appended to ${rel}.`,

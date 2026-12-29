@@ -1,4 +1,5 @@
 /** Workspace path safety and file IO shared by the flow write tools. */
+import * as crypto from "crypto";
 import * as fs from "fs";
 import * as path from "path";
 
@@ -150,29 +151,148 @@ export function isReadOnlyOnDisk(abs: string): boolean {
     return false;
   }
 }
+function removeFile(file: string): void {
+  try {
+    fs.rmSync(file, { force: true });
+  } catch {
+    // best-effort cleanup
+  }
+}
+
+function writeError(err: unknown, rel: string): WriteToolError {
+  if (err instanceof WriteToolError) return err;
+  const code = (err as NodeJS.ErrnoException).code;
+  if (code === "EEXIST")
+    return new WriteToolError(`${rel} already exists; it was not overwritten.`);
+  if (code === "EPERM" || code === "EACCES" || code === "EROFS")
+    return new WriteToolError(
+      `Cannot write ${rel}: it is read-only, locked or permission denied.`,
+    );
+  const detail = err instanceof Error ? err.message : String(err);
+  return new WriteToolError(`Could not write ${rel}: ${detail}`);
+}
+
+function writeTempFile(abs: string, content: string, rel: string): string {
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const tmp = path.join(
+      path.dirname(abs),
+      `.${path.basename(abs)}.flow-${crypto.randomBytes(6).toString("hex")}.tmp`,
+    );
+    try {
+      fs.writeFileSync(tmp, content, { encoding: "utf8", flag: "wx" });
+      return tmp;
+    } catch (err) {
+      const code = (err as NodeJS.ErrnoException).code;
+      if (code === "EEXIST" && attempt < 4) continue;
+      // A failed write can leave the freshly created temp file behind.
+      if (code !== "EEXIST") removeFile(tmp);
+      throw writeError(err, rel);
+    }
+  }
+  throw new WriteToolError(
+    `Could not write ${rel}: could not allocate a temporary file.`,
+  );
+}
+
+/**
+ * Replace a file through a same-directory temp file + rename, preserving its
+ * mode and running `verify` just before the rename. Returns the new mtimeMs.
+ */
+export function writeAtomicReplace(
+  abs: string,
+  content: string,
+  rel: string,
+  verify?: () => void,
+): number {
+  if (isReadOnlyOnDisk(abs))
+    throw new WriteToolError(
+      `Cannot write ${rel}: it is read-only, locked or permission denied.`,
+    );
+  let mode: number | undefined;
+  try {
+    mode = fs.statSync(abs).mode & 0o777;
+  } catch {
+    mode = undefined;
+  }
+  const tmp = writeTempFile(abs, content, rel);
+  try {
+    if (mode !== undefined) fs.chmodSync(tmp, mode);
+    verify?.();
+    fs.renameSync(tmp, abs);
+  } catch (err) {
+    removeFile(tmp);
+    throw writeError(err, rel);
+  }
+  return fs.statSync(abs).mtimeMs;
+}
+
+function writeExclusiveFallback(
+  abs: string,
+  content: string,
+  rel: string,
+): void {
+  let fd: number | undefined;
+  try {
+    fd = fs.openSync(abs, "wx");
+    fs.writeFileSync(fd, content, "utf8");
+    fs.closeSync(fd);
+    fd = undefined;
+  } catch (err) {
+    if (fd !== undefined) {
+      try {
+        fs.closeSync(fd);
+      } catch {
+        // ignore close failure while cleaning up
+      }
+      removeFile(abs);
+    }
+    throw writeError(err, rel);
+  }
+}
+
+export function writeAtomicCreate(
+  abs: string,
+  content: string,
+  rel: string,
+  linkFile: (existingPath: string, newPath: string) => void = fs.linkSync,
+): number {
+  if (isReadOnlyOnDisk(abs))
+    throw new WriteToolError(
+      `Cannot write ${rel}: it is read-only, locked or permission denied.`,
+    );
+  const tmp = writeTempFile(abs, content, rel);
+  try {
+    try {
+      // Hard-link the complete temp file into place: atomic publish and EEXIST
+      // if the target appeared after the caller's exists check.
+      linkFile(tmp, abs);
+    } catch (err) {
+      const code = (err as NodeJS.ErrnoException).code;
+      const noHardLinks =
+        code === "ENOSYS" ||
+        code === "ENOTSUP" ||
+        code === "EOPNOTSUPP" ||
+        code === "EXDEV" ||
+        code === "EPERM" ||
+        code === "EINVAL";
+      if (!noHardLinks) throw err;
+      // shortcut: filesystems without hard links use an exclusive fd write.
+      writeExclusiveFallback(abs, content, rel);
+    }
+  } catch (err) {
+    removeFile(tmp);
+    throw writeError(err, rel);
+  }
+  removeFile(tmp);
+  return fs.statSync(abs).mtimeMs;
+}
+
 export function writeNoteFile(
   abs: string,
   content: string,
   rel: string,
   flag?: "wx",
-): void {
-  if (isReadOnlyOnDisk(abs))
-    throw new WriteToolError(
-      `Cannot write ${rel}: it is read-only, locked or permission denied.`,
-    );
-  try {
-    fs.writeFileSync(abs, content, flag ? { flag } : {});
-  } catch (err) {
-    const code = (err as NodeJS.ErrnoException).code;
-    if (code === "EEXIST")
-      throw new WriteToolError(
-        `${rel} already exists; it was not overwritten.`,
-      );
-    if (code === "EPERM" || code === "EACCES" || code === "EROFS")
-      throw new WriteToolError(
-        `Cannot write ${rel}: it is read-only, locked or permission denied.`,
-      );
-    const detail = err instanceof Error ? err.message : String(err);
-    throw new WriteToolError(`Could not write ${rel}: ${detail}`);
-  }
+): number {
+  if (flag === "wx") return writeAtomicCreate(abs, content, rel);
+  return writeAtomicReplace(abs, content, rel);
 }

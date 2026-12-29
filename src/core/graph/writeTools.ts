@@ -430,6 +430,12 @@ export function createNoteFromTemplate(
   return { file: rel, summary: `Created ${rel}.` };
 }
 
+export interface CreateNoteResult extends WriteToolResult {
+  absolutePath: string;
+  changed: boolean;
+  mtimeMs?: number;
+}
+
 /**
  * Create a new Markdown note from content, a template, or both (template then
  * content appended); `type` drives the default frontmatter+H1 when neither is
@@ -440,7 +446,7 @@ export function createNote(
   input: Record<string, unknown>,
   _ignoreText = "",
   options: WriteToolOptions = {},
-): WriteToolResult {
+): CreateNoteResult {
   const raw = typeof input.path === "string" ? input.path.trim() : "";
   if (!raw) throw new WriteToolError("path must be a non-empty string.");
   if (raw === "." || raw === ".." || /[\\/]$/.test(raw)) {
@@ -492,11 +498,24 @@ export function createNote(
     throw new WriteToolError(`${rel} already exists; it was not overwritten.`);
   }
   if (options.dryRun) {
-    return dryRunResult(rel, `Would create ${rel}.`, content);
+    return {
+      file: rel,
+      absolutePath: abs,
+      summary: `Would create ${rel}.`,
+      dryRun: true,
+      preview: content,
+      changed: true,
+    };
   }
   fs.mkdirSync(path.dirname(abs), { recursive: true });
-  writeNoteFile(abs, content, rel, "wx");
-  return { file: rel, summary: `Created ${rel}.` };
+  const mtimeMs = writeNoteFile(abs, content, rel, "wx");
+  return {
+    file: rel,
+    absolutePath: abs,
+    summary: `Created ${rel}.`,
+    changed: true,
+    mtimeMs,
+  };
 }
 
 function insertRelatedLink(content: string, bullet: string): string {

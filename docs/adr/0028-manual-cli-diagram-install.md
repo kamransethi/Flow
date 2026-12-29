@@ -13,7 +13,7 @@ amends: ["0021", "0024"]
 Flow does not download, extract or install diagram CLIs. A missing CLI error card links to the format's vendor download page and offers **Check again**.
 
 - Registry rows keep only `install.docsUrl` under `src/shared/diagramFormats.json`; no artifact URLs, versions or checksums.
-- `src/services/diagramCli.ts` probes only commands on `PATH` (`src/services/toolProbe.ts`); no `<globalStorageUri>/tools` root.
+- The CLI seam `src/core/graph/diagramCli.ts` probes only commands on `PATH` (`src/core/graph/toolProbe.ts`; host wrappers in `src/services/` re-export both); no `<globalStorageUri>/tools` root.
 - Fence cards and the preview-first file editor share `src/webview/shared/cliDiagramInstall.ts`: **Open download page** posts `cliDiagramOpenDocs` (`src/editor/cliDiagramHost.ts` opens `docsUrl` externally) and **Check again** sends a recheck render that invalidates the probe cache.
 - No install message types, progress payloads, downloader or install state machine exist.
 

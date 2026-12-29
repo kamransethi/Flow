@@ -18,6 +18,7 @@ import {
   createToolFixture,
   type ToolFixture,
 } from "../../helpers/flowToolFixture";
+import { resolveGraphJsonPath } from "../../../core/graph/storagePaths";
 
 jest.mock("../../../core/logger", () => ({
   logInfo: jest.fn(),
@@ -232,6 +233,82 @@ describe("LM bare-name resolution parity (spec 247)", () => {
     });
     expect((created.json as { error?: string }).error).toBeUndefined();
     expect(fx.exists("from-bare-template.md")).toBe(true);
+  });
+});
+
+describe("LM write tools without graph.json (spec 247 regression)", () => {
+  let fx: ToolFixture;
+  beforeAll(() => {
+    tools = captureLmTools();
+  });
+  beforeEach(() => {
+    fx = createToolFixture(
+      {
+        "note.md": "# Note\n\n[[old]]\n",
+        "replacement.md": "# Replacement\n",
+      },
+      { writeGraph: false },
+    );
+    (
+      vscode.workspace as unknown as { workspaceFolders: unknown }
+    ).workspaceFolders = [{ uri: { fsPath: fx.ws }, name: "vault", index: 0 }];
+  });
+  afterEach(() => fx.cleanup());
+
+  it("runs explicit-path writes without loading graph.json", async () => {
+    expect(fs.existsSync(resolveGraphJsonPath(fx.ws))).toBe(false);
+    const tagged = await invokeLm(tools, "flow_add_tag", {
+      file: "note.md",
+      tag: "explicit",
+      workspace: fx.ws,
+    });
+    expect((tagged.json as { error?: string }).error).toBeUndefined();
+    expect(fx.read("note.md")).toContain("explicit");
+    const updated = await invokeLm(tools, "flow_update_note", {
+      file: "note.md",
+      content: "# Updated\n",
+      workspace: fx.ws,
+    });
+    expect((updated.json as { error?: string }).error).toBeUndefined();
+    expect(fx.read("note.md")).toBe("# Updated\n");
+    expect(fs.existsSync(resolveGraphJsonPath(fx.ws))).toBe(false);
+  });
+
+  it("runs dry-run previews without graph.json and writes nothing", async () => {
+    const before = fx.snapshot();
+    const fix = await invokeLm(tools, "flow_fix_broken_link", {
+      file: "note.md",
+      target: "old",
+      replacement: "replacement.md",
+      dry_run: true,
+      workspace: fx.ws,
+    });
+    expect(fix.json).toMatchObject({
+      dryRun: true,
+      preview: expect.any(String),
+    });
+    const created = await invokeLm(tools, "flow_create_note", {
+      path: "draft.md",
+      content: "# Draft\n",
+      dry_run: true,
+      workspace: fx.ws,
+    });
+    expect(created.json).toMatchObject({
+      dryRun: true,
+      absolutePath: path.join(fx.ws, "draft.md"),
+      changed: true,
+      preview: "# Draft\n",
+    });
+    const blankTemplate = await invokeLm(tools, "flow_create_note", {
+      path: "blank-template.md",
+      template: "   ",
+      workspace: fx.ws,
+    });
+    expect((blankTemplate.json as { error?: string }).error).toContain(
+      "template must be a non-empty string.",
+    );
+    expect(fx.snapshot()).toEqual(before);
+    expect(fs.existsSync(resolveGraphJsonPath(fx.ws))).toBe(false);
   });
 });
 

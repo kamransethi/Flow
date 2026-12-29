@@ -29,3 +29,4 @@
 
 - [x] T015 Run flow-review for the `src/shared/` change, record findings/resolutions in `review.md`, fix High/Medium findings (FR-015; AC-015)
 - [x] T016 Run full `npm run gate`, `npm run docs:build`, fill evidence log and mark spec Implemented (FR-015, FR-016; AC-015, AC-016)
+- [x] T017 Post-review finish fixes: truly-atomic write-tool IO (temp+rename replace, hard-link exclusive create with fallback, mode preserve, cleanup), `create_note` documented output fields, LM explicit-path/dry-run without `graph.json`, stale seam/registry references in guidance docs + review triggers, regenerated LM/docs outputs, focused tests, follow-up flow-review, full gate on final HEAD and finish-fixes report (FR-008, FR-009, FR-015, FR-016; AC-008, AC-009, AC-015, AC-016)

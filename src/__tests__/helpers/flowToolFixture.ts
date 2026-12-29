@@ -116,8 +116,14 @@ function walk(dir: string, base: string, out: Record<string, string>): void {
   }
 }
 
+export interface ToolFixtureOptions {
+  /** Write graph.json/search.json (default true); false simulates an unindexed workspace. */
+  writeGraph?: boolean;
+}
+
 export function createToolFixture(
   notes: Record<string, string> = NOTES,
+  options: ToolFixtureOptions = {},
 ): ToolFixture {
   const root = fs.realpathSync(
     fs.mkdtempSync(path.join(os.tmpdir(), "flow-tools-")),
@@ -134,16 +140,18 @@ export function createToolFixture(
   const previous = process.env.FLOW_STORAGE_ROOT_OVERRIDE;
   process.env.FLOW_STORAGE_ROOT_OVERRIDE = storageRoot;
   fs.mkdirSync(getWorkspaceStorageDir(ws), { recursive: true });
-  fs.writeFileSync(resolveGraphJsonPath(ws), JSON.stringify(buildGraph(ws)));
-  fs.writeFileSync(
-    resolveSearchJsonPath(ws),
-    JSON.stringify({
-      version: 3,
-      documents: Object.fromEntries(
-        Object.entries(notes).map(([k, v]) => [k, { body: v }]),
-      ),
-    }),
-  );
+  if (options.writeGraph !== false) {
+    fs.writeFileSync(resolveGraphJsonPath(ws), JSON.stringify(buildGraph(ws)));
+    fs.writeFileSync(
+      resolveSearchJsonPath(ws),
+      JSON.stringify({
+        version: 3,
+        documents: Object.fromEntries(
+          Object.entries(notes).map(([k, v]) => [k, { body: v }]),
+        ),
+      }),
+    );
+  }
   return {
     ws,
     storageRoot,

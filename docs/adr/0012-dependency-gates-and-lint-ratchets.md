@@ -32,7 +32,7 @@ date: "2026-10-16"
 | Rule | Checked by | Baseline key |
 |---|---|---|
 | ProseMirror only via `@tiptap/pm/*` | ESLint `no-restricted-imports` | none (clean) |
-| `child_process` only in `src/services/uvRuntime.ts` | ESLint `no-restricted-imports` | `eslint:child-process` (files) |
+| `child_process` only in `src/core/graph/uvRuntime.ts` and `src/core/graph/toolProbe.ts` (plus baselined older files) | ESLint `no-restricted-imports` | `eslint:child-process` (files) |
 | No explicit `any` in production code | ESLint `@typescript-eslint/no-explicit-any` | `eslint:no-explicit-any` (counts) |
 | Production files at most 800 lines, blank lines and comments counted | ESLint `max-lines` | `eslint:max-lines` (today's line count is the file's ceiling) |
 | No `console.*` in `src/webview/**` | ESLint `no-console` | `eslint:no-console` (counts) |

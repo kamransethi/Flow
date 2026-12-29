@@ -23,10 +23,10 @@ const PROSEMIRROR_BAN = {
     group: ['prosemirror-*'],
     message: 'Import ProseMirror through @tiptap/pm/* (e.g. @tiptap/pm/tables), never prosemirror-* directly.'
 };
-/** Subprocesses go through runProcess in src/services/uvRuntime.ts. */
+/** Subprocesses go through runProcess in src/core/graph/uvRuntime.ts. */
 const CHILD_PROCESS_BAN = ['child_process', 'node:child_process'].map((name) => ({
     name,
-    message: 'Run subprocesses through runProcess (src/services/uvRuntime.ts), not child_process.'
+    message: 'Run subprocesses through runProcess (src/core/graph/uvRuntime.ts; host wrapper src/services/uvRuntime.ts), not child_process.'
 }));
 
 const restrictedImports = (withChildProcess) => [

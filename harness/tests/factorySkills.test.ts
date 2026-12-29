@@ -117,8 +117,8 @@ describe("factory skill contracts", () => {
       "harness/",
       ".opencode/agents/",
       "src/editor/webviewShell.ts",
-      "src/services/uvRuntime.ts",
-      "src/services/diagramCli.ts",
+      "src/core/graph/uvRuntime.ts",
+      "src/core/graph/diagramCli.ts",
     ]) {
       expect(review).toContain(trigger);
     }

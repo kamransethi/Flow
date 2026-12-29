@@ -56,6 +56,7 @@ import {
   resolveWriteWorkspace,
   runWriteTool,
 } from "../../core/graph/writeTools";
+import { NOTE_EXTENSIONS, WriteToolError } from "../../core/graph/writeToolFs";
 import {
   appendNoteContent,
   updateNoteContent,
@@ -185,6 +186,26 @@ export function registerLanguageModelTools(
     );
   const isDry = (input: Record<string, unknown>) => input.dry_run === true;
 
+  // Explicit .md/.markdown paths need no graph; only bare names/templates do.
+  const resolveWriteNoteArg = (
+    root: string,
+    value: unknown,
+    name: string,
+  ): unknown => {
+    if (typeof value !== "string") return value;
+    const raw = value.trim();
+    if (raw === "") {
+      throw new WriteToolError(`${name} must be a non-empty string.`);
+    }
+    if (NOTE_EXTENSIONS.has(path.extname(raw).toLowerCase())) return raw;
+    return resolveNoteDocumentPath(
+      loadCacheForWorkspace(root).graph,
+      root,
+      raw,
+      name,
+    );
+  };
+
   const writeHandler =
     (
       name:
@@ -197,21 +218,14 @@ export function registerLanguageModelTools(
       const root = writeRoot(input);
       const dryRun = isDry(input);
       const prepared = { ...input };
-      const graph = loadCacheForWorkspace(root).graph;
       if (typeof prepared.file === "string") {
-        prepared.file = resolveNoteDocumentPath(
-          graph,
-          root,
-          prepared.file,
-          "file",
-        );
+        prepared.file = resolveWriteNoteArg(root, prepared.file, "file");
       }
       if (
         name === "flow_create_note" &&
         typeof prepared.template === "string"
       ) {
-        prepared.template = resolveNoteDocumentPath(
-          graph,
+        prepared.template = resolveWriteNoteArg(
           root,
           prepared.template,
           "template",
@@ -254,12 +268,7 @@ export function registerLanguageModelTools(
     async (input: Record<string, unknown>): Promise<string> => {
       const root = writeRoot(input);
       const dryRun = isDry(input);
-      const file = resolveNoteDocumentPath(
-        loadCacheForWorkspace(root).graph,
-        root,
-        input.file,
-        "file",
-      );
+      const file = resolveWriteNoteArg(root, input.file, "file");
       const payload: Record<string, unknown> = {
         file,
         content: input.content,

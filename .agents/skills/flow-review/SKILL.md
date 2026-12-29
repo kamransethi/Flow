@@ -13,8 +13,8 @@ failing gate is never fixed by review prose.
 
 - **Mandatory:** changed files under `src/shared/`; `harness/`;
   `.opencode/agents/`; security and trust boundaries including
-  `src/editor/webviewShell.ts`, `src/services/uvRuntime.ts`,
-  `src/services/diagramCli.ts`, CSP, auth, credential and secret handling, and
+  `src/editor/webviewShell.ts`, `src/core/graph/uvRuntime.ts`,
+  `src/core/graph/diagramCli.ts`, CSP, auth, credential and secret handling, and
   equivalent newly discovered boundaries.
 - **Optional:** the owner requests it, or the implementer identifies unusual
   risk elsewhere.
