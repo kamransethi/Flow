@@ -1,6 +1,6 @@
 ---
 title: "Flow Releases and VSIX Downloads"
-description: "Download Flow releases, the latest .vsix, installation guide and update notes for the Flow Markdown editor for VS Code."
+description: "Download Flow Studio releases, the latest .vsix, installation guide and update notes for the Flow Studio visual Markdown editor for VS Code."
 ---
 
 # Flow releases and downloads

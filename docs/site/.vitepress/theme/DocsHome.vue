@@ -64,7 +64,7 @@ const categories = [
     <section class="dh-hero">
       <div class="dh-hero-in">
         <p class="dh-badge">Documentation</p>
-        <h1>Flow Markdown editor documentation</h1>
+        <h1>Flow Studio documentation</h1>
         <p class="dh-lede">
           Install the extension, learn the visual editor, diagrams, Office files and agent tools, and
           check the settings and shortcuts reference.
