@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "description": "Kamran hand-test escapes, classified and linked to the regression test that now catches them (harness/docs/WORKFLOW.md § Validation feedback loop).",
+  "defects": [
+    {
+      "id": "2026-12-29-review-comments",
+      "date": "2026-12-29",
+      "spec": "specs/250-comments-slash-validation/spec.md",
+      "fixLane": "comments-slash-author-ux",
+      "summary": "Typing /comme -> Add review comment leaked the slash text, asked for the author again, and rendered the comment like an alert.",
+      "classification": "seam-untested",
+      "status": "covered",
+      "regressionTests": [
+        "src/__tests__/core/slashCommandContract.test.ts",
+        "src/__tests__/webview/features/reviewComments.test.ts",
+        "src/__tests__/playwright/review-comments.spec.ts"
+      ]
+    },
+    {
+      "id": "2026-12-29-flow-home-flag",
+      "date": "2026-12-29",
+      "spec": "specs/246-left-panel-one-panel/spec.md",
+      "fixLane": "left-panel-hand-test-docs",
+      "summary": "Spec 246 acceptance passed with flow.home.enabled on, but the panel ships default-off and was invisible in hand-test.",
+      "classification": "default-state",
+      "status": "test-pending",
+      "regressionTests": [],
+      "pendingReason": "The default-state flag-drop docs and regression check live in the left-panel-hand-test-docs lane, not yet in this tree."
+    },
+    {
+      "id": "2026-12-29-graph-labels",
+      "date": "2026-12-29",
+      "spec": "specs/221-graph-2d-return/spec.md",
+      "fixLane": "spec-221-labels-orphan-fix",
+      "summary": "Spec 221 was gate-green with zero labels and a flung orphan on a real 44-node/128-link repo because the fixture scale and shape did not match.",
+      "classification": "fixture-scale",
+      "status": "test-pending",
+      "regressionTests": [],
+      "pendingReason": "The real-shape label-count and orphan-placement regression test lives in the spec-221-labels-orphan-fix lane, not yet in this tree."
+    }
+  ]
+}

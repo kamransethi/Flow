@@ -19,20 +19,25 @@ const { createSpec } = createRequire(__filename)(
   ): { dir: string; spec: string };
 };
 
-const { checkStatus, readStatus, readWorkflow, lintSpecs } = createRequire(
-  __filename,
-)(SCRIPT) as {
-  checkStatus(status: string | null): string | null;
-  readStatus(text: string): string | null;
-  readWorkflow(text: string): string | null;
-  lintSpecs(root: string): { checked: number; problems: string[] };
-};
+const { checkStatus, readStatus, readWorkflow, readCreated, lintSpecs } =
+  createRequire(__filename)(SCRIPT) as {
+    checkStatus(status: string | null): string | null;
+    readStatus(text: string): string | null;
+    readWorkflow(text: string): string | null;
+    readCreated(text: string): string | null;
+    lintSpecs(root: string): { checked: number; problems: string[] };
+  };
 
 describe("readStatus", () => {
   it("reads both bold styles", () => {
     expect(readStatus("**Status**: Draft\n")).toBe("Draft");
     expect(readStatus("**Status:** In progress\n")).toBe("In progress");
     expect(readStatus("# Title\n")).toBeNull();
+  });
+  it("reads the Created date used to grandfather existing specs", () => {
+    expect(readCreated("**Created**: 2026-12-29\n")).toBe("2026-12-29");
+    expect(readCreated("**Created:** 2026-12-30 extra\n")).toBe("2026-12-30");
+    expect(readCreated("**Status**: Draft\n")).toBeNull();
   });
 });
 
@@ -445,6 +450,152 @@ describe("lintSpecs", () => {
       "specs/002-record/spec.md",
       "**Status**: Draft\n**Workflow**: record\n",
     );
+    expect(lintSpecs(root).problems).toEqual([]);
+  });
+
+  it("enforces Surfaces, Journey AC, visual evidence, distinct-from and default state only after 2026-12-29", () => {
+    const base = (created: string) =>
+      [
+        `**Created**: ${created}`,
+        "**Status**: Draft",
+        "**Workflow**: spec-kit",
+        "",
+        "## Understanding",
+        "The owner wants a user-facing thing that works in the default state.",
+        "",
+        "## Requirements",
+        "- **FR-001**: One thing.",
+        "",
+        "## Acceptance criteria",
+        "- **AC-001** (FR-001): Checked by a test.",
+        "",
+      ].join("\n");
+    const dir = "specs/001-new";
+    const writeKit = (text: string) => {
+      write(`${dir}/spec.md`, text);
+      write(`${dir}/plan.md`, "# Plan\n");
+      write(`${dir}/checklist.md`, "# Checklist\n");
+      write(`${dir}/tasks.md`, "- [ ] T001 Do it (FR-001, AC-001)\n");
+    };
+
+    writeKit(base("2026-12-29"));
+    expect(lintSpecs(root).problems).toEqual([]);
+
+    writeKit(base("2026-12-30"));
+    let problems = lintSpecs(root).problems.join("\n");
+    expect(problems).toContain("needs a **Surfaces**: line");
+    expect(problems).toContain("needs a **Default state**: line");
+
+    writeKit(
+      base("2026-12-30").replace(
+        "**Workflow**: spec-kit",
+        "**Workflow**: spec-kit\n**Surfaces**: none (internal, test helper)\n**Default state**: on by default (no flag)",
+      ),
+    );
+    expect(lintSpecs(root).problems).toEqual([]);
+
+    writeKit(
+      base("2026-12-30").replace(
+        "**Workflow**: spec-kit",
+        "**Workflow**: spec-kit\n**Surfaces**: `src/webview/foo.ts`\n**Default state**: off by default behind flow.foo.enabled",
+      ),
+    );
+    problems = lintSpecs(root).problems.join("\n");
+    expect(problems).toContain("Journey AC");
+    expect(problems).toContain("**Visual evidence**");
+    expect(problems).toContain("Distinct from X by Y");
+    expect(problems).toContain("**Owner decision**");
+    expect(problems).toContain("**Hand-test**");
+
+    write("specs/001-new/evidence/foo.png", "png");
+    writeKit(
+      [
+        "**Created**: 2026-12-30",
+        "**Status**: Draft",
+        "**Workflow**: spec-kit",
+        "**Surfaces**: `src/webview/foo.ts`",
+        "**Default state**: off by default behind `flow.foo.enabled`",
+        "**Owner decision**: Owner asked for opt-in on 2026-12-29.",
+        "**Hand-test**: Turn on `flow.foo.enabled` and open the panel.",
+        "**Visual evidence**: `specs/001-new/evidence/foo.png`",
+        "**Distinct from**: NOTE alerts by a dashed highlight card instead of a hue bar",
+        "",
+        "## Understanding",
+        "The owner wants a user-facing thing that works in the default state.",
+        "",
+        "## Requirements",
+        "- **FR-001**: One thing.",
+        "",
+        "## Acceptance criteria",
+        "- **AC-001** (Journey, FR-001): Starting from the default state, the user opens the panel and sees it.",
+        "",
+      ].join("\n"),
+    );
+    expect(lintSpecs(root).problems).toEqual([]);
+  });
+
+  it("checks escaped-defect classifications and linked regression paths", () => {
+    const log = (data: unknown) =>
+      write("harness/state/escaped-defects.json", JSON.stringify(data));
+    write(
+      "specs/001-lane/spec.md",
+      "**Status**: Draft\n**Workflow**: record\n",
+    );
+    write("src/foo.test.ts", "test('x', () => {});\n");
+    const base = {
+      id: "d1",
+      date: "2026-12-29",
+      spec: "specs/001-lane/spec.md",
+      fixLane: "lane",
+      summary: "Escaped a hand-test.",
+    };
+    log({
+      defects: [
+        {
+          ...base,
+          classification: "seam-untested",
+          status: "covered",
+          regressionTests: ["src/foo.test.ts"],
+        },
+      ],
+    });
+    expect(lintSpecs(root).problems).toEqual([]);
+
+    log({
+      defects: [
+        {
+          ...base,
+          classification: "not-real",
+          status: "covered",
+          regressionTests: ["src/missing.test.ts"],
+        },
+        {
+          ...base,
+          id: "d2",
+          classification: "default-state",
+          status: "test-pending",
+          regressionTests: [],
+        },
+      ],
+    });
+    const problems = lintSpecs(root).problems.join("\n");
+    expect(problems).toContain("classification must be one of");
+    expect(problems).toContain(
+      "linked regression test does not exist: src/missing.test.ts",
+    );
+    expect(problems).toContain("test-pending but has no pendingReason");
+
+    log({
+      defects: [
+        {
+          ...base,
+          classification: "fixture-scale",
+          status: "test-pending",
+          regressionTests: [],
+          pendingReason: "other lane",
+        },
+      ],
+    });
     expect(lintSpecs(root).problems).toEqual([]);
   });
 });

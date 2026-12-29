@@ -50,6 +50,11 @@
 
 ### Fixed
 
+- Review comments now save the first author entered in the composer to `flow.review.commentAuthor` (Global) and prefill later composers; editing another comment or typing a different author never overwrites it, and a failed save shows a status notice while the comment still inserts.
+- Review comments render as a warm highlight card (dashed amber border, comment icon, initials chip, foreground text) and an inline highlight pill with icon + author, with no 3% alert bar or literal `%%` decorations, distinct from NOTE and WARNING alerts in light and dark themes; presentation/print still hide them.
+- The slash menu consumes its `/query` trigger through the dispatcher for every slash command (confirm and cancel, including `/comme` -> Add review comment), with explicit self-consumption only for commands that validate or capture an anchor first; validation rejection keeps the text and notifies.
+- Validation feedback loop: `lint:specs` now requires `Surfaces`, a Journey AC, visual evidence/distinct-from and a default-state declaration for specs created after 2026-12-29 (existing specs grandfathered); escaped hand-test defects are logged in `harness/state/escaped-defects.json` with classifications and checked linked test paths.
+
 - About dialog hides the built-in GitHub update check unless `flow.autoUpdate.enabled` is on, reports the AGPL-3.0 license, and points the Features and AI help links at the current documentation pages.
 - CLI: a fresh `flow index` reports that the index is up to date, and `flow comments` uses the same `file` key for found, missing and ambiguous notes. Errors keep exit code 1 and return stable `{ "error": ... }` JSON on stderr with `--json`.
 - The `@flow` chat participant contribution now uses the name `flow`; `SECURITY.md` lists calendar-version support instead of the old 3.x table.

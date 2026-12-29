@@ -43,6 +43,16 @@ describe("harness hygiene (spec 209)", () => {
     expect(r.status).toBe(0);
   });
 
+  it("keeps the escaped-defect log present with seeded hand-test escapes", () => {
+    const log = JSON.parse(
+      read("harness", "state", "escaped-defects.json"),
+    ) as { defects: Array<{ classification: string; status: string }> };
+    expect(log.defects.length).toBeGreaterThanOrEqual(3);
+    expect(new Set(log.defects.map((d) => d.classification))).toEqual(
+      new Set(["seam-untested", "default-state", "fixture-scale"]),
+    );
+  });
+
   it("keeps one feedback row per fragment, unique, and non-empty handoff fragments (spec 209)", () => {
     const feedbackDir = path.join(ROOT, "harness", "state", "feedback");
     const rows = fs

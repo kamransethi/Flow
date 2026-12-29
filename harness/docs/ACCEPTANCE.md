@@ -9,6 +9,8 @@
 [Checklist format](#checklist-format) ·
 [Commands](#commands) ·
 [Capturing the screenshot](#capturing-the-screenshot) ·
+[Visual evidence and distinctness](#visual-evidence-and-distinctness) ·
+[Finish report](#finish-report) ·
 [Verification and gate](#verification-and-gate)
 
 ## The rule
@@ -131,6 +133,25 @@ then commit the image with the checklist and evidence. Capture
 the frame's theme; take both light and dark when the frame claims both. Review
 the image against the frame before marking the row complete: the concrete
 change must be visible and no missing/unstyled pieces should remain.
+
+## Visual evidence and distinctness
+
+A user-facing UI spec needs a fresh screenshot **in context beside the UI it
+could be confused with** (for example a review comment beside NOTE and WARNING
+alerts) and a `Distinct from X by Y` line in `spec.md`, even when `Mockup` is
+`(manual)`. The reviewer must open and view the image; a fresh hash proves only
+that the file changed, not that the visual judgment is right. Place tracked
+evidence under the owning `specs/<NNN>-<name>/evidence/` folder; the monitor
+copy is untracked scratch. For specs created after 2026-12-29 `lint:specs`
+requires a `**Visual evidence**:` line naming an existing tracked image under
+`specs/` and a distinct-from line.
+
+## Finish report
+
+Lead the completion report with: journey evidence through the real entry
+surface, which screenshots you viewed, the shipped default state, and
+residuals/blockers first. Then give test counts, commit SHAs and base SHA.
+"Gate green" alone is never "done".
 
 ## Verification and gate
 
