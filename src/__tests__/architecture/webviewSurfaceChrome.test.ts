@@ -132,6 +132,10 @@ const EXCLUDED = new Map<string, string>([
     "Skills Library is a full-page browser without a status bar.",
   ],
   ["home-panel", "Flow Home is a narrow sidebar with its own footer."],
+  [
+    "graph-engine",
+    "Lazy 2D canvas engine chunk loaded on demand by the covered graph shell; it has no chrome of its own.",
+  ],
 ]);
 
 function buildEntries(): string[] {

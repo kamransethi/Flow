@@ -27,7 +27,8 @@ import { getExtensionConfig } from "../../config/extensionConfig";
 import { flowBodyThemeAttr, flowHtmlAttrs } from "../../shared/flowThemeHtml";
 import { graphEditorViewTypeFor } from "../../core/graph/graphFileTypes";
 import { openFlowPanel } from "../../editor/flowPanel";
-import { webviewHtml } from "../../editor/webviewShell";
+import { distAssetUri, getNonce, webviewHtml } from "../../editor/webviewShell";
+import { webviewAssetVersion } from "../../editor/assetVersion";
 
 const PANEL_ID = "flow.knowledgeGraphPanel";
 const REBUILD_INDEX_COMMAND = "flow.knowledgeGraph.rebuildIndex";
@@ -222,7 +223,11 @@ export function openGraphPanel(
   );
 
   currentPanel = panel;
-  panel.webview.html = getGraphPanelHtml(panel.webview, context.extensionUri);
+  panel.webview.html = getGraphPanelHtml(
+    panel.webview,
+    context.extensionUri,
+    context.extension?.packageJSON?.version,
+  );
 
   // Lock the graph's editor group so node-clicks never open files inside it
   // (unless the user turned that off). createWebviewPanel focuses the new
@@ -463,15 +468,24 @@ function findEmptyTabGroup(): { viewColumn: number } | undefined {
 function getGraphPanelHtml(
   webview: vscode.Webview,
   extensionUri: vscode.Uri,
+  extensionVersion?: string,
 ): string {
   const { themePreset } = getExtensionConfig();
+  const nonce = getNonce();
+  const engineUri = distAssetUri(webview, extensionUri, "graph-engine.js");
+  const versionedEngineUri = `${engineUri}${engineUri.includes("?") ? "&" : "?"}v=${webviewAssetVersion(extensionVersion)}`;
   return webviewHtml({
     webview,
     title: "Foam-style Graph View",
     extensionUri,
     assets: ["graph.css", "graph.js"],
+    init: {
+      global: "FLOW_GRAPH_INIT",
+      data: { engineUri: versionedEngineUri },
+    },
     htmlAttrs: flowHtmlAttrs("dark", themePreset),
     bodyAttrs: flowBodyThemeAttr("dark", themePreset),
+    nonce,
     csp: {
       styles: ["'unsafe-inline'"],
       scripts: [webview.cspSource],

@@ -9,6 +9,12 @@ import * as fs from "fs";
 import * as path from "path";
 import * as yaml from "js-yaml";
 import { getCliStorageRoot } from "../core/graph/storagePaths";
+import {
+  CREATE_ANNOTATIONS,
+  DESTRUCTIVE_WRITE_ANNOTATIONS,
+  READ_ONLY_ANNOTATIONS,
+  SESSION_ATTACH_ANNOTATIONS,
+} from "../shared/toolHints";
 import { ensureIndexed, readVaultState } from "./vaultCache";
 import { readWorkspaceSettings } from "./workspace";
 import {
@@ -205,6 +211,7 @@ async function writeNote(
 export const TOLARIA_TOOLS: McpToolSpec[] = [
   {
     name: "search_notes",
+    annotations: READ_ONLY_ANNOTATIONS,
     description:
       "Full-text search across vault notes by title or content. Returns matching paths, titles, and snippets.",
     properties: {
@@ -256,6 +263,7 @@ export const TOLARIA_TOOLS: McpToolSpec[] = [
   },
   {
     name: "get_vault_context",
+    annotations: READ_ONLY_ANNOTATIONS,
     description:
       "Get vault orientation for the active Flow vaults: note types, AGENTS.md instructions, note count, folders, and recent notes.",
     properties: { vaultPath: VAULT, workspace: VAULT },
@@ -270,6 +278,7 @@ export const TOLARIA_TOOLS: McpToolSpec[] = [
   },
   {
     name: "list_vaults",
+    annotations: READ_ONLY_ANNOTATIONS,
     description:
       "List the current active Flow vaults available to MCP tools, including whether each vault has AGENTS.md instructions.",
     properties: {},
@@ -290,6 +299,7 @@ export const TOLARIA_TOOLS: McpToolSpec[] = [
   },
   {
     name: "attach_vault",
+    annotations: SESSION_ATTACH_ANNOTATIONS,
     description:
       "Register an existing local folder as a mounted vault for this MCP session (session only; does not change the active vault or initialize Git).",
     properties: {
@@ -340,6 +350,7 @@ export const TOLARIA_TOOLS: McpToolSpec[] = [
   },
   {
     name: "get_note",
+    annotations: READ_ONLY_ANNOTATIONS,
     description:
       "Read a note with parsed YAML frontmatter, markdown content, and mtimeMs for conflict-guarded edits. Returns {path, frontmatter, content, mtimeMs} plus Flow's tags/links.",
     properties: {
@@ -401,6 +412,7 @@ export const TOLARIA_TOOLS: McpToolSpec[] = [
   },
   {
     name: "create_note",
+    annotations: CREATE_ANNOTATIONS,
     description:
       "Create a new markdown note inside an active vault. Does not overwrite existing files. Use content for full markdown, or title/type for a default frontmatter and H1.",
     properties: {
@@ -479,6 +491,7 @@ export const TOLARIA_TOOLS: McpToolSpec[] = [
   },
   {
     name: "update_note",
+    annotations: DESTRUCTIVE_WRITE_ANNOTATIONS,
     description:
       "Replace the full content (frontmatter + body) of an existing note. Pass expectedMtime (from get_note) to fail-fast when the note changed between read and write.",
     properties: {
@@ -493,6 +506,7 @@ export const TOLARIA_TOOLS: McpToolSpec[] = [
   },
   {
     name: "append_to_note",
+    annotations: CREATE_ANNOTATIONS,
     description:
       "Append markdown verbatim to the end of an existing note. Lower-risk than update_note for agents that only need to log or extend content.",
     properties: updateCommon,

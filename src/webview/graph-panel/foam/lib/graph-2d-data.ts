@@ -32,6 +32,24 @@ export function graph2DNodeRadius(
   );
 }
 
+/** Rendered 2D radius in CSS pixels: stays constant on screen at any zoom. */
+export const NODE_SCREEN_RADIUS_SCALE = 2;
+export const NODE_SCREEN_RADIUS_MIN = 4.6;
+
+export function graph2DScreenRadius(node: Pick<Graph2DNode, "radius">): number {
+  return Math.max(
+    NODE_SCREEN_RADIUS_MIN,
+    node.radius * NODE_SCREEN_RADIUS_SCALE,
+  );
+}
+
+/** Folders structure mode carries a numeric depth; Links mode does not. */
+export function hasDepthNodes(data: Graph2DData): boolean {
+  return data.nodes.some(
+    (node) => typeof node.info.properties.depth === "number",
+  );
+}
+
 export interface Graph2DNode extends SimulationNodeDatum {
   id: string;
   info: GraphModelNode;
@@ -39,6 +57,9 @@ export interface Graph2DNode extends SimulationNodeDatum {
   radius: number;
   /** Real workspace folder key used for deterministic initial seeding. */
   folderKey: string;
+  /** Settled home target for the live spring drag layer (spec 221 T012). */
+  homeX?: number;
+  homeY?: number;
 }
 
 export interface Graph2DLink {
@@ -47,6 +68,9 @@ export interface Graph2DLink {
   targetId: string;
   source: string | Graph2DNode;
   target: string | Graph2DNode;
+  /** Precomputed endpoint refs; d3-force mutates source/target to these. */
+  sourceNode: Graph2DNode;
+  targetNode: Graph2DNode;
   isTagEdge: boolean;
   isMissing: boolean;
 }
@@ -55,6 +79,10 @@ export interface Graph2DData {
   nodes: Graph2DNode[];
   links: Graph2DLink[];
   byId: Map<string, Graph2DNode>;
+  /** Precomputed undirected incidence index keyed by node id. */
+  adjacency: Map<string, Graph2DLink[]>;
+  /** Precomputed link lookup keyed by `${sourceId}->${targetId}`. */
+  linksByKey: Map<string, Graph2DLink>;
 }
 
 export interface NodePositionCacheEntry {
@@ -64,6 +92,8 @@ export interface NodePositionCacheEntry {
   vy?: number;
   fx?: number | null;
   fy?: number | null;
+  homeX?: number;
+  homeY?: number;
 }
 
 export interface BuildGraph2DDataOptions {
@@ -111,30 +141,44 @@ export function buildGraph2DData(
       node.vy = cached.vy;
       node.fx = cached.fx;
       node.fy = cached.fy;
+      if (Number.isFinite(cached.homeX) && Number.isFinite(cached.homeY)) {
+        node.homeX = cached.homeX;
+        node.homeY = cached.homeY;
+      }
     }
     nodes.push(node);
     byId.set(item.id, node);
   }
 
   const links: Graph2DLink[] = [];
+  const linksByKey = new Map<string, Graph2DLink>();
+  const adjacency = new Map<string, Graph2DLink[]>();
+  for (const node of nodes) adjacency.set(node.id, []);
   for (const link of visibleGraph.links) {
     const sourceId = LinkUtil.getNodeId(link.source);
     const targetId = LinkUtil.getNodeId(link.target);
-    const sourceNode = byId.get(sourceId)?.info;
-    const targetNode = byId.get(targetId)?.info;
+    const sourceNode = byId.get(sourceId);
+    const targetNode = byId.get(targetId);
     if (!sourceNode || !targetNode) continue;
-    links.push({
+    const next: Graph2DLink = {
       key: `${sourceId}->${targetId}`,
       sourceId,
       targetId,
       source: sourceId,
       target: targetId,
-      isTagEdge: sourceNode.type === "tag" || targetNode.type === "tag",
+      sourceNode,
+      targetNode,
+      isTagEdge:
+        sourceNode.info.type === "tag" || targetNode.info.type === "tag",
       isMissing: isMissingLink(
         link as Pick<GraphModelLink, "isResolved">,
-        targetNode,
+        targetNode.info,
       ),
-    });
+    };
+    links.push(next);
+    linksByKey.set(next.key, next);
+    adjacency.get(sourceId)?.push(next);
+    if (targetId !== sourceId) adjacency.get(targetId)?.push(next);
   }
 
   // Missing notes have no path of their own: seed beside a linked source.
@@ -158,5 +202,5 @@ export function buildGraph2DData(
     node.folderKey = anchor;
   }
 
-  return { nodes, links, byId };
+  return { nodes, links, byId, adjacency, linksByKey };
 }

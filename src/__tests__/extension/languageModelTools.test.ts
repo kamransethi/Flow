@@ -81,8 +81,8 @@ describe("languageModelTools package.json contributions", () => {
   // A tool declared in package.json but never registered via
   // vscode.lm.registerTool is a silent no-op at runtime. languageModelTools.ts
   // keys its handler map by ToolName and registers every handler, so each
-  // declared tool must have a handler there (toolParity.test.ts also captures
-  // the actual registrations).
+  // declared tool must have a handler there (the catalog generator tests in
+  // shared/toolCatalog.test.ts keep package.json in sync with the catalog).
   test("every declared tool has a handler in languageModelTools.ts", () => {
     for (const tool of tools) {
       expect(lmToolsSource).toMatch(new RegExp(`\\b${tool.name}\\s*:`));

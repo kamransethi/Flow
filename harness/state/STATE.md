@@ -4,6 +4,7 @@ Rolling handoff for the next session (ADR 0019). Read it first; `node harness/bi
 
 ## Now
 
+- **Phase 0 docs leaks done 2026-12-28** (`specs/241-docs-phase0-leaks`, `32adf91` / cost `5c697c8`): get-started + old display-name copy retitled to Flow Studio, `media/readme/graph.gif` compressed 3,409,220 -> 1,358,020 bytes (800x451, 95 frames), Obsidian-alternative guide published at `/Flow/docs/guides/obsidian-alternative-vs-code` (sitemap 17 -> 18); full gate green, merged/pushed `develop` `5c697c8` (0/0), `release-docs` run `52450647608` succeeded and live checks passed; Marketplace/Open VSX still reference the `develop` raw GIF (no publish).
 - **Lockfile npm ci fix merged 2026-12-28** (`specs/240-lockfile-ci-fix`, `f502c01` / cost `cb83fd8`): npm 10 lockfile entries restored (`@emnapi` 1.11.3 / nested 1.11.1, React 18 peers under `@docsearch/js`), `package.json` unchanged, Windows clean `npm ci` and full gate green; NAS/MacBook lanes pending Linux/macOS `npm ci` re-verification.
 - **Walkthrough rewrite + changelog/VSIX audit done 2026-12-28** (specs 238/239, `1665172` / `e1a1724`, costs `309b683` / `8a2aecd`): four `media/walkthrough/*.md` rewritten product-owner-first with VS Code screenshots + `42-get-started-walkthrough` E2E; `[Unreleased]` completed (Flow Sheets, Flow Home v0, 235 P0, walkthrough); published v2026.12.2701 copies all `fd9cc0…bf68` still embed stale billing-term changelog; candidate **2026.12.2801** at `releases/v2026.12.2801/` (`38,226,328` B, SHA-256 `8f0e841b…69d15`) has fixed changelog, clean audit and passing clean-profile smokes (2701 + candidate incl. Sheets/Home v0); release-build eager-JS overrun fixed via esbuild `charset: 'utf8'` (7,643,387 <= 7,700,000); decision packet `specs/239-changelog-vsix-audit/decision-packet.md` awaits A/B/C choice.
 - **Published Flow Studio v2026.12.2701** as `kamransethi.gpt-ai-markdown-editor` to the VS Code Marketplace and Open VSX after Kamran's approval (2026-12-27 14:14 EST); live-verified both listings (display name **Flow Studio - Visual Markdown, Diagrams and Knowledge Management**, Icon C, homepage website, 30 keywords, categories, banner `#161617`, qna, Free, README support/2-minute/CLI/MCP, 11 media URLs 200). Tag `v2026.12.2701` at `a02a066` (rewritten 2026-12-28; pre-rewrite `853fdfa` is backup/historical only); Marketplace validated at `19:42:47Z`, Open VSX live at `19:24:33Z`; GitHub Release published with matching VSIX; docs workflow `52159382470` succeeded (`gh-pages` `702e562`, live `latest.vsix` hash `fd9cc0…bf68` matches). VSIX retained at `releases/v2026.12.2701/gpt-ai-markdown-editor-2026.12.2701.vsix`; evidence in `specs/227-tier1-listing-fix/publish-readiness.md`.
@@ -29,7 +30,7 @@ Rolling handoff for the next session (ADR 0019). Read it first; `node harness/bi
 
 ## Blockers
 
-- None for v2026.12.2701: both listings are live/validated and the docs site serves the matching VSIX. Residuals are non-blocking (`graph.gif` compression deferred, social-preview draft not uploaded, docs get-started old display-name wording, GoatCounter owner step).
+- None for v2026.12.2701: both listings are live/validated and the docs site serves the matching VSIX. Residuals are non-blocking (social-preview draft not uploaded, GoatCounter/Search Console owner steps; `graph.gif` and get-started display-name residuals closed in Phase 0).
 
 ## Open questions
 

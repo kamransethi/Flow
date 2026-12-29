@@ -11,6 +11,7 @@
 "use strict";
 
 const fs = require("fs");
+const { spawnSync } = require("child_process");
 const path = require("path");
 const { planCleanup, applyCleanup, git } = require("../lib/worktreeCleanup");
 const { pruneScratch } = require("../lib/scratch");
@@ -85,6 +86,37 @@ function readFeedbackFragments(worktree) {
   return rows;
 }
 
+/**
+ * Read-only sync state vs origin/develop (spec 243): best-effort fetch with a
+ * short timeout, then ahead/behind and dirty counts. Never pulls, never
+ * fails the session; null when origin/develop cannot be read.
+ */
+function syncState(worktree) {
+  try {
+    spawnSync("git", ["fetch", "--quiet", "origin", "develop"], {
+      cwd: worktree,
+      timeout: 15000,
+      stdio: "ignore",
+    });
+    const counts = git(worktree, [
+      "rev-list",
+      "--left-right",
+      "--count",
+      "HEAD...origin/develop",
+    ])
+      .trim()
+      .split(/\s+/)
+      .map(Number);
+    if (counts.length !== 2 || counts.some(Number.isNaN)) return null;
+    const dirty = git(worktree, ["status", "--porcelain"])
+      .split("\n")
+      .filter(Boolean).length;
+    return { ahead: counts[0], behind: counts[1], dirty };
+  } catch {
+    return null;
+  }
+}
+
 function context() {
   const worktree = git(process.cwd(), ["rev-parse", "--show-toplevel"]);
   const branch = git(worktree, ["branch", "--show-current"]) || "(detached)";
@@ -122,6 +154,7 @@ function context() {
   return buildSessionContext({
     branch,
     worktree,
+    sync: syncState(worktree),
     state: readOrNull(path.join(worktree, "harness", "state", "STATE.md")),
     branchNotes: readOrNull(
       path.join(

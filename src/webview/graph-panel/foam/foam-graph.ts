@@ -125,6 +125,7 @@ export class FoamGraph extends LitElement {
   @state() private nodeFontSizeMultiplier = 1;
   @state() private nodeSizeMultiplier = 2;
   @state() private animateLinks: LinkAnimation = "forward";
+  @state() private reducedMotion = false;
   @state() private groups: GroupRule[] = [];
   @state() private showNodesOfType: Record<string, boolean> = {
     placeholder: true,
@@ -269,6 +270,7 @@ export class FoamGraph extends LitElement {
           .hoverNodeId=${this.hoverNodeId}
           .linkWidthMultiplier=${this.linkWidthMultiplier}
           .animateLinks=${this.animateLinks}
+          .reducedMotion=${this.reducedMotion}
           .maxFitZoom=${this.maxFitZoom}
           @canvas-node-click=${(e: CustomEvent) =>
             this._onCanvasNodeClick(e.detail)}
@@ -284,6 +286,7 @@ export class FoamGraph extends LitElement {
             )}
           @canvas-background-click=${(e: CustomEvent) =>
             this._onCanvasBackgroundClick(e.detail)}
+          @canvas-clear-focus=${() => this._onCanvasClearFocus()}
         ></foam-graph-canvas>`;
   }
 
@@ -305,6 +308,18 @@ export class FoamGraph extends LitElement {
     this._recomputeVisibleGraphIfSelectionAffectsScope();
     this._dispatchSelectionChange();
     this.activeCanvas?.resetView();
+  }
+
+  /** Retries loading the lazy 2D engine after a failed load (panel Retry). */
+  retry2DEngine(): void {
+    this.canvas?.retry2DEngine();
+  }
+
+  /** Replays the 2D Bloom entrance from the current home targets. */
+  replayEntrance(): void {
+    if (this.viewMode !== "2d") return;
+    this._clearFocus();
+    this.canvas?.replayEntrance();
   }
 
   /** Re-reads Flow theme tokens after a theme preset change. */
@@ -435,6 +450,7 @@ export class FoamGraph extends LitElement {
     this.nodeFontSizeMultiplier = s.display.labelSize;
     this.nodeSizeMultiplier = s.display.nodeSize;
     this.animateLinks = s.display.linkFlow;
+    this.reducedMotion = s.display.reducedMotion;
     this.showNodesOfType = keep(this.showNodesOfType, {
       ...this.showNodesOfType,
       note: true,
@@ -483,12 +499,26 @@ export class FoamGraph extends LitElement {
   }
 
   private _onCanvasBackgroundClick(detail: { append: boolean }) {
-    if (!detail.append) {
-      this.selectedNodeIds = new Set();
-      this._recomputeGraphStates();
-      this._recomputeVisibleGraphIfSelectionAffectsScope();
-      this._dispatchSelectionChange();
-    }
+    if (detail.append) return;
+    const hadFocus = this.selectedNodeIds.size > 0 || this.hoverNodeId !== null;
+    this._clearFocus();
+    if (hadFocus && this.viewMode === "2d") this.canvas?.zoomToFit();
+  }
+
+  private _onCanvasClearFocus() {
+    this._clearFocus();
+  }
+
+  private _clearFocus() {
+    if (this.selectedNodeIds.size === 0 && this.hoverNodeId === null) return;
+    this.selectedNodeIds = new Set();
+    this.hoverNodeId = null;
+    this._recomputeGraphStates();
+    this._recomputeVisibleGraphIfSelectionAffectsScope();
+    this._dispatchSelectionChange();
+    this.dispatchEvent(
+      new CustomEvent("clear-focus", { bubbles: true, composed: true }),
+    );
   }
 
   /** Re-dispatches the 3D canvas's focus-lock state as a `lock-change`

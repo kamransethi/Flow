@@ -487,7 +487,7 @@ export function createGraphSettingsSheet(
         patch("display", { linkWidth: v }),
       ),
       select(
-        "Link animation",
+        "Link spark flow",
         d.linkFlow,
         [
           { value: "forward", label: "Toward the linked note" },
@@ -511,6 +511,9 @@ export function createGraphSettingsSheet(
       ),
       checkbox("Zoom in on the selected note", d.zoomOnSelect, (v) =>
         patch("display", { zoomOnSelect: v }),
+      ),
+      checkbox("Reduced motion", d.reducedMotion, (v) =>
+        patch("display", { reducedMotion: v }),
       ),
       checkbox("Auto-orbit in 3D overview", current.autoOrbit, (v) =>
         commit({ ...current, autoOrbit: v }),

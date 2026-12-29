@@ -14,6 +14,16 @@ A VS Code extension: a WYSIWYG Markdown editor (tables, images, diagram embeds) 
 
 > Root budget: standing orders and routes only. Detail lives in `harness/docs/`; each doc except the generated `DESIGN-TOKENS.md` opens with a section index. `ARCHITECTURE.md § Runtime topology` means that heading in `harness/docs/ARCHITECTURE.md`. Open the section you need, not the file.
 
+## Three-machine sync — SHITBOX, APPSERV, MacBook Pro
+
+GitHub `origin/develop` is the only source of truth; no machine, worktree, Desktop copy or VSIX is truth. Canonical clones: SHITBOX `C:\Apps\GitHub\Flow`, APPSERV `/srv/dev/workspaces/Flow`, MacBook `/Users/kamran/Flow`. Never code in a non-canonical clone; the private backup `C:\Apps\Flow-private-backup-2026-12-28` is never pushed, inspected for work, coded in or deleted without Kamran's explicit order.
+
+- **Start clean or stop.** `npm run session:start` fetches `origin/develop` (best-effort) and warns on ahead/behind/dirty state. Before editing, verify branch, dirty state and ahead/behind vs `origin/develop`; on clean `develop`, `git pull --ff-only`. If dirty, ahead, diverged or on a stale branch, stop and report — never code on stale `develop`, never silently stash or rebase someone else's work.
+- **Branch from origin, one owner.** New work branches from freshly fetched `origin/develop`, one machine owns a branch at a time, and the branch is pushed early (first commit) and at each checkpoint. A machine without a GitHub credential relays its push through a credentialed machine the same session; local-only commits are reported, never left overnight unreported.
+- **Coding parallel, finishing serial — globally.** Only one finish (merge to `develop` + push) at a time across all three machines; Pepper holds the finish token until a mechanical lock exists. Ready lanes report ready and wait for the token.
+- **Finish against fresh origin.** With the token: fetch, integrate `origin/develop`, re-gate the merged tree, merge, push, verify local `develop` == `origin/develop` (0 ahead / 0 behind), report SHAs. Non-fast-forward rejection means someone landed: fetch, integrate, re-gate, retry. Never force-push `develop`.
+- **Sync after landing.** After any `develop` push, other canonical clones pull `--ff-only` when clean/idle or are named stale with the reason. Reports state machine, branch, base/head/`origin/develop` SHAs, ahead/behind, dirty files and worktrees left behind; "synced" without SHAs is not synced. Publish/release stays Kamran's separate approval.
+
 ## Scope
 
 | Boundary   | Rule                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |

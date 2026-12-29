@@ -2,6 +2,7 @@ import DefaultTheme from "vitepress/theme";
 import type { Theme } from "vitepress";
 import FlowHome from "./FlowHome.vue";
 import DocsHome from "./DocsHome.vue";
+import DiagramToolsInstall from "./DiagramToolsInstall.vue";
 import "./custom.css";
 
 type GoatCounter = {
@@ -61,6 +62,7 @@ export default {
   enhanceApp({ app }) {
     app.component("FlowHome", FlowHome);
     app.component("DocsHome", DocsHome);
+    app.component("DiagramToolsInstall", DiagramToolsInstall);
     if (typeof document !== "undefined") {
       enableLightbox();
       enableInstallEvents();

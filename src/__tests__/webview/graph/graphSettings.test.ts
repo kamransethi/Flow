@@ -18,6 +18,8 @@ describe("defaultGraphSettings", () => {
     // Spec 130: missing notes (incl. broken links) are shown by default.
     expect(d.show.missingNotes).toBe(true);
     expect("brokenLinks" in d.show).toBe(false);
+    // Spec 221: reduced motion stays off until the user opts in.
+    expect(d.display.reducedMotion).toBe(false);
   });
 
   it("keeps every default inside its range", () => {
@@ -59,6 +61,23 @@ describe("normalizeGraphSettings", () => {
     ).toBe(false);
     expect(legacy({ brokenLinks: false }).missingNotes).toBe(true);
     expect("brokenLinks" in legacy({ brokenLinks: true })).toBe(false);
+  });
+
+  it("normalises the persisted Reduced motion toggle (spec 221)", () => {
+    expect(
+      normalizeGraphSettings({ display: { reducedMotion: true } }).display
+        .reducedMotion,
+    ).toBe(true);
+    expect(
+      normalizeGraphSettings({ display: { reducedMotion: false } }).display
+        .reducedMotion,
+    ).toBe(false);
+    for (const bad of ["yes", 1, null, undefined, {}]) {
+      expect(
+        normalizeGraphSettings({ display: { reducedMotion: bad } }).display
+          .reducedMotion,
+      ).toBe(false);
+    }
   });
 
   it("defaults the structure to links and keeps a valid stored one (spec 171)", () => {
@@ -106,6 +125,7 @@ describe("normalizeGraphSettings", () => {
         linkFlow: "off",
         localGraph: true,
         localDepth: 3,
+        reducedMotion: true,
       },
       forces: { spacing: 2, repel: 55, linkDistance: 70, damping: 0.25 },
     };
