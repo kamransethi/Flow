@@ -114,13 +114,18 @@ export class Graph2DLabelLayer {
     const { focusIds, neighborIds } = labelFocusSets(states);
     const hoverIds = new Set<string>();
     if (input.hoverId) hoverIds.add(input.hoverId);
-    const focusActive = focusIds.size > 0 || hoverIds.size > 0;
     const focus = new Set(focusIds);
     for (const id of hoverIds) focus.add(id);
+    let keyboardFocusActive = false;
     if (input.keyboardFocusId) {
       const exists = nodes.some((n) => n.id === input.keyboardFocusId);
-      if (exists) focus.add(input.keyboardFocusId);
+      if (exists) {
+        focus.add(input.keyboardFocusId);
+        keyboardFocusActive = true;
+      }
     }
+    const focusActive =
+      focusIds.size > 0 || hoverIds.size > 0 || keyboardFocusActive;
     const selectedIds = new Set<string>();
     for (const id of focus) if (!hoverIds.has(id)) selectedIds.add(id);
 

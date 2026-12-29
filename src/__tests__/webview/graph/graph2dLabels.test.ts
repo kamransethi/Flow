@@ -203,6 +203,23 @@ describe("2D label layer (spec 221 T013)", () => {
     expect(fillText).not.toHaveBeenCalled();
   });
 
+  it("keeps a keyboard-focused label visible below the zoom threshold", () => {
+    const { canvas, fillText } = fakeCanvas();
+    const layer = new Graph2DLabelLayer(canvas, document.createElement("div"));
+    layer.draw({
+      ...drawInput([node("alpha", 0, 0)], "zoom"),
+      camera: { x: 0, y: 0, zoom: 0.5 },
+      fitZoom: 0.5,
+      labels: { fade: -2 },
+      keyboardFocusId: "alpha",
+    });
+    expect(fillText).toHaveBeenCalledWith(
+      "alpha",
+      expect.any(Number),
+      expect.any(Number),
+    );
+  });
+
   it("keeps a label on screen when its primary box is clipped by the edge", () => {
     const { canvas, fillText } = fakeCanvas();
     const layer = new Graph2DLabelLayer(canvas, document.createElement("div"));

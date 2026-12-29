@@ -154,7 +154,7 @@ export function clampDisconnectedToMainBounds(
     const hasDetachedNeighbor = (data.adjacency.get(node.id) ?? []).some(
       (link) => {
         const other = link.sourceId === node.id ? link.targetId : link.sourceId;
-        return disconnected.has(other);
+        return other !== node.id && disconnected.has(other);
       },
     );
     if (!hasDetachedNeighbor) isolated.add(node.id);
