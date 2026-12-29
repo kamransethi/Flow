@@ -1,4 +1,4 @@
-/* Preview-first custom editor for CLI diagram files (.d2, .dot, .gv). */
+/* Preview-first custom editor for diagram files (.mmd, .d2, .dot, .gv). */
 
 @layer features {
   .cli-diagram-editor {

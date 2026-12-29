@@ -41,6 +41,20 @@
         "src/__tests__/playwright/graph-bloom-layout.spec.ts",
         "src/__tests__/webview/graph/graph2dLabels.test.ts"
       ]
+    },
+    {
+      "id": "2026-12-29-mmd-file-viewer",
+      "date": "2026-12-29",
+      "spec": "specs/253-mmd-file-viewer/spec.md",
+      "fixLane": "mmd-file-viewer",
+      "summary": "Mac hand-test: a .mmd file opened as plain text instead of the Mermaid viewer, while .d2 opened preview-first; the registry declared Mermaid with no file extensions and the generator only wrote custom-editor selectors for CLI formats.",
+      "classification": "seam-untested",
+      "status": "covered",
+      "regressionTests": [
+        "src/__tests__/shared/diagramRegistry.test.ts",
+        "src/__tests__/editor/diagramCliFileEditor.test.ts",
+        "src/__tests__/playwright/cli-diagram-panel.spec.ts"
+      ]
     }
   ]
 }

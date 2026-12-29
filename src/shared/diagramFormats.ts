@@ -47,14 +47,28 @@ export function diagramFormatLabel(id: string): string {
   return diagramFormatById(id)?.label ?? id;
 }
 
-/** CLI formats only: the extension match is case-insensitive. */
-export function cliDiagramFormatForFilePath(
+/**
+ * Formats that open in the preview-first diagram file editor
+ * (`flow.cliDiagram`): the registry CLI diagrams (D2, Graphviz DOT) plus
+ * Mermaid, whose `.mmd` files render in the webview from the bundled
+ * runtime instead of a CLI (spec 253). Keep in step with
+ * `applyCliCustomEditor` in scripts/generate-diagram-registry.js, which
+ * writes the matching package.json custom-editor selectors.
+ */
+export function diagramFileEditorFormats(): readonly GeneratedDiagramFormat[] {
+  return FORMATS.filter(
+    (format) => format.kind === "cli" || format.id === "mermaid",
+  );
+}
+
+function formatForFilePath(
+  formats: readonly GeneratedDiagramFormat[],
   filePath: string,
 ): GeneratedDiagramFormat | undefined {
   const lower = filePath.toLowerCase();
   let best: GeneratedDiagramFormat | undefined;
   let bestLength = 0;
-  for (const format of cliDiagramFormats()) {
+  for (const format of formats) {
     for (const extension of format.extensions) {
       if (
         lower.endsWith(extension.toLowerCase()) &&
@@ -66,6 +80,20 @@ export function cliDiagramFormatForFilePath(
     }
   }
   return best;
+}
+
+/** CLI formats only: the extension match is case-insensitive. */
+export function cliDiagramFormatForFilePath(
+  filePath: string,
+): GeneratedDiagramFormat | undefined {
+  return formatForFilePath(cliDiagramFormats(), filePath);
+}
+
+/** File-editor formats (CLI diagrams + Mermaid `.mmd`), case-insensitive. */
+export function diagramFileEditorFormatForFilePath(
+  filePath: string,
+): GeneratedDiagramFormat | undefined {
+  return formatForFilePath(diagramFileEditorFormats(), filePath);
 }
 
 export function cliInstallForFormat(

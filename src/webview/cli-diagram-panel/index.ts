@@ -1,7 +1,8 @@
 /**
- * Preview-first custom editor for CLI diagram files (.d2, .dot, .gv): the
+ * Preview-first custom editor for diagram files (.mmd, .d2, .dot, .gv): the
  * rendered preview opens first; Edit source reveals the editable source pane
- * beside it. The host's TextDocument is the source of truth.
+ * beside it. The host's TextDocument is the source of truth. Mermaid renders
+ * in the webview from the bundled runtime; CLI diagrams render on the host.
  */
 
 import "../shared/layers.css";
@@ -26,6 +27,11 @@ import {
   requestCliDiagramRender,
 } from "../shared/cliDiagramClient";
 import { cliDiagramErrorModel } from "../shared/cliDiagramInstall";
+import { renderDiagramSource } from "../diagram-viewer-panel/renderSource";
+import {
+  parseSvgMarkup,
+  prepareForViewer,
+} from "../diagram-viewer-panel/svgMarkup";
 import { initFlowTheme } from "../shared/flowTheme";
 import { getVscodeApi } from "../utils/vscodeApi";
 
@@ -248,6 +254,52 @@ export function mountCliDiagramPanel(
     mountCliDiagramSvg(preview, result.svg);
   };
 
+  const showMermaidSvg = (svgMarkup: string, seq: number) => {
+    if (seq !== renderSeq) return;
+    const svg = parseSvgMarkup(svgMarkup);
+    if (!svg) {
+      showError({
+        code: "render-failed",
+        message: "Mermaid could not render this diagram",
+        reason: "The rendered output was not a readable drawing.",
+        diagnostics: [],
+        formatId: init.formatId,
+        cliName: init.label,
+      });
+      return;
+    }
+    status.textContent = "";
+    preview.replaceChildren();
+    preview.className = "cli-diagram-preview";
+    // Inline (not an <img> data URL) so Mermaid's foreignObject labels show;
+    // parseSvgMarkup already stripped active content.
+    const size = prepareForViewer(svg);
+    svg.setAttribute("width", String(size.width));
+    svg.setAttribute("height", String(size.height));
+    svg.classList.add("cli-diagram-svg");
+    const wrap = document.createElement("div");
+    wrap.className = "cli-diagram-render-block";
+    wrap.append(svg);
+    preview.append(wrap);
+  };
+
+  const renderMermaid = async (seq: number) => {
+    const outcome = await renderDiagramSource("mermaid", textarea.value);
+    if (seq !== renderSeq) return;
+    if (!outcome.ok) {
+      showError({
+        code: "render-failed",
+        message: outcome.message,
+        reason: outcome.reason ?? "Check the Mermaid source and try again.",
+        diagnostics: [],
+        formatId: init.formatId,
+        cliName: init.label,
+      });
+      return;
+    }
+    showMermaidSvg(outcome.svg, seq);
+  };
+
   const render = async (options: { recheck?: boolean } = {}) => {
     if (!init.formatId) {
       status.textContent = "";
@@ -265,6 +317,10 @@ export function mountCliDiagramPanel(
     }
     const seq = ++renderSeq;
     showLoading();
+    if (init.formatId === "mermaid") {
+      await renderMermaid(seq);
+      return;
+    }
     const result = await requestCliDiagramRender(
       init.formatId,
       textarea.value,

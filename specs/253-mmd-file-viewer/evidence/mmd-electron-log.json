@@ -1,0 +1,8 @@
+{
+  "previewSvgFound": true,
+  "svgText": "Website Redesign\n\nQ1 Roadmap\n\nLaunch Checklist\n\nTeam Handbook",
+  "sourcePaneHidden": true,
+  "title": "Mermaid\nwebsite-redesign.mmd\n100%\nEdit source\n\nWebsite Redesign\n\nQ1 Roadmap\n\nLaunch Checklist\n\nTeam Handbook\n\nGraph\nFlow\nFlow",
+  "sourceVisible": true,
+  "sourceValue": "flowchart TD\n  A[Website Redesign] --> B[Q1 Roadmap]\n  B --> C[Launch Checklist]\n  A --> D[Team Handbook]\n"
+}

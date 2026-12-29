@@ -15,6 +15,29 @@
           },
         };
       };
+      if (location.hash.includes("mermaid")) {
+        // Stand-in for dist/mermaid.min.js: records renders and returns an
+        // SVG with a foreignObject label, like real Mermaid output.
+        window.__mermaidRenders = [];
+        window.mermaid = {
+          initialize: function () {},
+          parse: function (text) {
+            return text.includes("BROKEN")
+              ? Promise.reject(new Error("Parse error on line 1"))
+              : Promise.resolve(true);
+          },
+          render: function (id, text) {
+            window.__mermaidRenders.push(text);
+            return Promise.resolve({
+              svg:
+                '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 80" width="100%" style="max-width: 240px">' +
+                '<rect width="240" height="80" fill="#eef"/>' +
+                '<foreignObject x="10" y="10" width="220" height="60"><div xmlns="http://www.w3.org/1999/xhtml">Website Redesign</div></foreignObject>' +
+                "</svg>",
+            });
+          },
+        };
+      }
       window.FLOW_CLI_DIAGRAM_INIT = location.hash.includes("unknown")
         ? {
             formatId: "",
@@ -22,12 +45,19 @@
             fileName: "notes.xyz",
             text: "a -> b",
           }
-        : {
-            formatId: "d2",
-            label: "D2",
-            fileName: "arch.d2",
-            text: "a -> b",
-          };
+        : location.hash.includes("mermaid")
+          ? {
+              formatId: "mermaid",
+              label: "Mermaid",
+              fileName: "website-redesign.mmd",
+              text: "flowchart TD\n  A[Website Redesign] --> B[Launch]",
+            }
+          : {
+              formatId: "d2",
+              label: "D2",
+              fileName: "arch.d2",
+              text: "a -> b",
+            };
     </script>
   </head>
   <body data-theme="light">

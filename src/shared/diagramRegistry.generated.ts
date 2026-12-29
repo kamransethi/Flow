@@ -60,7 +60,7 @@ export const DIAGRAM_FORMATS = [
     label: "Mermaid",
     kind: "webview",
     fence: "mermaid",
-    extensions: [],
+    extensions: [".mmd"],
     descriptor: {
       format: "mermaid",
       nodeType: "mermaid",

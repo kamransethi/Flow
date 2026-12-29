@@ -58,7 +58,7 @@
   "configuration.title": "Flow",
   "customEditor.drawing.displayName": "Drawing",
   "customEditor.openflowCanvas.displayName": "OpenFlowKit canvas",
-  "customEditor.cliDiagram.displayName": "Diagram (D2, Graphviz DOT)",
+  "customEditor.cliDiagram.displayName": "Diagram (Mermaid, D2, Graphviz DOT)",
   "command.newOpenflowCanvas.title": "New OpenFlowKit canvas",
   "command.applyOpenflowCanvasToNote.title": "Apply to note",
   "command.linkHealth.rescan.title": "Re-scan links",

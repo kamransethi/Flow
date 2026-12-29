@@ -1,5 +1,5 @@
 /**
- * Preview-first registry CLI file editor: .d2/.dot documents open in the
+ * Preview-first diagram file editor: .mmd/.d2/.dot documents open in the
  * generic custom editor, edits apply to the TextDocument and external changes
  * are pushed in place.
  */
@@ -78,6 +78,23 @@ describe("CLI diagram file editor", () => {
     expect(panel.webview.html).toContain('"formatId":"dot"');
     expect(panel.webview.html).toContain('"fileName":"arch.gv"');
     expect(panel.webview.html).toContain("digraph { a -> b }");
+  });
+
+  it("opens a .mmd document as Mermaid with the bundled runtime (spec 253)", async () => {
+    const { panel } = await open(
+      "flowchart TD\n  A[Website Redesign] --> B[Launch]",
+      "/ws/website-redesign.mmd",
+    );
+    expect(panel.webview.html).toContain("cli-diagram-panel.js");
+    expect(panel.webview.html).toContain("mermaid.min.js");
+    expect(panel.webview.html).toContain('"formatId":"mermaid"');
+    expect(panel.webview.html).toContain('"label":"Mermaid"');
+    expect(panel.webview.html).toContain('"fileName":"website-redesign.mmd"');
+  });
+
+  it("does not load the Mermaid runtime for a .d2 document", async () => {
+    const { panel } = await open();
+    expect(panel.webview.html).not.toContain("mermaid.min.js");
   });
 
   it("forwards recheck on a render request", async () => {

@@ -6,6 +6,7 @@ import {
   cliDescriptorConfig,
   cliDiagramFormatForFilePath,
   cliInstallForFormat,
+  diagramFileEditorFormatForFilePath,
   diagramFormatById,
   isCliDiagramFormatId,
 } from "../../shared/diagramFormats";
@@ -52,10 +53,31 @@ describe("diagram format registry", () => {
     );
     expect(entry).toBeDefined();
     expect(entry?.selector.map((s) => s.filenamePattern)).toEqual([
+      "*.mmd",
       "*.d2",
       "*.dot",
       "*.gv",
     ]);
+  });
+
+  it("opens .mmd files in the diagram file editor like .d2 (spec 253)", () => {
+    // Mermaid is webview-rendered, not a CLI format: CLI lookups must not
+    // claim it, but the preview-first file editor must.
+    expect(diagramFormatById("mermaid")?.extensions).toEqual([".mmd"]);
+    expect(diagramFileEditorFormatForFilePath("/work/flow.mmd")?.id).toBe(
+      "mermaid",
+    );
+    expect(diagramFileEditorFormatForFilePath("/work/FLOW.MMD")?.id).toBe(
+      "mermaid",
+    );
+    expect(diagramFileEditorFormatForFilePath("/work/arch.d2")?.id).toBe("d2");
+    expect(diagramFileEditorFormatForFilePath("/work/graph.gv")?.id).toBe(
+      "dot",
+    );
+    expect(
+      diagramFileEditorFormatForFilePath("/work/notes.md"),
+    ).toBeUndefined();
+    expect(cliDiagramFormatForFilePath("/work/flow.mmd")).toBeUndefined();
   });
 
   it("registers DMN like BPMN across formats, fences, editors and graph mapping", () => {
