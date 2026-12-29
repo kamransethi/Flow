@@ -2,7 +2,7 @@
   "version": 2,
   "checklist": "specs/237-flow-home-share-v0/acceptance/flow-home-share-v0.md",
   "spec": "specs/237-flow-home-share-v0/spec.md",
-  "verifiedAt": "2026-12-29T01:26:55.281Z",
+  "verifiedAt": "2026-12-29T05:38:42.285Z",
   "items": {
     "status-up-to-date-light": {
       "check": "npx playwright test src/__tests__/playwright/home-panel.spec.ts",
@@ -166,7 +166,7 @@
       "surface": "src/webview/home-panel/WorkspaceTab.tsx` `src/webview/home-panel/ShareCard.tsx` `src/webview/home-panel/home-panel.css",
       "surfaceHashes": {
         "src/webview/home-panel/WorkspaceTab.tsx": "3f552ce9d96606a39c003807a7562ab71acfba2e931ae4113c8b81e2a339d091",
-        "src/webview/home-panel/ShareCard.tsx": "bda2bbfa4374b9c3b3139cf012dccc547baa30ad638b702b40241abd8a460a0f",
+        "src/webview/home-panel/ShareCard.tsx": "1a69a6cacb6d253dd0703932d503649f687149ab51b1b2a11fbc8e876c3c70e1",
         "src/webview/home-panel/home-panel.css": "47d9d0882d90e9d6050e4df5f4aac8c4edf50becb8f726d794d62b39f8c0612a"
       },
       "required": [
@@ -188,7 +188,7 @@
       "surface": "src/webview/home-panel/WorkspaceTab.tsx` `src/webview/home-panel/ShareCard.tsx` `src/webview/home-panel/home-panel.css",
       "surfaceHashes": {
         "src/webview/home-panel/WorkspaceTab.tsx": "3f552ce9d96606a39c003807a7562ab71acfba2e931ae4113c8b81e2a339d091",
-        "src/webview/home-panel/ShareCard.tsx": "bda2bbfa4374b9c3b3139cf012dccc547baa30ad638b702b40241abd8a460a0f",
+        "src/webview/home-panel/ShareCard.tsx": "1a69a6cacb6d253dd0703932d503649f687149ab51b1b2a11fbc8e876c3c70e1",
         "src/webview/home-panel/home-panel.css": "47d9d0882d90e9d6050e4df5f4aac8c4edf50becb8f726d794d62b39f8c0612a"
       },
       "required": [

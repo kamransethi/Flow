@@ -1,7 +1,12 @@
 /** Git history of the open file, shown inside the Properties tab. */
 
-import { createIcon, createSpinner } from "../../core/uiDomButtons";
+import {
+  createButton,
+  createIcon,
+  createSpinner,
+} from "../../core/uiDomButtons";
 import { createEmptyState } from "../../core/uiDomFields";
+import { RESTORE_UNDO_COPY } from "../../../shared/restoreCopy";
 import type { GitCommit, InspectorStore } from "./inspectorStore";
 
 function relativeDate(unixSeconds: number): string {
@@ -35,7 +40,10 @@ function createWorkingChangesRow(onClick: () => void): HTMLButtonElement {
 function createCommitRow(
   commit: GitCommit,
   onClick: (hash: string) => void,
-): HTMLButtonElement {
+  onRestore?: (hash: string) => void,
+): HTMLElement {
+  const item = document.createElement("div");
+  item.className = "inspector-commit-item";
   const button = document.createElement("button");
   button.type = "button";
   button.className = "inspector-row inspector-commit";
@@ -52,7 +60,19 @@ function createCommitRow(
   );
   button.append(top, meta);
   button.addEventListener("click", () => onClick(commit.hash));
-  return button;
+  item.append(button);
+  if (onRestore) {
+    item.append(
+      createButton({
+        label: RESTORE_UNDO_COPY.restoreLabel,
+        variant: "secondary",
+        size: "sm",
+        extraClass: "inspector-restore-button",
+        onClick: () => onRestore(commit.hash),
+      }),
+    );
+  }
+  return item;
 }
 
 /** Render the history into `body` and keep it current. Returns an unsubscribe function. */
@@ -93,7 +113,11 @@ export function mountHistoryView(
     }
     for (const commit of history) {
       body.append(
-        createCommitRow(commit, (hash) => callbacks.onGitDiffRequest?.(hash)),
+        createCommitRow(
+          commit,
+          (hash) => callbacks.onGitDiffRequest?.(hash),
+          callbacks.onGitRestoreRequest,
+        ),
       );
     }
   };

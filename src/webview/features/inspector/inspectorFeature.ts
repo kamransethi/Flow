@@ -31,6 +31,7 @@ registerEditorFeature("tocPane", {
       onNavigate,
       onGitHistoryRequest,
       onGitDiffRequest,
+      onGitRestoreRequest,
       onWorkingDiffRequest,
     } = ctx.tocPaneOptions;
     const controller = createInspector(
@@ -40,6 +41,7 @@ registerEditorFeature("tocPane", {
         onSelectLink: (reference) => selectLinkLabel(editor, reference),
         onGitHistoryRequest,
         onGitDiffRequest,
+        onGitRestoreRequest,
         onWorkingDiffRequest,
       },
       ctx.vscode,

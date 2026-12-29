@@ -167,3 +167,73 @@ describe("ShareCard", () => {
     expect(h.text()).not.toMatch(/\bgit\b/i);
   });
 });
+
+describe("ShareCard — recovery and undo last share", () => {
+  it("shows a recovery plan with recommended, extra and escape buttons", () => {
+    h.render(
+      <ShareCard
+        share={makeShare({
+          recovery: {
+            kind: "stash",
+            title: "Some of your changes couldn't be put back yet.",
+            safeText: "Your changes are still saved safely.",
+            recommendedLabel: "Try putting them back",
+            recommendedActionId: "recovery:retryStash",
+            extraLabel: "Keep both copies",
+            extraActionId: "recovery:keepBoth",
+            escapeLabel: "Leave them saved for now",
+            escapeActionId: "recovery:parkStash",
+          },
+        })}
+      />,
+    );
+    const text = h.text();
+    expect(text).toContain("Some of your changes couldn't be put back yet.");
+    expect(text).toContain("Your changes are still saved safely.");
+    h.click("Try putting them back");
+    h.click("Keep both copies");
+    h.click("Leave them saved for now");
+    expect(h.posted).toEqual([
+      { type: "homeRunAction", actionId: "recovery:retryStash" },
+      { type: "homeRunAction", actionId: "recovery:keepBoth" },
+      { type: "homeRunAction", actionId: "recovery:parkStash" },
+    ]);
+  });
+
+  it("offers Undo last share when it is safe", () => {
+    h.render(
+      <ShareCard
+        share={makeShare({
+          undoLastShare: { canUndo: true, actionId: "share:undoLastShare" },
+        })}
+      />,
+    );
+    h.click("Undo last share");
+    expect(h.posted).toEqual([
+      { type: "homeRunAction", actionId: "share:undoLastShare" },
+    ]);
+    expect(h.text()).toContain("Undo last share");
+  });
+
+  it("explains plainly why undo is unavailable and offers restore", () => {
+    h.render(
+      <ShareCard
+        share={makeShare({
+          undoLastShare: {
+            canUndo: false,
+            reason: "New team changes arrived after your last share.",
+            restoreActionId: "share:history",
+          },
+        })}
+      />,
+    );
+    expect(h.text()).toContain(
+      "New team changes arrived after your last share.",
+    );
+    expect(h.button(/Undo last share/)).toBeUndefined();
+    h.click("Restore a past version");
+    expect(h.posted).toEqual([
+      { type: "homeRunAction", actionId: "share:history" },
+    ]);
+  });
+});
