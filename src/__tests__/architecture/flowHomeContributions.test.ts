@@ -189,6 +189,7 @@ describe("spec 125 commands", () => {
             "HTML",
             "Mermaid",
             "BPMN",
+            "Graphviz",
             "Windows",
           ]).toContain(w);
         }
