@@ -36,6 +36,7 @@ import {
 import type { HomeCommand } from "./homeRows";
 import { buildHomeSnapshot, type HomeSources } from "./homeSnapshot";
 import { readHomeBadge, readHomeSources } from "./homeSources";
+import { HOME_SHARE_COMMANDS } from "./homeShareCommands";
 import type { GitState } from "./integrationsView";
 
 export { FLOW_HOME_VIEW_ID };
@@ -57,7 +58,9 @@ export interface HomeControllerDeps {
   ): void;
   state: Pick<FlowHomeState, "setTab" | "setDismissed">;
   /** Runs one action from the snapshot's registry. */
-  runCommand(cmd: HomeCommand): void;
+  runCommand(cmd: HomeCommand, commitMessage?: string): void;
+  /** Panel opened: kick the background check for team updates. */
+  onOpen?: () => void;
   fixAll(issues: LinkIssue[]): Promise<FixAllResult>;
   /** Appends `[[linkPath]]` to the note at the absolute path. */
   linkRelated(notePath: string, linkPath: string): Promise<boolean>;
@@ -131,6 +134,7 @@ export function createFlowHomeController(
     async handle(msg) {
       switch (msg.type) {
         case MessageType.HOME_READY:
+          deps.onOpen?.();
           return push();
         case MessageType.HOME_RUN_ACTION: {
           const cmd = isStr(msg.actionId)
@@ -140,7 +144,11 @@ export function createFlowHomeController(
             deps.log("Ignored an unknown action id.");
             return;
           }
-          deps.runCommand(cmd);
+          if (isStr(msg.commitMessage)) {
+            deps.runCommand(cmd, msg.commitMessage);
+          } else {
+            deps.runCommand(cmd);
+          }
           return;
         }
         case MessageType.HOME_SET_TAB:
@@ -166,6 +174,8 @@ export function createFlowHomeController(
 export interface FlowHomeViewDeps {
   state: FlowHomeState;
   git: () => Promise<GitState | undefined>;
+  /** Background fetch for the Share card; resolved when the check finishes. */
+  refreshRemote?: () => Promise<void>;
 }
 
 /** Light/dark of the active VS Code color theme, for the first paint. */
@@ -199,7 +209,17 @@ export class FlowHomeViewProvider implements vscode.WebviewViewProvider {
         if (this.view) void postToWebview(this.view.webview, type, payload);
       },
       state: deps.state,
-      runCommand: (cmd) => void runHomeCommand(cmd),
+      runCommand: (cmd, commitMessage) =>
+        void runHomeCommand(cmd, commitMessage),
+      onOpen: () => {
+        if (!deps.refreshRemote) return;
+        void deps
+          .refreshRemote()
+          .then(() => this.scheduleRefresh())
+          .catch((err: unknown) =>
+            logWarn(SCOPE, `Background check failed: ${String(err)}`),
+          );
+      },
       fixAll: async (issues) => {
         const reg = getLinkHealthRegistration();
         if (!reg) return { fixed: 0, needChoice: 0, unfixable: issues.length };
@@ -312,12 +332,18 @@ export class FlowHomeViewProvider implements vscode.WebviewViewProvider {
 }
 
 /** `vscode.open` actions carry an absolute path; everything else runs as is. */
-export async function runHomeCommand(cmd: HomeCommand): Promise<void> {
+export async function runHomeCommand(
+  cmd: HomeCommand,
+  commitMessage?: string,
+): Promise<void> {
   const args = (cmd.args ?? []).map((a, i) =>
     cmd.command === "vscode.open" && i === 0 && typeof a === "string"
       ? vscode.Uri.file(a)
       : a,
   );
+  if (commitMessage !== undefined && cmd.command === HOME_SHARE_COMMANDS.save) {
+    args.push(commitMessage);
+  }
   try {
     await vscode.commands.executeCommand(cmd.command, ...args);
   } catch (err) {

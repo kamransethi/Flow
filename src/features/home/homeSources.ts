@@ -37,6 +37,7 @@ import {
 import { readPluginInstallState } from "../plugins/pythonEnv";
 import { discoverPlugins } from "../plugins/registry";
 import { readIntegrations, type GitState } from "./integrationsView";
+import { readGitShareInfo } from "../gitSync/gitShareService";
 import { computeHomeBadge, type HomeSources } from "./homeSnapshot";
 import type { NoteLink, NoteModelInput, OutgoingLink } from "./homeNoteModel";
 import { fileKey, type WorkspaceModelInput } from "./homeWorkspaceModel";
@@ -429,6 +430,12 @@ export async function readHomeSources(
     hasFolder: folders.length > 0,
     note,
     workspace: workspacePath ? await readWorkspace(workspacePath, state) : null,
+    share: workspacePath
+      ? {
+          workspaceLabel: workspaceFolder?.name || "Main workspace",
+          ...(await readGitShareInfo(workspacePath)),
+        }
+      : null,
     setup: {
       hasWorkspace: folders.length > 0,
       graph: {

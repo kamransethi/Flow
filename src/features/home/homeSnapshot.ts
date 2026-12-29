@@ -20,6 +20,7 @@ import {
   registerCommand,
   type HomeCommand,
 } from "./homeRows";
+import { buildShareModel, type ShareModelInput } from "./homeShareModel";
 import { buildSkillsModel, type SkillsModelInput } from "./homeSkillsModel";
 import { buildSetupModel, type SetupModelInput } from "./homeSetupModel";
 import {
@@ -33,6 +34,8 @@ export interface HomeSources {
   note: NoteModelInput;
   /** Null without a workspace folder. */
   workspace: Omit<WorkspaceModelInput, "graph"> | null;
+  /** Null without a workspace folder. */
+  share: ShareModelInput | null;
   setup: SetupModelInput & SkillsModelInput;
   /** Index phase and error, for the footer. */
   graphStatus: Pick<GraphStatus, "phase" | "errorMessage">;
@@ -109,6 +112,7 @@ export function buildHomeSnapshot(sources: HomeSources): {
         registry,
       )
     : null;
+  const share = buildShareModel(sources.share, registry);
   const skills = buildSkillsModel(sources.setup, registry);
   const setup = buildSetupModel(sources.setup, registry);
   const inNote = sources.note.kind === "note" && !sources.note.ignored;
@@ -120,6 +124,7 @@ export function buildHomeSnapshot(sources: HomeSources): {
     hasFolder: sources.hasFolder,
     note,
     workspace,
+    share,
     skills,
     setup,
     footer: buildFooter(
@@ -132,7 +137,7 @@ export function buildHomeSnapshot(sources: HomeSources): {
     ),
     badges: {
       note: computeHomeBadge(inNote ? sources.note.issues : [], markdown),
-      workspace: workspace?.attentionCount ?? 0,
+      workspace: share ? share.changesCount + share.updatesCount : 0,
       skillsDot: skills.attention,
       setupDot: setup.attention,
     },

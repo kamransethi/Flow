@@ -14,6 +14,8 @@ export interface InspectorHost {
   toggle(): void;
   /** Open the panel, switching to `tab` when given. */
   open(tab?: InspectorTabId): void;
+  /** Show the existing working-tree diff overlay for this document. */
+  requestWorkingDiff?(): void;
 }
 
 let host: InspectorHost | null = null;
@@ -37,6 +39,10 @@ export function openInspector(tab?: InspectorTabId): void {
 
 export function isInspectorOpen(): boolean {
   return host?.isOpen() ?? false;
+}
+
+export function requestInspectorWorkingDiff(): void {
+  host?.requestWorkingDiff?.();
 }
 
 /** Subscribe to open/close and active-tab changes. Returns the unsubscribe function. */

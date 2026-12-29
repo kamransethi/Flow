@@ -59,6 +59,7 @@ function sources(over: Partial<HomeSources> = {}): HomeSources {
       orphans: [],
       recent: [],
     },
+    share: null,
     setup: {
       hasWorkspace: true,
       graph: {
@@ -91,6 +92,7 @@ function setup(src: HomeSources = sources()) {
       setDismissed: jest.fn(async () => {}),
     },
     runCommand: jest.fn(),
+    onOpen: jest.fn(),
     fixAll: jest.fn(async (_issues: LinkIssue[]) => ({
       fixed: 1,
       needChoice: 0,
@@ -112,9 +114,10 @@ const msg = (type: string, rest: Record<string, unknown> = {}) => ({
 });
 
 describe("Flow Home controller", () => {
-  it("HOME_READY posts a snapshot and sets the badge", async () => {
+  it("HOME_READY checks for team updates, posts a snapshot and sets the badge", async () => {
     const { deps, controller } = setup();
     await controller.handle(msg(MessageType.HOME_READY));
+    expect(deps.onOpen).toHaveBeenCalledTimes(1);
     expect(deps.post).toHaveBeenCalledWith(
       MessageType.HOME_SNAPSHOT,
       expect.objectContaining({
@@ -122,6 +125,36 @@ describe("Flow Home controller", () => {
       }),
     );
     expect(deps.setBadge).toHaveBeenCalledWith(2);
+  });
+
+  it("passes a Save & share message through with its action id", async () => {
+    const { deps, controller } = setup(
+      sources({
+        share: {
+          workspaceLabel: "Main workspace",
+          state: "ok",
+          repoRoot: "/ws",
+          files: [{ path: "Website Redesign.md", kind: "edited" }],
+          ahead: 0,
+          behind: 0,
+          conflict: false,
+          offline: false,
+          arrivals: [],
+          lastCommit: null,
+        },
+      }),
+    );
+    await controller.handle(msg(MessageType.HOME_READY));
+    await controller.handle(
+      msg(MessageType.HOME_RUN_ACTION, {
+        actionId: "share:save",
+        commitMessage: "Update Website Redesign",
+      }),
+    );
+    expect(deps.runCommand).toHaveBeenCalledWith(
+      { command: "flow.home.share.save" },
+      "Update Website Redesign",
+    );
   });
 
   it("clears the badge at 0", async () => {
@@ -269,5 +302,13 @@ describe("runHomeCommand", () => {
     expect(arg).not.toBe("/ws/a.md");
     await runHomeCommand({ command: "x.y", args: ["s", 1] });
     expect(exec).toHaveBeenLastCalledWith("x.y", "s", 1);
+    await runHomeCommand(
+      { command: "flow.home.share.save" },
+      "Update Website Redesign",
+    );
+    expect(exec).toHaveBeenLastCalledWith(
+      "flow.home.share.save",
+      "Update Website Redesign",
+    );
   });
 });

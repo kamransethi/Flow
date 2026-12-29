@@ -11,7 +11,10 @@ import {
 } from "../../shared/messageTypes";
 import { startDocumentAudit } from "../core/auditTrigger";
 import { onHostMessage } from "../core/hostMessageRouter";
-import { openInspector } from "../core/inspectorHost";
+import {
+  openInspector,
+  requestInspectorWorkingDiff,
+} from "../core/inspectorHost";
 import type { InspectorTabId } from "../core/inspectorTabs";
 
 type OpenPropertiesTabPayload =
@@ -42,6 +45,9 @@ export function handleOpenPropertiesTab(
   if (!tab) return;
   openInspector(tab);
   if (runAudit) startDocumentAudit();
+  if (message.showWorkingDiff === true && tab === "properties") {
+    requestInspectorWorkingDiff();
+  }
 }
 
 onHostMessage(MessageType.OPEN_PROPERTIES_TAB, (message) =>

@@ -191,11 +191,63 @@ export interface HomeFooter {
   services: string[];
 }
 
+export type HomeShareKind =
+  | "upToDate"
+  | "changes"
+  | "updates"
+  | "both"
+  | "decision"
+  | "noRepo"
+  | "noRemote"
+  | "noUpstream"
+  | "offline";
+
+export interface HomeShareFile {
+  path: string;
+  title: string;
+  state: "new" | "edited" | "deleted";
+  actionId: string;
+}
+
+export interface HomeShareArrival {
+  path: string;
+  title: string;
+  by?: string;
+}
+
+export interface HomeShareLast {
+  by: string;
+  when: string;
+}
+
+export interface HomeShareModel {
+  kind: HomeShareKind;
+  tone: HomeTone;
+  statusText: string;
+  workspaceLabel: string;
+  files: HomeShareFile[];
+  changesCount: number;
+  updatesCount: number;
+  arrivals: HomeShareArrival[];
+  note?: string;
+  lastShared?: HomeShareLast;
+  getLatestActionId?: string;
+  saveActionId?: string;
+  historyActionId?: string;
+  resolveActionId?: string;
+  canGetLatest: boolean;
+  canShare: boolean;
+  getDisabledReason?: string;
+  saveDisabledReason?: string;
+  suggestedMessage: string;
+}
+
 export interface HomeSnapshot {
   tab: HomeTab;
   hasFolder: boolean;
   note: HomeNoteModel;
   workspace: HomeWorkspaceModel | null;
+  share: HomeShareModel | null;
   skills: HomeSkillsModel;
   setup: HomeSetupModel;
   footer: HomeFooter;
@@ -212,7 +264,10 @@ export interface HomeSnapshot {
 
 export type HomeWebviewToHostPayloads = {
   [HOME_MESSAGE_TYPES.HOME_READY]: Record<string, never>;
-  [HOME_MESSAGE_TYPES.HOME_RUN_ACTION]: { actionId: string };
+  [HOME_MESSAGE_TYPES.HOME_RUN_ACTION]: {
+    actionId: string;
+    commitMessage?: string;
+  };
   [HOME_MESSAGE_TYPES.HOME_SET_TAB]: { tab: HomeTab };
   [HOME_MESSAGE_TYPES.HOME_DISMISS_GET_STARTED]: Record<string, never>;
   [HOME_MESSAGE_TYPES.HOME_FIX_ALL]: { group: "broken" | "ambiguous" };

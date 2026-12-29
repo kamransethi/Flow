@@ -17,10 +17,12 @@ import {
   startDocumentAudit,
 } from "../../../webview/core/auditTrigger";
 import { mountAuditSection } from "../../../webview/features/auditSection";
+import { requestInspectorWorkingDiff } from "../../../webview/core/inspectorHost";
 import "../../../webview/features/openPropertiesTab";
 
 jest.mock("../../../webview/core/inspectorHost", () => ({
   openInspector: jest.fn(),
+  requestInspectorWorkingDiff: jest.fn(),
 }));
 
 const ctx: HostMessageContext = {
@@ -38,6 +40,7 @@ function send(payload: Record<string, unknown>): boolean {
 
 beforeEach(() => {
   jest.mocked(openInspector).mockReset();
+  jest.mocked(requestInspectorWorkingDiff).mockReset();
   resetAuditTriggerForTest();
 });
 
@@ -83,6 +86,12 @@ describe("OPEN_PROPERTIES_TAB", () => {
 
     send({ tab: "nope", runAudit: true });
     expect(openInspector).toHaveBeenCalledWith("issues");
+  });
+
+  it("requests the existing working-diff overlay when showWorkingDiff is set", () => {
+    send({ tab: "properties", showWorkingDiff: true });
+    expect(openInspector).toHaveBeenCalledWith("properties");
+    expect(requestInspectorWorkingDiff).toHaveBeenCalledTimes(1);
   });
 });
 

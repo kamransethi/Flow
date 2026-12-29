@@ -46,6 +46,23 @@ describe("openGitSyncDialog", () => {
     expect(input().selectionEnd).toBe(10);
   });
 
+  it("accepts plain-language labels and a default message for Save & share", () => {
+    openGitSyncDialog(jest.fn(), {
+      title: "Save & share",
+      fieldLabel: "What changed?",
+      primary: "Save & share",
+      defaultMessage: "Update Website Redesign",
+    });
+    expect(dialog().querySelector(".ui-dialog-title")?.textContent).toContain(
+      "Save & share",
+    );
+    expect(dialog().querySelector(".ui-field-label")?.textContent).toContain(
+      "What changed?",
+    );
+    expect(input().value).toBe("Update Website Redesign");
+    expect(input().selectionStart).toBe("Update Website Redesign".length);
+  });
+
   it("calls onConfirm with the entered message when Save is clicked", async () => {
     const onConfirm = jest.fn();
     openGitSyncDialog(onConfirm);

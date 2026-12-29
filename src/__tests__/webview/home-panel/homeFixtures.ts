@@ -5,6 +5,7 @@ import type {
   HomeProblem,
   HomeRow,
   HomeSetupModel,
+  HomeShareModel,
   HomeSkillsModel,
   HomeSnapshot,
   HomeWorkspaceModel,
@@ -277,6 +278,49 @@ export function makeSkills(
   };
 }
 
+export function makeShare(
+  overrides: Partial<HomeShareModel> = {},
+): HomeShareModel {
+  return {
+    kind: "changes",
+    tone: "info",
+    statusText: "3 changes not shared",
+    workspaceLabel: "Main workspace",
+    files: [
+      {
+        path: "Website Redesign.md",
+        title: "Website Redesign",
+        state: "edited",
+        actionId: "share:diff:Website Redesign.md",
+      },
+      {
+        path: "Q1 Roadmap.md",
+        title: "Q1 Roadmap",
+        state: "new",
+        actionId: "share:diff:Q1 Roadmap.md",
+      },
+      {
+        path: "Team Handbook.md",
+        title: "Team Handbook",
+        state: "deleted",
+        actionId: "share:diff:Team Handbook.md",
+      },
+    ],
+    changesCount: 3,
+    updatesCount: 0,
+    arrivals: [],
+    lastShared: { by: "Alex", when: "2h ago" },
+    getLatestActionId: "share:getLatest",
+    saveActionId: "share:save",
+    historyActionId: "share:history",
+    canGetLatest: false,
+    canShare: true,
+    getDisabledReason: "Nothing new from your team yet.",
+    suggestedMessage: "Update Website Redesign, Q1 Roadmap, Team Handbook",
+    ...overrides,
+  };
+}
+
 export function makeSnapshot(
   overrides: Partial<HomeSnapshot> = {},
 ): HomeSnapshot {
@@ -285,6 +329,7 @@ export function makeSnapshot(
     hasFolder: true,
     note: makeNote(),
     workspace: null,
+    share: makeShare(),
     skills: makeSkills({ skills: [], attention: false }),
     setup: {
       plugins: [],

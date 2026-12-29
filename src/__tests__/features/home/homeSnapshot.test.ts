@@ -3,7 +3,24 @@ import {
   computeHomeBadge,
   type HomeSources,
 } from "../../../features/home/homeSnapshot";
+import type { ShareModelInput } from "../../../features/home/homeShareModel";
 import type { LinkIssue } from "../../../core/graph/linkHealthModel";
+
+function share(over: Partial<ShareModelInput> = {}): ShareModelInput {
+  return {
+    workspaceLabel: "Main workspace",
+    state: "ok",
+    repoRoot: "/ws",
+    files: [],
+    ahead: 0,
+    behind: 0,
+    conflict: false,
+    offline: false,
+    arrivals: [],
+    lastCommit: null,
+    ...over,
+  };
+}
 
 const issue = (target: string): LinkIssue => ({
   workspacePath: "/ws",
@@ -56,6 +73,7 @@ function sources(over: Partial<HomeSources> = {}): HomeSources {
       orphans: [],
       recent: [],
     },
+    share: null,
     setup: {
       hasWorkspace: true,
       graph: {
@@ -122,10 +140,27 @@ describe("buildHomeSnapshot", () => {
     const { snapshot } = buildHomeSnapshot(s);
     expect(snapshot.badges).toEqual({
       note: 2,
-      workspace: 1,
+      workspace: 0,
       skillsDot: true,
       setupDot: true,
     });
+  });
+
+  it("counts changes to share plus team updates waiting in the Workspace badge", () => {
+    const s = sources({
+      share: share({
+        files: [{ path: "Website Redesign.md", kind: "edited" }],
+        ahead: 1,
+        behind: 2,
+      }),
+    });
+    const { snapshot, actions } = buildHomeSnapshot(s);
+    expect(snapshot.badges.workspace).toBe(4);
+    expect(snapshot.share?.changesCount).toBe(2);
+    expect(snapshot.share?.updatesCount).toBe(2);
+    expect(actions.has(snapshot.share?.saveActionId ?? "")).toBe(true);
+    expect(actions.has(snapshot.share?.getLatestActionId ?? "")).toBe(true);
+    expect(actions.has(snapshot.share?.historyActionId ?? "")).toBe(true);
   });
 
   it("zeroes the badges when nothing needs attention", () => {
@@ -136,6 +171,7 @@ describe("buildHomeSnapshot", () => {
       skillsDot: false,
       setupDot: false,
     });
+    expect(snapshot.share).toBeNull();
   });
 
   it("has no workspace model and no note badge without a folder or for ignored notes", () => {

@@ -3,8 +3,11 @@
 import { MessageType, postTypedMessage } from "../../shared/messageTypes";
 import type { HomeTab } from "../../shared/payloads/homePayloads";
 
-export function runAction(actionId: string): void {
-  postTypedMessage(MessageType.HOME_RUN_ACTION, { actionId });
+export function runAction(actionId: string, commitMessage?: string): void {
+  postTypedMessage(MessageType.HOME_RUN_ACTION, {
+    actionId,
+    ...(commitMessage !== undefined ? { commitMessage } : {}),
+  });
 }
 
 export function setTab(tab: HomeTab): void {

@@ -22,7 +22,7 @@ import {
 } from "../../core/longRunningOperation";
 import { showSuccessWithActions } from "../notifications";
 
-const LOG_SCOPE = "[Flow][Git]";
+export const LOG_SCOPE = "[Flow][Git]";
 
 export interface GitSyncOptions {
   document: vscode.TextDocument;
@@ -56,7 +56,7 @@ function isNetworkCommand(args: string[]): boolean {
  *  - `timeout`/`killSignal` catch any other hang (e.g. a stalled TCP
  *    connection) that isn't a prompt.
  */
-function runGit(
+export function runGit(
   args: string[],
   cwd: string,
   log?: (line: string) => void,
@@ -103,17 +103,22 @@ function runGit(
   });
 }
 
-function errMessage(err: unknown): string {
+export function errMessage(err: unknown): string {
   return err instanceof Error ? err.message : String(err);
 }
 
-async function tryCommit(
+export async function tryCommit(
   repoRoot: string,
   message: string,
   operation: LongRunningOperation,
+  paths?: readonly string[],
 ): Promise<void> {
+  const args =
+    paths && paths.length > 0
+      ? ["commit", "-m", message, "--", ...paths]
+      : ["commit", "-m", message];
   try {
-    await runGit(["commit", "-m", message], repoRoot, operation.log);
+    await runGit(args, repoRoot, operation.log);
   } catch (err) {
     if (!/nothing to commit/i.test(errMessage(err))) {
       throw err;
@@ -121,13 +126,14 @@ async function tryCommit(
   }
 }
 
-async function hasStagedChanges(
+export async function hasStagedChanges(
   repoRoot: string,
-  relativePath: string,
+  relativePaths: readonly string[],
   operation: LongRunningOperation,
 ): Promise<boolean> {
+  if (relativePaths.length === 0) return false;
   const output = await runGit(
-    ["diff", "--cached", "--name-only", "--", relativePath],
+    ["diff", "--cached", "--name-only", "--", ...relativePaths],
     repoRoot,
     operation.log,
   );
@@ -144,7 +150,7 @@ const CONFLICT_STATUS_CODES = new Set([
   "DD",
 ]);
 
-async function getConflictedFiles(
+export async function getConflictedFiles(
   repoRoot: string,
   operation?: LongRunningOperation,
 ): Promise<string[]> {
@@ -160,7 +166,7 @@ async function getConflictedFiles(
     .filter((line) => line.length > 0);
 }
 
-async function isRebaseInProgress(repoRoot: string): Promise<boolean> {
+export async function isRebaseInProgress(repoRoot: string): Promise<boolean> {
   const p = pathStyleFor(repoRoot);
   const gitDir = p.join(repoRoot, ".git");
   for (const dir of ["rebase-merge", "rebase-apply"]) {
@@ -248,10 +254,20 @@ async function waitForManualResolution(
   }
 }
 
+async function reloadOpenDocuments(
+  repoRoot: string,
+  file: string,
+  documents: readonly vscode.TextDocument[],
+): Promise<void> {
+  for (const document of documents) {
+    await reloadDocumentFromDisk(repoRoot, file, document);
+  }
+}
+
 async function resolveConflict(
   repoRoot: string,
   file: string,
-  document: vscode.TextDocument,
+  documents: readonly vscode.TextDocument[],
   operation: LongRunningOperation,
 ): Promise<void> {
   const choice = await vscode.window.showWarningMessage(
@@ -269,7 +285,7 @@ async function resolveConflict(
     const flag = choice === "Keep mine" ? "--theirs" : "--ours";
     await runGit(["checkout", flag, "--", file], repoRoot, operation.log);
     await runGit(["add", file], repoRoot, operation.log);
-    await reloadDocumentFromDisk(repoRoot, file, document);
+    await reloadOpenDocuments(repoRoot, file, documents);
     return;
   }
 
@@ -281,7 +297,7 @@ async function resolveConflict(
     if (!(await waitForManualResolution(repoRoot, file, operation))) {
       throw new Error(SYNC_CANCELLED_MESSAGE);
     }
-    await reloadDocumentFromDisk(repoRoot, file, document);
+    await reloadOpenDocuments(repoRoot, file, documents);
     return;
   }
 
@@ -292,17 +308,17 @@ async function resolveConflict(
 /** Resolves every conflicted file and continues the rebase until it finishes.
  * Throws on cancel or after too many failed `rebase --continue` attempts; the
  * caller is responsible for aborting the rebase. */
-async function resolveRebaseConflicts(
+export async function resolveRebaseConflicts(
   repoRoot: string,
-  document: vscode.TextDocument,
+  documents: readonly vscode.TextDocument[],
   operation: LongRunningOperation,
 ): Promise<void> {
   let continueFailures = 0;
   for (;;) {
     const conflicts = await getConflictedFiles(repoRoot, operation);
     for (const file of conflicts) {
-      operation.report(`Git: Resolving conflict in ${file}…`);
-      await resolveConflict(repoRoot, file, document, operation);
+      operation.report(`Resolving conflict in ${file}…`);
+      await resolveConflict(repoRoot, file, documents, operation);
     }
 
     try {
@@ -344,10 +360,11 @@ async function stashDirtyWorkingTree(
   return !/No local changes to save/i.test(out);
 }
 
-async function pullRebaseWithConflictLoop(
+export async function pullRebaseWithConflictLoop(
   repoRoot: string,
-  document: vscode.TextDocument,
+  documents: readonly vscode.TextDocument[],
   operation: LongRunningOperation,
+  restoreWarning = "Git sync: could not automatically restore stashed changes. Run `git stash pop` manually.",
 ): Promise<void> {
   // Stash any dirty files that aren't part of this commit so that
   // `git pull --rebase` doesn't refuse with "unstaged changes" errors.
@@ -355,7 +372,7 @@ async function pullRebaseWithConflictLoop(
 
   try {
     try {
-      operation.report("Git: Checking remote changes…");
+      operation.report("Checking remote changes…");
       await runGit(["pull", "--rebase"], repoRoot, operation.log);
       return;
     } catch (err) {
@@ -374,7 +391,7 @@ async function pullRebaseWithConflictLoop(
     }
 
     try {
-      await resolveRebaseConflicts(repoRoot, document, operation);
+      await resolveRebaseConflicts(repoRoot, documents, operation);
     } catch (err) {
       // Abort before the stash is popped below: popping onto a half-applied
       // rebase would conflict, and a rebase left behind blocks every later run.
@@ -389,14 +406,12 @@ async function pullRebaseWithConflictLoop(
     // Always restore the stash even if pull or conflict resolution threw.
     if (stashed) {
       try {
-        operation.report("Git: Restoring local changes…");
+        operation.report("Restoring local changes…");
         await runGit(["stash", "pop"], repoRoot, operation.log);
       } catch {
         // stash pop can fail if the pop itself conflicts — surface a warning
         // but don't mask the primary error (if any).
-        operation.warning(
-          "Git sync: could not automatically restore stashed changes. Run `git stash pop` manually.",
-        );
+        operation.warning(restoreWarning);
       }
     }
   }
@@ -435,6 +450,17 @@ async function notifyGitSyncSuccess(
  * can't race each other either.
  */
 const activeSyncRepos = new Set<string>();
+
+/** Per-repo sync lock shared with the Flow Home Share operations. */
+export function tryLockSyncRepo(repoRoot: string): boolean {
+  if (activeSyncRepos.has(repoRoot)) return false;
+  activeSyncRepos.add(repoRoot);
+  return true;
+}
+
+export function unlockSyncRepo(repoRoot: string): void {
+  activeSyncRepos.delete(repoRoot);
+}
 
 export async function runGitSync(options: GitSyncOptions): Promise<void> {
   const { document, commitMessage } = options;
@@ -484,13 +510,13 @@ export async function runGitSync(options: GitSyncOptions): Promise<void> {
       // failed to push (network blip, auth expiry); skip the commit but
       // still fall through to pull/push so that stranded local commit gets
       // pushed on retry instead of the button silently no-oping forever.
-      if (await hasStagedChanges(repoRoot, relPath, operation)) {
+      if (await hasStagedChanges(repoRoot, [relPath], operation)) {
         operation.report("Git: Creating commit…");
         await tryCommit(repoRoot, commitMessage, operation);
       }
 
       operation.report("Git: Connecting to remote…");
-      await pullRebaseWithConflictLoop(repoRoot, document, operation);
+      await pullRebaseWithConflictLoop(repoRoot, [document], operation);
 
       operation.report("Git: Pushing…");
       await runGit(["push"], repoRoot, operation.log);

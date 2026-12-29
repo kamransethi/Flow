@@ -1,0 +1,254 @@
+/* Flow Home Share strip, Share card and Workspace health (spec 237). Layout
+   and component classes only; every value is a token. Imported by home-panel.css. */
+@layer features {
+  .home-share-strip {
+    display: flex;
+    align-items: center;
+    gap: var(--space-6);
+    width: 100%;
+    min-width: 0;
+    padding: var(--space-4) var(--space-8);
+    border: 1px solid var(--color-border-subtle);
+    border-radius: var(--r-md);
+    background: var(--color-bg-raised);
+    color: var(--color-fg-muted);
+    font: inherit;
+    font-size: var(--font-size-xs);
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .home-share-strip:hover {
+    background: var(--color-state-hover);
+  }
+
+  .home-share-strip:focus-visible {
+    outline: 2px solid var(--color-border-focus);
+    outline-offset: 1px;
+  }
+
+  .home-share-strip-text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .home-share-strip[data-kind="decision"] {
+    border-color: var(--color-danger);
+  }
+
+  .home-share-strip[data-kind="decision"] .home-share-strip-text {
+    color: var(--color-danger);
+    font-weight: var(--weight-medium);
+  }
+
+  .home-share-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+    min-width: 0;
+    padding: var(--space-8);
+    border: 1px solid var(--color-border-subtle);
+    border-radius: var(--r-lg);
+    background: var(--color-bg-raised);
+  }
+
+  .home-share-head {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    min-width: 0;
+  }
+
+  .home-share-workspace {
+    margin: 0;
+    font-size: var(--font-size-md);
+    font-weight: var(--weight-semibold);
+    overflow-wrap: anywhere;
+  }
+
+  .home-share-files {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    min-width: 0;
+  }
+
+  .home-share-item {
+    min-width: 0;
+  }
+
+  .home-share-file {
+    display: flex;
+    align-items: center;
+    gap: var(--space-6);
+    width: 100%;
+    min-width: 0;
+    padding: var(--space-4);
+    border: 0;
+    border-radius: var(--r-sm);
+    background: transparent;
+    color: var(--color-fg);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .home-share-file:hover {
+    background: var(--color-state-hover);
+  }
+
+  .home-share-file:focus-visible {
+    outline: 2px solid var(--color-border-focus);
+    outline-offset: 1px;
+  }
+
+  .home-share-marker {
+    flex: none;
+    padding: 0 var(--space-4);
+    border-radius: var(--r-full);
+    background: var(--color-bg-elevated);
+    color: var(--color-fg-muted);
+    font-size: var(--font-size-xs);
+    font-weight: var(--weight-medium);
+  }
+
+  .home-share-marker[data-state="new"] {
+    background: var(--tone-success-bg);
+    color: var(--tone-success-fg);
+  }
+
+  .home-share-marker[data-state="deleted"] {
+    background: var(--color-danger-subtle);
+    color: var(--color-danger);
+  }
+
+  .home-share-file-title {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .home-share-arrivals {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    min-width: 0;
+  }
+
+  .home-share-arrival {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-6);
+    min-width: 0;
+    font-size: var(--font-size-xs);
+  }
+
+  .home-share-by {
+    color: var(--color-fg-subtle);
+    white-space: nowrap;
+  }
+
+  .home-share-note {
+    margin: 0;
+    padding: var(--space-6) var(--space-8);
+    border-radius: var(--r-md);
+    background: var(--color-bg-subtle);
+    color: var(--color-fg-muted);
+    font-size: var(--font-size-xs);
+  }
+
+  .home-share-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--space-4);
+  }
+
+  .home-share-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-4);
+    color: var(--color-fg-subtle);
+    font-size: var(--font-size-xs);
+  }
+
+  .home-share-last {
+    min-width: 0;
+  }
+
+  .home-share-link {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--color-accent-solid);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .home-share-link:hover {
+    text-decoration: underline;
+  }
+
+  .home-share-link:focus-visible {
+    outline: 2px solid var(--color-border-focus);
+    outline-offset: 1px;
+  }
+
+  .home-health {
+    padding-top: var(--space-6);
+    border-top: 1px solid var(--color-border-subtle);
+  }
+
+  .home-health-summary {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    color: var(--color-fg-muted);
+    font-size: var(--font-size-xs);
+    font-weight: var(--weight-semibold);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    list-style: none;
+    cursor: pointer;
+  }
+
+  .home-health-summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .home-health-summary::before {
+    content: "\25B8";
+  }
+
+  .home-health[open] .home-health-summary::before {
+    content: "\25BE";
+  }
+
+  .home-health-summary:focus-visible {
+    outline: 2px solid var(--color-border-focus);
+    outline-offset: 1px;
+  }
+
+  .home-health-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+    padding-top: var(--space-8);
+  }
+
+  @container home (max-width: 240px) {
+    .home-share-actions {
+      flex-direction: column;
+      align-items: stretch;
+    }
+  }
+}

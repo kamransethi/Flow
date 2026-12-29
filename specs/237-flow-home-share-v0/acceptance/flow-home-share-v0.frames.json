@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "name": "flow-home-share-v0",
+  "mockup": "(manual)",
+  "mockupSha256": "",
+  "created": "2026-12-29",
+  "frames": [
+    { "id": "status-up-to-date-light", "label": "", "item": "status-up-to-date-light", "required": [] },
+    { "id": "status-up-to-date-dark", "label": "", "item": "status-up-to-date-dark", "required": [] },
+    { "id": "status-changes-light", "label": "", "item": "status-changes-light", "required": [] },
+    { "id": "status-changes-dark", "label": "", "item": "status-changes-dark", "required": [] },
+    { "id": "status-updates-light", "label": "", "item": "status-updates-light", "required": [] },
+    { "id": "status-updates-dark", "label": "", "item": "status-updates-dark", "required": [] },
+    { "id": "status-both-light", "label": "", "item": "status-both-light", "required": [] },
+    { "id": "status-both-dark", "label": "", "item": "status-both-dark", "required": [] },
+    { "id": "status-decision-light", "label": "", "item": "status-decision-light", "required": [] },
+    { "id": "status-decision-dark", "label": "", "item": "status-decision-dark", "required": [] },
+    { "id": "share-card-light", "label": "", "item": "share-card-light", "required": [] },
+    { "id": "share-card-dark", "label": "", "item": "share-card-dark", "required": [] }
+  ]
+}

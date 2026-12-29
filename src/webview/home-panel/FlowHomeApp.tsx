@@ -17,6 +17,7 @@ import {
 } from "../../shared/payloads/homePayloads";
 import { runAction, setTab } from "./homeActions";
 import { HomeFooter } from "./HomeFooter";
+import { ToneDot } from "./HomeSection";
 import { NoteTab } from "./NoteTab";
 import { SetupTab } from "./SetupTab";
 import { SkillsTab } from "./SkillsTab";
@@ -79,6 +80,7 @@ function TabBody({ snapshot, tab }: { snapshot: HomeSnapshot; tab: HomeTab }) {
     return (
       <WorkspaceTab
         workspace={snapshot.workspace}
+        share={snapshot.share}
         openGraphActionId={snapshot.note.openGraphActionId}
       />
     );
@@ -154,6 +156,20 @@ export function FlowHomeApp() {
           onClick={() => runAction(snapshot.settingsActionId)}
         />
       </header>
+      {snapshot.share ? (
+        <button
+          type="button"
+          className="home-share-strip"
+          data-kind={snapshot.share.kind}
+          data-tone={snapshot.share.tone}
+          onClick={() => choose("workspace")}
+        >
+          <ToneDot tone={snapshot.share.tone} />
+          <span className="home-share-strip-text">
+            {snapshot.share.statusText}
+          </span>
+        </button>
+      ) : null}
       <Tabs
         label="Flow Home"
         size="sm"

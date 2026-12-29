@@ -153,4 +153,26 @@ describe("FlowHomeApp", () => {
     expect(selectedTab()).toBe("Workspace");
     expect(container.querySelector("[role=tabpanel]")).not.toBeNull();
   });
+
+  it("shows the Share status strip on every tab and click opens Workspace", () => {
+    snapshot({ tab: "note" });
+    const strip =
+      container.querySelector<HTMLButtonElement>(".home-share-strip");
+    expect(strip?.textContent).toContain("3 changes not shared");
+    act(() => strip?.click());
+    expect(selectedTab()).toBe("Workspace");
+    expect(posted.pop()).toEqual({
+      type: MessageType.HOME_SET_TAB,
+      tab: "workspace",
+    });
+    host(MessageType.HOME_SELECT_TAB, { tab: "skills" });
+    expect(container.querySelector(".home-share-strip")?.textContent).toContain(
+      "3 changes not shared",
+    );
+  });
+
+  it("hides the status strip without a workspace share model", () => {
+    snapshot({ share: null });
+    expect(container.querySelector(".home-share-strip")).toBeNull();
+  });
 });

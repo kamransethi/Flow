@@ -125,6 +125,14 @@ const webviewReadyEmitter = new vscode.EventEmitter<ReadyWebview>();
 /** Anchor slug awaiting a fresh webview's READY handshake, keyed by doc URI. */
 const pendingScrollAnchors = new Map<string, string>();
 
+export interface PendingOpenProperties {
+  tab: "outline" | "properties" | "links" | "issues" | "ai";
+  showWorkingDiff?: boolean;
+}
+
+/** Properties request awaiting a fresh webview's READY handshake. */
+const pendingOpenProperties = new Map<string, PendingOpenProperties>();
+
 /** Record a webview as ready (editor initialised) for its document. */
 export function markWebviewReady(
   uri: vscode.Uri,
@@ -157,6 +165,23 @@ export function clearWebviewReady(uri: vscode.Uri): void {
   const key = uri.toString();
   readyWebviews.delete(key);
   pendingScrollAnchors.delete(key);
+  pendingOpenProperties.delete(key);
+}
+
+export function setPendingOpenProperties(
+  uri: vscode.Uri,
+  request: PendingOpenProperties,
+): void {
+  pendingOpenProperties.set(uri.toString(), request);
+}
+
+export function takePendingOpenProperties(
+  uri: vscode.Uri,
+): PendingOpenProperties | undefined {
+  const key = uri.toString();
+  const request = pendingOpenProperties.get(key);
+  if (request) pendingOpenProperties.delete(key);
+  return request;
 }
 
 /** Queue an anchor slug to scroll to when the document's webview becomes ready. */

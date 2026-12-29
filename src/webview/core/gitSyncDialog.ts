@@ -14,17 +14,26 @@ import { DialogSystem } from "./dialogSystem";
  * disabled (with a hint) until there is one.
 
  */
+export interface GitSyncDialogOptions {
+  title?: string;
+  fieldLabel?: string;
+  primary?: string;
+  defaultMessage?: string;
+}
+
 export function openGitSyncDialog(
   onConfirm: (commitMessage: string) => void,
+  options: GitSyncDialogOptions = {},
 ): void {
+  const defaultMessage = options.defaultMessage ?? "docs: Save";
   const handle = DialogSystem.openForm({
-    title: "Save to Git",
-    primary: "Save",
+    title: options.title ?? "Save to Git",
+    primary: options.primary ?? "Save",
     fields: [
       {
         name: "message",
-        label: "Commit message",
-        value: "docs: Save",
+        label: options.fieldLabel ?? "Commit message",
+        value: defaultMessage,
         placeholder: "Describe what changed…",
         required: true,
       },
@@ -33,5 +42,9 @@ export function openGitSyncDialog(
   });
 
   const input = handle.dialog.querySelector<HTMLInputElement>("input")!;
-  input.setSelectionRange("docs: ".length, input.value.length);
+  const keepPrefix = defaultMessage.startsWith("docs: ");
+  input.setSelectionRange(
+    keepPrefix ? "docs: ".length : defaultMessage.length,
+    input.value.length,
+  );
 }

@@ -319,6 +319,7 @@ export function createInspector(
       if (tab) selectTab(tab);
       setOpen(true, true);
     },
+    requestWorkingDiff: () => store.callbacks.onWorkingDiffRequest?.(),
   });
 
   return {

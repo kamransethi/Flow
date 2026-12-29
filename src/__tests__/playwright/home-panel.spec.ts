@@ -173,4 +173,36 @@ test.describe("Flow Home panel", () => {
     await expect(labels).toHaveCount(0);
     await expect(page.locator(".home-graph svg")).toBeVisible();
   });
+
+  test("@smoke shows the status strip, opens Workspace and renders the Share card", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 720 });
+    await load(page);
+    const strip = page.locator(".home-share-strip");
+    await expect(strip).toContainText("3 changes not shared");
+    await strip.click();
+    await expect(page.getByRole("tab", { name: /Workspace/ })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    await expect(page.getByText("Main workspace")).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Save & share 3" }),
+    ).toBeEnabled();
+    await expect(
+      page.getByRole("button", { name: "Get latest" }),
+    ).toBeDisabled();
+    await expect(page.getByText("Last shared by Alex · 2h ago")).toBeVisible();
+    await expect(page.locator("details.home-health")).not.toHaveAttribute(
+      "open",
+      "",
+    );
+    await page.getByRole("button", { name: /Website Redesign/ }).click();
+    expect(await posted(page)).toContainEqual({
+      type: "homeRunAction",
+      actionId: "share:diff:Website Redesign.md",
+    });
+    await expect(page.locator("body")).not.toContainText(/\bgit\b/i);
+  });
 });

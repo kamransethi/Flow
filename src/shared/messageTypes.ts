@@ -22,7 +22,6 @@ import type { HostAgentKind } from "./aiConnection";
 import type * as HtmlOutlineMsg from "./payloads/htmlOutlinePayloads";
 import type * as OfficeMsg from "./payloads/officePayloads";
 import type * as PdfMsg from "./payloads/pdfPayloads";
-
 /** The last external change to a document (spec 142). Full text, with frontmatter. */
 export interface AgentReviewSnapshotPayload {
   /** The editor's content right before the external change was applied. */
@@ -970,6 +969,7 @@ export type HostToWebviewPayloadMap = Panels.PanelToWebviewPayloads & {
   [MessageType.OPEN_PROPERTIES_TAB]: {
     tab: "outline" | "properties" | "links" | "issues" | "ai";
     runAudit?: boolean;
+    showWorkingDiff?: boolean;
   };
   [MessageType.START_PRESENTATION]: Record<never, never>;
   [MessageType.NAVIGATE_TO_BLOCK]: { pos: number; blockId?: string };

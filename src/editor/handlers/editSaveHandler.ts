@@ -18,6 +18,7 @@ import {
   setSelectionRange,
   markWebviewReady,
   takePendingScrollAnchor,
+  takePendingOpenProperties,
 } from "../../core/activeWebview";
 import { foamIntegration } from "../../features/flow/foamIntegration";
 import { type DocumentSync } from "./documentSyncHandler";
@@ -172,6 +173,14 @@ async function handleReady(
       type: MessageType.SCROLL_TO_ANCHOR,
       slug: pendingAnchor,
     });
+  }
+  const pendingProperties = takePendingOpenProperties(ctx.document.uri);
+  if (pendingProperties) {
+    void postToWebview(
+      ctx.webview,
+      MessageType.OPEN_PROPERTIES_TAB,
+      pendingProperties,
+    );
   }
 }
 

@@ -29,6 +29,16 @@ import {
   type GitApi,
   type GitApiRepository,
 } from "./homeSources";
+import { HOME_SHARE_COMMANDS } from "./homeShareCommands";
+import {
+  openShareDiff,
+  openShareHistory,
+  refreshShareRemote,
+  runShareGetLatest,
+  runShareResolve,
+  runShareSave,
+} from "./homeShareActions";
+import { logWarn } from "../../core/logger";
 
 export const WALKTHROUGH_ID = "flow.getStarted";
 export const HOME_OPEN_COMMAND = "flow.home.open";
@@ -75,7 +85,21 @@ export function registerFlowHome(
       watchGit();
       return readGitState(gitApi);
     },
+    refreshRemote: refreshShareRemote,
   });
+
+  const shareOperation = (run: () => Promise<void>) => async () => {
+    try {
+      await run();
+    } catch (err) {
+      logWarn("[Flow home]", `Share action failed: ${String(err)}`);
+    } finally {
+      refresh();
+      void refreshShareRemote()
+        .then(refresh)
+        .catch(() => refresh());
+    }
+  };
 
   const touchActiveNote = () => {
     const note = readActiveNote();
@@ -148,6 +172,28 @@ export function registerFlowHome(
       refresh();
     }),
     vscode.commands.registerCommand("flow.home.refresh", refresh),
+    vscode.commands.registerCommand(
+      HOME_SHARE_COMMANDS.getLatest,
+      shareOperation(runShareGetLatest),
+    ),
+    vscode.commands.registerCommand(
+      HOME_SHARE_COMMANDS.save,
+      (launchArgs: unknown) => shareOperation(() => runShareSave(launchArgs))(),
+    ),
+    vscode.commands.registerCommand(HOME_SHARE_COMMANDS.diff, (target) => {
+      void openShareDiff(target).catch((err) =>
+        logWarn("[Flow home]", `Open diff failed: ${String(err)}`),
+      );
+    }),
+    vscode.commands.registerCommand(HOME_SHARE_COMMANDS.history, () => {
+      void openShareHistory().catch((err) =>
+        logWarn("[Flow home]", `Open history failed: ${String(err)}`),
+      );
+    }),
+    vscode.commands.registerCommand(
+      HOME_SHARE_COMMANDS.resolve,
+      shareOperation(runShareResolve),
+    ),
     vscode.commands.registerCommand("flow.plugins.refresh", () =>
       rediscoverPlugins(),
     ),
