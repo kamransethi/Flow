@@ -11,6 +11,8 @@
 
 ### Changed
 
+- Three-machine development sync is now a repo rule (`AGENTS.md`): `session:start` fetches `origin/develop` and warns when a clone is ahead, behind or dirty, git hooks are stored executable so Unix clones stay clean after `npm ci`, and Linux E2E runs find VS Code at `/opt/vscode/code`.
+
 - The 2D Knowledge Graph now opens with the **Constellation Bloom** Canvas2D engine (direct `d3-force`, no `force-graph` wrapper): folder constellations on a ring around a golden tag hub, a clustered bloom entrance with `Replay entrance`, Foam-style hover/selection focus with curved blue/amber arcs and travelling particles, pointer tooltip, alive spring drag, a persisted **Reduced motion** setting, and a 1k+ vault label strategy. The engine loads lazily from a versioned bundle on first 2D/Folders open: `graph.js` shrinks from 975,774 B to 915,192 B, while Folders depth rings, the 3D renderer, search, detail card and PNG export keep working.
 - Markdown notes load Mermaid only when a note uses it, reuse cached editor assets instead of downloading them again on every tab, and release hidden editor tabs from memory while restoring scroll, selection, unsaved changes and undo/redo history when you return. Plain notes now load about 5.5 MB less JavaScript.
 - The Get started walkthrough is rewritten in plain English and matched to the current editor, Flow Home, knowledge-graph and AI settings labels.

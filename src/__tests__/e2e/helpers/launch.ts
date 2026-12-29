@@ -40,7 +40,12 @@ function resolveVSCodePath(): string {
               "Code.exe",
             ),
           ]
-        : ["/usr/share/code/code", "/usr/bin/code", "/snap/bin/code"];
+        : [
+            "/opt/vscode/code",
+            "/usr/share/code/code",
+            "/usr/bin/code",
+            "/snap/bin/code",
+          ];
   const found = candidates.find(
     (candidate) => candidate && fs.existsSync(candidate),
   );
