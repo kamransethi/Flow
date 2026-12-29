@@ -12,7 +12,7 @@ import {
   emitExtensionEvent,
   onExtensionEvent,
 } from "../../webview/core/extensionEventBus";
-import { isPageViewYaml } from "../../shared/pageView";
+import { isPageViewEnabled, isPageViewYaml } from "../../shared/pageView";
 
 let editor: Editor;
 let cleanups: Array<() => void> = [];
@@ -58,6 +58,9 @@ describe("page view frontmatter opt-in", () => {
     expect(isPageViewYaml("title: Example\npage-view: false")).toBe(false);
     expect(isPageViewYaml(null)).toBe(false);
     expect(isPageViewYaml("")).toBe(false);
+    expect(isPageViewEnabled({ "page-view": true })).toBe(true);
+    expect(isPageViewEnabled({ "page-view": false })).toBe(false);
+    expect(isPageViewEnabled({})).toBe(false);
   });
 });
 

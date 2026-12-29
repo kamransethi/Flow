@@ -100,4 +100,5 @@ Long Markdown notes need an authored page layout for printing and Word/PDF expor
 | `src/webview/toolbar/toolbarGroups.ts` | Toolbar button beside Present. |
 | `src/webview/core/extensionEventBus.ts`, `src/webview/editor.ts`, `src/webview/features/presentation.ts` | Frontmatter/presentation event wiring. |
 | `src/features/pageViewExport.ts` | Export page splitting/markup helpers. |
+| `src/webview/core/pageViewPlugin.ts` | ProseMirror decoration plugin and page plan. |
 | `src/features/documentExport.ts`, `src/features/exportStyles.ts` | Word/PDF page breaks and footer options. |

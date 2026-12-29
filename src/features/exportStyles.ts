@@ -192,8 +192,10 @@ export function buildExportHTML(
   contentHtml: string,
   theme: string,
   format: "pdf" | "docx",
+  pageView = false,
 ): string {
-  const styles = format === "docx" ? getDocxStyles(theme) : getPdfStyles(theme);
+  const styles =
+    format === "docx" ? getDocxStyles(theme) : getPdfStyles(theme, pageView);
   const withAlerts = injectAlertHeaders(contentHtml);
   const patchedHtml =
     format === "docx"
@@ -221,7 +223,7 @@ export function buildExportHTML(
 /**
  * Compact CSS for Chrome-headless PDF export, using the Flow theme palette.
  */
-export function getPdfStyles(theme: string): string {
+export function getPdfStyles(theme: string, pageView = false): string {
   const palette = buildColorPalette(theme === "dark" ? "dark" : "light");
   const text = palette.textPrimary;
   const bg = palette.bg;
@@ -393,7 +395,7 @@ export function getPdfStyles(theme: string): string {
       .content { max-width: none; padding: 0; }
       h1, h2, h3 { page-break-after: avoid; }
       pre, table, img { page-break-inside: avoid; }
-    }
+    }${pageView ? "\n    .page-break { break-after: page; page-break-after: always; }" : ""}
   `;
 }
 
@@ -520,7 +522,10 @@ export function getDocxStyles(theme: string): string {
  * DocumentOptions for @turbodocx/html-to-docx.
  * Typography set here takes precedence over CSS in Word's rendering engine.
  */
-export function getDocxDocumentOptions(title: string): object {
+export function getDocxDocumentOptions(
+  title: string,
+  pageView = false,
+): object {
   return {
     title,
     font: "Segoe UI",
@@ -574,8 +579,8 @@ export function getDocxDocumentOptions(title: string): object {
         spacing: { before: 80, after: 20 },
       },
     },
-    footer: false,
-    pageNumber: false,
+    footer: pageView,
+    pageNumber: pageView,
     preprocessing: { skipHTMLMinify: false },
     imageProcessing: { svgHandling: "convert" as const },
   };
