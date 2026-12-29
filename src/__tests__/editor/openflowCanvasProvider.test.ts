@@ -9,6 +9,8 @@ import {
   OPENFLOW_CANVAS_UNAVAILABLE,
   OPENFLOW_CANVAS_VIEW_TYPE,
   OpenflowCanvasProvider,
+  createOpenflowCanvasBesideNote,
+  emptyOpenflowCanvasText,
   registerOpenflowCanvasEditor,
 } from "../../editor/openflowCanvasProvider";
 import { OpenflowCanvasDocument } from "../../editor/openflowCanvasDocument";
@@ -180,5 +182,56 @@ describe("OpenflowCanvasProvider", () => {
       vscode.window.showWarningMessage as jest.Mock
     ).mock.calls.filter((c) => c[0] === OPENFLOW_CANVAS_UNAVAILABLE);
     expect(warnings).toHaveLength(1);
+    expect(OPENFLOW_CANVAS_UNAVAILABLE).toContain("fetch:ofk-canvas");
+  });
+});
+
+describe("canvas creation (spec 254)", () => {
+  it("empty canvas text is a valid canonical OpenFlowKit document, never blank", () => {
+    const text = emptyOpenflowCanvasText("Launch Checklist");
+    expect(text.endsWith("\n")).toBe(true);
+    const parsed = JSON.parse(text) as {
+      format: string;
+      schemaVersion: number;
+      name: string;
+      pages: { nodes: unknown[]; connectors: unknown[] }[];
+    };
+    expect(parsed.format).toBe("openflowkit.scene");
+    expect(parsed.schemaVersion).toBe(1);
+    expect(parsed.name).toBe("Launch Checklist");
+    expect(parsed.pages).toHaveLength(1);
+    expect(parsed.pages[0].nodes).toEqual([]);
+    expect(parsed.pages[0].connectors).toEqual([]);
+  });
+
+  it("creates a valid-JSON canvas beside the note when the bundle exists", async () => {
+    files.set(INDEX, "<html></html>");
+    registerOpenflowCanvasEditor(ctx);
+    (vscode.window.showInputBox as jest.Mock).mockResolvedValue("diagram");
+    const created = await createOpenflowCanvasBesideNote(
+      vscode.Uri.file("/ws/Team Handbook.md"),
+    );
+    expect(created?.relativePath).toBe("./diagram.openflow.json");
+    const written = files.get(
+      key(vscode.Uri.file("/ws/diagram.openflow.json")),
+    );
+    expect(written).toBeTruthy();
+    expect(JSON.parse(written as string)).toMatchObject({
+      format: "openflowkit.scene",
+      name: "diagram",
+    });
+  });
+
+  it("refuses creation and creates nothing when the bundle is missing", async () => {
+    registerOpenflowCanvasEditor(ctx);
+    const created = await createOpenflowCanvasBesideNote(
+      vscode.Uri.file("/ws/Team Handbook.md"),
+    );
+    expect(created).toBeUndefined();
+    expect(vscode.window.showInputBox).not.toHaveBeenCalled();
+    expect(fsMock.writeFile).not.toHaveBeenCalled();
+    expect(vscode.window.showWarningMessage).toHaveBeenCalledWith(
+      OPENFLOW_CANVAS_UNAVAILABLE,
+    );
   });
 });

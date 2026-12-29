@@ -151,6 +151,17 @@ export async function launchVSCode(
       ? { dir: workspaceDir, size: { width: 1440, height: 900 } }
       : undefined,
     args: [
+      // Headless Linux (Xvfb) has no GPU: software WebGL via SwiftShader so
+      // the OpenFlowKit canvas actually renders instead of its WebGL-off
+      // fallback (spec 254 — the bundle now builds in every worktree gate,
+      // so the canvas E2E assertions really run there).
+      ...(process.platform === "linux"
+        ? [
+            "--use-gl=angle",
+            "--use-angle=swiftshader",
+            "--enable-unsafe-swiftshader",
+          ]
+        : []),
       "--extensionDevelopmentPath=" + EXTENSION_ROOT,
       "--disable-extensions",
       "--disable-workspace-trust",

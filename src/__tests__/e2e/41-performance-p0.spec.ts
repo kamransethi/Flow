@@ -182,6 +182,13 @@ test.describe("Spec 235 P0: Mermaid lazy + retain-off state", () => {
         ),
       ).toBe(true);
 
+      // The external write above can surface the review-changes dialog in
+      // the plain note; dismiss it so quick-open navigation is not blocked.
+      const done = plain.locator('button:has-text("Done")').first();
+      if (await done.isVisible().catch(() => false)) {
+        await done.click();
+        await session.window.waitForTimeout(500);
+      }
       await quickOpen(session.window, "mermaid-note.md");
       const mermaidFrame = await findFrameContaining(
         session.window,

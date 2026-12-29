@@ -13,6 +13,7 @@ const os = require("os");
 const path = require("path");
 
 const REQUIRE_ENV = "FLOW_REQUIRE_OFK_CANVAS";
+const SKIP_ENV = "FLOW_SKIP_OFK_CANVAS";
 const STAMP_FILE = "flow-ofk-build.json";
 const CANVAS_REL_DIR = path.join("dist", "ofk-canvas");
 const FETCH_REL_DIR = path.join("tmp", "ofk-canvas-src");
@@ -23,63 +24,91 @@ function isRequireMode(env = process.env, argv = process.argv.slice(2)) {
   return env[REQUIRE_ENV] === "1" || argv.includes("--require");
 }
 
-function defaultCanvasSource(homedir = os.homedir()) {
-  return path.join(
-    homedir,
-    "Documents",
-    "GitHub",
-    "GitHub.com",
-    "openflowkit",
-  );
+/** Explicit opt-out for a dev build that intentionally has no canvas (spec 254). */
+function isSkipMode(env = process.env) {
+  return env[SKIP_ENV] === "1";
 }
 
-/** OPENFLOWKIT_SRC, else a fetched tmp checkout, else the old home default. */
+function defaultCanvasSource(homedir = os.homedir()) {
+  return path.join(homedir, "Documents", "GitHub", "GitHub.com", "openflowkit");
+}
+
+/**
+ * OPENFLOWKIT_SRC, else the first existing candidate: this checkout's fetched
+ * tmp source, the main checkout's fetched tmp source (worktrees share the
+ * canonical fetch, spec 254), a sibling `openflowkit` checkout of either, then
+ * the old home default (returned even when missing, for the error message).
+ */
 function resolveCanvasSource({
   root,
+  mainRoot,
   env = process.env,
   homedir = os.homedir(),
   existsSync = fs.existsSync,
 }) {
   if (env.OPENFLOWKIT_SRC) return path.resolve(env.OPENFLOWKIT_SRC);
-  const fetched = path.join(root, FETCH_REL_DIR);
-  if (existsSync(fetched)) return fetched;
+  const roots = [...new Set([root, mainRoot].filter(Boolean))];
+  const candidates = [
+    ...roots.map((r) => path.join(r, FETCH_REL_DIR)),
+    ...roots.map((r) => path.join(path.dirname(r), "openflowkit")),
+  ];
+  for (const candidate of candidates) {
+    if (existsSync(candidate)) return candidate;
+  }
   return defaultCanvasSource(homedir);
 }
 
-/** Decide whether build-ofk-canvas may run, skip or must fail. */
+/**
+ * Decide whether build-ofk-canvas may run, skip or must fail.
+ *
+ * Spec 252: a dev build must never silently produce an extension with no
+ * canvas (the Mac hand-test escape: F5 built green, canvas missing). When the
+ * source is unusable, dev mode only skips when a bundle already exists in
+ * dist/ofk-canvas (stale-bundle warning) or FLOW_SKIP_OFK_CANVAS=1 was set
+ * explicitly; otherwise it fails with the fix. Require mode is unchanged.
+ */
 function evaluateCanvasBuild({
   requireMode,
+  skipMode = false,
+  hasExistingBundle = false,
   hasCheckout,
   hasVite,
   head,
   lockCommit,
   src,
 }) {
+  const unusable = (reason, fix) => {
+    if (requireMode) return { status: "error", message: `${reason} ${fix}` };
+    if (skipMode) {
+      return {
+        status: "skip",
+        message: `${reason} Skipping the canvas because ${SKIP_ENV}=1.`,
+      };
+    }
+    if (hasExistingBundle) {
+      return {
+        status: "skip",
+        message: `${reason} Keeping the existing dist/ofk-canvas bundle, which may be stale.`,
+      };
+    }
+    return {
+      status: "error",
+      message:
+        `${reason} This build would ship without the OpenFlowKit canvas. ` +
+        `${fix} Or set ${SKIP_ENV}=1 for a deliberate canvas-less dev build.`,
+    };
+  };
   if (!hasCheckout) {
-    return requireMode
-      ? {
-          status: "error",
-          message:
-            `OpenFlowKit canvas source not found at ${src}. ` +
-            `Set OPENFLOWKIT_SRC to the pinned checkout or run npm run fetch:ofk-canvas.`,
-        }
-      : {
-          status: "skip",
-          message: "OpenFlowKit canvas source not found (set OPENFLOWKIT_SRC)",
-        };
+    return unusable(
+      `OpenFlowKit canvas source not found at ${src}.`,
+      "Run npm run fetch:ofk-canvas or set OPENFLOWKIT_SRC to the pinned checkout.",
+    );
   }
   if (!hasVite) {
-    return requireMode
-      ? {
-          status: "error",
-          message:
-            `OpenFlowKit canvas source has no node_modules at ${src}. ` +
-            `Run "npm ci" in that checkout (or rerun npm run fetch:ofk-canvas).`,
-        }
-      : {
-          status: "skip",
-          message: `OpenFlowKit canvas source has no node_modules (run npm ci in ${src})`,
-        };
+    return unusable(
+      `OpenFlowKit canvas source has no node_modules at ${src}.`,
+      `Run "npm ci" in that checkout (or rerun npm run fetch:ofk-canvas).`,
+    );
   }
   if (!head) {
     return requireMode
@@ -324,7 +353,11 @@ function missingCanvasPackagedFiles({ listingLines = [], refs = [] }) {
   return canvasPackagedRequirements(refs).filter((req) => !listed.has(req));
 }
 
-function verifyCanvasPackagedFiles({ listingLines = [], canvasDir, requireMode }) {
+function verifyCanvasPackagedFiles({
+  listingLines = [],
+  canvasDir,
+  requireMode,
+}) {
   const indexPath = path.join(canvasDir, "index.html");
   let refs = [];
   if (fs.existsSync(indexPath)) {
@@ -386,12 +419,14 @@ function decideCanvasFetch({
 
 module.exports = {
   REQUIRE_ENV,
+  SKIP_ENV,
   STAMP_FILE,
   CANVAS_REL_DIR,
   FETCH_REL_DIR,
   MIN_CANVAS_FILES,
   MIN_CANVAS_BYTES,
   isRequireMode,
+  isSkipMode,
   defaultCanvasSource,
   resolveCanvasSource,
   evaluateCanvasBuild,
