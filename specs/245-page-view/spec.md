@@ -1,6 +1,6 @@
 # Feature Specification: page-view
 
-**Spec**: `242-page-view` (provisional number — renumber at finish if another lane collides)
+**Spec**: `245-page-view` (renumbered from provisional 242 at finish)
 **Mockup**: `(manual)`
 **Created**: 2026-12-29
 **Status**: Implemented (2026-12-29)
@@ -73,7 +73,7 @@ Long Markdown notes need an authored page layout for printing and Word/PDF expor
 - Editor rendering uses ProseMirror node/widget decorations (like presentation mode) rather than DOM rewriting; the divider stays a real editable node for Backspace and Undo.
 - PDF export ships page breaks without page numbers: Chrome `--print-to-pdf` has no margin-box page number option without a new dependency/DevTools protocol.
 - Leading dividers are hidden and never create page 0; consecutive dividers render a visible empty authored page in the editor but collapse to one break in export.
-- Provisional spec number 242 may be renumbered at finish if another lane collides.
+- Renumbered from provisional spec 242 to 245 at finish because another lane took 242.
 
 ## Acceptance criteria
 

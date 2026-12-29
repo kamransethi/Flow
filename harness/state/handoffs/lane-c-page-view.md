@@ -1,4 +1,4 @@
-# 2026-12-29 - Lane C page-view (spec 242-page-view)
+# 2026-12-29 - Lane C page-view (spec 245-page-view)
 
 Implemented the approved simpler page-view feature end to end on branch `lane-c/page-view` (base `origin/develop` `5c697c8`).
 
@@ -29,10 +29,10 @@ Implemented the approved simpler page-view feature end to end on branch `lane-c/
 
 - Light/dark Playwright screenshot evidence was not captured (no page-view harness entry); CSS/JS covered by Jest + production build.
 - PDF page numbers omitted by decision; page breaks covered by CSS assertion only (not an end-to-end Chrome PDF run).
-- Provisional spec number `242` may need renumbering at finish if another lane took it.
+- Renumbered from provisional spec `242` to `245` at finish because another lane took 242.
 
 ## Exact next step for finish-token holder
 
 1. `npm run gate` on `lane-c/page-view` (investigate/confirm the 4 unrelated Jest suites if they still fail).
-2. Merge `lane-c/page-view` into `develop` via `npm run feature:finish` (do not force-push); add/record spec 242 cost row if required, renumber spec if collided.
+2. Merge `lane-c/page-view` into `develop` via `npm run feature:finish` (do not force-push); record spec 245 cost row.
 3. Push `develop`; no publish/release.
