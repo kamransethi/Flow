@@ -1,19 +1,20 @@
 /**
  * VS Code Language Model tool registrations for the Flow knowledge graph.
  *
- * Mirrors the MCP server tool surface via `vscode.lm.registerTool` so the same
- * knowledge-graph capabilities are available to GitHub Copilot and other VS Code
- * LM consumers without requiring MCP.
- *
- * The MCP server continues to serve other external MCP clients.
- * These two surfaces are independent and do not conflict.
+ * Exposes the 19 flow_* knowledge-graph tools via `vscode.lm.registerTool` so
+ * they are available to GitHub Copilot and other VS Code LM consumers without
+ * requiring MCP. The CLI MCP adapter keeps its own separate specs (23 tools,
+ * including Tolaria-compatible names); these two surfaces are independent and
+ * do not conflict.
  *
  * Tool metadata and input schemas live in the shared catalog
  * (src/shared/toolCatalog.ts) and the generated package.json
  * contributes.languageModelTools; this file only maps handlers. Handler keys
- * are typed as ToolName, so a missing handler is a compile error, and
- * toolParity.test.ts enforces parity across package.json, LM and MCP (spec
- * 140, ADR 0016, merged in spec 166, catalog in spec 176).
+ * are typed as ToolName, so a missing handler is a compile error. Catalog
+ * metadata and the CLI MCP specs share annotation presets from
+ * `src/shared/toolHints.ts`; `src/__tests__/cli/mcp.test.ts` checks hint
+ * parity for the four overlapping write tools (spec 140, ADR 0016, merged in
+ * spec 166, catalog in spec 176, hints in spec 232).
  */
 
 import * as path from "path";

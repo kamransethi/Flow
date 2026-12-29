@@ -3,10 +3,13 @@
  * descriptions, annotations and zod input schemas (ADR 0016).
  *
  * The generator (`scripts/generate-lm-tools.js`) renders
- * `package.json` `contributes.languageModelTools` from this file. The MCP
- * server registers its tools from it, and the LM handler map keys on
- * `ToolName`. Add or change a tool here and regenerate; never hand-edit the
- * contributions.
+ * `package.json` `contributes.languageModelTools` from this file, and the LM
+ * handler map keys on `ToolName`. The CLI MCP adapter keeps its own separate
+ * tool specs (23 tools vs 19 here), and both surfaces share annotation presets
+ * from `./toolHints`. Add or change a tool here and regenerate; never
+ * hand-edit the contributions. The annotations stay catalog-side: VS Code's
+ * `languageModelTools` contribution schema rejects extra keys, so the
+ * generator and `package.json` carry no annotation fields (spec 232, D2).
  *
  * Kept pure and shared: no vscode, no host imports.
  */
@@ -15,14 +18,18 @@ import { FULL_TEXT_SEARCH_TOOL_NOTE } from "./fullTextSearch";
 import { PRODUCT } from "./productIdentity";
 import { SEMANTIC_SEARCH_TOOL_DESCRIPTION } from "./semanticModel";
 import {
+  ADDITIVE_WRITE_ANNOTATIONS,
+  CREATE_ANNOTATIONS,
+  DESTRUCTIVE_WRITE_ANNOTATIONS,
+  READ_ONLY_ANNOTATIONS,
+  type ToolAnnotations,
+} from "./toolHints";
+import {
   CLI_DIAGRAM_FORMAT_IDS,
   VALIDATE_DIAGRAM_KIND_IDS,
 } from "./diagramRegistry.generated";
 
-export interface ToolAnnotations {
-  readOnlyHint: boolean;
-  destructiveHint?: boolean;
-}
+export type { ToolAnnotations };
 
 export interface ToolCatalogEntry {
   name: string;
@@ -33,8 +40,6 @@ export interface ToolCatalogEntry {
   annotations: ToolAnnotations;
   inputSchema: z.ZodRawShape;
 }
-
-const READ_ONLY: ToolAnnotations = { readOnlyHint: true };
 
 const workspaceParam = () =>
   z.string().optional().describe("Absolute workspace path (optional).");
@@ -58,7 +63,7 @@ export const TOOL_CATALOG = [
       "To filter by tag or frontmatter property use flow_list_docs. " +
       FULL_TEXT_SEARCH_TOOL_NOTE,
     icon: "$(search)",
-    annotations: READ_ONLY,
+    annotations: READ_ONLY_ANNOTATIONS,
     inputSchema: {
       query: z
         .string()
@@ -74,7 +79,7 @@ export const TOOL_CATALOG = [
     displayName: "Semantic search",
     modelDescription: SEMANTIC_SEARCH_TOOL_DESCRIPTION,
     icon: "$(sparkle)",
-    annotations: READ_ONLY,
+    annotations: READ_ONLY_ANNOTATIONS,
     inputSchema: {
       query: z.string().min(1).describe("Question or concept."),
       limit: z
@@ -105,7 +110,7 @@ export const TOOL_CATALOG = [
       "List docs, optionally only those with a tag and/or a frontmatter property (and a value it contains), with pagination. " +
       "`total` counts every match. Discover tags and property keys with flow_get_vault_overview.",
     icon: "$(list-flat)",
-    annotations: READ_ONLY,
+    annotations: READ_ONLY_ANNOTATIONS,
     inputSchema: {
       tag: z.string().optional().describe("Tag, with or without the # prefix."),
       property: z.string().optional().describe("Frontmatter property key."),
@@ -131,7 +136,7 @@ export const TOOL_CATALOG = [
       "Knowledge base statistics: docs, links, broken links, orphans, tags, properties. " +
       'include: ["tags"] adds every tag with its doc count; ["properties"] adds every frontmatter key with counts and sample values.',
     icon: "$(graph)",
-    annotations: READ_ONLY,
+    annotations: READ_ONLY_ANNOTATIONS,
     inputSchema: {
       include: z
         .array(z.enum(["tags", "properties"]))
@@ -148,7 +153,7 @@ export const TOOL_CATALOG = [
       "Everything about one doc: tags (with source), frontmatter properties, link counts, outgoing links " +
       "(line numbers, whether each resolves, #section targets) and backlinks.",
     icon: "$(info)",
-    annotations: READ_ONLY,
+    annotations: READ_ONLY_ANNOTATIONS,
     inputSchema: {
       doc: docParam(
         'Doc identifier. Use the vault-relative path (e.g. "folder/readme.md") when the filename is not unique across the workspace. A bare name works only if exactly one doc matches; otherwise the result lists the matching paths to retry with.',
@@ -165,7 +170,7 @@ export const TOOL_CATALOG = [
       "Read-only. Returns { file, total, comments } where each comment has a per-call id (R1, R2, ...), kind (inline|block), 1-based line, author, text, exact raw source and a short context hint. " +
       "Missing docs return found:false. Action contract: to action comments, edit the document so each request is done; delete only a comment whose request is fully addressed by removing its whole %% ... %% annotation and nothing else around it, using the exact raw text; leave unresolved comments in place and report what changed or why each id stays. Never edit code fences or an %% ofk 1 marker.",
     icon: "$(comment)",
-    annotations: READ_ONLY,
+    annotations: READ_ONLY_ANNOTATIONS,
     inputSchema: {
       doc: docParam(
         'Doc identifier. Use the vault-relative path (e.g. "folder/readme.md") when the filename is not unique across the workspace. A bare name works only if exactly one doc matches; otherwise the result lists the matching paths to retry with.',
@@ -180,7 +185,7 @@ export const TOOL_CATALOG = [
     modelDescription:
       "Get the docs around a doc: links in, links out and shared tags, within 1-3 hops, ranked by how they connect.",
     icon: "$(type-hierarchy)",
-    annotations: READ_ONLY,
+    annotations: READ_ONLY_ANNOTATIONS,
     inputSchema: {
       doc: docParam(
         'Doc identifier. Use the vault-relative path (e.g. "folder/readme.md") when the filename is not unique.',
@@ -204,7 +209,7 @@ export const TOOL_CATALOG = [
       "List the docs that would be affected if a doc changed: everything that links to it, up to 3 hops (default 2). " +
       "Call after editing a doc to find what else may need updating.",
     icon: "$(zap)",
-    annotations: READ_ONLY,
+    annotations: READ_ONLY_ANNOTATIONS,
     inputSchema: {
       doc: docParam(
         'Doc identifier. Use the vault-relative path (e.g. "folder/readme.md") when the filename is not unique.',
@@ -230,7 +235,7 @@ export const TOOL_CATALOG = [
       'kind="diagrams": mermaid code blocks that fail to parse, invalid Excalidraw drawings (drawing blocks, and .excalidraw files the docs link to) ' +
       "and ofk blocks with errors (and .ofk files the docs link to), each with its file, 1-based file line and message. Checks are syntax and layout only.",
     icon: "$(warning)",
-    annotations: READ_ONLY,
+    annotations: READ_ONLY_ANNOTATIONS,
     inputSchema: {
       kind: z
         .enum(["broken_links", "isolated_docs", "diagrams"])
@@ -252,7 +257,7 @@ export const TOOL_CATALOG = [
       'the cursor line and the doc\'s 1-hop neighbours. Call this when the user says "this", "here" or "the selection". ' +
       `Returns a clear "no active ${PRODUCT.shortName} editor" result when none is open.`,
     icon: "$(selection)",
-    annotations: READ_ONLY,
+    annotations: READ_ONLY_ANNOTATIONS,
     inputSchema: {
       workspace: workspaceParam(),
     },
@@ -268,7 +273,7 @@ export const TOOL_CATALOG = [
       "Read-only: reads no workspace files, writes nothing, and needs no indexed workspace. Returns line-numbered issues (1-based line/column) with a suggested fix each, " +
       'or "No issues found."',
     icon: "$(checklist)",
-    annotations: READ_ONLY,
+    annotations: READ_ONLY_ANNOTATIONS,
     inputSchema: {
       content: z
         .string()
@@ -289,7 +294,7 @@ export const TOOL_CATALOG = [
       'kind="d2" or "dot": CLI-rendered diagram source; renders through the registered CLI and returns any stderr diagnostics with line numbers (or a not-installed error). ' +
       "Read-only; needs no indexed workspace and reads no workspace files.",
     icon: "$(pass)",
-    annotations: READ_ONLY,
+    annotations: READ_ONLY_ANNOTATIONS,
     inputSchema: {
       kind: z
         .enum(VALIDATE_DIAGRAM_KIND_IDS)
@@ -309,7 +314,7 @@ export const TOOL_CATALOG = [
       'format="svg": the diagram as SVG (a drawing\'s saved preview when there is one). ' +
       'For a CLI format file (.d2, .dot, .gv) or kind="d2"/"dot" block, format="summary" returns its source and format="svg" renders it with the registered CLI. Mermaid charts are not drawings: read their source.',
     icon: "$(symbol-misc)",
-    annotations: READ_ONLY,
+    annotations: READ_ONLY_ANNOTATIONS,
     inputSchema: {
       path: z
         .string()
@@ -349,7 +354,7 @@ export const TOOL_CATALOG = [
       "Ranked: exact name, prefix, contains, then keywords. " +
       "Read-only; needs no indexed workspace.",
     icon: "$(search)",
-    annotations: READ_ONLY,
+    annotations: READ_ONLY_ANNOTATIONS,
     inputSchema: {
       query: z
         .string()
@@ -379,7 +384,7 @@ export const TOOL_CATALOG = [
       'kind="d2" or "dot" returns a short source example and validation tip for that CLI diagram format. ' +
       `Read-only; needs no indexed workspace. ${PRODUCT.name} shows ofk blocks as diagrams.`,
     icon: "$(book)",
-    annotations: READ_ONLY,
+    annotations: READ_ONLY_ANNOTATIONS,
     inputSchema: {
       kind: z
         .enum(["ofk", ...CLI_DIAGRAM_FORMAT_IDS])
@@ -400,7 +405,7 @@ export const TOOL_CATALOG = [
       "Change a note: rewrite every [[wikilink]] or Markdown link to a missing target so it points at an existing note. " +
       'Writes the file. Find candidates with flow_find_issues (kind "broken_links") and flow_search_docs first.',
     icon: "$(wrench)",
-    annotations: { readOnlyHint: false, destructiveHint: true },
+    annotations: DESTRUCTIVE_WRITE_ANNOTATIONS,
     inputSchema: {
       file: fileParam(),
       target: z
@@ -421,7 +426,7 @@ export const TOOL_CATALOG = [
     modelDescription:
       'Change a note: add a tag to its frontmatter "tags", once. Creates the frontmatter when the note has none. Writes the file.',
     icon: "$(tag)",
-    annotations: { readOnlyHint: false, destructiveHint: false },
+    annotations: ADDITIVE_WRITE_ANNOTATIONS,
     inputSchema: {
       file: fileParam(),
       tag: z.string().min(1).describe("The tag, with or without the # prefix."),
@@ -435,7 +440,7 @@ export const TOOL_CATALOG = [
     modelDescription:
       "Change a note: set one frontmatter property, replacing its value. Creates the frontmatter when the note has none. Writes the file.",
     icon: "$(symbol-property)",
-    annotations: { readOnlyHint: false, destructiveHint: true },
+    annotations: DESTRUCTIVE_WRITE_ANNOTATIONS,
     inputSchema: {
       file: fileParam(),
       key: z.string().min(1).describe("The property name."),
@@ -451,7 +456,7 @@ export const TOOL_CATALOG = [
       "Create a new note, optionally from a template note in which {{title}} is filled in. " +
       "Never overwrites an existing note. Writes the file.",
     icon: "$(new-file)",
-    annotations: { readOnlyHint: false, destructiveHint: false },
+    annotations: CREATE_ANNOTATIONS,
     inputSchema: {
       path: z
         .string()
