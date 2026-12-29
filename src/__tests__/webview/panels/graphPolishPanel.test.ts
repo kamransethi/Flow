@@ -218,7 +218,7 @@ describe("one floating toolbar", () => {
   });
 });
 
-describe("Reduced motion and Replay entrance (spec 221)", () => {
+describe("Reduced motion and Refresh (spec 221)", () => {
   it("offers the persisted Reduced motion checkbox in the settings sheet", async () => {
     const graph = await loadGraphWebview();
     document.getElementById("graphSettingsToggle")?.click();
@@ -238,10 +238,12 @@ describe("Reduced motion and Replay entrance (spec 221)", () => {
     ).toBe(true);
   });
 
-  it("shows Replay entrance in 2D only and triggers it", async () => {
+  it("shows Refresh in 2D only and triggers replayEntrance", async () => {
     const graph = await loadGraphWebview();
     const replay = document.getElementById("graphReplayEntrance");
     expect(replay).not.toBeNull();
+    expect(replay?.textContent?.trim()).toBe("Refresh");
+    expect(replay?.getAttribute("title")).toBe("Refresh the graph");
     expect(replay?.hidden).toBe(false);
     replay?.click();
     expect(graph.replayEntrance).toHaveBeenCalled();

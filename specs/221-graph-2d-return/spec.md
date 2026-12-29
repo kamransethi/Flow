@@ -266,8 +266,9 @@ reference prototype only, sharing the same 2D view contract as variant A.
   dev strip mirror the existing Knowledge Graph chrome. Production keeps the
   real Flow shell and controls without the detail card (owner update
   2026-12-29): `Link animation` drives the link spark flow, the persisted
-  `Reduced motion` setting ORs with the OS preference, and `Replay entrance`
-  is 2D-only. Prototype-only dev strip, toasts and sample vault are not
+  `Reduced motion` setting ORs with the OS preference, and `Refresh`
+  (owner rename of the prototype `Replay entrance` label, 2026-12-29;
+  behaviour unchanged, still `replayEntrance()`) is 2D-only. Prototype-only dev strip, toasts and sample vault are not
   shipped.
 
 ## Behaviour

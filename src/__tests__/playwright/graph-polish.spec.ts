@@ -51,7 +51,7 @@ test.describe("@smoke graph polish: toolbar and sheet", () => {
       "Zoom in",
       "Fit graph to view",
       "Reset view",
-      "Replay entrance",
+      "Refresh",
     ]) {
       await expect(bar.getByRole("button", { name })).toBeVisible();
     }
@@ -209,10 +209,10 @@ test.describe("@smoke graph polish: motion and arcs", () => {
     expect(counts.afterZoom).toBe(300);
   });
 
-  test("Replay entrance is a 2D-only toolbar action", async ({ page }) => {
+  test("Refresh is a 2D-only toolbar action", async ({ page }) => {
     await openGraph(page);
-    const replay = page.getByRole("button", { name: "Replay entrance" });
-    await expect(replay).toBeVisible();
+    const refresh = page.getByRole("button", { name: "Refresh" });
+    await expect(refresh).toBeVisible();
     await page
       .getByRole("radiogroup", { name: "Graph view: 2D or 3D" })
       .getByRole("radio", { name: "3D" })
@@ -220,7 +220,7 @@ test.describe("@smoke graph polish: motion and arcs", () => {
     await expect(page.locator("foam-graph-canvas-3d")).toBeVisible({
       timeout: 5_000,
     });
-    await expect(replay).toBeHidden();
+    await expect(refresh).toBeHidden();
     await page
       .getByRole("radiogroup", { name: "Graph view: 2D or 3D" })
       .getByRole("radio", { name: "2D" })
@@ -228,6 +228,6 @@ test.describe("@smoke graph polish: motion and arcs", () => {
     await expect(page.locator("foam-graph-canvas")).toBeVisible({
       timeout: 5_000,
     });
-    await expect(replay).toBeVisible();
+    await expect(refresh).toBeVisible();
   });
 });
