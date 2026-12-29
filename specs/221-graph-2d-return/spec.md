@@ -289,8 +289,11 @@ reference prototype only, sharing the same 2D view contract as variant A.
   tags, coral dashed rings for missing notes, blue for outbound focus links
   and amber for backlinks, matching `colors.ts` / `palette.ts` and the legend.
 - Constant screen-space nodes and labels keep text crisp at every zoom;
-  labels are culled by priority (hover, selected, neighbours, tags, degree)
-  with collision boxes, a 64-label non-focus cap and clipped to the stage.
+  labels are visible by default at the fit view (notes over tags/missing,
+  degree, with hover/selected/focus neighbours always kept; multi-position
+  fallback boxes and collision boxes), a 64-label non-focus cap and clipped to
+  the stage. Disconnected/orphan notes stay anchored near their folder or
+  inside the main graph bounds, and fit centres the whole graph.
 - The chooser page remains a lightweight dark index; it does not carry the
   graph shell, and prototype-only dev strip/toasts/sample vault stay there.
 
@@ -338,6 +341,16 @@ reference prototype only, sharing the same 2D view contract as variant A.
   updated `graph-webview.spec.ts`, `graph-polish.spec.ts` and graph visual
   baselines; `src/__tests__/e2e/17-knowledge-graph.spec.ts` exercises the real
   webview CSP and panel search/focus wiring.
+- Regression follow-up (2026-12-29): the hand-test 44-node/128-link shape
+  (19 notes, 21 tags, 4 missing notes, unlinked root orphan, long titles) is
+  covered by `src/__tests__/playwright/graph-bloom-layout.spec.ts` <!-- lint-docs-ignore -->
+  and `specs/221-graph-2d-return/debug.md` records the root causes (hidden
+  `zoom` threshold, missing Bloom centre/orphan anchor, inflated fit bounds)
+  and why gate/acceptance missed them. It asserts visible note labels, orphan
+  bounds and centred fit at fit zoom (plus Replay, reduced motion,
+  interactions and the 1k-vault label cap); screenshots are
+  `labels-44-before.png`, `labels-44-dark.png`, `labels-44-light.png` and
+  `large-vault-labels.png` under `specs/221-graph-2d-return/acceptance/graph-2d-return/`.
 - Release bundle evidence (2026-12-28): `dist/graph.js` 915,192 B versus the
   975,774 B baseline (−60,582 B; budget 1,007,616 B), lazy
   `dist/graph-engine.js` 81,473 B (budget 90,112 B) and `dist/graph.css`
@@ -367,6 +380,7 @@ reference prototype only, sharing the same 2D view contract as variant A.
 | `specs/221-graph-2d-return/flow-repo-samples/prototype-b-flow-repo-d3-force.html` | Variant B on the Flow repo docs vault using `d3-force` directly with the local canvas engine. |
 | `specs/221-graph-2d-return/flow-repo-samples/prototype-c-flow-repo-d3-force.html` | Variant C on the Flow repo docs vault using `d3-force` directly with the local canvas engine. |
 | `specs/221-graph-2d-return/flow-repo-samples/foam-reference.html` | Exact upstream Foam `foam-graph` component on the same Flow repo docs vault (reference baseline). |
+| `specs/221-graph-2d-return/debug.md` | Follow-up defect record: hidden labels, flung orphan, off-centre fit — root causes and regression checks. |
 | `specs/221-graph-2d-return/acceptance/graph-2d-return.frames.json` | Extracted frame manifest. |
 | `specs/221-graph-2d-return/acceptance/graph-2d-return.md` | Frame acceptance checklist (Variant A shipped; B/C rows remain `todo` prototype-only). |
 | `docs/adr/0041-canvas2d-d3-force-graph-engine.md` | ADR: Canvas2D d3-force engine and lazy `graph-engine` bundle. |
