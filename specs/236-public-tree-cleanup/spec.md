@@ -3,7 +3,7 @@
 **Spec**: `236-public-tree-cleanup`
 **Mockup**: `(manual)`
 **Created**: 2026-12-28
-**Status**: In progress
+**Status**: Implemented (2026-12-28)
 **Workflow**: spec-kit
 
 ## Sections
