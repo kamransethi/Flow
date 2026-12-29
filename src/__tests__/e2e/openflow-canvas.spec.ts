@@ -48,8 +48,13 @@ test.describe("OpenFlowKit canvas editor", () => {
         })
         .first()
         .click();
+      // A single explorer click can leave both a preview tab and the
+      // custom-editor tab for the same file; assert the first matching
+      // tab instead of tripping Playwright strict mode on the pair.
       await expect(
-        session.window.locator(".tab", { hasText: "canvas.openflow.json" }),
+        session.window
+          .locator(".tab", { hasText: "canvas.openflow.json" })
+          .first(),
       ).toBeVisible({ timeout: 30_000 });
 
       if (fs.existsSync(BUNDLE)) {
