@@ -51,8 +51,29 @@
   display: flex;
   align-items: center;
   gap: var(--space-8);
-  flex: 0 1 auto;
+  flex: 1 1 auto;
   min-width: 0;
+}
+
+.ui-overflow-item {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.ui-panel-shell-header.ui-overflow-probe {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.ui-overflow-probe .ui-overflow-item {
+  flex: none;
+}
+
+.ui-panel-shell-header .ui-input {
+  min-width: calc(3ch + var(--space-8) + 2px);
 }
 
 .ui-panel-shell-mark {
@@ -117,13 +138,17 @@
 }
 
 .ui-panel-shell-name {
-  flex: none;
-  font-weight: var(--weight-semibold);
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
+  font-weight: var(--weight-semibold);
 }
 
 .ui-panel-shell-file {
-  min-width: 0;
+  flex: none;
+  max-width: 24ch;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -144,7 +169,7 @@
 .ui-panel-shell-primary {
   display: flex;
   align-items: center;
-  flex: 1 1 0;
+  flex: none;
   gap: var(--space-8);
   min-width: 0;
 }
@@ -191,5 +216,25 @@
 .ui-panel-shell .flow-statusbar {
   grid-row: 3;
   grid-column: 1;
+}
+}
+
+
+/* Measured-overflow state must beat surface chrome (e.g. a surface rule that
+   gives a button label its own display), so it lives in the overrides layer. */
+@layer overrides {
+.ui-panel-shell-header .ui-overflow-item[hidden] {
+  display: none;
+}
+
+.ui-panel-shell-header .ui-overflow-icon-only .ui-button-label {
+  display: none;
+}
+
+.ui-panel-shell-header .ui-overflow-compacted .ui-input {
+  width: calc(3ch + var(--space-8) + 2px);
+  min-width: calc(3ch + var(--space-8) + 2px);
+  padding-left: var(--space-2);
+  padding-right: var(--space-2);
 }
 }
