@@ -1,5 +1,5 @@
 /**
- * CREATE_OPENFLOW_CANVAS (spec 249): the editor's `ofk.canvas` command asks the
+ * CREATE_OPENFLOW_CANVAS (spec 251): the editor's `ofk.canvas` command asks the
  * host to prompt for a name, create `<name>.openflow.json` beside the note
  * carried in the message, reply with the note-relative path, then open the
  * canvas editor. Cancel/untitled create and reply nothing.

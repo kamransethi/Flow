@@ -2,7 +2,7 @@
 /**
  * Release gate runner (`npm run gate:release`): the same levels as before,
  * with FLOW_REQUIRE_OFK_CANVAS=1 so a missing/stale canvas bundle fails
- * instead of a canvas test skipping (spec 249). Cross-platform.
+ * instead of a canvas test skipping (spec 251). Cross-platform.
  */
 "use strict";
 

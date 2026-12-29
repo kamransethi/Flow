@@ -1,6 +1,6 @@
 /** @jest-environment jsdom */
 /**
- * Slash/block diagram insert commands (spec 249): D2/DOT/Draw.io starter
+ * Slash/block diagram insert commands (spec 251): D2/DOT/Draw.io starter
  * fences and the ofk.canvas host round-trip trigger.
  */
 import type { Editor } from "@tiptap/core";

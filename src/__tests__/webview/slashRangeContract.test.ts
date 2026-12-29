@@ -1,6 +1,6 @@
 /** @jest-environment jsdom */
 /**
- * Slash-range contract for the diagram insert commands (spec 249): choosing
+ * Slash-range contract for the diagram insert commands (spec 251): choosing
  * one replaces the typed slash text for confirm and cancel/untitled outcomes.
  */
 import { Editor } from "@tiptap/core";

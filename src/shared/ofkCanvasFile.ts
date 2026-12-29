@@ -1,4 +1,4 @@
-/** Pure helpers for a new `.openflow.json` canvas beside a note (spec 249). */
+/** Pure helpers for a new `.openflow.json` canvas beside a note (spec 251). */
 
 const ILLEGAL_NAME = /[\\/:*?"<>|#[\]]/;
 const WINDOWS_RESERVED_NAME =

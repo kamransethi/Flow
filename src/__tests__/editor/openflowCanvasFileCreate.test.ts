@@ -1,4 +1,4 @@
-/** Palette "New OpenFlowKit canvas" command collision and cancel rules (spec 249). */
+/** Palette "New OpenFlowKit canvas" command collision and cancel rules (spec 251). */
 import * as vscode from "vscode";
 import {
   createOpenflowCanvasFile,

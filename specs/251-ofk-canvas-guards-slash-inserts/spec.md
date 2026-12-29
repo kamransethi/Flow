@@ -1,6 +1,6 @@
 # Feature Specification: ofk-canvas-guards-slash-inserts
 
-**Spec**: `249-ofk-canvas-guards-slash-inserts`
+**Spec**: `251-ofk-canvas-guards-slash-inserts`
 **Mockup**: `(manual)`
 **Created**: 2026-12-29
 **Status**: Implemented (2026-12-29)
@@ -26,7 +26,7 @@
 - **Scope**: Scope 1 evidence from the retained 2902 VSIX; Scope 2 `scripts/build-ofk-canvas.js`, `scripts/verify-build.js`, new `scripts/lib/ofkCanvasGuards.js`, `scripts/fetch-ofk-canvas-src.js`, `scripts/run-release-gate.js`, packaging/release scripts and package scripts, canvas Playwright/E2E require-mode guards, guard unit tests; Scope 3 catalogue metadata, generated palette, `ofk.canvas` host round-trip (new typed messages, handler, webview insert), palette command collision/name rules, D2/DOT/Draw.io starter fences, tests.
 - **Assumptions / exclusions**: no publish, no version bump, no docs deploy, no merge/push to develop before Pepper's finish token; no network dependency in tests; no `CREDENTIALS.env`/`*.env` reads; neutral examples only.
 - **Confirmed paraphrase**: unattended brief `FLOW-OFK-Slash-2026-12-29/OPENCODE-BRIEF.md`; decisions settled by Pepper, implemented as written except where the code contradicts a premise (recorded in Decisions). <!-- lint-docs-ignore -->
-- **Pepper follow-up (2026-12-29)**: update (1) serial finish queue is toolbar Wave 0+1 -> Left Panel flag-drop -> spec221 regression -> flow doctor (248) -> this OFK lane -> comments/slash (250), still stop ready with no develop merge/push; (2) checked toolbar branch/spec 249 collision (`evidence/branch-number-check.md`: no toolbar branch on origin/local, flow-doctor owns 248, comments lane 250, this lane keeps 249); (3) slash-range contract: every slash-chosen command (including `ofk.canvas` confirm/cancel/collision/untitled and `d2`/`dot`/`drawio`) must replace the typed slash text with no leftover `/canvas` etc.; `ofk.canvas` is not added to `IGNORES_RANGE` (blockMenu.ts allowlist is being removed by the comments lane).
+- **Pepper follow-up (2026-12-29)**: update (1) serial finish queue is toolbar Wave 0+1 -> Left Panel flag-drop -> spec221 regression -> flow doctor (248) -> this OFK lane -> comments/slash (250), still stop ready with no develop merge/push; (2) initial collision check found no toolbar branch on origin/local (`evidence/branch-number-check.md`), then Sync chat ruled toolbar owns 249 and this lane renumbered 249 -> 251 (final: 248 doctor, 249 toolbar, 250 comments, 251 OFK); (3) slash-range contract: every slash-chosen command (including `ofk.canvas` confirm/cancel/collision/untitled and `d2`/`dot`/`drawio`) must replace the typed slash text with no leftover `/canvas` etc.; `ofk.canvas` is not added to `IGNORES_RANGE` (blockMenu.ts allowlist is being removed by the comments lane).
 
 ## Approaches considered
 
@@ -69,7 +69,7 @@ The pinned OpenFlowKit canvas checkout is external and optional for dev builds. 
 
 ## Acceptance criteria
 
-- **AC-001** (FR-001): `specs/249-ofk-canvas-guards-slash-inserts/evidence/scope1-2902-canvas-check.md` records the 444 canvas entries / 16,719,293 bytes, resolved index assets, clean-profile install and rendered canvas screenshot.
+- **AC-001** (FR-001): `specs/251-ofk-canvas-guards-slash-inserts/evidence/scope1-2902-canvas-check.md` records the 444 canvas entries / 16,719,293 bytes, resolved index assets, clean-profile install and rendered canvas screenshot.
 - **AC-002** (FR-002): `ofkCanvasGuards.test.ts` covers every require/dev decision and the build script CLI dev skip / require failure.
 - **AC-003** (FR-003): unit test verifies the stamp fields/counts (excluding the stamp itself) and real require build writes a matching stamp.
 - **AC-004** (FR-004): unit tests cover missing/invalid/stale stamp, wrong lock commit/version/source HEAD, missing `index.html`, missing referenced assets, trivial/stale counts, packaged listing gaps; dev emits warnings and require fails.
@@ -81,7 +81,7 @@ The pinned OpenFlowKit canvas checkout is external and optional for dev builds. 
 - **AC-010** (FR-010): `openflowCanvasInsert.test.ts` proves embed syntax parses back as the openflow linked content and reply inserts only for a pending request; `diagramInsertCommands.test.ts` and `slashRangeContract.test.ts` prove slash-range deletion before insert/host request, and no leftover `/canvas`, `/d2`, `/dot`, `/drawio` text on confirm or cancel/untitled outcomes.
 - **AC-011** (FR-011): `diagramInsertCommands.test.ts` asserts D2/DOT/Draw.io starter fence content; Draw.io renderer limitation recorded in spec Decisions/evidence.
 - **AC-012** (FR-012): all focused tests and existing affected suites pass; `lint:all` green.
-- **AC-013** (FR-013): `specs/249-ofk-canvas-guards-slash-inserts/review.md` records the review and fixes; require-mode `npm run gate` passes on the branch HEAD; branch pushed; no develop merge/push/publish/version bump.
+- **AC-013** (FR-013): `specs/251-ofk-canvas-guards-slash-inserts/review.md` records the review and fixes; require-mode `npm run gate` passes on the branch HEAD; branch pushed; no develop merge/push/publish/version bump.
 - **AC-014** (FR-014): `paletteManifest.test.ts` asserts every custom-editor view type has `onCustomEditor:<viewType>` and no orphan event; `evidence/scope1-branch-direct-open.md` records the fresh-profile branch-VSIX direct-open render and activation log line.
 
 ## Decisions
@@ -93,7 +93,7 @@ The pinned OpenFlowKit canvas checkout is external and optional for dev builds. 
 - **D5 Search scoring**: keyword exact score (50) already surfaces the required keyword-only queries in the top 3; no scoring change needed. Test added for `canvas`, `openflowkit`, `ofk`, `d2`, `dot`, `graphviz`, `drawio`, `excalidraw`, `mermaid`.
 - **D6 Slash range contract**: every slash-chosen command uses the normal command range deletion (`startCommandChain(editor, args)`), so selecting it removes the typed slash trigger before inserting/asking the host. For `ofk.canvas` the `/canvas` text is removed before the host round-trip; cancel, collision (cancelled) and untitled paths reply nothing and insert nothing, leaving no `/canvas` text. `ofk.canvas` is not in `IGNORES_RANGE`. Tests cover confirm and cancel for `ofk.canvas`/`d2`/`dot`/`drawio` (`slashRangeContract.test.ts`, `diagramInsertCommands.test.ts`).
 - **D7 Untitled/non-file**: `documentPath` from the webview message is authoritative for the note location; host warns `Save this note before creating an OpenFlowKit canvas.` and inserts/creates nothing when it is empty/non-absolute or the open document is not a file.
-- **D8 249 numbering**: spec renumbered from the scaffolded 248 to 249 because the unmerged flow-doctor lane owns 248. Pepper follow-up confirmed no toolbar branch/spec 249 exists on origin or locally (`evidence/branch-number-check.md`); comments lane has 250; this lane keeps 249.
+- **D8 251 numbering**: spec started as scaffolded 248, moved to 249 because the unmerged flow-doctor lane owns 248, then moved to **251** on Sync chat's ruling (toolbar owns 249; comments lane owns 250; flow doctor 248; OFK 251). Historical commit messages keep the earlier numbers; all current docs/paths use 251 (`evidence/branch-number-check.md`).
 - **D9 Review fixes**: `flow-review` round 1 (`review.md`) High/Medium fixed in `abafcfa` (parentheses names rejected + round-trip test, `.vscodeignore` tmp exclusion ordering, handler enforces `documentPath` matches the open note, Windows-safe fetch + `node_modules/vite` check, strict stat error handling + palette catch); re-review confirmed all High/Medium resolved. Low follow-ups fixed: palette prompt inside try, Windows reserved device names rejected, release-wiring assertions strengthened, `review.md` retained. Residuals recorded in `review.md`: collision stat→write TOCTOU window, `npm ci` in fetched tmp clone not executed (home checkout already installed), scope-1 direct-open activation observation (D2), drawio fence renderer gap (D3).
 
 ## Out of scope
@@ -119,4 +119,4 @@ The pinned OpenFlowKit canvas checkout is external and optional for dev builds. 
 | `src/__tests__/architecture/paletteManifest.test.ts` | Every custom-editor view type has a matching `onCustomEditor` activation event (FR-014) |
 | `package.json`, `package.nls.json` | Activation events for all custom editors; regenerated command palette |
 | Canvas specs and new/updated tests | Require-mode canvas guards and feature coverage |
-| `specs/249-ofk-canvas-guards-slash-inserts/*` | Spec, plan, tasks, checklist, evidence, review |
+| `specs/251-ofk-canvas-guards-slash-inserts/*` | Spec, plan, tasks, checklist, evidence, review |

@@ -1,6 +1,6 @@
 /**
  * Messages for creating a `.openflow.json` canvas beside the note that issued
- * the `ofk.canvas` slash/block/palette command (spec 249).
+ * the `ofk.canvas` slash/block/palette command (spec 251).
  */
 
 export const OPENFLOW_CANVAS_CREATE_MESSAGE_TYPES = {

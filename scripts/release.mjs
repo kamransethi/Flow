@@ -64,7 +64,7 @@ const pushEnv = {
   ...process.env,
   GIT_SSH_COMMAND: process.env.GIT_SSH_COMMAND || SSH_KEEPALIVE,
 };
-// Release paths require the pinned OpenFlowKit canvas bundle (spec 249).
+// Release paths require the pinned OpenFlowKit canvas bundle (spec 251).
 const releaseEnv = { ...process.env, FLOW_REQUIRE_OFK_CANVAS: '1' };
 
 const secrets = [];

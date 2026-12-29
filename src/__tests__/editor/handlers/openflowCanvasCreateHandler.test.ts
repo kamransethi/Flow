@@ -1,4 +1,4 @@
-/** Host round-trip for the ofk.canvas slash/block/palette insert (spec 249). */
+/** Host round-trip for the ofk.canvas slash/block/palette insert (spec 251). */
 import * as vscode from "vscode";
 import {
   handleCreateOpenflowCanvas,

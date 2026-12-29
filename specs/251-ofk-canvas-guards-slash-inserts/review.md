@@ -1,8 +1,8 @@
-# Flow review — ofk-canvas-guards-slash-inserts (spec 249)
+# Flow review — ofk-canvas-guards-slash-inserts (spec 251)
 
 - **Reviewer**: one bounded fresh `flow-review` subagent session `ses_d3d5d654effeubsoColjZEqsli` (no edits, no nested agents)
 - **Reviewed scope**: base `origin/develop` `42740e0` to initial branch commit `a3e4bbd`; fixes re-reviewed on `a3e4bbd..abafcfa`; Low follow-ups in the final commit.
-- **Files inspected**: `scripts/lib/ofkCanvasGuards.js`, `scripts/{build-ofk-canvas,verify-build,fetch-ofk-canvas-src,run-release-gate,package,package-release}.js`, `scripts/release.mjs`, `package.json`, `.vscodeignore`, `src/shared/{ofkCanvasFile,ofkCommandMeta,editorCommandMeta,diagramCommandMeta}.ts`, `src/shared/payloads/{panelPayloads,openflowCanvasCreatePayloads}.ts`, `src/shared/messageTypes.ts`, `src/editor/{openflowCanvasProvider.ts,handlers/openflowCanvasCreateHandler.ts,handlers/index.ts}`, `src/webview/core/{editorCommands,builtinCommands,extensionEventBus,extensionEventWiring}.ts`, `src/webview/features/{openflowCanvasInsert.ts,index.ts}`, `src/webview/extensions/{linkedContentExternalParser,LinkedContentNode}.ts`, the new/changed Jest/Playwright/E2E tests, and `specs/249-ofk-canvas-guards-slash-inserts/`.
+- **Files inspected**: `scripts/lib/ofkCanvasGuards.js`, `scripts/{build-ofk-canvas,verify-build,fetch-ofk-canvas-src,run-release-gate,package,package-release}.js`, `scripts/release.mjs`, `package.json`, `.vscodeignore`, `src/shared/{ofkCanvasFile,ofkCommandMeta,editorCommandMeta,diagramCommandMeta}.ts`, `src/shared/payloads/{panelPayloads,openflowCanvasCreatePayloads}.ts`, `src/shared/messageTypes.ts`, `src/editor/{openflowCanvasProvider.ts,handlers/openflowCanvasCreateHandler.ts,handlers/index.ts}`, `src/webview/core/{editorCommands,builtinCommands,extensionEventBus,extensionEventWiring}.ts`, `src/webview/features/{openflowCanvasInsert.ts,index.ts}`, `src/webview/extensions/{linkedContentExternalParser,LinkedContentNode}.ts`, the new/changed Jest/Playwright/E2E tests, and `specs/251-ofk-canvas-guards-slash-inserts/`.
 
 ## Findings and resolutions (round 1 — `a3e4bbd`)
 

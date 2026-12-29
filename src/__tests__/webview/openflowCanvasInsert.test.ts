@@ -1,6 +1,6 @@
 /** @jest-environment jsdom */
 /**
- * Webview side of `ofk.canvas` (spec 249): the reply inserts a standalone
+ * Webview side of `ofk.canvas` (spec 251): the reply inserts a standalone
  * openflow embed node (same `![name](path)` syntax the document renderer and
  * parser understand), only for a pending request.
  */

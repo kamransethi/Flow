@@ -1,5 +1,5 @@
 /**
- * `ofk.canvas` slash/block/palette command reply (spec 249): the host created
+ * `ofk.canvas` slash/block/palette command reply (spec 251): the host created
  * `<name>.openflow.json` beside the note; insert the standalone image-syntax
  * embed the openflow document renderer understands at the cursor.
  */

@@ -27,7 +27,7 @@
 - `src/editor/openflowCanvasProvider.ts`, `src/editor/handlers/{openflowCanvasCreateHandler,index}.ts` — host handlers (Jest handler/palette tests).
 - `src/webview/core/{editorCommands,builtinCommands,extensionEventBus,extensionEventWiring}.ts`, `src/webview/features/{openflowCanvasInsert,index}.ts` — webview commands/insert (Jest jsdom tests; Playwright/E2E smoke).
 - `src/__tests__/playwright/ofk-canvas.spec.ts`, `src/__tests__/e2e/{openflow-canvas,40-feature-tour}.spec.ts` — require-mode canvas tests.
-- `specs/249-ofk-canvas-guards-slash-inserts/*` — spec/plan/tasks/checklist/evidence/review/handoff.
+- `specs/251-ofk-canvas-guards-slash-inserts/*` — spec/plan/tasks/checklist/evidence/review/handoff.
 
 ## Risks and out of scope
 

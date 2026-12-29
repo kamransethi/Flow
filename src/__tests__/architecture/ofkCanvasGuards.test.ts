@@ -1,6 +1,6 @@
 /** @jest-environment node */
 /**
- * OpenFlowKit canvas release guards (spec 249): require vs dev build decisions,
+ * OpenFlowKit canvas release guards (spec 251): require vs dev build decisions,
  * build stamp verification, index.html asset checks, packaged-file checks and
  * the fetch script decision logic. Temp dirs only; no network or real checkout.
  */

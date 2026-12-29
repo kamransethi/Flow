@@ -1,7 +1,7 @@
 "use strict";
 /**
  * scripts/lib/ofkCanvasGuards.js — require-mode build/package guards for the
- * pinned, external OpenFlowKit canvas bundle (spec 249).
+ * pinned, external OpenFlowKit canvas bundle (spec 251).
  *
  * Release paths require the canvas (`FLOW_REQUIRE_OFK_CANVAS=1` or `--require`):
  * missing source, missing node_modules, a checkout at the wrong commit or an

@@ -7,7 +7,7 @@
  * Without the source checkout it prints one line and exits 0 in dev mode, so the
  * extension build never fails on it. Release paths set FLOW_REQUIRE_OFK_CANVAS=1
  * (or pass --require) and fail with an actionable message instead of silently
- * omitting the canvas (spec 249). The pinned upstream commit lives in
+ * omitting the canvas (spec 251). The pinned upstream commit lives in
  * scripts/ofk-canvas/ofk-canvas.lock.json.
  */
 const fs = require("fs");

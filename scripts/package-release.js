@@ -42,7 +42,7 @@ try {
   if (!prebuilt) {
     execSync("npm run build:release:no-test", { cwd: root, stdio: "inherit", env: releaseEnv });
   } else {
-    // --prebuilt must not bypass the release canvas guard (spec 249).
+    // --prebuilt must not bypass the release canvas guard (spec 251).
     execSync("npm run verify-build:release", { cwd: root, stdio: "inherit", env: releaseEnv });
   }
   fs.writeFileSync(
