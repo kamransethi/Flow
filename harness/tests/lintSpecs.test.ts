@@ -72,7 +72,11 @@ describe("lintSpecs", () => {
   let root: string;
   const write = (rel: string, text: string): void => {
     fs.mkdirSync(path.dirname(path.join(root, rel)), { recursive: true });
-    fs.writeFileSync(path.join(root, rel), text);
+    const body =
+      /^specs\/[^/]+\/spec\.md$/.test(rel) && !/^\*\*Created/.test(text)
+        ? `**Created**: 2026-12-20\n${text}`
+        : text;
+    fs.writeFileSync(path.join(root, rel), body);
   };
   const writeSpecKit = (dir: string, understanding?: string): void => {
     write(
@@ -531,6 +535,44 @@ describe("lintSpecs", () => {
         "",
       ].join("\n"),
     );
+    expect(lintSpecs(root).problems).toEqual([]);
+  });
+
+  it("requires Created and allows the no-UI visual evidence exemption", () => {
+    const dir = "specs/001-created";
+    fs.mkdirSync(path.join(root, dir), { recursive: true });
+    fs.writeFileSync(
+      path.join(root, `${dir}/spec.md`),
+      "**Status**: Draft\n**Workflow**: record\n",
+    );
+    expect(lintSpecs(root).problems.join("\n")).toContain(
+      "needs a **Created**: YYYY-MM-DD line",
+    );
+
+    write(
+      `${dir}/spec.md`,
+      [
+        "**Created**: 2026-12-30",
+        "**Status**: Draft",
+        "**Workflow**: spec-kit",
+        "**Surfaces**: `src/features/cli.ts`",
+        "**Default state**: on by default",
+        "**Visual evidence**: none (no UI, CLI-only output)",
+        "",
+        "## Understanding",
+        "The owner wants a user-facing CLI flag.",
+        "",
+        "## Requirements",
+        "- **FR-001**: One thing.",
+        "",
+        "## Acceptance criteria",
+        "- **AC-001** (Journey, FR-001): The user runs the CLI flag and sees the result.",
+        "",
+      ].join("\n"),
+    );
+    write(`${dir}/plan.md`, "# Plan\n");
+    write(`${dir}/checklist.md`, "# Checklist\n");
+    write(`${dir}/tasks.md`, "- [ ] T001 Do it (FR-001, AC-001)\n");
     expect(lintSpecs(root).problems).toEqual([]);
   });
 

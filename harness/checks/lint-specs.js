@@ -30,6 +30,7 @@
 
 const fs = require("fs");
 const path = require("path");
+const { spawnSync } = require("child_process");
 const { isNonPathMockup, splitSections } = require("../lib/specs");
 
 const ALLOWED = ["Draft", "In progress", "In validation", "Implemented", "Superseded"];
@@ -55,6 +56,7 @@ const DEFECT_CLASSIFICATIONS = new Set([
   "visual-judgement",
 ]);
 const SURFACES_EXEMPT = /^none\s*\(\s*internal\s*[,:][^)]+\)/i;
+const NO_UI_VISUAL_EXEMPT = /^none\s*\(\s*no ui\s*,[^)]+\)/i;
 const DEFAULT_OFF_RE = /\b(?:off by default|default[- ]off|disabled by default|opt-in|behind (?:a |the )?flag|flag[- ]gated)\b/i;
 
 /** The status value of a spec, or null when it has no status line. */
@@ -102,6 +104,18 @@ function readMetaLine(text, label) {
 function readCreated(text) {
   const value = readMetaLine(text, "Created");
   return value && /^\d{4}-\d{2}-\d{2}/.test(value) ? value.slice(0, 10) : null;
+}
+
+function isTrackedFile(root, rel) {
+  const abs = path.join(root, rel);
+  if (!fs.existsSync(abs) || !fs.statSync(abs).isFile()) return false;
+  if (!fs.existsSync(path.join(root, ".git"))) return true;
+  const result = spawnSync(
+    "git",
+    ["-C", root, "ls-files", "--error-unmatch", "--", rel],
+    { stdio: "ignore" },
+  );
+  return result.status === 0;
 }
 
 function isPlaceholder(value) {
@@ -349,34 +363,38 @@ function lintNewSpecRules(root, dirRel, specRel, metaText, problems) {
       );
     }
     const visual = readMetaLine(metaText, "Visual evidence");
+    const noUiVisual = Boolean(visual && NO_UI_VISUAL_EXEMPT.test(visual));
     if (!visual) {
       problems.push(
-        `${specRel} is user-facing and needs a **Visual evidence**: line naming a tracked screenshot under specs/`,
+        `${specRel} is user-facing and needs a **Visual evidence**: line naming a tracked screenshot under specs/ (or "none (no UI, why)")`,
       );
-    } else {
+    } else if (!noUiVisual) {
       const paths = visual.match(/specs\/[^\s`),]+\.(?:png|jpe?g|webp)/gi) || [];
       if (paths.length === 0) {
         problems.push(
-          `${specRel} **Visual evidence** must name a tracked PNG/JPG/WebP under specs/`,
+          `${specRel} **Visual evidence** must name a tracked PNG/JPG/WebP under specs/ or "none (no UI, why)"`,
         );
       }
       for (const rel of paths) {
-        const abs = path.join(root, rel);
-        if (!fs.existsSync(abs) || !fs.statSync(abs).isFile()) {
-          problems.push(`${specRel} **Visual evidence** path does not exist: ${rel}`);
+        if (!isTrackedFile(root, rel)) {
+          problems.push(
+            `${specRel} **Visual evidence** path is missing or untracked: ${rel}`,
+          );
         }
       }
     }
-    const distinct = readMetaLine(metaText, "Distinct from");
-    const distinctProse = /\bdistinct from\b[^\n]+\bby\b/i.test(metaText);
-    if (!distinct && !distinctProse) {
-      problems.push(
-        `${specRel} is user-facing and needs a "Distinct from X by Y" line`,
-      );
-    } else if (distinct && !/\bby\s+\S/i.test(distinct)) {
-      problems.push(
-        `${specRel} **Distinct from** must say how it differs ("... by ...")`,
-      );
+    if (!noUiVisual) {
+      const distinct = readMetaLine(metaText, "Distinct from");
+      const distinctProse = /\bdistinct from\b[^\n]+\bby\b/i.test(metaText);
+      if (!distinct && !distinctProse) {
+        problems.push(
+          `${specRel} is user-facing and needs a "Distinct from X by Y" line`,
+        );
+      } else if (distinct && !/\bby\s+\S/i.test(distinct)) {
+        problems.push(
+          `${specRel} **Distinct from** must say how it differs ("... by ...")`,
+        );
+      }
     }
   }
   const defaultState = readMetaLine(metaText, "Default state");
@@ -437,7 +455,7 @@ function lintEscapedDefects(root, problems, rel, abs) {
       }
     }
     if (typeof entry.spec === "string" && entry.spec.trim()) {
-      if (!fs.existsSync(path.join(root, entry.spec))) {
+      if (!isTrackedFile(root, entry.spec)) {
         problems.push(`${where} linked spec path does not exist: ${entry.spec}`);
       }
     }
@@ -445,7 +463,7 @@ function lintEscapedDefects(root, problems, rel, abs) {
       ? entry.regressionTests
       : [];
     for (const testPath of tests) {
-      if (typeof testPath !== "string" || !fs.existsSync(path.join(root, testPath))) {
+      if (typeof testPath !== "string" || !isTrackedFile(root, testPath)) {
         problems.push(`${where} linked regression test does not exist: ${testPath}`);
       }
     }
@@ -493,6 +511,10 @@ function lintSpecs(root) {
     checked++;
     const specText = fs.readFileSync(path.join(root, specRel), "utf8");
     const metaText = stripFenced(specText);
+    const created = readCreated(metaText);
+    if (!created) {
+      problems.push(`${specRel} needs a **Created**: YYYY-MM-DD line`);
+    }
     const status = readStatus(metaText);
     const msg = checkStatus(status);
     if (msg) problems.push(`${specRel} ${msg}`);
@@ -540,6 +562,8 @@ function lintSpecs(root) {
   const escapedAbs = path.join(root, ESCAPED_DEFECTS);
   if (fs.existsSync(escapedAbs)) {
     lintEscapedDefects(root, problems, ESCAPED_DEFECTS, escapedAbs);
+  } else if (fs.existsSync(path.join(root, ".git"))) {
+    problems.push(`${ESCAPED_DEFECTS} is missing`);
   }
   for (const entry of baseline.entries) {
     const info = seen.get(entry);

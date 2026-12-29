@@ -144,7 +144,7 @@ that the file changed, not that the visual judgment is right. Place tracked
 evidence under the owning `specs/<NNN>-<name>/evidence/` folder; the monitor
 copy is untracked scratch. For specs created after 2026-12-29 `lint:specs`
 requires a `**Visual evidence**:` line naming an existing tracked image under
-`specs/` and a distinct-from line.
+`specs/` (or `none (no UI, why)` for a non-UI change) and a distinct-from line.
 
 ## Finish report
 
