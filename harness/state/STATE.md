@@ -4,9 +4,9 @@ Rolling handoff for the next session (ADR 0019). Read it first; `node harness/bi
 
 ## Now
 
-- **Published Flow Studio v2026.12.2701** as `kamransethi.gpt-ai-markdown-editor` to the VS Code Marketplace and Open VSX after Kamran's approval (2026-12-27 14:14 EST); live-verified both listings (display name **Flow Studio - Visual Markdown, Diagrams and Knowledge Management**, Icon C, homepage website, 30 keywords, categories, banner `#161617`, qna, Free, README support/2-minute/CLI/MCP, 11 media URLs 200). Tag `v2026.12.2701` at `853fdfa`; Marketplace validated at `19:42:47Z`, Open VSX live at `19:24:33Z`; GitHub Release published with matching VSIX; docs workflow `52159382470` succeeded (`gh-pages` `702e562`, live `latest.vsix` hash `fd9cc0…bf68` matches). VSIX retained at `releases/v2026.12.2701/gpt-ai-markdown-editor-2026.12.2701.vsix`; evidence in `specs/227-tier1-listing-fix/verification.md` and `publish-readiness.md`.
+- **Published Flow Studio v2026.12.2701** as `kamransethi.gpt-ai-markdown-editor` to the VS Code Marketplace and Open VSX after Kamran's approval (2026-12-27 14:14 EST); live-verified both listings (display name **Flow Studio - Visual Markdown, Diagrams and Knowledge Management**, Icon C, homepage website, 30 keywords, categories, banner `#161617`, qna, Free, README support/2-minute/CLI/MCP, 11 media URLs 200). Tag `v2026.12.2701` at `853fdfa`; Marketplace validated at `19:42:47Z`, Open VSX live at `19:24:33Z`; GitHub Release published with matching VSIX; docs workflow `52159382470` succeeded (`gh-pages` `702e562`, live `latest.vsix` hash `fd9cc0…bf68` matches). VSIX retained at `releases/v2026.12.2701/gpt-ai-markdown-editor-2026.12.2701.vsix`; evidence in `specs/227-tier1-listing-fix/publish-readiness.md`.
 - Previous v2026.12.2401 remains live as rollback baseline (tag `v2026.12.2401`, local VSIX retained). Docs site at https://kamransethi.github.io/Flow/ serves the new `latest.vsix`; README website CTA with `?ref=readme` and `/docs/ai/cli` guide remain live. Spec 227 implementation commits `381a977`/`3eeaefc`, cost `d6a65b3`; full `gate:release` green before publish (Jest 852 suites, Playwright 671, E2E 81).
-- Prior work retained: docs site dark theme/copy cleanup (specs 216/218/219/230; handoff `2026-12-26-website-cli-docs.md`), flow-release skill/preflight hardening, and AGPL-3.0 licence/README rewrite (spec 2401).
+- Prior work retained: docs site dark theme/copy cleanup (specs 218/219/230; handoff `2026-12-26-website-cli-docs.md`), flow-release skill/preflight hardening, and AGPL-3.0 licence/README rewrite (spec 2401).
 
 ## Decisions
 
@@ -22,7 +22,7 @@ Rolling handoff for the next session (ADR 0019). Read it first; `node harness/bi
 - Owner: approve `specs/232-mcp-tool-hints` plan (D1 `attach_vault` idempotent=false recommended; D2 catalog-side hints only; D3 shared constants + parity test); implementation, publish, M8ven GitHub App and badge are not approved yet.
 - Owner: approve `specs/233-vega-lite` plan (D1 `vega-lite` + `vegalite`/`vl` aliases; D2 JSONC; D3 Flow theme wins safety keys, palette overridable; D4 remote data blocked in MVP); spike evidence in the spec folder; no implementation, publish or M8ven work yet.
 - Owner: approve `specs/235-performance-lazy-loading` plan and G1-G4 (Mermaid lazy yes; Markdown retain-off with state/undo strategy; D2/Graphviz timing; eager-JS <=6 MB gate); Phase 0 spike evidence in `spike-report.md`; no implementation yet.
-- Continue CHANGELOG `[Unreleased]` before the next release (docs-site rewrite entry added in spec 216).
+- Continue CHANGELOG `[Unreleased]` before the next release.
 - Owner: run the planned UX assessment to disposition the open visual-uplift acceptance rows (337 items; they moved unchanged with their specs under spec 193).
 
 ## Blockers

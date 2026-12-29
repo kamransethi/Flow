@@ -3,8 +3,8 @@ name: flow-presentation
 description: Plan and build HTML slide decks that people can edit afterwards in the Flow Outline. Asks about purpose and audience first, agrees the outline and the layout of every slide with the user, then builds one self-contained .html file from a pattern library. Use when asked for a presentation, slide deck, briefing or pitch as HTML.
 metadata:
   generated-by: flow-editor
-  content-hash: 4ad9bfe643cd
-  extension-version: "2026.11.1502"
+  content-hash: 1ebd17f3f92b
+  extension-version: "2026.12.2701"
 ---
 
 # Flow presentations

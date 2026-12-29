@@ -28,21 +28,23 @@ secrets.
 - Audited the live `kamransethi/Flow` repo metadata with the GitHub CLI:
   description, homepage, topics, social preview flag, Discussions and
   categories, issues/wiki, releases, default branch, licence and counts.
-- Applied only the reversible Tier 2 metadata from
-  `docs/analysis/seo-analytics-and-growth.md`: About description and topics
-  through the GitHub REST API with UTF-8 JSON payloads; homepage already
-  matched the target. Verified the result by reading the repo back.
+- Applied only the reversible Tier 2 metadata from the internal growth
+  analysis record (removed from the public tree on 2026-12-28): About
+  description and topics through the GitHub REST API with UTF-8 JSON
+  payloads; homepage already matched the target. Verified the result by
+  reading the repo back.
 - Wrote `docs/analysis/phase-1-growth-status.md` with before/after values,
   audit-only items, draft/spec-only items, decisions awaiting Kamran and
-  exact next steps; indexed it and the guide draft in
-  `docs/analysis/README.md`.
-- Prepared `specs/227-tier1-listing-fix/spec.md` (spec-kit, Draft, blocked
-  on six owner decisions) with `plan.md`, `tasks.md` and `checklist.md`;
-  no README, `package.json`, `package.nls.json` or icon edits.
-- Drafted `docs/analysis/obsidian-alternative-in-vs-code-guide-draft.md`
-  as an internal preview with title/meta/H1 proposal, honest comparison,
-  internal-link and install-link plan, post-approval indexing steps and a
-  fact-check section marking Obsidian claims to recheck at publish time.
+  exact next steps; indexed it and the guide draft (removed from the public
+  tree on 2026-12-28) in `docs/analysis/README.md`.
+- Prepared the listing-fix spec documents (spec, checklist and verification
+  later removed from the public tree; `specs/227-tier1-listing-fix/plan.md`
+  and `tasks.md` retained); no README, `package.json`, `package.nls.json` or
+  icon edits.
+- Drafted an internal guide preview (removed from the public tree on
+  2026-12-28) with title/meta/H1 proposal, honest comparison, internal-link
+  and install-link plan, post-approval indexing steps and a fact-check
+  section marking claims to recheck at publish time.
 - Did not touch `docs/site/`, `README.md`, package metadata or extension
   behaviour; no deploy, publish, post, social-preview upload or icon
   replacement; `CREDENTIALS.env` was never read and no secrets were handled.
@@ -68,9 +70,10 @@ secrets.
 
 ## Outcome
 
-- Phase 1 status and draft artifacts are stored under `docs/analysis/` and
-  indexed from `docs/analysis/README.md`; the Tier 1 implementation spec is
-  `specs/227-tier1-listing-fix/spec.md` in Draft status.
+- Phase 1 status is stored at `docs/analysis/phase-1-growth-status.md` and
+  indexed from `docs/analysis/README.md`; the draft guide and removed
+  listing-fix records were deleted from the public tree on 2026-12-28, and
+  the Tier 1 listing fix later shipped under `specs/227-tier1-listing-fix/`.
 - Decisions awaiting Kamran: display name; entity/copyright/provenance owner;
   icon direction (separate previews); CLI/MCP ship-or-strip;
   comparison-table comfort; listing fields (categories, description, qna,
@@ -81,12 +84,9 @@ secrets.
 ## Files
 
 - `docs/analysis/phase-1-growth-status.md`
-- `docs/analysis/obsidian-alternative-in-vs-code-guide-draft.md`
 - `docs/analysis/README.md`
-- `specs/227-tier1-listing-fix/spec.md`
 - `specs/227-tier1-listing-fix/plan.md`
 - `specs/227-tier1-listing-fix/tasks.md`
-- `specs/227-tier1-listing-fix/checklist.md`
 - `specs/228-growth-phase-1/spec.md`
 - `harness/state/handoffs/2026-12-26-growth-phase-1.md`
 - `harness/state/feedback/2026-12-26-growth-phase-1.md`

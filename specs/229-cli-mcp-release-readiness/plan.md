@@ -12,7 +12,7 @@ Status: In progress
 5. Help and errors: sync HELP/COMMAND_HELP with working flags; add `help --help`; append global flags line to command help; consistent `Unknown flag`/`Unknown command` wording with closest-match did-you-mean and usage hint; preserve exit 1 and `--json` stderr `{ error }`.
 6. Index/comments: add tests pinning fresh human `Index up to date` and comments `file` key on success/missing/ambiguous; change missing/ambiguous query results from `doc` to `file` (non-breaking per spec 203/217).
 7. Docs parity: update README/docs CLI page for `--version`, `--help`, examples and comments shape; update ADR 0037 for installed-vs-bundled hash refresh/version identity; add CHANGELOG entries.
-8. Release checklist: one `release-checklist.md` in this spec covering version bump, changelog, README claims, Icon C, display name, provenance/entity blocker, comparison/listing fields, `gate:release`, clean-profile smoke plan, Marketplace/Open VSX publish steps, docs deploy, rollback, post-publish verification; link from analysis docs and spec 227.
+8. Release checklist: one release checklist artifact in this spec (later removed from the public tree on 2026-12-28) covering version bump, changelog, README claims, Icon C, display name, provenance/entity blocker, comparison/listing fields, `gate:release`, clean-profile smoke plan, Marketplace/Open VSX publish steps, docs deploy, rollback, post-publish verification; link from analysis docs and spec 227.
 9. Validate focused tests, local VSIX package, `lint:all`, bounded `flow-review`, `npm run gate`, handoff/feedback fragments, commit and `feature:finish`.
 
 ## Files and layers

@@ -1,7 +1,6 @@
 # Implementation Plan: tier1-listing-fix
 
-Spec: `specs/227-tier1-listing-fix/spec.md`
-Status: Draft, blocked on the three remaining owner decisions in the spec; icon C direction, final display name and CLI/MCP ship decision resolved 2026-12-26.
+Status: Implemented (2026-12-27; published and live-verified). Retained plan; spec, checklist and verification were removed from the public tree on 2026-12-28.
 
 ## Approach
 

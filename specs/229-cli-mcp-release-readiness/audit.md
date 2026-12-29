@@ -12,8 +12,8 @@ release gate and explicit publish approval; not ready to publish yet.** The
 CLI/MCP feature set is complete, tested and packaged in the local VSIX. The
 remaining blockers are the listing decisions (entity/provenance,
 comparison-table comfort, listing fields), the clean-profile smoke run on a
-release build and Kamran's explicit publish approval. See
-[release-checklist.md](release-checklist.md).
+release build and Kamran's explicit publish approval. The release checklist
+artifact was removed from the public tree on 2026-12-28.
 
 ## 1. CHANGELOG vs specs/commits since v2026.12.2401
 
@@ -106,10 +106,9 @@ It stamped a temporary date version `2026.12.2601` and restored
   `{"version":"2026.12.2602","build":"9fc902e"}`, and a piped
   `flow mcp` initialize/tools/list session returns `serverInfo` version
   `2026.12.2602` and 23 tools with exit 0.
-- Clean-profile install smoke is planned in
-  [release-checklist.md](release-checklist.md) § 4. Local/CI checks and clean-profile smoke plan; not run
-  against a live VS Code profile here because this session must not publish
-  or alter a user profile.
+- Clean-profile install smoke was planned in the release checklist artifact
+  (removed from the public tree on 2026-12-28); not run against a live VS Code
+  profile here because this session must not publish or alter a user profile.
 
 ## 5. Repo indexing noise (`dist/**`) — follow-up
 

@@ -21,7 +21,7 @@
 
 - `README.md` — documentation source rendered by GitHub/Marketplace/Open VSX.
 - `docs/site/04.ai/{03.cli.md,02.agent-tools-and-cli.md,01.ai.md}`, `docs/site/.vitepress/config.mts`, `docs/site/.vitepress/theme/DocsHome.vue`, `docs/site/05.knowledge/01.knowledge-and-views.md`, `docs/site/07.reference/01.settings-and-privacy.md` — VitePress site (FlowHome hero untouched to keep spec 224 acceptance hashes current).
-- `docs/analysis/{seo-analytics-and-growth,phase-1-growth-status}.md`, `CHANGELOG.md` — records.
+- `docs/analysis/phase-1-growth-status.md`, `CHANGELOG.md` — records.
 - `src/__tests__/cli/quickWins.test.ts` — source/config assertions (Jest).
 - `specs/230-website-cli-docs/{verification.md,preview-*.png}` — evidence.
 - `harness/state/handoffs/`, `harness/state/feedback/` — session records.

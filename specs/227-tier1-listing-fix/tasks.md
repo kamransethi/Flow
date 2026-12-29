@@ -1,7 +1,6 @@
 # Tasks: tier1-listing-fix
 
-Spec: `specs/227-tier1-listing-fix/spec.md`
-Status: Implemented (2026-12-27; published and live-verified).
+Status: Implemented (2026-12-27; published and live-verified). Retained tasks; spec, checklist and verification were removed from the public tree on 2026-12-28.
 
 - [x] T000 Record Icon C — Knowledge wave decision (2026-12-26) and store production assets in `specs/227-tier1-listing-fix/assets/` (FR-001, AC-001)
 - [x] T011 Record final display-name decision (2026-12-26): Flow Studio - Visual Markdown, Diagrams and Knowledge Management verbatim with collision/SEO verdict; supersedes Flow Studio - Markdown, Drawing and Knowledge Management and accepts the Visual + Diagrams tweak (FR-001, AC-001)

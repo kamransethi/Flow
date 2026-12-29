@@ -2,12 +2,12 @@
   "version": 2,
   "checklist": "specs/001-themes/acceptance/themes.md",
   "spec": "specs/001-themes/spec.md",
-  "verifiedAt": "2026-12-23T19:32:17.449Z",
+  "verifiedAt": "2026-12-29T00:35:01.524Z",
   "items": {
     "cupertino-crisp — Cupertino Crisp": {
       "check": "npx playwright test src/__tests__/playwright/themes.spec.ts",
       "screenshot": "specs/001-themes/acceptance/themes/cupertino-crisp.png",
-      "sha256": "cc1e829c014864d925c3d9a27f5bf6a8011bc3496f54c63e0f6f5547b0935e05",
+      "sha256": "9027d037b1d8d99a7eda1eb3b87cccf578c72c114ed913462a811a2068d85313",
       "change": "Add Cupertino Crisp Light/Dark tokens, accessible accent ink and cool syntax palette to the production editor",
       "surface": "src/webview/shared/themes/theme-cupertino-crisp.css`, `src/shared/flowThemePresets.ts`, `src/webview/shared/themes/flow-light.css`, `src/webview/shared/themes/flow-dark.css`, `src/webview/shared/themes/code.css`, `src/webview/editor.prose.css",
       "surfaceHashes": {
@@ -29,7 +29,7 @@
     "executive-navy — Executive Navy": {
       "check": "npx playwright test src/__tests__/playwright/themes.spec.ts",
       "screenshot": "specs/001-themes/acceptance/themes/executive-navy.png",
-      "sha256": "afd922d5d49aaac601f82da79fed9aa9111f759d79ae51091285759db0f65083",
+      "sha256": "d09e559e51ea0741b07f2065cdaa542ba9c821e29fc6e4b2d5c0c810df8b110e",
       "change": "Add Executive Navy Light/Dark tokens, accessible accent ink and cool syntax palette to the production editor",
       "surface": "src/webview/shared/themes/theme-executive-navy.css`, `src/shared/flowThemePresets.ts`, `src/webview/shared/themes/flow-light.css`, `src/webview/shared/themes/flow-dark.css`, `src/webview/shared/themes/code.css`, `src/webview/editor.prose.css",
       "surfaceHashes": {
@@ -51,7 +51,7 @@
     "warm-editorial — Warm Editorial": {
       "check": "npx playwright test src/__tests__/playwright/themes.spec.ts",
       "screenshot": "specs/001-themes/acceptance/themes/warm-editorial.png",
-      "sha256": "1c15f7a7df9ff2362caa35d5695a215896ea7ff1f1fae8a038a6af2b87292fb8",
+      "sha256": "91d26090e7b337ca484bcf103173ff7f0c07d9ab10458f5b691df452aedb46e3",
       "change": "Add Warm Editorial Light/Dark tokens, accessible #965743 accent ink, white on-accent ink and warm syntax palette to the production editor",
       "surface": "src/webview/shared/themes/theme-warm-editorial.css`, `src/shared/flowThemePresets.ts`, `src/webview/shared/themes/flow-light.css`, `src/webview/shared/themes/flow-dark.css`, `src/webview/shared/themes/code.css`, `src/webview/editor.prose.css",
       "surfaceHashes": {
@@ -73,7 +73,7 @@
     "obsidian-craft — Obsidian Craft": {
       "check": "npx playwright test src/__tests__/playwright/themes.spec.ts",
       "screenshot": "specs/001-themes/acceptance/themes/obsidian-craft.png",
-      "sha256": "b31e579d2b06a52565c00ed05d9643911d45834482dcc20fbe4981a4d52706fa",
+      "sha256": "edb31cef088630327f43b65ba5707bba1ce6664d5da8453b1fcef5e4bf1fec6c",
       "change": "Add Obsidian Craft Light/Dark tokens, accessible indigo accent ink and precision-cool syntax palette to the production editor",
       "surface": "src/webview/shared/themes/theme-obsidian-craft.css`, `src/shared/flowThemePresets.ts`, `src/webview/shared/themes/flow-light.css`, `src/webview/shared/themes/flow-dark.css`, `src/webview/shared/themes/code.css`, `src/webview/editor.prose.css",
       "surfaceHashes": {
@@ -95,7 +95,7 @@
     "nordic-paper — Nordic Paper": {
       "check": "npx playwright test src/__tests__/playwright/themes.spec.ts",
       "screenshot": "specs/001-themes/acceptance/themes/nordic-paper.png",
-      "sha256": "ddd6d833b50acab2f38d8274521f56c4747ebb4da09307f187301081b182903d",
+      "sha256": "e3ee3bf2b0d604515ecda31d80a7a5a9fcb3a83acc39b373ad87d78e878967d7",
       "change": "Add Nordic Paper Light/Dark tokens, accessible #316F85 accent ink, white on-accent ink and paper syntax palette to the production editor",
       "surface": "src/webview/shared/themes/theme-nordic-paper.css`, `src/shared/flowThemePresets.ts`, `src/webview/shared/themes/flow-light.css`, `src/webview/shared/themes/flow-dark.css`, `src/webview/shared/themes/code.css`, `src/webview/editor.prose.css",
       "surfaceHashes": {
@@ -117,7 +117,7 @@
     "fintech-slate — Fintech Slate": {
       "check": "npx playwright test src/__tests__/playwright/themes.spec.ts",
       "screenshot": "specs/001-themes/acceptance/themes/fintech-slate.png",
-      "sha256": "90e23f3a0a837532708c324f95d3983d6c407345329da1e30cb95b34167a5266",
+      "sha256": "cdfea495bb74998d8a89fcdea58f5516f61ea9dc7ee85f7541594a77a9248509",
       "change": "Add Fintech Slate Light/Dark tokens, accessible blurple accent ink and technical syntax palette to the production editor",
       "surface": "src/webview/shared/themes/theme-fintech-slate.css`, `src/shared/flowThemePresets.ts`, `src/webview/shared/themes/flow-light.css`, `src/webview/shared/themes/flow-dark.css`, `src/webview/shared/themes/code.css`, `src/webview/editor.prose.css",
       "surfaceHashes": {
@@ -139,7 +139,7 @@
     "monochrome-void — Monochrome Void": {
       "check": "npx playwright test src/__tests__/playwright/themes.spec.ts",
       "screenshot": "specs/001-themes/acceptance/themes/monochrome-void.png",
-      "sha256": "2a8e969bf8a152282e1e5a3249b33dfaccb8a05ddba71a25ed1ad82a37090706",
+      "sha256": "5d57add280484401a639e5f00f4833380b8c7065726aac70dbb8e87dbfbd7e8a",
       "change": "Add Monochrome Void Light/Dark tokens, accessible accent ink and stark syntax palette to the production editor",
       "surface": "src/webview/shared/themes/theme-monochrome-void.css`, `src/shared/flowThemePresets.ts`, `src/webview/shared/themes/flow-light.css`, `src/webview/shared/themes/flow-dark.css`, `src/webview/shared/themes/code.css`, `src/webview/editor.prose.css",
       "surfaceHashes": {
@@ -161,7 +161,7 @@
     "emerald-strategy — Emerald Strategy": {
       "check": "npx playwright test src/__tests__/playwright/themes.spec.ts",
       "screenshot": "specs/001-themes/acceptance/themes/emerald-strategy.png",
-      "sha256": "0ba5bfb698782317a5c0d7191fac9c7d4e98af741d03b6c123b1054e0228939f",
+      "sha256": "b1a449be611ffb0ab720a8d359cee0349218adca6a241f68788dfec1fbd0a3a7",
       "change": "Add Emerald Strategy Light/Dark tokens, accessible emerald accent ink and analytical syntax palette to the production editor",
       "surface": "src/webview/shared/themes/theme-emerald-strategy.css`, `src/shared/flowThemePresets.ts`, `src/webview/shared/themes/flow-light.css`, `src/webview/shared/themes/flow-dark.css`, `src/webview/shared/themes/code.css`, `src/webview/editor.prose.css",
       "surfaceHashes": {
@@ -183,7 +183,7 @@
     "rose-lumiere — Rosé Lumière": {
       "check": "npx playwright test src/__tests__/playwright/themes.spec.ts",
       "screenshot": "specs/001-themes/acceptance/themes/rose-lumiere.png",
-      "sha256": "376e725ca20c599d1bf16ea8946d757096bd427417b1906ade1886a2229e1010",
+      "sha256": "202aafd73b7ed2bc2b8cb337684d440e12ff9521c39e247b2807f3897846686d",
       "change": "Add Rosé Lumière Light/Dark tokens, accessible #9C4A61/#E87A93 accent inks, white on-accent ink and warm editorial syntax palette to the production editor",
       "surface": "src/webview/shared/themes/theme-rose-lumiere.css`, `src/shared/flowThemePresets.ts`, `src/webview/shared/themes/flow-light.css`, `src/webview/shared/themes/flow-dark.css`, `src/webview/shared/themes/code.css`, `src/webview/editor.prose.css",
       "surfaceHashes": {
@@ -205,7 +205,7 @@
     "lavender-atelier — Lavender Atelier": {
       "check": "npx playwright test src/__tests__/playwright/themes.spec.ts",
       "screenshot": "specs/001-themes/acceptance/themes/lavender-atelier.png",
-      "sha256": "54206223241f691ed977c2b87f93db7577b2233601302310a780849ea6b7a147",
+      "sha256": "4be73ca24ed78f68b2e1a94a63ec783238d00e79d18f1503d88cd45cbe56bcbe",
       "change": "Add Lavender Atelier Light/Dark tokens, accessible #6E46D4/#A78BFA accent inks, white on-accent ink and cool botanical syntax palette to the production editor",
       "surface": "src/webview/shared/themes/theme-lavender-atelier.css`, `src/shared/flowThemePresets.ts`, `src/webview/shared/themes/flow-light.css`, `src/webview/shared/themes/flow-dark.css`, `src/webview/shared/themes/code.css`, `src/webview/editor.prose.css",
       "surfaceHashes": {
@@ -227,7 +227,7 @@
     "theme-switcher — Status-bar theme switcher": {
       "check": "npx playwright test src/__tests__/playwright/themes.spec.ts",
       "screenshot": "specs/001-themes/acceptance/themes/theme-switcher.png",
-      "sha256": "ca3578f0432061b02ddf50345ef0c4886c07934343880c68611133125e0051a8",
+      "sha256": "6b2a94a25f467c09f175d403532feae0b23f67c8dbd39d408d118cea63f01185",
       "change": "Share one Flow status bar across the Markdown editor, Office, PDF, spreadsheet, diagram viewer, BPMN, drawing, HTML outline, Graph and `.ofk` file editor with a Theme swatch-card picker, one sun/moon Light/Dark toggle and the host status items moved out of the native VS Code status bar",
       "surface": "src/webview/shared/flowStatusbar.ts`, `src/webview/shared/ui/flow-statusbar.css`, `src/webview/components/FlowStatusbar.tsx`, `src/webview/chrome/editorStatusbar.ts`, `src/webview/chrome/editorShell.css`, `src/editor/flowChromeBridge.ts`, `src/editor/handlers/flowChromeHandler.ts`, `src/webview/core/uiDomPanels.ts`, `src/webview/components/PanelShell.tsx`, `src/webview/office-panel/officeChrome.ts`, `src/webview/features/ofkFileEditor.ts`, `src/shared/flowStatusbar.ts`, `src/shared/flowThemePresets.ts`, `src/webview/icons/phosphorIcons.ts",
       "surfaceHashes": {

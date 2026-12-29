@@ -1,0 +1,1 @@
+| 2026-12-28 | specs/236-public-tree-cleanup | Playwright themes harness build failed until `build:webview:debug` generated `settingsPanel.generated.css`; running harness build alone in a fresh worktree failed. | Run `npm run build:debug` (or `build:webview:debug`) before `build:playwright-harness` in fresh worktrees, or have the harness build depend on the generated CSS. |

@@ -23,7 +23,7 @@ const EVENING_SCREENSHOT_DIR = path.resolve(
 
 const THEME_MARKDOWN = `# Website Redesign: requirements
 
-Everything a business needs to open a **new website** in three working days — without relaxing a single \`KYC\` check. Review the [release plan](https://example.com) before rollout.
+Everything a business needs to launch a **new website** in three working days — without skipping a single \`design review\` check. Review the [release plan](https://example.com) before rollout.
 
 > This page is the source of truth for the Q4 release. Changes go through review in the release plan.
 
@@ -33,8 +33,8 @@ const retry = { attempts: 3, backoff: "exponential" };
 await publish(page.id, retry);
 \`\`\`
 
-- [x] Verify identity
-- [ ] Send welcome note
+- [x] Review sitemap
+- [ ] Publish pages
 
 | Stage | Owner | SLA |
 | :--- | :--- | ---: |

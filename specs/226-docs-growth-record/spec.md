@@ -22,10 +22,10 @@ the owner, not published documentation or agent guidance.
 
 ## Method
 
-- Placed the record at `docs/analysis/seo-analytics-and-growth.md`, the
-  internal analysis home (ADR 0029: one home per record). It is not scanned by
-  `lint:docs` and not published by the VitePress docs site under
-  `docs/site/`.
+- Placed the record in the internal analysis home (ADR 0029: one home per
+  record; the record was removed from the public tree on 2026-12-28). It was
+  not scanned by `lint:docs` and not published by the VitePress docs site
+  under `docs/site/`.
 - Added one row to `docs/analysis/README.md` and widened its title and intro
   to cover both the harness analysis and this record; the verdict content is
   unchanged.
@@ -54,13 +54,13 @@ the owner, not published documentation or agent guidance.
 
 ## Outcome
 
-Recorded in `docs/analysis/seo-analytics-and-growth.md`, indexed from
-`docs/analysis/README.md`, and validated with the gate selected by
-`harness/config/validation.json` for the changed paths.
+Recorded in the internal analysis home (removed from the public tree on
+2026-12-28), indexed from `docs/analysis/README.md`, and validated with the
+gate selected by `harness/config/validation.json` for the changed paths.
 
 ## Files
 
-- `docs/analysis/seo-analytics-and-growth.md`
+- Internal analysis record and index row (removed from the public tree on 2026-12-28)
 - `docs/analysis/README.md`
 - `specs/226-docs-growth-record/spec.md`
 - `harness/state/handoffs/2026-12-26-docs-growth-record.md`

@@ -55,7 +55,7 @@ spec 227; `package.json` itself was not modified (`homepage` verified as
 | `docs/site/04.ai/01.ai.md`, `docs/site/05.knowledge/01.knowledge-and-views.md`, `docs/site/07.reference/01.settings-and-privacy.md` | Internal links to the CLI guide |
 | `docs/site/.vitepress/config.mts` | Rewrite `04.ai/03.cli.md` to the `/docs/ai/cli` route; sidebar "CLI & MCP" entry; top-nav CLI link |
 | `docs/site/.vitepress/theme/DocsHome.vue` | Docs home hero "Flow CLI guide" button (FlowHome hero untouched for spec 224 acceptance hashes) |
-| `docs/analysis/seo-analytics-and-growth.md`, `docs/analysis/phase-1-growth-status.md` | Funnel, attribution decision + evidence, live-vs-after-publish table |
+| `docs/analysis/phase-1-growth-status.md` | Funnel, attribution decision + evidence, live-vs-after-publish table |
 | `CHANGELOG.md` | `[Unreleased]` entries for README prominence/attribution and CLI guide |
 | `src/__tests__/cli/quickWins.test.ts` | Source/config assertions for README CTAs, CLI page metadata/content, docs wiring, homepage, no qna |
 | `specs/230-website-cli-docs/{spec,plan,tasks,checklist,verification}.md`, `preview-*.png` | Spec and evidence |
