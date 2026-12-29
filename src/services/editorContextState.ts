@@ -1,6 +1,6 @@
 /**
  * Writes and clears the editor-context state file (spec 140, ADR 0016) that
- * `flow_get_editor_context` reads. Stateless; the handler decides when.
+ * `flow_editor_context` reads. Stateless; the handler decides when.
  *
  * Writes are atomic (temp file + rename) so the MCP process never reads half
  * a file. They are synchronous on purpose: the file is a few KB, the handler

@@ -1,5 +1,5 @@
 /**
- * Review comments query shared by flow_list_review_comments (LM tool) and
+ * Review comments query shared by flow_review_comments (LM tool) and
  * `flow comments <note>` (CLI) — spec 203 FR-008/FR-009.
  * The graph resolves the doc; the file's current bytes are the truth.
  */
@@ -28,7 +28,7 @@ export interface ReviewCommentOutput {
 }
 
 export interface ReviewCommentsQueryInput {
-  doc: string;
+  doc?: string;
   workspace?: string;
   limit?: number;
   offset?: number;
@@ -56,12 +56,70 @@ function buildContexts(content: string): string[] {
   return lineContexts;
 }
 
-/** Same query for the LM tool and the CLI. */
+/** Comments for one doc path (ids restart at R1 per file). */
+function commentsForDoc(
+  workspace: string,
+  rel: string,
+): { file: string; total: number; comments: ReviewCommentOutput[] } | null {
+  let content: string;
+  try {
+    content = fs.readFileSync(path.join(workspace, rel), "utf8");
+  } catch {
+    return null;
+  }
+  const review = listReviewComments(content);
+  if (review.length === 0) return null;
+  const lineContexts = buildContexts(content);
+  const comments: ReviewCommentOutput[] = review.map((comment, index) => {
+    const lineIndex = comment.line - 1;
+    let context: string;
+    if (comment.kind === "inline") {
+      context = lineContexts[lineIndex] ?? "";
+    } else {
+      let previous = lineIndex - 1;
+      while (previous >= 0 && lineContexts[previous].trim() === "") previous--;
+      context = previous >= 0 ? lineContexts[previous] : "";
+    }
+    return {
+      id: `R${index + 1}`,
+      kind: comment.kind,
+      line: comment.line,
+      author: comment.author,
+      text: comment.text,
+      raw: comment.raw,
+      context: excerpt(context),
+    };
+  });
+  return { file: rel, total: comments.length, comments };
+}
+
+/** Same query for the LM tool, CLI and MCP (one doc or vault-wide). */
 export function queryReviewComments(
   graph: GraphSnapshot,
   input: ReviewCommentsQueryInput,
 ): unknown {
   const { workspace = "", doc = "", limit = 50, offset = 0 } = input;
+  const safeLimit = Math.max(0, Math.floor(limit));
+  const safeOffset = Math.max(0, Math.floor(offset));
+  if (!String(doc).trim()) {
+    const files: Array<{
+      file: string;
+      total: number;
+      comments: ReviewCommentOutput[];
+    }> = [];
+    let totalComments = 0;
+    for (const rel of Object.keys(graph.documents).sort()) {
+      const found = commentsForDoc(workspace, rel);
+      if (!found) continue;
+      files.push(found);
+      totalComments += found.total;
+    }
+    return {
+      totalFiles: files.length,
+      totalComments,
+      files: files.slice(safeOffset, safeOffset + safeLimit),
+    };
+  }
   const docParam = normalizeDocParam(String(doc).trim(), workspace);
   const resolved = resolveDoc(graph, docParam);
   if (resolved.status === "not_found") {
@@ -80,7 +138,6 @@ export function queryReviewComments(
       message: AMBIGUOUS_DOC_MESSAGE,
     };
   }
-
   let content: string;
   try {
     content = fs.readFileSync(path.join(workspace, resolved.path), "utf8");
@@ -91,7 +148,6 @@ export function queryReviewComments(
       message: "The note could not be read.",
     };
   }
-
   const review = listReviewComments(content);
   const lineContexts = buildContexts(content);
   const all: ReviewCommentOutput[] = review.map((comment, index) => {
@@ -114,8 +170,6 @@ export function queryReviewComments(
       context: excerpt(context),
     };
   });
-  const safeLimit = Math.max(0, Math.floor(limit));
-  const safeOffset = Math.max(0, Math.floor(offset));
   return {
     file: resolved.path,
     total: all.length,

@@ -39,7 +39,7 @@ describe("shared note content writes", () => {
     const appended = appendNoteContent(ws, {
       file: "note.md",
       content: "\nMore\n",
-      expectedMtime: mtime,
+      expected_mtime: mtime,
     });
     expect(appended.changed).toBe(true);
     expect(fs.readFileSync(file, "utf8")).toBe("# Note\n\nNew body\n\nMore\n");
@@ -52,7 +52,7 @@ describe("shared note content writes", () => {
       updateNoteContent(ws, {
         file: "note.md",
         content: "replacement",
-        expectedMtime: 123,
+        expected_mtime: 123,
       }),
     ).toThrow(/changed on disk/);
     expect(fs.readFileSync(file, "utf8")).toBe(before);

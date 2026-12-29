@@ -166,7 +166,7 @@ AI in Flow is optional and human-gated. Leave it disabled and no note data leave
 - **Ask AI on images.** Explain an image, extract its text or ask your own question.
 - **Quick prompts.** Build toolbar and right-click AI actions from Settings > Quick prompts with document or selection scopes, custom icons and `{{document}}` / `{{title}}` placeholders. Import and export prompt libraries for a team.
 - **Review agent changes.** When an agent or external tool edits the open note, Flow marks each changed block. Accept or revert block by block or all at once, open a side-by-side diff, or resolve conflicts when you were typing too.
-- **Agent tools.** Flow exposes 19 `flow_*` Language Model tools to VS Code agents, including `flow_search_docs`, `flow_semantic_search`, `flow_get_vault_overview`, `flow_get_neighbourhood`, `flow_get_blast_radius`, `flow_find_issues`, `flow_validate_markdown`, `flow_validate_diagram`, `flow_get_diagram`, `flow_get_diagram_syntax`, `flow_search_icons`, `flow_list_review_comments`, `flow_fix_broken_link`, `flow_add_tag` and `flow_set_property`. Write tools ask for confirmation, stay inside your workspace and touch only Markdown files. A `@flow` chat participant answers questions about the current document.
+- **Agent tools.** Flow exposes one canonical capability set of 27 across the CLI, the MCP server (23 tools) and 23 `flow_*` Language Model tools for VS Code agents: vault overview and search, doc reading, vault-wide review comments, neighbourhood and blast radius, link suggestions, broken-link fixes, tags and properties, note create/update/append with `dry_run`, Markdown and diagram validation, diagram reading and syntax, icon search and editor context. Write tools ask for confirmation, preview with `dry_run`/`--dry-run`, stay inside your workspace and touch only Markdown files. The full generated listing is in the [agent tools and CLI reference](https://kamransethi.github.io/Flow/docs/ai/agent-tools-and-cli). A `@flow` chat participant answers questions about the current document.
 
 ## Git, import and export
 
@@ -185,11 +185,11 @@ flow doc onboarding --workspace .
 flow update-note onboarding --from-file draft.md --expected-mtime <ms> --workspace .
 ```
 
-Flow installs `flow` on your PATH automatically and refreshes the installed copy whenever the bundled CLI changes; open a new terminal and run `flow help`. `flow --version` (or `flow -V`) prints the version and build identity (`--json` returns `{ "version", "build" }`), and `flow help <command>` or `flow <command> --help` shows options, defaults and usage. Run **Flow: Connect agents (MCP)** to register `flow mcp` with Claude Code, Cursor, OpenCode or a generic MCP config.
+Flow installs `flow` on your PATH automatically and refreshes the installed copy whenever the bundled CLI changes; open a new terminal and run `flow help`. `flow --version` (or `flow -V`) prints the version and build identity (`--json` returns `{ "version", "build" }`), and `flow help <command>` or `flow <command> --help` shows options, defaults and usage. Run **Flow: Connect agents (MCP)** to register `flow mcp` with Claude Code, Cursor, OpenCode, Factory AI, Devin Desktop or a generic MCP config; Copilot Chat in VS Code can also use the contributed MCP provider or the native LM tools.
 
 Flow 2026.12.2401 bundled the CLI without automatic PATH installation or `flow mcp`; on that version run the bundled CLI directly with `node <extension-folder>/dist/cli/flow.cjs`.
 
-Read the [Flow CLI guide](https://kamransethi.github.io/Flow/docs/ai/cli?ref=readme) for every command, flag, exit code, the 23 MCP tools, troubleshooting and limits.
+Read the [Flow CLI guide](https://kamransethi.github.io/Flow/docs/ai/cli?ref=readme) for install, PATH, exit codes and troubleshooting; the [agent tools and CLI reference](https://kamransethi.github.io/Flow/docs/ai/agent-tools-and-cli?ref=readme) lists every capability and the 23 MCP tools.
 
 ## Install Flow
 

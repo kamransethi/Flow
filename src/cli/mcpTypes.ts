@@ -1,18 +1,12 @@
-/** Shared types/helpers for the `flow mcp` tools (spec 217). */
-
+/** Shared types/helpers for the `flow mcp` tools (spec 247). */
 import * as fs from "fs";
 import * as path from "path";
-import type { ToolAnnotations } from "../shared/toolHints";
+import type { ToolAnnotations, ToolProperty } from "../shared/toolRegistry";
 import { runCli } from "./program";
 import { isLikelyVaultRoot, readWorkspaceSettings } from "./workspace";
 
 /** Active vaults in this MCP session: real path -> display label. */
 export type ActiveVaults = Map<string, string>;
-
-export interface McpProp {
-  type: "string" | "number" | "boolean";
-  description: string;
-}
 
 export interface McpToolResult {
   content: Array<{ type: "text"; text: string }>;
@@ -27,17 +21,18 @@ export interface McpCallContext {
   warn?: (message: string) => void;
 }
 
+export interface McpInputSchema {
+  type: "object";
+  properties: Record<string, ToolProperty>;
+  required?: string[];
+}
+
 export interface McpToolSpec {
   name: string;
   description: string;
   annotations: ToolAnnotations;
-  properties: Record<string, McpProp>;
-  required: string[];
-  /** CLI-mapped tools: CLI command, positional count and argv mapping. */
-  command?: string;
-  positionalCount?: number;
-  toArgs?: (args: Record<string, unknown>) => string[];
-  /** Custom tools (Tolaria-compatible contracts and session vaults). */
+  inputSchema: McpInputSchema;
+  /** MCP-only capabilities with a session handler instead of a CLI command. */
   run?: (
     args: Record<string, unknown>,
     ctx: McpCallContext,
@@ -154,31 +149,28 @@ export function defaultActiveVaults(
 }
 
 /**
- * Resolve the vault for one MCP tool call: explicit vaultPath wins over its
- * workspace alias and must be an active session vault; otherwise the single
- * active vault is used.
+ * Resolve the vault for one MCP tool call: explicit `workspace` must be an
+ * active session vault; otherwise the single active vault is used.
  */
 export function resolveWorkspace(
   args: Record<string, unknown>,
   ctx: McpCallContext,
 ): string {
-  const explicit = pickString(args, "vaultPath", "workspace");
+  const explicit = pickString(args, "workspace");
   if (explicit) {
     const real = realDir(path.resolve(ctx.cwd, explicit));
     if (!ctx.activeVaults.has(real)) {
       throw new Error(
-        `Vault is not active in this MCP session: ${real}. Call attach_vault first or omit vaultPath.`,
+        `Vault is not active in this MCP session: ${real}. Call flow_attach_vault first or omit workspace.`,
       );
     }
     return real;
   }
   if (ctx.activeVaults.size === 1) return [...ctx.activeVaults.keys()][0];
   if (ctx.activeVaults.size > 1) {
-    throw new Error(
-      "Multiple vaults are attached; pass vaultPath (or workspace).",
-    );
+    throw new Error("Multiple vaults are attached; pass workspace.");
   }
   throw new Error(
-    "No active vault in this MCP session. Call attach_vault with a vault folder or pass vaultPath.",
+    "No active vault in this MCP session. Call flow_attach_vault with a vault folder or pass workspace.",
   );
 }

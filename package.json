@@ -69,10 +69,39 @@
   "contributes": {
     "languageModelTools": [
       {
+        "name": "flow_vault_overview",
+        "toolReferenceName": "flow-vault-overview",
+        "displayName": "Flow: Vault Overview",
+        "modelDescription": "Show knowledge-base statistics: doc, link, broken-link and orphan counts, tag and property totals, link density and index time. Start here to orient in an unfamiliar vault. Not for finding a specific doc — use search_docs for text or list_docs for tag/property filters. Inputs: include (optional: \"tags\" adds every tag with its doc count, \"properties\" adds each frontmatter key with counts and sample values, \"context\" adds vault instructions (AGENTS.md), the folder map and recently changed docs); workspace (optional). Returns one JSON object; read-only, writes nothing. Next step: search_docs or list_docs. Example: flow vault-overview --include tags,properties.",
+        "canBeReferencedInPrompt": true,
+        "icon": "$(graph)",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "include": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "enum": [
+                "tags",
+                "properties",
+                "context"
+              ],
+              "description": "Lists/sections to add: \"tags\", \"properties\", \"context\" (default none)."
+            },
+            "workspace": {
+              "type": "string",
+              "description": "Absolute vault root (optional; defaults to the open folder, FLOW_WORKSPACE_PATH, cwd or the attached MCP vault)."
+            }
+          }
+        }
+      },
+      {
         "name": "flow_search_docs",
         "toolReferenceName": "flow-search-docs",
         "displayName": "Flow: Search Docs",
-        "modelDescription": "Full-text search over the indexed docs. Returns matching paths with snippets. To filter by tag or frontmatter property use flow_list_docs. Needs Settings → Index → Full-text search turned on in the editor; when it is off the result carries a `note` saying so.",
+        "modelDescription": "Full-text search over indexed docs; returns matching paths with titles, snippets and total, with partial matches supported. Use for exact words or phrases in note text. For concepts whose wording you do not know use semantic_search (when available), and to filter by tag or frontmatter property use list_docs. Inputs: query (required), limit (default 20), offset (default 0), workspace (optional). Read-only; needs Settings → Index → Full-text search turned on in the editor (the result carries a note when it is off). Returns { query, total, results: [{ path, title, snippet }] }. Next step: get_doc on a result. Example: flow search-docs \"launch checklist\" --limit 10.",
         "canBeReferencedInPrompt": true,
         "icon": "$(search)",
         "inputSchema": {
@@ -81,16 +110,23 @@
             "query": {
               "type": "string",
               "minLength": 1,
-              "description": "Text to search for. Supports partial matches."
+              "description": "Text to search for."
             },
             "limit": {
               "type": "integer",
+              "default": 20,
               "exclusiveMinimum": 0,
-              "description": "Max results to return (default 20)."
+              "description": "Maximum results (default 20)."
+            },
+            "offset": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "description": "Number of results to skip (default 0)."
             },
             "workspace": {
               "type": "string",
-              "description": "Absolute workspace path (optional)."
+              "description": "Absolute vault root (optional; defaults to the open folder, FLOW_WORKSPACE_PATH, cwd or the attached MCP vault)."
             }
           },
           "required": [
@@ -101,8 +137,8 @@
       {
         "name": "flow_semantic_search",
         "toolReferenceName": "flow-semantic-search",
-        "displayName": "Semantic search",
-        "modelDescription": "Search indexed Markdown by meaning (local embeddings) merged with keyword search. Use for questions and concepts; use flow_search_docs for exact words. Needs Settings → Index → Semantic search turned on in the editor. The keyword half needs Settings → Index → Full-text search; without it only meaning matches are returned, with a `note`.",
+        "displayName": "Flow: Semantic Search",
+        "modelDescription": "Meaning-based search over local embeddings, returning ranked docs; set expand to add 1-hop graph neighbours of the top hits. Use when wording is unknown or the question is conceptual; use search_docs for exact words and list_docs for tag/property filters. Inputs: query (required), limit 1–50 (default 10), expand (default false), workspace or workspaces (optional). Requires Settings → Index → Semantic search turned on in the editor and a built local index; the keyword half needs Settings → Index → Full-text search (without it only meaning matches are returned, with a note). The model downloads once, no vault content leaves the machine. Read-only. Next step: get_doc on a hit. Example call: flow_semantic_search({ query: \"bringing a new teammate up to speed\", limit: 5 }).",
         "canBeReferencedInPrompt": true,
         "icon": "$(sparkle)",
         "inputSchema": {
@@ -115,17 +151,19 @@
             },
             "limit": {
               "type": "integer",
+              "default": 10,
               "minimum": 1,
               "maximum": 50,
               "description": "Max results, 1–50 (default 10)."
             },
             "expand": {
               "type": "boolean",
+              "default": false,
               "description": "Add 1-hop graph neighbours of the top 3 hits (default false)."
             },
             "workspace": {
               "type": "string",
-              "description": "Absolute workspace path (optional)."
+              "description": "Absolute vault root (optional; defaults to the open folder, FLOW_WORKSPACE_PATH, cwd or the attached MCP vault)."
             },
             "workspaces": {
               "type": "array",
@@ -144,7 +182,7 @@
         "name": "flow_list_docs",
         "toolReferenceName": "flow-list-docs",
         "displayName": "Flow: List Docs",
-        "modelDescription": "List docs, optionally only those with a tag and/or a frontmatter property (and a value it contains), with pagination. `total` counts every match. Discover tags and property keys with flow_get_vault_overview.",
+        "modelDescription": "List docs, optionally only those with a tag and/or frontmatter property (and a value it contains, case-insensitive), with pagination. Use to browse or filter by metadata; it is not a text search — use search_docs for words. Discover tags and property keys with vault_overview (include tags/properties). Inputs: tag (with or without #), property, value (requires property), limit (default 50), offset (default 0), workspace (optional). total counts every match before paging; read-only. Next step: get_doc on a result. Example: flow list-docs --tag project --property status --value blocked.",
         "canBeReferencedInPrompt": true,
         "icon": "$(list-flat)",
         "inputSchema": {
@@ -160,58 +198,32 @@
             },
             "value": {
               "type": "string",
-              "description": "Text the property value must contain (case-insensitive)."
+              "description": "Text the property value must contain (case-insensitive; requires property)."
             },
             "limit": {
               "type": "integer",
+              "default": 50,
               "exclusiveMinimum": 0,
-              "description": "Max results to return."
+              "description": "Max results (default 50)."
             },
             "offset": {
               "type": "integer",
               "minimum": 0,
-              "description": "Number of results to skip (for pagination)."
+              "default": 0,
+              "description": "Number of results to skip (default 0)."
             },
             "workspace": {
               "type": "string",
-              "description": "Absolute workspace path (optional)."
-            }
-          }
-        }
-      },
-      {
-        "name": "flow_get_vault_overview",
-        "toolReferenceName": "flow-vault-overview",
-        "displayName": "Flow: Get Vault Overview",
-        "modelDescription": "Knowledge base statistics: docs, links, broken links, orphans, tags, properties. include: [\"tags\"] adds every tag with its doc count; [\"properties\"] adds every frontmatter key with counts and sample values.",
-        "canBeReferencedInPrompt": true,
-        "icon": "$(graph)",
-        "inputSchema": {
-          "type": "object",
-          "properties": {
-            "include": {
-              "type": "array",
-              "items": {
-                "type": "string",
-                "enum": [
-                  "tags",
-                  "properties"
-                ]
-              },
-              "description": "Lists to add: \"tags\", \"properties\"."
-            },
-            "workspace": {
-              "type": "string",
-              "description": "Absolute workspace path (optional)."
+              "description": "Absolute vault root (optional; defaults to the open folder, FLOW_WORKSPACE_PATH, cwd or the attached MCP vault)."
             }
           }
         }
       },
       {
         "name": "flow_get_doc",
-        "toolReferenceName": "flow-doc",
+        "toolReferenceName": "flow-get-doc",
         "displayName": "Flow: Get Doc",
-        "modelDescription": "Everything about one doc: tags (with source), frontmatter properties, link counts, outgoing links (line numbers, whether each resolves, #section targets) and backlinks.",
+        "modelDescription": "Show everything about one doc: tags with source, frontmatter properties, outgoing links (line, whether each resolves, #section target), backlinks, link counts, raw content and mtimeMs. Use before editing or to fetch mtimeMs for update_note/append_note. doc is the vault-relative path; a bare name or title works only when unique, otherwise the result lists matches to retry with. Missing doc returns found:false (CLI exit 1). Inputs: doc (required), workspace (optional). Read-only. Next step: update_note with expected_mtime. Example: flow get-doc \"guides/launch-checklist.md\".",
         "canBeReferencedInPrompt": true,
         "icon": "$(info)",
         "inputSchema": {
@@ -220,11 +232,11 @@
             "doc": {
               "type": "string",
               "minLength": 1,
-              "description": "Doc identifier. Use the vault-relative path (e.g. \"folder/readme.md\") when the filename is not unique across the workspace. A bare name works only if exactly one doc matches; otherwise the result lists the matching paths to retry with."
+              "description": "Doc identifier: vault-relative path preferred; a bare name or title works only when unique, otherwise the result lists matches to retry with."
             },
             "workspace": {
               "type": "string",
-              "description": "Absolute workspace path (optional)."
+              "description": "Absolute vault root (optional; defaults to the open folder, FLOW_WORKSPACE_PATH, cwd or the attached MCP vault)."
             }
           },
           "required": [
@@ -233,10 +245,10 @@
         }
       },
       {
-        "name": "flow_list_review_comments",
-        "toolReferenceName": "flow-list-review-comments",
-        "displayName": "Flow: List Review Comments",
-        "modelDescription": "List the review comments in one document: Obsidian annotations of the form %% Author: comment %% outside frontmatter and code. Read-only. Returns { file, total, comments } where each comment has a per-call id (R1, R2, ...), kind (inline|block), 1-based line, author, text, exact raw source and a short context hint. Missing docs return found:false. Action contract: to action comments, edit the document so each request is done; delete only a comment whose request is fully addressed by removing its whole %% ... %% annotation and nothing else around it, using the exact raw text; leave unresolved comments in place and report what changed or why each id stays. Never edit code fences or an %% ofk 1 marker.",
+        "name": "flow_review_comments",
+        "toolReferenceName": "flow-review-comments",
+        "displayName": "Flow: Review Comments",
+        "modelDescription": "List review annotations (%% Author: comment %%) outside frontmatter and code. With doc: that doc's comments as { file, total, comments }. Without doc: every doc with open comments, grouped by file with counts ({ files: [{ file, total, comments }], totalFiles, totalComments }). Each comment has a per-call id (R1, R2...), kind (inline|block), 1-based line, author, text, exact raw source and a context hint. Missing doc returns found:false (CLI exit 1). Action contract (all surfaces): edit so each request is done; delete only a comment fully addressed, removing its whole %% … %% and nothing around it, using its exact raw text; leave unresolved comments in place and report per id; never edit code fences or %% ofk markers. Apply edits with update_note (mtime-guarded). Inputs: doc (optional; omit for vault-wide), limit (default 50), offset (default 0), workspace (optional). Read-only. Example: flow review-comments \"team-handbook.md\" or flow review-comments.",
         "canBeReferencedInPrompt": true,
         "icon": "$(comment)",
         "inputSchema": {
@@ -245,23 +257,32 @@
             "doc": {
               "type": "string",
               "minLength": 1,
-              "description": "Doc identifier. Use the vault-relative path (e.g. \"folder/readme.md\") when the filename is not unique across the workspace. A bare name works only if exactly one doc matches; otherwise the result lists the matching paths to retry with."
+              "description": "Doc identifier; omit to list every doc with open comments grouped by file."
+            },
+            "limit": {
+              "type": "integer",
+              "default": 50,
+              "exclusiveMinimum": 0,
+              "description": "Max comments per doc, or max files in vault-wide mode (default 50)."
+            },
+            "offset": {
+              "type": "integer",
+              "default": 0,
+              "minimum": 0,
+              "description": "Comments to skip in one-doc mode, or files to skip vault-wide (default 0)."
             },
             "workspace": {
               "type": "string",
-              "description": "Absolute workspace path (optional)."
+              "description": "Absolute vault root (optional; defaults to the open folder, FLOW_WORKSPACE_PATH, cwd or the attached MCP vault)."
             }
-          },
-          "required": [
-            "doc"
-          ]
+          }
         }
       },
       {
-        "name": "flow_get_neighbourhood",
+        "name": "flow_neighbourhood",
         "toolReferenceName": "flow-neighbourhood",
-        "displayName": "Flow: Get Neighbourhood",
-        "modelDescription": "Get the docs around a doc: links in, links out and shared tags, within 1-3 hops, ranked by how they connect.",
+        "displayName": "Flow: Neighbourhood",
+        "modelDescription": "Show the docs around a doc: links in and out and shared tags, 1–3 hops (default 1), ranked by how they connect. Use to understand context before editing. For \"what breaks if this changes\" use blast_radius. Inputs: doc (required), depth 1–3 (default 1), limit (default 50), offset (default 0), workspace (optional). Read-only; missing or ambiguous docs return found:false (CLI exit 1). Next step: blast_radius or get_doc. Example: flow neighbourhood \"q1-roadmap.md\" --depth 2.",
         "canBeReferencedInPrompt": true,
         "icon": "$(type-hierarchy)",
         "inputSchema": {
@@ -270,22 +291,30 @@
             "doc": {
               "type": "string",
               "minLength": 1,
-              "description": "Doc identifier. Use the vault-relative path (e.g. \"folder/readme.md\") when the filename is not unique."
+              "description": "Doc identifier: vault-relative path preferred; a bare name or title works only when unique, otherwise the result lists matches to retry with."
             },
             "depth": {
               "type": "integer",
+              "default": 1,
               "minimum": 1,
               "maximum": 3,
-              "description": "Link-hops to traverse (1-3). Default 1."
+              "description": "Link-hops to traverse, 1–3 (default 1)."
             },
             "limit": {
               "type": "integer",
+              "default": 50,
               "exclusiveMinimum": 0,
-              "description": "Max results to return."
+              "description": "Max results (default 50)."
+            },
+            "offset": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "description": "Number of results to skip (default 0)."
             },
             "workspace": {
               "type": "string",
-              "description": "Absolute workspace path (optional)."
+              "description": "Absolute vault root (optional; defaults to the open folder, FLOW_WORKSPACE_PATH, cwd or the attached MCP vault)."
             }
           },
           "required": [
@@ -294,10 +323,10 @@
         }
       },
       {
-        "name": "flow_get_blast_radius",
+        "name": "flow_blast_radius",
         "toolReferenceName": "flow-blast-radius",
-        "displayName": "Flow: Get Blast Radius",
-        "modelDescription": "List the docs that would be affected if a doc changed: everything that links to it, up to 3 hops (default 2). Call after editing a doc to find what else may need updating.",
+        "displayName": "Flow: Blast Radius",
+        "modelDescription": "List the docs affected if a doc changes: everything that links to it, up to 3 hops (default 2). Call after editing to find what else may need updating. For outgoing context use neighbourhood. Inputs: doc (required), depth 1–3 (default 2), limit (default 50), offset (default 0), workspace (optional). Read-only; missing or ambiguous docs return found:false (CLI exit 1). Next step: get_doc on affected docs. Example: flow blast-radius \"website-redesign.md\".",
         "canBeReferencedInPrompt": true,
         "icon": "$(zap)",
         "inputSchema": {
@@ -306,22 +335,30 @@
             "doc": {
               "type": "string",
               "minLength": 1,
-              "description": "Doc identifier. Use the vault-relative path (e.g. \"folder/readme.md\") when the filename is not unique."
+              "description": "Doc identifier: vault-relative path preferred; a bare name or title works only when unique, otherwise the result lists matches to retry with."
             },
             "depth": {
               "type": "integer",
+              "default": 2,
               "minimum": 1,
               "maximum": 3,
-              "description": "Link-hops to traverse (1-3). Default 2."
+              "description": "Link-hops to traverse, 1–3 (default 2)."
             },
             "limit": {
               "type": "integer",
+              "default": 50,
               "exclusiveMinimum": 0,
-              "description": "Max results to return."
+              "description": "Max results (default 50)."
+            },
+            "offset": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "description": "Number of results to skip (default 0)."
             },
             "workspace": {
               "type": "string",
-              "description": "Absolute workspace path (optional)."
+              "description": "Absolute vault root (optional; defaults to the open folder, FLOW_WORKSPACE_PATH, cwd or the attached MCP vault)."
             }
           },
           "required": [
@@ -333,7 +370,7 @@
         "name": "flow_find_issues",
         "toolReferenceName": "flow-find-issues",
         "displayName": "Flow: Find Issues",
-        "modelDescription": "Find problems across the knowledge base. kind=\"broken_links\": links whose target doc, file or heading does not exist. kind=\"isolated_docs\": docs with no links in or out and no tags. kind=\"diagrams\": mermaid code blocks that fail to parse, invalid Excalidraw drawings (drawing blocks, and .excalidraw files the docs link to) and ofk blocks with errors (and .ofk files the docs link to), each with its file, 1-based file line and message. Checks are syntax and layout only.",
+        "modelDescription": "Find problems across the knowledge base by kind: broken_links (links whose target doc, file or heading does not exist), isolated_docs (no links in or out and no tags; include_similarity_hints adds likely relatives), unlinked_docs (no links in or out regardless of tags), diagrams (mermaid/ofk/excalidraw syntax or layout errors with file and line). Use for vault health audits; read-only. Inputs: kind (required), include_similarity_hints (isolated_docs only; CLI --hints), limit (default 200), offset (default 0), workspace (optional). Next steps: suggest_links then add_related_link for orphans; fix_broken_link for broken links; validate_diagram for a diagram. Example: flow find-issues --kind isolated_docs --hints.",
         "canBeReferencedInPrompt": true,
         "icon": "$(warning)",
         "inputSchema": {
@@ -344,22 +381,31 @@
               "enum": [
                 "broken_links",
                 "isolated_docs",
+                "unlinked_docs",
                 "diagrams"
               ],
-              "description": "\"broken_links\" | \"isolated_docs\" | \"diagrams\"."
+              "description": "\"broken_links\" | \"isolated_docs\" | \"unlinked_docs\" | \"diagrams\"."
+            },
+            "include_similarity_hints": {
+              "type": "boolean",
+              "default": false,
+              "description": "isolated_docs only: add docs with similar names as hints."
             },
             "limit": {
               "type": "integer",
               "exclusiveMinimum": 0,
-              "description": "Max results to return."
+              "default": 200,
+              "description": "Maximum results to return (default 200)."
             },
-            "include_similarity_hints": {
-              "type": "boolean",
-              "description": "isolated_docs only: add docs with similar names as hints."
+            "offset": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "description": "Number of results to skip (default 0)."
             },
             "workspace": {
               "type": "string",
-              "description": "Absolute workspace path (optional)."
+              "description": "Absolute vault root (optional; defaults to the open folder, FLOW_WORKSPACE_PATH, cwd or the attached MCP vault)."
             }
           },
           "required": [
@@ -368,27 +414,337 @@
         }
       },
       {
-        "name": "flow_get_editor_context",
-        "toolReferenceName": "flow-editor-context",
-        "displayName": "Flow: Get Editor Context",
-        "modelDescription": "Get what the user is looking at in the Flow editor: the active doc, the selected text and block, the heading path, the cursor line and the doc's 1-hop neighbours. Call this when the user says \"this\", \"here\" or \"the selection\". Returns a clear \"no active Flow editor\" result when none is open.",
+        "name": "flow_suggest_links",
+        "toolReferenceName": "flow-suggest-links",
+        "displayName": "Flow: Suggest Links",
+        "modelDescription": "Rank candidate docs to link from or to a doc, with reasons (shared tags, similar title/stem words, co-citation) and score. The orphan-repair middle step: find_issues isolated_docs -> suggest_links -> add_related_link. Not full-text search; already-linked docs are excluded. Inputs: doc (required), limit (default 5), offset (default 0), workspace (optional). Read-only; missing or ambiguous docs return found:false (CLI exit 1). Next step: add_related_link with the chosen target. Example: flow suggest-links \"orphan.md\".",
         "canBeReferencedInPrompt": true,
-        "icon": "$(selection)",
+        "icon": "$(link)",
         "inputSchema": {
           "type": "object",
           "properties": {
+            "doc": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Doc identifier: vault-relative path preferred; a bare name or title works only when unique, otherwise the result lists matches to retry with."
+            },
+            "limit": {
+              "type": "integer",
+              "default": 5,
+              "exclusiveMinimum": 0,
+              "description": "Max candidates (default 5)."
+            },
+            "offset": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "description": "Number of results to skip (default 0)."
+            },
             "workspace": {
               "type": "string",
-              "description": "Absolute workspace path (optional)."
+              "description": "Absolute vault root (optional; defaults to the open folder, FLOW_WORKSPACE_PATH, cwd or the attached MCP vault)."
             }
-          }
+          },
+          "required": [
+            "doc"
+          ]
+        }
+      },
+      {
+        "name": "flow_fix_broken_link",
+        "toolReferenceName": "flow-fix-broken-link",
+        "displayName": "Flow: Fix Broken Link",
+        "modelDescription": "Rewrite every wikilink or Markdown link to a missing target in one file so it points at an existing note, preserving alias, heading and embed syntax. Find candidates with find_issues (kind broken_links) and search_docs first. Inputs: file (required), target (required, without brackets), replacement (required, an existing note/file), dry_run (default false; CLI --dry-run), workspace (optional). Safety: dry_run previews the exact rewrite; writes one Markdown file atomically and refuses paths outside the vault or ignored by Link Guardian. Returns { file, summary, dryRun?, preview? }; refused writes exit 1. Next step: find_issues to confirm none remain. Example: flow fix-broken-link --file a.md --target \"Old Name\" --replacement \"New Name\" --dry-run.",
+        "canBeReferencedInPrompt": true,
+        "icon": "$(wrench)",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "file": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Workspace-relative Markdown path (or unique note name/title)."
+            },
+            "target": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The broken link target, without brackets."
+            },
+            "replacement": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The existing note to link to instead, without brackets."
+            },
+            "dry_run": {
+              "type": "boolean",
+              "default": false,
+              "description": "Preview the exact change without writing to disk (default false)."
+            },
+            "workspace": {
+              "type": "string",
+              "description": "Absolute vault root (optional; defaults to the open folder, FLOW_WORKSPACE_PATH, cwd or the attached MCP vault)."
+            }
+          },
+          "required": [
+            "file",
+            "target",
+            "replacement"
+          ]
+        }
+      },
+      {
+        "name": "flow_add_related_link",
+        "toolReferenceName": "flow-add-related-link",
+        "displayName": "Flow: Add Related Link",
+        "modelDescription": "Add a wikilink under the doc's ## Related section (created when absent); idempotent — adding an existing link is a no-op success. The orphan-repair write step after suggest_links. Inputs: file (source note, required), target (existing note, required), alias (optional), heading (optional target heading), dry_run (default false; CLI --dry-run), workspace (optional). Safety: dry_run previews the exact result; writes one Markdown file atomically; refuses outside-vault paths. Returns { file, summary, changed, dryRun?, preview? }; refused writes exit 1. Next step: get_doc to confirm the link. Example: flow add-related-link --file orphan.md --target \"Team Handbook\" --dry-run.",
+        "canBeReferencedInPrompt": true,
+        "icon": "$(link)",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "file": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Workspace-relative Markdown path (or unique note name/title)."
+            },
+            "target": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Existing note to link to (unique name or vault-relative path)."
+            },
+            "alias": {
+              "type": "string",
+              "description": "Optional link alias."
+            },
+            "heading": {
+              "type": "string",
+              "description": "Optional target heading anchor."
+            },
+            "dry_run": {
+              "type": "boolean",
+              "default": false,
+              "description": "Preview the exact change without writing to disk (default false)."
+            },
+            "workspace": {
+              "type": "string",
+              "description": "Absolute vault root (optional; defaults to the open folder, FLOW_WORKSPACE_PATH, cwd or the attached MCP vault)."
+            }
+          },
+          "required": [
+            "file",
+            "target"
+          ]
+        }
+      },
+      {
+        "name": "flow_add_tag",
+        "toolReferenceName": "flow-add-tag",
+        "displayName": "Flow: Add Tag",
+        "modelDescription": "Add a tag to frontmatter tags once, creating frontmatter when absent; duplicate checks are case-insensitive across frontmatter and inline #tags. Use for metadata changes; for arbitrary frontmatter keys use set_property. Inputs: file (required), tag (required, one word, with or without #), dry_run (default false; CLI --dry-run), workspace (optional). Safety: dry_run previews the exact result; writes one Markdown file atomically; refuses spaces and paths outside the vault. Next step: list_docs --tag to see tagged docs. Example: flow add-tag --file a.md --tag project.",
+        "canBeReferencedInPrompt": true,
+        "icon": "$(tag)",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "file": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Workspace-relative Markdown path (or unique note name/title)."
+            },
+            "tag": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The tag, one word, with or without the # prefix."
+            },
+            "dry_run": {
+              "type": "boolean",
+              "default": false,
+              "description": "Preview the exact change without writing to disk (default false)."
+            },
+            "workspace": {
+              "type": "string",
+              "description": "Absolute vault root (optional; defaults to the open folder, FLOW_WORKSPACE_PATH, cwd or the attached MCP vault)."
+            }
+          },
+          "required": [
+            "file",
+            "tag"
+          ]
+        }
+      },
+      {
+        "name": "flow_set_property",
+        "toolReferenceName": "flow-set-property",
+        "displayName": "Flow: Set Property",
+        "modelDescription": "Set one frontmatter property, replacing its value; creates frontmatter when absent. Values are written safely as YAML strings (ambiguous scalars quoted). Use for one key; use add_tag for tags. Inputs: file (required), key (required), value (required), dry_run (default false; CLI --dry-run), workspace (optional). Safety: dry_run previews the old→new change; writes one Markdown file atomically; refuses outside-vault paths. Next step: list_docs --property to verify. Example: flow set-property --file a.md --key status --value blocked.",
+        "canBeReferencedInPrompt": true,
+        "icon": "$(symbol-property)",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "file": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Workspace-relative Markdown path (or unique note name/title)."
+            },
+            "key": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The property name."
+            },
+            "value": {
+              "type": "string",
+              "description": "The new value."
+            },
+            "dry_run": {
+              "type": "boolean",
+              "default": false,
+              "description": "Preview the exact change without writing to disk (default false)."
+            },
+            "workspace": {
+              "type": "string",
+              "description": "Absolute vault root (optional; defaults to the open folder, FLOW_WORKSPACE_PATH, cwd or the attached MCP vault)."
+            }
+          },
+          "required": [
+            "file",
+            "key",
+            "value"
+          ]
+        }
+      },
+      {
+        "name": "flow_create_note",
+        "toolReferenceName": "flow-create-note",
+        "displayName": "Flow: Create Note",
+        "modelDescription": "Create a new Markdown note from content, from a template note with {{title}} filled, or both (template then content appended); optional type. Never overwrites — an existing path is an error. Use content for full Markdown, template for a standard structure, and type (or title) for Flow's default frontmatter and H1 when no content/template is supplied. Inputs: path (required, workspace-relative; .md appended when missing), content (optional; CLI also --from-file/--stdin), template (optional workspace-relative note), title (optional; default file stem), type (optional; default Note), dry_run (default false; CLI --dry-run), workspace (optional). Safety: dry_run previews path and rendered content; creates missing folders; atomic create (wx) refuses overwrites; refuses non-Markdown paths and escapes. Next step: get_doc on the new note. Example: flow create-note --path \"guides/new-guide.md\" --template \"templates/guide.md\" --title \"New Guide\".",
+        "canBeReferencedInPrompt": true,
+        "icon": "$(new-file)",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Workspace-relative path of the new note (.md is added when missing)."
+            },
+            "content": {
+              "type": "string",
+              "description": "Full Markdown content; with a template it is appended after the rendered template."
+            },
+            "template": {
+              "type": "string",
+              "description": "Workspace-relative path of a template note with {{title}} (optional)."
+            },
+            "title": {
+              "type": "string",
+              "description": "Title for {{title}} / H1. Defaults to the file name."
+            },
+            "type": {
+              "type": "string",
+              "default": "Note",
+              "description": "Default note type for generated frontmatter when no content/template is supplied."
+            },
+            "dry_run": {
+              "type": "boolean",
+              "default": false,
+              "description": "Preview the exact change without writing to disk (default false)."
+            },
+            "workspace": {
+              "type": "string",
+              "description": "Absolute vault root (optional; defaults to the open folder, FLOW_WORKSPACE_PATH, cwd or the attached MCP vault)."
+            }
+          },
+          "required": [
+            "path"
+          ]
+        }
+      },
+      {
+        "name": "flow_update_note",
+        "toolReferenceName": "flow-update-note",
+        "displayName": "Flow: Update Note",
+        "modelDescription": "Replace a note's full content, guarded by expected_mtime (the mtimeMs from get_doc): if the file changed on disk since, the write refuses instead of clobbering. Use for applying review comments or large rewrites; use append_note to add to the end. Inputs: file (required), content (required; CLI also --from-file/--stdin), expected_mtime (optional ms), dry_run (default false; CLI --dry-run), workspace (optional). Safety: dry_run previews a diff summary; atomic temp-file+rename write preserving file mode; refuses on mtime mismatch, outside-vault paths or read-only files. Returns { file, summary, changed, mtimeMs?, dryRun?, preview? }; refused writes exit 1. Next step: get_doc or review_comments to re-check. Example: flow update-note --file a.md --expected-mtime 1735689600000 --from-file new.md.",
+        "canBeReferencedInPrompt": true,
+        "icon": "$(edit)",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "file": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Workspace-relative Markdown path (or unique note name/title)."
+            },
+            "content": {
+              "type": "string",
+              "description": "New full Markdown content (frontmatter + body)."
+            },
+            "expected_mtime": {
+              "type": "number",
+              "minimum": 0,
+              "description": "Last-seen mtimeMs from get_doc; refuses if the file changed."
+            },
+            "dry_run": {
+              "type": "boolean",
+              "default": false,
+              "description": "Preview the exact change without writing to disk (default false)."
+            },
+            "workspace": {
+              "type": "string",
+              "description": "Absolute vault root (optional; defaults to the open folder, FLOW_WORKSPACE_PATH, cwd or the attached MCP vault)."
+            }
+          },
+          "required": [
+            "file",
+            "content"
+          ]
+        }
+      },
+      {
+        "name": "flow_append_note",
+        "toolReferenceName": "flow-append-note",
+        "displayName": "Flow: Append Note",
+        "modelDescription": "Append content to the end of an existing note; missing files are an error (use create_note to create). Mtime-guarded like update_note. Inputs: file (required), content (required; CLI also --from-file/--stdin), expected_mtime (optional ms), dry_run (default false; CLI --dry-run), workspace (optional). Safety: dry_run previews the result; atomic temp-file+rename write preserving file mode; refuses on mtime mismatch and paths outside the vault. Returns { file, summary, changed, mtimeMs?, dryRun?, preview? }; refused writes exit 1. Next step: get_doc to verify the result. Example: flow append-note --file \"launch-checklist.md\" --content \"- [ ] Book venue\".",
+        "canBeReferencedInPrompt": true,
+        "icon": "$(add)",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "file": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Workspace-relative Markdown path (or unique note name/title)."
+            },
+            "content": {
+              "type": "string",
+              "description": "Markdown to append verbatim."
+            },
+            "expected_mtime": {
+              "type": "number",
+              "minimum": 0,
+              "description": "Last-seen mtimeMs from get_doc; refuses if the file changed."
+            },
+            "dry_run": {
+              "type": "boolean",
+              "default": false,
+              "description": "Preview the exact change without writing to disk (default false)."
+            },
+            "workspace": {
+              "type": "string",
+              "description": "Absolute vault root (optional; defaults to the open folder, FLOW_WORKSPACE_PATH, cwd or the attached MCP vault)."
+            }
+          },
+          "required": [
+            "file",
+            "content"
+          ]
         }
       },
       {
         "name": "flow_validate_markdown",
         "toolReferenceName": "flow-validate-markdown",
         "displayName": "Flow: Validate Markdown",
-        "modelDescription": "Check Markdown text for syntax mistakes that the Flow would render literally or lose (e.g. ==highlight== instead of <mark>, unclosed ::: panels blocks, unknown alert types, unclosed HTML comments or code fences, unknown panel icons), mermaid code blocks that fail to parse (code MERMAID) and ofk blocks with errors (code OFK). Read-only: reads no workspace files, writes nothing, and needs no indexed workspace. Returns line-numbered issues (1-based line/column) with a suggested fix each, or \"No issues found.\"",
+        "modelDescription": "Check Markdown text (pass content, not a path) for syntax Flow would render literally or lose: ==highlight==, unclosed ::: panels/comments/fences, unknown alerts/icons, mermaid/ofk block errors. Returns line-numbered issues (1-based line/column) with a suggested fix each, or \"No issues found.\". Read-only: reads/writes no files and needs no workspace. Inputs: content (required; CLI also --file or --stdin). Exit 1 when issues are found. Next step: fix and re-validate, or validate_diagram for one diagram. Example: flow validate-markdown --file draft.md.",
         "canBeReferencedInPrompt": true,
         "icon": "$(checklist)",
         "inputSchema": {
@@ -396,7 +752,7 @@
           "properties": {
             "content": {
               "type": "string",
-              "description": "Markdown text to check (pass the full file contents, not a path)."
+              "description": "Markdown text to check (pass the full contents, not a path)."
             }
           },
           "required": [
@@ -408,7 +764,7 @@
         "name": "flow_validate_diagram",
         "toolReferenceName": "flow-validate-diagram",
         "displayName": "Flow: Validate Diagram",
-        "modelDescription": "Check one diagram before you write it. kind=\"mermaid\": the chart source (without the ``` fence); returns the diagram type, or the parse error with its line in the chart. Syntax only: a chart that parses can still fail while drawing (e.g. a gantt task with a bad duration). kind=\"excalidraw\": the drawing JSON; reports invalid JSON, a missing elements array, arrows or text bound to missing elements, images without their file. kind=\"ofk\": OpenFlowKit text (without the ``` fence); returns the family, the view titles and every problem with its 1-based line, code and fix hint. Syntax and layout only. kind=\"d2\" or \"dot\": CLI-rendered diagram source; renders through the registered CLI and returns any stderr diagnostics with line numbers (or a not-installed error). Read-only; needs no indexed workspace and reads no workspace files.",
+        "modelDescription": "Check one diagram before you write it: kind mermaid|excalidraw|ofk|d2|dot, source without fences. Syntax/layout only — a parsing chart can still fail drawing. d2/dot render via the registered CLI, returning stderr diagnostics or a not-installed error. Read-only; needs no workspace. Inputs: kind (required), source (required; CLI also --file). Returns { kind, valid, diagramType, issues } with line/rule/message and optional code/hint. Exit 1 when invalid. Next step: fix and re-run, or diagram_syntax for reference. Example: flow validate-diagram --kind mermaid --file chart.mmd.",
         "canBeReferencedInPrompt": true,
         "icon": "$(pass)",
         "inputSchema": {
@@ -427,7 +783,7 @@
             },
             "source": {
               "type": "string",
-              "description": "The chart source or the drawing JSON, not a file path."
+              "description": "The chart source or drawing JSON, not a file path."
             }
           },
           "required": [
@@ -440,7 +796,7 @@
         "name": "flow_get_diagram",
         "toolReferenceName": "flow-get-diagram",
         "displayName": "Flow: Get Diagram",
-        "modelDescription": "Read an Excalidraw drawing or an OFK diagram: a .excalidraw or .ofk file, or the index-th drawing block (kind=\"ofk\": ofk block) in a Markdown doc. format=\"summary\" (default): drawings give shapes with their labels, connections as from → to with labels, free text and counts; OFK diagrams give views, elements (kind, label) and relations as \"A → B (label)\". format=\"svg\": the diagram as SVG (a drawing's saved preview when there is one). For a CLI format file (.d2, .dot, .gv) or kind=\"d2\"/\"dot\" block, format=\"summary\" returns its source and format=\"svg\" renders it with the registered CLI. Mermaid charts are not drawings: read their source.",
+        "modelDescription": "Read an Excalidraw/OFK/D2/DOT diagram: a file, or the index-th block in a doc. format summary (default) gives shapes+labels, connections from→to, views/elements/relations; format svg returns rendered SVG (d2/dot render via the registered CLI). Mermaid is not a drawing — read its source. Inputs: path (required), index (1-based block, default 1), format summary|svg (default summary), kind drawing|ofk|d2|dot (default drawing), view (OFK view title), workspace (optional). Read-only. Next step: validate_diagram before editing. Example: flow get-diagram --path \"architecture.ofk\" --format summary.",
         "canBeReferencedInPrompt": true,
         "icon": "$(symbol-misc)",
         "inputSchema": {
@@ -449,15 +805,17 @@
             "path": {
               "type": "string",
               "minLength": 1,
-              "description": "Workspace-relative path of a .excalidraw file or a doc."
+              "description": "Workspace-relative path of a .excalidraw/.ofk/.d2/.dot file or a doc."
             },
             "index": {
               "type": "integer",
+              "default": 1,
               "exclusiveMinimum": 0,
-              "description": "For a doc: which drawing block, 1-based (default 1)."
+              "description": "For a doc: which block, 1-based (default 1)."
             },
             "format": {
               "type": "string",
+              "default": "summary",
               "enum": [
                 "summary",
                 "svg"
@@ -466,6 +824,7 @@
             },
             "kind": {
               "type": "string",
+              "default": "drawing",
               "enum": [
                 "drawing",
                 "ofk",
@@ -480,7 +839,7 @@
             },
             "workspace": {
               "type": "string",
-              "description": "Absolute workspace path (optional)."
+              "description": "Absolute vault root (optional; defaults to the open folder, FLOW_WORKSPACE_PATH, cwd or the attached MCP vault)."
             }
           },
           "required": [
@@ -492,7 +851,7 @@
         "name": "flow_search_icons",
         "toolReferenceName": "flow-search-icons",
         "displayName": "Flow: Search Icons",
-        "modelDescription": "Find icon names to paste instead of guessing. target \"markdown\" searches the icons Flow renders in panels and frontmatter (codicons, Phosphor ph, Font Awesome fa6-solid, fa6-regular, fa6-brands) and returns the panel and frontmatter text; target \"ofk\" searches the icons an ofk diagram resolves (aws, azure, gcp, cncf, tech, tabler) and returns the string for [icon: ...]. Ranked: exact name, prefix, contains, then keywords. Read-only; needs no indexed workspace.",
+        "modelDescription": "Find icon names instead of guessing: target markdown (codicon, Phosphor ph, Font Awesome fa6 panel and frontmatter text) or ofk (aws/azure/gcp/cncf/tech/tabler [icon: ...] strings). Ranked exact → prefix → contains → keyword. Read-only; needs no workspace. Inputs: query (required), target markdown|ofk (required), set (optional), limit (default 20, max 100). Next step: paste the panel/frontmatter/icon text, then validate_markdown or validate_diagram. Example: flow search-icons rocket --target markdown.",
         "canBeReferencedInPrompt": true,
         "icon": "$(search)",
         "inputSchema": {
@@ -500,6 +859,7 @@
           "properties": {
             "query": {
               "type": "string",
+              "minLength": 1,
               "description": "A name or word to look for, e.g. \"rocket\" or \"lambda\"."
             },
             "target": {
@@ -516,6 +876,7 @@
             },
             "limit": {
               "type": "integer",
+              "default": 20,
               "description": "Maximum results (default 20, max 100)."
             }
           },
@@ -526,10 +887,10 @@
         }
       },
       {
-        "name": "flow_get_diagram_syntax",
-        "toolReferenceName": "flow-get-diagram-syntax",
-        "displayName": "Flow: Get Diagram Syntax",
-        "modelDescription": "The OFK (OpenFlowKit) text reference to read before writing an ofk block or .ofk file: the whole grammar, or with family one family's section (\"flowchart\", \"architecture\", ...). kind=\"d2\" or \"dot\" returns a short source example and validation tip for that CLI diagram format. Read-only; needs no indexed workspace. Flow shows ofk blocks as diagrams.",
+        "name": "flow_diagram_syntax",
+        "toolReferenceName": "flow-diagram-syntax",
+        "displayName": "Flow: Diagram Syntax",
+        "modelDescription": "Return the OFK grammar reference (whole, or one family section) to read before writing an ofk block or .ofk file; kind d2|dot returns a short example and validation tip. Read-only; needs no workspace. Inputs: kind ofk|d2|dot (required), family (optional, e.g. \"flowchart\" or \"architecture\"). Next step: write the diagram, then validate_diagram. Example: flow diagram-syntax --kind ofk --family architecture.",
         "canBeReferencedInPrompt": true,
         "icon": "$(book)",
         "inputSchema": {
@@ -555,141 +916,27 @@
         }
       },
       {
-        "name": "flow_fix_broken_link",
-        "toolReferenceName": "flow-fix-broken-link",
-        "displayName": "Flow: Fix Broken Link",
-        "modelDescription": "Change a note: rewrite every [[wikilink]] or Markdown link to a missing target so it points at an existing note. Writes the file. Find candidates with flow_find_issues (kind \"broken_links\") and flow_search_docs first.",
+        "name": "flow_editor_context",
+        "toolReferenceName": "flow-editor-context",
+        "displayName": "Flow: Editor Context",
+        "modelDescription": "What the user is looking at in the Flow editor: active doc path, selected text and block, heading path, cursor line and the doc's 1-hop neighbours. Call when the user says \"this\", \"here\" or \"the selection\". Returns a clear \"no active Flow editor\" result when none is open or state is stale. Inputs: workspace (optional). Read-only; VS Code editor state only (LM surface). Next step: get_doc on the active path or update_note to apply edits. Example call: flow_editor_context({ workspace: \"/vault\" }).",
         "canBeReferencedInPrompt": true,
-        "icon": "$(wrench)",
+        "icon": "$(selection)",
         "inputSchema": {
           "type": "object",
           "properties": {
-            "file": {
-              "type": "string",
-              "minLength": 1,
-              "description": "Workspace-relative path of the note to change."
-            },
-            "target": {
-              "type": "string",
-              "minLength": 1,
-              "description": "The broken link target, without brackets."
-            },
-            "replacement": {
-              "type": "string",
-              "minLength": 1,
-              "description": "The existing note to link to instead, without brackets."
-            },
             "workspace": {
               "type": "string",
-              "description": "Absolute workspace path (optional)."
+              "description": "Absolute vault root (optional; defaults to the open folder, FLOW_WORKSPACE_PATH, cwd or the attached MCP vault)."
             }
-          },
-          "required": [
-            "file",
-            "target",
-            "replacement"
-          ]
+          }
         }
-      },
+      }
+    ],
+    "mcpServerDefinitionProviders": [
       {
-        "name": "flow_add_tag",
-        "toolReferenceName": "flow-add-tag",
-        "displayName": "Flow: Add Tag",
-        "modelDescription": "Change a note: add a tag to its frontmatter \"tags\", once. Creates the frontmatter when the note has none. Writes the file.",
-        "canBeReferencedInPrompt": true,
-        "icon": "$(tag)",
-        "inputSchema": {
-          "type": "object",
-          "properties": {
-            "file": {
-              "type": "string",
-              "minLength": 1,
-              "description": "Workspace-relative path of the note to change."
-            },
-            "tag": {
-              "type": "string",
-              "minLength": 1,
-              "description": "The tag, with or without the # prefix."
-            },
-            "workspace": {
-              "type": "string",
-              "description": "Absolute workspace path (optional)."
-            }
-          },
-          "required": [
-            "file",
-            "tag"
-          ]
-        }
-      },
-      {
-        "name": "flow_set_property",
-        "toolReferenceName": "flow-set-property",
-        "displayName": "Flow: Set Property",
-        "modelDescription": "Change a note: set one frontmatter property, replacing its value. Creates the frontmatter when the note has none. Writes the file.",
-        "canBeReferencedInPrompt": true,
-        "icon": "$(symbol-property)",
-        "inputSchema": {
-          "type": "object",
-          "properties": {
-            "file": {
-              "type": "string",
-              "minLength": 1,
-              "description": "Workspace-relative path of the note to change."
-            },
-            "key": {
-              "type": "string",
-              "minLength": 1,
-              "description": "The property name."
-            },
-            "value": {
-              "type": "string",
-              "description": "The new value."
-            },
-            "workspace": {
-              "type": "string",
-              "description": "Absolute workspace path (optional)."
-            }
-          },
-          "required": [
-            "file",
-            "key",
-            "value"
-          ]
-        }
-      },
-      {
-        "name": "flow_create_note_from_template",
-        "toolReferenceName": "flow-create-note",
-        "displayName": "Flow: Create Note From Template",
-        "modelDescription": "Create a new note, optionally from a template note in which {{title}} is filled in. Never overwrites an existing note. Writes the file.",
-        "canBeReferencedInPrompt": true,
-        "icon": "$(new-file)",
-        "inputSchema": {
-          "type": "object",
-          "properties": {
-            "path": {
-              "type": "string",
-              "minLength": 1,
-              "description": "Workspace-relative path of the new note (.md is added when missing)."
-            },
-            "title": {
-              "type": "string",
-              "description": "Title for {{title}} in the template. Defaults to the file name."
-            },
-            "template": {
-              "type": "string",
-              "description": "Workspace-relative path of a template note (optional)."
-            },
-            "workspace": {
-              "type": "string",
-              "description": "Absolute workspace path (optional)."
-            }
-          },
-          "required": [
-            "path"
-          ]
-        }
+        "id": "flow.mcp",
+        "label": "Flow"
       }
     ],
     "chatParticipants": [
@@ -2612,7 +2859,7 @@
     "lint:untracked-imports": "node harness/checks/check-untracked-imports.js",
     "lint:encoding": "node harness/checks/lint-encoding.js",
     "lint:ratchet-increase": "node harness/checks/lint-ratchet-increase.js",
-    "lint:all": "concurrently --kill-others-on-fail --max-processes 4 --names typecheck,eslint,css,tokens,adr-catalog,phosphor,palette,lm-tools,diagram-registry,arch,cycles,contracts,commands,docs,specs,acceptance,evals,untracked,encoding,ratchet,dead-code \"npm run typecheck\" \"npm run lint\" \"npm run lint:css\" \"npm run lint:design-tokens-doc\" \"npm run lint:adr-catalog\" \"npm run lint:phosphor-icons\" \"npm run lint:export-palette\" \"npm run lint:lm-tools\" \"npm run lint:diagram-registry\" \"npm run lint:arch\" \"npm run lint:cycles\" \"npm run lint:message-contracts\" \"npm run lint:command-registration\" \"npm run lint:docs\" \"npm run lint:specs\" \"npm run lint:acceptance\" \"npm run lint:evals\" \"npm run lint:untracked-imports\" \"npm run lint:encoding\" \"npm run lint:ratchet-increase\" \"npm run lint:dead-code\"",
+    "lint:all": "concurrently --kill-others-on-fail --max-processes 4 --names typecheck,eslint,css,tokens,adr-catalog,phosphor,palette,lm-tools,diagram-registry,arch,cycles,contracts,commands,docs,specs,acceptance,evals,untracked,encoding,ratchet,dead-code \"npm run typecheck\" \"npm run lint\" \"npm run lint:css\" \"npm run lint:design-tokens-doc\" \"npm run lint:adr-catalog\" \"npm run lint:phosphor-icons\" \"npm run lint:export-palette\" \"npm run lint:lm-tools\" \"npm run lint:tool-docs\" \"npm run lint:diagram-registry\" \"npm run lint:arch\" \"npm run lint:cycles\" \"npm run lint:message-contracts\" \"npm run lint:command-registration\" \"npm run lint:docs\" \"npm run lint:specs\" \"npm run lint:acceptance\" \"npm run lint:evals\" \"npm run lint:untracked-imports\" \"npm run lint:encoding\" \"npm run lint:ratchet-increase\" \"npm run lint:dead-code\"",
     "lint:health": "eslint src --ext ts --rule '@typescript-eslint/no-explicit-any: warn' --rule 'complexity: [warn, 15]' --rule 'max-lines-per-function: [warn, {max: 80, skipBlankLines: true, skipComments: true}]' --rule 'max-depth: [warn, 5]'",
     "test": "jest",
     "test:harness": "jest harness/tests",
@@ -2669,7 +2916,9 @@
     "lint:export-palette": "node scripts/generate-export-palette.js --check",
     "build:side-bundles": "node scripts/build-side-bundles.js",
     "lint:cycles": "depcruise src --config .dependency-cruiser.cjs --output-type err",
-    "mockup:new": "node harness/bin/acceptance.js new"
+    "mockup:new": "node harness/bin/acceptance.js new",
+    "generate:tool-docs": "node scripts/generate-tool-docs.js",
+    "lint:tool-docs": "node scripts/generate-tool-docs.js --check"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3.3.7",

@@ -54,4 +54,16 @@ describe("vaultConfig defaults", () => {
     expect(isVaultPathExcluded(".flow/notes.md", false)).toBe(true);
     expect(isVaultPathExcluded("notes/a.md", true)).toBe(false);
   });
+
+  it("excludes build-output folders from indexing on every surface", () => {
+    for (const path of [
+      "dist/notes.md",
+      "packages/app/dist/guide.md",
+      "out/index.md",
+      "build/docs.md",
+    ]) {
+      expect(isVaultPathExcluded(path, false)).toBe(true);
+    }
+    expect(isVaultPathExcluded("distribution/notes.md", false)).toBe(false);
+  });
 });

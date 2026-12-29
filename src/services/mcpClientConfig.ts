@@ -12,7 +12,8 @@ import * as os from "os";
 import * as path from "path";
 import { applyEdits, modify, parse, type ParseError } from "jsonc-parser";
 
-export type McpClientId = "claude" | "cursor" | "opencode" | "generic";
+export type McpClientId =
+  "claude" | "cursor" | "opencode" | "factory" | "devin" | "generic";
 
 export interface McpClientInfo {
   id: McpClientId;
@@ -24,6 +25,8 @@ export const MCP_CLIENTS: readonly McpClientInfo[] = [
   { id: "claude", label: "Claude Code", shape: "mcpServers" },
   { id: "cursor", label: "Cursor", shape: "mcpServers" },
   { id: "opencode", label: "OpenCode", shape: "opencode" },
+  { id: "factory", label: "Factory AI", shape: "mcpServers" },
+  { id: "devin", label: "Devin Desktop", shape: "mcpServers" },
   { id: "generic", label: "Generic mcpServers config", shape: "mcpServers" },
 ];
 
@@ -74,6 +77,19 @@ export function mcpClientConfigPath(
   if (client === "cursor") return path.join(opts.home, ".cursor", "mcp.json");
   if (client === "opencode") {
     return path.join(configDir(opts), "opencode", "opencode.json");
+  }
+  if (client === "factory") {
+    // Factory docs: user MCP config is ~/.factory/mcp.json.
+    return path.join(opts.home, ".factory", "mcp.json");
+  }
+  if (client === "devin") {
+    // Devin docs: macOS/Linux ~/.config/devin/mcp_config.json (or XDG_CONFIG_HOME),
+    // Windows %APPDATA%/devin/mcp_config.json.
+    if (opts.platform === "win32") {
+      return path.join(configDir(opts), "devin", "mcp_config.json");
+    }
+    const base = opts.env.XDG_CONFIG_HOME || path.join(opts.home, ".config");
+    return path.join(base, "devin", "mcp_config.json");
   }
   return path.join(opts.home, ".config", "mcp", "mcp.json");
 }

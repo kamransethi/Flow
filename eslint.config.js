@@ -75,7 +75,11 @@ module.exports = [
     },
     {
         // Runtime boundary: only runProcess's home spawns processes.
-        files: ['src/services/uvRuntime.ts', ...(baseline['eslint:child-process'] ?? [])],
+        files: [
+            'src/core/graph/uvRuntime.ts',
+            'src/core/graph/toolProbe.ts',
+            ...(baseline['eslint:child-process'] ?? [])
+        ],
         rules: { 'no-restricted-imports': restrictedImports(false) }
     },
     ...Object.entries(baseline['eslint:max-lines'] ?? {}).map(([file, lines]) => ({

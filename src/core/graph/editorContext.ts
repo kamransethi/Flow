@@ -1,7 +1,7 @@
 /**
  * The editor-context state file (spec 140, ADR 0016): what the active Flow
  * editor reports about itself, written by the extension host and read by the
- * `flow_get_editor_context` LM tool and MCP tool. A Flow custom editor has no
+ * `flow_editor_context` LM tool and MCP tool. A Flow custom editor has no
  * `activeTextEditor`, and the MCP server is a separate process, so a small
  * file in the Flow workspace dir is the shared channel.
  *

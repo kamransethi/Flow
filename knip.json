@@ -61,6 +61,7 @@
     "eslint-config-prettier",
     "eslint-plugin-prettier",
     "prettier",
-    "prosemirror-tables"
+    "prosemirror-tables",
+    "zod"
   ]
 }

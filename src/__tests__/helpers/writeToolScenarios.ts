@@ -6,7 +6,7 @@
  *   flow_fix_broken_link             { file, target, replacement, workspace }
  *   flow_add_tag                     { file, tag, workspace }
  *   flow_set_property                { file, key, value, workspace }
- *   flow_create_note_from_template   { path, title?, template?, workspace }
+ *   flow_create_note   { path, title?, template?, workspace }
  * `file`/`path`/`template` are workspace-relative; absolute paths inside the
  * workspace are accepted; anything resolving outside the workspace is refused.
  */
@@ -170,9 +170,9 @@ export function describeWriteTools(
       });
     });
 
-    describe("flow_create_note_from_template", () => {
+    describe("flow_create_note", () => {
       it("creates the note from the template, filling the title", async () => {
-        const out = await run("flow_create_note_from_template", {
+        const out = await run("flow_create_note", {
           path: "q3-plan.md",
           title: "Q3 plan",
           template: "templates/plan.md",
@@ -186,7 +186,7 @@ export function describeWriteTools(
 
       it("never overwrites an existing note", async () => {
         const before = fx.read("okrs.md");
-        const out = await run("flow_create_note_from_template", {
+        const out = await run("flow_create_note", {
           path: "okrs.md",
           title: "Replaced",
         });
@@ -198,7 +198,7 @@ export function describeWriteTools(
         const before = fx.snapshot();
         expect(
           (
-            await run("flow_create_note_from_template", {
+            await run("flow_create_note", {
               path: "../escape.md",
               title: "x",
             })
@@ -206,7 +206,7 @@ export function describeWriteTools(
         ).toBe(true);
         expect(
           (
-            await run("flow_create_note_from_template", {
+            await run("flow_create_note", {
               path: "new.md",
               title: "x",
               template: "templates/nope.md",
@@ -236,7 +236,7 @@ export function describeWriteTools(
           ).toBe(true);
           expect(
             (
-              await invoke("flow_create_note_from_template", {
+              await invoke("flow_create_note", {
                 workspace,
                 path: "planted.md",
               })
@@ -257,12 +257,9 @@ export function describeWriteTools(
             "flow_fix_broken_link",
             { file: "package.json", target: "x", replacement: "y" },
           ],
-          ["flow_create_note_from_template", { path: ".vscode/tasks.json" }],
-          ["flow_create_note_from_template", { path: "x.sh" }],
-          [
-            "flow_create_note_from_template",
-            { path: "copy.md", template: "package.json" },
-          ],
+          ["flow_create_note", { path: ".vscode/tasks.json" }],
+          ["flow_create_note", { path: "x.sh" }],
+          ["flow_create_note", { path: "copy.md", template: "package.json" }],
         ] as Array<[string, Record<string, unknown>]>) {
           expect((await run(name, input)).failed).toBe(true);
         }

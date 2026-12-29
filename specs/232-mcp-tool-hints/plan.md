@@ -9,7 +9,7 @@
 1. **Scaffold and fact-check (done in spec-prep)**: spec `232-mcp-tool-hints` created with D1–D3 evidence and every mapping row checked against current develop `3e6bbb5` (one local commit ahead of `origin/develop` `0afe345`, touching sheet files only, preserved). No 232 comments spec exists. No implementation, publish, GitHub App or badge in this step.
 2. **Shared hints module (D3 resolved)**: add dependency-free `src/shared/toolHints.ts` exporting `ToolAnnotations` (`readOnlyHint`, `destructiveHint`, `idempotentHint`, `openWorldHint` all required booleans) and named presets (read-only, destructive rewrite, additive write, create, session attach). Import it from `src/shared/toolCatalog.ts` and the CLI MCP specs. Keep `toolCatalog.ts` out of the CLI import graph (zod/diagram registry). <!-- lint-docs-ignore -->
 3. **Catalog hints**: update all 19 `TOOL_CATALOG` entries to declare all four hints with the spec mapping; fix the stale "MCP server registers its tools from it" header and add the D2 rationale comment (VS Code contributions reject annotation fields).
-4. **MCP hints**: add required `annotations` to `McpToolSpec`; annotate 15 Flow tools in `src/cli/mcp.ts` and 8 Tolaria tools in `src/cli/mcpTolaria.ts`; emit `annotations` in `toolsListPayload()` using MCP field names. `attach_vault` uses idempotent false per D1 recommendation unless Kamran overrules.
+4. **MCP hints**: add required `annotations` to `McpToolSpec`; annotate 15 Flow tools in `src/cli/mcp.ts` and 8 Tolaria tools in `src/cli/mcpTolaria.ts`; emit `annotations` in `toolsListPayload()` using MCP field names. `attach_vault` uses idempotent false per D1 recommendation unless Kamran overrules. <!-- lint-docs-ignore -->
 5. **D2 / package.json**: per schema evidence, do not add annotations to `contributes.languageModelTools`; `scripts/generate-lm-tools.js` and `package.json` stay unchanged. `npm run lint:lm-tools` must stay green; confirm `--check` passes.
 6. **Tests**: update `src/__tests__/shared/toolCatalog.test.ts` for exact all-four mapping and required fields; extend `src/__tests__/cli/mcp.test.ts` for 23-tool `tools/list` annotations and a parity test for the four overlapping write tools (`flow_fix_broken_link`↔`flow_fix_link`, `flow_add_tag`, `flow_set_property`, `flow_create_note_from_template`↔`create_note`).
 7. **Evidence/docs**: capture manual stdio `initialize` + `tools/list` output under `specs/232-mcp-tool-hints/` showing all 23 tools with four annotations; correct stale parity/annotation comments and ADR 0016 text; add `CHANGELOG.md` Unreleased note. No publish.
@@ -27,7 +27,7 @@
 - `src/shared/toolHints.ts` (new), `src/shared/toolCatalog.ts`, `src/cli/mcpTypes.ts`, `src/cli/mcp.ts`, `src/cli/mcpTolaria.ts`. <!-- lint-docs-ignore -->
 - Tests: `src/__tests__/shared/toolCatalog.test.ts`, `src/__tests__/cli/mcp.test.ts`.
 - Docs/evidence: `docs/adr/0016-host-agent-mcp-and-ai.md`, `src/features/llm/languageModelTools.ts` and `src/__tests__/extension/languageModelTools.test.ts` comments, `CHANGELOG.md`, evidence file under `specs/232-mcp-tool-hints/`.
-- Unchanged by design: `scripts/generate-lm-tools.js`, `package.json`, `src/cli/mcpTolaria.ts` contracts/behaviour, all handlers.
+- Unchanged by design: `scripts/generate-lm-tools.js`, `package.json`, `src/cli/mcpTolaria.ts` contracts/behaviour, all handlers. <!-- lint-docs-ignore -->
 
 ## Testing layer
 

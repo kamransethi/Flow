@@ -1,6 +1,6 @@
 /**
  * Tells the host where the user is in the note (spec 140, ADR 0016), so
- * `flow_get_editor_context` can answer for a Flow custom editor, which has no
+ * `flow_editor_context` can answer for a Flow custom editor, which has no
  * `activeTextEditor`. Reports the selection, heading path and cursor line
  * after the selection settles; the host throttles and writes the state file,
  * and removes it when the editor goes away.

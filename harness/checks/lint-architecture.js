@@ -17,7 +17,7 @@
  *      never close/hide on backdrop click; see harness/docs/DESIGN.md § 7 (Dialogs)
  *  15. webview-html-shell — host webview pages use src/editor/webviewShell.ts
  *      (the one CSP/document builder and nonce generator)
- *  16. diagram-cli-seam — only src/services/diagramCli.ts runs registered
+ *  16. diagram-cli-seam — only src/core/graph/diagramCli.ts runs registered
  *      diagram CLIs (command names from diagramFormats.json)
  *  17. long-running-operation — user-triggered long operations use
  *      startLongRunningOperation (src/core/longRunningOperation.ts)
@@ -532,11 +532,11 @@ function checkRawInitInjection(errors) {
 }
 
 // ── Rule 16: diagram-cli-seam ──────────────────────────────────────────────
-// Diagram CLI rendering lives in src/services/diagramCli.ts (registry
+// Diagram CLI rendering lives in src/core/graph/diagramCli.ts (registry
 // descriptors + captureProcess/runProcess); no other production file invokes
 // a registered diagram CLI directly. Command names come from the registry.
 
-const DIAGRAM_CLI_SEAM_FILE = "src/services/diagramCli.ts";
+const DIAGRAM_CLI_SEAM_FILE = "src/core/graph/diagramCli.ts";
 
 function diagramCliCommandNames() {
   const registryFile = path.join(ROOT, "src", "shared", "diagramFormats.json");
@@ -575,7 +575,7 @@ function checkDiagramCliSeam(errors) {
       rule: "diagram-cli-seam",
       file: relFile,
       message:
-        "run diagram CLIs through src/services/diagramCli.ts (registry descriptors + captureProcess/runProcess) instead of spawning a registered diagram CLI directly.",
+        "run diagram CLIs through src/core/graph/diagramCli.ts (registry descriptors + captureProcess/runProcess) instead of spawning a registered diagram CLI directly.",
     });
   }
 }

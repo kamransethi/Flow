@@ -4,7 +4,7 @@
 
 - Base SHA: `3f227d5fb9f9a9f173229353e35bec414cb4698d` (`develop` after fetching `origin/develop`).
 - Reviewed branch HEAD: `48d89fc` (merge of `develop` into `spec-232-mcp-tool-hints`; includes the three spec-232 commits).
-- Changed files reviewed: `src/shared/toolHints.ts`, `src/shared/toolCatalog.ts`, `src/cli/mcpTypes.ts`, `src/cli/mcp.ts`, `src/cli/mcpTolaria.ts`, `src/features/llm/languageModelTools.ts`, `src/__tests__/shared/toolCatalog.test.ts`, `src/__tests__/cli/mcp.test.ts`, `src/__tests__/extension/languageModelTools.test.ts`, `docs/adr/0016-host-agent-mcp-and-ai.md`, `CHANGELOG.md`, and `specs/232-mcp-tool-hints/*`. The merge-resolution prettier fix in `harness/tests/designTokensLint.test.ts` is unrelated to spec 232.
+- Changed files reviewed: `src/shared/toolHints.ts`, `src/shared/toolCatalog.ts`, `src/cli/mcpTypes.ts`, `src/cli/mcp.ts`, `src/cli/mcpTolaria.ts`, `src/features/llm/languageModelTools.ts`, `src/__tests__/shared/toolCatalog.test.ts`, `src/__tests__/cli/mcp.test.ts`, `src/__tests__/extension/languageModelTools.test.ts`, `docs/adr/0016-host-agent-mcp-and-ai.md`, `CHANGELOG.md`, and `specs/232-mcp-tool-hints/*`. The merge-resolution prettier fix in `harness/tests/designTokensLint.test.ts` is unrelated to spec 232. <!-- lint-docs-ignore -->
 
 ## Reviewer
 

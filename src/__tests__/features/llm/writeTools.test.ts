@@ -4,6 +4,8 @@
  * confirmationMessages name the file and the change) and do exactly what their
  * names say (shared scenarios in helpers/writeToolScenarios).
  */
+import * as fs from "fs";
+import * as path from "path";
 import * as vscode from "vscode";
 import { describeWriteTools } from "../../helpers/writeToolScenarios";
 import {
@@ -25,9 +27,12 @@ jest.mock("../../../core/logger", () => ({
 
 const WRITE_TOOLS = [
   "flow_fix_broken_link",
+  "flow_add_related_link",
   "flow_add_tag",
   "flow_set_property",
-  "flow_create_note_from_template",
+  "flow_create_note",
+  "flow_update_note",
+  "flow_append_note",
 ];
 
 let tools: Map<string, CapturedLmTool>;
@@ -53,10 +58,13 @@ describe("LM write tools: confirmation (spec 140 AC10)", () => {
   afterAll(() => fx.cleanup());
   beforeAll(() => {
     fx = createToolFixture();
+    (
+      vscode.workspace as unknown as { workspaceFolders: unknown }
+    ).workspaceFolders = [{ uri: { fsPath: fx.ws }, name: "vault", index: 0 }];
     tools = captureLmTools();
   });
 
-  it("registers all four write tools", () => {
+  it("registers all seven write tools", () => {
     for (const n of WRITE_TOOLS) expect(tools.has(n)).toBe(true);
   });
 
@@ -67,6 +75,11 @@ describe("LM write tools: confirmation (spec 140 AC10)", () => {
       replacement: "okrs",
       workspace: "",
     },
+    flow_add_related_link: {
+      file: "lonely.md",
+      target: "roadmap.md",
+      workspace: "",
+    },
     flow_add_tag: { file: "roadmap.md", tag: "urgent", workspace: "" },
     flow_set_property: {
       file: "roadmap.md",
@@ -74,17 +87,30 @@ describe("LM write tools: confirmation (spec 140 AC10)", () => {
       value: "draft",
       workspace: "",
     },
-    flow_create_note_from_template: {
+    flow_create_note: {
       path: "q3-plan.md",
       title: "Q3 plan",
+      workspace: "",
+    },
+    flow_update_note: {
+      file: "roadmap.md",
+      content: "# Replaced\n",
+      workspace: "",
+    },
+    flow_append_note: {
+      file: "roadmap.md",
+      content: "\nMore.\n",
       workspace: "",
     },
   };
   const MENTION: Record<string, string[]> = {
     flow_fix_broken_link: ["roadmap.md", "q3-plan", "okrs"],
+    flow_add_related_link: ["lonely.md", "roadmap.md"],
     flow_add_tag: ["roadmap.md", "urgent"],
     flow_set_property: ["roadmap.md", "status", "draft"],
-    flow_create_note_from_template: ["q3-plan.md"],
+    flow_create_note: ["q3-plan.md"],
+    flow_update_note: ["roadmap.md"],
+    flow_append_note: ["roadmap.md"],
   };
 
   it.each(WRITE_TOOLS)(
@@ -114,5 +140,97 @@ describe("LM write tools: confirmation (spec 140 AC10)", () => {
       query: "x",
     });
     expect(prepared.confirmationMessages).toBeUndefined();
+  });
+
+  it("dry-run tools skip confirmation and write nothing", async () => {
+    const dryInputs: Array<[string, Record<string, unknown>]> = [
+      [
+        "flow_fix_broken_link",
+        { ...INPUTS.flow_fix_broken_link, file: "roadmap.md" },
+      ],
+      ["flow_add_related_link", INPUTS.flow_add_related_link],
+      ["flow_add_tag", INPUTS.flow_add_tag],
+      ["flow_set_property", INPUTS.flow_set_property],
+      [
+        "flow_create_note",
+        { path: "new-dry.md", template: "roadmap.md", title: "Dry" },
+      ],
+      ["flow_update_note", INPUTS.flow_update_note],
+      ["flow_append_note", INPUTS.flow_append_note],
+    ];
+    for (const [name, input] of dryInputs) {
+      const prepared = await prepareLm(tools, name, {
+        ...input,
+        dry_run: true,
+        workspace: fx.ws,
+      });
+      expect(prepared.confirmationMessages).toBeUndefined();
+      const before = fx.snapshot();
+      const res = await invokeLm(tools, name, {
+        ...input,
+        dry_run: true,
+        workspace: fx.ws,
+      });
+      expect(res.json).toMatchObject({ dryRun: true });
+      expect(res.json).toHaveProperty("preview");
+      expect(fx.snapshot()).toEqual(before);
+    }
+  });
+});
+
+describe("LM new write tools (spec 247)", () => {
+  let fx: ToolFixture;
+  beforeAll(() => {
+    fx = createToolFixture();
+    (
+      vscode.workspace as unknown as { workspaceFolders: unknown }
+    ).workspaceFolders = [{ uri: { fsPath: fx.ws }, name: "vault", index: 0 }];
+    tools = captureLmTools();
+  });
+  afterAll(() => fx.cleanup());
+
+  it("adds a related link idempotently", async () => {
+    const first = await invokeLm(tools, "flow_add_related_link", {
+      file: "lonely.md",
+      target: "roadmap",
+      workspace: fx.ws,
+    });
+    expect((first.json as { changed: boolean }).changed).toBe(true);
+    expect(fx.read("lonely.md")).toContain("[[roadmap]]");
+    const second = await invokeLm(tools, "flow_add_related_link", {
+      file: "lonely.md",
+      target: "roadmap",
+      workspace: fx.ws,
+    });
+    expect((second.json as { changed: boolean }).changed).toBe(false);
+  });
+
+  it("updates and appends with the mtime guard", async () => {
+    const before = fx.read("okrs.md");
+    const stale = await invokeLm(tools, "flow_update_note", {
+      file: "okrs.md",
+      content: "new\n",
+      expected_mtime: 1,
+      workspace: fx.ws,
+    });
+    expect((stale.json as { error?: string }).error).toContain(
+      "changed on disk",
+    );
+    expect(fx.read("okrs.md")).toBe(before);
+    const mtime = fs.statSync(path.join(fx.ws, "okrs.md")).mtimeMs;
+    const updated = await invokeLm(tools, "flow_update_note", {
+      file: "okrs.md",
+      content: "# OKRs\n\nUpdated.\n",
+      expected_mtime: mtime,
+      workspace: fx.ws,
+    });
+    expect((updated.json as { error?: string }).error).toBeUndefined();
+    const appended = await invokeLm(tools, "flow_append_note", {
+      file: "okrs.md",
+      content: "\nAppended.\n",
+      workspace: fx.ws,
+    });
+    expect((appended.json as { error?: string }).error).toBeUndefined();
+    expect(fx.read("okrs.md")).toBe("# OKRs\n\nUpdated.\n\nAppended.\n");
   });
 });

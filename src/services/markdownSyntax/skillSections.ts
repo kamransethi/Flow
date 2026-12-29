@@ -24,7 +24,7 @@ import {
   SYNTAX_FEATURES,
   UNSUPPORTED_NOTES,
   type SyntaxNote,
-} from "./syntaxRegistry";
+} from "../../shared/syntaxRegistry";
 
 /** Generators for one skill's blocks, keyed by block id. */
 export type SkillSectionGenerators = Readonly<Record<string, () => string>>;

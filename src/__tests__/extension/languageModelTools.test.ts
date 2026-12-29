@@ -38,28 +38,29 @@ interface LmToolContribution {
 }
 
 const EXPECTED_TOOLS = [
-  // Spec 166: one tool per question.
+  "flow_vault_overview",
   "flow_search_docs",
+  "flow_semantic_search",
   "flow_list_docs",
-  "flow_get_vault_overview",
   "flow_get_doc",
-  "flow_list_review_comments",
-  "flow_get_neighbourhood",
-  "flow_get_blast_radius",
+  "flow_review_comments",
+  "flow_neighbourhood",
+  "flow_blast_radius",
   "flow_find_issues",
-  "flow_get_editor_context",
+  "flow_suggest_links",
+  "flow_fix_broken_link",
+  "flow_add_related_link",
+  "flow_add_tag",
+  "flow_set_property",
+  "flow_create_note",
+  "flow_update_note",
+  "flow_append_note",
   "flow_validate_markdown",
   "flow_validate_diagram",
   "flow_get_diagram",
-  "flow_get_diagram_syntax",
-  "flow_fix_broken_link",
-  "flow_add_tag",
-  "flow_set_property",
-  "flow_create_note_from_template",
-  // Spec 165
-  "flow_semantic_search",
-  // Spec 169
   "flow_search_icons",
+  "flow_diagram_syntax",
+  "flow_editor_context",
 ];
 
 describe("languageModelTools package.json contributions", () => {

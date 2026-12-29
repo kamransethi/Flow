@@ -4,6 +4,7 @@ import * as vscode from "vscode";
 import {
   CONNECT_MCP_COMMAND,
   INSTALL_CLI_COMMAND,
+  MCP_PROVIDER_ID,
   cliCommandsActivator,
   registerCliCommands,
 } from "../../features/cliCommands";
@@ -114,6 +115,46 @@ describe("CLI and MCP commands", () => {
     await handlers.get(CONNECT_MCP_COMMAND)?.();
     expect(upsertMock).not.toHaveBeenCalled();
     expect(installCliMock).not.toHaveBeenCalled();
+  });
+
+  it("contributes Flow MCP to the VS Code provider when the API exists", async () => {
+    const provided: Array<{ id: string; provider: unknown }> = [];
+    const original = (vscode.lm as unknown as Record<string, unknown>)
+      .registerMcpServerDefinitionProvider;
+    (
+      vscode.lm as unknown as Record<string, unknown>
+    ).registerMcpServerDefinitionProvider = (id: string, provider: unknown) => {
+      provided.push({ id, provider });
+      return { dispose: jest.fn() };
+    };
+    try {
+      inspectCliMock.mockResolvedValue({
+        installed: true,
+        onPath: true,
+        cliPath: "/c/flow.cjs",
+        shimPath: "/b/flow",
+      } as never);
+      const { context } = register();
+      expect(provided).toHaveLength(1);
+      expect(provided[0].id).toBe(MCP_PROVIDER_ID);
+      expect(context.subscriptions).toHaveLength(3);
+      const provider = provided[0].provider as {
+        provideMcpServerDefinitions: () => Promise<unknown[]>;
+      };
+      const servers = await provider.provideMcpServerDefinitions();
+      expect(servers[0]).toMatchObject({
+        label: "Flow",
+        command: process.execPath,
+        args: ["/c/flow.cjs", "mcp"],
+        env: { ELECTRON_RUN_AS_NODE: "1" },
+      });
+      inspectCliMock.mockResolvedValue({ installed: false } as never);
+      expect(await provider.provideMcpServerDefinitions()).toEqual([]);
+    } finally {
+      (
+        vscode.lm as unknown as Record<string, unknown>
+      ).registerMcpServerDefinitionProvider = original;
+    }
   });
 
   it("auto-installs on activation and reports Doctor states", async () => {

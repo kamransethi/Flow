@@ -246,9 +246,9 @@ describe("flow_list_docs", () => {
   });
 });
 
-// ── flow_get_vault_overview (spec 166: takes in list_tags / list_properties) ──
+// ── flow_vault_overview (spec 166: takes in list_tags / list_properties) ──
 
-describe("flow_get_vault_overview", () => {
+describe("flow_vault_overview", () => {
   it("returns the counts", () => {
     const r = asAny(getVaultStats(FIXTURE_GRAPH, {}));
     expect(r).toMatchObject({
@@ -367,9 +367,9 @@ describe("flow_find_issues", () => {
   });
 });
 
-// ── flow_get_neighbourhood / flow_get_blast_radius (replace get_connected_docs) ──
+// ── flow_neighbourhood / flow_blast_radius (replace get_connected_docs) ──
 
-describe("flow_get_neighbourhood", () => {
+describe("flow_neighbourhood", () => {
   it("returns neighbours of alpha", () => {
     const r = asAny(getNeighbourhood(FIXTURE_GRAPH, { doc: "docs/alpha.md" }));
     expect(r.found).toBe(true);
@@ -385,7 +385,7 @@ describe("flow_get_neighbourhood", () => {
   });
 });
 
-describe("flow_get_blast_radius", () => {
+describe("flow_blast_radius", () => {
   it("gamma has alpha and beta as inbound references", () => {
     const r = asAny(
       getBlastRadius(FIXTURE_GRAPH, { doc: "docs/gamma.md", depth: 2 }),

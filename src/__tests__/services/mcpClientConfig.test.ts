@@ -81,6 +81,48 @@ describe("MCP client config registration", () => {
     expect(again.action).toBe("unchanged");
   });
 
+  it("uses verified Factory AI and Devin Desktop config paths", () => {
+    const dir = home();
+    expect(
+      mcpClientConfigPath("factory", { home: dir, platform: "linux", env: {} }),
+    ).toBe(path.join(dir, ".factory", "mcp.json"));
+    expect(
+      mcpClientConfigPath("devin", {
+        home: dir,
+        platform: "linux",
+        env: { XDG_CONFIG_HOME: path.join(dir, "xdg") },
+      }),
+    ).toBe(path.join(dir, "xdg", "devin", "mcp_config.json"));
+    expect(
+      mcpClientConfigPath("devin", { home: dir, platform: "darwin", env: {} }),
+    ).toBe(path.join(dir, ".config", "devin", "mcp_config.json"));
+    expect(
+      mcpClientConfigPath("devin", {
+        home: dir,
+        platform: "win32",
+        env: { APPDATA: path.join(dir, "AppData", "Roaming") },
+      }),
+    ).toBe(path.join(dir, "AppData", "Roaming", "devin", "mcp_config.json"));
+    const factory = upsertMcpClientConfig("factory", input, {
+      home: dir,
+      platform: "linux",
+      env: {},
+    });
+    expect(factory.changed).toBe(true);
+    expect(JSON.parse(fs.readFileSync(factory.path, "utf8"))).toMatchObject({
+      mcpServers: { flow: { args: ["/home/u/.flow/cli/flow.cjs", "mcp"] } },
+    });
+    const devin = upsertMcpClientConfig("devin", input, {
+      home: dir,
+      platform: "linux",
+      env: {},
+    });
+    expect(devin.changed).toBe(true);
+    expect(JSON.parse(fs.readFileSync(devin.path, "utf8"))).toMatchObject({
+      mcpServers: { flow: { env: { ELECTRON_RUN_AS_NODE: "1" } } },
+    });
+  });
+
   it("writes OpenCode config under the platform config dir", () => {
     const dir = home();
     const result = upsertMcpClientConfig("opencode", input, {

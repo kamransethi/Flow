@@ -106,7 +106,7 @@ describe("flow-markdown skill as a repository receives it", () => {
     expect(ofk).toMatch(/\]\([^)]+\.ofk\)/);
     expect(ofk).toContain('view="Title"');
     for (const tool of [
-      "flow_get_diagram_syntax",
+      "flow_diagram_syntax",
       "flow_validate_diagram",
       "flow_get_diagram",
     ]) {

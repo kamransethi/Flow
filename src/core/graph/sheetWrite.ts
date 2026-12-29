@@ -139,7 +139,7 @@ export function writeSheetProperty(
       {
         file: rel,
         content: `${bom}${edited.content}`,
-        expectedMtime: mtimeMs,
+        expected_mtime: mtimeMs,
       },
       {},
     );
@@ -184,7 +184,7 @@ export function restoreSheetBytes(
       {
         file: relativePath(workspacePath, abs),
         content,
-        expectedMtime,
+        expected_mtime: expectedMtime,
       },
       {},
     );

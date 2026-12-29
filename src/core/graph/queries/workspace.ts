@@ -1,3 +1,5 @@
+import * as fs from "fs";
+import * as path from "path";
 import type { GraphSnapshot } from "../types";
 import { docsWithTag, foldTagIndex } from "../tags";
 import {
@@ -6,7 +8,7 @@ import {
   sortDocPathsByProperty,
 } from "./typedProperties";
 
-/** flow_get_vault_overview; `include` adds `tagList` and/or `propertyList`. */
+/** flow_vault_overview; `include` adds `tagList` and/or `propertyList`. */
 export function getVaultStats(graph: GraphSnapshot, input?: unknown): unknown {
   const include = (input as { include?: unknown } | undefined)?.include;
   const wants = (k: string) => Array.isArray(include) && include.includes(k);
@@ -27,6 +29,71 @@ export function getVaultStats(graph: GraphSnapshot, input?: unknown): unknown {
     generatedAt: graph.meta.generated,
     ...(wants("tags") ? { tagList: listTags(graph) } : {}),
     ...(wants("properties") ? { propertyList: listProperties(graph) } : {}),
+    ...(wants("context")
+      ? { context: vaultContext(graph, workspaceOf(input)) }
+      : {}),
+  };
+}
+
+function workspaceOf(input: unknown): string {
+  const value = (input as { workspace?: unknown } | undefined)?.workspace;
+  return typeof value === "string" ? value : "";
+}
+
+function vaultContext(graph: GraphSnapshot, workspace: string): unknown {
+  let instructions: { path: string; content: string } | null = null;
+  if (workspace) {
+    try {
+      instructions = {
+        path: "AGENTS.md",
+        content: fs.readFileSync(path.join(workspace, "AGENTS.md"), "utf8"),
+      };
+    } catch {
+      instructions = null;
+    }
+  }
+  const folderCounts = new Map<string, number>();
+  const recent: Array<{
+    path: string;
+    title: string;
+    type: string | null;
+    mtimeMs: number;
+  }> = [];
+  for (const [rel, doc] of Object.entries(graph.documents)) {
+    if (!/\.(md|markdown)$/i.test(rel)) continue;
+    const base = path.basename(rel).toLowerCase();
+    if (base === "agents.md" || base === "claude.md") continue;
+    const slash = rel.indexOf("/");
+    const folder = slash >= 0 ? rel.slice(0, slash) : ".";
+    folderCounts.set(folder, (folderCounts.get(folder) ?? 0) + 1);
+    let mtimeMs = 0;
+    if (workspace) {
+      try {
+        mtimeMs = fs.statSync(path.join(workspace, rel)).mtimeMs;
+      } catch {
+        mtimeMs = 0;
+      }
+    }
+    const props = doc.properties ?? {};
+    const type =
+      typeof props.type === "string"
+        ? props.type
+        : typeof props.is_a === "string"
+          ? props.is_a
+          : null;
+    recent.push({ path: rel, title: doc.title, type, mtimeMs });
+  }
+  return {
+    instructions,
+    folders: [...folderCounts.entries()]
+      .map(([folderPath, documents]) => ({
+        path: folderPath,
+        documents,
+      }))
+      .sort((a, b) => a.path.localeCompare(b.path)),
+    recentDocs: recent
+      .sort((a, b) => b.mtimeMs - a.mtimeMs || a.path.localeCompare(b.path))
+      .slice(0, 20),
   };
 }
 

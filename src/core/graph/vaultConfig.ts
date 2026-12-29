@@ -41,6 +41,9 @@ export function resolveIndexedFileTypes(raw: string | undefined): string[] {
 
 const WORKSPACE_DIRS: readonly string[] = [PRODUCT.workspaceDir];
 
+/** Build-output folders never indexed in any vault (spec 247). */
+export const EXCLUDED_BUILD_DIRS: readonly string[] = ["dist", "out", "build"];
+
 /** Path-level exclusion shared by both indexers; hidden-folder setting injected. */
 export function isVaultPathExcluded(
   relPath: string,
@@ -59,6 +62,7 @@ export function isVaultPathExcluded(
   }
   const segments = normalizedPath.split("/");
   if (segments.some((s) => WORKSPACE_DIRS.includes(s))) return true;
+  if (segments.some((s) => EXCLUDED_BUILD_DIRS.includes(s))) return true;
   if (!skipHiddenFolders) return false;
   return normalizedPath
     .split("/")

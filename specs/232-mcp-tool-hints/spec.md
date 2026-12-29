@@ -25,7 +25,7 @@
 ## Understanding
 
 - **Goal**: Add truthful MCP tool annotations (`readOnlyHint`, `destructiveHint`, `idempotentHint`, `openWorldHint`) to every Flow LM and MCP tool so OpenAI-compatible directories (M8ven lists 19/19 Flow tools missing hints) accept the listing and agents get honest retry/risk signals. Hints are declarations only; no tool behaviour changes.
-- **Scope**: all 23 MCP tools (`src/cli/mcp.ts` + `src/cli/mcpTolaria.ts`) and all 19 LM catalog tools (`src/shared/toolCatalog.ts`) carry all four hints with the mapping below; one dependency-free shared constants module feeds both surfaces; catalog, MCP `tools/list` and parity tests pin the mapping; stale parity/annotation comments and ADR text are corrected. Scope is all 42 tools, not M8ven's 19. Implementation and release are deferred to separate approvals.
+- **Scope**: all 23 MCP tools (`src/cli/mcp.ts` + `src/cli/mcpTolaria.ts`) and all 19 LM catalog tools (`src/shared/toolCatalog.ts`) carry all four hints with the mapping below; one dependency-free shared constants module feeds both surfaces; catalog, MCP `tools/list` and parity tests pin the mapping; stale parity/annotation comments and ADR text are corrected. Scope is all 42 tools, not M8ven's 19. Implementation and release are deferred to separate approvals. <!-- lint-docs-ignore -->
 - **Assumptions / exclusions**: no implementation, publish/release, M8ven GitHub App connection, or badge in this step. Model/provider selection stays as already selected (no switch). Local commit `3e6bbb5` (Flow Sheets fixes, ahead of `origin/develop` `0afe345`) is preserved, never discarded or rewritten. Never read `CREDENTIALS.env`.
 - **Confirmed paraphrase (Kamran, 2026-12-28)**: claim M8ven by email only and prepare the tool-hints spec and plan; scaffold the next free spec number (232 provisional), fact-check every mapping row against current handlers and correct the spec where code disagrees, answer D2 and D3 with evidence in the spec, keep D1's recommendation unless handler evidence contradicts it, and stop at the plan approval card. No implementation, no publish, no GitHub App, no badge.
 
@@ -43,7 +43,7 @@
 M8ven's 2026-12-28 Trust Index reports 19/19 Flow tools missing one or more of `destructiveHint`, `idempotentHint`, `openWorldHint`; OpenAI's directory rejects tools missing any of the four hints. Verified against current develop `3e6bbb5` (one local commit ahead of `origin/develop` `0afe345`; that commit only touches sheet files, so these tool surfaces are unchanged from `0afe345`):
 
 - LM catalog (`src/shared/toolCatalog.ts`, 19 tools): `ToolAnnotations` has only `readOnlyHint` plus optional `destructiveHint`; read-only tools declare `{ readOnlyHint: true }` only. `scripts/generate-lm-tools.js` emits no annotations into `package.json`.
-- MCP server (`src/cli/mcp.ts` + `src/cli/mcpTolaria.ts`, 23 tools): `toolsListPayload()` emits only name/description/inputSchema — no annotations at all. `McpToolSpec` (`src/cli/mcpTypes.ts`) has no annotations field.
+- MCP server (`src/cli/mcp.ts` + `src/cli/mcpTolaria.ts`, 23 tools): `toolsListPayload()` emits only name/description/inputSchema — no annotations at all. `McpToolSpec` (`src/cli/mcpTypes.ts`) has no annotations field. <!-- lint-docs-ignore -->
 - Drift and stale claims: the `src/shared/toolCatalog.ts` header says "The MCP server registers its tools from it" — it does not (the CLI adapter owns separate specs). The `src/__tests__/shared/toolCatalog.test.ts` header says the catalog drives the MCP server, `src/features/llm/languageModelTools.ts` and `src/__tests__/extension/languageModelTools.test.ts` reference a `toolParity.test.ts` that does not exist (no `src/__tests__/mcp-server/` folder), and `docs/adr/0016-host-agent-mcp-and-ai.md` still says both surfaces have the same `flow_*` names and that MCP tools are already annotated `readOnlyHint: false` + `destructiveHint`. Correct these claims in this spec's docs slice so hints cannot silently drift. <!-- lint-docs-ignore -->
 
 ## User scenarios
@@ -94,7 +94,7 @@ Checked on current develop `3e6bbb5` by reading handlers, CLI commands and share
 | flow_set_property | false | true | true | false |
 | flow_create_note_from_template | false | false | false | false |
 
-### MCP server (23) — `src/cli/mcp.ts`, `src/cli/mcpTolaria.ts`
+### MCP server (23) — `src/cli/mcp.ts`, `src/cli/mcpTolaria.ts` <!-- lint-docs-ignore -->
 
 Read-only / destructive false / idempotent true / openWorld false (15):
 `search_notes`, `get_vault_context`, `list_vaults`, `get_note`,
@@ -122,7 +122,7 @@ Read-only / destructive false / idempotent true / openWorld false (15):
 ## Requirements
 
 - **FR-001**: `ToolAnnotations` in `src/shared/toolHints.ts` (re-exported/used by `src/shared/toolCatalog.ts`) requires all four boolean hints — `readOnlyHint`, `destructiveHint`, `idempotentHint`, `openWorldHint` — always declared, no optional omission; all 19 catalog entries declare the mapping above. <!-- lint-docs-ignore -->
-- **FR-002**: `McpToolSpec` (`src/cli/mcpTypes.ts`) gains required `annotations`; all 23 MCP tools (15 in `src/cli/mcp.ts`, 8 in `src/cli/mcpTolaria.ts`) declare the mapping above; `toolsListPayload()` emits `annotations` using MCP field names (`readOnlyHint`, `destructiveHint`, `idempotentHint`, `openWorldHint`) for every tool, including `attach_vault` idempotent false per D1.
+- **FR-002**: `McpToolSpec` (`src/cli/mcpTypes.ts`) gains required `annotations`; all 23 MCP tools (15 in `src/cli/mcp.ts`, 8 in `src/cli/mcpTolaria.ts`) declare the mapping above; `toolsListPayload()` emits `annotations` using MCP field names (`readOnlyHint`, `destructiveHint`, `idempotentHint`, `openWorldHint`) for every tool, including `attach_vault` idempotent false per D1. <!-- lint-docs-ignore -->
 - **FR-003**: Both surfaces import the shared annotation presets from the dependency-free `src/shared/toolHints.ts`; a parity test asserts the four overlapping write tools (`flow_fix_broken_link`↔`flow_fix_link`, `flow_add_tag`, `flow_set_property`, `flow_create_note_from_template`↔`create_note`) carry identical hint values on both surfaces. <!-- lint-docs-ignore -->
 - **FR-004**: Per D2, `scripts/generate-lm-tools.js` and `package.json` stay annotation-free (VS Code schema rejects annotation keys); `npm run lint:lm-tools` (`--check`) stays green, and the D2 rationale is recorded in the spec and in the catalog comment so it is not re-litigated.
 - **FR-005**: Correct the stale parity/annotation claims: `src/shared/toolCatalog.ts` header (MCP registers from it), `src/__tests__/shared/toolCatalog.test.ts` header (drives MCP), `src/features/llm/languageModelTools.ts` test reference and `src/__tests__/extension/languageModelTools.test.ts` comment (`toolParity.test.ts` missing), and `docs/adr/0016-host-agent-mcp-and-ai.md` parity/write-tool annotation text; describe the actual 19 LM / 23 MCP surfaces and shared hint declarations. <!-- lint-docs-ignore -->
@@ -174,7 +174,7 @@ Read-only / destructive false / idempotent true / openWorld false (15):
 | `src/shared/toolCatalog.ts` | Use all four required hints on 19 entries; fix stale header comment |
 | `src/cli/mcpTypes.ts` | Add required `annotations` to `McpToolSpec` |
 | `src/cli/mcp.ts` | Declare annotations on 15 Flow MCP tools; emit in `toolsListPayload()` |
-| `src/cli/mcpTolaria.ts` | Declare annotations on 8 Tolaria MCP tools |
+| `src/cli/mcpTolaria.ts` | Declare annotations on 8 Tolaria MCP tools | <!-- lint-docs-ignore -->
 | `src/__tests__/shared/toolCatalog.test.ts` | Exact 19-tool mapping assertions; update stale header |
 | `src/__tests__/cli/mcp.test.ts` | 23-tool `tools/list` annotations + four-write-tool parity test |
 | `src/features/llm/languageModelTools.ts` | Correct stale `toolParity.test.ts` header comment | <!-- lint-docs-ignore -->

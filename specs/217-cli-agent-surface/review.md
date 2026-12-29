@@ -28,7 +28,7 @@
 
 ## Follow-up after merge conflict (owner request)
 
-- After the initial review, the owner asked for the MCP surface to match Tolaria's tool names and contracts as the primary interface, with Flow's features added on top. Added `src/cli/mcpTypes.ts`, `src/cli/mcpTolaria.ts`, `createNoteWithContent` in `src/core/graph/noteContent.ts`, and `new-note --content/--from-file/--stdin/--type`; replaced Flow's create/update/append MCP tools with Tolaria's `search_notes`, `get_vault_context`, `list_vaults`, `attach_vault`, `get_note`, `create_note`, `update_note`, `append_to_note` while keeping Flow's graph/linking tools.
+- After the initial review, the owner asked for the MCP surface to match Tolaria's tool names and contracts as the primary interface, with Flow's features added on top. Added `src/cli/mcpTypes.ts`, `src/cli/mcpTolaria.ts`, `createNoteWithContent` in `src/core/graph/noteContent.ts`, and `new-note --content/--from-file/--stdin/--type`; replaced Flow's create/update/append MCP tools with Tolaria's `search_notes`, `get_vault_context`, `list_vaults`, `attach_vault`, `get_note`, `create_note`, `update_note`, `append_to_note` while keeping Flow's graph/linking tools. <!-- lint-docs-ignore -->
 
 ### Follow-up review findings
 
@@ -61,7 +61,7 @@ A fresh bounded review subagent exercised every CLI command and all 23 MCP tools
 
 | Severity | Finding | Resolution |
 | --- | --- | --- |
-| high | BOM-prefixed notes: `add-tag`/`set-property` prepended a second frontmatter block; MCP `get_note` returned empty frontmatter. | Fixed in `frontmatterLines.ts` (BOM split/join keeps the BOM at file start) and `parseNote` (`mcpTolaria.ts`); core and CLI tests cover BOM notes with existing frontmatter. |
+| high | BOM-prefixed notes: `add-tag`/`set-property` prepended a second frontmatter block; MCP `get_note` returned empty frontmatter. | Fixed in `frontmatterLines.ts` (BOM split/join keeps the BOM at file start) and `parseNote` (`mcpTolaria.ts`); core and CLI tests cover BOM notes with existing frontmatter. | <!-- lint-docs-ignore -->
 | high | MCP active-vault guard applied to Tolaria tools only; `flow_*` tools read/wrote any path and disagreed on `vaultPath` vs `workspace`. | Fixed with one shared `resolveWorkspace` in `mcpTypes.ts` for both tool families: explicit vault must be active, `vaultPath` wins, and all CLI-mapped tools pass the resolved workspace. Tests cover outside paths on read/write tools and both-keys precedence. |
 | medium | `list --property` case-sensitive despite help; missing paging fields on `unlinked`. | Fixed in `listDocs` (case-insensitive key match returning the matched value) and `findUnlinkedDocs` (`limit`/`offset`). |
 | medium | MCP `attach_vault` accepted a folder nested inside the cwd vault; `list_vaults` dropped the cwd vault and labels. | Fixed: default active vaults include the default cwd/`FLOW_WORKSPACE_PATH` vault, attach labels are stored in the active vault map, and nesting checks include the default vault. |

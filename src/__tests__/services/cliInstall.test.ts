@@ -39,6 +39,69 @@ describe("CLI install service", () => {
     expect(scripts.flowCmd).toContain("ELECTRON_RUN_AS_NODE=1");
   });
 
+  it("copies side bundles and the icon index and refreshes on asset changes", async () => {
+    const extensionPath = makeExtension();
+    fs.mkdirSync(path.join(extensionPath, "dist", "side-bundles", "ofk-data"), {
+      recursive: true,
+    });
+    fs.writeFileSync(
+      path.join(extensionPath, "dist", "side-bundles", "mermaid-parse.js"),
+      "// mermaid\n",
+    );
+    fs.writeFileSync(
+      path.join(
+        extensionPath,
+        "dist",
+        "side-bundles",
+        "ofk-data",
+        "icons.json",
+      ),
+      "[]",
+    );
+    fs.mkdirSync(path.join(extensionPath, "dist", "icons"), {
+      recursive: true,
+    });
+    fs.writeFileSync(
+      path.join(extensionPath, "dist", "icons", "index.json"),
+      '{"version":1,"icons":[]}',
+    );
+    const flowHome = fs.mkdtempSync(path.join(os.tmpdir(), "flow-cli-home-"));
+    roots.push(flowHome);
+    const opts = {
+      extensionPath,
+      version: "1.2.3",
+      platform: "linux" as const,
+      home: flowHome,
+      env: { PATH: "/usr/bin" },
+      flowHome,
+      editorPath: "/opt/code",
+      applyUserPath: async () => ({ changed: false, method: "test" }),
+    };
+    const first = await installCli(opts);
+    expect(first.changed).toBe(true);
+    expect(
+      fs.readFileSync(
+        path.join(first.cliDir, "side-bundles", "mermaid-parse.js"),
+        "utf8",
+      ),
+    ).toBe("// mermaid\n");
+    expect(
+      fs.readFileSync(
+        path.join(first.cliDir, "side-bundles", "ofk-data", "icons.json"),
+        "utf8",
+      ),
+    ).toBe("[]");
+    expect(
+      fs.readFileSync(path.join(first.cliDir, "icons", "index.json"), "utf8"),
+    ).toBe('{"version":1,"icons":[]}');
+    expect((await installCli(opts)).changed).toBe(false);
+    fs.writeFileSync(
+      path.join(extensionPath, "dist", "side-bundles", "mermaid-parse.js"),
+      "// mermaid v2\n",
+    );
+    expect((await installCli(opts)).changed).toBe(true);
+  });
+
   it("plans PATH updates idempotently for both delimiters", () => {
     expect(splitPath("/a:/b", "linux")).toEqual(["/a", "/b"]);
     expect(splitPath("C:\\a;C:\\b", "win32")).toEqual(["C:\\a", "C:\\b"]);

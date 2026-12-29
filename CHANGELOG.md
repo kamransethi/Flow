@@ -6,11 +6,16 @@
 
 ### Added
 
+- One canonical tool registry (`src/shared/toolRegistry.ts`) for Flow's agent surfaces: 27 capabilities with one name stem each (CLI kebab commands, MCP/LM `flow_*` tools), one model-grade description, one input schema, hints and explicit surface waivers; the CLI help, MCP `tools/list`, LM catalog/`package.json` contributions and the generated agent-tools docs listing all derive from it. Parity went up everywhere: LM gains `suggest_links`, `add_related_link`, `update_note` and `append_note`; every write accepts `dry_run`/`--dry-run`; review comments gained a vault-wide grouped mode and the full action contract on every surface; `validate_markdown`, `validate_diagram`, `get_diagram`, `search_icons` and `diagram_syntax` now work on CLI and MCP; `find_issues` has `broken_links`, `isolated_docs`, `unlinked_docs` and `diagrams` on all surfaces; `create_note` takes unified content/template/type inputs; `vault_overview include: ["context"]` folds in AGENTS.md instructions, the folder map and recently changed docs. Deleted the old Tolaria duplicate MCP names and legacy CLI/LM aliases with no shims.
+- Copilot Chat in VS Code can use Flow MCP through the contributed MCP server definition provider; **Flow: Connect agents (MCP)** gained Factory AI (`~/.factory/mcp.json`) and Devin Desktop (`~/.config/devin/mcp_config.json`) beside Claude Code, Cursor, OpenCode and the generic config.
+- Build-output folders (`dist/`, `out/`, `build/`) are excluded from vault indexing on every surface, not just Link Guardian.
+
 - Flow Sheets (`Flow: Open Flow Sheets`): an ephemeral IronCalc sheet generated from the knowledge-graph index with typed frontmatter properties, link property-key provenance, Team/Mine/Needs my decision/Blocked/Due this week/Unassigned presets, conditional formatting, read-only derived cells, Flow-owned mapped-cell editing with mtime conflict stops and exact-byte undo, a dedicated `flow.sheet.identity` setting with the Use Git name helper, and labelled snapshot CSV export. Notes and frontmatter remain the source of truth.
 - Flow Home (Beta, turn on with `flow.home.enabled`): a one-line Share status strip under the header on every tab, and a Share card at the top of the Workspace tab listing changed files with **Get latest**, **Save & share** and **History** in plain English. The Workspace tab now puts **Needs attention** above a new collapsed **Workspace health** section.
 
 ### Changed
 
+- The agent tools and CLI docs page is now the canonical generated capability listing (table, per-capability inputs, examples, safety and exit codes) with hand-written install matrix, recipes and safety notes; the CLI guide keeps install, PATH and troubleshooting and links in.
 - Every Flow LM catalog tool (19) and MCP tool (23) now declares all four tool hints (`readOnlyHint`, `destructiveHint`, `idempotentHint`, `openWorldHint`) from one shared preset module; MCP `tools/list` emits them as `annotations`. Hints are metadata only and change no tool behaviour.
 - Three-machine development sync is now a repo rule (`AGENTS.md`): `session:start` fetches `origin/develop` and warns when a clone is ahead, behind or dirty, git hooks are stored executable so Unix clones stay clean after `npm ci`, and Linux E2E runs find VS Code at `/opt/vscode/code`.
 

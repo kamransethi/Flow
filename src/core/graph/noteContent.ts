@@ -28,15 +28,15 @@ function contentText(input: Record<string, unknown>): string {
 }
 
 function expectedMtime(input: Record<string, unknown>): number | undefined {
-  if (input.expectedMtime === undefined || input.expectedMtime === null) {
+  if (input.expected_mtime === undefined || input.expected_mtime === null) {
     return undefined;
   }
   const value =
-    typeof input.expectedMtime === "number"
-      ? input.expectedMtime
-      : Number(input.expectedMtime);
+    typeof input.expected_mtime === "number"
+      ? input.expected_mtime
+      : Number(input.expected_mtime);
   if (!Number.isFinite(value) || value < 0) {
-    throw new WriteToolError("expectedMtime must be a non-negative number.");
+    throw new WriteToolError("expected_mtime must be a non-negative number.");
   }
   return value;
 }
@@ -182,7 +182,7 @@ function checkMtime(
   const expected = expectedMtime(input);
   if (expected !== undefined && mtimeMs !== expected) {
     throw new WriteToolError(
-      `${rel} changed on disk (expectedMtime ${expected}, on-disk mtimeMs ${mtimeMs}); read the note again and retry.`,
+      `${rel} changed on disk (expected_mtime ${expected}, on-disk mtimeMs ${mtimeMs}); read the note again and retry.`,
     );
   }
   return mtimeMs;

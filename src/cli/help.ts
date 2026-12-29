@@ -1,203 +1,258 @@
-/** Overall and per-command help text for the headless CLI. */
+/** Generated CLI help text from the canonical tool registry (spec 247). */
+import {
+  CAPABILITIES,
+  cliCapabilities,
+  cliCommandOf,
+  cliFlagName,
+  hintLabel,
+  isWriteCapability,
+  type Capability,
+  type ToolGroup,
+} from "../shared/toolRegistry";
+import { CliUsageError } from "./errors";
+import { closestMatch, suggestionSuffix } from "./didYouMean";
+
+const GROUP_ORDER: readonly ToolGroup[] = [
+  "Orient",
+  "Read",
+  "Graph health",
+  "Write",
+  "Diagrams",
+  "Session",
+];
+
+const GROUP_LABELS: Record<ToolGroup, string> = {
+  Orient: "Orient",
+  Read: "Read",
+  "Graph health": "Graph health",
+  Write: "Write",
+  Diagrams: "Diagrams",
+  Session: "Session",
+};
+
+export const GLOBAL_FLAGS_HELP = `Global flags:
+  --workspace <path>     vault root (default FLOW_WORKSPACE_PATH or cwd; not needed by validate-markdown, validate-diagram, search-icons or diagram-syntax)
+  --json                 JSON output for writes, index-vault, help, version and errors; read commands always print JSON
+  --flag=value           pass values that start with -- (e.g. --content="-- dashed")
+  --                      treat the rest of the arguments as positionals
+  --help, -h             show help for the command
+  --version, -V          print CLI version and build identity`;
+
+export const EXIT_CODES_HELP = `Exit codes:
+  0  success (validate-markdown/validate-diagram: no issues)
+  1  not found / validation issues found / refused write (JSON error on stderr)
+  2  usage error (unknown command or flag; did-you-mean suggestion included)`;
+
+export const RECIPES_HELP = `Workflow recipes:
+  Fix broken links:      flow find-issues --kind broken_links -> flow search-docs <query> -> flow fix-broken-link --file <file> --target <old> --replacement <new> --dry-run -> apply
+  Reattach orphans:      flow find-issues --kind isolated_docs --hints -> flow suggest-links <doc> -> flow add-related-link --file <doc> --target <note> --dry-run -> apply
+  Clear review comments: flow review-comments (vault-wide) -> edit -> flow update-note --file <doc> --content <new> --expected-mtime <ms> -> re-run until empty`;
+
+export const DOCS_URL =
+  "https://kamransethi.github.io/Flow/docs/ai/agent-tools-and-cli";
+
+function summaryLine(cap: Capability): string {
+  return `${cliCommandOf(cap)} — ${cap.summary}`;
+}
 
 export const HELP = `flow <command> [args] [flags]
 
-Index:
-  index [--force]                    build/refresh the headless index
-
-Read (always print JSON):
-  overview [--tags] [--include tags,properties]
-                                     vault stats
-  list [--tag x] [--property k] [--value v] [--limit n] [--offset n]
-  search <query> | --query q [--limit n] [--offset n]
-  doc <note>                         metadata, body, links and backlinks
-  comments <note> [--limit n] [--offset n]
-                                     review comments (%% Author: comment %%)
-  neighbourhood <note> [--depth 1-3] [--limit n] [--offset n]
-  neighbors ...                      alias of neighbourhood
-  blast <note> [--depth 1-3] [--limit n] [--offset n]
-  issues <broken_links|isolated_docs> [--kind k] [--limit n] [--offset n] [--hints]
-  orphans [--limit n] [--offset n] [--hints]
-  unlinked [--limit n] [--offset n]
-  suggest <note> [--limit n] [--offset n]
-
-Write (support --dry-run; edit files, then refresh the cache):
-  fix-link <file> <target> <replacement>
-  add-tag <file> <tag>
-  set-property <file> <key> <value>
-  new-note <path> [--title t] [--template path] [--type t] [--content t | --from-file f | --stdin]
-  update-note <note> (--content t | --from-file f | --stdin) [--expected-mtime ms]
-  append-note <note> (--content t | --from-file f | --stdin) [--expected-mtime ms]
-  link <source-note> <target-note> [--alias a] [--heading h]
-
-Agent:
-  mcp [--workspace <path>] [--help]  run the stdio MCP server for external agents
+${GROUP_ORDER.map((group) => {
+  const caps = cliCapabilities().filter((c) => c.group === group);
+  return `${GROUP_LABELS[group]}:\n${caps
+    .map((cap) => `  ${summaryLine(cap)}`)
+    .join("\n")}`;
+}).join("\n\n")}
 
 Help:
-  help [command]                     show help, or one command's help
-  help --help                        show this help command's help
+  help [command] — show overall help, or one command's help (flow help --help)
 
-Global flags (all commands except mcp):
-  --workspace <path>                 vault root (default FLOW_WORKSPACE_PATH or cwd)
-  --json                             JSON for index, writes, help, version and errors; reads always print JSON
-  --flag=value                       pass values that start with -- (e.g. --content=-- dash)
-  --                                 treat the rest of the arguments as positionals
-  --help, -h                         show help for the command
-  --version, -V                      print CLI version and build identity
+${GLOBAL_FLAGS_HELP}
 
-Examples:
-  flow doc onboarding --workspace .
-  flow new-note ideas/plan.md --title "Plan" --type Project
-  flow update-note onboarding --from-file draft.md --expected-mtime 1760000000000
-  flow --version
+${EXIT_CODES_HELP}
 
-Run flow help <command> for options, defaults and usage.
+${RECIPES_HELP}
+
+Docs: ${DOCS_URL}
+Read commands always print JSON; write commands print JSON with --json, human summary otherwise.
 The CLI cache is separate from the editor's (Flow home cli-storage/).`;
 
+function flagSpec(cap: Capability, key: string): string {
+  const prop = cap.inputSchema.properties[key];
+  const name = cliFlagName(cap, key);
+  const takesValue =
+    prop.type === "string" ||
+    prop.type === "integer" ||
+    prop.type === "number" ||
+    prop.type === "array";
+  const required = cap.inputSchema.required?.includes(key) ?? false;
+  let arg = "";
+  if (takesValue) {
+    if (prop.enum) arg = ` <${prop.enum.join("|")}>`;
+    else if (prop.type === "array")
+      arg = ` <${(prop.enum ?? ["value"]).join(",")}>`;
+    else if (prop.type === "string") arg = " <text>";
+    else arg = " <n>";
+  }
+  const marker = required ? " (required)" : "";
+  return `  --${name}${arg}${marker}\n      ${prop.description}`;
+}
+
+function usageLine(cap: Capability): string {
+  const positionals = cap.positionals ?? [];
+  const parts = [
+    positionals.map((key) => {
+      const required = cap.inputSchema.required?.includes(key) ?? false;
+      return required ? `<${key}>` : `[${key}]`;
+    }),
+  ];
+  const requiredFlags = (cap.inputSchema.required ?? [])
+    .filter((key) => !positionals.includes(key))
+    .map((key) => {
+      const prop = cap.inputSchema.properties[key];
+      const name = cliFlagName(cap, key);
+      const takesValue = prop.type !== "boolean";
+      return `--${name}${takesValue ? ` <${prop.enum ? prop.enum.join("|") : prop.type === "string" ? key : "n"}>` : ""}`;
+    });
+  const hasOptional =
+    Object.keys(cap.inputSchema.properties).some(
+      (key) =>
+        key !== "workspace" && !(cap.inputSchema.required ?? []).includes(key),
+    ) || (cap.cliOnlyFlags?.length ?? 0) > 0;
+  const tokens = [
+    `flow ${cliCommandOf(cap)}`,
+    ...parts.flat(),
+    ...requiredFlags,
+    ...(hasOptional ? ["[options]"] : []),
+  ];
+  return tokens.join(" ");
+}
+
+function nextLine(cap: Capability): string | undefined {
+  if (!cap.next) return undefined;
+  return `Next: ${cap.next}`;
+}
+
+export function commandHelpFor(cap: Capability): string {
+  const lines: string[] = [];
+  lines.push(`Usage: ${usageLine(cap)}`);
+  lines.push("");
+  lines.push(cap.description);
+  lines.push("");
+  lines.push(
+    `Command: flow ${cliCommandOf(cap)}  ·  Group: ${cap.group}  ·  Hints: ${hintLabel(cap)}`,
+  );
+  lines.push(`MCP/LM tool: flow_${cap.stem}`);
+  lines.push("");
+  lines.push("Flags:");
+  const keys = Object.keys(cap.inputSchema.properties).filter(
+    (key) => key !== "workspace",
+  );
+  for (const key of keys) lines.push(flagSpec(cap, key));
+  for (const extra of cap.cliOnlyFlags ?? []) {
+    lines.push(
+      `  --${extra.name}${extra.kind === "value" ? " <path>" : ""}\n      ${extra.description}`,
+    );
+  }
+  lines.push("");
+  lines.push(GLOBAL_FLAGS_HELP);
+  if (isWriteCapability(cap)) {
+    lines.push("");
+    lines.push(
+      "Output: writes print a human summary by default; add --json for JSON. Every write accepts --dry-run to preview the exact change without touching disk.",
+    );
+  } else if (cap.stem === "index_vault") {
+    lines.push("");
+    lines.push(
+      "Output: human summary by default; add --json for JSON. Writes only the CLI cache.",
+    );
+  } else {
+    lines.push("");
+    lines.push("Output: read-only; always prints JSON.");
+  }
+  lines.push("");
+  lines.push("Examples:");
+  if (cap.example.cli) lines.push(`  ${cap.example.cli}`);
+  lines.push(
+    `  MCP/LM call shape: ${cap.example.call ?? `flow_${cap.stem}({})`}`,
+  );
+  lines.push("");
+  lines.push(`Output shape: ${cap.output}`);
+  lines.push("");
+  lines.push(EXIT_CODES_HELP);
+  const next = nextLine(cap);
+  if (next) {
+    lines.push("");
+    lines.push(next);
+  }
+  return lines.join("\n");
+}
+
+const HELP_COMMAND = `Usage: flow help [command] [--json]
+
+Show the overall command list, grouped command summaries, global flags, exit
+codes and workflow recipes, or one command's full help (description, usage,
+flags with defaults, examples, output shape, exit codes and next steps).
+flow help --help shows this help command. With --json the output is {"help":"..."}.
+
+Flags:
+  --json   print {"help":"..."} instead of plain text
+
+${GLOBAL_FLAGS_HELP}
+
+${EXIT_CODES_HELP}`;
+
 export const COMMAND_HELP: Record<string, string> = {
-  index: `flow index [--force] [--workspace <path>] [--json]
-
-Build or refresh the CLI's index cache. Every command checks freshness first.
---force rebuilds the index from scratch. --dry-run is not supported.`,
-  overview: `flow overview [--tags] [--include tags,properties] [--workspace <path>] [--json]
-
-Print vault statistics: documents, links, tags, properties, orphans, broken
-links, link density and timestamp. --tags adds tagList and propertyList;
---include takes a comma-separated list of tags and/or properties.
-Read commands always print JSON.`,
-  list: `flow list [--tag x] [--property k] [--value v] [--limit n] [--offset n]
-
-List documents, optionally filtered by tag and/or frontmatter property and
-value. Filters are ANDed and case-insensitive; --value requires --property.
-Limit defaults to 50, offset to 0. total counts every match before paging; rows
-include value when filtering by property.`,
-  search: `flow search <query> | --query <query> [--limit n] [--offset n]
-
-Search indexed body text. The CLI cache always stores note bodies, so search
-works without changing .vscode/settings.json. --query is the flag form of the
-positional query. Limit defaults to 20, offset to 0; total counts every match
-before paging.`,
-  doc: `flow doc <note>
-
-Show one note's metadata, tags (with source), properties, raw content and
-mtimeMs, outgoing links and backlinks, with line numbers and context. Accepts a
-vault-relative path, basename (with or without extension) or title,
-case-insensitively. Missing and ambiguous notes print found:false (with
-matches) and exit 1; pass the full vault-relative path when ambiguous.`,
-  comments: `flow comments <note> [--limit n] [--offset n]
-
-List the review comments (Obsidian %% Author: comment %% annotations) in one
-note as JSON: { file, total, comments }, each with id (R1 upward), kind
-(inline or block), 1-based line, author, text, exact raw source and a short
-context hint. Accepts a vault-relative path, basename or title like flow doc.
-Missing and ambiguous notes print found:false and exit 1. Limit defaults to
-50, offset to 0; total counts every comment before paging.`,
-  neighbourhood: `flow neighbourhood <note> [--depth 1-3] [--limit n] [--offset n]
-
-Show notes around a note through outgoing links, backlinks and shared tags,
-ranked with score and linkType (outgoing, backlink, tag). Depth defaults to 1
-(max 3); limit defaults to 50, offset to 0; total counts every match before
-paging. Self-links are not returned.`,
-  blast: `flow blast <note> [--depth 1-3] [--limit n] [--offset n]
-
-Reverse reachability: notes whose links reach this note, by depth. Depth
-defaults to 2 (max 3); limit defaults to 50, offset to 0; total counts every
-match before paging. A note that links to itself appears in its own results.`,
-  issues: `flow issues [kind] | --kind <kind> [--limit n] [--offset n] [--hints]
-
-List problems. kind is broken_links (the default) or isolated_docs; diagram
-issues are not available in the CLI yet. --kind is the flag form of the
-positional kind. Limit defaults to 200, offset to 0; total counts every match
-before paging. --hints only affects isolated_docs and adds similarityHints
-based on matching titles or paths.`,
-  orphans: `flow orphans [--limit n] [--offset n] [--hints]
-
-Alias of issues isolated_docs: notes with no links in or out and no tags.
-Limit defaults to 200, offset to 0; total counts every match before paging.
---hints adds similarityHints based on matching titles or paths.`,
-  unlinked: `flow unlinked [--limit n] [--offset n]
-
-List notes with no links in or out, regardless of tags (Obsidian-style
-unlinked notes). Results include tags. Limit defaults to 200, offset to 0;
-total counts every match before paging.`,
-  suggest: `flow suggest <note> [--limit n] [--offset n]
-
-Rank link candidates by shared tags, title/stem words and common link
-neighbours, with score and reasons. Already-linked notes are excluded; body
-text is not searched. Limit defaults to 5, offset to 0; total counts every
-candidate before paging.`,
-  "fix-link": `flow fix-link <file> <target> <replacement> [--dry-run] [--json]
-
-Replace every occurrence of the exact indexed link target in one note,
-preserving aliases, headings, embeds and Markdown link paths. The replacement
-must match an existing note or file in the workspace and must not contain
-wikilink syntax or line breaks. --dry-run previews without writing files.`,
-  "add-tag": `flow add-tag <file> <tag> [--dry-run] [--json]
-
-Add a frontmatter tag, creating frontmatter when missing; a leading # is
-stripped and tags cannot contain spaces. Duplicate checking is case-insensitive
-across frontmatter and inline #tags; an existing block tags: list is rewritten
-in flow style. --dry-run previews without writing files.`,
-  "set-property": `flow set-property <file> <key> <value> [--dry-run] [--json]
-
-Create or update a frontmatter property. Values are written safely as YAML
-strings (ambiguous scalars are quoted and quotes are preserved); surrounding
-whitespace is trimmed. --dry-run previews without writing files.`,
-  "new-note": `flow new-note <path> [--title t] [--template path] [--type t] [--content t | --from-file f | --stdin] [--dry-run] [--json]
-
-Create a new Markdown note. .md is appended unless the path ends in .md or
-.markdown; missing folders are created; an existing note is never overwritten.
---template copies a Markdown template (workspace-relative path or note
-basename) and substitutes only {{title}}, using --title or the filename stem;
-it cannot be combined with content flags. --content/--from-file/--stdin write
-the supplied content instead (one of the three; --from-file is resolved
-relative to the workspace). --type writes default frontmatter and an H1 when no
-content is supplied. --dry-run previews without writing files.`,
-  "update-note": `flow update-note <note> (--content t | --from-file f | --stdin) [--expected-mtime ms] [--dry-run] [--json]
-
-Replace a note's full content. <note> resolves like flow doc (path, basename
-or title). Content comes from exactly one of --content, --from-file (resolved
-relative to the workspace) or --stdin. --expected-mtime refuses to write when
-the note's mtimeMs (from flow doc) changed. Writes atomically (temp file +
-rename) and refreshes the cache; --dry-run previews without writing.`,
-  "append-note": `flow append-note <note> (--content t | --from-file f | --stdin) [--expected-mtime ms] [--dry-run] [--json]
-
-Append markdown verbatim to the end of an existing note. Content comes from
-exactly one of --content, --from-file (resolved relative to the workspace) or
---stdin. --expected-mtime guards against concurrent edits. Writes atomically
-(temp file + rename) and refreshes the cache; --dry-run previews without
-writing.`,
-  mcp: `flow mcp [--workspace <path>] [--help]
-
-Run a stdio MCP server (JSON-RPC 2.0 over newline-delimited stdin/stdout) with
-Tolaria-compatible primary tools (search_notes, get_vault_context, list_vaults,
-attach_vault, get_note, create_note, update_note, append_to_note) plus Flow's
-graph and linking tools. --workspace sets the initial vault (defaults to
-FLOW_WORKSPACE_PATH or the working directory); every tool also accepts an
-optional active vaultPath (or workspace alias). --help (-h) prints this help.
-Unknown arguments are rejected. Register it from VS Code with
-"Flow: Connect agents (MCP)".`,
-  link: `flow link <source-note> <target-note> [--alias a] [--heading h] [--dry-run] [--json]
-
-Add a wikilink under ## Related (creating the heading when missing). Idempotent
-for the same resolved target. The target must be an indexed note; use a unique
-basename or vault-relative path. Alias must not contain "|", "[", "]" or line
-breaks; heading must not contain "#", "|", "[", "]" or line breaks. --dry-run
-previews without writing files and still reports changed:true when it would add
-the link.`,
-  help: `flow help [command] [--json]
-
-Show the overall command list, or options, defaults and usage for one command.
-flow help --help shows this help command. With --json the output is
-{"help":"..."}.`,
+  ...Object.fromEntries(
+    cliCapabilities().map((cap) => [cliCommandOf(cap), commandHelpFor(cap)]),
+  ),
+  help: HELP_COMMAND,
 };
 
-const GLOBAL_FLAGS_FOOTER =
-  "Global flags: --workspace <path>, --json, --help (-h), --version (-V); --flag=value passes values that start with --.";
-
+/** Per-command help generated from the registry; unknown topics are usage errors. */
 export function commandHelp(topic: string): string | undefined {
-  const key = topic === "neighbors" ? "neighbourhood" : topic;
-  const text = COMMAND_HELP[key];
-  if (!text || key === "mcp") return text;
-  return `${text}\n\n${GLOBAL_FLAGS_FOOTER}`;
+  return COMMAND_HELP[topic];
 }
+
+export function helpForTopic(topic: string): string {
+  const text = commandHelp(topic);
+  if (!text) {
+    const commands = [...Object.keys(COMMAND_HELP)];
+    throw new CliUsageError(
+      `Unknown command "${topic}".${suggestionFor(topic, commands)} Run flow help.`,
+    );
+  }
+  return text;
+}
+
+function suggestionFor(input: string, candidates: string[]): string {
+  return suggestionSuffix(closestMatch(input, candidates));
+}
+
+/** Exposed for parity/docs tests: registry stems mapped to CLI commands. */
+export const CLI_COMMAND_STEMS = Object.fromEntries(
+  cliCapabilities().map((cap) => [cliCommandOf(cap), cap.stem]),
+) as Record<string, string>;
+
+export const CLI_COMMANDS = Object.keys(COMMAND_HELP);
+
+/** Every flag documented for one command (schema flags + CLI-only + global). */
+export function validFlagsFor(command: string): string[] {
+  const cap = (CAPABILITIES as readonly Capability[]).find(
+    (c) => c.cli && cliCommandOf(c) === command,
+  );
+  if (!cap) return ["workspace", "json", "help", "version"];
+  return [
+    "workspace",
+    "json",
+    "help",
+    "version",
+    ...Object.keys(cap.inputSchema.properties).map((key) =>
+      cliFlagName(cap, key),
+    ),
+    ...(cap.cliOnlyFlags ?? []).map((f) => f.name),
+  ];
+}
+
+export const ALL_CLI_COMMANDS = [...CLI_COMMANDS, "help"];
+export const ALL_STEMS = new Set(CAPABILITIES.map((c) => c.stem));

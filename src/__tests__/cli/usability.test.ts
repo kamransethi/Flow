@@ -1,9 +1,5 @@
 /** @jest-environment node */
-/**
- * Follow-up CLI usability regressions from the sandbox review (spec 217):
- * BOM frontmatter writes, case-insensitive property filters, clear missing-note
- * errors, workspace-relative inputs, health diagnostics and argument guards.
- */
+/** CLI usability regressions under the canonical command surface. */
 
 import { afterEach, describe, expect, it } from "@jest/globals";
 import * as fs from "fs";
@@ -75,7 +71,14 @@ describe("CLI usability fixes", () => {
   it("edits BOM frontmatter in place without losing metadata", async () => {
     const { ws, storageRoot } = makeVault();
     expect(
-      (await run(["add-tag", "bom", "newtag"], ws, ws, storageRoot)).code,
+      (
+        await run(
+          ["add-tag", "--file", "bom.md", "--tag", "newtag"],
+          ws,
+          ws,
+          storageRoot,
+        )
+      ).code,
     ).toBe(0);
     let text = fs.readFileSync(path.join(ws, "bom.md"), "utf8");
     expect(text.startsWith("\uFEFF---\n")).toBe(true);
@@ -88,7 +91,15 @@ describe("CLI usability fixes", () => {
     expect(
       (
         await run(
-          ["set-property", "bom", "status", "active"],
+          [
+            "set-property",
+            "--file",
+            "bom.md",
+            "--key",
+            "status",
+            "--value",
+            "active",
+          ],
           ws,
           ws,
           storageRoot,
@@ -106,7 +117,7 @@ describe("CLI usability fixes", () => {
   it("matches property keys case-insensitively and returns paging metadata", async () => {
     const { ws, storageRoot } = makeVault();
     const listed = await run(
-      ["list", "--property", "STATUS", "--value", "DONE"],
+      ["list-docs", "--property", "STATUS", "--value", "DONE"],
       ws,
       ws,
       storageRoot,
@@ -116,14 +127,22 @@ describe("CLI usability fixes", () => {
       results: [{ path: "note.md", value: "done" }],
     });
     const unlinked = await run(
-      ["unlinked", "--limit", "1", "--offset", "0"],
+      [
+        "find-issues",
+        "--kind",
+        "unlinked_docs",
+        "--limit",
+        "1",
+        "--offset",
+        "0",
+      ],
       ws,
       ws,
       storageRoot,
     );
     expect(unlinked.body).toMatchObject({ limit: 1, offset: 0 });
     const inherited = await run(
-      ["list", "--property", "constructor", "--value", "x"],
+      ["list-docs", "--property", "constructor", "--value", "x"],
       ws,
       ws,
       storageRoot,
@@ -135,9 +154,9 @@ describe("CLI usability fixes", () => {
   it("reports missing write targets clearly and resolves template basenames", async () => {
     const { ws, storageRoot } = makeVault();
     for (const args of [
-      ["update-note", "Nope", "--content", "x"],
-      ["link", "Nope", "note"],
-      ["add-tag", "Nope", "tag1"],
+      ["update-note", "--file", "Nope", "--content", "x"],
+      ["add-related-link", "--file", "Nope", "--target", "note"],
+      ["add-tag", "--file", "Nope", "--tag", "tag1"],
     ]) {
       const res = await run(args, ws, ws, storageRoot);
       expect(res.code).toBe(1);
@@ -146,7 +165,15 @@ describe("CLI usability fixes", () => {
     }
 
     const created = await run(
-      ["new-note", "ideas/T1", "--template", "Meeting", "--title", "Hello"],
+      [
+        "create-note",
+        "--path",
+        "ideas/T1",
+        "--template",
+        "Meeting",
+        "--title",
+        "Hello",
+      ],
       ws,
       ws,
       storageRoot,
@@ -156,28 +183,38 @@ describe("CLI usability fixes", () => {
       "# Hello\n",
     );
     const missingTemplate = await run(
-      ["new-note", "ideas/T2", "--template", "Ghost"],
+      ["create-note", "--path", "ideas/T2", "--template", "Ghost"],
       ws,
       ws,
       storageRoot,
     );
     expect(missingTemplate.code).toBe(1);
     expect(missingTemplate.err).toContain("not found");
-    const conflict = await run(
-      ["new-note", "ideas/T3", "--template", "Meeting", "--content", "x"],
+    const both = await run(
+      [
+        "create-note",
+        "--path",
+        "ideas/T3",
+        "--template",
+        "Meeting",
+        "--content",
+        "Body.",
+      ],
       ws,
       ws,
       storageRoot,
     );
-    expect(conflict.code).toBe(1);
-    expect(conflict.err).toContain("not both");
+    expect(both.code).toBe(0);
+    expect(fs.readFileSync(path.join(ws, "ideas", "T3.md"), "utf8")).toBe(
+      "# T3\nBody.",
+    );
   });
 
   it("resolves --from-file relative to the workspace from another cwd", async () => {
     const { root, ws, storageRoot } = makeVault();
     fs.writeFileSync(path.join(ws, "snippet.txt"), "# Replaced\n");
     const res = await run(
-      ["update-note", "note", "--from-file", "snippet.txt"],
+      ["update-note", "--file", "note.md", "--from-file", "snippet.txt"],
       root,
       ws,
       storageRoot,
@@ -190,11 +227,11 @@ describe("CLI usability fixes", () => {
 
   it("reports fresh indexes honestly and warns on malformed settings", async () => {
     const { ws, storageRoot } = makeVault();
-    const first = await run(["index"], ws, ws, storageRoot);
+    const first = await run(["index-vault"], ws, ws, storageRoot);
     expect(first.body).toMatchObject({ reindexed: true });
-    const second = await run(["index"], ws, ws, storageRoot);
+    const second = await run(["index-vault"], ws, ws, storageRoot);
     expect(second.body).toMatchObject({ reindexed: false });
-    const human = await runCli(["index", "--workspace", ws], {
+    const human = await runCli(["index-vault", "--workspace", ws], {
       stdout: () => undefined,
       stderr: () => undefined,
       cwd: ws,
@@ -209,7 +246,7 @@ describe("CLI usability fixes", () => {
       path.join(ws, ".vscode", "settings.json"),
       '{ "flow.indexer.indexedFileTypes": [ broken',
     );
-    const code = await runCli(["overview", "--workspace", ws, "--json"], {
+    const code = await runCli(["vault-overview", "--workspace", ws, "--json"], {
       stdout: (t) => {
         out += t;
       },
@@ -230,7 +267,7 @@ describe("CLI usability fixes", () => {
     const container = path.dirname(ws);
     fs.writeFileSync(path.join(container, "body.md"), "# Body\n");
     let err = "";
-    const implicit = await runCli(["overview", "--json"], {
+    const implicit = await runCli(["vault-overview", "--json"], {
       stdout: () => undefined,
       stderr: (t) => {
         err += t;
@@ -243,23 +280,28 @@ describe("CLI usability fixes", () => {
     expect(err).toContain("Not a Flow vault");
 
     const extra = await run(
-      ["issues", "broken_links", "extra"],
+      ["find-issues", "--kind", "broken_links", "extra"],
       ws,
       ws,
       storageRoot,
     );
-    expect(extra.code).toBe(1);
+    expect(extra.code).toBe(2);
     expect(extra.err).toContain("Too many arguments");
-    const extraDoc = await run(["doc", "note", "extra"], ws, ws, storageRoot);
-    expect(extraDoc.code).toBe(1);
+    const extraDoc = await run(
+      ["get-doc", "note", "extra"],
+      ws,
+      ws,
+      storageRoot,
+    );
+    expect(extraDoc.code).toBe(2);
     expect(extraDoc.err).toContain("Too many arguments");
     const dash = await run(
-      ["search", "--query", "--dash"],
+      ["search-docs", "--query", "--dash"],
       ws,
       ws,
       storageRoot,
     );
-    expect(dash.code).toBe(1);
+    expect(dash.code).toBe(2);
     expect(dash.err).toContain("--query=<value>");
   });
 });

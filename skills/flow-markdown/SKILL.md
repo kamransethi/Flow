@@ -145,7 +145,7 @@ graph TD
 
 ### OFK diagrams (OpenFlowKit)
 
-Architecture, C4 and cloud diagrams with icons (`aws/lambda`, `gcp/pubsub`, `tech/react`), groups or several views of one model; also flowchart, sequence, state, ERD, class, mindmap, gitgraph, chart and wireframe. Read the grammar with `flow_get_diagram_syntax` (kind `ofk`, optional `family`) before writing, and check the text with `flow_validate_diagram` (kind `ofk`) after. `ofk view="Title"` on the fence picks one view of a multi-view model. Keep a large or shared model in a `.ofk` file and link it alone on its line: `[Platform](arch/platform.ofk)`. Read an existing diagram with `flow_get_diagram`. Icon names: `flow_search_icons` (target `ofk`).
+Architecture, C4 and cloud diagrams with icons (`aws/lambda`, `gcp/pubsub`, `tech/react`), groups or several views of one model; also flowchart, sequence, state, ERD, class, mindmap, gitgraph, chart and wireframe. Read the grammar with `flow_diagram_syntax` (kind `ofk`, optional `family`) before writing, and check the text with `flow_validate_diagram` (kind `ofk`) after. `ofk view="Title"` on the fence picks one view of a multi-view model. Keep a large or shared model in a `.ofk` file and link it alone on its line: `[Platform](arch/platform.ofk)`. Read an existing diagram with `flow_get_diagram`. Icon names: `flow_search_icons` (target `ofk`).
 
 ````markdown
 ```ofk

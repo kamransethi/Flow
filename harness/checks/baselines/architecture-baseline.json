@@ -1,5 +1,5 @@
 {
-  "//": "Ratchet baseline for harness/checks/lint-architecture.js layering rules. Pre-existing violations only: new edges fail, and an entry that no longer occurs fails as stale, so this file only ever shrinks. Cleared by refactor phase 3 (webview message router) and phase 4 (graph-query core) — see docs/analysis/2026-10-16-architecture-refactor-assessment.md.",
+  "//": "Ratchet baseline for harness/checks/lint-architecture.js layering rules. Pre-existing violations only: new edges fail, and an entry that no longer occurs fails as stale, so this file only ever shrinks. Cleared by refactor phase 3 (webview message router) and phase 4 (graph-query core) \u2014 see docs/analysis/2026-10-16-architecture-refactor-assessment.md.",
   "webview-feature-cross-import": [
     "src/webview/features/contextMenu.ts -> src/webview/features/contextMenuSections.ts",
     "src/webview/features/keyboardShortcuts.ts -> src/webview/features/searchOverlay.ts",
@@ -192,7 +192,6 @@
     "src/features/gitUtils.ts",
     "src/features/plugins/pythonEnv.ts",
     "src/services/autoInstaller.ts",
-    "src/services/toolProbe.ts",
     "src/services/updateChecker.ts"
   ]
 }

@@ -27,6 +27,7 @@ import {
 
 export const INSTALL_CLI_COMMAND = "flow.installCli";
 export const CONNECT_MCP_COMMAND = "flow.connectMcp";
+export const MCP_PROVIDER_ID = "flow.mcp";
 
 const LOG_SCOPE = "[Flow][CLI]";
 
@@ -128,6 +129,53 @@ async function runConnectMcpCommand(
   }
 }
 
+type McpProviderApi = {
+  registerMcpServerDefinitionProvider?: (
+    id: string,
+    provider: {
+      provideMcpServerDefinitions: () => Promise<unknown[]>;
+    },
+  ) => vscode.Disposable;
+};
+
+type McpStdioCtor = new (
+  label: string,
+  command: string,
+  args?: string[],
+  env?: Record<string, string | number | null>,
+  version?: string,
+) => unknown;
+
+/**
+ * Contributes Flow MCP to VS Code's own MCP client (Copilot Chat) when the
+ * host supports the 1.101+ API. Returns nothing when the API is unavailable.
+ */
+function registerMcpProvider(context: vscode.ExtensionContext): void {
+  const lmApi = vscode.lm as unknown as McpProviderApi;
+  const Stdio = (
+    vscode as unknown as { McpStdioServerDefinition?: McpStdioCtor }
+  ).McpStdioServerDefinition;
+  if (
+    typeof lmApi.registerMcpServerDefinitionProvider !== "function" ||
+    typeof Stdio !== "function"
+  ) {
+    return;
+  }
+  context.subscriptions.push(
+    lmApi.registerMcpServerDefinitionProvider(MCP_PROVIDER_ID, {
+      provideMcpServerDefinitions: async () => {
+        const status = await inspectCli();
+        if (!status.installed) return [];
+        return [
+          new Stdio("Flow", process.execPath, [status.cliPath, "mcp"], {
+            ELECTRON_RUN_AS_NODE: "1",
+          }),
+        ];
+      },
+    }),
+  );
+}
+
 export function registerCliCommands(context: vscode.ExtensionContext): void {
   context.subscriptions.push(
     vscode.commands.registerCommand(INSTALL_CLI_COMMAND, () =>
@@ -137,6 +185,7 @@ export function registerCliCommands(context: vscode.ExtensionContext): void {
       runConnectMcpCommand(context),
     ),
   );
+  registerMcpProvider(context);
 }
 
 export const cliCommandsActivator: FeatureActivator = {

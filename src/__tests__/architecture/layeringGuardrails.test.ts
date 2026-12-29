@@ -230,7 +230,7 @@ describe("diagram-cli-seam", () => {
 
   it("allows the diagramCli seam and plain mentions of the CLIs", () => {
     write(
-      "src/services/diagramCli.ts",
+      "src/core/graph/diagramCli.ts",
       'export const run = () => spawn("mmdc", ["--version"]);\n',
     );
     write(

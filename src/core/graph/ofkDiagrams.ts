@@ -166,7 +166,7 @@ export async function ofkSvg(
   return { svg: r.svg, view: r.view, views: r.views };
 }
 
-/** flow_get_diagram_syntax: the OFK grammar, or one family's section. */
+/** flow_diagram_syntax: the OFK grammar, or one family's section. */
 export async function getDiagramSyntax(
   input: unknown,
   engine: OfkEngine,

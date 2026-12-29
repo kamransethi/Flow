@@ -1,6 +1,6 @@
 /** @jest-environment node */
 /**
- * Spec 140 AC8, LM side: flow_get_editor_context reads the host-written state
+ * Spec 140 AC8, LM side: flow_editor_context reads the host-written state
  * file and adds 1-hop neighbours; with no or stale state it says plainly that
  * no Flow editor is active.
  */
@@ -36,14 +36,13 @@ beforeEach(() => {
 });
 afterEach(() => fx.cleanup());
 
-const call = () =>
-  invokeLm(tools, "flow_get_editor_context", { workspace: fx.ws });
+const call = () => invokeLm(tools, "flow_editor_context", { workspace: fx.ws });
 
 const DAY_MS = 24 * 3600 * 1000;
 
-describe("flow_get_editor_context (LM)", () => {
+describe("flow_editor_context (LM)", () => {
   it("is registered", () => {
-    expect(tools.has("flow_get_editor_context")).toBe(true);
+    expect(tools.has("flow_editor_context")).toBe(true);
   });
 
   it("returns the active doc, selection, heading path, cursor line and neighbours", async () => {

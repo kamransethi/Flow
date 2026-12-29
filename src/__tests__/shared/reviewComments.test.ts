@@ -198,7 +198,7 @@ describe("reviewComments canonical form and validation", () => {
       `Action the review comments in "notes/plan.md".
 
 Review comments are Markdown annotations of the form %% Author: comment %%
-inside this document. List them first: call flow_list_review_comments with
+inside this document. List them first: call flow_review_comments with
 doc "notes/plan.md", or run \`flow comments notes/plan.md\`
 in the workspace, or read the file. Then work through every comment:
 

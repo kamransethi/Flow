@@ -151,11 +151,11 @@ describe("no-restricted-imports: child_process (AC 2)", () => {
     expect(ids).toContain("no-restricted-imports");
   });
 
-  it("allows runProcess's home, src/services/uvRuntime.ts", () => {
-    const f = path.join(ROOT, "src/services/uvRuntime.ts");
+  it("allows runProcess's home, src/core/graph/uvRuntime.ts", () => {
+    const f = path.join(ROOT, "src/core/graph/uvRuntime.ts");
     const ids = ruleIds(
       'import { spawn } from "child_process";\nexport { spawn };\n',
-      "src/services/uvRuntime.ts",
+      "src/core/graph/uvRuntime.ts",
     );
     expect(fs.existsSync(f)).toBe(true);
     expect(ids).not.toContain("no-restricted-imports");
@@ -166,7 +166,8 @@ describe("no-restricted-imports: child_process (AC 2)", () => {
     const files = productionFiles().filter(
       (f) =>
         !/child_process/.test(read(f)) &&
-        !f.endsWith("src/services/uvRuntime.ts"),
+        !f.endsWith("src/core/graph/uvRuntime.ts") &&
+        !f.endsWith("src/core/graph/toolProbe.ts"),
     );
     const cfgs = ruleConfigs(files, "no-restricted-imports");
     for (const f of files) {

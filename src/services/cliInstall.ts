@@ -303,15 +303,86 @@ function writeIfChanged(
   return true;
 }
 
-/** Content hash of the bundled CLI pair; catches same-version rebuilds. */
-function bundleHash(files: string[]): string {
+/** Content hash of the bundled CLI and its assets; catches same-version rebuilds. */
+function bundleHash(files: Array<{ key: string; file: string }>): string {
   const hash = createHash("sha256");
-  for (const file of files) {
-    hash.update(path.basename(file));
+  for (const { key, file } of files) {
+    hash.update(key);
     hash.update("\0");
     hash.update(fs.readFileSync(file));
   }
   return hash.digest("hex");
+}
+
+/** Files copied beside flow.cjs so CLI diagram/icon commands work installed. */
+function cliAssetFiles(extensionPath: string): Array<{
+  rel: string;
+  source: string;
+}> {
+  const out: Array<{ rel: string; source: string }> = [];
+  const bundles = path.join(extensionPath, "dist", "side-bundles");
+  const walk = (abs: string, rel: string) => {
+    let entries: fs.Dirent[];
+    try {
+      entries = fs.readdirSync(abs, { withFileTypes: true });
+    } catch {
+      return;
+    }
+    for (const entry of entries) {
+      const childAbs = path.join(abs, entry.name);
+      const childRel = path.join(rel, entry.name);
+      if (entry.isDirectory()) walk(childAbs, childRel);
+      else if (entry.isFile()) out.push({ rel: childRel, source: childAbs });
+    }
+  };
+  walk(bundles, "side-bundles");
+  const iconIndex = path.join(extensionPath, "dist", "icons", "index.json");
+  if (fs.existsSync(iconIndex)) {
+    out.push({ rel: path.join("icons", "index.json"), source: iconIndex });
+  }
+  return out;
+}
+
+function listCliFiles(
+  extensionPath: string,
+  cliDir: string,
+  installed: boolean,
+): Array<{ key: string; file: string }> {
+  const listed: Array<{ key: string; file: string }> = [];
+  if (installed) {
+    for (const rel of ["flow.cjs", "sql-wasm.wasm"]) {
+      listed.push({ key: rel, file: path.join(cliDir, rel) });
+    }
+    const walk = (abs: string, rel: string) => {
+      let entries: fs.Dirent[];
+      try {
+        entries = fs.readdirSync(abs, { withFileTypes: true });
+      } catch {
+        return;
+      }
+      for (const entry of entries) {
+        const childAbs = path.join(abs, entry.name);
+        const childRel = path.join(rel, entry.name);
+        if (entry.isDirectory()) walk(childAbs, childRel);
+        else if (entry.isFile()) listed.push({ key: childRel, file: childAbs });
+      }
+    };
+    walk(path.join(cliDir, "side-bundles"), "side-bundles");
+    const icon = path.join(cliDir, "icons", "index.json");
+    if (fs.existsSync(icon))
+      listed.push({ key: path.join("icons", "index.json"), file: icon });
+    return listed;
+  }
+  const sourceDir = path.join(extensionPath, "dist", "cli");
+  listed.push({ key: "flow.cjs", file: path.join(sourceDir, "flow.cjs") });
+  listed.push({
+    key: "sql-wasm.wasm",
+    file: path.join(sourceDir, "sql-wasm.wasm"),
+  });
+  for (const asset of cliAssetFiles(extensionPath)) {
+    listed.push({ key: asset.rel, file: asset.source });
+  }
+  return listed;
 }
 
 /** Install or refresh the stable CLI copy, shims and user PATH entry. */
@@ -339,11 +410,15 @@ export async function installCli(
   const versionPath = path.join(cliDir, "version");
   let cliChanged = false;
   const marker = readTextOrNull(versionPath)?.trim() ?? "";
-  const sourceHash = bundleHash([sourceCli, sourceWasm]);
+  const sourceHash = bundleHash(
+    listCliFiles(options.extensionPath, cliDir, false),
+  );
   let installedHash = "";
   if (fs.existsSync(cliPath) && fs.existsSync(wasmPath)) {
     try {
-      installedHash = bundleHash([cliPath, wasmPath]);
+      installedHash = bundleHash(
+        listCliFiles(options.extensionPath, cliDir, true),
+      );
     } catch {
       installedHash = "";
     }
@@ -351,6 +426,11 @@ export async function installCli(
   if (marker !== options.version || installedHash !== sourceHash) {
     fs.copyFileSync(sourceCli, cliPath);
     fs.copyFileSync(sourceWasm, wasmPath);
+    for (const asset of cliAssetFiles(options.extensionPath)) {
+      const target = path.join(cliDir, asset.rel);
+      fs.mkdirSync(path.dirname(target), { recursive: true });
+      fs.copyFileSync(asset.source, target);
+    }
     fs.writeFileSync(versionPath, `${options.version}\n`, "utf8");
     cliChanged = true;
   }

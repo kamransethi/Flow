@@ -4,7 +4,7 @@
  * The one pure implementation of the grammar, classification, masking and
  * canonical write form (spec 203, assessment.md § 3-5). No vscode, no DOM.
  * Used by the webview nodes, the graph indexer, the linter, search, the
- * `flow_list_review_comments` tool, the CLI and the copy-prompt command.
+ * `flow_review_comments` tool, the CLI and the copy-prompt command.
  */
 
 import { findCodeRanges, type CodeRange } from "./markdownCodeRanges";
@@ -301,7 +301,7 @@ export function buildReviewHandoffPrompt(vaultRelativePath: string): string {
   return `Action the review comments in "${path}".
 
 Review comments are Markdown annotations of the form %% Author: comment %%
-inside this document. List them first: call flow_list_review_comments with
+inside this document. List them first: call flow_review_comments with
 doc "${path}", or run \`flow comments ${path}\`
 in the workspace, or read the file. Then work through every comment:
 

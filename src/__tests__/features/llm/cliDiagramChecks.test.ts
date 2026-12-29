@@ -9,7 +9,7 @@ import {
 } from "../../../features/llm/cliDiagramChecks";
 
 const renderDiagramWithCli = jest.fn();
-jest.mock("../../../services/diagramCli", () => ({
+jest.mock("../../../core/graph/diagramCli", () => ({
   renderDiagramWithCli: (...args: unknown[]) => renderDiagramWithCli(...args),
 }));
 

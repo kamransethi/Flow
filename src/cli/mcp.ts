@@ -1,28 +1,35 @@
 /**
- * `flow mcp` — stdio MCP adapter over the CLI command runner (spec 216).
- *
- * Minimal newline-delimited JSON-RPC 2.0 loop (initialize, ping, tools/list,
- * tools/call). Keeping every tool on `runCli` means the MCP surface cannot
- * drift from the CLI commands; no MCP SDK dependency is needed.
+ * `flow mcp` — stdio MCP adapter over the CLI command runner (spec 247).
+ * Tool names, descriptions, schemas and annotations are generated from the
+ * canonical registry; every shared tool delegates to the same CLI command.
  */
 
+import * as fs from "fs";
+import * as path from "path";
 import {
   defaultActiveVaults,
-  runCliCapture,
+  isInside,
+  realDir,
+  requireString,
   resolveWorkspace,
+  runCliCapture,
   textResult,
   type ActiveVaults,
   type McpCallContext,
-  type McpProp,
+  type McpToolResult,
   type McpToolSpec,
 } from "./mcpTypes";
 import {
-  ADDITIVE_WRITE_ANNOTATIONS,
-  DESTRUCTIVE_WRITE_ANNOTATIONS,
-  READ_ONLY_ANNOTATIONS,
-  type ToolAnnotations,
-} from "../shared/toolHints";
-import { TOLARIA_TOOLS } from "./mcpTolaria";
+  annotationsFor,
+  cliCommandOf,
+  cliFlagName,
+  inputSchemaOf,
+  mcpCapabilities,
+  toolNameOf,
+  type Capability,
+  type ToolProperty,
+} from "../shared/toolRegistry";
+import { isVaultPathExcluded } from "../core/graph/vaultConfig";
 import { CLI_VERSION } from "./version";
 
 export interface McpServerIo {
@@ -37,377 +44,109 @@ export interface McpServerIo {
   activeVaults?: ActiveVaults;
 }
 
-const WORKSPACE: McpProp = {
-  type: "string",
-  description: "Vault root (Tolaria's vaultPath is accepted as an alias).",
-};
-
-function str(args: Record<string, unknown>, key: string): string | undefined {
-  const value = args[key];
-  if (typeof value === "string") return value;
-  if (typeof value === "number") return String(value);
-  return undefined;
+function resultJson(value: unknown): McpToolResult {
+  return textResult(JSON.stringify(value, null, 2));
 }
 
-function validateArgs(spec: McpToolSpec, args: Record<string, unknown>): void {
-  for (const [key, value] of Object.entries(args)) {
-    if (value === undefined || value === null) continue;
-    const prop = spec.properties[key];
-    if (!prop) continue;
-    if (
-      prop.type === "number" &&
-      (typeof value !== "number" || !Number.isFinite(value))
-    ) {
-      throw new Error(`${key} must be a number`);
+function countDocs(vault: string): number {
+  let count = 0;
+  const visit = (dir: string) => {
+    let entries: fs.Dirent[];
+    try {
+      entries = fs.readdirSync(dir, { withFileTypes: true });
+    } catch {
+      return;
     }
-    if (prop.type === "boolean" && typeof value !== "boolean") {
-      throw new Error(`${key} must be a boolean`);
+    for (const entry of entries) {
+      const abs = path.join(dir, entry.name);
+      const rel = path.relative(vault, abs).split(path.sep).join("/");
+      if (isVaultPathExcluded(rel, true)) continue;
+      if (entry.isDirectory()) visit(abs);
+      else if (entry.isFile() && /\.(md|markdown)$/i.test(entry.name)) count++;
     }
-    if (prop.type === "string" && typeof value !== "string") {
-      throw new Error(`${key} must be a string`);
-    }
-  }
-}
-
-function valueFlag(
-  args: Record<string, unknown>,
-  key: string,
-  flag: string,
-): string[] {
-  const value = str(args, key);
-  // `--flag=value` keeps values that start with `--` (e.g. YAML frontmatter)
-  // valid; parseArgv rejects a separate token beginning with `--`.
-  return value === undefined ? [] : [`${flag}=${value}`];
-}
-
-function boolFlag(
-  args: Record<string, unknown>,
-  key: string,
-  flag: string,
-): string[] {
-  const value = args[key];
-  if (value === undefined) return [];
-  if (typeof value !== "boolean") {
-    throw new Error(`${key} must be a boolean`);
-  }
-  return value ? [flag] : [];
-}
-
-function requiredString(args: Record<string, unknown>, key: string): string {
-  const value = args[key];
-  if (typeof value !== "string" || value.length === 0) {
-    throw new Error(`${key} must be a non-empty string`);
-  }
-  return value;
-}
-
-function tool(
-  name: string,
-  annotations: ToolAnnotations,
-  description: string,
-  command: string,
-  properties: Record<string, McpProp>,
-  required: string[],
-  toArgs: (args: Record<string, unknown>) => string[],
-): McpToolSpec {
-  return {
-    name,
-    description,
-    annotations,
-    command,
-    properties: { ...properties, workspace: WORKSPACE, vaultPath: WORKSPACE },
-    required,
-    toArgs,
   };
+  visit(vault);
+  return count;
 }
 
-const PAGING: Record<string, McpProp> = {
-  limit: { type: "number", description: "Maximum results to return." },
-  offset: { type: "number", description: "Results to skip." },
+async function runAttachVault(
+  args: Record<string, unknown>,
+  ctx: McpCallContext,
+): Promise<McpToolResult> {
+  try {
+    const rawPath = requireString(args, "path");
+    const real = realDir(path.resolve(ctx.cwd, rawPath));
+    if (path.parse(real).root === real) {
+      return textResult(`Refusing to attach a filesystem root: ${real}`, true);
+    }
+    for (const existing of ctx.activeVaults.keys()) {
+      if (
+        existing === real ||
+        isInside(existing, real) ||
+        isInside(real, existing)
+      ) {
+        return textResult(
+          `Vault is already attached or nested with ${existing}; refusing to attach ${real}.`,
+          true,
+        );
+      }
+    }
+    const label =
+      typeof args.label === "string" && args.label.trim()
+        ? args.label.trim()
+        : path.basename(real);
+    ctx.activeVaults.set(real, label);
+    return resultJson({ path: real, label });
+  } catch (err) {
+    return textResult(err instanceof Error ? err.message : String(err), true);
+  }
+}
+
+async function runListVaults(
+  _args: Record<string, unknown>,
+  ctx: McpCallContext,
+): Promise<McpToolResult> {
+  const vaults = [...ctx.activeVaults.entries()].map(([vault, label]) => {
+    const instructions = path.join(vault, "AGENTS.md");
+    const has = fs.existsSync(instructions);
+    return {
+      path: vault,
+      label,
+      documentCount: countDocs(vault),
+      agentInstructionsPath: has ? instructions : null,
+      hasAgentInstructions: has,
+    };
+  });
+  return resultJson({ vaults });
+}
+
+const CUSTOM_HANDLERS: Record<
+  string,
+  (args: Record<string, unknown>, ctx: McpCallContext) => Promise<McpToolResult>
+> = {
+  attach_vault: runAttachVault,
+  list_vaults: runListVaults,
 };
 
-const TOOLS: McpToolSpec[] = [
-  tool(
-    "flow_overview",
-    READ_ONLY_ANNOTATIONS,
-    "Vault statistics: documents, links, tags, properties, orphans, broken links.",
-    "overview",
-    {
-      tags: {
-        type: "boolean",
-        description: "Include tagList and propertyList.",
-      },
-    },
-    [],
-    (a) => boolFlag(a, "tags", "--tags"),
-  ),
-  tool(
-    "flow_list",
-    READ_ONLY_ANNOTATIONS,
-    "List documents, optionally filtered by tag and/or frontmatter property/value.",
-    "list",
-    {
-      tag: { type: "string", description: "Tag filter." },
-      property: { type: "string", description: "Frontmatter property filter." },
-      value: {
-        type: "string",
-        description: "Property value (needs property).",
-      },
-      ...PAGING,
-    },
-    [],
-    (a) => [
-      ...valueFlag(a, "tag", "--tag"),
-      ...valueFlag(a, "property", "--property"),
-      ...valueFlag(a, "value", "--value"),
-      ...valueFlag(a, "limit", "--limit"),
-      ...valueFlag(a, "offset", "--offset"),
-    ],
-  ),
-  tool(
-    "flow_search",
-    READ_ONLY_ANNOTATIONS,
-    "Full-text search over indexed note bodies; returns matching paths and snippets.",
-    "search",
-    { query: { type: "string", description: "Search text." }, ...PAGING },
-    ["query"],
-    (a) => [
-      requiredString(a, "query"),
-      ...valueFlag(a, "limit", "--limit"),
-      ...valueFlag(a, "offset", "--offset"),
-    ],
-  ),
-  tool(
-    "flow_doc",
-    READ_ONLY_ANNOTATIONS,
-    "Read one note's metadata, tags, properties, raw content, mtimeMs, outgoing links and backlinks.",
-    "doc",
-    { note: { type: "string", description: "Path, basename or title." } },
-    ["note"],
-    (a) => [requiredString(a, "note")],
-  ),
-  tool(
-    "flow_comments",
-    READ_ONLY_ANNOTATIONS,
-    "List review comments in one note.",
-    "comments",
-    {
-      note: { type: "string", description: "Path, basename or title." },
-      ...PAGING,
-    },
-    ["note"],
-    (a) => [
-      requiredString(a, "note"),
-      ...valueFlag(a, "limit", "--limit"),
-      ...valueFlag(a, "offset", "--offset"),
-    ],
-  ),
-  tool(
-    "flow_neighbourhood",
-    READ_ONLY_ANNOTATIONS,
-    "Related notes via outgoing links, backlinks and shared tags.",
-    "neighbourhood",
-    {
-      note: { type: "string", description: "Path, basename or title." },
-      depth: { type: "number", description: "1-3 (default 1)." },
-      ...PAGING,
-    },
-    ["note"],
-    (a) => [
-      requiredString(a, "note"),
-      ...valueFlag(a, "depth", "--depth"),
-      ...valueFlag(a, "limit", "--limit"),
-      ...valueFlag(a, "offset", "--offset"),
-    ],
-  ),
-  tool(
-    "flow_blast",
-    READ_ONLY_ANNOTATIONS,
-    "Reverse reachability: notes whose links reach this note.",
-    "blast",
-    {
-      note: { type: "string", description: "Path, basename or title." },
-      depth: { type: "number", description: "1-3 (default 2)." },
-      ...PAGING,
-    },
-    ["note"],
-    (a) => [
-      requiredString(a, "note"),
-      ...valueFlag(a, "depth", "--depth"),
-      ...valueFlag(a, "limit", "--limit"),
-      ...valueFlag(a, "offset", "--offset"),
-    ],
-  ),
-  tool(
-    "flow_issues",
-    READ_ONLY_ANNOTATIONS,
-    "List broken_links (default) or isolated_docs issues.",
-    "issues",
-    {
-      kind: { type: "string", description: "broken_links or isolated_docs." },
-      ...PAGING,
-      hints: {
-        type: "boolean",
-        description: "Add similarityHints for isolated_docs.",
-      },
-    },
-    [],
-    (a) => [
-      ...valueFlag(a, "kind", "--kind"),
-      ...valueFlag(a, "limit", "--limit"),
-      ...valueFlag(a, "offset", "--offset"),
-      ...boolFlag(a, "hints", "--hints"),
-    ],
-  ),
-  tool(
-    "flow_orphans",
-    READ_ONLY_ANNOTATIONS,
-    "List isolated docs (no links in/out and no tags).",
-    "orphans",
-    {
-      ...PAGING,
-      hints: { type: "boolean", description: "Add similarityHints." },
-    },
-    [],
-    (a) => [
-      ...valueFlag(a, "limit", "--limit"),
-      ...valueFlag(a, "offset", "--offset"),
-      ...boolFlag(a, "hints", "--hints"),
-    ],
-  ),
-  tool(
-    "flow_unlinked",
-    READ_ONLY_ANNOTATIONS,
-    "List notes with no links in or out, regardless of tags.",
-    "unlinked",
-    PAGING,
-    [],
-    (a) => [
-      ...valueFlag(a, "limit", "--limit"),
-      ...valueFlag(a, "offset", "--offset"),
-    ],
-  ),
-  tool(
-    "flow_suggest",
-    READ_ONLY_ANNOTATIONS,
-    "Rank link candidates for a note by shared tags, title words and neighbours.",
-    "suggest",
-    {
-      note: { type: "string", description: "Path, basename or title." },
-      ...PAGING,
-    },
-    ["note"],
-    (a) => [
-      requiredString(a, "note"),
-      ...valueFlag(a, "limit", "--limit"),
-      ...valueFlag(a, "offset", "--offset"),
-    ],
-  ),
-  tool(
-    "flow_fix_link",
-    DESTRUCTIVE_WRITE_ANNOTATIONS,
-    "Replace every occurrence of a broken link target in one note (writes unless dry_run).",
-    "fix-link",
-    {
-      file: { type: "string", description: "Note path." },
-      target: { type: "string", description: "Broken link target." },
-      replacement: {
-        type: "string",
-        description: "Existing note/file target.",
-      },
-      dry_run: { type: "boolean", description: "Preview without writing." },
-    },
-    ["file", "target", "replacement"],
-    (a) => [
-      requiredString(a, "file"),
-      requiredString(a, "target"),
-      requiredString(a, "replacement"),
-      ...boolFlag(a, "dry_run", "--dry-run"),
-    ],
-  ),
-  tool(
-    "flow_add_tag",
-    ADDITIVE_WRITE_ANNOTATIONS,
-    "Add a frontmatter tag to one note (writes unless dry_run).",
-    "add-tag",
-    {
-      file: { type: "string", description: "Note path." },
-      tag: { type: "string", description: "Tag, one word." },
-      dry_run: { type: "boolean", description: "Preview without writing." },
-    },
-    ["file", "tag"],
-    (a) => [
-      requiredString(a, "file"),
-      requiredString(a, "tag"),
-      ...boolFlag(a, "dry_run", "--dry-run"),
-    ],
-  ),
-  tool(
-    "flow_set_property",
-    DESTRUCTIVE_WRITE_ANNOTATIONS,
-    "Set one frontmatter property on a note (writes unless dry_run).",
-    "set-property",
-    {
-      file: { type: "string", description: "Note path." },
-      key: { type: "string", description: "Property key." },
-      value: { type: "string", description: "Property value." },
-      dry_run: { type: "boolean", description: "Preview without writing." },
-    },
-    ["file", "key", "value"],
-    (a) => [
-      requiredString(a, "file"),
-      requiredString(a, "key"),
-      requiredString(a, "value"),
-      ...boolFlag(a, "dry_run", "--dry-run"),
-    ],
-  ),
-  tool(
-    "flow_link",
-    ADDITIVE_WRITE_ANNOTATIONS,
-    "Add a wikilink under ## Related in a note; idempotent.",
-    "link",
-    {
-      source: { type: "string", description: "Source note." },
-      target: { type: "string", description: "Target note." },
-      alias: { type: "string", description: "Link alias." },
-      heading: { type: "string", description: "Target heading anchor." },
-      dry_run: { type: "boolean", description: "Preview without writing." },
-    },
-    ["source", "target"],
-    (a) => [
-      requiredString(a, "source"),
-      requiredString(a, "target"),
-      ...valueFlag(a, "alias", "--alias"),
-      ...valueFlag(a, "heading", "--heading"),
-      ...boolFlag(a, "dry_run", "--dry-run"),
-    ],
-  ),
-];
+function buildSpecs(): Array<McpToolSpec & { cap: Capability }> {
+  return mcpCapabilities().map((cap) => {
+    const annotations = annotationsFor(cap.hints);
+    if (!annotations) {
+      throw new Error(`MCP tool ${cap.stem} needs annotations`);
+    }
+    return {
+      name: toolNameOf(cap.stem),
+      description: cap.description,
+      annotations,
+      inputSchema: inputSchemaOf(cap),
+      ...(CUSTOM_HANDLERS[cap.stem] ? { run: CUSTOM_HANDLERS[cap.stem] } : {}),
+      cap,
+    };
+  });
+}
 
-const ALL_TOOLS: McpToolSpec[] = [...TOLARIA_TOOLS, ...TOOLS];
+const ALL_TOOLS = buildSpecs();
 const TOOL_BY_NAME = new Map(ALL_TOOLS.map((t) => [t.name, t]));
-
-/** Positional argv count per CLI command (toArgs puts positionals before flags). */
-const POSITIONAL_ARGS: Record<string, number> = {
-  overview: 0,
-  list: 0,
-  search: 1,
-  doc: 1,
-  comments: 1,
-  neighbourhood: 1,
-  blast: 1,
-  issues: 0,
-  orphans: 0,
-  unlinked: 0,
-  suggest: 1,
-  "fix-link": 3,
-  "add-tag": 2,
-  "set-property": 3,
-  "new-note": 1,
-  "update-note": 1,
-  "append-note": 1,
-  link: 2,
-};
 
 export const MCP_TOOL_NAMES = ALL_TOOLS.map((t) => t.name);
 
@@ -415,8 +154,8 @@ export function toolsListPayload(): {
   tools: Array<{
     name: string;
     description: string;
-    annotations: ToolAnnotations;
-    inputSchema: Record<string, unknown>;
+    annotations: McpToolSpec["annotations"];
+    inputSchema: McpToolSpec["inputSchema"];
   }>;
 } {
   return {
@@ -424,11 +163,7 @@ export function toolsListPayload(): {
       name: t.name,
       description: t.description,
       annotations: t.annotations,
-      inputSchema: {
-        type: "object",
-        properties: t.properties,
-        ...(t.required.length > 0 ? { required: t.required } : {}),
-      },
+      inputSchema: t.inputSchema,
     })),
   };
 }
@@ -451,6 +186,60 @@ function errorResponse(
   message: string,
 ): RpcResponse {
   return { jsonrpc: "2.0", id, error: { code, message } };
+}
+
+function validateArgs(
+  properties: Record<string, ToolProperty>,
+  args: Record<string, unknown>,
+): void {
+  for (const [key, value] of Object.entries(args)) {
+    if (value === undefined || value === null) continue;
+    const prop = properties[key];
+    if (!prop) continue;
+    if (
+      (prop.type === "number" || prop.type === "integer") &&
+      (typeof value !== "number" || !Number.isFinite(value))
+    ) {
+      throw new Error(`${key} must be a number`);
+    }
+    if (prop.type === "boolean" && typeof value !== "boolean") {
+      throw new Error(`${key} must be a boolean`);
+    }
+    if (prop.type === "string" && typeof value !== "string") {
+      throw new Error(`${key} must be a string`);
+    }
+    if (
+      prop.type === "array" &&
+      (!Array.isArray(value) || value.some((v) => typeof v !== "string"))
+    ) {
+      throw new Error(`${key} must be an array of strings`);
+    }
+    if (prop.enum) {
+      const values = Array.isArray(value) ? value : [value];
+      if (values.some((v) => !prop.enum?.includes(String(v)))) {
+        throw new Error(`${key} must be one of: ${prop.enum.join(", ")}`);
+      }
+    }
+  }
+}
+
+function argvFlags(cap: Capability, args: Record<string, unknown>): string[] {
+  const flags: string[] = [];
+  for (const [key, prop] of Object.entries(cap.inputSchema.properties)) {
+    if (key === "workspace") continue;
+    const value = args[key];
+    if (value === undefined || value === null) continue;
+    const flag = cliFlagName(cap, key);
+    if (prop.type === "boolean") {
+      if (value === true) flags.push(`--${flag}`);
+    } else if (prop.type === "array") {
+      const list = (value as unknown[]).map((v) => String(v)).join(",");
+      flags.push(`--${flag}=${list}`);
+    } else {
+      flags.push(`--${flag}=${String(value)}`);
+    }
+  }
+  return flags;
 }
 
 async function callTool(
@@ -488,7 +277,7 @@ async function callTool(
     warn,
   };
   try {
-    validateArgs(spec, args);
+    validateArgs(spec.inputSchema.properties, args);
   } catch (err) {
     return response(
       id,
@@ -505,30 +294,22 @@ async function callTool(
       );
     }
   }
-  let argv: string[];
-  let workspace: string;
-  try {
-    argv = (spec.toArgs ?? (() => []))(args);
-    workspace = resolveWorkspace(args, ctx);
-  } catch (err) {
-    return response(
-      id,
-      textResult(err instanceof Error ? err.message : String(err), true),
-    );
+  let workspace = "";
+  if (spec.cap.inputSchema.properties.workspace) {
+    try {
+      workspace = resolveWorkspace(args, ctx);
+    } catch (err) {
+      return response(
+        id,
+        textResult(err instanceof Error ? err.message : String(err), true),
+      );
+    }
   }
-  const positionalCount =
-    spec.positionalCount ?? POSITIONAL_ARGS[spec.command ?? ""] ?? 0;
-  const positionals = argv.slice(0, positionalCount);
-  const flags = argv.slice(positionalCount);
-  // `--` keeps positional values that start with `--` (queries, note names)
-  // from being parsed as flags.
   const cliArgs = [
-    spec.command ?? "",
-    ...flags,
-    `--workspace=${workspace}`,
+    cliCommandOf(spec.cap),
+    ...argvFlags(spec.cap, args),
+    ...(workspace ? [`--workspace=${workspace}`] : []),
     "--json",
-    "--",
-    ...positionals,
   ];
   const { code, out, err } = await runCliCapture(cliArgs, ctx);
   const text = out.trim() || err.trim() || "Command failed";
@@ -569,7 +350,6 @@ export function parseMcpArgs(argv: string[]): {
   return { help, workspace };
 }
 
-/** Handle one JSON-RPC message; returns the response line or null for notifications. */
 export async function handleMcpMessage(
   raw: string,
   io: Pick<
@@ -587,7 +367,7 @@ export async function handleMcpMessage(
     return JSON.stringify(errorResponse(null, -32600, "Invalid Request"));
   }
   const request = parsed as RpcRequest;
-  if (request.id === undefined) return null; // notification (e.g. initialized)
+  if (request.id === undefined) return null;
   const id =
     typeof request.id === "string" || typeof request.id === "number"
       ? request.id

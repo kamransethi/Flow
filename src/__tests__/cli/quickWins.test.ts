@@ -89,59 +89,70 @@ describe("CLI quick wins", () => {
       "--version",
       "-V",
       "--flag=value",
+      "Exit codes:",
+      "Workflow recipes:",
     ]) {
       expect(HELP).toContain(token);
     }
-    expect(HELP).not.toContain("examples");
+    expect(HELP).not.toContain("Examples:");
     for (const command of Object.keys(COMMAND_HELP)) {
       const help = await run(["help", command], ws, storageRoot);
       expect(help.code).toBe(0);
-      if (command === "mcp") {
-        expect(help.out).toContain("--help");
-      } else if (command !== "help") {
-        expect(help.out).toContain("--workspace");
-        expect(help.out).toContain("--json");
+      expect(help.out).toContain("--workspace");
+      expect(help.out).toContain("--json");
+      expect(help.out).toContain("Exit codes:");
+      if (command !== "help") {
+        expect(help.out).toContain("Usage: flow ");
+        expect(help.out).toContain("Examples:");
       }
     }
   });
 
   it("suggests close commands/flags and includes a usage hint", async () => {
     const { ws, storageRoot } = makeVault();
-    const command = await run(["dco", "--workspace", ws], ws, storageRoot);
-    expect(command.code).toBe(1);
-    expect(command.err).toContain('Unknown command "dco"');
-    expect(command.err).toContain('Did you mean "doc"');
+    const command = await run(
+      ["vault-overvew", "--workspace", ws],
+      ws,
+      storageRoot,
+    );
+    expect(command.code).toBe(2);
+    expect(command.err).toContain('Unknown command "vault-overvew"');
+    expect(command.err).toContain('Did you mean "vault-overview"');
     expect(command.err).toContain("flow help");
     const mcp = await run(["mc", "--workspace", ws], ws, storageRoot);
-    expect(mcp.code).toBe(1);
+    expect(mcp.code).toBe(2);
     expect(mcp.err).toContain('Unknown command "mc"');
     expect(mcp.err).toContain('Did you mean "mcp"');
 
-    const flag = await run(["doc", "note", "--workspce", ws], ws, storageRoot);
-    expect(flag.code).toBe(1);
+    const flag = await run(
+      ["get-doc", "note", "--workspce", ws],
+      ws,
+      storageRoot,
+    );
+    expect(flag.code).toBe(2);
     expect(flag.err).toContain('Unknown flag "--workspce"');
     expect(flag.err).toContain('Did you mean "--workspace"');
     expect(flag.err).toContain("flow help");
 
     const invalid = await run(
-      ["overview", "--force", "--workspace", ws],
+      ["vault-overview", "--force", "--workspace", ws],
       ws,
       storageRoot,
     );
-    expect(invalid.code).toBe(1);
+    expect(invalid.code).toBe(2);
     expect(invalid.err).toContain('Unknown flag "--force"');
-    expect(invalid.err).toContain('"overview"');
+    expect(invalid.err).toContain('"vault-overview"');
     expect(invalid.err).not.toContain("is not valid");
   });
 
-  it("returns exit 1 and stable JSON errors on stderr", async () => {
+  it("returns exit 2 and stable JSON errors on stderr for usage errors", async () => {
     const { ws, storageRoot } = makeVault();
     const unknownFlag = await run(
-      ["overview", "--bogus", "--json", "--workspace", ws],
+      ["vault-overview", "--bogus", "--json", "--workspace", ws],
       ws,
       storageRoot,
     );
-    expect(unknownFlag.code).toBe(1);
+    expect(unknownFlag.code).toBe(2);
     expect(unknownFlag.out).toBe("");
     expect(JSON.parse(unknownFlag.err)).toEqual({
       error: expect.stringContaining('Unknown flag "--bogus"'),
@@ -152,7 +163,7 @@ describe("CLI quick wins", () => {
       ws,
       storageRoot,
     );
-    expect(unknownCommand.code).toBe(1);
+    expect(unknownCommand.code).toBe(2);
     expect(JSON.parse(unknownCommand.err)).toEqual({
       error: expect.stringContaining('Unknown command "do"'),
     });
@@ -160,10 +171,18 @@ describe("CLI quick wins", () => {
 
   it("reports a fresh index as up to date in human output", async () => {
     const { ws, storageRoot } = makeVault();
-    const first = await run(["index", "--workspace", ws], ws, storageRoot);
+    const first = await run(
+      ["index-vault", "--workspace", ws],
+      ws,
+      storageRoot,
+    );
     expect(first.code).toBe(0);
     expect(first.out).toContain("Indexed 1 documents");
-    const second = await run(["index", "--workspace", ws], ws, storageRoot);
+    const second = await run(
+      ["index-vault", "--workspace", ws],
+      ws,
+      storageRoot,
+    );
     expect(second.code).toBe(0);
     expect(second.out).toContain("Index up to date");
     expect(second.out).not.toContain("Indexed 1");
@@ -247,8 +266,6 @@ describe("CLI quick wins", () => {
       "Flow: Connect agents (MCP)",
       "flow mcp",
       "23 tools",
-      "--dry-run",
-      "--expected-mtime",
       "reindexed",
       "Unknown flag",
       "Did you mean",
@@ -259,14 +276,9 @@ describe("CLI quick wins", () => {
       "Node.js 20",
       "FLOW_WORKSPACE_PATH",
       "workspace",
-      "vaultPath",
-      "flow update-note",
-      "flow append-note",
-      "flow new-note",
-      "flow fix-link",
-      "flow add-tag",
-      "flow set-property",
-      "flow link",
+      "Factory AI",
+      "Devin Desktop",
+      "agent-tools-and-cli",
     ]) {
       expect(cli).toContain(text);
     }

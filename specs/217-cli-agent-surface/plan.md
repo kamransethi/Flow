@@ -22,7 +22,7 @@
 - `src/services/cliInstall.ts` + `src/__tests__/services/cliInstall.test.ts` (Jest).
 - `src/features/cliCommands.ts` + `src/features/activation/commands.ts` + `src/extension.ts` + `src/__tests__/features/cliCommands.test.ts` + activator order test.
 - `src/services/mcpClientConfig.ts` + `src/__tests__/services/mcpClientConfig.test.ts`.
-- `src/cli/program.ts`, `src/cli/help.ts`, `src/cli/parseArgs.ts`, `src/cli/workspace.ts`, `src/cli/vaultCache.ts`, `src/cli/main.ts`, `src/cli/mcp.ts`, `src/cli/mcpTypes.ts`, `src/cli/mcpTolaria.ts` + `src/__tests__/cli/cli.test.ts`, `mcp.test.ts`, `reviewCommentsCli.test.ts`.
+- `src/cli/program.ts`, `src/cli/help.ts`, `src/cli/parseArgs.ts`, `src/cli/workspace.ts`, `src/cli/vaultCache.ts`, `src/cli/main.ts`, `src/cli/mcp.ts`, `src/cli/mcpTypes.ts`, `src/cli/mcpTolaria.ts` + `src/__tests__/cli/cli.test.ts`, `mcp.test.ts`, `reviewCommentsCli.test.ts`. <!-- lint-docs-ignore -->
 - `src/core/graph/noteContent.ts` + `src/__tests__/core/graph/noteContent.test.ts`.
 - `package.json`, `package.nls.json`, `docs/site/04.ai/02.agent-tools-and-cli.md`, `README.md`, `CHANGELOG.md`, ADRs, spec files.
 

@@ -1,13 +1,14 @@
 /**
- * CLI program adapter (ADR 0022): argv -> shared vault engine -> stdout/stderr
- * + exit code. Every vault behavior lives in src/core/graph; this file only
- * resolves the workspace, chooses commands and formats results.
+ * CLI program adapter (ADR 0022, spec 247): argv -> shared vault engine ->
+ * stdout/stderr + exit code. Command names, flags, help and inputs are derived
+ * from the canonical tool registry; handlers stay thin over src/core/graph.
  */
 
+import * as fs from "fs";
+import * as path from "path";
 import {
   findDocs,
   findIssues,
-  findUnlinkedDocs,
   getBlastRadius,
   getDoc,
   getLinkSuggestions,
@@ -17,26 +18,48 @@ import {
   queryReviewComments,
 } from "../core/graph";
 import { getCliStorageRoot } from "../core/graph/storagePaths";
-import * as fs from "fs";
-import * as path from "path";
 import {
   linkNote,
   resolveInsideWorkspace,
   resolveNoteDocumentPath,
   runWriteTool,
-  type WriteToolName,
   type WriteToolOptions,
 } from "../core/graph/writeTools";
 import {
   appendNoteContent,
-  createNoteWithContent,
   updateNoteContent,
 } from "../core/graph/noteContent";
+import { loadMermaidParser, type MermaidParser } from "../core/graph/diagrams";
+import { loadOfkEngine, type OfkEngine } from "../core/graph/ofkEngine";
+import { checkDiagram } from "../core/graph/diagrams";
+import { getDiagramSyntax } from "../core/graph/ofkDiagrams";
+import { findDiagramIssues, getDiagram } from "../core/graph/queries/diagrams";
+import {
+  CLI_SYNTAX_HELP,
+  checkCliDiagram,
+  getCliDiagram,
+} from "../core/graph/cliDiagramChecks";
+import { validateMarkdownWithDiagrams } from "../core/graph/validateMarkdown";
+import { iconIndexPath, loadIconCatalogSync } from "../shared/iconCatalog";
+import { iconSearchPaths, searchIcons } from "../core/graph/iconSearch";
+import {
+  cliDiagramFormatForFilePath,
+  isCliDiagramFormatId,
+} from "../shared/diagramFormats";
+import {
+  cliCapabilities,
+  cliCommandOf,
+  cliFlagName,
+  type Capability,
+  type ToolProperty,
+} from "../shared/toolRegistry";
 import { closestMatch, suggestionSuffix } from "./didYouMean";
-import { commandHelp, COMMAND_HELP, HELP } from "./help";
+import { CliUsageError } from "./errors";
+import { commandHelp, COMMAND_HELP, HELP, helpForTopic } from "./help";
 import { parseArgv, type ParsedArgs } from "./parseArgs";
 import { CLI_BUILD, CLI_VERSION, formatCliVersion } from "./version";
 import { ensureIndexed, readVaultState } from "./vaultCache";
+import { resolveCliAssets } from "./assets";
 import {
   isLikelyVaultRoot,
   readWorkspaceSettings,
@@ -49,107 +72,48 @@ export interface CliIo {
   stderr: (text: string) => void;
   cwd: string;
   env: NodeJS.ProcessEnv;
-  /** Tests inject a temp cache; production uses getCliStorageRoot(). */
   storageRoot?: string;
-  /** Reads stdin for `--stdin`; tests inject a string source. */
   readStdin?: () => Promise<string>;
 }
 
-interface CommandFlags {
-  values: readonly string[];
-  booleans: readonly string[];
-}
+const CLI_CAPS = cliCapabilities();
+const CAP_BY_COMMAND = new Map(CLI_CAPS.map((cap) => [cliCommandOf(cap), cap]));
+const ALL_COMMANDS = [...Object.keys(COMMAND_HELP)];
 
-const COMMAND_FLAGS: Record<string, CommandFlags> = {
-  help: { values: [], booleans: [] },
-  index: { values: [], booleans: ["force"] },
-  overview: { values: ["include"], booleans: ["tags"] },
-  list: {
-    values: ["tag", "property", "value", "limit", "offset"],
-    booleans: [],
-  },
-  search: { values: ["query", "limit", "offset"], booleans: [] },
-  doc: { values: [], booleans: [] },
-  comments: { values: ["limit", "offset"], booleans: [] },
-  neighbourhood: { values: ["depth", "limit", "offset"], booleans: [] },
-  neighbors: { values: ["depth", "limit", "offset"], booleans: [] },
-  blast: { values: ["depth", "limit", "offset"], booleans: [] },
-  issues: {
-    values: ["kind", "limit", "offset"],
-    booleans: ["hints"],
-  },
-  orphans: { values: ["limit", "offset"], booleans: ["hints"] },
-  unlinked: { values: ["limit", "offset"], booleans: [] },
-  suggest: { values: ["limit", "offset"], booleans: [] },
-  "fix-link": { values: [], booleans: ["dry-run"] },
-  "add-tag": { values: [], booleans: ["dry-run"] },
-  "set-property": { values: [], booleans: ["dry-run"] },
-  "new-note": {
-    values: ["title", "template", "content", "from-file", "type"],
-    booleans: ["dry-run", "stdin"],
-  },
-  "update-note": {
-    values: ["content", "from-file", "expected-mtime"],
-    booleans: ["dry-run", "stdin"],
-  },
-  "append-note": {
-    values: ["content", "from-file", "expected-mtime"],
-    booleans: ["dry-run", "stdin"],
-  },
-  link: { values: ["alias", "heading"], booleans: ["dry-run"] },
-};
-
-const MAX_ARGS_AFTER_COMMAND: Record<string, number> = {
-  index: 0,
-  overview: 0,
-  list: 0,
-  search: 1,
-  doc: 1,
-  comments: 1,
-  neighbourhood: 1,
-  neighbors: 1,
-  blast: 1,
-  issues: 1,
-  orphans: 0,
-  unlinked: 0,
-  suggest: 1,
-  "fix-link": 3,
-  "add-tag": 2,
-  "set-property": 3,
-  "new-note": 1,
-  "update-note": 1,
-  "append-note": 1,
-  link: 2,
-};
+const WORKSPACE_FREE = new Set(
+  CLI_CAPS.filter((cap) => !("workspace" in cap.inputSchema.properties)).map(
+    cliCommandOf,
+  ),
+);
 
 function unknownCommandMessage(command: string): string {
-  const commands = new Set([
-    ...Object.keys(COMMAND_FLAGS),
-    ...Object.keys(COMMAND_HELP),
-  ]);
-  const suggestion = closestMatch(command, commands);
+  const suggestion = closestMatch(command, ALL_COMMANDS);
   return `Unknown command "${command}".${suggestionSuffix(suggestion)} Run flow help.`;
 }
 
 function commandUsage(command: string): string | undefined {
-  const text = commandHelp(command);
-  return text?.split("\n")[0]?.trim();
+  return commandHelp(command)?.split("\n")[0]?.trim();
 }
 
 function validateCommandFlags(parsed: ParsedArgs, command: string): void {
-  const spec = COMMAND_FLAGS[command];
-  if (!spec) {
-    throw new Error(unknownCommandMessage(command));
+  const cap = CAP_BY_COMMAND.get(command);
+  if (!cap) {
+    if (command === "help") return;
+    throw new CliUsageError(unknownCommandMessage(command));
   }
+  const allowed = new Set(["workspace", "json", "help", "version"]);
+  for (const key of Object.keys(cap.inputSchema.properties)) {
+    allowed.add(cliFlagName(cap, key));
+  }
+  for (const extra of cap.cliOnlyFlags ?? []) allowed.add(extra.name);
   for (const key of Object.keys(parsed.flags)) {
-    if (key === "workspace" || key === "help" || key === "version") continue;
-    if (spec.values.includes(key) || spec.booleans.includes(key)) continue;
-    const suggestion = closestMatch(key, [...spec.values, ...spec.booleans]);
+    if (allowed.has(key)) continue;
+    const suggestion = closestMatch(key, [...allowed]);
     const usage = commandUsage(command);
-    throw new Error(
+    throw new CliUsageError(
       `Unknown flag "--${key}" for "${command}".${suggestionSuffix(
         suggestion ? `--${suggestion}` : undefined,
-      )}${usage ? ` Usage: ${usage}.` : ""} Run flow help ${command}.`,
+      )}${usage ? ` ${usage}.` : ""} Run flow help ${command}.`,
     );
   }
 }
@@ -159,28 +123,167 @@ const flagString = (parsed: ParsedArgs, key: string): string | undefined => {
   return typeof value === "string" ? value : undefined;
 };
 
-function intFlag(
-  parsed: ParsedArgs,
-  key: string,
-  fallback: number,
-  bounds: { min?: number; max?: number } = {},
-): number {
-  const raw = parsed.flags[key];
-  if (raw === undefined) return fallback;
-  const min = bounds.min ?? 1;
-  const max = bounds.max;
+function intFromFlag(flag: string, raw: unknown, prop: ToolProperty): number {
   const text = String(raw);
-  const n = /^\d+$/.test(text) ? Number(text) : NaN;
-  if (!Number.isSafeInteger(n) || n < min || (max !== undefined && n > max)) {
+  const n = /^-?\d+$/.test(text) ? Number(text) : NaN;
+  if (!Number.isSafeInteger(n)) {
+    throw new CliUsageError(`--${flag} must be an integer.`);
+  }
+  const min =
+    prop.exclusiveMinimum !== undefined
+      ? prop.exclusiveMinimum + 1
+      : prop.minimum;
+  const max = prop.maximum;
+  if ((min !== undefined && n < min) || (max !== undefined && n > max)) {
     const range =
-      max !== undefined
-        ? `an integer between ${min} and ${max}`
-        : min === 0
-          ? "a non-negative integer"
-          : "a positive integer";
-    throw new Error(`--${key} must be ${range}.`);
+      min !== undefined && max !== undefined
+        ? `between ${min} and ${max}`
+        : min !== undefined
+          ? `at least ${min}`
+          : `at most ${max}`;
+    throw new CliUsageError(`--${flag} must be an integer ${range}.`);
   }
   return n;
+}
+
+function numberFromFlag(
+  flag: string,
+  raw: unknown,
+  prop: ToolProperty,
+): number {
+  const n = Number(raw);
+  if (!Number.isFinite(n))
+    throw new CliUsageError(`--${flag} must be a number.`);
+  if (prop.minimum !== undefined && n < prop.minimum) {
+    throw new CliUsageError(`--${flag} must be at least ${prop.minimum}.`);
+  }
+  return n;
+}
+
+async function readStdinText(io: CliIo): Promise<string> {
+  if (!io.readStdin) throw new Error("--stdin is not available.");
+  return await io.readStdin();
+}
+
+function readFileText(baseDir: string, file: string, flag: string): string {
+  try {
+    return fs.readFileSync(path.resolve(baseDir, file), "utf8");
+  } catch (err) {
+    throw new Error(
+      `cannot read --${flag} ${file}: ${err instanceof Error ? err.message : String(err)}`,
+      { cause: err },
+    );
+  }
+}
+
+/** Map parsed CLI flags/positionals to the capability's registry input object. */
+async function buildInput(
+  cap: Capability,
+  parsed: ParsedArgs,
+  io: CliIo,
+  baseDir: string,
+): Promise<Record<string, unknown>> {
+  const input: Record<string, unknown> = {};
+  const positionals = cap.positionals ?? [];
+  for (let i = 0; i < positionals.length; i++) {
+    const value = parsed.pos[i + 1];
+    if (value !== undefined) input[positionals[i]] = value;
+  }
+  for (const [key, prop] of Object.entries(cap.inputSchema.properties)) {
+    if (key === "workspace") continue;
+    const flag = cliFlagName(cap, key);
+    const raw = parsed.flags[flag];
+    if (raw === undefined) continue;
+    if (prop.type === "boolean") {
+      input[key] = raw === true;
+    } else if (prop.type === "integer") {
+      input[key] = intFromFlag(flag, raw, prop);
+    } else if (prop.type === "number") {
+      input[key] = numberFromFlag(flag, raw, prop);
+    } else if (prop.type === "array") {
+      const values = String(raw)
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean);
+      if (prop.enum && values.some((v) => !prop.enum?.includes(v))) {
+        throw new CliUsageError(
+          `Unknown value in --${flag}: use ${prop.enum.join(", ")}.`,
+        );
+      }
+      input[key] = values;
+    } else {
+      const value = String(raw);
+      if (prop.enum && !prop.enum.includes(value)) {
+        throw new CliUsageError(
+          `Unknown ${key} "${value}". Use one of: ${prop.enum.join(", ")}.`,
+        );
+      }
+      input[key] = value;
+    }
+  }
+  // CLI-only content channels.
+  const extraNames = new Set((cap.cliOnlyFlags ?? []).map((f) => f.name));
+  if (
+    (extraNames.has("from-file") || extraNames.has("stdin")) &&
+    cap.stem !== "validate_markdown"
+  ) {
+    const contentFlag = input.content;
+    const fromFile = flagString(parsed, "from-file");
+    const stdin = parsed.flags.stdin === true;
+    const chosen = [
+      contentFlag !== undefined,
+      fromFile !== undefined,
+      stdin,
+    ].filter(Boolean).length;
+    if (chosen > 1) {
+      throw new CliUsageError(
+        "pass exactly one of --content <text>, --from-file <path> or --stdin.",
+      );
+    }
+    if (fromFile !== undefined) {
+      input.content = readFileText(baseDir, fromFile, "from-file");
+    } else if (stdin) {
+      input.content = await readStdinText(io);
+    }
+  }
+  if (cap.stem === "validate_markdown") {
+    const content = input.content;
+    const file = flagString(parsed, "file");
+    const stdin = parsed.flags.stdin === true;
+    const chosen = [content !== undefined, file !== undefined, stdin].filter(
+      Boolean,
+    ).length;
+    if (chosen > 1) {
+      throw new CliUsageError(
+        "pass exactly one of --content <text>, --file <path> or --stdin.",
+      );
+    }
+    if (file !== undefined) {
+      input.content = readFileText(io.cwd, file, "file");
+    } else if (stdin) {
+      input.content = await readStdinText(io);
+    }
+  }
+  if (cap.stem === "validate_diagram") {
+    const file = flagString(parsed, "file");
+    if (file !== undefined) {
+      if (input.source !== undefined) {
+        throw new CliUsageError(
+          "pass either --source <text> or --file <path>, not both.",
+        );
+      }
+      input.source = readFileText(io.cwd, file, "file");
+    }
+  }
+  for (const key of cap.inputSchema.required ?? []) {
+    const value = input[key];
+    if (value === undefined || value === "") {
+      throw new CliUsageError(
+        `Missing required input "${key}" for "flow ${cliCommandOf(cap)}". ${commandUsage(cliCommandOf(cap)) ?? ""}`.trim(),
+      );
+    }
+  }
+  return input;
 }
 
 function printResult(
@@ -224,85 +327,65 @@ function attachDocContent(workspace: string, result: unknown): unknown {
   }
 }
 
-async function readWriteContent(
-  parsed: ParsedArgs,
-  io: CliIo,
-  workspace: string,
-): Promise<string> {
-  const contentFlag = flagString(parsed, "content");
-  const fromFile = flagString(parsed, "from-file");
-  const stdin = parsed.flags.stdin === true;
-  const chosen = [
-    contentFlag !== undefined,
-    fromFile !== undefined,
-    stdin,
-  ].filter(Boolean).length;
-  if (chosen !== 1) {
-    throw new Error(
-      "pass exactly one of --content <text>, --from-file <path> or --stdin.",
-    );
-  }
-  if (contentFlag !== undefined) return contentFlag;
-  if (fromFile !== undefined) {
-    try {
-      return fs.readFileSync(path.resolve(workspace, fromFile), "utf8");
-    } catch (err) {
-      throw new Error(
-        `cannot read --from-file ${fromFile}: ${err instanceof Error ? err.message : String(err)}`,
-        { cause: err },
-      );
-    }
-  }
-  if (!io.readStdin) throw new Error("--stdin is not available.");
-  return await io.readStdin();
+interface DiagramRuntime {
+  parser: MermaidParser;
+  ofk: OfkEngine;
 }
 
-function printHelp(parsed: ParsedArgs, command: string, io: CliIo): void {
-  const explicitHelp = parsed.pos[0] === "help";
-  const topic =
-    command === "help"
-      ? explicitHelp
-        ? parsed.flags.help === true
-          ? (parsed.pos[1] ?? "help")
-          : parsed.pos[1]
-        : undefined
-      : parsed.pos[0];
-  const maxPositionals = command === "help" ? 2 : 1;
-  if (parsed.pos.length > maxPositionals) {
-    throw new Error(
-      "help accepts one command name. Usage: flow help [command].",
-    );
+function diagramRuntime(): DiagramRuntime {
+  const assets = resolveCliAssets();
+  return {
+    parser: loadMermaidParser(assets.bundleDir),
+    ofk: loadOfkEngine(assets.bundleDir),
+  };
+}
+
+function printHelp(parsed: ParsedArgs, io: CliIo): void {
+  const command = parsed.pos[0] ?? "help";
+  let topic: string | undefined;
+  if (command === "help") {
+    if (parsed.pos.length > 2) {
+      throw new CliUsageError(
+        "help accepts one command name. Usage: flow help [command].",
+      );
+    }
+    const arg = parsed.pos[1];
+    if (arg) topic = arg;
+    else if (parsed.flags.help === true && parsed.pos[0] === "help") {
+      topic = "help";
+    }
+  } else {
+    topic = command;
   }
-  const text = topic ? commandHelp(topic) : HELP;
-  if (!text) {
-    throw new Error(unknownCommandMessage(topic ?? ""));
-  }
+  const text = topic ? helpForTopic(topic) : HELP;
   if (parsed.json) io.stdout(`${JSON.stringify({ help: text }, null, 2)}\n`);
   else io.stdout(`${text}\n`);
 }
 
-async function runCommand(
+async function runCapability(
+  cap: Capability,
   parsed: ParsedArgs,
   io: CliIo,
   workspace: string,
   settings: CliSettings,
   storageRoot: string,
 ): Promise<number> {
-  const command = parsed.pos[0] ?? "help";
-  const maxArgs = MAX_ARGS_AFTER_COMMAND[command];
-  if (maxArgs !== undefined && parsed.pos.length - 1 > maxArgs) {
-    const usage = commandUsage(command);
-    throw new Error(
-      `Too many arguments for "${command}".${usage ? ` Usage: ${usage}.` : ""} Run flow help ${command}.`,
-    );
-  }
+  const command = cliCommandOf(cap);
+  const baseDir = workspace || io.cwd;
+  const input = await buildInput(cap, parsed, io, baseDir);
+  const dryRun = input.dry_run === true;
   const refresh = () => ensureIndexed(workspace, settings, storageRoot);
   const load = () => readVaultState(workspace, storageRoot);
-  const dryRun = parsed.flags["dry-run"] === true;
+  const args = { ...input, ...(workspace ? { workspace } : {}) };
 
-  if (command === "index") {
+  if (cap.stem === "mcp_server") {
+    throw new CliUsageError(
+      "flow mcp is the stdio MCP server entry point; run it directly or from an MCP client config.",
+    );
+  }
+  if (cap.stem === "index_vault") {
     const reindexed = await ensureIndexed(workspace, settings, storageRoot, {
-      force: parsed.flags.force === true,
+      force: input.force === true,
     });
     const { graph } = load();
     const result = {
@@ -325,52 +408,63 @@ async function runCommand(
     return 0;
   }
 
-  await refresh();
-
-  if (command === "overview") {
-    const { graph } = load();
-    const input: Record<string, unknown> = {};
-    if (parsed.flags.tags === true || parsed.flags.include === "all") {
-      input.include = ["tags", "properties"];
-    } else if (typeof parsed.flags.include === "string") {
-      input.include = String(parsed.flags.include)
-        .split(",")
-        .map((s) => s.trim());
-    }
-    printResult(parsed, io, getVaultStats(graph, input));
+  if (cap.stem === "validate_markdown") {
+    const assets = resolveCliAssets();
+    const iconCatalog = loadIconCatalogSync(iconIndexPath(assets.distDir));
+    const runtime = diagramRuntime();
+    const result = await validateMarkdownWithDiagrams(
+      String(input.content),
+      iconCatalog,
+      runtime.parser,
+      runtime.ofk,
+    );
+    printResult(parsed, io, result);
+    return result.issues.length > 0 ? 1 : 0;
+  }
+  if (cap.stem === "validate_diagram") {
+    const kind = String(input.kind);
+    const source = String(input.source);
+    const runtime = diagramRuntime();
+    const result = isCliDiagramFormatId(kind)
+      ? await checkCliDiagram(kind, source)
+      : await checkDiagram(kind, source, runtime.parser, runtime.ofk);
+    printResult(parsed, io, result);
+    return result.valid ? 0 : 1;
+  }
+  if (cap.stem === "search_icons") {
+    const assets = resolveCliAssets();
+    const result = searchIcons(input, iconSearchPaths(assets.distDir));
+    printResult(parsed, io, result);
     return 0;
   }
-
-  if (command === "list") {
-    const property = flagString(parsed, "property");
-    const value = flagString(parsed, "value");
-    if (value !== undefined && property === undefined) {
-      throw new Error("list --value requires --property.");
+  if (cap.stem === "diagram_syntax") {
+    const kind = String(input.kind);
+    if (isCliDiagramFormatId(kind)) {
+      printResult(parsed, io, {
+        kind,
+        family: typeof input.family === "string" ? input.family : null,
+        text: CLI_SYNTAX_HELP[kind],
+      });
+      return 0;
     }
-    const { graph } = load();
     printResult(
       parsed,
       io,
-      listDocs(graph, {
-        tag: flagString(parsed, "tag"),
-        property,
-        value,
-        limit: intFlag(parsed, "limit", 50),
-        offset: intFlag(parsed, "offset", 0, { min: 0 }),
-      }),
+      await getDiagramSyntax(input, diagramRuntime().ofk),
     );
     return 0;
   }
 
-  if (command === "search") {
-    const query = parsed.pos[1] ?? flagString(parsed, "query") ?? "";
-    if (!query.trim()) throw new Error("search needs a query");
+  await refresh();
+
+  if (cap.stem === "vault_overview") {
+    const { graph } = load();
+    printResult(parsed, io, getVaultStats(graph, args));
+    return 0;
+  }
+  if (cap.stem === "search_docs") {
     const { graph, bodies } = load();
-    const result = findDocs(graph, bodies, {
-      query,
-      limit: intFlag(parsed, "limit", 20),
-      offset: intFlag(parsed, "offset", 0, { min: 0 }),
-    }) as { note?: string };
+    const result = findDocs(graph, bodies, args) as { note?: string };
     if (result.note) {
       result.note =
         'Full-text search is off. Set "flow.indexer.fullTextSearch": true in .vscode/settings.json and reindex to search inside files.';
@@ -378,132 +472,99 @@ async function runCommand(
     printResult(parsed, io, result);
     return 0;
   }
-
-  if (command === "doc") {
-    const doc = parsed.pos[1];
-    if (!doc) throw new Error("doc needs a note path or name");
+  if (cap.stem === "list_docs") {
+    if (input.value !== undefined && input.property === undefined) {
+      throw new CliUsageError("list-docs --value requires --property.");
+    }
+    const { graph } = load();
+    printResult(parsed, io, listDocs(graph, args));
+    return 0;
+  }
+  if (cap.stem === "get_doc") {
     const { graph, bodies } = load();
-    const result = attachDocContent(
-      workspace,
-      getDoc(graph, { doc, workspace }, bodies),
-    );
+    const result = attachDocContent(workspace, getDoc(graph, args, bodies));
     printResult(parsed, io, result);
     return isMissingResult(result) ? 1 : 0;
   }
-
-  if (command === "comments") {
-    const doc = parsed.pos[1];
-    if (!doc) throw new Error("comments needs a note path or name");
+  if (cap.stem === "review_comments") {
     const { graph } = load();
     const result = queryReviewComments(graph, {
-      doc,
+      doc: typeof input.doc === "string" ? input.doc : undefined,
       workspace,
-      limit: intFlag(parsed, "limit", 50),
-      offset: intFlag(parsed, "offset", 0, { min: 0 }),
+      limit: typeof input.limit === "number" ? input.limit : 50,
+      offset: typeof input.offset === "number" ? input.offset : 0,
     });
     printResult(parsed, io, result);
     return isMissingResult(result) ? 1 : 0;
   }
-
-  if (command === "neighbourhood" || command === "neighbors") {
-    const doc = parsed.pos[1];
-    if (!doc) throw new Error(`${command} needs a note`);
+  if (cap.stem === "neighbourhood") {
     const { graph } = load();
-    const result = getNeighbourhood(graph, {
-      doc,
-      workspace,
-      depth: intFlag(parsed, "depth", 1, { min: 1, max: 3 }),
-      limit: intFlag(parsed, "limit", 50),
-      offset: intFlag(parsed, "offset", 0, { min: 0 }),
-    });
+    const result = getNeighbourhood(graph, args);
     printResult(parsed, io, result);
     return isMissingResult(result) ? 1 : 0;
   }
-
-  if (command === "blast") {
-    const doc = parsed.pos[1];
-    if (!doc) throw new Error("blast needs a note");
+  if (cap.stem === "blast_radius") {
     const { graph } = load();
-    const result = getBlastRadius(graph, {
-      doc,
-      workspace,
-      depth: intFlag(parsed, "depth", 2, { min: 1, max: 3 }),
-      limit: intFlag(parsed, "limit", 50),
-      offset: intFlag(parsed, "offset", 0, { min: 0 }),
-    });
+    const result = getBlastRadius(graph, args);
     printResult(parsed, io, result);
     return isMissingResult(result) ? 1 : 0;
   }
-
-  if (command === "issues" || command === "orphans") {
-    const kind =
-      command === "orphans"
-        ? "isolated_docs"
-        : (parsed.pos[1] ?? flagString(parsed, "kind") ?? "broken_links");
-    if (kind === "diagrams") {
-      throw new Error("diagrams issues are not available in the CLI yet");
-    }
-    if (kind !== "broken_links" && kind !== "isolated_docs") {
-      throw new Error(
-        `Unknown kind "${kind}". Use one of: broken_links, isolated_docs.`,
+  if (cap.stem === "suggest_links") {
+    const { graph } = load();
+    const result = getLinkSuggestions(graph, args);
+    printResult(parsed, io, result);
+    return isMissingResult(result) ? 1 : 0;
+  }
+  if (cap.stem === "find_issues") {
+    const { graph } = load();
+    const limit = typeof input.limit === "number" ? input.limit : undefined;
+    const result = await findIssues(graph, args, async (diagramLimit) => {
+      const runtime = diagramRuntime();
+      return findDiagramIssues(
+        graph,
+        workspace,
+        runtime.parser,
+        diagramLimit ?? limit,
+        runtime.ofk,
       );
-    }
-    const { graph } = load();
-    const result = await findIssues(graph, {
-      kind,
-      limit: intFlag(parsed, "limit", 200),
-      offset: intFlag(parsed, "offset", 0, { min: 0 }),
-      include_similarity_hints: parsed.flags.hints === true,
-      workspace,
     });
     printResult(parsed, io, result);
     return 0;
-  }
-
-  if (command === "unlinked") {
-    const { graph } = load();
-    printResult(
-      parsed,
-      io,
-      findUnlinkedDocs(graph, {
-        limit: intFlag(parsed, "limit", 200),
-        offset: intFlag(parsed, "offset", 0, { min: 0 }),
-      }),
-    );
-    return 0;
-  }
-
-  if (command === "suggest") {
-    const doc = parsed.pos[1];
-    if (!doc) throw new Error("suggest needs a note");
-    const { graph } = load();
-    const result = getLinkSuggestions(graph, {
-      doc,
-      workspace,
-      limit: intFlag(parsed, "limit", 5),
-      offset: intFlag(parsed, "offset", 0, { min: 0 }),
-    });
-    printResult(parsed, io, result);
-    return isMissingResult(result) ? 1 : 0;
   }
 
   const runWrite = async (
-    name: WriteToolName,
-    input: Record<string, unknown>,
+    toolName:
+      | "flow_fix_broken_link"
+      | "flow_add_tag"
+      | "flow_set_property"
+      | "flow_create_note",
+    writeInput: Record<string, unknown>,
   ): Promise<number> => {
-    const { graph } = load();
-    const prepared = { ...input };
+    const prepared = { ...writeInput };
+    delete prepared.dry_run;
+    delete prepared.workspace;
     if (typeof prepared.file === "string") {
       prepared.file = resolveNoteDocumentPath(
-        graph,
+        load().graph,
         workspace,
         prepared.file,
         "file",
       );
     }
+    if (
+      toolName === "flow_create_note" &&
+      typeof prepared.template === "string"
+    ) {
+      prepared.template = resolveNoteDocumentPath(
+        load().graph,
+        workspace,
+        prepared.template,
+        "template",
+      );
+    }
     const options: WriteToolOptions = { dryRun };
     const result = runWriteTool(
-      name,
+      toolName,
       workspace,
       prepared,
       settings.linkGuardianIgnore,
@@ -514,123 +575,24 @@ async function runCommand(
     return 0;
   };
 
-  if (command === "fix-link") {
-    const [file, target, replacement] = parsed.pos.slice(1);
-    if (!file || !target || !replacement) {
-      throw new Error("fix-link needs <file> <target> <replacement>");
-    }
-    return runWrite("flow_fix_broken_link", {
-      file,
-      target,
-      replacement,
-    });
+  if (cap.stem === "fix_broken_link") {
+    return runWrite("flow_fix_broken_link", input);
   }
-
-  if (command === "add-tag") {
-    const [file, tag] = parsed.pos.slice(1);
-    if (!file || !tag) throw new Error("add-tag needs <file> <tag>");
-    return runWrite("flow_add_tag", { file, tag });
+  if (cap.stem === "add_tag") return runWrite("flow_add_tag", input);
+  if (cap.stem === "set_property") return runWrite("flow_set_property", input);
+  if (cap.stem === "create_note") {
+    return runWrite("flow_create_note", input);
   }
-
-  if (command === "set-property") {
-    const [file, key, value] = parsed.pos.slice(1);
-    if (!file || !key || value === undefined) {
-      throw new Error("set-property needs <file> <key> <value>");
-    }
-    return runWrite("flow_set_property", { file, key, value });
-  }
-
-  if (command === "new-note") {
-    const p = parsed.pos[1];
-    if (!p) throw new Error("new-note needs <path>");
-    const templateFlag = flagString(parsed, "template");
-    const hasContent =
-      parsed.flags.content !== undefined ||
-      parsed.flags["from-file"] !== undefined ||
-      parsed.flags.stdin === true ||
-      parsed.flags.type !== undefined;
-    if (templateFlag !== undefined && hasContent) {
-      throw new Error(
-        "pass either --template or --content/--from-file/--stdin/--type, not both.",
-      );
-    }
-    if (hasContent) {
-      const hasBody =
-        parsed.flags.content !== undefined ||
-        parsed.flags["from-file"] !== undefined ||
-        parsed.flags.stdin === true;
-      const content = hasBody
-        ? await readWriteContent(parsed, io, workspace)
-        : undefined;
-      const result = createNoteWithContent(
-        workspace,
-        {
-          path: p,
-          content,
-          title: flagString(parsed, "title"),
-          type: flagString(parsed, "type"),
-        },
-        { dryRun },
-      );
-      if (!dryRun) await refresh();
-      printResult(parsed, io, result, result.summary);
-      return 0;
-    }
-    let template = templateFlag;
-    if (template !== undefined) {
-      const { graph } = load();
-      template = resolveNoteDocumentPath(
-        graph,
-        workspace,
-        template,
-        "template",
-      );
-    }
-    return runWrite("flow_create_note_from_template", {
-      path: p,
-      title: flagString(parsed, "title"),
-      template,
-    });
-  }
-
-  if (command === "update-note" || command === "append-note") {
-    const note = parsed.pos[1];
-    if (!note) throw new Error(`${command} needs <note>`);
-    const content = await readWriteContent(parsed, io, workspace);
-    const expectedRaw = flagString(parsed, "expected-mtime");
-    let expectedMtime: number | undefined;
-    if (expectedRaw !== undefined) {
-      expectedMtime = Number(expectedRaw);
-      if (!Number.isFinite(expectedMtime) || expectedMtime < 0) {
-        throw new Error("--expected-mtime must be a non-negative number.");
-      }
-    }
-    const { graph } = load();
-    const file = resolveNoteDocumentPath(graph, workspace, note, "note");
-    const input: Record<string, unknown> = { file, content };
-    if (expectedMtime !== undefined) input.expectedMtime = expectedMtime;
-    const result =
-      command === "update-note"
-        ? updateNoteContent(workspace, input, { dryRun })
-        : appendNoteContent(workspace, input, { dryRun });
-    if (!dryRun && result.changed) await refresh();
-    printResult(parsed, io, result, result.summary);
-    return 0;
-  }
-
-  if (command === "link") {
-    const [source, target] = parsed.pos.slice(1);
-    if (!source || !target)
-      throw new Error("link needs <source-note> <target-note>");
+  if (cap.stem === "add_related_link") {
     const { graph } = load();
     const result = linkNote(
       workspace,
       graph,
       {
-        source,
-        target,
-        alias: flagString(parsed, "alias"),
-        heading: flagString(parsed, "heading"),
+        source: input.file,
+        target: input.target,
+        alias: input.alias,
+        heading: input.heading,
       },
       { dryRun },
     );
@@ -638,8 +600,36 @@ async function runCommand(
     printResult(parsed, io, result, result.summary);
     return 0;
   }
-
-  throw new Error(unknownCommandMessage(command));
+  if (cap.stem === "update_note" || cap.stem === "append_note") {
+    const { graph } = load();
+    const file = resolveNoteDocumentPath(graph, workspace, input.file, "note");
+    const writeInput: Record<string, unknown> = {
+      file,
+      content: input.content,
+    };
+    if (input.expected_mtime !== undefined)
+      writeInput.expected_mtime = input.expected_mtime;
+    const result =
+      cap.stem === "update_note"
+        ? updateNoteContent(workspace, writeInput, { dryRun })
+        : appendNoteContent(workspace, writeInput, { dryRun });
+    if (!dryRun && result.changed) await refresh();
+    printResult(parsed, io, result, result.summary);
+    return 0;
+  }
+  if (cap.stem === "get_diagram") {
+    const rel = String(input.path);
+    const kind = typeof input.kind === "string" ? input.kind : "";
+    const cliFormat =
+      isCliDiagramFormatId(kind) ||
+      (kind === "" && cliDiagramFormatForFilePath(rel));
+    const result = cliFormat
+      ? await getCliDiagram(workspace, input)
+      : await getDiagram(workspace, input, diagramRuntime().ofk);
+    printResult(parsed, io, result);
+    return 0;
+  }
+  throw new CliUsageError(unknownCommandMessage(command));
 }
 
 export async function runCli(argv: string[], io: CliIo): Promise<number> {
@@ -647,8 +637,8 @@ export async function runCli(argv: string[], io: CliIo): Promise<number> {
   let parsed: ParsedArgs | undefined;
   try {
     parsed = parseArgv(argv);
-    const rawCommand = parsed.pos[0] ?? "help";
-    validateCommandFlags(parsed, rawCommand);
+    const command = parsed.pos[0] ?? "help";
+    validateCommandFlags(parsed, command);
     if (parsed.flags.version === true) {
       if (parsed.json) {
         io.stdout(
@@ -659,21 +649,48 @@ export async function runCli(argv: string[], io: CliIo): Promise<number> {
       }
       return 0;
     }
-    if (parsed.flags.help === true || rawCommand === "help") {
-      printHelp(parsed, rawCommand, io);
+    if (parsed.flags.help === true || command === "help") {
+      printHelp(parsed, io);
       return 0;
     }
-    const resolved = resolveWorkspace(parsed.flags.workspace, io.cwd, io.env);
-    const settings = readWorkspaceSettings(resolved.path, (message) =>
-      io.stderr(`Warning: ${message}\n`),
-    );
-    if (resolved.implicit && !isLikelyVaultRoot(resolved.path, settings)) {
-      throw new Error(
-        `Not a Flow vault: no indexed files, .vscode, .flow or .git in ${resolved.path}. Pass --workspace <path> or run from a vault root.`,
+    const cap = CAP_BY_COMMAND.get(command);
+    if (!cap) throw new CliUsageError(unknownCommandMessage(command));
+    const positionals = cap.positionals ?? [];
+    if (parsed.pos.length - 1 > positionals.length) {
+      const usage = commandUsage(command);
+      throw new CliUsageError(
+        `Too many arguments for "${command}".${usage ? ` ${usage}.` : ""} Run flow help ${command}.`,
       );
     }
+    let workspace = "";
+    let settings: CliSettings = {
+      indexedFileTypesRaw: "",
+      indexedFileTypes: [],
+      skipHiddenFolders: true,
+      fullTextSearch: true,
+      linkGuardianIgnore: "",
+    };
+    if (!WORKSPACE_FREE.has(command)) {
+      const resolved = resolveWorkspace(parsed.flags.workspace, io.cwd, io.env);
+      workspace = resolved.path;
+      settings = readWorkspaceSettings(resolved.path, (message) =>
+        io.stderr(`Warning: ${message}\n`),
+      );
+      if (resolved.implicit && !isLikelyVaultRoot(resolved.path, settings)) {
+        throw new Error(
+          `Not a Flow vault: no indexed files, .vscode, .flow or .git in ${resolved.path}. Pass --workspace <path> or run from a vault root.`,
+        );
+      }
+    }
     const storageRoot = io.storageRoot ?? getCliStorageRoot();
-    return await runCommand(parsed, io, resolved.path, settings, storageRoot);
+    return await runCapability(
+      cap,
+      parsed,
+      io,
+      workspace,
+      settings,
+      storageRoot,
+    );
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
     const json = parsed?.json ?? jsonRequested;
@@ -682,6 +699,6 @@ export async function runCli(argv: string[], io: CliIo): Promise<number> {
     } else {
       io.stderr(`Error: ${message}\n`);
     }
-    return 1;
+    return err instanceof CliUsageError ? 2 : 1;
   }
 }

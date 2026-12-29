@@ -10,7 +10,7 @@ import {
   matchHeading,
 } from "../../../shared/headingUtils";
 import { linkFragment } from "../../../shared/linkFragment";
-import { findOrphanedDocs } from "./orphans";
+import { findOrphanedDocs, findUnlinkedDocs } from "./orphans";
 
 /** The heading a `#section` link resolves to: the target's headings stored in
  * graph.json (spec 172), else its search.json body; null when neither. */
@@ -120,6 +120,7 @@ function findBrokenLinks(graph: GraphSnapshot, input: unknown): unknown {
 export const ISSUE_KINDS = [
   "broken_links",
   "isolated_docs",
+  "unlinked_docs",
   "diagrams",
 ] as const;
 export type IssueKind = (typeof ISSUE_KINDS)[number];
@@ -141,6 +142,8 @@ export async function findIssues(
       return { kind, ...(findBrokenLinks(graph, body) as object) };
     case "isolated_docs":
       return { kind, ...(findOrphanedDocs(graph, body) as object) };
+    case "unlinked_docs":
+      return { kind, ...findUnlinkedDocs(graph, body) };
     case "diagrams":
       if (!diagrams) throw new Error("Diagram checks are not available here.");
       return { kind, ...((await diagrams(limit)) as object) };
