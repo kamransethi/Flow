@@ -79,7 +79,7 @@ test.describe("Office panel @smoke", () => {
         .filter((el) => !el.hidden)
         .map((el) => el.dataset.slot),
     );
-    expect(slots).toEqual(["title", "primary", "zoom", "fit", "export"]);
+    expect(slots).toEqual(["title", "primary", "zoom", "export", "overflow"]);
     await expect(
       page.locator('[data-slot="primary"]').getByRole("button", {
         name: "Next page",
@@ -95,11 +95,7 @@ test.describe("Office panel @smoke", () => {
         name: "Zoom in",
       }),
     ).toBeVisible();
-    await expect(
-      page.locator('[data-slot="fit"]').getByRole("button", {
-        name: "Fit to width",
-      }),
-    ).toBeVisible();
+    await expect(page.locator('[data-slot="fit"]')).toBeHidden();
   });
 
   test("renders docx pages and selectable text", async ({ page }) => {
@@ -226,9 +222,7 @@ test.describe("Office panel @smoke", () => {
     });
     const shell = page.locator(".office-shell");
     await expect(shell.locator(".ui-panel-shell-name")).toHaveText("Report");
-    await expect(shell.locator(".ui-panel-shell-file")).toHaveText(
-      "report.docx",
-    );
+    await expect(shell.locator(".ui-panel-shell-file")).toBeHidden();
     await expect(shell.locator(".office-title-tag")).toHaveCount(0);
     await expect(shell.locator(".office-cmd-search")).toHaveCount(0);
     await expect(shell.locator(".office-info-btn")).toHaveCount(0);
@@ -259,17 +253,12 @@ test.describe("Office panel @smoke", () => {
     });
     const shell = page.locator(".office-shell");
     await expect(shell.locator(".ui-panel-shell-name")).toHaveText("Deck");
-    await expect(shell.locator(".ui-panel-shell-file")).toHaveText("deck.pptx");
+    await expect(shell.locator(".ui-panel-shell-file")).toBeHidden();
     await expect(shell.locator(".office-titlebar")).toHaveCount(0);
     await expect(shell.locator(".office-ribbon")).toHaveCount(0);
     await expect(
       page.locator('[data-slot="primary"]').getByRole("button", {
         name: "Next slide",
-      }),
-    ).toBeVisible();
-    await expect(
-      page.locator('[data-slot="fit"]').getByRole("button", {
-        name: "Fit slides to width",
       }),
     ).toBeVisible();
     const present = page

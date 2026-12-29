@@ -48,6 +48,10 @@ body {
   min-width: 0;
 }
 
+.ui-panel-shell-header .ui-overflow-compacted .graph-find-input {
+  width: 120px;
+}
+
 .graph-find-count {
   min-width: 0;
   font-size: var(--font-size-xs);

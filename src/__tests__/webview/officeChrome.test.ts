@@ -41,9 +41,14 @@ describe("officeChrome structure", () => {
     expect(chrome.el.querySelector(".ui-panel-shell-name")?.textContent).toBe(
       "Report",
     );
-    expect(chrome.el.querySelector(".ui-panel-shell-file")?.textContent).toBe(
-      "report.docx",
-    );
+    // The humanised title is derived from the file name, so the duplicate
+    // file name is dropped (ADR 0042 title contract); the panel title carries it.
+    expect(
+      chrome.el.querySelector<HTMLElement>(".ui-panel-shell-file")?.hidden,
+    ).toBe(true);
+    expect(
+      chrome.el.querySelector<HTMLElement>(".ui-panel-shell-name")?.title,
+    ).toBe("Report");
     expect(chrome.presentButton.hidden).toBe(true);
     const primary = chrome.el.querySelector('[data-slot="primary"]')!;
     expect(primary.contains(chrome.navPrev)).toBe(true);
@@ -56,8 +61,11 @@ describe("officeChrome structure", () => {
     expect(zoom.contains(chrome.zoomReadout)).toBe(true);
     expect(zoom.contains(chrome.zoomInButton)).toBe(true);
     expect(
-      chrome.el.querySelector('[data-slot="fit"]')!.contains(chrome.fitButton),
+      chrome.el.querySelector<HTMLElement>('[data-slot="fit"]')?.hidden,
     ).toBe(true);
+    expect(
+      chrome.el.querySelector('[data-slot="fit"]')?.childElementCount,
+    ).toBe(0);
     expect(
       chrome.el
         .querySelector('[data-slot="export"]')!
@@ -83,9 +91,6 @@ describe("officeChrome structure", () => {
       "Platform Strategy Review",
     );
     expect(chrome.pageInput.getAttribute("aria-label")).toBe("Slide number");
-    expect(chrome.fitButton.getAttribute("aria-label")).toBe(
-      "Fit slides to width",
-    );
     expect(
       chrome.el.querySelector(".flow-statusbar")?.textContent,
     ).not.toContain("16:9 A Continuous scroll");

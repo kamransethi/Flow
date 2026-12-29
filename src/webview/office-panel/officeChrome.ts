@@ -51,7 +51,6 @@ export interface OfficeChrome {
   zoomOutButton: HTMLButtonElement;
   zoomReadout: HTMLButtonElement;
   zoomInButton: HTMLButtonElement;
-  fitButton: HTMLButtonElement;
   presentButton: HTMLButtonElement;
   statusFind: HTMLElement;
   setDocument(fileType: OfficeFileType, fileName: string): void;
@@ -140,12 +139,6 @@ export function buildOfficeChrome(
     size: "sm",
     disabled: true,
   });
-  const fitButton = createIconButton({
-    icon: "fit",
-    label: "Fit to width",
-    size: "sm",
-    disabled: true,
-  });
   const presentButton = createButton({
     label: "Present",
     iconStart: "play",
@@ -155,6 +148,7 @@ export function buildOfficeChrome(
     extraClass: "office-present-btn",
     disabled: true,
   });
+  presentButton.setAttribute("aria-label", "Present");
   presentButton.hidden = true;
 
   const statusPageIcon = el("span", "office-sb-icon");
@@ -171,10 +165,109 @@ export function buildOfficeChrome(
   const shell = createPanelShell({
     title: "Document",
     mark: "file-doc",
-    primary: [navPrev, pageInput, pageCount, navNext, findButton],
-    zoom: [zoomOutButton, zoomReadout, zoomInButton],
-    fit: fitButton,
-    export: presentButton,
+    items: [
+      {
+        id: "page.prev",
+        slot: "primary",
+        node: navPrev,
+        tier: "essential",
+        unit: "page",
+        menuGroup: "Page",
+        label: "Previous page",
+        icon: "chevron-left",
+        rank: 50,
+      },
+      {
+        id: "page.input",
+        slot: "primary",
+        node: pageInput,
+        tier: "essential",
+        unit: "page",
+        menuGroup: "Page",
+        label: () => pageInput.getAttribute("aria-label") ?? "Page number",
+        rank: 50,
+        onSelect: () => pageInput.focus(),
+      },
+      {
+        id: "page.count",
+        slot: "primary",
+        node: pageCount,
+        tier: "essential",
+        unit: "page",
+        menuGroup: "Page",
+        label: () => pageCount.textContent?.trim() || "Page count",
+        rank: 50,
+        hideInMenu: true,
+      },
+      {
+        id: "page.next",
+        slot: "primary",
+        node: navNext,
+        tier: "essential",
+        unit: "page",
+        menuGroup: "Page",
+        label: "Next page",
+        icon: "chevron-right",
+        rank: 50,
+      },
+      {
+        id: "find",
+        slot: "primary",
+        node: findButton,
+        tier: "standard",
+        menuGroup: "Find",
+        label: "Find in document",
+        icon: "search",
+        rank: 10,
+        checked: () => findButton.getAttribute("aria-pressed") === "true",
+      },
+      {
+        id: "zoom.out",
+        slot: "zoom",
+        node: zoomOutButton,
+        tier: "essential",
+        unit: "zoom",
+        menuGroup: "Zoom",
+        label: ZOOM_LABELS.zoomOut,
+        icon: "zoom-out",
+        rank: 20,
+        compact: "hide",
+      },
+      {
+        id: "zoom.readout",
+        slot: "zoom",
+        node: zoomReadout,
+        tier: "essential",
+        unit: "zoom",
+        menuGroup: "Zoom",
+        label: "Zoom presets",
+        rank: 20,
+        compact: "min",
+      },
+      {
+        id: "zoom.in",
+        slot: "zoom",
+        node: zoomInButton,
+        tier: "essential",
+        unit: "zoom",
+        menuGroup: "Zoom",
+        label: ZOOM_LABELS.zoomIn,
+        icon: "zoom-in",
+        rank: 20,
+        compact: "hide",
+      },
+      {
+        id: "present",
+        slot: "export",
+        node: presentButton,
+        tier: "commit",
+        menuGroup: "Present",
+        label: "Present",
+        icon: "play",
+        dropLabel: true,
+        labelRank: 100,
+      },
+    ],
     statusStart: [statusPage, statusZoom, statusFind],
     body: workspace,
   });
@@ -194,10 +287,6 @@ export function buildOfficeChrome(
       `${noun[0].toUpperCase()}${noun.slice(1)} number`,
     );
     pageInput.title = `${noun[0].toUpperCase()}${noun.slice(1)} number`;
-    const fitLabel =
-      fileType === "pptx" ? "Fit slides to width" : "Fit to width";
-    fitButton.setAttribute("aria-label", fitLabel);
-    fitButton.title = fitLabel;
   };
 
   const chrome: OfficeChrome = {
@@ -219,7 +308,6 @@ export function buildOfficeChrome(
     zoomOutButton,
     zoomReadout,
     zoomInButton,
-    fitButton,
     presentButton,
     statusFind,
     setDocument(fileType, fileName) {
@@ -233,6 +321,7 @@ export function buildOfficeChrome(
       presentButton.hidden = !isPptx;
       setNavLabels(fileType);
       chrome.setControlsEnabled(controlsLoaded);
+      shell.refreshOverflow();
     },
     setNavLabels,
     setPageStatus(noun, current, total) {
@@ -254,7 +343,6 @@ export function buildOfficeChrome(
       zoomOutButton.disabled = !enabled;
       zoomInButton.disabled = !enabled;
       zoomReadout.disabled = !enabled;
-      fitButton.disabled = !enabled;
       findButton.disabled = !enabled;
       presentButton.disabled = !enabled || currentFileType !== "pptx";
       if (!enabled) {

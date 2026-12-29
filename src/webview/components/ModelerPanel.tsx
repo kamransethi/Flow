@@ -13,7 +13,7 @@ import {
 } from "react";
 import { MessageType } from "../../shared/messageTypes";
 import type { DiagramFormatId } from "../../shared/diagramRegistry.generated";
-import { PanelShell } from "./PanelShell";
+import { PanelShell, type PanelShellItem } from "./PanelShell";
 import { Button } from "./Button";
 import { InlineError } from "./InlineError";
 import { PanelStatus } from "./PanelStatus";
@@ -64,9 +64,7 @@ interface PanelError {
 }
 
 export interface ModelerHeader {
-  primary?: ReactNode;
-  zoom?: ReactNode;
-  fit?: ReactNode;
+  items?: readonly PanelShellItem[];
 }
 
 export interface ModelerToolbarContext<TModeler extends ModelerLike, TState> {
@@ -306,27 +304,45 @@ export function ModelerPanel<
         title={title}
         fileName={fileName}
         mark={mark}
-        primary={headerParts?.primary}
-        zoom={headerParts?.zoom}
-        fit={headerParts?.fit}
-        actions={
-          mode === "block" ? (
-            <>
-              <Button variant="ghost" onClick={handleCancel}>
-                Cancel
-              </Button>
-              <Button
-                variant="primary"
-                onClick={() => void handleApply()}
-                loading={applying}
-                disabled={loading || !modeler}
-                disabledReason={MODELER_LOADING_REASON}
-              >
-                Apply to note
-              </Button>
-            </>
-          ) : null
-        }
+        items={[
+          ...(headerParts?.items ?? []),
+          ...(mode === "block"
+            ? [
+                {
+                  id: "note.cancel",
+                  slot: "actions" as const,
+                  tier: "standard" as const,
+                  rank: 100,
+                  menuGroup: "Note",
+                  label: "Cancel",
+                  content: (
+                    <Button variant="ghost" onClick={handleCancel}>
+                      Cancel
+                    </Button>
+                  ),
+                },
+                {
+                  id: "note.apply",
+                  slot: "actions" as const,
+                  tier: "commit" as const,
+                  menuGroup: "Note",
+                  label: "Apply to note",
+                  icon: "check",
+                  content: (
+                    <Button
+                      variant="primary"
+                      onClick={() => void handleApply()}
+                      loading={applying}
+                      disabled={loading || !modeler}
+                      disabledReason={MODELER_LOADING_REASON}
+                    >
+                      Apply to note
+                    </Button>
+                  ),
+                },
+              ]
+            : []),
+        ]}
         status={
           loading ? (
             <PanelStatus state="loading" title="Loading diagram…" />

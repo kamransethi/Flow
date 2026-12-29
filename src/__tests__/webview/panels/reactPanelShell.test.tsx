@@ -160,7 +160,9 @@ describe("BpmnApp", () => {
     );
     expect(actionLabels()).toEqual(["Cancel", "Apply to note"]);
     expect(
-      host.querySelector('[data-slot="actions"] button:last-child')?.className,
+      host.querySelector(
+        '[data-slot="actions"] .ui-overflow-item:last-child button',
+      )?.className,
     ).toContain("ui-button-primary");
     expect(host.querySelector(".bpmn-panel-btn")).toBeNull();
   });

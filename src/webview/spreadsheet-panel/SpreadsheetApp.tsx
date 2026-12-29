@@ -224,6 +224,7 @@ export function SpreadsheetApp({
         title="Spreadsheet"
         fileName={fileName}
         mark="file-xls"
+        items={[]}
         status={
           <InlineError
             message="This spreadsheet could not be opened"
@@ -246,43 +247,72 @@ export function SpreadsheetApp({
         title={panelTitle}
         fileName={fileName}
         mark="file-xls"
-        help={
-          <IconButton
-            icon="question"
-            label="Formula reference"
-            onClick={() => setShowHelp(true)}
-          />
-        }
-        actions={
-          <>
-            {!standalone && (
+        items={[
+          {
+            id: "help",
+            slot: "help",
+            tier: "standard",
+            rank: 10,
+            menuGroup: "Help",
+            label: "Formula reference",
+            icon: "question",
+            content: (
+              <IconButton
+                icon="question"
+                label="Formula reference"
+                onClick={() => setShowHelp(true)}
+              />
+            ),
+          },
+          ...(!standalone
+            ? [
+                {
+                  id: "note.cancel",
+                  slot: "actions" as const,
+                  tier: "standard" as const,
+                  rank: 100,
+                  menuGroup: "Note",
+                  label: "Cancel",
+                  content: (
+                    <Button
+                      variant="ghost"
+                      onClick={() => {
+                        vscode?.postMessage({
+                          type: MessageType.SPREADSHEET_PANEL_CANCEL,
+                        });
+                      }}
+                    >
+                      Cancel
+                    </Button>
+                  ),
+                },
+              ]
+            : []),
+          {
+            id: "note.save",
+            slot: "actions",
+            tier: "commit",
+            menuGroup: "Note",
+            label: standalone ? "Save" : "Apply to note",
+            icon: "check",
+            content: (
               <Button
-                variant="ghost"
-                onClick={() => {
-                  vscode?.postMessage({
-                    type: MessageType.SPREADSHEET_PANEL_CANCEL,
-                  });
-                }}
+                variant="primary"
+                onClick={doSave}
+                disabled={!model}
+                disabledReason={
+                  model
+                    ? undefined
+                    : error
+                      ? "The spreadsheet engine could not load"
+                      : "The spreadsheet engine is still loading"
+                }
               >
-                Cancel
+                {standalone ? "Save" : "Apply to note"}
               </Button>
-            )}
-            <Button
-              variant="primary"
-              onClick={doSave}
-              disabled={!model}
-              disabledReason={
-                model
-                  ? undefined
-                  : error
-                    ? "The spreadsheet engine could not load"
-                    : "The spreadsheet engine is still loading"
-              }
-            >
-              {standalone ? "Save" : "Apply to note"}
-            </Button>
-          </>
-        }
+            ),
+          },
+        ]}
         status={
           error ? (
             <InlineError

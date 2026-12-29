@@ -38,6 +38,10 @@
     width: 200px;
   }
 
+  .ui-panel-shell-header .ui-overflow-compacted .ho-filter {
+    width: 96px;
+  }
+
   .ho-count {
     color: var(--color-fg-muted);
     font-size: var(--font-size-sm);
@@ -252,10 +256,5 @@
       border-top: 1px solid var(--color-border);
     }
 
-    .ho-filter {
-      width: auto;
-      flex: 1 1 8ch;
-      min-width: 8ch;
-    }
   }
 }

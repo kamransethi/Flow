@@ -71,15 +71,16 @@ describe("PDF panel PanelShell", () => {
     document.body.innerHTML = "";
   });
 
-  it("renders exactly one PanelShell with the derived title and file name", () => {
+  it("renders exactly one PanelShell with the derived title and drops the restating file name", () => {
     const { root } = mount();
     expect(root.querySelectorAll(".ui-panel-shell")).toHaveLength(1);
     expect(root.querySelector(".ui-panel-shell-name")?.textContent).toBe(
       "Report",
     );
-    expect(root.querySelector(".ui-panel-shell-file")?.textContent).toBe(
-      "report.pdf",
-    );
+    expect(root.querySelector(".ui-panel-shell-file")?.textContent).toBe("");
+    expect(
+      root.querySelector<HTMLElement>(".ui-panel-shell-file")?.hidden,
+    ).toBe(true);
     expect(root.querySelector<HTMLElement>(".ui-panel-shell-tag")?.hidden).toBe(
       true,
     );
