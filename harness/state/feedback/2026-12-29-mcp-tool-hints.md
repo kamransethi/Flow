@@ -1,0 +1,1 @@
+| 2026-12-29 | specs/232-mcp-tool-hints | Integrating 33 later develop commits conflicted only in CHANGELOG.md and exposed an unrelated prettier error in harness/tests/designTokensLint.test.ts that the pre-commit hook rejected. | Run lint:all on develop before pushing; keep merge-resolution prettier fixes in the merge commit. |

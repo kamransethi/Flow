@@ -2,7 +2,7 @@
 
 **Spec**: [spec.md](spec.md)
 **Created**: 2026-12-28
-**Status**: Approved (overnight brief 2026-12-29) — T002-T007 implemented; T008 gate/review/finish pending.
+**Status**: Approved (overnight brief 2026-12-29) — T002-T008 implemented, reviewed, gated and finished; T009 post-release follow-up awaits separate approval.
 
 ## Approach
 

@@ -3,7 +3,7 @@
 **Spec**: `232-mcp-tool-hints`
 **Mockup**: `(manual)`
 **Created**: 2026-12-28
-**Status**: In progress — T002-T007 implemented; T008 gate/review/finish pending
+**Status**: In validation — T001-T008 complete (review, gate, finish); T009 post-release M8ven follow-up awaits separate approval after a release
 **Workflow**: spec-kit
 
 ## Sections

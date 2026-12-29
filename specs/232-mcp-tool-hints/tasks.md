@@ -1,7 +1,7 @@
 # Tasks: mcp-tool-hints
 
 **Input**: [spec.md](spec.md), [plan.md](plan.md)
-**Status**: In progress — T001-T007 done; T008 gate/review/finish and T009 post-release pending.
+**Status**: T001-T008 done; T009 post-release pending separate approval.
 
 ## Phase 1: Spec prep
 
@@ -15,7 +15,7 @@
 - [x] T005 Update `src/__tests__/shared/toolCatalog.test.ts` exact 19-tool mapping assertions and replace the read-only omission assertion; extend `src/__tests__/cli/mcp.test.ts` for 23-tool `tools/list` annotations plus four-write-tool parity test (FR-001, FR-002, FR-003, AC-001, AC-002, AC-003)
 - [x] T006 Correct stale parity/annotation claims in `src/features/llm/languageModelTools.ts`, `src/__tests__/extension/languageModelTools.test.ts`, `src/__tests__/shared/toolCatalog.test.ts` header and `docs/adr/0016-host-agent-mcp-and-ai.md`; record D2/D3 rationale in catalog comment (FR-005, AC-007)
 - [x] T007 Capture manual stdio `initialize` + `tools/list` evidence under `specs/232-mcp-tool-hints/` showing all 23 tools with four annotations; update `CHANGELOG.md` Unreleased (no publish) (FR-002, FR-006, AC-006, AC-009)
-- [ ] T008 Run focused Jest tests, `npm run lint:all`, bounded `flow-review` (no Critical/High), full `npm run gate`, and serial `npm run feature:finish` from a feature worktree; confirm no publish/GitHub App/badge (FR-006, AC-005, AC-009)
+- [x] T008 Run focused Jest tests, `npm run lint:all`, bounded `flow-review` (no Critical/High), full `npm run gate`, and serial `npm run feature:finish` from a feature worktree; confirm no publish/GitHub App/badge (FR-006, AC-005, AC-009)
 
 ## Phase 3: Post-release follow-up (separate approval)
 
