@@ -427,9 +427,9 @@ export async function createOpenflowCanvasFile(): Promise<void> {
     void showWarningWithActions("Open a folder to create a canvas");
     return;
   }
-  const picked = await promptOpenflowCanvasTarget(folder);
-  if (!picked) return;
   try {
+    const picked = await promptOpenflowCanvasTarget(folder);
+    if (!picked) return;
     await writeEmptyOpenflowCanvasFile(picked.target);
     await vscode.commands.executeCommand(
       "vscode.openWith",

@@ -3,7 +3,7 @@
 **Spec**: `249-ofk-canvas-guards-slash-inserts`
 **Mockup**: `(manual)`
 **Created**: 2026-12-29
-**Status**: Draft
+**Status**: Implemented (2026-12-29)
 **Workflow**: spec-kit
 
 ## Sections
@@ -91,7 +91,8 @@ The pinned OpenFlowKit canvas checkout is external and optional for dev builds. 
 - **D5 Search scoring**: keyword exact score (50) already surfaces the required keyword-only queries in the top 3; no scoring change needed. Test added for `canvas`, `openflowkit`, `ofk`, `d2`, `dot`, `graphviz`, `drawio`, `excalidraw`, `mermaid`.
 - **D6 Slash range contract**: every slash-chosen command uses the normal command range deletion (`startCommandChain(editor, args)`), so selecting it removes the typed slash trigger before inserting/asking the host. For `ofk.canvas` the `/canvas` text is removed before the host round-trip; cancel, collision (cancelled) and untitled paths reply nothing and insert nothing, leaving no `/canvas` text. `ofk.canvas` is not in `IGNORES_RANGE`. Tests cover confirm and cancel for `ofk.canvas`/`d2`/`dot`/`drawio` (`slashRangeContract.test.ts`, `diagramInsertCommands.test.ts`).
 - **D7 Untitled/non-file**: `documentPath` from the webview message is authoritative for the note location; host warns `Save this note before creating an OpenFlowKit canvas.` and inserts/creates nothing when it is empty/non-absolute or the open document is not a file.
-- **D8 249 numbering**: spec renumbered from the scaffolded 248 to 249 because the unmerged flow-doctor lane owns 248.
+- **D8 249 numbering**: spec renumbered from the scaffolded 248 to 249 because the unmerged flow-doctor lane owns 248. Pepper follow-up confirmed no toolbar branch/spec 249 exists on origin or locally (`evidence/branch-number-check.md`); comments lane has 250; this lane keeps 249.
+- **D9 Review fixes**: `flow-review` round 1 (`review.md`) High/Medium fixed in `abafcfa` (parentheses names rejected + round-trip test, `.vscodeignore` tmp exclusion ordering, handler enforces `documentPath` matches the open note, Windows-safe fetch + `node_modules/vite` check, strict stat error handling + palette catch); re-review confirmed all High/Medium resolved. Low follow-ups fixed: palette prompt inside try, Windows reserved device names rejected, release-wiring assertions strengthened, `review.md` retained. Residuals recorded in `review.md`: collision stat→write TOCTOU window, `npm ci` in fetched tmp clone not executed (home checkout already installed), scope-1 direct-open activation observation (D2), drawio fence renderer gap (D3).
 
 ## Out of scope
 

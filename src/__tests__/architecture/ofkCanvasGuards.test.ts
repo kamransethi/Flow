@@ -534,20 +534,34 @@ describe("release wiring", () => {
   });
 
   it("every packaging/release entry point sets the require env for its build", () => {
-    for (const file of [
-      "package.js",
-      "package-release.js",
-      "release.mjs",
-      "run-release-gate.js",
-    ]) {
-      const src = fs.readFileSync(path.join(ops, file), "utf8");
-      expect({ file, hasEnv: src.includes("FLOW_REQUIRE_OFK_CANVAS") }).toEqual(
-        {
-          file,
-          hasEnv: true,
-        },
-      );
-    }
+    const read = (file: string) =>
+      fs.readFileSync(path.join(ops, file), "utf8");
+    const envLiteral = /FLOW_REQUIRE_OFK_CANVAS:\s*['"]1['"]/;
+    const pkgSource = read("package.js");
+    expect(pkgSource).toMatch(envLiteral);
+    expect(pkgSource).toMatch(
+      /execSync\('npm run build:release:no-test',\s*\{[^}]*env:\s*releaseEnv/,
+    );
+    const prebuiltSource = read("package-release.js");
+    expect(prebuiltSource).toMatch(envLiteral);
+    expect(prebuiltSource).toMatch(
+      /execSync\("npm run build:release:no-test",\s*\{[^}]*env:\s*releaseEnv/,
+    );
+    expect(prebuiltSource).toMatch(
+      /execSync\("npm run verify-build:release",\s*\{[^}]*env:\s*releaseEnv/,
+    );
+    const releaseSource = read("release.mjs");
+    expect(releaseSource).toMatch(/FLOW_REQUIRE_OFK_CANVAS:\s*'1'/);
+    expect(releaseSource).toMatch(
+      /run\('npm run gate:release',\s*\{[^}]*env:\s*releaseEnv/,
+    );
+    expect(releaseSource).toMatch(
+      /run\('npm run build:release',\s*\{[^}]*env:\s*releaseEnv/,
+    );
+    const gateSource = read("run-release-gate.js");
+    expect(gateSource).toMatch(
+      /spawnSync\([\s\S]*?env:\s*\{\s*\.\.\.process\.env,\s*FLOW_REQUIRE_OFK_CANVAS:\s*"1"\s*\}/,
+    );
   });
 
   it("canvas tests fail in require mode instead of skipping", () => {
