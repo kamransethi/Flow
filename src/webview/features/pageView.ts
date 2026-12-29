@@ -80,7 +80,23 @@ registerEditorFeature("pageView", {
     presentationActive = false;
     appliedActive = false;
     applyPageViewState();
+    // Persisted-history restore (retain-off reopen) replaces the whole
+    // EditorState, resetting this plugin to inactive while the feature
+    // still believes it applied. Reassert on the next transaction so
+    // page labels/decorations (and the layout scroll restore measured)
+    // come back instead of silently vanishing.
+    const reassert = () => {
+      const pluginState = pageViewPluginKey.getState(editor.state) as
+        { active?: boolean } | undefined;
+      const shouldBeActive = pageViewEnabled && !presentationActive;
+      if (shouldBeActive && !pluginState?.active) {
+        appliedActive = false;
+        applyPageViewState();
+      }
+    };
+    editor.on("transaction", reassert);
     return () => {
+      editor.off("transaction", reassert);
       pageViewEnabled = true;
       appliedActive = false;
       document.body.classList.remove("page-view-active");

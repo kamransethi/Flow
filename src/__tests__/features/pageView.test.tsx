@@ -7,6 +7,7 @@ import {
   PageViewExtension,
   computePageViewLayout,
 } from "../../webview/features/pageView";
+import { pageViewPluginKey } from "../../webview/core/pageViewPlugin";
 import { featureRegistry } from "../../webview/core/featureRegistry";
 import {
   emitExtensionEvent,
@@ -177,6 +178,18 @@ describe("page view feature", () => {
     emitExtensionEvent("frontmatterChanged", { yaml: null });
     expect(document.body.classList.contains("page-view-active")).toBe(true);
     expect(labels()).toEqual(["Page 1", "Page 2", "Page 3"]);
+  });
+
+  it("reasserts decorations after the plugin state is reset (history restore)", () => {
+    initEditor("<p>one</p><hr><p>two</p>");
+    expect(labels()).toEqual(["Page 1", "Page 2"]);
+    // Simulate EditorState replacement resetting the plugin to inactive:
+    // the transaction listener reasserts page view immediately.
+    editor.view.dispatch(
+      editor.state.tr.setMeta(pageViewPluginKey, { active: false }),
+    );
+    expect(labels()).toEqual(["Page 1", "Page 2"]);
+    expect(document.body.classList.contains("page-view-active")).toBe(true);
   });
 
   it("auto-paginates a long divider-free document in the editor", () => {
