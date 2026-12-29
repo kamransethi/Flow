@@ -35,4 +35,21 @@ ffmpeg command: palettegen `max_colors=32:stats_mode=diff`, paletteuse `dither=b
 
 ## Gate, finish and deploy evidence
 
-Pending.
+- Gate tier: **full** (`docs/site/**`, `media/readme/graph.gif`, `specs/**`); queue acquired after 0.0 s on final HEAD `32adf91`: `build:debug` 70.4 s, `lint:all` 60.7 s, `test` 175.7 s, `test:playwright:smoke` 198.8 s, `test:e2e:smoke` 308.8 s — all passed, HEAD stamped. Earlier gate runs failed on unrelated `featureTour.test.ts` timing flake under load (5/5 passed in isolation; no source touched); the third run passed all levels.
+- Finish: `npm run feature:finish -- --spec specs/241-docs-phase0-leaks` reused the gate stamp, merged `docs-phase0-leaks` into `develop` fast-forward and recorded the cost row in `specs/241-docs-phase0-leaks/cost.md`; the HTTPS push hit a `401` credential error, so recovery used `git push git@github.com:kamransethi/Flow.git develop:develop` after verifying SSH auth. `develop` is 0 ahead / 0 behind `origin/develop` at `5c697c8`; local branches `listing-fix-227` and `lockfile-ci-fix` were preserved.
+- Docs deploy: `gh workflow run release-docs.yml --ref develop` → run `52450647608` (`https://github.com/kamransethi/Flow/actions/runs/52450647608`), conclusion `success`, head `5c697c8b8177233869fa0b47d4b113344f5938d8`, job 1m22s; `gh-pages` updated to `17cc041` and GitHub Pages build reached `built` at `2026-12-29T04:43:43Z`.
+
+## Live verification (post-deploy)
+
+| Check | Result |
+| --- | --- |
+| `https://kamransethi.github.io/Flow/docs/guides/obsidian-alternative-vs-code` | 200; title `Obsidian Alternative in VS Code: Flow vs Obsidian (Honest Comparison) \| Flow`; H1 `Obsidian Alternative in VS Code: Flow vs Obsidian`; 1 GSC meta, 1 GoatCounter count script, 4 install-click attributes |
+| `https://kamransethi.github.io/Flow/docs/start/get-started` | 200; title and H1 `Install Flow Studio: Visual Markdown Editor for VS Code`; 1 GSC meta, 1 GoatCounter count script |
+| `https://kamransethi.github.io/Flow/sitemap.xml` | 200; 18 `<loc>` URLs including the guide URL |
+| `https://kamransethi.github.io/Flow/` | 200; 1 GSC meta, 1 GoatCounter count script, 5 install-click attributes |
+| `https://kamransethi.github.io/Flow/docs/knowledge/knowledge-and-views` | 200; links to the guide (sidebar + body) |
+| `https://raw.githubusercontent.com/kamransethi/Flow/develop/media/readme/graph.gif` | 200; 1,358,020 bytes (matches compressed file) |
+| Marketplace listing HTML | 200; still contains `<img src="...raw.githubusercontent.com/kamransethi/Flow/develop/media/readme/graph.gif">` (1 ref, 1 img tag) |
+| Open VSX readme | 200; still references the same `develop` raw `graph.gif` URL; version `2026.12.2701`, display name `Flow Studio - Visual Markdown, Diagrams and Knowledge Management` |
+
+Residuals: no extension publish, version bump or GitHub Release; Marketplace/Open VSX listings still show the `2026.12.2701` listing copy (README image heals from `develop` without republishing); the guide date-stamp is set for a future monthly recheck; owner-side Search Console/GoatCounter actions unchanged. `CREDENTIALS.env` was never read; model/spending unchanged.
