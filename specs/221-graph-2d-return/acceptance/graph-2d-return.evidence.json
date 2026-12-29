@@ -1,0 +1,41 @@
+{
+  "version": 2,
+  "checklist": "specs/221-graph-2d-return/acceptance/graph-2d-return.md",
+  "spec": "specs/221-graph-2d-return/spec.md",
+  "verifiedAt": "2026-12-29T04:38:59.833Z",
+  "items": {
+    "2d-variant-a — Constellation Bloom": {
+      "check": "FLOW_PW_PORT=4399 npx playwright test src/__tests__/playwright/graph-bloom.spec.ts",
+      "screenshot": "specs/221-graph-2d-return/acceptance/graph-2d-return/overview.png",
+      "sha256": "081101ff7889c97641a9f22bfe1ab8aa82665246e6fe40fb3d5baa7865096ad9",
+      "change": "Replace the 2D Three.js renderer with the lazy direct-`d3-force` Canvas2D Constellation Bloom engine: folder hubs on a ring around the golden tag hub, bloom entrance with halo and `Replay entrance`, persisted Reduced motion, Foam hover/focus arcs and particles, alive spring drag, 64-label large-vault layer, palette-mapped colours, and preserved search/toolbar/export/detail card/Folders depth/3D behaviour.",
+      "surface": "src/webview/graph-panel/foam/lib/graph-2d-canvas-engine.ts`, `src/webview/graph-panel/foam/lib/graph-2d-bloom.ts`, `src/webview/graph-panel/foam/lib/graph-2d-entrance.ts`, `src/webview/graph-panel/foam/lib/graph-2d-live-drag.ts`, `src/webview/graph-panel/foam/lib/graph-2d-render.ts`, `src/webview/graph-panel/foam/lib/graph-2d-labels.ts`, `src/webview/graph-panel/foam/components/graph-canvas.ts`, `src/webview/graph-panel/foam/foam-graph.ts`, `src/webview/graph-panel/graphWebview.ts`, `src/webview/graph-panel/graphToolbar.ts`, `src/webview/graph-panel/graphSettings.ts`, `src/webview/graph-panel/graphSettingsSheet.ts`, `src/webview/graph-panel/graphEngineLoader.ts`, `src/features/flow/graphPanel.ts`, `src/shared/payloads/graphPayloads.ts",
+      "surfaceHashes": {
+        "src/webview/graph-panel/foam/lib/graph-2d-canvas-engine.ts": "ebf2b79fadbce8aa8001064ad8e6fc78541a1337a70e4d7df121988e28c46e0e",
+        "src/webview/graph-panel/foam/lib/graph-2d-bloom.ts": "61138fb74364ef4f68baf6927e5374e58560d82cf2d6262a640d631754ad4ea0",
+        "src/webview/graph-panel/foam/lib/graph-2d-entrance.ts": "03e734d7a0755f710f696e5d420dd1f7e43a7d3327c0294232476e2dc253ecc5",
+        "src/webview/graph-panel/foam/lib/graph-2d-live-drag.ts": "32a033cfdaad606025050540ba866a5fe110fc717059d3c7a8f9135052ed14da",
+        "src/webview/graph-panel/foam/lib/graph-2d-render.ts": "ce2858b7b00e4857e14faf1b5579866e02286c6f1ec122a2c892f1d6e33ed506",
+        "src/webview/graph-panel/foam/lib/graph-2d-labels.ts": "35503a1c9cec8132e5c1756288c568f4c255b36362a1a82d6ac3a25f9c12f499",
+        "src/webview/graph-panel/foam/components/graph-canvas.ts": "90a04a51f205b093f32e357aba829231b8b0b339d147de340699fa519bc7d29e",
+        "src/webview/graph-panel/foam/foam-graph.ts": "bad632368ac4c21b953b9ea7b0ecbc5ca9e64f0be60edeb61116e05be4722c6f",
+        "src/webview/graph-panel/graphWebview.ts": "23539d89de831eb779451f44cf84facaf9f5ccc83a640edbc5d7aaac1354a38f",
+        "src/webview/graph-panel/graphToolbar.ts": "cd1d08bfe1dcfb4ed791131122935a3ed8ffdd5a865794f7f8b151a7d6cc2969",
+        "src/webview/graph-panel/graphSettings.ts": "c454b2aa9f5571665bc10f83fc56e38ceb2fef9eb109fed14d957409ff01a216",
+        "src/webview/graph-panel/graphSettingsSheet.ts": "11048eff1a10f8b6b8ee8dde41b1cc0464e0864d208ee08fa5e54011e0429194",
+        "src/webview/graph-panel/graphEngineLoader.ts": "686944d1b857dc0d07b9663d83f4eb12e9a3b01de65a984a2517fbfe3856bc15",
+        "src/features/flow/graphPanel.ts": "66036364849899d91a5268fd4a4826d8bf032ba30f81eb21d7fc2f460b5e5b0a",
+        "src/shared/payloads/graphPayloads.ts": "2506984a130fc9057b275c51257432061b2846726f46569fa8001a874d125bdd"
+      },
+      "required": [
+        "**1. Constellation Bloom overview on a neutral sample vault** — Production Canvas2D renders the neutral 64-note / 7-tag / 4-missing fixture (75 nodes, 218 links) in the Flow dark shell (header search, counts, Export/Settings, legend, bottom toolbar, detail card). Folder constellations sit on a ring around the central golden tag hub with legend-matched palette colours, gold tags, dashed coral `(missing)` notes and readable labels; no prototype dev strip, Folders/3D toasts or sample-vault creator are shipped.",
+        "**2. Bloom entrance, halo, fades and Replay entrance** — On first 2D open the camera starts zoomed on the busiest folder (~255%) while notes collapse on their folder hubs and tags sit near the origin; halo rings expand, clusters ease out with stagger, the camera pulls back to fit and labels/links fade in. `Replay entrance` repeats from current home targets; `bloom-entrance.png` captures the entrance mid-bloom.",
+        "**3. Reduced motion and persisted settings** — Graph settings has a persisted **Reduced motion** checkbox ORed with the OS media query; it snaps entrance/camera, disables particles and settles drag. Existing **Link spark flow** maps to `linkFlow`; settings save through the host; Flow theme refresh repaints canvas and legend.",
+        "**4. Hover and selection focus** — Hover lights the hovered node and neighbours, dims unrelated nodes, draws curved blue outbound / amber backlink arcs with travelling particles and a pointer-following tooltip, and clears on leave. Click or search selection opens the detail card and focus chip, frames the neighbourhood, dims others and keeps arcs/particles; detail-card link rows refocus; background click, Esc, Reset and F clear focus and fit; Ctrl/Cmd+F keeps search keyboard navigation. `focus.png` captures the focused note, arcs, chip and card.",
+        "**5. Alive spring drag and large vault** — Dragging moves the node under the pointer while linked neighbours follow damped home/link springs; on release the dropped node keeps its new home, neighbours return home, fit bounds update, drag never focuses, and the spring layer settles and idles. A neutral 1k+ fixture settles, idles its RAF and caps non-focused labels at 64.",
+        "**6. Lazy engine, Folders depth, 3D and export** — First 2D/Folders mount injects one build-versioned nonce-bearing `graph-engine.js`, caches the load across 2D/3D switches and shows Retry on failure. Folders keeps depth rings through the engine, 3D renderer/files stay untouched, zoom/Fit/Reset/Export PNG work, `force-graph` is absent and `package.json`/`package-lock.json` are unchanged."
+      ],
+      "exitCode": 0
+    }
+  }
+}

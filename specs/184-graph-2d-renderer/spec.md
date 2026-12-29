@@ -3,7 +3,7 @@
 **Mockup**: `(not retained)`
 **Spec**: `184-graph-2d-renderer`
 **Created**: 2026-12-20
-**Status**: Implemented (2026-12-20)
+**Status**: Superseded — replaced by specs/221-graph-2d-return/spec.md (Canvas2D Constellation Bloom engine)
 **Workflow**: mockup-frames
 
 ## Sections

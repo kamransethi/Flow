@@ -60,15 +60,14 @@ Implement in six independently testable slices after plan approval:
 
 ## Bundle-size delta
 
-- **Measured baseline (2026-12-28, release build on this branch)**: `dist/graph.js` 975,774 B; budget 1,069,056 B (93,282 B headroom).
-- **Planned split**: `graph.js` loses the 2D Three.js scene/shader/renderer modules and d3-force (which then live only in the lazy chunk); Three.js itself stays because 3D ships unchanged. Estimated `graph.js` 915–930 KB (**about −45 to −60 KB**).
-- **New lazy `graph-engine.js`**: estimated 50–75 KB minified (prototype engine + variant A app code is ~33 KB minified; d3-force is ~16 KB minified; production adds palette/state/accessibility/export/drag wrappers, removing prototype-only shell). Budget set from the measured release size with the standard +10% KiB rounding, expected in the ~64–96 KB range.
-- **Net when the 2D canvas opens**: roughly **+5 to +20 KB total** versus today, paid on demand; a 3D-only/shell open is roughly 45–60 KB lighter. No `force-graph` bundle. Exact release byte sizes are recorded before the gate; if the measured chunk exceeds the planned budget it is trimmed or the budget is raised deliberately with the measurement.
+- **Measured baseline (2026-12-28, release build on this branch)**: `dist/graph.js` 975,774 B; budget 1,069,056 B (93,282 B headroom); `dist/graph.css` 213,026 B.
+- **Final measured split (2026-12-28 release build after review fixes)**: `graph.js` **915,192 B** (−60,582 B versus baseline; budget 1,007,616 B), lazy `graph-engine.js` **81,473 B** (budget 90,112 B), `graph.css` **211,804 B** (budget 233,472 B). `graph.js` lost the 2D Three.js scene/shader/renderer modules and d3-force; Three.js itself stays because 3D ships unchanged.
+- **Net when the 2D canvas opens**: about +20 KB total versus the old single bundle (915,192 + 81,473 = 996,665 B), paid on demand; a 3D-only/shell open is about 61 KB lighter. No `force-graph` bundle; `package.json` and `package-lock.json` unchanged (d3-force already present).
 
 ## Test and acceptance plan
 
 - **Jest (pure + host)**: bloom layout/hub ordering/entrance plan/determinism, palette/legend agreement and token resolution, label priority/collision boxes/constant screen space, spring drag homes/return/fit, settings normalization (`reducedMotion`, `linkFlow`), loader cache/nonce behavior, host HTML init URI, bundle budget/verify-build presence, and shell/FoamGraph contract regressions.
-- **Playwright (browser harness)**: Bloom entrance (collapsed busiest-folder start, bloom + camera fit, halo, labels/links fade), Replay entrance, reduced motion snapping/no particles, hover focus + blue/amber arcs + particles + pointer-following tooltip + leave clear, click/search focus card + chip + neighbourhood framing + background/Esc/Reset/F clear, spring drag neighbours-home-fit, zoom/Fit/Reset/Export PNG, settings toggles, Folders depth view and 3D unchanged, theme refresh, lazy engine request timing/error, and a 1k-node neutral fixture for label cap/frame/culling. Update affected visual baselines; keep sample fixtures neutral (no employer/payment names).
+- **Playwright (browser harness)**: Bloom entrance (collapsed busiest-folder start, bloom + camera fit, halo, labels/links fade), Replay entrance, reduced motion snapping/no particles, hover focus + blue/amber arcs + particles + pointer-following tooltip + leave clear, click/search focus card + chip + neighbourhood framing + background/Esc/Reset/F clear, spring drag neighbours-home-fit, zoom/Fit/Reset/Export PNG, settings toggles, Folders depth view and 3D unchanged, theme refresh, lazy engine request timing/error, and a 1k-node neutral fixture for label cap/frame/culling. Update affected visual baselines; keep sample fixtures neutral (no billing or workplace-specific examples).
 - **E2E**: update `17-knowledge-graph.spec.ts` to prove the panel loads the lazy engine under real webview CSP and that panel interactions still work.
 - **Acceptance**: capture fresh screenshots under `specs/221-graph-2d-return/acceptance/graph-2d-return/` for the `2d-variant-a — Constellation Bloom` row, name the concrete production surface, check every required item for that row, update the linked spec out of Draft, then run `npm run acceptance:verify -- specs/221-graph-2d-return/acceptance/graph-2d-return.md`. Rows B/C stay prototype-only and are not marked complete. <!-- lint-docs-ignore -->
 - **Review and gate**: run focused tests, mandatory `flow-review` (touches shared payload type/build scripts/trust-boundary asset loading), then `npm run gate` (includes `test:visual` for webview changes). Measure release bundle sizes and update budgets in the same change.
@@ -89,7 +88,7 @@ Implement in six independently testable slices after plan approval:
 - `force-graph` (wrapper or dependency) anywhere in the package/lockfile.
 - 3D renderer changes, Folders feature/controls changes, new host messages/commands/settings registry/export pipeline/sample-vault generation.
 - Publishing, releasing, updating marketplace/docs/website/release tags, or pushing/merging from this MacBook lane; SHITBOX/coordinator owns execution/finish.
-- Reading or committing `CREDENTIALS.env`; any employer/payment names in mockups, fixtures, docs or screenshots.
+- Reading or committing `CREDENTIALS.env`; any billing or workplace-specific examples in mockups, fixtures, docs or screenshots.
 - Prototype-only dev strip, comparison chooser changes, or the prototype's synthetic sample vault (production uses the real vault data).
 
 **Execution lane**: worktree `spec-221-graph-2d-return` is local only. Do not run `npm run feature:finish`, merge into `develop`, or push from this lane; stop for coordinator/SHITBOX queue handoff.

@@ -3,7 +3,7 @@
 **Mockup**: `specs/221-graph-2d-return/graph-2d-return.html`
 **Spec**: `221-graph-2d-return`
 **Created**: 2026-12-26
-**Status**: Approved — Variant A Constellation Bloom, plan G1–G4 approved by Kamran 2026-12-28 22:15 EST; APPSERV implementation lane
+**Status**: In validation — Variant A Constellation Bloom approved by Kamran 2026-12-28 22:15 EST (plan G1–G4); APPSERV implementation complete, pending coordinator gate
 **Workflow**: mockup-frames
 
 ## Sections
@@ -36,8 +36,13 @@ hovering lights a node's neighbourhood (dims the rest, highlights incident
 links and flows sparks along them), and dragging a node pulls linked
 neighbours along springs before they settle home. Foam feature learnings for
 Flow are recorded in `specs/221-graph-2d-return/research.md`.
-Nothing here is implemented in the extension yet; the spec stays Draft until a
-variant is chosen and the acceptance rows are worked.
+
+**Owner decision (2026-12-28 22:15 EST):** Variant A — Constellation Bloom is
+the chosen direction, built directly on `d3-force` 3.0.0 with a Canvas2D
+engine and no `force-graph` wrapper (plan gates G1–G4 approved). Variants B
+(Folder Orbits) and C (Reading Atlas) are out of scope and remain reference
+prototypes only. The implementation now ships production 2D/Folders through
+the lazy `graph-engine` bundle (ADR 0041); see `plan.md` and `tasks.md`.
 
 `flow-repo-samples/` also carries the same A / B / C options rebuilt directly on
 `d3-force` 3.0.0 with a local canvas renderer instead of the `force-graph`
@@ -92,11 +97,13 @@ Concrete requirements for the prototype `specs/221-graph-2d-return/prototype-a-c
   flow`, `Reduced motion`), Export PNG and the Folders / 3D toggles showing a
   "stays as shipped" toast.
 
-Production mapping (not built yet): the chosen renderer would replace the 2D
-path that `src/webview/graph-panel/foam/components/graph-canvas.ts` mounts via
-`graph-2d-renderer.ts` and keep the existing `foam-graph.ts` prop/event
-contract, `src/webview/graph-panel/graphWebview.ts` shell and palette helpers
-in `src/webview/graph-panel/foam/lib/`.
+Production mapping (shipped): the chosen renderer replaces the 2D path that
+`src/webview/graph-panel/foam/components/graph-canvas.ts` mounts via
+`graph-2d-renderer.ts` with the lazy Canvas2D `graph-engine` bundle
+(`graph-2d-canvas-engine.ts`, `graph-2d-bloom.ts`, `graph-2d-live-drag.ts`,
+`graph-2d-render.ts`, `graph-2d-labels.ts`), keeping the existing
+`foam-graph.ts` prop/event contract, `src/webview/graph-panel/graphWebview.ts`
+shell and palette helpers in `src/webview/graph-panel/foam/lib/`.
 
 ### 2d-variant-b — Folder Orbits
 
@@ -142,8 +149,8 @@ Concrete requirements for the prototype `specs/221-graph-2d-return/prototype-b-f
   flow`, `Reduced motion`), Export PNG and the Folders / 3D toggles showing a
   "stays as shipped" toast.
 
-Production mapping (not built yet): same 2D view contract as variant A, with
-the folder-orbit target layout replacing the folder-cluster force.
+Production mapping: out of scope — owner chose variant A; variant B stays a
+reference prototype only, sharing the same 2D view contract as variant A.
 
 ### 2d-variant-c — Reading Atlas
 
@@ -189,24 +196,25 @@ Concrete requirements for the prototype `specs/221-graph-2d-return/prototype-c-r
   flow`, `Reduced motion`), Export PNG and the Folders / 3D toggles showing a
   "stays as shipped" toast.
 
-Production mapping (not built yet): same 2D view contract as variant A, with
-the open force layout and label-pill strategy replacing the cluster layout.
+Production mapping: out of scope — owner chose variant A; variant C stays a
+reference prototype only, sharing the same 2D view contract as variant A.
 
 ## Decisions
 
-- **Prototype library, not a dependency yet**: `force-graph@1.52.1` (UMD
-  bundle) is inlined in each standalone HTML so files open from disk offline.
-  It is not added to `package.json`; only the chosen variant would restore the
-  dependency (and its lockfile entry).
-- **d3-force versions (no wrapper)**: the `flow-repo-samples` A / B / C options
-  also exist on `d3-force` 3.0.0 directly
-  (`prototype-{a,b,c}-flow-repo-d3-force.html`). The `d3-force` UMD bundle is
-  inlined beside a local canvas engine that keeps the prototype contract the
-  app code uses (`G.d3Force`, `graphData`, `zoom`, `centerAt`,
+- **Variant A chosen, built on direct `d3-force`**: the owner approved pure
+  Constellation Bloom on 2026-12-28 with the `d3-force` 3.0.0 prototype
+  (`prototype-a-flow-repo-d3-force.html`) as reference. Production keeps
+  `d3-force` and its Canvas2D engine, adds no `force-graph` wrapper to
+  `package.json` or the lockfile, and implements no B or C code.
+- **Prototype library reference only**: `force-graph@1.52.1` (UMD bundle)
+  stays inlined in the standalone HTML prototypes so files open from disk
+  offline; it is never added to `package.json`.
+- **d3-force prototypes (no wrapper)**: `flow-repo-samples` A / B / C include
+  direct `d3-force` 3.0.0 variants beside a local canvas engine that keeps the
+  prototype contract (`G.d3Force`, `graphData`, `zoom`, `centerAt`,
   `graph2ScreenCoords`, hover/click/drag callbacks, curved links, particles,
-  node draw callback and frame hooks). Same Flow repo vault and titles, same
-  warmup ticks on load, same entrances, labels and spring drag; no
-  `force-graph` code remains in those files.
+  node draw callback and frame hooks). Variant A is the production reference;
+  B/C stay comparison prototypes.
 - **A — clustered constellation**: folder hubs on a ring driven by a custom
   cluster force, tags at the centre as the hub. The bloom starts on the folder
   hubs and the camera opens on the busiest folder hub (`k` 2.55) before easing
@@ -241,13 +249,15 @@ the open force layout and label-pill strategy replacing the cluster layout.
   `Replay entrance` and a `Reduced motion` setting that snaps to the end state
   and disables particles. Real user gestures cancel the camera tween.
 - **Renderer seam**: all prototypes draw constant-screen-size nodes on a
-  `force-graph` canvas with custom `nodeCanvasObject`, screen-space labels
-  drawn in `onRenderFramePost` with collision culling, and variant-specific
-  underlays. Selection, search, tooltip and card logic are shared.
-- **Static shell**: the header, legend, toolbar, detail card and dev strip
-  mirror the existing Knowledge Graph chrome. Prototype-only additions (the
-  bottom-left dev strip and the `Link spark flow` / `Reduced motion` popover)
-  are candidate controls, not production settings.
+  canvas with screen-space labels and collision culling; production ships the
+  Canvas2D engine on direct `d3-force` as a lazy `graph-engine` bundle behind
+  `graph-2d-renderer.ts` (ADR 0041).
+- **Static shell**: the prototypes' header, legend, toolbar, detail card and
+  dev strip mirror the existing Knowledge Graph chrome. Production keeps the
+  real Flow shell and controls: `Link animation` drives the link spark flow,
+  the persisted `Reduced motion` setting ORs with the OS preference, and
+  `Replay entrance` is 2D-only. Prototype-only dev strip, toasts and sample
+  vault are not shipped.
 
 ## Behaviour
 
@@ -271,33 +281,35 @@ the open force layout and label-pill strategy replacing the cluster layout.
 
 ## Design
 
-- The prototypes reuse the Flow dark Knowledge Graph framing: near-black
-  `#0a0c12` canvas, warm light text, gold accent, panel surfaces and the
-  shared header/search/legend/toolbar/detail-card shell. Production
-  implementation would map these onto the existing `--graph-*` and Flow
-  tokens in the Knowledge Graph webview rather than hard-coded palette values.
+- Production reuses the Flow dark Knowledge Graph shell and maps every
+  prototype colour onto the existing `--graph-*` tokens and palette helpers in
+  `src/webview/graph-panel/foam/lib/`; no prototype hex literals ship.
 - Node colours use the folder palette from the existing graph renderer (blue,
   violet, green, orange-amber, teal, pink, yellow, sky, neutral), gold for
   tags, coral dashed rings for missing notes, blue for outbound focus links
-  and amber for backlinks, matching `colors.ts` / `palette.ts`.
+  and amber for backlinks, matching `colors.ts` / `palette.ts` and the legend.
 - Constant screen-space nodes and labels keep text crisp at every zoom;
   labels are culled by priority (hover, selected, neighbours, tags, degree)
-  with collision boxes and clipped to the stage.
+  with collision boxes, a 64-label non-focus cap and clipped to the stage.
 - The chooser page remains a lightweight dark index; it does not carry the
-  graph shell.
+  graph shell, and prototype-only dev strip/toasts/sample vault stay there.
 
 ## Out of scope
 
-- Building any of the three variants into the extension, or restoring
-  `force-graph` in `package.json` / the lockfile, until the owner picks one.
+- Variants B (Folder Orbits) and C (Reading Atlas), any A+C/B hybrid, or their
+  orbit/atlas layouts, guide rings, folder pills or label-pill style: the
+  owner chose pure Variant A, and B/C stay reference prototypes only.
+- Restoring `force-graph` in `package.json` / the lockfile, or adding a new
+  graph dependency.
 - Rebuilding the synthetic-vault originals on `d3-force`; the d3-force
   versions use the Flow repo docs vault samples.
-- Changes to the 3D renderer, Folders view, host messages, commands, settings
-  registry, export pipeline or sample-vault generation.
-- Production-level large-vault performance tuning, keyboard arrow navigation
-  of graph nodes, wheel-zoom behavior parity details, or the full settings
-  sheet beyond the two prototype toggles.
-- Extracting a shared production renderer before a direction is chosen.
+- Changes to the 3D renderer/files, Folders depth-ring controls, host
+  messages/commands/settings registry/export pipeline or sample-vault
+  generation (beyond the additive `display.reducedMotion` payload setting).
+- Prototype-only chrome: bottom-left dev strip, Folders/3D "stays as shipped"
+  toasts, or the prototype's 64-note sample vault in production.
+- Publishing, releasing, merging or pushing from this implementation lane;
+  the coordinator/SHITBOX owns the gate and finish.
 
 ## Testing
 
@@ -317,21 +329,31 @@ the open force layout and label-pill strategy replacing the cluster layout.
 - Foam learnings and candidate Flow features are listed in
   `specs/221-graph-2d-return/research.md`; no production feature is committed
   until the owner chooses a direction.
-- Once a variant is implemented: Playwright webview/panel tests for the
-  Knowledge Graph (entrance/reduced-motion, focus framing, search, hover,
-  detail card, toolbar toggles, export, links/folders behaviour) on each
-  changed production surface.
+- Implemented verification: focused Jest covers the lazy loader/host URI,
+  Bloom layout/entrance determinism, palette/legend agreement, label priority
+  and collision, spring drag, settings normalization, dispose and bundle
+  presence. Playwright covers `graph-bloom.spec.ts` (entrance/Replay,
+  reduced motion, hover/focus/arcs/tooltip/detail card/clear paths, spring
+  drag, controls/export, lazy load, Folders depth, 1k+ vault label cap) plus
+  updated `graph-webview.spec.ts`, `graph-polish.spec.ts` and graph visual
+  baselines; `src/__tests__/e2e/17-knowledge-graph.spec.ts` exercises the real
+  webview CSP and panel search/focus wiring.
+- Release bundle evidence (2026-12-28): `dist/graph.js` 915,192 B versus the
+  975,774 B baseline (−60,582 B; budget 1,007,616 B), lazy
+  `dist/graph-engine.js` 81,473 B (budget 90,112 B) and `dist/graph.css`
+  211,804 B versus 213,026 B (budget 233,472 B). `force-graph` is absent from
+  `package.json`, `package-lock.json` and the bundles.
 - Fresh rendered screenshots under
   `specs/221-graph-2d-return/acceptance/graph-2d-return/` <!-- lint-docs-ignore -->
   with `npm run acceptance:verify -- specs/221-graph-2d-return/acceptance/graph-2d-return.md`
   before any row is marked complete.
-- `npm run gate`.
+- `npm run gate` (coordinator lane).
 
 ## Files
 
 | File | Role |
 | --- | --- |
-| `specs/221-graph-2d-return/spec.md` | This specification (Draft). |
+| `specs/221-graph-2d-return/spec.md` | This specification (In validation, Variant A shipped). |
 | `specs/221-graph-2d-return/research.md` | Foam graph learnings and candidate Flow features. |
 | `specs/221-graph-2d-return/graph-2d-return.html` | Chooser mockup with three frame cards and live previews. |
 | `specs/221-graph-2d-return/prototype-a-constellation-bloom.html` | Self-contained variant A prototype (`force-graph` inlined). |
@@ -346,4 +368,5 @@ the open force layout and label-pill strategy replacing the cluster layout.
 | `specs/221-graph-2d-return/flow-repo-samples/prototype-c-flow-repo-d3-force.html` | Variant C on the Flow repo docs vault using `d3-force` directly with the local canvas engine. |
 | `specs/221-graph-2d-return/flow-repo-samples/foam-reference.html` | Exact upstream Foam `foam-graph` component on the same Flow repo docs vault (reference baseline). |
 | `specs/221-graph-2d-return/acceptance/graph-2d-return.frames.json` | Extracted frame manifest. |
-| `specs/221-graph-2d-return/acceptance/graph-2d-return.md` | Frame acceptance checklist (all rows `todo`). |
+| `specs/221-graph-2d-return/acceptance/graph-2d-return.md` | Frame acceptance checklist (Variant A shipped; B/C rows remain `todo` prototype-only). |
+| `docs/adr/0041-canvas2d-d3-force-graph-engine.md` | ADR: Canvas2D d3-force engine and lazy `graph-engine` bundle. |

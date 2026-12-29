@@ -39,3 +39,4 @@ id	title	status	date	path	amends	amendedBy	related
 0038	Lifecycle gate and finish queue	active	2026-12-26	docs/adr/0038-finish-queue.md	0019		
 0039	Typed properties and ephemeral sheet	active	2026-12-28	docs/adr/0039-typed-properties-ephemeral-sheet.md			
 0040	Lazy loading, retained webview state and the eager-JS budget	active	2026-12-28	docs/adr/0040-lazy-loading-and-retained-state.md			
+0041	Canvas2D d3-force knowledge-graph engine and lazy 2D bundle	active	2026-12-28	docs/adr/0041-canvas2d-d3-force-graph-engine.md			
