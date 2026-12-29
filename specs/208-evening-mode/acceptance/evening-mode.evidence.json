@@ -2,12 +2,12 @@
   "version": 2,
   "checklist": "specs/208-evening-mode/acceptance/evening-mode.md",
   "spec": "specs/208-evening-mode/spec.md",
-  "verifiedAt": "2026-12-29T05:51:21.096Z",
+  "verifiedAt": "2026-12-29T16:45:41.391Z",
   "items": {
     "evening-controls — Three-mode status-bar control and Settings row": {
       "check": "npx playwright test src/__tests__/playwright/themes.spec.ts",
       "screenshot": "specs/208-evening-mode/acceptance/evening-mode/evening-statusbar.png",
-      "sha256": "e7ce3300747f027640e016d7ba726b7bc55376301f70df9ec56d74a37a7dfb5e",
+      "sha256": "2f30322ac1f46c3a32deb48c58e82fdd0606bd4cc8a624fb4ac635bcf45e571b",
       "change": "Three-mode cycle button with per-mode icon and label, and the Settings Mode select",
       "surface": "src/webview/shared/flowStatusbar.ts` `src/webview/settings/pages/editorPage.ts` `src/config/settingsRegistry.ts",
       "surfaceHashes": {
@@ -26,7 +26,7 @@
     "evening-editor — Evening editor with light paper in dark chrome": {
       "check": "npx playwright test src/__tests__/playwright/themes.spec.ts",
       "screenshot": "specs/208-evening-mode/acceptance/evening-mode/evening-flow.png",
-      "sha256": "c2b4fe14b38d20e5740fc96b6e2bc02fe952379422526638f84e9654839deec3",
+      "sha256": "896f98d971c2dba379bf9e02df8b716cbe0719d1fc9d764296426f284c2f277a",
       "change": "Evening light paper scope inside dark chrome and origin-scoped floating menus",
       "surface": "src/webview/shared/flowTheme.ts` `src/webview/utils/editorMeta.ts` `src/webview/core/uiDomOverlays.ts",
       "surfaceHashes": {

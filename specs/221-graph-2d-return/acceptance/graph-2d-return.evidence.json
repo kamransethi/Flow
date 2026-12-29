@@ -2,12 +2,12 @@
   "version": 2,
   "checklist": "specs/221-graph-2d-return/acceptance/graph-2d-return.md",
   "spec": "specs/221-graph-2d-return/spec.md",
-  "verifiedAt": "2026-12-29T04:38:59.833Z",
+  "verifiedAt": "2026-12-29T16:39:06.311Z",
   "items": {
     "2d-variant-a — Constellation Bloom": {
       "check": "FLOW_PW_PORT=4399 npx playwright test src/__tests__/playwright/graph-bloom.spec.ts",
       "screenshot": "specs/221-graph-2d-return/acceptance/graph-2d-return/overview.png",
-      "sha256": "081101ff7889c97641a9f22bfe1ab8aa82665246e6fe40fb3d5baa7865096ad9",
+      "sha256": "178a59eaf6054504806030daea2657e76dd7716424df86ea9b5e66ef99f35b87",
       "change": "Replace the 2D Three.js renderer with the lazy direct-`d3-force` Canvas2D Constellation Bloom engine: folder hubs on a ring around the golden tag hub, bloom entrance with halo and `Replay entrance`, persisted Reduced motion, Foam hover/focus arcs and particles, alive spring drag, 64-label large-vault layer, palette-mapped colours, and preserved search/toolbar/export/detail card/Folders depth/3D behaviour.",
       "surface": "src/webview/graph-panel/foam/lib/graph-2d-canvas-engine.ts`, `src/webview/graph-panel/foam/lib/graph-2d-bloom.ts`, `src/webview/graph-panel/foam/lib/graph-2d-entrance.ts`, `src/webview/graph-panel/foam/lib/graph-2d-live-drag.ts`, `src/webview/graph-panel/foam/lib/graph-2d-render.ts`, `src/webview/graph-panel/foam/lib/graph-2d-labels.ts`, `src/webview/graph-panel/foam/components/graph-canvas.ts`, `src/webview/graph-panel/foam/foam-graph.ts`, `src/webview/graph-panel/graphWebview.ts`, `src/webview/graph-panel/graphToolbar.ts`, `src/webview/graph-panel/graphSettings.ts`, `src/webview/graph-panel/graphSettingsSheet.ts`, `src/webview/graph-panel/graphEngineLoader.ts`, `src/features/flow/graphPanel.ts`, `src/shared/payloads/graphPayloads.ts",
       "surfaceHashes": {
@@ -19,7 +19,7 @@
         "src/webview/graph-panel/foam/lib/graph-2d-labels.ts": "35503a1c9cec8132e5c1756288c568f4c255b36362a1a82d6ac3a25f9c12f499",
         "src/webview/graph-panel/foam/components/graph-canvas.ts": "90a04a51f205b093f32e357aba829231b8b0b339d147de340699fa519bc7d29e",
         "src/webview/graph-panel/foam/foam-graph.ts": "bad632368ac4c21b953b9ea7b0ecbc5ca9e64f0be60edeb61116e05be4722c6f",
-        "src/webview/graph-panel/graphWebview.ts": "23539d89de831eb779451f44cf84facaf9f5ccc83a640edbc5d7aaac1354a38f",
+        "src/webview/graph-panel/graphWebview.ts": "07061a7bf585788fcaede47ecaa866199200976d1203e9261e0999ea35960d7e",
         "src/webview/graph-panel/graphToolbar.ts": "cd1d08bfe1dcfb4ed791131122935a3ed8ffdd5a865794f7f8b151a7d6cc2969",
         "src/webview/graph-panel/graphSettings.ts": "c454b2aa9f5571665bc10f83fc56e38ceb2fef9eb109fed14d957409ff01a216",
         "src/webview/graph-panel/graphSettingsSheet.ts": "11048eff1a10f8b6b8ee8dde41b1cc0464e0864d208ee08fa5e54011e0429194",

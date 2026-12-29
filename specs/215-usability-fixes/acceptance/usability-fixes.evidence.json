@@ -2,7 +2,7 @@
   "version": 2,
   "checklist": "specs/215-usability-fixes/acceptance/usability-fixes.md",
   "spec": "specs/215-usability-fixes/spec.md",
-  "verifiedAt": "2026-12-29T08:42:19.452Z",
+  "verifiedAt": "2026-12-29T16:45:57.850Z",
   "items": {
     "wide-page-margins": {
       "check": "npx playwright test src/__tests__/playwright/usability-fixes.spec.ts",
@@ -25,11 +25,11 @@
     "diagram-viewer": {
       "check": "npx playwright test src/__tests__/playwright/diagram-viewer.spec.ts",
       "screenshot": "specs/215-usability-fixes/acceptance/usability-fixes/diagram-viewer.png",
-      "sha256": "472201434888aa00138797fd6831a29337ebae6676aaf779f74c26b3e565162a",
+      "sha256": "160352b1b8e9845a78b63645244d5343c721160c6aaa6fc67020420e19fa8a88",
       "change": "Viewer gets native scrollbars, zoom/fit controls and an Edit source pane with Cancel and Apply to note",
       "surface": "src/webview/diagram-viewer-panel/diagramViewerApp.ts`, `src/webview/diagram-viewer-panel/diagram-viewer.css`, `src/editor/diagramViewerPanel.ts",
       "surfaceHashes": {
-        "src/webview/diagram-viewer-panel/diagramViewerApp.ts": "7b1827ca016a5d009d8e980249b2eb2a62ab166234f2f89807e3f7d97abf4160",
+        "src/webview/diagram-viewer-panel/diagramViewerApp.ts": "3e1e4ea8323f851b1fc6c7532e9f2fea59cebc13184dfb21994871bc96685205",
         "src/webview/diagram-viewer-panel/diagram-viewer.css": "b55c3be0d38191899f19990d23a25fc4d8689fddfd53de2caff873aecda05ab2",
         "src/editor/diagramViewerPanel.ts": "76241a64aee04f302d0f14414de4630a96f1a73c5735f103e36d3be7175c2786"
       },
@@ -48,7 +48,7 @@
     "card-placeholder": {
       "check": "npx playwright test src/__tests__/playwright/usability-fixes.spec.ts",
       "screenshot": "specs/215-usability-fixes/acceptance/usability-fixes/card-placeholder.png",
-      "sha256": "3564ca401ceb246f79af4832a694aa212bc8464aac1fba821fdcba3e50be80d6",
+      "sha256": "817be58f88baec6793ce05d73e5fcae4a3fb26ab47839a84dbed7775d237d163",
       "change": "Only paragraph and heading textblocks receive the placeholder class, so cards never show “Type / for blocks”",
       "surface": "src/webview/core/editorExtensions.ts`, `src/webview/extensions/contentRenderers/dmnRenderer.ts",
       "surfaceHashes": {

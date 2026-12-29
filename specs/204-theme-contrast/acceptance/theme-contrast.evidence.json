@@ -2,12 +2,12 @@
   "version": 2,
   "checklist": "specs/204-theme-contrast/acceptance/theme-contrast.md",
   "spec": "specs/204-theme-contrast/spec.md",
-  "verifiedAt": "2026-12-22T15:03:18.330Z",
+  "verifiedAt": "2026-12-29T16:45:13.726Z",
   "items": {
     "theme-controls — Theme control contrast": {
       "check": "npx playwright test src/__tests__/playwright/themes.spec.ts",
       "screenshot": "specs/204-theme-contrast/acceptance/theme-contrast/theme-controls.png",
-      "sha256": "b22c7d5005f69d3ab7dec9c388fa958db05bbddd6ebbee509171d742001d56ea",
+      "sha256": "18f00e6dbe2d737252460519919e93a640be2b268778a44f92992ebe817e3c81",
       "change": "Solve Light themes with white ink on darkened solid accent/danger fills; raise muted/subtle/placeholder and info-chip contrast; give switch tracks and focus rings 3:1 contrast",
       "surface": "src/webview/shared/themes/theme-warm-editorial.css`, `src/webview/shared/themes/theme-rose-lumiere.css`, `src/webview/shared/themes/theme-lavender-atelier.css`, `src/webview/shared/themes/theme-nordic-paper.css`, `src/webview/shared/themes/flow-light.css`, `src/webview/shared/themes/flow-dark.css`, `src/webview/shared/tokens/components.css`, `src/webview/shared/ui/button.css`, `src/webview/shared/ui/control.css`, `src/webview/shared/ui/status.css`, `src/webview/editor.prose.css",
       "surfaceHashes": {
@@ -36,7 +36,7 @@
     "theme-controls-dark — Dark theme control contrast": {
       "check": "npx playwright test src/__tests__/playwright/themes.spec.ts",
       "screenshot": "specs/204-theme-contrast/acceptance/theme-contrast/theme-controls-dark.png",
-      "sha256": "8de4087ca141c2baa705686a9e97715bc81a81388a47bce4f57bf193c6d979bb",
+      "sha256": "1f90c91799d87e5f5507f059858f0463b40c599979c3360662631add06277687",
       "change": "Use the darkened solid accent fill with white on-accent ink in Dark themes instead of dark ink on light fills; keep bright accent text for links and status inks; fix switch off-track and danger solid ink",
       "surface": "src/webview/shared/themes/theme-warm-editorial.css`, `src/webview/shared/themes/theme-rose-lumiere.css`, `src/webview/shared/themes/theme-lavender-atelier.css`, `src/webview/shared/themes/theme-nordic-paper.css`, `src/webview/shared/themes/flow-light.css`, `src/webview/shared/themes/flow-dark.css`, `src/webview/shared/tokens/components.css`, `src/webview/shared/ui/button.css`, `src/webview/shared/ui/control.css`, `src/webview/shared/ui/status.css`, `src/webview/editor.prose.css",
       "surfaceHashes": {
