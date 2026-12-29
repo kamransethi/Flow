@@ -129,6 +129,8 @@ describe(".vscodeignore", () => {
 
   it("excludes tmp/ so job scratch files never ship", () => {
     expect(lines).toContain("tmp/");
+    expect(lines).toContain("tmp/**");
+    expect(lines).toContain(".tmp/**");
   });
 
   it("excludes env/credential files so release tokens never ship", () => {

@@ -37,15 +37,21 @@ describe("diagram insert commands", () => {
     ["d2.insert", "```d2", "client -> api: request"],
     ["dot.insert", "```dot", "digraph G {"],
     ["drawio.insert", "```drawio", "<mxfile"],
-  ])("%s inserts its starter fence", (id, fence, body) => {
-    const { editor, calls } = fakeEditor();
-    runEditorCommand(id as never, editor);
-    const insert = calls.find((c) => c.op === "insertContent");
-    expect(insert).toBeDefined();
-    expect(String(insert?.value)).toContain(fence);
-    expect(String(insert?.value)).toContain(body);
-    expect(calls.some((c) => c.op === "run")).toBe(true);
-  });
+  ])(
+    "%s inserts its starter fence after replacing the slash range",
+    (id, fence, body) => {
+      const { editor, calls } = fakeEditor();
+      runEditorCommand(id as never, editor, { range: { from: 1, to: 5 } });
+      const deleteAt = calls.findIndex((c) => c.op === "deleteRange");
+      const insertAt = calls.findIndex((c) => c.op === "insertContent");
+      expect(deleteAt).toBeGreaterThanOrEqual(0);
+      expect(insertAt).toBeGreaterThan(deleteAt);
+      expect(calls[deleteAt].value).toEqual({ from: 1, to: 5 });
+      expect(String(calls[insertAt].value)).toContain(fence);
+      expect(String(calls[insertAt].value)).toContain(body);
+      expect(calls.some((c) => c.op === "run")).toBe(true);
+    },
+  );
 
   it("ofk.canvas deletes the slash range and asks the host to create a canvas beside this note", () => {
     const { editor, calls } = fakeEditor();
