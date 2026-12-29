@@ -196,9 +196,12 @@ describe("Graph item", () => {
     expect(item.tooltip).not.toContain(STATUS_COMMANDS.showLinkIssues);
   });
 
-  it("with Flow Home off, click opens the graph and the tooltip keeps graph actions", () => {
-    const item = computeGraphItem(graph(), { homeEnabled: false });
-    expect(item.command).toEqual({ command: STATUS_COMMANDS.openGraph });
+  it("click always opens Flow Home; there is no feature flag", () => {
+    const item = computeGraphItem(graph());
+    expect(item.command).toEqual({
+      command: STATUS_COMMANDS.openHome,
+      arguments: ["workspace"],
+    });
   });
 
   it("never uses a background for the normal states", () => {
@@ -293,9 +296,9 @@ describe("Writing item", () => {
     );
   });
 
-  it("omits the Open Flow Home link while Flow Home is off", () => {
-    const item = computeWritingItem(writing(), { homeEnabled: false });
-    expect(item.tooltip).not.toContain(STATUS_COMMANDS.openHome);
+  it("always offers the Open Flow Home link; there is no feature flag", () => {
+    const item = computeWritingItem(writing());
+    expect(item.tooltip).toContain(STATUS_COMMANDS.openHome);
   });
 
   it("ignores problems when syntax checks are off", () => {

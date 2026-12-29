@@ -2,7 +2,7 @@
   "version": 2,
   "checklist": "specs/208-evening-mode/acceptance/evening-mode.md",
   "spec": "specs/208-evening-mode/spec.md",
-  "verifiedAt": "2026-12-29T17:31:20.448Z",
+  "verifiedAt": "2026-12-29T18:07:49.384Z",
   "items": {
     "evening-controls — Three-mode status-bar control and Settings row": {
       "check": "npx playwright test src/__tests__/playwright/themes.spec.ts",
@@ -12,8 +12,8 @@
       "surface": "src/webview/shared/flowStatusbar.ts` `src/webview/settings/pages/editorPage.ts` `src/config/settingsRegistry.ts",
       "surfaceHashes": {
         "src/webview/shared/flowStatusbar.ts": "e3556e30b5d36d619195eee958cada05c05e70386b6b0c731642165cb941b4fd",
-        "src/webview/settings/pages/editorPage.ts": "05e48b87835b3bd7b2cb1d0f7c5d799fb5e0bd8757bfa20e3c1626dae7bcbca5",
-        "src/config/settingsRegistry.ts": "17d83c5b8e80765dc565949a2a57f93f853c41d8425c29bbe4a7d8fb096047b4"
+        "src/webview/settings/pages/editorPage.ts": "58f5a86dccd2cd03255b95df635d8358f0d10193e78af0ec59f5d3490772e158",
+        "src/config/settingsRegistry.ts": "4a8bc46dcfe53138172c5eb1ceb2b92ba0a11984fe28ffa17fe5c5d3f4cea35a"
       },
       "required": [
         "Three-mode cycle and Settings mode row",

@@ -8,9 +8,7 @@ import { launchVSCode, waitForEditor } from "./helpers/launch";
  */
 test.describe("Activation without onStartupFinished", () => {
   test("@smoke opening a Markdown file shows the Flow status items and sidebar", async () => {
-    const session = await launchVSCode("sample.md", {
-      "flow.home.enabled": true,
-    });
+    const session = await launchVSCode("sample.md");
     try {
       const { window } = session;
       const frame = await waitForEditor(window);
@@ -43,19 +41,26 @@ test.describe("Activation without onStartupFinished", () => {
     }
   });
 
-  test("Flow Home stays hidden by default until its feature flag is enabled", async () => {
-    const session = await launchVSCode();
+  test("Flow Home is visible by default; a legacy flow.home.enabled=false is ignored", async () => {
+    const session = await launchVSCode("sample.md", {
+      "flow.home.enabled": false,
+    });
     try {
       const { window } = session;
       const frame = await waitForEditor(window);
       await expect(frame.locator(".tiptap.ProseMirror")).toBeVisible({
         timeout: 30000,
       });
+      const flowTab = window
+        .locator('.activitybar .action-label[aria-label^="Flow"]')
+        .first();
+      await expect(flowTab).toBeVisible({ timeout: 15000 });
+      await flowTab.click({ force: true }); // the problems badge overlaps the icon
       await expect(
-        window.locator('.activitybar .action-label[aria-label^="Flow"]'),
-      ).toHaveCount(0);
+        window.locator('.part.sidebar .pane-header[aria-label*="Home"]'),
+      ).toHaveCount(1, { timeout: 15000 });
     } finally {
-      await session.teardown("activation-home-hidden");
+      await session.teardown("activation-home-visible");
     }
   });
 });
