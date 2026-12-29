@@ -213,6 +213,22 @@ describe("FlowHomeApp one-column panel", () => {
     }
   });
 
+  it("scrolls to a section on HOME_FOCUS_SECTION and applies initial focus", () => {
+    const scroll = jest.fn();
+    Element.prototype.scrollIntoView = scroll;
+    window.FLOW_HOME_INIT = { section: "attention" };
+    snapshot();
+    expect(scroll).toHaveBeenCalled();
+    window.FLOW_HOME_INIT = undefined;
+    scroll.mockClear();
+    host(MessageType.HOME_FOCUS_SECTION, { section: "health" });
+    expect(scroll).toHaveBeenCalled();
+    expect(
+      (container.querySelector("details.home-health") as HTMLDetailsElement)
+        .open,
+    ).toBe(true);
+  });
+
   it("keeps the share strip and Share card and scrolls to share on strip click", () => {
     snapshot();
     const strip =

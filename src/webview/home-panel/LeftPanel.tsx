@@ -6,21 +6,20 @@
  */
 
 import { useEffect, useState } from "react";
-import { MessageType } from "../../shared/messageTypes";
 import { Button } from "../components/Button";
 import { Icon } from "../components/Icon";
 import { IconButton } from "../components/IconButton";
 import { MenuButton } from "../components/Menu";
-import type {
-  HomeLeftPanel,
-  HomeShareModel,
+import {
+  HOME_ATTENTION_LIMIT,
+  HOME_COMPACT_LIMIT,
+  type HomeLeftPanel,
+  type HomeShareModel,
 } from "../../shared/payloads/homePayloads";
 import { dismissGetStarted, runAction } from "./homeActions";
 import { HomeSection, ToneDot } from "./HomeSection";
-import { COMPACT_LIMIT, NoteRefList } from "./NoteLists";
+import { NoteRefList } from "./NoteLists";
 import { ShareCard } from "./ShareCard";
-
-const VISIBLE_ATTENTION = 3;
 
 function scrollToSection(section: string): void {
   const el = document.getElementById(`section-${section}`);
@@ -91,7 +90,7 @@ function Attention({ left }: { left: HomeLeftPanel }) {
   if (left.attention.length === 0) return null;
   const shown = all
     ? left.attention
-    : left.attention.slice(0, VISIBLE_ATTENTION);
+    : left.attention.slice(0, HOME_ATTENTION_LIMIT);
   return (
     <HomeSection id="section-attention" title="Needs attention">
       <ul className="home-list">
@@ -108,7 +107,7 @@ function Attention({ left }: { left: HomeLeftPanel }) {
           </li>
         ))}
       </ul>
-      {left.attentionTotal > VISIBLE_ATTENTION && !all ? (
+      {left.attentionTotal > HOME_ATTENTION_LIMIT && !all ? (
         <Button variant="ghost" size="sm" onClick={() => setAll(true)}>
           {`View all ${left.attentionTotal}`}
         </Button>
@@ -125,13 +124,13 @@ function ThisNote({ left }: { left: HomeLeftPanel }) {
       <p className="home-this-title">{note.title}</p>
       <div className="home-this-group">
         <h4 className="home-sub-label">{`Linked from ${note.linkedFrom.length}`}</h4>
-        <NoteRefList notes={note.linkedFrom} limit={COMPACT_LIMIT} />
+        <NoteRefList notes={note.linkedFrom} limit={HOME_COMPACT_LIMIT} />
       </div>
       <div className="home-this-group">
         <h4 className="home-sub-label">{`Links to ${note.linksTo.length}`}</h4>
         <NoteRefList
           notes={note.linksTo}
-          limit={COMPACT_LIMIT}
+          limit={HOME_COMPACT_LIMIT}
           empty="No outgoing links"
         />
       </div>
@@ -219,35 +218,21 @@ function Health({ left }: { left: HomeLeftPanel }) {
 export function LeftPanel({
   left,
   share,
+  focus,
 }: {
   left: HomeLeftPanel;
   share: HomeShareModel | null;
+  focus?: { section: string; seq: number } | null;
 }) {
-  const [focus, setFocus] = useState<string | undefined>(undefined);
-
   useEffect(() => {
-    const onMessage = (event: MessageEvent): void => {
-      const message = event.data as {
-        type?: string;
-        section?: unknown;
-      } | null;
-      if (!message) return;
-      if (
-        message.type === MessageType.HOME_FOCUS_SECTION &&
-        typeof message.section === "string"
-      ) {
-        setFocus(message.section);
-      }
-    };
-    window.addEventListener("message", onMessage);
-    return () => window.removeEventListener("message", onMessage);
-  }, []);
-
-  useEffect(() => {
-    if (!focus) return;
-    scrollToSection(focus);
-    setFocus(undefined);
+    if (focus) scrollToSection(focus.section);
   }, [focus]);
+
+  useEffect(() => {
+    const initial = window.FLOW_HOME_INIT?.section;
+    // "share" is the top of the column; only explicit deeper focus scrolls.
+    if (initial && initial !== "share") scrollToSection(initial);
+  }, []);
 
   return (
     <div id="section-focus" className="home-left">
@@ -299,7 +284,7 @@ export function LeftPanel({
 
         {left.recent.length > 0 ? (
           <HomeSection id="section-continue" title="Continue">
-            <NoteRefList notes={left.recent} limit={COMPACT_LIMIT} />
+            <NoteRefList notes={left.recent} limit={HOME_COMPACT_LIMIT} />
           </HomeSection>
         ) : null}
 

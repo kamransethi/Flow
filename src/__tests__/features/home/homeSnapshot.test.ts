@@ -162,6 +162,20 @@ describe("buildHomeSnapshot", () => {
     });
   });
 
+  it("treats offline with pending changes as a failed share for attention and badge", () => {
+    const { snapshot } = buildHomeSnapshot(
+      sources({
+        share: share({
+          files: [{ path: "Q1 Roadmap.md", kind: "edited" }],
+          offline: true,
+        }),
+      }),
+    );
+    expect(snapshot.share?.offline).toBe(true);
+    expect(snapshot.left.badge).toBe(1);
+    expect(snapshot.left.attention[0]).toMatchObject({ id: "share:offline" });
+  });
+
   it("keeps the badge interrupt-only (decision, failed share, index error)", () => {
     expect(buildHomeSnapshot(sources()).snapshot.left.badge).toBe(0);
     const unshared = buildHomeSnapshot(

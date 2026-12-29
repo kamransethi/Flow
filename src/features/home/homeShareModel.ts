@@ -175,6 +175,7 @@ export function buildShareModel(
     suggestedMessage,
   };
   if (note) model.note = note;
+  if (offline) model.offline = true;
   if (lastShared && normal) model.lastShared = lastShared;
   if (normal) {
     model.getLatestActionId = registerCommand(

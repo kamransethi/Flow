@@ -1,4 +1,7 @@
-import { buildLeftPanelModel } from "../../../features/home/homeLeftPanelModel";
+import {
+  buildLeftPanelModel,
+  computeHomeBadgeFlags,
+} from "../../../features/home/homeLeftPanelModel";
 import { createActionRegistry } from "../../../features/home/homeRows";
 import { buildSetupModel } from "../../../features/home/homeSetupModel";
 import type {
@@ -52,6 +55,29 @@ function setupModel(): HomeSetupModel {
     registry,
   );
 }
+
+describe("computeHomeBadgeFlags", () => {
+  it("counts decision, offline and index error only", () => {
+    expect(
+      computeHomeBadgeFlags({
+        decision: false,
+        offline: false,
+        indexError: false,
+      }),
+    ).toEqual({ count: 0 });
+    expect(
+      computeHomeBadgeFlags({
+        decision: true,
+        offline: true,
+        indexError: true,
+      }),
+    ).toEqual({
+      count: 3,
+      tooltip:
+        "Sharing needs your decision · Couldn't reach your team · Link index error",
+    });
+  });
+});
 
 describe("buildLeftPanelModel", () => {
   it("surfaces a warn/danger setup connection as one attention item", () => {

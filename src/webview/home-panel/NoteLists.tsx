@@ -9,7 +9,6 @@ import type { HomeNoteRef } from "../../shared/payloads/homePayloads";
 import { runAction } from "./homeActions";
 
 export const LIST_LIMIT = 8;
-export const COMPACT_LIMIT = 5;
 
 export function NoteRefList({
   notes,

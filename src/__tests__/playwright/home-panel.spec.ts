@@ -134,6 +134,19 @@ test.describe("Flow Home panel", () => {
     await expect(page.locator("body")).not.toContainText(/\bgit\b/i);
   });
 
+  test("focus message opens Workspace health and scrolls to a section", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 720 });
+    await load(page);
+    await expect(page.locator(".home-brand")).toBeVisible();
+    await post(page, { type: "homeFocusSection", section: "health" });
+    await expect(page.locator("details.home-health")).toHaveAttribute(
+      "open",
+      "",
+    );
+  });
+
   test("shows at most 3 attention items with View all", async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 720 });
     await page.goto(PAGE_URL);

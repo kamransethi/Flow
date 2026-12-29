@@ -41,6 +41,9 @@ export const LEGACY_HOME_TABS = [
 ] as const;
 export type LegacyHomeTab = (typeof LEGACY_HOME_TABS)[number];
 
+export const HOME_ATTENTION_LIMIT = 3;
+export const HOME_COMPACT_LIMIT = 5;
+
 export type HomeTone = "ok" | "info" | "warn" | "danger" | "muted";
 
 export interface HomeAction {
@@ -196,6 +199,8 @@ export interface HomeShareModel {
   updatesCount: number;
   arrivals: HomeShareArrival[];
   note?: string;
+  /** Remote fetch failed / offline; true even when local changes exist. */
+  offline?: boolean;
   lastShared?: HomeShareLast;
   getLatestActionId?: string;
   saveActionId?: string;

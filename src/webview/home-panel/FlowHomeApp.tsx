@@ -12,16 +12,25 @@ import { LeftPanel } from "./LeftPanel";
 
 export function FlowHomeApp() {
   const [snapshot, setSnapshot] = useState<HomeSnapshot | null>(null);
+  const [focus, setFocus] = useState<{ section: string; seq: number } | null>(
+    null,
+  );
 
   useEffect(() => {
     const onMessage = (event: MessageEvent): void => {
       const message = event.data as {
         type?: string;
         snapshot?: HomeSnapshot;
+        section?: unknown;
       } | null;
       if (!message) return;
       if (message.type === MessageType.HOME_SNAPSHOT && message.snapshot) {
         setSnapshot(message.snapshot);
+      } else if (
+        message.type === MessageType.HOME_FOCUS_SECTION &&
+        typeof message.section === "string"
+      ) {
+        setFocus({ section: message.section, seq: Date.now() });
       }
     };
     window.addEventListener("message", onMessage);
@@ -38,7 +47,7 @@ export function FlowHomeApp() {
 
   return (
     <div className="home-app">
-      <LeftPanel left={snapshot.left} share={snapshot.share} />
+      <LeftPanel left={snapshot.left} share={snapshot.share} focus={focus} />
     </div>
   );
 }

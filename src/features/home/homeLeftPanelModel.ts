@@ -6,22 +6,19 @@
  */
 
 import type { GraphStatus } from "../../services/flowStatusState";
-import type {
-  HomeAttentionItem,
-  HomeLeftPanel,
-  HomeNoteModel,
-  HomePanelState,
-  HomeRow,
-  HomeSetupModel,
-  HomeShareModel,
-  HomeWorkspaceModel,
+import {
+  HOME_COMPACT_LIMIT,
+  type HomeAttentionItem,
+  type HomeLeftPanel,
+  type HomeNoteModel,
+  type HomePanelState,
+  type HomeRow,
+  type HomeSetupModel,
+  type HomeShareModel,
+  type HomeWorkspaceModel,
 } from "../../shared/payloads/homePayloads";
 import { OPEN_SKILLS_LIBRARY_COMMAND } from "../../shared/skillCommands";
 import { registerCommand, type ActionRegistry } from "./homeRows";
-
-export const MAX_ATTENTION_SHOWN = 3;
-export const MAX_CONTINUE = 5;
-export const THIS_NOTE_LIMIT = 5;
 
 export interface LeftPanelInput {
   hasFolder: boolean;
@@ -150,18 +147,35 @@ function panelState(
   return undefined;
 }
 
+export interface HomeBadgeFlags {
+  decision: boolean;
+  offline: boolean;
+  indexError: boolean;
+}
+
 /** Interrupt-worthy badge: decision/conflict, failed share, index error only. */
+export function computeHomeBadgeFlags(flags: HomeBadgeFlags): {
+  count: number;
+  tooltip?: string;
+} {
+  const reasons: string[] = [];
+  if (flags.decision) reasons.push("Sharing needs your decision");
+  if (flags.offline) reasons.push("Couldn't reach your team");
+  if (flags.indexError) reasons.push("Link index error");
+  return reasons.length
+    ? { count: reasons.length, tooltip: reasons.join(" · ") }
+    : { count: 0 };
+}
+
 export function computeHomeBadge(
   share: HomeShareModel | null,
   graphStatus: Pick<GraphStatus, "phase">,
 ): { count: number; tooltip?: string } {
-  const reasons: string[] = [];
-  if (share?.kind === "decision") reasons.push("Sharing needs your decision");
-  if (share?.kind === "offline") reasons.push("Couldn't reach your team");
-  if (graphStatus.phase === "error") reasons.push("Link index error");
-  return reasons.length
-    ? { count: reasons.length, tooltip: reasons.join(" · ") }
-    : { count: 0 };
+  return computeHomeBadgeFlags({
+    decision: share?.kind === "decision",
+    offline: share?.offline === true,
+    indexError: graphStatus.phase === "error",
+  });
 }
 
 export function buildLeftPanelModel(
@@ -224,7 +238,7 @@ export function buildLeftPanelModel(
       actionId: input.share.resolveActionId,
     });
   }
-  if (input.share?.kind === "offline") {
+  if (input.share?.offline) {
     attention.push({
       id: "share:offline",
       problem: "Couldn't reach your team right now.",
@@ -255,7 +269,7 @@ export function buildLeftPanelModel(
     header: { newNoteActionId, overflow },
     attention,
     attentionTotal: attention.length,
-    recent: (input.workspace?.recent ?? []).slice(0, MAX_CONTINUE),
+    recent: (input.workspace?.recent ?? []).slice(0, HOME_COMPACT_LIMIT),
     create: { newNoteActionId, fromTemplateActionId },
     health: input.workspace
       ? {

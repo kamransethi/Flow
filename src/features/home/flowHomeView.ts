@@ -11,7 +11,6 @@ import { logWarn } from "../../core/logger";
 import { postToWebview } from "../../core/postToWebview";
 import { registerFlowWebview } from "../../services/flowThemeBroadcaster";
 import type { FlowHomeState } from "../../services/flowHomeState";
-import { getFlowStatus } from "../../services/flowStatusState";
 import { MessageType } from "../../shared/messageTypes";
 import type { HostToWebviewPayloadMap } from "../../shared/messageTypes";
 import type {
@@ -21,10 +20,9 @@ import type {
 import { flashSuccess, showWarningWithActions } from "../notifications";
 import { FLOW_HOME_VIEW_ID } from "./homeTree";
 import { buildFlowHomeHtml } from "./flowHomeHtml";
-import { computeHomeBadge } from "./homeLeftPanelModel";
 import type { HomeCommand } from "./homeRows";
 import { buildHomeSnapshot, type HomeSources } from "./homeSnapshot";
-import { readHomeSources } from "./homeSources";
+import { readHomeBadge, readHomeSources } from "./homeSources";
 import { HOME_SHARE_COMMANDS } from "./homeShareCommands";
 import type { GitState } from "./integrationsView";
 
@@ -139,6 +137,9 @@ export class FlowHomeViewProvider implements vscode.WebviewViewProvider {
   private timer: ReturnType<typeof setTimeout> | undefined;
   private dirty = true;
   private badge = 0;
+  private badgeSeq = 0;
+  private snapshotSent = false;
+  private pendingFocus: HomeSectionId | undefined;
   private readonly controller: FlowHomeController;
 
   constructor(
@@ -153,7 +154,13 @@ export class FlowHomeViewProvider implements vscode.WebviewViewProvider {
           git: deps.git,
         }),
       post: (type, payload) => {
-        if (this.view) void postToWebview(this.view.webview, type, payload);
+        const view = this.view;
+        if (!view) return;
+        void postToWebview(view.webview, type, payload).then((ok) => {
+          if (type !== MessageType.HOME_SNAPSHOT || !ok) return;
+          this.snapshotSent = true;
+          this.flushFocus(view.webview);
+        });
       },
       state: deps.state,
       runCommand: (cmd, commitMessage) =>
@@ -176,6 +183,7 @@ export class FlowHomeViewProvider implements vscode.WebviewViewProvider {
 
   resolveWebviewView(view: vscode.WebviewView): void {
     this.view = view;
+    this.snapshotSent = false;
     this.deps.onViewResolved?.();
     view.webview.options = {
       enableScripts: true,
@@ -214,6 +222,7 @@ export class FlowHomeViewProvider implements vscode.WebviewViewProvider {
       visibility.dispose();
       if (this.view === view) this.view = undefined;
       this.dirty = true;
+      this.snapshotSent = false;
     });
     this.applyBadge(this.badge);
   }
@@ -229,7 +238,7 @@ export class FlowHomeViewProvider implements vscode.WebviewViewProvider {
       this.timer = undefined;
       if (!this.view?.visible) {
         this.dirty = true;
-        this.applyHiddenBadge();
+        void this.applyHiddenBadge();
         return;
       }
       this.dirty = false;
@@ -240,12 +249,24 @@ export class FlowHomeViewProvider implements vscode.WebviewViewProvider {
   /** Opens the Flow container and focuses a section of the column. */
   async reveal(section: HomeSectionId): Promise<void> {
     await this.deps.state.setSection(section);
+    this.pendingFocus = section;
     await vscode.commands.executeCommand(FLOW_CONTAINER_FOCUS_COMMAND);
-    if (this.view) {
-      void postToWebview(this.view.webview, MessageType.HOME_FOCUS_SECTION, {
-        section,
+    if (this.view && this.snapshotSent) this.flushFocus(this.view.webview);
+  }
+
+  private flushFocus(webview: vscode.Webview): void {
+    const section = this.pendingFocus;
+    if (!section) return;
+    this.pendingFocus = undefined;
+    void Promise.resolve(
+      postToWebview(webview, MessageType.HOME_FOCUS_SECTION, { section }),
+    )
+      .then((ok) => {
+        if (!ok && !this.pendingFocus) this.pendingFocus = section;
+      })
+      .catch(() => {
+        if (!this.pendingFocus) this.pendingFocus = section;
       });
-    }
   }
 
   dispose(): void {
@@ -253,9 +274,10 @@ export class FlowHomeViewProvider implements vscode.WebviewViewProvider {
   }
 
   /** Hidden refresh never rebuilds the snapshot: only the interrupt badge. */
-  private applyHiddenBadge(): void {
-    const share = this.controller.lastSnapshot()?.share ?? null;
-    const badge = computeHomeBadge(share, getFlowStatus().graph);
+  private async applyHiddenBadge(): Promise<void> {
+    const mine = ++this.badgeSeq;
+    const badge = await readHomeBadge();
+    if (mine !== this.badgeSeq) return;
     this.applyBadge(badge.count, badge.tooltip);
   }
 

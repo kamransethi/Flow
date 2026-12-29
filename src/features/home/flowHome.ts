@@ -247,14 +247,14 @@ export function registerFlowHome(
         return;
       }
       const picked = await vscode.window.showQuickPick(
-        templates.map((t) => ({ label: t.title, description: t.path })),
+        templates.map((t) => ({
+          label: t.title,
+          description: t.path,
+          templatePath: t.path,
+        })),
         { title: "New note from template" },
       );
-      if (picked) {
-        await createHomeNote(
-          templates.find((t) => t.title === picked.label)?.path,
-        );
-      }
+      if (picked) await createHomeNote(picked.templatePath);
     }),
     vscode.commands.registerCommand("flow.home.retryShare", () => {
       void refreshShareRemote()

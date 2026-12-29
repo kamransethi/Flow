@@ -38,6 +38,7 @@ import { readPluginInstallState } from "../plugins/pythonEnv";
 import { discoverPlugins } from "../plugins/registry";
 import { readIntegrations, type GitState } from "./integrationsView";
 import { readGitShareInfo } from "../gitSync/gitShareService";
+import { computeHomeBadgeFlags } from "./homeLeftPanelModel";
 import type { HomeSources } from "./homeSnapshot";
 import type { NoteLink, NoteModelInput, OutgoingLink } from "./homeNoteModel";
 import { fileKey, type WorkspaceModelInput } from "./homeWorkspaceModel";
@@ -229,6 +230,31 @@ function readOrphans(workspacePath: string): NoteLink[] {
     // No graph.json yet: the index has not run.
     return [];
   }
+}
+
+/** Interrupt-only badge while Home is hidden: reads share flags and graph status, no snapshot. */
+export async function readHomeBadge(): Promise<{
+  count: number;
+  tooltip?: string;
+}> {
+  const active = readActiveNote();
+  const folder = active.folder ?? vscode.workspace.workspaceFolders?.[0];
+  let decision = false;
+  let offline = false;
+  if (folder) {
+    try {
+      const share = await readGitShareInfo(folder.uri.fsPath);
+      decision = share.state === "ok" && share.conflict;
+      offline = share.state === "ok" && share.offline;
+    } catch {
+      // No share info: no share interrupt.
+    }
+  }
+  return computeHomeBadgeFlags({
+    decision,
+    offline,
+    indexError: getFlowStatus().graph.phase === "error",
+  });
 }
 
 /** Template notes: Markdown files inside a `templates` (or `_templates`) folder, max two. */
