@@ -193,6 +193,31 @@ describe("openflowCanvasCreateHandler", () => {
     expect(file.sent).toEqual([]);
   });
 
+  it("does not overwrite when stat fails with a permission error", async () => {
+    fs.stat.mockRejectedValue(new Error("EACCES: permission denied"));
+    showInputBox.mockResolvedValue("diagram");
+    const ctx = ctxFor();
+
+    await handleCreateOpenflowCanvas(message("r11"), ctx);
+
+    expect(fs.writeFile).not.toHaveBeenCalled();
+    expect(ctx.sent).toEqual([]);
+    expect(showWarningMessage).toHaveBeenCalledWith(
+      "Could not create the OpenFlowKit canvas.",
+    );
+  });
+
+  it("rejects a documentPath that does not match the open note", async () => {
+    const ctx = ctxFor();
+    await handleCreateOpenflowCanvas(message("r12", "/notes/Other.md"), ctx);
+    expect(showInputBox).not.toHaveBeenCalled();
+    expect(fs.writeFile).not.toHaveBeenCalled();
+    expect(ctx.sent).toEqual([]);
+    expect(showWarningMessage).toHaveBeenCalledWith(
+      expect.stringContaining("note changed"),
+    );
+  });
+
   it("still replies before opening, keeping the embed even if opening throws", async () => {
     showInputBox.mockResolvedValue("diagram");
     executeCommand.mockRejectedValueOnce(new Error("open failed"));

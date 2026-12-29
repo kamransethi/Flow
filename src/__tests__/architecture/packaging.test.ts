@@ -131,6 +131,8 @@ describe(".vscodeignore", () => {
     expect(lines).toContain("tmp/");
     expect(lines).toContain("tmp/**");
     expect(lines).toContain(".tmp/**");
+    expect(lines.indexOf("tmp/**")).toBeGreaterThan(lines.indexOf("**/*.env"));
+    expect(lines).not.toContain("!**/.env.example");
   });
 
   it("excludes env/credential files so release tokens never ship", () => {

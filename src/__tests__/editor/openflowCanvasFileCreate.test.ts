@@ -84,6 +84,9 @@ describe("ofkCanvasFile helpers", () => {
     expect(canvasNameError("a/b")).toBeTruthy();
     expect(canvasNameError("a:b")).toBeTruthy();
     expect(canvasNameError("a#b")).toBeTruthy();
+    expect(canvasNameError("Chart (v1)")).toBeTruthy();
+    expect(canvasNameError("a)b")).toBeTruthy();
+    expect(canvasNameError("Q1 Roadmap")).toBeUndefined();
     expect(canvasNameError("plan.")).toBeTruthy();
     expect(suggestedCanvasName("diagram")).toBe("diagram-2");
     expect(suggestedCanvasName("diagram-2")).toBe("diagram-3");

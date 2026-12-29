@@ -356,7 +356,7 @@ function decideCanvasFetch({
   isGitRepo = false,
   head = null,
   dirty = false,
-  hasNodeModules = false,
+  hasVite = false,
   lockCommit,
 }) {
   if (!targetExists || (!isGitRepo && isEmptyDir)) return { action: "clone" };
@@ -380,7 +380,7 @@ function decideCanvasFetch({
       reason: `the existing checkout is at ${head || "an unknown commit"}, not the pinned ${lockCommit}; refusing to overwrite it`,
     };
   }
-  if (!hasNodeModules) return { action: "install" };
+  if (!hasVite) return { action: "install" };
   return { action: "noop" };
 }
 

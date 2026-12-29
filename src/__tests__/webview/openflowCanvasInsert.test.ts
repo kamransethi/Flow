@@ -59,6 +59,19 @@ describe("openflow canvas embed syntax", () => {
       "![ab](./x.openflow.json)",
     );
   });
+
+  it("round-trips a valid name with spaces and lowercase extension", () => {
+    const md = openflowCanvasEmbedMarkdown(
+      "Q1 Roadmap",
+      "./Q1 Roadmap.openflow.json",
+    );
+    expect(extractLinkedContentFromParagraph(md)).toEqual({
+      name: "Q1 Roadmap",
+      filePath: "./Q1 Roadmap.openflow.json",
+      format: "openflow",
+      image: true,
+    });
+  });
 });
 
 describe("insertOpenflowCanvasEmbed", () => {
@@ -143,5 +156,39 @@ describe("OPENFLOW_CANVAS_CREATED host handler", () => {
       ctx(editor),
     );
     expect(create).not.toHaveBeenCalled();
+  });
+
+  it("a newer request supersedes an older pending request", () => {
+    const { editor, create } = fakeEditor();
+    emitExtensionEvent("ofk:create-canvas", {
+      documentPath: "/notes/note.md",
+      requestId: "old-request",
+    });
+    emitExtensionEvent("ofk:create-canvas", {
+      documentPath: "/notes/note.md",
+      requestId: "new-request",
+    });
+    dispatchHostMessage(
+      {
+        type: MessageType.OPENFLOW_CANVAS_CREATED,
+        requestId: "old-request",
+        relativePath: "./old.openflow.json",
+        name: "old",
+      },
+      ctx(editor),
+    );
+    expect(create).not.toHaveBeenCalled();
+    dispatchHostMessage(
+      {
+        type: MessageType.OPENFLOW_CANVAS_CREATED,
+        requestId: "new-request",
+        relativePath: "./new.openflow.json",
+        name: "new",
+      },
+      ctx(editor),
+    );
+    expect(create).toHaveBeenCalledWith(
+      expect.objectContaining({ filePath: "./new.openflow.json" }),
+    );
   });
 });

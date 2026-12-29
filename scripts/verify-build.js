@@ -387,7 +387,13 @@ function assertPackagedFiles() {
   } else {
     canvasCheck.warnings.forEach((w) => console.warn(`   ⚠️  ${w}`));
   }
-  console.log('   ✅ no scratch output or credentials; OpenFlowKit canvas files listed\n');
+  const canvasEntries =
+    REQUIRE_OFK_CANVAS || canvasCheck.warnings.length === 0;
+  console.log(
+    canvasEntries
+      ? '   ✅ no scratch output or credentials; OpenFlowKit canvas files listed\n'
+      : '   ✅ no scratch output or credentials\n',
+  );
   return true;
 }
 

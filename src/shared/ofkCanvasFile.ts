@@ -16,8 +16,12 @@ export function normalizeCanvasName(raw: string): string {
 export function canvasNameError(raw: string): string | undefined {
   const base = normalizeCanvasName(raw);
   if (!base || base === "." || base === "..") return "Enter a file name";
-  if (ILLEGAL_NAME.test(base) || hasControlCharacter(base)) {
-    return 'Use a name without \\ / : * ? " < > | # [ ]';
+  if (
+    ILLEGAL_NAME.test(base) ||
+    /[()]/.test(base) ||
+    hasControlCharacter(base)
+  ) {
+    return 'Use a name without \\ / : * ? " < > | # [ ] ( )';
   }
   if (/[. ]$/.test(base)) return "Name cannot end with a dot";
   if (base.length > 120) return "Use a shorter name";
@@ -40,6 +44,6 @@ export function openflowCanvasEmbedMarkdown(
   name: string,
   relativePath: string,
 ): string {
-  const alt = name.replace(/[[\]]/g, "");
+  const alt = name.replace(/[[\]()]/g, "");
   return `![${alt}](${relativePath})`;
 }

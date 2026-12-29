@@ -28,18 +28,28 @@ export async function handleCreateOpenflowCanvas(
   if (!requestId) return;
   const notePath =
     typeof message.documentPath === "string" ? message.documentPath.trim() : "";
+  const noteUri = ctx.document.uri;
   if (
+    noteUri.scheme !== "file" ||
+    !noteUri.fsPath ||
     !notePath ||
-    !path.isAbsolute(notePath) ||
-    ctx.document.uri.scheme !== "file"
+    !path.isAbsolute(notePath)
   ) {
     void showWarningWithActions(SAVE_FIRST);
     return;
   }
-  try {
-    const created = await createOpenflowCanvasBesideNote(
-      vscode.Uri.file(notePath),
+  if (path.resolve(notePath) !== path.resolve(noteUri.fsPath)) {
+    logWarn(
+      "[Flow][OpenFlowCanvas]",
+      "Ignored create request: documentPath does not match the open note",
     );
+    void showWarningWithActions(
+      "The note changed before the OpenFlowKit canvas could be created. Try again.",
+    );
+    return;
+  }
+  try {
+    const created = await createOpenflowCanvasBesideNote(noteUri);
     if (!created) return;
     await postToWebview(ctx.webview, MessageType.OPENFLOW_CANVAS_CREATED, {
       requestId,

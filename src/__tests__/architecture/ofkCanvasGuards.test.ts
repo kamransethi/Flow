@@ -70,7 +70,7 @@ const guards = createRequire(__filename)(
     isGitRepo?: boolean;
     head?: string | null;
     dirty?: boolean;
-    hasNodeModules?: boolean;
+    hasVite?: boolean;
     lockCommit: string;
   }): { action: "clone" | "noop" | "install" | "refuse"; reason?: string };
 };
@@ -452,14 +452,14 @@ describe("fetch decision logic", () => {
       }).action,
     ).toBe("refuse");
   });
-  it("no-ops on the correct checkout and installs when node_modules is missing", () => {
+  it("no-ops on the correct checkout and installs when node_modules/vite is missing", () => {
     expect(
       guards.decideCanvasFetch({
         ...base,
         targetExists: true,
         isGitRepo: true,
         head: LOCK.commit,
-        hasNodeModules: true,
+        hasVite: true,
       }).action,
     ).toBe("noop");
     expect(
@@ -468,9 +468,24 @@ describe("fetch decision logic", () => {
         targetExists: true,
         isGitRepo: true,
         head: LOCK.commit,
-        hasNodeModules: false,
+        hasVite: false,
       }).action,
     ).toBe("install");
+  });
+
+  it("fetch CLI refuses a non-git target without clobbering it", () => {
+    const dir = tmpDir("flow-ofk-fetch-");
+    write(path.join(dir, "keep.txt"), "do not delete");
+    const script = path.join(ROOT, "scripts/fetch-ofk-canvas-src.js");
+    const result = spawnSync(process.execPath, [script, "--no-install"], {
+      encoding: "utf8",
+      env: { ...process.env, OPENFLOWKIT_SRC: dir },
+    });
+    expect(result.status).toBe(1);
+    expect(result.stderr).toContain("not a git checkout");
+    expect(fs.readFileSync(path.join(dir, "keep.txt"), "utf8")).toBe(
+      "do not delete",
+    );
   });
 });
 

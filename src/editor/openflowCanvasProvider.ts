@@ -342,10 +342,21 @@ export function getOpenflowCanvasProvider():
 }
 
 async function canvasFileExists(uri: vscode.Uri): Promise<boolean> {
-  return Promise.resolve(vscode.workspace.fs.stat(uri)).then(
-    () => true,
-    () => false,
-  );
+  try {
+    await vscode.workspace.fs.stat(uri);
+    return true;
+  } catch (error) {
+    const code = (error as { code?: unknown } | null)?.code;
+    const message = error instanceof Error ? error.message : String(error);
+    if (
+      code === "FileNotFound" ||
+      code === "ENOENT" ||
+      /FileNotFound|ENOENT|no such file/i.test(message)
+    ) {
+      return false;
+    }
+    throw error;
+  }
 }
 
 /** Prompts for a new canvas name in `folder`, re-prompting on invalid or taken names. */
@@ -356,7 +367,8 @@ export async function promptOpenflowCanvasTarget(
   let promptNote: string | undefined;
   for (;;) {
     const raw = await vscode.window.showInputBox({
-      prompt: promptNote ?? "Name of the new OpenFlowKit canvas",
+      prompt:
+        promptNote ?? `Name of the new OpenFlowKit canvas in ${folder.fsPath}`,
       value: suggestion,
       validateInput: (value) => canvasNameError(value),
     });
@@ -417,12 +429,20 @@ export async function createOpenflowCanvasFile(): Promise<void> {
   }
   const picked = await promptOpenflowCanvasTarget(folder);
   if (!picked) return;
-  await writeEmptyOpenflowCanvasFile(picked.target);
-  await vscode.commands.executeCommand(
-    "vscode.openWith",
-    picked.target,
-    OPENFLOW_CANVAS_VIEW_TYPE,
-  );
+  try {
+    await writeEmptyOpenflowCanvasFile(picked.target);
+    await vscode.commands.executeCommand(
+      "vscode.openWith",
+      picked.target,
+      OPENFLOW_CANVAS_VIEW_TYPE,
+    );
+  } catch (error) {
+    logWarn(
+      "openflow-canvas",
+      `Failed to create canvas: ${toErrorMessage(error)}`,
+    );
+    void showWarningWithActions("Could not create the OpenFlowKit canvas.");
+  }
 }
 
 export function registerOpenflowCanvasEditor(

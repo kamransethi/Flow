@@ -12,6 +12,8 @@ import { onHostMessage } from "../core/hostMessageRouter";
 const pending = new Set<string>();
 
 onExtensionEvent("ofk:create-canvas", ({ requestId }) => {
+  // A newer prompt supersedes earlier cancelled ones; keep only the latest id.
+  pending.clear();
   pending.add(requestId);
 });
 

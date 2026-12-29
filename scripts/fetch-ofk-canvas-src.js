@@ -13,7 +13,7 @@
 
 const fs = require("fs");
 const path = require("path");
-const { execFileSync, spawnSync } = require("child_process");
+const { execFileSync, execSync } = require("child_process");
 const guards = require("./lib/ofkCanvasGuards");
 
 const ROOT = path.join(__dirname, "..");
@@ -27,27 +27,17 @@ function git(cwd, args) {
   }).trim();
 }
 
-function run(command, args, cwd) {
-  const result = spawnSync(command, args, {
-    cwd,
-    stdio: "inherit",
-    shell: process.platform === "win32",
-  });
-  if (result.status !== 0) {
-    throw new Error(
-      `${command} ${args.join(" ")} failed with exit code ${result.status ?? "unknown"}`,
-    );
-  }
+function runGit(args, cwd = ROOT) {
+  execFileSync("git", args, { cwd, stdio: "inherit" });
 }
 
 function install(cwd) {
-  const command = `cd "${cwd}" && npm ci`;
   if (noInstall) {
-    console.log(`Run the install step yourself: ${command}`);
+    console.log(`Run "npm ci" in ${cwd}`);
     return;
   }
-  console.log(`Running: ${command}`);
-  run("npm", ["ci"], cwd);
+  console.log(`Running "npm ci" in ${cwd}`);
+  execSync("npm ci", { cwd, stdio: "inherit" });
 }
 
 function main() {
@@ -61,7 +51,7 @@ function main() {
   let isGitRepo = false;
   let head = null;
   let dirty = false;
-  let hasNodeModules = false;
+  let hasVite = false;
   if (targetExists) {
     const stat = fs.statSync(target);
     isEmptyDir = stat.isDirectory() && fs.readdirSync(target).length === 0;
@@ -74,7 +64,7 @@ function main() {
         isGitRepo = false;
       }
     }
-    hasNodeModules = fs.existsSync(path.join(target, "node_modules"));
+    hasVite = fs.existsSync(path.join(target, "node_modules", "vite"));
   }
 
   const decision = guards.decideCanvasFetch({
@@ -83,7 +73,7 @@ function main() {
     isGitRepo,
     head,
     dirty,
-    hasNodeModules,
+    hasVite,
     lockCommit: lock.commit,
   });
 
@@ -99,7 +89,7 @@ function main() {
   }
   if (decision.action === "install") {
     console.log(
-      `fetch:ofk-canvas: ${target} is at the pinned commit; node_modules is missing`,
+      `fetch:ofk-canvas: ${target} is at the pinned commit; node_modules/vite is missing`,
     );
     install(target);
     return;
@@ -107,8 +97,8 @@ function main() {
 
   console.log(`fetch:ofk-canvas: cloning ${lock.repo} into ${target}`);
   fs.mkdirSync(path.dirname(target), { recursive: true });
-  run("git", ["clone", lock.repo, target], ROOT);
-  run("git", ["-C", target, "checkout", "--detach", lock.commit], ROOT);
+  runGit(["clone", lock.repo, target]);
+  runGit(["-C", target, "checkout", "--detach", lock.commit]);
   const actual = git(target, ["rev-parse", "HEAD"]);
   if (actual !== lock.commit) {
     throw new Error(
