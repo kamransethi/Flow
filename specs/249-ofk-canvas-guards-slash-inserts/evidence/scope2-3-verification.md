@@ -24,15 +24,16 @@
 
 ## Gate / canvas runs
 
-- **Require-mode gate passed** on HEAD `e446257` with `FLOW_REQUIRE_OFK_CANVAS=1 OPENFLOWKIT_SRC=<pinned SHITBOX checkout> GIT_CONFIG_NOSYSTEM=1 npm run gate`:
-  - `build:debug` 30.9s (rebuilt canvas: `ofk-canvas: built dist\ofk-canvas from OpenFlowKit 2.2.0 (444 files, 16719293 bytes)`)
-  - `lint:all` 25.4s
-  - `test` 92.4s — `Test Suites: 1 skipped, 888 passed, 888 of 889 total`; `Tests: 40 skipped, 3 todo, 9715 passed, 9758 total`
-  - `test:playwright:smoke` 158.8s — `1 skipped, 209 passed`; gate log lines show `ok 140 ... @smoke ofk canvas bundle › draws, stays airgapped, hides AI, Share and Connect, and reports edits (1.5s)` and `ok 141 ... @smoke ofk canvas bundle › REPLACE swaps the document in place (1.5s)` actually ran (not skipped)
-  - `test:e2e:smoke` 210.8s — `14 passed`; includes `ok 10 ... @smoke opens the HTML outlines, previews and the OpenFlowKit canvas (35.3s)` and `ok 14 ... @smoke opens a .openflow.json file in its own tab (9.1s)` (canvas render assertion ran)
-  - `test:visual` 54.9s — `8 skipped, 37 passed`
-  - `gate: passed, HEAD stamped.` Worktree scratch gate log (not tracked) retained during this session.
-- First gate attempt on `02d1f31` failed `test` level: `flowHomeContributions.test.ts` needed `Graphviz` in its proper-name allow-list (fixed in `e446257`); two load-flakes (`featureTour.test.ts`, `cli.test.ts`) passed on isolated rerun; `gitRestoreService.realgit`/`gitRecovery.realgit` failures were SHITBOX system `core.autocrlf=true` (`C:/Program Files/Git/etc/gitconfig`) and pass with `GIT_CONFIG_NOSYSTEM=1` (recorded in handoff).
+- **Final require-mode gate passed** on HEAD `edff8db` with `FLOW_REQUIRE_OFK_CANVAS=1 OPENFLOWKIT_SRC=<pinned SHITBOX checkout> GIT_CONFIG_NOSYSTEM=1 npm run gate`:
+  - `build:debug` 29.8s (rebuilt canvas: 444 files / 16,719,293 bytes, stamp written)
+  - `lint:all` 25.3s
+  - `test` 92.7s — `Test Suites: 1 skipped, 888 passed, 888 of 889 total`; `Tests: 40 skipped, 3 todo, 9717 passed, 9760 total`
+  - `test:playwright:smoke` 146.7s — `209 passed`; gate log lines show `ok 140 ... @smoke ofk canvas bundle › draws, stays airgapped, hides AI, Share and Connect, and reports edits (1.5s)` and `ok 141 ... @smoke ofk canvas bundle › REPLACE swaps the document in place (1.5s)` actually ran
+  - `test:e2e:smoke` 209.8s — `14 passed`; includes `ok 10 ... @smoke opens the HTML outlines, previews and the OpenFlowKit canvas (35.4s)` and `ok 14 ... @smoke opens a .openflow.json file in its own tab (9.0s)`
+  - `test:visual` 53.3s — `37 passed` / `8 skipped`
+  - `gate: passed, HEAD stamped.`
+- Earlier gate on `e446257` also passed with the same levels; first gate attempt failed on the `Graphviz` proper-name test (fixed) and SHITBOX `core.autocrlf` realgit tests (run gate with `GIT_CONFIG_NOSYSTEM=1`).
 - `FLOW_REQUIRE_OFK_CANVAS=1 FLOW_PW_PORT=4407 npx playwright test src/__tests__/playwright/ofk-canvas.spec.ts` -> 2 passed (7.8s), both `@smoke ofk canvas bundle` tests ran against the real `dist/ofk-canvas` bundle (not skipped).
 - `FLOW_REQUIRE_OFK_CANVAS=1 npm run test:e2e -- openflow-canvas` -> 1 passed (17.8s), `@smoke opens a .openflow.json file in its own tab` rendered the canvas in the real extension window.
 - Reviewer re-review: all prior High/Medium resolved in `abafcfa`; Low follow-ups in `02d1f31`; retained in `review.md`.
+- Activation follow-up: explicit `onCustomEditor:<viewType>` events for all 12 custom editors; focused `paletteManifest.test.ts` (+ `flowHomeContributions`, `diagramRegistry`) 63 passed; branch VSIX clean-profile direct-open proof in `scope1-branch-direct-open.md` (activation log `onCustomEditor:flow.openflowCanvas`, canvas rendered).
