@@ -1,4 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
+import * as fs from "fs";
 import path from "path";
 
 /**
@@ -8,6 +9,9 @@ import path from "path";
  * graph.
  */
 const GRAPH_HARNESS = `file://${path.resolve(__dirname, "harness", "graph-harness.html")}`;
+const SCREENSHOT_DIR = path.resolve(
+  "specs/221-graph-2d-return/acceptance/graph-2d-return",
+);
 const ORPHAN_COUNTS = "44 nodes · 128 links";
 const ORPHAN_NOTE_ID = "/workspace::CREDITS.md";
 
@@ -343,7 +347,7 @@ test.describe("@smoke graph layout regression (spec 221)", () => {
     ).toBeLessThan(32);
   });
 
-  test("hover focus, click card/chip/clear, spring drag, search and export work on the 44-node fixture", async ({
+  test("hover focus, click opens note with no detail panel, focus chip/clear, spring drag, search and export work on the 44-node fixture", async ({
     page,
   }) => {
     const errors: string[] = [];
@@ -366,18 +370,43 @@ test.describe("@smoke graph layout regression (spec 221)", () => {
     await expect(tooltip).toBeHidden({ timeout: 5_000 });
     await expect.poll(async () => (await graphActivity(page)).arcs).toBe(0);
 
-    await page.mouse.click(box!.x + target.x, box!.y + target.y);
-    await expect(page.locator("#graphDetailCard")).toBeVisible({
-      timeout: 5_000,
+    await page.evaluate(() => {
+      (
+        window as unknown as { __vscodeMessageQueue: unknown[] }
+      ).__vscodeMessageQueue = [];
     });
-    await expect(page.locator("#graphDetailCard")).toContainText(
-      "Website Redesign",
+    await page.mouse.click(box!.x + target.x, box!.y + target.y);
+    await expect(page.locator("#graphDetailCard")).toHaveCount(0);
+    await page.waitForFunction(
+      () =>
+        (
+          window as unknown as {
+            __vscodeMessageQueue: Array<{
+              type: string;
+              payload?: { uri?: string };
+            }>;
+          }
+        ).__vscodeMessageQueue.some(
+          (m) =>
+            m.type === "graph.openNote" &&
+            m.payload?.uri ===
+              "file:///workspace/01_writing/website-redesign-overview.md",
+        ),
+      { timeout: 5_000 },
     );
     await expect(page.locator("#graphFocusStatus")).toBeVisible();
+    await expect(page.locator("#graphFocusStatus")).toContainText(
+      "Focused: Website Redesign",
+    );
+    await expect
+      .poll(async () => (await graphActivity(page)).arcs)
+      .toBeGreaterThan(0);
+    expect((await graphActivity(page)).sparks).toBeGreaterThan(0);
     await page.keyboard.press("Escape");
-    await expect(page.locator("#graphDetailCard")).toBeHidden({
+    await expect(page.locator("#graphFocusStatus")).toBeHidden({
       timeout: 5_000,
     });
+    await expect(page.locator("#graphDetailCard")).toHaveCount(0);
 
     const dragStart = await nodePosition(page, WEBSITE);
     const neighborHome = await nodePosition(page, HANDBOOK);
@@ -438,11 +467,12 @@ test.describe("@smoke graph layout regression (spec 221)", () => {
     const result = page.locator('#graphFindResults [role="option"]').first();
     await expect(result).toContainText("Team Handbook");
     await result.click();
-    await expect(page.locator("#graphDetailCard")).toContainText(
-      "Team Handbook",
+    await expect(page.locator("#graphDetailCard")).toHaveCount(0);
+    await expect(page.locator("#graphFocusStatus")).toContainText(
+      "Focused: Team Handbook",
     );
     await page.getByRole("button", { name: "Reset view" }).click();
-    await expect(page.locator("#graphDetailCard")).toBeHidden({
+    await expect(page.locator("#graphFocusStatus")).toBeHidden({
       timeout: 5_000,
     });
 
@@ -553,5 +583,117 @@ test.describe("@smoke graph layout regression (spec 221)", () => {
     expect(stats.current).toBeGreaterThan(0);
     expect(stats.max).toBeLessThanOrEqual(64);
     expect(stats.current).toBeLessThan(100);
+  });
+
+  test("captures fresh 44-node acceptance screenshots when requested", async ({
+    page,
+  }) => {
+    test.skip(
+      process.env.FLOW_ACCEPTANCE_CAPTURE !== "1",
+      "set FLOW_ACCEPTANCE_CAPTURE=1 to refresh harness screenshots",
+    );
+    test.setTimeout(45_000);
+    fs.mkdirSync(SCREENSHOT_DIR, { recursive: true });
+    await installLabelCounter(page);
+    await openOrphan(page);
+    await page.waitForTimeout(200);
+    await page.screenshot({
+      path: path.join(SCREENSHOT_DIR, "labels-44-dark.png"),
+      animations: "disabled",
+    });
+
+    const darkBg = await page.evaluate(() =>
+      getComputedStyle(document.documentElement)
+        .getPropertyValue("--graph-bg")
+        .trim(),
+    );
+    await page.evaluate(() => {
+      for (const el of [document.documentElement, document.body]) {
+        el.setAttribute("data-theme", "light");
+        el.setAttribute("data-theme-preset", "flow");
+        el.setAttribute("data-flow-mode", "light");
+      }
+      document.documentElement.style.colorScheme = "light";
+      const graph = document.querySelector("foam-graph") as HTMLElement & {
+        refreshTheme?: () => void;
+      };
+      graph.refreshTheme?.();
+    });
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+    await expect
+      .poll(() =>
+        page.evaluate(() =>
+          getComputedStyle(document.documentElement)
+            .getPropertyValue("--graph-bg")
+            .trim(),
+        ),
+      )
+      .not.toBe(darkBg);
+    await page.waitForFunction(
+      () => {
+        const host = document
+          .querySelector("foam-graph")
+          ?.shadowRoot?.querySelector("foam-graph-canvas") as
+          | (HTMLElement & {
+              rendererScene?: { engine?: { raf: number | null } };
+            })
+          | null;
+        const engine = host?.rendererScene?.engine;
+        return !!engine && engine.raf === null;
+      },
+      { timeout: 10_000 },
+    );
+    await page.waitForTimeout(200);
+    const lightLabels = await page.evaluate(
+      () =>
+        (
+          window as unknown as {
+            __labelStats?: { current: number };
+          }
+        ).__labelStats?.current ?? 0,
+    );
+    expect(lightLabels).toBeGreaterThan(0);
+    await page.screenshot({
+      path: path.join(SCREENSHOT_DIR, "labels-44-light.png"),
+      animations: "disabled",
+    });
+
+    await page.reload();
+    await expect(page.locator("#statusLine")).toHaveText(ORPHAN_COUNTS, {
+      timeout: 10_000,
+    });
+    await page.waitForFunction(
+      () => {
+        const host = document
+          .querySelector("foam-graph")
+          ?.shadowRoot?.querySelector("foam-graph-canvas") as
+          | (HTMLElement & {
+              rendererScene?: {
+                engine?: {
+                  entrance?: { isActive: boolean };
+                  raf: number | null;
+                };
+              };
+            })
+          | null;
+        const engine = host?.rendererScene?.engine;
+        return !!engine && !engine.entrance?.isActive && engine.raf === null;
+      },
+      { timeout: 15_000 },
+    );
+    const host = page.locator("foam-graph-canvas");
+    const box = await host.boundingBox();
+    expect(box).not.toBeNull();
+    const target = await nodePosition(page, WEBSITE);
+    await page.mouse.click(box!.x + target.x, box!.y + target.y);
+    await expect(page.locator("#graphDetailCard")).toHaveCount(0);
+    await expect(page.locator("#graphFocusStatus")).toContainText(
+      "Focused: Website Redesign",
+    );
+    await page.waitForTimeout(200);
+    await page.screenshot({
+      path: path.join(SCREENSHOT_DIR, "node-click-44.png"),
+      animations: "disabled",
+    });
   });
 });
