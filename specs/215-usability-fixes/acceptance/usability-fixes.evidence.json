@@ -2,7 +2,7 @@
   "version": 2,
   "checklist": "specs/215-usability-fixes/acceptance/usability-fixes.md",
   "spec": "specs/215-usability-fixes/spec.md",
-  "verifiedAt": "2026-12-29T08:42:19.452Z",
+  "verifiedAt": "2026-12-29T16:25:30.681Z",
   "items": {
     "wide-page-margins": {
       "check": "npx playwright test src/__tests__/playwright/usability-fixes.spec.ts",
@@ -13,8 +13,8 @@
       "surfaceHashes": {
         "src/webview/utils/pageMargins.ts": "22a5737e620bf727f75d0ce0706fc84d9656a60070f93fe1323c25ec627052ee",
         "src/webview/editorChrome.css": "d0bc11f81eee4000b2d3f5e8f73345a67edfc3f50f6f0780245dfc4eb85c0b1d",
-        "src/config/settingsRegistry.ts": "17d83c5b8e80765dc565949a2a57f93f853c41d8425c29bbe4a7d8fb096047b4",
-        "src/webview/settings/pages/editorPage.ts": "05e48b87835b3bd7b2cb1d0f7c5d799fb5e0bd8757bfa20e3c1626dae7bcbca5"
+        "src/config/settingsRegistry.ts": "4a8bc46dcfe53138172c5eb1ceb2b92ba0a11984fe28ffa17fe5c5d3f4cea35a",
+        "src/webview/settings/pages/editorPage.ts": "58f5a86dccd2cd03255b95df635d8358f0d10193e78af0ec59f5d3490772e158"
       },
       "required": [
         "Wide page margins: `.editor-paper` gets `data-page-margins=\"wide\"` and 96px side / 64px top and bottom padding when the page is wider than the threshold",
