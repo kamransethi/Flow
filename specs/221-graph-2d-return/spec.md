@@ -3,7 +3,7 @@
 **Mockup**: `specs/221-graph-2d-return/graph-2d-return.html`
 **Spec**: `221-graph-2d-return`
 **Created**: 2026-12-26
-**Status**: Draft
+**Status**: Approved — Variant A Constellation Bloom, plan G1–G4 approved by Kamran 2026-12-28 22:15 EST; APPSERV implementation lane
 **Workflow**: mockup-frames
 
 ## Sections
