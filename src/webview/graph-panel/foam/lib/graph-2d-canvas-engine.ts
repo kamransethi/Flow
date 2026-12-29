@@ -17,20 +17,20 @@ import type { GraphLabelMode } from "../../../../shared/messageTypes";
 import {
   Graph2DCamera,
   clampCameraZoom,
-  computeFitCamera,
   prefersReducedMotion2D,
   graphToScreen,
-  type CameraBounds,
   type CameraViewport,
   type Graph2DCameraState,
 } from "./graph-2d-camera";
+import { computeBloomLayout } from "./graph-2d-bloom";
+import { BloomEntranceRunner } from "./graph-2d-entrance";
+import { fitCameraForNodes, focusFrameCamera } from "./graph-2d-framing";
+import { Graph2DInputController } from "./graph-2d-input";
 import {
   buildGraph2DData,
   graph2DNodeRadius,
-  graph2DScreenRadius,
   hasDepthNodes,
   type Graph2DData,
-  type Graph2DNode,
   type NodePositionCacheEntry,
 } from "./graph-2d-data";
 import { nodeTypeSizeScale } from "./graph-node-size";
@@ -57,19 +57,6 @@ import type {
   Graph2DLabelOptions,
 } from "./graph-2d-engine-contract";
 
-interface DragState {
-  pointerId: number;
-  mode: "node" | "pan";
-  node: Graph2DNode | null;
-  startClientX: number;
-  startClientY: number;
-  startCamX: number;
-  startCamY: number;
-  startNodeX: number;
-  startNodeY: number;
-  moved: boolean;
-}
-
 const STARTUP_ZOOM_BOOST = 1.5;
 const STARTUP_ZOOM_MS = 500;
 
@@ -78,6 +65,8 @@ export class Graph2DCanvasEngine implements Graph2DEngine {
   private readonly ctx: CanvasRenderingContext2D | null;
   private readonly labels: Graph2DLabelLayer;
   private readonly camera: Graph2DCamera;
+  private readonly entrance = new BloomEntranceRunner();
+  private readonly input: Graph2DInputController;
   private readonly resizeObserver: ResizeObserver | null;
 
   private data: Graph2DData | null = null;
@@ -98,13 +87,13 @@ export class Graph2DCanvasEngine implements Graph2DEngine {
   private nodeSizeMultiplier = 2;
   private linkWidthMultiplier = 2;
   private animateLinks: LinkAnimation = "forward";
+  private reducedMotionSetting = false;
   private maxFitZoom: number | null = null;
 
   private hoverId: string | null = null;
   private pointerHoverId: string | null = null;
   private lastEmittedHover: string | null = null;
   private keyboardFocusId: string | null = null;
-  private drag: DragState | null = null;
   private fittedOnce = false;
 
   private width = 1;
@@ -121,8 +110,49 @@ export class Graph2DCanvasEngine implements Graph2DEngine {
     this.canvas = opts.canvas;
     this.ctx = opts.canvas.getContext("2d");
     this.labels = new Graph2DLabelLayer(opts.labelCanvas, opts.tooltip);
-    this.camera = new Graph2DCamera((state) => this.onCameraChange(state));
-    this.bindEvents();
+    this.camera = new Graph2DCamera(
+      (state) => this.onCameraChange(state),
+      () => this.isReducedMotion(),
+    );
+    this.input = new Graph2DInputController({
+      canvas: this.canvas,
+      container: opts.container,
+      getData: () => this.data,
+      getCameraState: () => this.camera.state,
+      getViewport: () => this.viewport,
+      setCameraState: (next) => this.camera.setState(next),
+      cancelCamera: () => this.camera.cancel(),
+      settleEntranceForGesture: () => this.settleEntranceForGesture(),
+      isReducedMotion: () => this.isReducedMotion(),
+      requestRender: () => this.requestRender(),
+      markLabelsDirty: () => {
+        this.labelsDirty = true;
+      },
+      showTooltip: (info, x, y) => this.labels.showTooltip(info, x, y),
+      hideTooltip: () => this.labels.hideTooltip(),
+      setPointerHover: (id) => {
+        this.pointerHoverId = id;
+      },
+      emitHover: (id) => this.emitHover(id),
+      onNodeClick: (detail) => this.opts.onNodeClick(detail),
+      onBackgroundClick: (detail) => this.opts.onBackgroundClick(detail),
+      beginNodeDrag: (node) => {
+        node.fx = node.x ?? 0;
+        node.fy = node.y ?? 0;
+        if (!this.isReducedMotion()) this.sim?.reheat(0.35, 0.12);
+      },
+      endNodeDrag: (node) => {
+        if (this.isReducedMotion()) {
+          this.sim?.simulation.alpha(0).alphaTarget(0).stop();
+          node.vx = 0;
+          node.vy = 0;
+        } else {
+          this.sim?.release();
+        }
+      },
+      zoomAtScreen: (local, factor) =>
+        this.camera.zoomAtScreen(local, this.viewport, factor),
+    });
     this.resizeObserver =
       typeof ResizeObserver !== "undefined"
         ? new ResizeObserver(() => this.resize())
@@ -146,16 +176,6 @@ export class Graph2DCanvasEngine implements Graph2DEngine {
   private readonly onWindowResize = (): void => {
     this.resize();
   };
-
-  private bindEvents(): void {
-    const canvas = this.canvas;
-    canvas.addEventListener("pointerdown", this.onPointerDown);
-    canvas.addEventListener("pointermove", this.onPointerMove);
-    canvas.addEventListener("pointerup", this.onPointerUp);
-    canvas.addEventListener("pointercancel", this.onPointerCancel);
-    canvas.addEventListener("pointerleave", this.onPointerLeave);
-    canvas.addEventListener("wheel", this.onWheel, { passive: false });
-  }
 
   private resize(): void {
     if (this.disposed) return;
@@ -186,6 +206,10 @@ export class Graph2DCanvasEngine implements Graph2DEngine {
     this.requestRender();
   }
 
+  private isReducedMotion(): boolean {
+    return this.reducedMotionSetting || prefersReducedMotion2D();
+  }
+
   private requestRender(): void {
     if (this.disposed) return;
     this.labelsDirty = true;
@@ -204,11 +228,20 @@ export class Graph2DCanvasEngine implements Graph2DEngine {
     if (this.camera.isAnimating()) {
       cameraAnimating = this.camera.step(now);
     }
-    const reducedMotion = prefersReducedMotion2D();
+    let entranceActive = false;
+    if (this.entrance.isActive) {
+      entranceActive = this.entrance.step(this.data?.nodes ?? [], now);
+      if (!entranceActive) {
+        const plan = this.entrance.plan;
+        if (plan) this.camera.snapTo(plan.endCamera);
+      }
+      this.labelsDirty = true;
+    }
+    const reducedMotion = this.isReducedMotion();
     const sparksActive = this.activeSparks(reducedMotion);
     this.renderNow(reducedMotion);
     this.inFrame = false;
-    if (cameraAnimating || sparksActive) {
+    if (cameraAnimating || sparksActive || entranceActive) {
       this.raf = requestAnimationFrame((t) => this.frame(t));
     }
   }
@@ -221,8 +254,9 @@ export class Graph2DCanvasEngine implements Graph2DEngine {
     );
   }
 
-  private renderNow(reducedMotion = prefersReducedMotion2D()): void {
+  private renderNow(reducedMotion = this.isReducedMotion()): void {
     const data = this.data;
+    const entrance = this.entrance.state;
     if (this.ctx) {
       if (data) {
         drawGraph2DScene(this.ctx, {
@@ -239,6 +273,7 @@ export class Graph2DCanvasEngine implements Graph2DEngine {
           reducedMotion,
           time: this.time,
           background: this.background,
+          entrance,
         });
       } else {
         clearGraph2DCanvas(this.ctx, this.viewport, this.dpr, this.background);
@@ -257,6 +292,7 @@ export class Graph2DCanvasEngine implements Graph2DEngine {
         labels: this.labelsProp,
         nodeFontSizeMultiplier: this.nodeFontSizeMultiplier,
         keyboardFocusId: this.keyboardFocusId,
+        entrance,
       });
     } else {
       this.labels.clear(this.viewport, this.dpr);
@@ -286,8 +322,45 @@ export class Graph2DCanvasEngine implements Graph2DEngine {
     this.requestRender();
   }
 
+  private startBloomEntrance(now = performance.now()): void {
+    const data = this.data;
+    if (!data || data.nodes.length === 0) return;
+    const fit = this.computeFitTarget();
+    if (!fit) return;
+    if (this.isReducedMotion()) {
+      this.entrance.reset();
+      this.camera.snapTo(fit);
+      this.labelsDirty = true;
+      this.requestRender();
+      return;
+    }
+    const layout = computeBloomLayout(data.nodes, SIMULATION_SEED);
+    const plan = this.entrance.start(data.nodes, layout, fit, now);
+    this.camera.snapTo(plan.startCamera);
+    this.camera.flyTo(plan.endCamera, plan.cameraMs, now, plan.cameraDelay);
+    this.labelsDirty = true;
+    this.requestRender();
+  }
+
+  private finishEntrance(snapCamera = true): void {
+    if (!this.entrance.isActive) return;
+    const plan = this.entrance.plan;
+    this.entrance.finish(this.data?.nodes ?? []);
+    if (snapCamera && plan) this.camera.snapTo(plan.endCamera);
+    this.labelsDirty = true;
+    this.requestRender();
+  }
+
+  private settleEntranceForGesture(): void {
+    if (this.entrance.isActive) this.finishEntrance(true);
+  }
+
   // ── Props from graph-canvas.ts ────────────────────────────────────────────
   setVisibleGraph(visibleGraph: VisibleGraph | null): void {
+    if (this.entrance.isActive) {
+      this.entrance.finish(this.data?.nodes ?? []);
+    }
+    this.entrance.reset();
     const positions = new Map<string, NodePositionCacheEntry>();
     for (const node of this.data?.nodes ?? []) {
       if (Number.isFinite(node.x) && Number.isFinite(node.y)) {
@@ -330,15 +403,19 @@ export class Graph2DCanvasEngine implements Graph2DEngine {
     this.applySceneChange();
     if (!this.fittedOnce && data.nodes.length > 0) {
       this.fittedOnce = true;
-      const fit = this.computeFitTarget();
-      if (fit && !prefersReducedMotion2D()) {
-        this.camera.snapTo({
-          ...fit,
-          zoom: clampCameraZoom(fit.zoom * STARTUP_ZOOM_BOOST),
-        });
-        this.camera.flyTo(fit, STARTUP_ZOOM_MS);
+      if (depthMode) {
+        const fit = this.computeFitTarget();
+        if (fit && !this.isReducedMotion()) {
+          this.camera.snapTo({
+            ...fit,
+            zoom: clampCameraZoom(fit.zoom * STARTUP_ZOOM_BOOST),
+          });
+          this.camera.flyTo(fit, STARTUP_ZOOM_MS);
+        } else {
+          this.zoomToFit(0);
+        }
       } else {
-        this.zoomToFit(0);
+        this.startBloomEntrance();
       }
     }
     this.requestRender();
@@ -392,6 +469,16 @@ export class Graph2DCanvasEngine implements Graph2DEngine {
     this.requestRender();
   }
 
+  setReducedMotion(enabled: boolean): void {
+    if (enabled === this.reducedMotionSetting) return;
+    this.reducedMotionSetting = enabled;
+    if (enabled) {
+      this.finishEntrance(true);
+      this.camera.finish();
+    }
+    this.requestRender();
+  }
+
   setMaxFitZoom(maxFitZoom: number | null): void {
     this.maxFitZoom = maxFitZoom;
   }
@@ -432,12 +519,23 @@ export class Graph2DCanvasEngine implements Graph2DEngine {
     nodeId: string,
     zoom?: number,
     duration = 300,
-    _neighborIds?: string[],
+    neighborIds?: string[],
   ): void {
+    this.settleEntranceForGesture();
     const node = this.data?.byId.get(nodeId);
     if (!node) return;
+    const framed =
+      neighborIds && neighborIds.length > 0
+        ? focusFrameCamera(
+            this.data?.nodes ?? [],
+            nodeId,
+            neighborIds,
+            this.viewport,
+            zoom,
+          )
+        : null;
     this.camera.flyTo(
-      {
+      framed ?? {
         x: node.x ?? 0,
         y: node.y ?? 0,
         zoom: zoom ?? this.camera.state.zoom,
@@ -448,8 +546,19 @@ export class Graph2DCanvasEngine implements Graph2DEngine {
   }
 
   centerOnPoint(x: number, y: number, duration = 120): void {
+    this.settleEntranceForGesture();
     this.camera.flyTo({ x, y, zoom: this.camera.state.zoom }, duration);
     this.requestRender();
+  }
+
+  replayEntrance(): void {
+    if (!this.data || !this.sim) return;
+    if (this.entrance.isActive) this.finishEntrance(true);
+    if (this.sim.layout !== "bloom") {
+      this.zoomToFit();
+      return;
+    }
+    this.startBloomEntrance();
   }
 
   keyboardNodes(): Array<{ id: string; x: number; y: number }> {
@@ -475,30 +584,15 @@ export class Graph2DCanvasEngine implements Graph2DEngine {
   }
 
   private computeFitTarget(): Graph2DCameraState | null {
-    const nodes = this.data?.nodes ?? [];
-    if (nodes.length === 0) return null;
-    let minX = Infinity;
-    let minY = Infinity;
-    let maxX = -Infinity;
-    let maxY = -Infinity;
-    for (const node of nodes) {
-      const x = node.x ?? 0;
-      const y = node.y ?? 0;
-      minX = Math.min(minX, x - node.radius);
-      minY = Math.min(minY, y - node.radius);
-      maxX = Math.max(maxX, x + node.radius);
-      maxY = Math.max(maxY, y + node.radius);
-    }
-    if (!Number.isFinite(minX)) return null;
-    const bounds: CameraBounds = { minX, minY, maxX, maxY };
-    const padding = {
-      x: Math.min(96, this.width * 0.1),
-      y: Math.min(92, this.height * 0.14),
-    };
-    return computeFitCamera(bounds, this.viewport, padding, this.maxFitZoom);
+    return fitCameraForNodes(
+      this.data?.nodes ?? [],
+      this.viewport,
+      this.maxFitZoom,
+    );
   }
 
   zoomToFit(duration = 500): void {
+    if (this.entrance.isActive) this.finishEntrance(false);
     const target = this.computeFitTarget();
     if (!target) return;
     this.camera.flyTo(target, duration);
@@ -510,6 +604,7 @@ export class Graph2DCanvasEngine implements Graph2DEngine {
   }
 
   zoom(zoom: number, duration = 300): void {
+    if (this.entrance.isActive) this.finishEntrance(false);
     this.camera.flyTo(
       { x: this.camera.state.x, y: this.camera.state.y, zoom },
       duration,
@@ -518,6 +613,7 @@ export class Graph2DCanvasEngine implements Graph2DEngine {
   }
 
   zoomBy(factor: number, duration = 300): void {
+    if (this.entrance.isActive) this.finishEntrance(false);
     this.camera.zoomBy(factor, duration);
     this.requestRender();
   }
@@ -543,185 +639,18 @@ export class Graph2DCanvasEngine implements Graph2DEngine {
     return out.toDataURL("image/png");
   }
 
-  // ── Pointer input ─────────────────────────────────────────────────────────
-  private localPoint(
-    clientX: number,
-    clientY: number,
-  ): { x: number; y: number } {
-    const rect = this.canvas.getBoundingClientRect();
-    return { x: clientX - rect.left, y: clientY - rect.top };
-  }
-
-  private pickNode(clientX: number, clientY: number): Graph2DNode | null {
-    if (!this.data) return null;
-    const local = this.localPoint(clientX, clientY);
-    let best: Graph2DNode | null = null;
-    let bestScore = Infinity;
-    for (const node of this.data.nodes) {
-      const screen = graphToScreen(
-        this.camera.state,
-        { x: node.x ?? 0, y: node.y ?? 0 },
-        this.viewport,
-      );
-      if (
-        screen.x < -40 ||
-        screen.x > this.width + 40 ||
-        screen.y < -40 ||
-        screen.y > this.height + 40
-      ) {
-        continue;
-      }
-      const radiusPx = graph2DScreenRadius(node);
-      const distance = Math.hypot(screen.x - local.x, screen.y - local.y);
-      if (distance <= Math.max(radiusPx + 6, 9)) {
-        const score = distance - radiusPx;
-        if (score < bestScore) {
-          bestScore = score;
-          best = node;
-        }
-      }
-    }
-    return best;
-  }
-
   private emitHover(id: string | null): void {
     if (this.lastEmittedHover === id) return;
     this.lastEmittedHover = id;
     this.opts.onHover(id);
   }
 
-  private readonly onPointerDown = (event: PointerEvent): void => {
-    if (event.button !== 0) return;
-    this.opts.container.focus({ preventScroll: true });
-    this.camera.cancel();
-    const hit = this.pickNode(event.clientX, event.clientY);
-    this.drag = {
-      pointerId: event.pointerId,
-      mode: hit ? "node" : "pan",
-      node: hit,
-      startClientX: event.clientX,
-      startClientY: event.clientY,
-      startCamX: this.camera.state.x,
-      startCamY: this.camera.state.y,
-      startNodeX: hit?.x ?? 0,
-      startNodeY: hit?.y ?? 0,
-      moved: false,
-    };
-    if (hit) {
-      hit.fx = hit.x ?? 0;
-      hit.fy = hit.y ?? 0;
-      this.sim?.reheat(0.35, 0.12);
-      this.labelsDirty = true;
-      this.requestRender();
-    }
-    try {
-      this.canvas.setPointerCapture(event.pointerId);
-    } catch {
-      // Pointer capture can fail for synthetic events.
-    }
-    this.canvas.style.cursor = "grabbing";
-    event.preventDefault();
-  };
-
-  private readonly onPointerMove = (event: PointerEvent): void => {
-    if (this.drag) {
-      const drag = this.drag;
-      const dx = event.clientX - drag.startClientX;
-      const dy = event.clientY - drag.startClientY;
-      if (!drag.moved && Math.hypot(dx, dy) > 4) drag.moved = true;
-      if (drag.mode === "node" && drag.node) {
-        const nx = drag.startNodeX + dx / this.camera.state.zoom;
-        const ny = drag.startNodeY + dy / this.camera.state.zoom;
-        drag.node.x = nx;
-        drag.node.y = ny;
-        drag.node.fx = nx;
-        drag.node.fy = ny;
-        this.labelsDirty = true;
-        this.requestRender();
-      } else if (drag.mode === "pan") {
-        this.camera.setState({
-          x: drag.startCamX - dx / this.camera.state.zoom,
-          y: drag.startCamY - dy / this.camera.state.zoom,
-          zoom: this.camera.state.zoom,
-        });
-      }
-      return;
-    }
-    const hit = this.pickNode(event.clientX, event.clientY);
-    this.canvas.style.cursor = hit ? "pointer" : "grab";
-    if (hit) {
-      this.pointerHoverId = hit.id;
-      this.labels.showTooltip(hit.info, event.clientX, event.clientY);
-      this.emitHover(hit.id);
-    } else {
-      this.pointerHoverId = null;
-      this.labels.hideTooltip();
-      this.emitHover(null);
-    }
-  };
-
-  private readonly onPointerUp = (event: PointerEvent): void => {
-    const drag = this.drag;
-    if (!drag) return;
-    this.drag = null;
-    this.canvas.style.cursor = "grab";
-    try {
-      this.canvas.releasePointerCapture(event.pointerId);
-    } catch {
-      // Pointer capture may already be gone.
-    }
-    if (drag.mode === "node" && drag.node) {
-      this.sim?.release();
-      if (!drag.moved) {
-        drag.node.fx = undefined;
-        drag.node.fy = undefined;
-        this.opts.onNodeClick({
-          nodeId: drag.node.id,
-          append: event.shiftKey,
-        });
-      }
-    } else if (!drag.moved) {
-      this.opts.onBackgroundClick({ append: event.shiftKey });
-    }
-    this.labelsDirty = true;
-    this.requestRender();
-  };
-
-  private readonly onPointerCancel = (_event: PointerEvent): void => {
-    const drag = this.drag;
-    if (drag?.mode === "node") this.sim?.release();
-    if (drag) {
-      try {
-        this.canvas.releasePointerCapture(drag.pointerId);
-      } catch {
-        // Pointer capture may already be gone.
-      }
-    }
-    this.drag = null;
-    this.canvas.style.cursor = "grab";
-  };
-
-  private readonly onPointerLeave = (): void => {
-    if (this.drag) return;
-    this.pointerHoverId = null;
-    this.labels.hideTooltip();
-    this.emitHover(null);
-  };
-
-  private readonly onWheel = (event: WheelEvent): void => {
-    event.preventDefault();
-    const local = this.localPoint(event.clientX, event.clientY);
-    const factor = Math.exp(-event.deltaY * 0.0014);
-    this.camera.zoomAtScreen(local, this.viewport, factor);
-    this.requestRender();
-  };
-
   // ── Reactivity for tests / shell sync ─────────────────────────────────────
   sparkCount(): number {
     return focusSparkCount(
       this.focusPlan,
       this.animateLinks,
-      prefersReducedMotion2D(),
+      this.isReducedMotion(),
     );
   }
 
@@ -739,21 +668,9 @@ export class Graph2DCanvasEngine implements Graph2DEngine {
     } else if (typeof window !== "undefined") {
       window.removeEventListener("resize", this.onWindowResize);
     }
-    const canvas = this.canvas;
-    canvas.removeEventListener("pointerdown", this.onPointerDown);
-    canvas.removeEventListener("pointermove", this.onPointerMove);
-    canvas.removeEventListener("pointerup", this.onPointerUp);
-    canvas.removeEventListener("pointercancel", this.onPointerCancel);
-    canvas.removeEventListener("pointerleave", this.onPointerLeave);
-    canvas.removeEventListener("wheel", this.onWheel);
-    if (this.drag) {
-      try {
-        canvas.releasePointerCapture(this.drag.pointerId);
-      } catch {
-        // Pointer capture may already be gone.
-      }
-      this.drag = null;
-    }
+    this.input.dispose();
+    this.camera.cancel();
+    this.entrance.reset();
     this.sim?.stop();
     this.sim?.simulation.on("tick", null);
     this.sim = null;

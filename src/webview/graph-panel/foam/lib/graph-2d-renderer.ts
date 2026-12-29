@@ -60,6 +60,10 @@ export class Graph2DRenderer implements Graph2DEngine {
     this.engine.setAnimateLinks(animation);
   }
 
+  setReducedMotion(enabled: boolean): void {
+    this.engine.setReducedMotion(enabled);
+  }
+
   setMaxFitZoom(maxFitZoom: number | null): void {
     this.engine.setMaxFitZoom(maxFitZoom);
   }
@@ -83,6 +87,10 @@ export class Graph2DRenderer implements Graph2DEngine {
 
   centerOnPoint(x: number, y: number, duration = 120): void {
     this.engine.centerOnPoint(x, y, duration);
+  }
+
+  replayEntrance(): void {
+    this.engine.replayEntrance();
   }
 
   keyboardNodes(): Array<{ id: string; x: number; y: number }> {

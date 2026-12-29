@@ -301,6 +301,20 @@ describe("selected-note detail card (spec 182 item 3)", () => {
     expect(document.getElementById("graphIssuesTray")?.hidden).toBe(false);
   });
 
+  it("refocuses a linked node from a detail-card link row (spec 221)", async () => {
+    const graph = await loadGraphWebview();
+    init();
+    reportVisible(graph);
+    graph.dispatchEvent(new CustomEvent("node-click", { detail: A }));
+    const card = document.getElementById("graphDetailCard") as HTMLElement;
+    const row = Array.from(card.querySelectorAll("button")).find((btn) =>
+      btn.textContent?.includes("Beta"),
+    );
+    expect(row).toBeDefined();
+    row?.click();
+    expect(graph.focusNode).toHaveBeenCalledWith(B);
+  });
+
   it("offers Fix link and Create note on a missing node", async () => {
     const graph = await loadGraphWebview();
     init();

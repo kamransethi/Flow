@@ -193,6 +193,7 @@ export class GraphCanvas extends LitElement {
   @property({ type: String }) hoverNodeId: string | null = null;
   @property({ type: Number }) linkWidthMultiplier: number = 2;
   @property({ type: String }) animateLinks: LinkAnimation = "forward";
+  @property({ type: Boolean }) reducedMotion = false;
   @property({ type: Array }) groups: GroupRule[] = [];
   @property({ type: Number }) maxFitZoom: number | null = null;
 
@@ -206,8 +207,15 @@ export class GraphCanvas extends LitElement {
   private detachKeyboard: (() => void) | null = null;
   private keyboardFocusId: string | null = null;
   private readonly onKeyDown = (event: KeyboardEvent): void => {
-    if (event.key === "Escape") this.zoomToFit(500);
+    if (event.key !== "Escape") return;
+    this.emit("canvas-clear-focus", null);
+    this.zoomToFit(500);
   };
+
+  private clearFocusAndFit(duration: number): void {
+    this.emit("canvas-clear-focus", null);
+    this.rendererScene?.zoomToFit(duration);
+  }
 
   render() {
     return html`
@@ -259,8 +267,11 @@ export class GraphCanvas extends LitElement {
         }
       },
       emit: (eventName, detail) => this.emit(eventName, detail),
-      fit: () => this.rendererScene?.zoomToFit(300),
-      reset: () => this.rendererScene?.resetView(300),
+      fit: () => this.clearFocusAndFit(300),
+      reset: () => {
+        this.emit("canvas-clear-focus", null);
+        this.rendererScene?.resetView(300);
+      },
     });
     window.addEventListener("keydown", this.onKeyDown);
     void this.mountRenderer();
@@ -328,6 +339,9 @@ export class GraphCanvas extends LitElement {
     if (changed.has("animateLinks")) {
       this.rendererScene.setAnimateLinks(this.animateLinks);
     }
+    if (changed.has("reducedMotion")) {
+      this.rendererScene.setReducedMotion(this.reducedMotion);
+    }
     if (changed.has("maxFitZoom")) {
       this.rendererScene.setMaxFitZoom(this.maxFitZoom);
     }
@@ -355,6 +369,7 @@ export class GraphCanvas extends LitElement {
     scene.setNodeSizeMultiplier(this.nodeSizeMultiplier);
     scene.setLinkWidthMultiplier(this.linkWidthMultiplier);
     scene.setAnimateLinks(this.animateLinks);
+    scene.setReducedMotion(this.reducedMotion);
     scene.setMaxFitZoom(this.maxFitZoom);
     scene.setVisibleGraph(this.visibleGraph);
     scene.setStates(this.graphStates);
@@ -390,6 +405,10 @@ export class GraphCanvas extends LitElement {
 
   zoomBy(factor: number, duration = 300): void {
     this.rendererScene?.zoomBy(factor, duration);
+  }
+
+  replayEntrance(): void {
+    this.rendererScene?.replayEntrance();
   }
 
   zoomPercent(): number {

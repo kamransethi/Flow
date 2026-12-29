@@ -214,6 +214,41 @@ describe("one floating toolbar", () => {
   });
 });
 
+describe("Reduced motion and Replay entrance (spec 221)", () => {
+  it("offers the persisted Reduced motion checkbox in the settings sheet", async () => {
+    const graph = await loadGraphWebview();
+    document.getElementById("graphSettingsToggle")?.click();
+    const label = Array.from(
+      document.querySelectorAll<HTMLElement>("#graphSettingsSheet label"),
+    ).find((el) => el.textContent?.trim() === "Reduced motion");
+    expect(label).toBeDefined();
+    const input = label?.querySelector<HTMLInputElement>(
+      'input[type="checkbox"]',
+    );
+    expect(input?.checked).toBe(false);
+    input!.checked = true;
+    input!.dispatchEvent(new Event("change", { bubbles: true }));
+    expect(
+      (graph.settings as { display?: { reducedMotion?: boolean } }).display
+        ?.reducedMotion,
+    ).toBe(true);
+  });
+
+  it("shows Replay entrance in 2D only", async () => {
+    await loadGraphWebview();
+    const replay = document.getElementById("graphReplayEntrance");
+    expect(replay).not.toBeNull();
+    expect(replay?.hidden).toBe(false);
+    const threeD = Array.from(
+      document.querySelectorAll<HTMLButtonElement>(
+        '[role="radiogroup"][aria-label="Graph view: 2D or 3D"] [role="radio"]',
+      ),
+    ).find((el) => el.textContent?.trim() === "3D");
+    threeD?.click();
+    expect(replay?.hidden).toBe(true);
+  });
+});
+
 describe("Create note on a missing node", () => {
   it("is offered on a missing node and posts graph.createNote with its target", async () => {
     const graph = await loadGraphWebview();

@@ -3,6 +3,7 @@
  * global `FLOW_GRAPH_ENGINE`; graph-canvas.ts injects this bundle on first
  * 2D/Folders mount with the page CSP nonce.
  */
+import "../shared/layers.css";
 import { createGraph2DCanvasEngine } from "./foam/lib/graph-2d-canvas-engine";
 import type { Graph2DEngineFactory } from "./foam/lib/graph-2d-engine-contract";
 

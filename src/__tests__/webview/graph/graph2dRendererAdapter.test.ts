@@ -13,11 +13,13 @@ function fakeEngine(): Graph2DEngine {
     setNodeSizeMultiplier: jest.fn(),
     setLinkWidthMultiplier: jest.fn(),
     setAnimateLinks: jest.fn(),
+    setReducedMotion: jest.fn(),
     setMaxFitZoom: jest.fn(),
     setHoverNode: jest.fn(),
     setKeyboardFocus: jest.fn(),
     centerOnNode: jest.fn(),
     centerOnPoint: jest.fn(),
+    replayEntrance: jest.fn(),
     keyboardNodes: jest.fn(() => [{ id: "a", x: 1, y: 2 }]),
     visibleNodeIds: jest.fn(() => new Set(["a"])),
     nodeScreenPosition: jest.fn(() => ({ x: 3, y: 4 })),
@@ -53,12 +55,14 @@ describe("Graph2DRenderer lazy-engine adapter", () => {
     renderer.setNodeSizeMultiplier(2);
     renderer.setLinkWidthMultiplier(2);
     renderer.setAnimateLinks("forward");
+    renderer.setReducedMotion(true);
     renderer.setMaxFitZoom(3);
     renderer.setHoverNode("a");
     renderer.setKeyboardFocus("a");
     renderer.centerOnNode("a");
     renderer.centerOnNode("a", 2, 100, ["b"]);
     renderer.centerOnPoint(10, 20);
+    renderer.replayEntrance();
     expect(renderer.keyboardNodes()).toEqual([{ id: "a", x: 1, y: 2 }]);
     expect(renderer.visibleNodeIds()).toEqual(new Set(["a"]));
     expect(renderer.nodeScreenPosition("a")).toEqual({ x: 3, y: 4 });
@@ -84,6 +88,7 @@ describe("Graph2DRenderer lazy-engine adapter", () => {
     expect(engine.setNodeSizeMultiplier).toHaveBeenCalledWith(2);
     expect(engine.setLinkWidthMultiplier).toHaveBeenCalledWith(2);
     expect(engine.setAnimateLinks).toHaveBeenCalledWith("forward");
+    expect(engine.setReducedMotion).toHaveBeenCalledWith(true);
     expect(engine.setMaxFitZoom).toHaveBeenCalledWith(3);
     expect(engine.setHoverNode).toHaveBeenCalledWith("a");
     expect(engine.setKeyboardFocus).toHaveBeenCalledWith("a");
@@ -96,6 +101,7 @@ describe("Graph2DRenderer lazy-engine adapter", () => {
     );
     expect(engine.centerOnNode).toHaveBeenNthCalledWith(2, "a", 2, 100, ["b"]);
     expect(engine.centerOnPoint).toHaveBeenCalledWith(10, 20, 120);
+    expect(engine.replayEntrance).toHaveBeenCalled();
     expect(engine.zoomToFit).toHaveBeenCalledWith(500);
     expect(engine.resetView).toHaveBeenCalledWith(200);
     expect(engine.zoom).toHaveBeenCalledWith(2, 100);

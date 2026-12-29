@@ -40,6 +40,7 @@ export interface Graph2DEngine {
   setNodeSizeMultiplier(multiplier: number): void;
   setLinkWidthMultiplier(multiplier: number): void;
   setAnimateLinks(animation: LinkAnimation): void;
+  setReducedMotion(enabled: boolean): void;
   setMaxFitZoom(maxFitZoom: number | null): void;
   setHoverNode(id: string | null): void;
   setKeyboardFocus(id: string | null): void;
@@ -50,6 +51,7 @@ export interface Graph2DEngine {
     neighborIds?: string[],
   ): void;
   centerOnPoint(x: number, y: number, duration?: number): void;
+  replayEntrance(): void;
   keyboardNodes(): Array<{ id: string; x: number; y: number }>;
   visibleNodeIds(): Set<string>;
   nodeScreenPosition(nodeId: string): { x: number; y: number } | null;

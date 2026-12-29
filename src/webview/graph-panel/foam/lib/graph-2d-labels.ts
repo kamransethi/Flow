@@ -22,6 +22,7 @@ import {
 } from "./colors";
 import { LESSENED_NODE_OPACITY } from "./colors";
 import { isMissingNode } from "./palette";
+import type { EntranceRenderState } from "./graph-2d-entrance";
 import type { GraphStates, Labels, ResolvedStyle } from "./types";
 
 export interface LabelDrawInput {
@@ -35,6 +36,7 @@ export interface LabelDrawInput {
   labels: Labels;
   nodeFontSizeMultiplier: number;
   keyboardFocusId: string | null;
+  entrance?: EntranceRenderState | null;
 }
 
 interface LabelBox {
@@ -113,6 +115,7 @@ export class Graph2DLabelLayer {
     const background = rgb(style.background || paletteOf(style).labelActive);
 
     const { focusIds, neighborIds } = labelFocusSets(states);
+    const focusActive = focusIds.size > 0;
     const focus = new Set(focusIds);
     if (input.keyboardFocusId) {
       const exists = nodes.some((n) => n.id === input.keyboardFocusId);
@@ -149,6 +152,8 @@ export class Graph2DLabelLayer {
           height: radiusPx * 2 + 4,
         });
       }
+      const labelEntrance = input.entrance?.nodeLabel.get(node.id) ?? 1;
+      if (labelEntrance <= 0.02) continue;
       const text = getNodeLabelText(node.info);
       let textWidth = this.widths.get(text);
       if (textWidth === undefined) {
@@ -177,7 +182,7 @@ export class Graph2DLabelLayer {
     const zoomThreshold =
       typeof input.labels === "object" ? 3 - input.labels.fade : undefined;
     const picked = selectLabels({
-      mode: input.labelMode,
+      mode: focusActive ? "hover" : input.labelMode,
       zoom,
       focusIds: focus,
       neighborIds,
@@ -204,12 +209,18 @@ export class Graph2DLabelLayer {
     for (const cand of visible) {
       const { node, state, text } = cand;
       const missing = isMissingNode(node.info);
-      const opacity =
-        labelsForOpacity === "always" || state === "highlighted"
+      const labelEntrance = input.entrance?.nodeLabel.get(node.id) ?? 1;
+      const focusNeighbor = focusActive && neighborIds.has(node.id);
+      const baseOpacity =
+        labelsForOpacity === "always" ||
+        state === "highlighted" ||
+        focusNeighbor
           ? 1
           : state === "regular"
             ? zoomOpacity
             : Math.min(zoomOpacity, LESSENED_NODE_OPACITY);
+      const opacity = baseOpacity * labelEntrance;
+      if (opacity <= 0.02) continue;
       const color = getNodeLabelColor(state, opacity, style, missing);
       const colorCss = color.toString();
       const bold = state === "highlighted";

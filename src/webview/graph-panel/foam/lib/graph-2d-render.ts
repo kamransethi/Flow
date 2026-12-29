@@ -16,6 +16,8 @@ import {
   arcControlFor,
   quadraticPoint,
 } from "./graph-2d-focus";
+import type { EntranceRenderState } from "./graph-2d-entrance";
+import { easeOutCubic } from "./graph-2d-bloom";
 import {
   FOCUS_RING_WIDTH_PX,
   MISSING_RING_DASH_PX,
@@ -51,6 +53,7 @@ export interface CanvasSceneInput {
   reducedMotion: boolean;
   time: number;
   background: string;
+  entrance?: EntranceRenderState | null;
 }
 
 interface ScreenNode {
@@ -195,6 +198,7 @@ function drawBaseLinks(
     else if (state !== "highlighted") {
       alpha = dense ? DENSE_LINK_ALPHA : REGULAR_LINK_ALPHA;
     }
+    alpha *= input.entrance?.linkAlpha ?? 1;
     const width = linkWidthFor(
       state,
       link.isMissing,
@@ -219,9 +223,12 @@ function drawNodes(
   projected: ReadonlyMap<string, ScreenNode>,
 ): void {
   const { states, style, groups, viewport } = input;
+  const entrance = input.entrance;
   for (const screen of projected.values()) {
     const { node, x, y, r } = screen;
     if (isOffscreen(x, y, r + 10, viewport)) continue;
+    const reveal = entrance?.nodeReveal.get(node.id) ?? 1;
+    if (reveal <= 0.01) continue;
     const state = states?.nodeStates.get(node.id) ?? "regular";
     const paint = getNodeFillAndBorder(
       node.info,
@@ -231,6 +238,7 @@ function drawNodes(
       groups,
     );
     ctx.save();
+    ctx.globalAlpha = reveal;
     if (paint.dashed) {
       ctx.strokeStyle = paint.fill.toString();
       ctx.lineWidth = MISSING_RING_WIDTH_PX;
@@ -263,6 +271,7 @@ function drawFocusArcs(
 ): SparkCurve[] {
   const plan = input.focusPlan;
   if (!plan || plan.arcs.length === 0) return [];
+  const entranceAlpha = input.entrance?.linkAlpha ?? 1;
   const widthScale = Math.min(
     1.6,
     Math.max(
@@ -311,10 +320,10 @@ function drawFocusArcs(
       if (seg === 0) ctx.moveTo(point.x, point.y);
       else ctx.lineTo(point.x, point.y);
     }
-    ctx.strokeStyle = cssAlpha(arc.color, plan.glowAlpha);
+    ctx.strokeStyle = cssAlpha(arc.color, plan.glowAlpha * entranceAlpha);
     ctx.lineWidth = plan.glowWidth * widthScale;
     ctx.stroke();
-    ctx.strokeStyle = cssAlpha(arc.color, plan.coreAlpha);
+    ctx.strokeStyle = cssAlpha(arc.color, plan.coreAlpha * entranceAlpha);
     ctx.lineWidth = plan.coreWidth * widthScale;
     ctx.stroke();
     curves.push({ a, c, b, t0, t1, color: arc.color });
@@ -365,6 +374,57 @@ function drawSparks(
   ctx.restore();
 }
 
+const HALO_MAX_RADIUS_FACTOR = 0.46;
+const HALO_GLOW_RADIUS = 150;
+
+function drawHalo(
+  ctx: CanvasRenderingContext2D,
+  input: CanvasSceneInput,
+): void {
+  const halo = input.entrance?.halo;
+  if (!halo) return;
+  const t = clamp01(halo.progress);
+  if (t <= 0 || t >= 1) return;
+  const center = graphToScreen(
+    input.camera,
+    { x: halo.x, y: halo.y },
+    input.viewport,
+  );
+  const maxR =
+    Math.min(input.viewport.width, input.viewport.height) *
+    HALO_MAX_RADIUS_FACTOR;
+  const r1 = 24 + easeOutCubic(t) * maxR;
+  const r2 = 12 + easeOutCubic(clamp01(t * 1.25)) * maxR * 0.72;
+  const gold = rgb(getHighlightedLinkColor(true, input.style));
+  const blue = rgb(getHighlightedLinkColor(false, input.style));
+  ctx.save();
+  ctx.lineWidth = 1.6;
+  ctx.strokeStyle = gold.copy({ opacity: 0.4 * (1 - t) }).toString();
+  ctx.beginPath();
+  ctx.arc(center.x, center.y, r1, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.lineWidth = 1.2;
+  ctx.strokeStyle = blue.copy({ opacity: 0.3 * (1 - t) }).toString();
+  ctx.beginPath();
+  ctx.arc(center.x, center.y, r2, 0, Math.PI * 2);
+  ctx.stroke();
+  const glow = ctx.createRadialGradient(
+    center.x,
+    center.y,
+    0,
+    center.x,
+    center.y,
+    HALO_GLOW_RADIUS,
+  );
+  glow.addColorStop(0, blue.copy({ opacity: 0.16 * (1 - t) }).toString());
+  glow.addColorStop(1, blue.copy({ opacity: 0 }).toString());
+  ctx.fillStyle = glow;
+  ctx.beginPath();
+  ctx.arc(center.x, center.y, HALO_GLOW_RADIUS, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
 export function clearGraph2DCanvas(
   ctx: CanvasRenderingContext2D,
   viewport: CameraViewport,
@@ -383,6 +443,7 @@ export function drawGraph2DScene(
 ): void {
   clearGraph2DCanvas(ctx, input.viewport, input.dpr, input.background);
   if (input.data.nodes.length === 0) return;
+  drawHalo(ctx, input);
   const projected = projectNodes(input);
   drawBaseLinks(ctx, input, projected);
   const curves = drawFocusArcs(ctx, input, projected);
