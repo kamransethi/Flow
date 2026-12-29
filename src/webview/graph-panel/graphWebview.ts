@@ -89,6 +89,7 @@ let lastPayload: GraphContractPayload | null = null;
 let visible: VisibleGraphChangeDetail | null = null;
 let selectedNodeId: string | null = null;
 let issuesOpen = false;
+let engineError: string | null = null;
 let displayLabels = new Map<string, string>();
 let lastPointer = { x: 20, y: 80 };
 
@@ -370,7 +371,9 @@ window.addEventListener("keydown", (event) => {
 function runStatusAction(action: GraphStatusAction): void {
   switch (action) {
     case "retry":
+      engineError = null;
       setPhase({ kind: "loading" });
+      if (typeof graph.retry2DEngine === "function") graph.retry2DEngine();
       post({
         type: MessageType.GRAPH_REFRESH,
         payload: { reason: "user_requested" },
@@ -643,7 +646,8 @@ window.addEventListener("message", (event) => {
       graph.graphData = dataFor(message.payload);
       sheet.setStats(sheetStats(message.payload));
       renderIssues();
-      setPhase({ kind: "ready", payload: message.payload });
+      if (engineError) setPhase({ kind: "error", message: engineError });
+      else setPhase({ kind: "ready", payload: message.payload });
       void graph.updateComplete.then(() => selectActiveNode(message.payload));
       return;
     }
@@ -712,6 +716,20 @@ graph.addEventListener("selection-change", (event) => {
 graph.addEventListener("zoom-change", (event) => {
   const value = (event as CustomEvent<number>).detail;
   if (typeof value === "number") toolbar.updateReadout(value);
+});
+
+graph.addEventListener("canvas-engine-error", (event) => {
+  const detail = (event as CustomEvent<{ message?: string }>).detail;
+  engineError = detail?.message || "The 2D graph could not be loaded.";
+  setPhase({ kind: "error", message: engineError });
+});
+
+graph.addEventListener("canvas-engine-ready", () => {
+  if (!engineError) return;
+  engineError = null;
+  if (lastPayload && phase.kind === "error") {
+    setPhase({ kind: "ready", payload: lastPayload });
+  }
 });
 
 graph.addEventListener("lock-change", (event) => {

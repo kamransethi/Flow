@@ -95,6 +95,11 @@ const CRITICAL_FEATURES = {
     file: 'dist/side-bundles/ofk-engine.js',
     required: ['setDataReader', 'checkForValidation'],
   },
+  // Spec 221: lazy 2D graph engine, loaded by the graph shell through FLOW_GRAPH_ENGINE.
+  graphEngineJs: {
+    file: 'dist/graph-engine.js',
+    required: ['FLOW_GRAPH_ENGINE', 'setVisibleGraph'],
+  },
   // ADR 0022: the headless CLI bundle, run directly or published as flow-md-cli.
   cliJs: {
     file: 'dist/cli/flow.cjs',
@@ -369,7 +374,7 @@ for (const [bundleName, config] of Object.entries(CRITICAL_FEATURES)) {
 
   // Sanity check: release/production bundles must not contain noisy console methods.
   // We keep console.warn/error for diagnostics, but log/debug/info should be stripped.
-  if (bundleName === 'webviewJs' || bundleName === 'extensionJs') {
+  if (bundleName === 'webviewJs' || bundleName === 'extensionJs' || bundleName === 'graphEngineJs') {
     if (!assertNoProdConsoleCalls(bundleName, content)) {
       hasErrors = true;
       continue;

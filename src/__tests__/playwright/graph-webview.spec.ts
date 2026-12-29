@@ -42,6 +42,40 @@ test.describe("@smoke Graph Webview Adapter", () => {
     expect(canvasBox?.height).toBeGreaterThan(0);
   });
 
+  test("a 2D engine load failure shows Retry and loads the versioned engine on retry", async ({
+    page,
+  }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (err) => errors.push(err.message));
+    await page.goto(`${GRAPH_HARNESS}?engine=missing`);
+    const retry = page.getByRole("button", { name: "Retry" });
+    await expect(retry).toBeVisible({ timeout: 10_000 });
+    await expect(page.locator(".ui-panel-status-error")).toContainText(
+      "2D graph engine could not be loaded",
+    );
+    await expect(
+      page.locator("foam-graph-canvas").locator("#engine-status"),
+    ).toHaveAttribute("role", "alert");
+
+    await page.evaluate(() => {
+      (
+        window as unknown as {
+          FLOW_GRAPH_INIT?: { engineUri?: string };
+        }
+      ).FLOW_GRAPH_INIT = {
+        engineUri: "../../../../dist/graph-engine.js?v=retry",
+      };
+    });
+    await retry.click();
+    await expect(page.locator("#statusLine")).toHaveText("2 nodes · 1 link", {
+      timeout: 10_000,
+    });
+    await expect(
+      page.locator("foam-graph-canvas").locator("#engine-status"),
+    ).toHaveCount(0);
+    expect(errors).toEqual([]);
+  });
+
   test("multi-workspace: nodes from two workspaces both appear in the graph", async ({
     page,
   }) => {

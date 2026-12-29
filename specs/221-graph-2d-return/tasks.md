@@ -6,9 +6,9 @@
 ## Phase 1: Approval and seam
 
 - [x] T001 Confirm owner approval of the plan and its G1–G4 defaults (pure Variant A, direct `d3-force`, lazy engine split, settings mapping, Folders/3D unchanged); record the approval and the owner's Variant A decision in `spec.md` before touching production code.
-- [ ] T002 Add the new lazy webview build entry for the 2D canvas engine, expose it as a global factory, add the budget in the build budget registry, the presence/symbol check in `scripts/verify-build.js`, the knip entry and the excluded-chunk classification in the webview surface chrome architecture test; keep the graph shell entry covered.
-- [ ] T003 Pass a versioned engine URI from `src/features/flow/graphPanel.ts` into the graph webview init, add the single nonce-aware loader to the graph webview/canvas shell (cache promise, loading state, error/retry, no duplicate injection), and update the Playwright graph harness plus panel-loader tests.
-- [ ] T004 Rewrite `src/webview/graph-panel/foam/lib/graph-2d-renderer.ts` as the adapter over the lazy canvas engine preserving the existing `foam-graph.ts` / `graph-canvas.ts` prop, event and public-method contract; keep 3D files and `graph-canvas-3d.ts` untouched.
+- [x] T002 Add the new lazy webview build entry for the 2D canvas engine, expose it as a global factory, add the budget in the build budget registry, the presence/symbol check in `scripts/verify-build.js`, the knip entry and the excluded-chunk classification in the webview surface chrome architecture test; keep the graph shell entry covered.
+- [x] T003 Pass a versioned engine URI from `src/features/flow/graphPanel.ts` into the graph webview init, add the single nonce-aware loader to the graph webview/canvas shell (cache promise, loading state, error/retry, no duplicate injection), and update the Playwright graph harness plus panel-loader tests.
+- [x] T004 Rewrite `src/webview/graph-panel/foam/lib/graph-2d-renderer.ts` as the adapter over the lazy canvas engine preserving the existing `foam-graph.ts` / `graph-canvas.ts` prop, event and public-method contract; keep 3D files and `graph-canvas-3d.ts` untouched.
 
 ## Phase 2: Canvas engine and Constellation Bloom
 

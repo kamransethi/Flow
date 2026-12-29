@@ -29,6 +29,13 @@
       // ?delay=1 holds the first graph back so the loading state can be seen.
       const params = new URLSearchParams(location.search);
       const graphDelayMs = params.has("delay") ? 1500 : 0;
+      // The 2D canvas requests this lazy engine only when it mounts.
+      window.FLOW_GRAPH_INIT = {
+        engineUri:
+          params.get("engine") === "missing"
+            ? "../../../../dist/missing-graph-engine.js"
+            : "../../../../dist/graph-engine.js?v=harness",
+      };
       // ?fixture=missing: notes plus one missing note linked from two of
       // them (spec 130), delivered as the first payload so the layout is
       // deterministic for the visual baseline.

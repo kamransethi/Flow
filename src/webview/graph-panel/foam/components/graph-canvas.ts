@@ -4,7 +4,7 @@
  * keyboard access and the public canvas methods used by foam-graph.ts.
  */
 import { LitElement, html, css } from "lit";
-import { customElement, property, query } from "lit/decorators.js";
+import { customElement, property, query, state } from "lit/decorators.js";
 import type { GraphLabelMode } from "../../../../shared/messageTypes";
 import type { GroupRule } from "../protocol";
 import type {
@@ -15,7 +15,9 @@ import type {
   LinkAnimation,
 } from "../lib/types";
 import type { VisibleGraph } from "../lib/graph-view-model";
+import type { Graph2DEngineOptions } from "../lib/graph-2d-engine-contract";
 import { Graph2DRenderer } from "../lib/graph-2d-renderer";
+import { ensureGraphEngine } from "../../graphEngineLoader";
 import { attachGraphCanvasKeyboard } from "./graph-canvas-keyboard";
 
 export interface GraphViewportSize {
@@ -155,6 +157,16 @@ export class GraphCanvas extends LitElement {
     #tooltip[hidden] {
       display: none;
     }
+    #engine-status {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--graph-label-muted);
+      font: 500 12px/1.4 var(--graph-font, system-ui, sans-serif);
+      pointer-events: none;
+    }
     .tooltip-title {
       font: 600 12px/1.3 var(--graph-font, system-ui, sans-serif);
     }
@@ -186,7 +198,11 @@ export class GraphCanvas extends LitElement {
 
   @query("#canvas-container") private container!: HTMLDivElement;
 
+  @state() private engineState: "loading" | "ready" | "error" = "loading";
   private rendererScene: Graph2DRenderer | null = null;
+  private canvas2d!: HTMLCanvasElement;
+  private labelCanvas2d!: HTMLCanvasElement;
+  private tooltipEl!: HTMLElement;
   private detachKeyboard: (() => void) | null = null;
   private keyboardFocusId: string | null = null;
   private readonly onKeyDown = (event: KeyboardEvent): void => {
@@ -199,6 +215,17 @@ export class GraphCanvas extends LitElement {
         <canvas class="graph-2d-webgl" aria-hidden="true"></canvas>
         <canvas class="graph-2d-labels" aria-hidden="true"></canvas>
         <div id="tooltip" role="tooltip" hidden></div>
+        ${
+          this.engineState === "loading"
+            ? html`<div id="engine-status" role="status">
+                Loading 2D graph…
+              </div>`
+            : this.engineState === "error"
+              ? html`<div id="engine-status" role="alert">
+                  The 2D graph could not be loaded.
+                </div>`
+              : null
+        }
       </div>
     `;
   }
@@ -214,18 +241,9 @@ export class GraphCanvas extends LitElement {
     if (!webgl || !labels || !tooltip) {
       throw new Error("Missing 2D graph canvas elements");
     }
-    this.rendererScene = new Graph2DRenderer({
-      container: this.container,
-      canvas: webgl,
-      labelCanvas: labels,
-      tooltip,
-      onHover: (id) => this.emit("canvas-node-hover", id),
-      onNodeClick: (detail) => this.emit("canvas-node-click", detail),
-      onBackgroundClick: (detail) =>
-        this.emit("canvas-background-click", detail),
-      onZoom: (percent) => this.emit("canvas-zoom", percent),
-    });
-    this.syncAll();
+    this.canvas2d = webgl;
+    this.labelCanvas2d = labels;
+    this.tooltipEl = tooltip;
     this.detachKeyboard = attachGraphCanvasKeyboard(this.container, {
       getNodes: () => this.rendererScene?.keyboardNodes() ?? [],
       getVisibleIds: () =>
@@ -245,6 +263,41 @@ export class GraphCanvas extends LitElement {
       reset: () => this.rendererScene?.resetView(300),
     });
     window.addEventListener("keydown", this.onKeyDown);
+    void this.mountRenderer();
+  }
+
+  private async mountRenderer(): Promise<void> {
+    this.engineState = "loading";
+    try {
+      const factory = await ensureGraphEngine();
+      if (!this.isConnected || this.rendererScene) return;
+      const options: Graph2DEngineOptions = {
+        container: this.container,
+        canvas: this.canvas2d,
+        labelCanvas: this.labelCanvas2d,
+        tooltip: this.tooltipEl,
+        onHover: (id) => this.emit("canvas-node-hover", id),
+        onNodeClick: (detail) => this.emit("canvas-node-click", detail),
+        onBackgroundClick: (detail) =>
+          this.emit("canvas-background-click", detail),
+        onZoom: (percent) => this.emit("canvas-zoom", percent),
+      };
+      this.rendererScene = new Graph2DRenderer(factory(options));
+      this.engineState = "ready";
+      this.syncAll();
+      this.emit("canvas-engine-ready", null);
+    } catch (error) {
+      if (!this.isConnected) return;
+      this.engineState = "error";
+      this.emit("canvas-engine-error", {
+        message: error instanceof Error ? error.message : String(error),
+      });
+    }
+  }
+
+  retry2DEngine(): void {
+    if (this.engineState !== "error") return;
+    void this.mountRenderer();
   }
 
   updated(changed: Map<string, unknown>) {

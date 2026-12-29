@@ -142,6 +142,7 @@ describe("the shipped budgets", () => {
     "webview.js",
     "extension.js",
     "graph.js",
+    "graph-engine.js",
     "settings.js",
     "drawing-panel.js",
     "pdf-panel.js",

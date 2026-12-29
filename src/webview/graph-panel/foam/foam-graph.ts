@@ -307,6 +307,11 @@ export class FoamGraph extends LitElement {
     this.activeCanvas?.resetView();
   }
 
+  /** Retries loading the lazy 2D engine after a failed load (panel Retry). */
+  retry2DEngine(): void {
+    this.canvas?.retry2DEngine();
+  }
+
   /** Re-reads Flow theme tokens after a theme preset change. */
   refreshTheme(): void {
     this.resolvedStyle = this._computeResolvedStyle();

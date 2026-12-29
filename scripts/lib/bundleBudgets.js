@@ -32,6 +32,7 @@ const BUNDLE_BUDGETS = {
   "cli-diagram-panel.js": 166912, // 151130 measured 2026-12-22
   "cli-diagram-panel.css": 3072, // 2047 measured 2026-12-22
   "graph.js": 1069056, // 971490 measured 2026-12-22
+  "graph-engine.js": 676864, // 615071 measured 2026-12-28 (spec 221 Phase 1 lazy seam; T017 re-measures after the Canvas2D engine rewrite)
   "graph.css": 234496, // 213026 measured 2026-12-22
   "settings.js": 553984, // 503023 measured 2026-12-22
   "settings.css": 245760, // 223319 measured 2026-12-22
