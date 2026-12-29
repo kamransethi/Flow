@@ -8,7 +8,7 @@ set -euo pipefail
 
 BASE_URL="https://kamransethi.github.io/Flow"
 VSIX_URL="$BASE_URL/downloads/latest.vsix"
-TMP_VSIX="$(mktemp -t flow-editor).vsix"
+TMP_VSIX="$(mktemp "${TMPDIR:-/tmp}/flow-editor.XXXXXX").vsix"
 # Where macOS app bundles are searched when the CLI isn't on PATH.
 APP_DIRS="${FLOW_INSTALL_APP_DIRS:-/Applications $HOME/Applications}"
 

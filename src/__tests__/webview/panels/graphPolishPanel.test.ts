@@ -23,6 +23,8 @@ type FakeGraph = HTMLElement & {
   zoomBy: jest.Mock;
   fitView: jest.Mock;
   resetView: jest.Mock;
+  replayEntrance: jest.Mock;
+  refreshTheme: jest.Mock;
   exportImage: jest.Mock;
   focusNode: jest.Mock;
   selectNote: jest.Mock;
@@ -46,6 +48,8 @@ async function loadGraphWebview(): Promise<FakeGraph> {
   graph.zoomBy = jest.fn();
   graph.fitView = jest.fn();
   graph.resetView = jest.fn();
+  graph.replayEntrance = jest.fn();
+  graph.refreshTheme = jest.fn();
   graph.exportImage = jest.fn(() => "data:image/png;base64,AAAA");
   graph.focusNode = jest.fn();
   graph.selectNote = jest.fn();
@@ -211,6 +215,153 @@ describe("one floating toolbar", () => {
     await loadGraphWebview();
     document.getElementById("graphSettingsToggle")?.click();
     expect(document.getElementById("graphSettingsSheet")?.hidden).toBe(false);
+  });
+});
+
+describe("Reduced motion and Replay entrance (spec 221)", () => {
+  it("offers the persisted Reduced motion checkbox in the settings sheet", async () => {
+    const graph = await loadGraphWebview();
+    document.getElementById("graphSettingsToggle")?.click();
+    const label = Array.from(
+      document.querySelectorAll<HTMLElement>("#graphSettingsSheet label"),
+    ).find((el) => el.textContent?.trim() === "Reduced motion");
+    expect(label).toBeDefined();
+    const input = label?.querySelector<HTMLInputElement>(
+      'input[type="checkbox"]',
+    );
+    expect(input?.checked).toBe(false);
+    input!.checked = true;
+    input!.dispatchEvent(new Event("change", { bubbles: true }));
+    expect(
+      (graph.settings as { display?: { reducedMotion?: boolean } }).display
+        ?.reducedMotion,
+    ).toBe(true);
+  });
+
+  it("shows Replay entrance in 2D only and triggers it", async () => {
+    const graph = await loadGraphWebview();
+    const replay = document.getElementById("graphReplayEntrance");
+    expect(replay).not.toBeNull();
+    expect(replay?.hidden).toBe(false);
+    replay?.click();
+    expect(graph.replayEntrance).toHaveBeenCalled();
+    const threeD = Array.from(
+      document.querySelectorAll<HTMLButtonElement>(
+        '[role="radiogroup"][aria-label="Graph view: 2D or 3D"] [role="radio"]',
+      ),
+    ).find((el) => el.textContent?.trim() === "3D");
+    threeD?.click();
+    expect(replay?.hidden).toBe(true);
+  });
+
+  it("maps the Link spark flow control onto linkFlow and keeps Folders/2D/3D without prototype toasts", async () => {
+    const graph = await loadGraphWebview();
+    document.getElementById("graphSettingsToggle")?.click();
+    const label = Array.from(
+      document.querySelectorAll<HTMLElement>("#graphSettingsSheet label"),
+    ).find((el) => el.textContent?.trim() === "Link spark flow");
+    expect(label).toBeDefined();
+    const select =
+      label?.parentElement?.querySelector<HTMLSelectElement>("select");
+    expect(select).not.toBeNull();
+    expect(Array.from(select!.options).map((option) => option.value)).toEqual([
+      "forward",
+      "reverse",
+      "off",
+    ]);
+    select!.value = "off";
+    select!.dispatchEvent(new Event("change", { bubbles: true }));
+    expect(
+      (graph.settings as { display?: { linkFlow?: string } } | undefined)
+        ?.display?.linkFlow,
+    ).toBe("off");
+
+    const folders = Array.from(
+      document.querySelectorAll<HTMLButtonElement>(
+        '[role="radiogroup"] button[role="radio"]',
+      ),
+    ).find((el) => el.textContent?.trim() === "Folders");
+    folders?.click();
+    expect(
+      (graph.settings as { structure?: string } | undefined)?.structure,
+    ).toBe("folders");
+    expect(document.body.textContent ?? "").not.toMatch(
+      /stays as shipped|prototype toast/i,
+    );
+  });
+
+  it("re-renders the legend when a Flow theme change refreshes the graph", async () => {
+    const graph = await loadGraphWebview();
+    graph.dispatchEvent(
+      new CustomEvent("visible-graph-change", {
+        detail: {
+          nodes: [
+            {
+              id: "/ws::a.md",
+              title: "Alpha",
+              type: "note",
+              properties: {},
+              tags: [],
+            },
+          ],
+          linkCount: 0,
+          totalNodeCount: 1,
+          groupCounts: {},
+          legend: [
+            {
+              key: "type:note",
+              label: "Notes",
+              color: "rgb(1, 1, 1)",
+              count: 1,
+            },
+          ],
+        },
+      }),
+    );
+    expect(
+      document
+        .querySelector("#graphLegend .graph-swatch")
+        ?.getAttribute("data-color"),
+    ).toBe("rgb(1, 1, 1)");
+    graph.refreshTheme.mockImplementation(() => {
+      graph.dispatchEvent(
+        new CustomEvent("visible-graph-change", {
+          detail: {
+            nodes: [
+              {
+                id: "/ws::a.md",
+                title: "Alpha",
+                type: "note",
+                properties: {},
+                tags: [],
+              },
+            ],
+            linkCount: 0,
+            totalNodeCount: 1,
+            groupCounts: {},
+            legend: [
+              {
+                key: "type:note",
+                label: "Notes",
+                color: "rgb(9, 8, 7)",
+                count: 1,
+              },
+            ],
+          },
+        }),
+      );
+    });
+    sendToWebview({
+      type: MessageType.FLOW_THEME_UPDATE,
+      theme: "light",
+      preset: "rose-lumiere",
+    });
+    expect(graph.refreshTheme).toHaveBeenCalled();
+    expect(
+      document
+        .querySelector("#graphLegend .graph-swatch")
+        ?.getAttribute("data-color"),
+    ).toBe("rgb(9, 8, 7)");
   });
 });
 

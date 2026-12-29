@@ -42,6 +42,40 @@ test.describe("@smoke Graph Webview Adapter", () => {
     expect(canvasBox?.height).toBeGreaterThan(0);
   });
 
+  test("a 2D engine load failure shows Retry and loads the versioned engine on retry", async ({
+    page,
+  }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (err) => errors.push(err.message));
+    await page.goto(`${GRAPH_HARNESS}?engine=missing`);
+    const retry = page.getByRole("button", { name: "Retry" });
+    await expect(retry).toBeVisible({ timeout: 10_000 });
+    await expect(page.locator(".ui-panel-status-error")).toContainText(
+      "2D graph engine could not be loaded",
+    );
+    await expect(
+      page.locator("foam-graph-canvas").locator("#engine-status"),
+    ).toHaveAttribute("role", "alert");
+
+    await page.evaluate(() => {
+      (
+        window as unknown as {
+          FLOW_GRAPH_INIT?: { engineUri?: string };
+        }
+      ).FLOW_GRAPH_INIT = {
+        engineUri: "../../../../dist/graph-engine.js?v=retry",
+      };
+    });
+    await retry.click();
+    await expect(page.locator("#statusLine")).toHaveText("2 nodes · 1 link", {
+      timeout: 10_000,
+    });
+    await expect(
+      page.locator("foam-graph-canvas").locator("#engine-status"),
+    ).toHaveCount(0);
+    expect(errors).toEqual([]);
+  });
+
   test("multi-workspace: nodes from two workspaces both appear in the graph", async ({
     page,
   }) => {
@@ -590,8 +624,10 @@ test.describe("Graph panel chrome (spec 125)", () => {
       fill: "rgba(0, 0, 0, 0)",
     });
 
-    // Missing notes are on by default and the WebGL canvas paints the coral
-    // ring and its "(missing)" label: sample the WebGL canvas for the token.
+    // Missing notes are on by default and the Canvas2D canvas paints the
+    // dashed coral ring and its "(missing)" label: sample the canvas for the
+    // token. The 1.5px dashed ring has fewer solid pixels than the old WebGL
+    // disc, so assert a small non-zero sample.
     const [r, g, b] = token.match(/\d+/g)!.map(Number);
     await expect
       .poll(
@@ -599,7 +635,7 @@ test.describe("Graph panel chrome (spec 125)", () => {
           page.locator("foam-graph-canvas").evaluate(
             (host, rgb) => {
               const canvas = host.shadowRoot?.querySelector<HTMLCanvasElement>(
-                "canvas.graph-2d-webgl",
+                "canvas.graph-2d-canvas",
               );
               if (!canvas || canvas.width === 0 || canvas.height === 0) {
                 return 0;
@@ -633,7 +669,7 @@ test.describe("Graph panel chrome (spec 125)", () => {
           ),
         { timeout: 10_000 },
       )
-      .toBeGreaterThan(20);
+      .toBeGreaterThan(4);
   });
 
   test("never shows zero counts while loading", async ({ page }) => {
@@ -718,7 +754,7 @@ test.describe("Graph explorer UX (spec 182)", () => {
   });
 });
 
-test.describe("GPU 2D graph (spec 184)", () => {
+test.describe("Canvas2D graph (spec 221)", () => {
   async function openVault2D(page: Page): Promise<void> {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto(`${GRAPH_HARNESS}?fixture=vault`);
@@ -746,10 +782,28 @@ test.describe("GPU 2D graph (spec 184)", () => {
     await expect(page.locator("foam-graph-canvas")).toBeVisible({
       timeout: 5_000,
     });
-    await page.waitForTimeout(350);
+    await page.waitForFunction(
+      () => {
+        const host = document
+          .querySelector("foam-graph")
+          ?.shadowRoot?.querySelector("foam-graph-canvas") as
+          | (HTMLElement & {
+              rendererScene?: {
+                engine?: {
+                  entrance?: { isActive: boolean };
+                  raf: number | null;
+                };
+              };
+            })
+          | null;
+        const engine = host?.rendererScene?.engine;
+        return !!engine && !engine.entrance?.isActive && engine.raf === null;
+      },
+      { timeout: 8_000 },
+    );
   }
 
-  test("2D overview uses real workspace folders, WebGL surfaces and labels", async ({
+  test("2D overview uses real workspace folders, Canvas2D surfaces and labels", async ({
     page,
   }) => {
     const errors: string[] = [];
@@ -758,18 +812,26 @@ test.describe("GPU 2D graph (spec 184)", () => {
     const host = page.locator("foam-graph-canvas");
     const surfaces = await host.evaluate((el) => {
       const root = (el as HTMLElement).shadowRoot!;
-      const webgl = root.querySelector<HTMLCanvasElement>(
-        "canvas.graph-2d-webgl",
+      const canvas = root.querySelector<HTMLCanvasElement>(
+        "canvas.graph-2d-canvas",
       );
       const labels = root.querySelector<HTMLCanvasElement>(
         "canvas.graph-2d-labels",
       );
       return {
-        webgl: !!webgl && webgl.width > 0 && webgl.height > 0,
-        labels: !!labels && labels.width > 0 && labels.height > 0,
+        canvas2d:
+          !!canvas &&
+          canvas.width > 0 &&
+          canvas.height > 0 &&
+          canvas.getContext("2d") !== null,
+        labels:
+          !!labels &&
+          labels.width > 0 &&
+          labels.height > 0 &&
+          labels.getContext("2d") !== null,
       };
     });
-    expect(surfaces).toEqual({ webgl: true, labels: true });
+    expect(surfaces).toEqual({ canvas2d: true, labels: true });
     const legend = await page
       .getByRole("group", { name: "Colour legend" })
       .textContent();

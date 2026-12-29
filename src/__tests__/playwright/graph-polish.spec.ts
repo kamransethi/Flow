@@ -2,9 +2,9 @@ import { test, expect, type Page } from "@playwright/test";
 import path from "path";
 
 /**
- * Spec 143/184 acceptance in the real graph bundle: the settings sheet floats
+ * Spec 143/221 acceptance in the real graph bundle: the settings sheet floats
  * over the canvas, one floating toolbar, focus arcs/sparks only while focused,
- * reduced motion, and the GPU 2D shell contract. Prerequisite:
+ * reduced motion, and the Canvas2D shell contract. Prerequisite:
  * `npm run build:debug && npm run build:playwright-harness`.
  */
 const GRAPH_HARNESS = `file://${path.resolve(__dirname, "harness", "graph-harness.html")}`;
@@ -51,6 +51,7 @@ test.describe("@smoke graph polish: toolbar and sheet", () => {
       "Zoom in",
       "Fit graph to view",
       "Reset view",
+      "Replay entrance",
     ]) {
       await expect(bar.getByRole("button", { name })).toBeVisible();
     }
@@ -206,5 +207,27 @@ test.describe("@smoke graph polish: motion and arcs", () => {
     }, ROADMAP);
     expect(counts.afterCenter).toBe(200);
     expect(counts.afterZoom).toBe(300);
+  });
+
+  test("Replay entrance is a 2D-only toolbar action", async ({ page }) => {
+    await openGraph(page);
+    const replay = page.getByRole("button", { name: "Replay entrance" });
+    await expect(replay).toBeVisible();
+    await page
+      .getByRole("radiogroup", { name: "Graph view: 2D or 3D" })
+      .getByRole("radio", { name: "3D" })
+      .click();
+    await expect(page.locator("foam-graph-canvas-3d")).toBeVisible({
+      timeout: 5_000,
+    });
+    await expect(replay).toBeHidden();
+    await page
+      .getByRole("radiogroup", { name: "Graph view: 2D or 3D" })
+      .getByRole("radio", { name: "2D" })
+      .click();
+    await expect(page.locator("foam-graph-canvas")).toBeVisible({
+      timeout: 5_000,
+    });
+    await expect(replay).toBeVisible();
   });
 });

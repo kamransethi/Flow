@@ -7,7 +7,7 @@ Created: 2026-12-20
 
 | Frame / menu | Owning production surface | Concrete change | Test / check | Fresh screenshot | Status |
 | --- | --- | --- | --- | --- | --- |
-| graph-2d — GPU 2D graph | `src/webview/graph-panel/foam/components/graph-canvas.ts`, `src/webview/graph-panel/foam/lib/graph-2d-renderer.ts`, `src/webview/graph-panel/foam/lib/graph-2d-scene.ts`, `src/webview/graph-panel/foam/lib/graph-2d-shaders.ts`, `src/webview/graph-panel/foam/lib/graph-2d-camera.ts`, `src/webview/graph-panel/foam/lib/graph-2d-labels.ts`, `src/webview/graph-panel/foam/lib/graph-2d-focus.ts`, `src/webview/graph-panel/foam/lib/graph-2d-simulation.ts`, `src/webview/graph-panel/foam/lib/graph-2d-data.ts`, `src/webview/graph-panel/graphWebview.ts`, `src/webview/shared/flowTheme.ts`, `src/webview/shared/flowStatusbar.ts`, `src/webview/core/uiDomPanels.ts`, `src/features/flow/graphPanel.ts` | Replace the `force-graph` wrapper with a bespoke three.js orthographic WebGL renderer: instanced nodes/halos/links, curved blue-outbound/amber-backlink focus arcs and sparks, shared label-mode collision culling with a canvas overlay, hover tooltip, pan/zoom/node-drag, focus/fit flights, keyboard parity, PNG export, deterministic folder seeding with d3-force layout and demand-driven frames. Lock the Knowledge Graph panel, toolbar, pills, legend and shared status bar to the fixed Flow-dark KG theme and omit graph theme controls. | `npx playwright test src/__tests__/playwright/graph-webview.spec.ts` | `specs/184-graph-2d-renderer/acceptance/graph-2d-renderer/overview.png` | complete |
+| graph-2d — GPU 2D graph | | Superseded by spec 221 Canvas2D Constellation Bloom engine; see `specs/221-graph-2d-return/spec.md` and its acceptance row | | | blocked |
 
 ## Required items
 

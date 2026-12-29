@@ -431,7 +431,7 @@ describe("graph panel host contract", () => {
     }
   });
 
-  it("ships the graph CSP without a nonce (spec 177 characterization)", () => {
+  it("ships the graph CSP with a nonce for init and a build-versioned lazy engine URI", () => {
     const panel = {
       reveal: jest.fn(),
       onDidDispose: jest.fn(),
@@ -445,10 +445,17 @@ describe("graph panel host contract", () => {
     (
       vscode.window as unknown as { createWebviewPanel: jest.Mock }
     ).createWebviewPanel = jest.fn().mockReturnValue(panel);
+    (vscode.Uri.joinPath as jest.Mock).mockImplementation(
+      (...args: unknown[]) => {
+        const [base, ...parts] = args as [{ path: string }, ...string[]];
+        return vscode.Uri.file([base.path, ...parts].join("/"));
+      },
+    );
 
     openGraphPanel(
       {
         extensionUri: vscode.Uri.file("/ext"),
+        extension: { packageJSON: { version: "2026.12.2801" } },
         subscriptions: [],
       } as unknown as vscode.ExtensionContext,
       () => [],
@@ -456,16 +463,26 @@ describe("graph panel host contract", () => {
     );
 
     const html = panel.webview.html;
+    const nonce = /script-src 'nonce-([^']+)'/.exec(html)?.[1];
+    expect(nonce).toBeTruthy();
     expect(parseCsp(html)).toBe(
       normalizeCsp(
         "default-src 'none'; style-src vscode-webview: 'unsafe-inline'; " +
-          "script-src vscode-webview:; connect-src vscode-webview:; " +
+          `script-src 'nonce-${nonce}' vscode-webview:; connect-src vscode-webview:; ` +
           "font-src vscode-webview:; img-src vscode-webview: data: blob:;",
       ),
     );
     expect(html).toContain("<title>Foam-style Graph View</title>");
-    expect(html).toContain("<script src=");
+    expect(html).toMatch(/<script[^>]*\bsrc="[^"]*graph\.js"/);
     expect(html).toContain('id="graphRoot"');
+    const init = /window\.FLOW_GRAPH_INIT = (\{[^;]+\});/.exec(html)?.[1];
+    expect(init).toBeTruthy();
+    const { engineUri } = JSON.parse(init!) as { engineUri: string };
+    expect(engineUri).toMatch(
+      /file:\/\/\/ext\/dist\/graph-engine\.js\?v=2026\.12\.2801-/,
+    );
+    expect(html).not.toMatch(/<script[^>]*src="[^"]*graph-engine\.js/);
+    expect(html).toContain(`<script nonce="${nonce}">`);
   });
 });
 

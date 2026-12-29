@@ -5,7 +5,7 @@
  */
 import { rgb } from "d3-color";
 import type { GraphLabelMode } from "../../../../shared/messageTypes";
-import type { Graph2DNode } from "./graph-2d-data";
+import { graph2DScreenRadius, type Graph2DNode } from "./graph-2d-data";
 import type { NodeInfo } from "../protocol";
 import type { Graph2DCameraState, CameraViewport } from "./graph-2d-camera";
 import { graphToScreen } from "./graph-2d-camera";
@@ -22,6 +22,7 @@ import {
 } from "./colors";
 import { LESSENED_NODE_OPACITY } from "./colors";
 import { isMissingNode } from "./palette";
+import type { EntranceRenderState } from "./graph-2d-entrance";
 import type { GraphStates, Labels, ResolvedStyle } from "./types";
 
 export interface LabelDrawInput {
@@ -35,7 +36,12 @@ export interface LabelDrawInput {
   labels: Labels;
   nodeFontSizeMultiplier: number;
   keyboardFocusId: string | null;
+  hoverId?: string | null;
+  entrance?: EntranceRenderState | null;
 }
+
+/** Non-focused labels drawn in the 2D overview (spec 221 T013). */
+export const MAX_NON_FOCUSED_LABELS_2D = 64;
 
 interface LabelBox {
   x: number;
@@ -113,11 +119,17 @@ export class Graph2DLabelLayer {
     const background = rgb(style.background || paletteOf(style).labelActive);
 
     const { focusIds, neighborIds } = labelFocusSets(states);
+    const hoverIds = new Set<string>();
+    if (input.hoverId) hoverIds.add(input.hoverId);
+    const focusActive = focusIds.size > 0 || hoverIds.size > 0;
     const focus = new Set(focusIds);
+    for (const id of hoverIds) focus.add(id);
     if (input.keyboardFocusId) {
       const exists = nodes.some((n) => n.id === input.keyboardFocusId);
       if (exists) focus.add(input.keyboardFocusId);
     }
+    const selectedIds = new Set<string>();
+    for (const id of focus) if (!hoverIds.has(id)) selectedIds.add(id);
 
     const candidates: DrawCandidate[] = [];
     const avoid: LabelBox[] = [];
@@ -127,7 +139,7 @@ export class Graph2DLabelLayer {
         { x: node.x ?? 0, y: node.y ?? 0 },
         viewport,
       );
-      const radiusPx = node.radius * zoom;
+      const radiusPx = graph2DScreenRadius(node);
       if (
         screen.x < -160 ||
         screen.x > viewport.width + 160 ||
@@ -149,14 +161,28 @@ export class Graph2DLabelLayer {
           height: radiusPx * 2 + 4,
         });
       }
+      const labelEntrance = input.entrance?.nodeLabel.get(node.id) ?? 1;
+      if (labelEntrance <= 0.02) continue;
       const text = getNodeLabelText(node.info);
-      let textWidth = this.widths.get(text);
+      const missing = isMissingNode(node.info);
+      const widthKey = `${missing ? "i" : "r"}|${font}\u0000${text}`;
+      let textWidth = this.widths.get(widthKey);
       if (textWidth === undefined) {
-        ctx.font = font;
+        ctx.font = `${missing ? "italic " : ""}${font}`;
         textWidth = ctx.measureText(text).width;
-        this.widths.set(text, textWidth);
+        this.widths.set(widthKey, textWidth);
       }
       const labelY = screen.y + radiusPx + 4;
+      const labelHeight = fontSize + 2;
+      const labelX = screen.x - textWidth / 2;
+      if (
+        labelX + textWidth < 0 ||
+        labelX > viewport.width ||
+        labelY + labelHeight < 0 ||
+        labelY > viewport.height
+      ) {
+        continue;
+      }
       const state = states?.nodeStates.get(node.id) ?? "regular";
       candidates.push({
         id: node.id,
@@ -164,10 +190,11 @@ export class Graph2DLabelLayer {
         state,
         text,
         degree: node.degree,
-        x: screen.x - textWidth / 2,
+        tag: node.info.type === "tag",
+        x: labelX,
         y: labelY,
         width: textWidth,
-        height: fontSize + 2,
+        height: labelHeight,
         screenX: screen.x,
         screenY: labelY,
         textWidth,
@@ -177,10 +204,13 @@ export class Graph2DLabelLayer {
     const zoomThreshold =
       typeof input.labels === "object" ? 3 - input.labels.fade : undefined;
     const picked = selectLabels({
-      mode: input.labelMode,
+      mode: focusActive ? "hover" : input.labelMode,
       zoom,
       focusIds: focus,
       neighborIds,
+      hoverIds,
+      selectedIds,
+      maxNonFocused: MAX_NON_FOCUSED_LABELS_2D,
       nodes: candidates,
       avoid,
       zoomThreshold,
@@ -204,12 +234,18 @@ export class Graph2DLabelLayer {
     for (const cand of visible) {
       const { node, state, text } = cand;
       const missing = isMissingNode(node.info);
-      const opacity =
-        labelsForOpacity === "always" || state === "highlighted"
+      const labelEntrance = input.entrance?.nodeLabel.get(node.id) ?? 1;
+      const focusNeighbor = focusActive && neighborIds.has(node.id);
+      const baseOpacity =
+        labelsForOpacity === "always" ||
+        state === "highlighted" ||
+        focusNeighbor
           ? 1
           : state === "regular"
             ? zoomOpacity
             : Math.min(zoomOpacity, LESSENED_NODE_OPACITY);
+      const opacity = baseOpacity * labelEntrance;
+      if (opacity <= 0.02) continue;
       const color = getNodeLabelColor(state, opacity, style, missing);
       const colorCss = color.toString();
       const bold = state === "highlighted";
