@@ -1,0 +1,73 @@
+{
+  "vsix": "gpt-ai-markdown-editor-2026.12.2901.vsix",
+  "vsixBytes": 38226914,
+  "installedFolder": "kamransethi.gpt-ai-markdown-editor-2026.12.2901",
+  "installedVersion": "2026.12.2901",
+  "installOutput": "Installing extensions...\nExtension 'gpt-ai-markdown-editor-2026.12.2901.vsix' was successfully installed.",
+  "installed": true,
+  "markdownOpened": true,
+  "sheetsOpened": true,
+  "sheetChrome": {
+    "title": "Flow Sheets",
+    "tag": true,
+    "statusbar": true,
+    "presets": [
+      "Team",
+      "Mine",
+      "Needs my decision",
+      "Blocked",
+      "Due this week",
+      "Unassigned"
+    ],
+    "activePreset": "Team",
+    "rowCount": "4",
+    "columns": 1
+  },
+  "presetCounts": {
+    "Team": "4",
+    "Mine": "1",
+    "Needs my decision": "2",
+    "Blocked": "1",
+    "Due this week": "3",
+    "Unassigned": "1"
+  },
+  "canvasBox": {
+    "x": 352.66668701171875,
+    "y": 249.83334350585938,
+    "width": 1068,
+    "height": 538.0000152587891
+  },
+  "editedNote": "Launch Checklist",
+  "overlayEdit": {
+    "note": "Launch Checklist.md",
+    "from": "Not started",
+    "to": "Done",
+    "summary": "1 note changed, 1 cell updated, 0 invalid values reverted, 0 conflicts stopped, 0 errors.",
+    "bytesChanged": true,
+    "frontmatterStatusLine": "status: Done"
+  },
+  "undo": {
+    "notice": "Undid the last sheet change.",
+    "bytesEqualOriginal": true
+  },
+  "invalidRevert": {
+    "summary": "0 notes changed, 0 cells updated, 1 invalid value reverted, 0 conflicts stopped, 0 errors.",
+    "reason": "Launch Checklist.md · priority: Enter a number, for example 3.",
+    "bytesUnchanged": true
+  },
+  "titleOpensNote": {
+    "title": "Launch Checklist",
+    "y": 58,
+    "activeTab": "Launch Checklist.md",
+    "openedNote": true
+  },
+  "workspaceFiles": [
+    "Launch Checklist.md",
+    "Q1 Roadmap.md",
+    "Team Handbook.md",
+    "Website Redesign.md"
+  ],
+  "noSavedWorkbook": true,
+  "activationClean": true,
+  "profileRemoved": true
+}
