@@ -5,6 +5,7 @@
  * demand.
  */
 import {
+  forceCenter,
   forceCollide,
   forceLink,
   forceManyBody,
@@ -28,6 +29,9 @@ import {
 import type { Forces } from "./types";
 
 export const SIMULATION_SEED = BLOOM_SEED;
+
+/** Disconnected parts of Bloom graphs anchor harder so charge cannot fling them. */
+export const BLOOM_ORPHAN_ANCHOR_MULTIPLIER = 12;
 
 export type Graph2DLayoutMode = "depth" | "bloom";
 
@@ -94,18 +98,98 @@ export function seedGraphPositions(
   }
 }
 
-/** Gentle spring towards each node's deterministic Bloom target. */
+/**
+ * Nodes outside the graph's largest linked component (isolated notes, detached
+ * clusters) get a stronger anchor so repulsion cannot fling them to the edge.
+ */
+export function disconnectedBloomNodes(data: Graph2DData): Set<string> {
+  const seen = new Set<string>();
+  const components: string[][] = [];
+  for (const node of [...data.nodes].sort((a, b) => a.id.localeCompare(b.id))) {
+    if (seen.has(node.id)) continue;
+    const component: string[] = [];
+    const queue = [node.id];
+    seen.add(node.id);
+    while (queue.length > 0) {
+      const id = queue.pop()!;
+      component.push(id);
+      for (const link of data.adjacency.get(id) ?? []) {
+        const other = link.sourceId === id ? link.targetId : link.sourceId;
+        if (!seen.has(other)) {
+          seen.add(other);
+          queue.push(other);
+        }
+      }
+    }
+    components.push(component);
+  }
+  if (components.length <= 1) return new Set();
+  let largest = components[0];
+  for (const component of components) {
+    if (component.length > largest.length) largest = component;
+  }
+  if (largest.length === 1) {
+    return new Set(data.nodes.map((node) => node.id));
+  }
+  const largestIds = new Set(largest);
+  return new Set(
+    data.nodes.filter((node) => !largestIds.has(node.id)).map((n) => n.id),
+  );
+}
+
+/**
+ * Keeps disconnected Bloom nodes inside the main component's settled bounds so
+ * an unlinked note never drags the fit view away from the rest of the graph.
+ */
+export function clampDisconnectedToMainBounds(
+  data: Graph2DData,
+  disconnected: ReadonlySet<string>,
+): void {
+  if (disconnected.size === 0) return;
+  let minX = Infinity;
+  let minY = Infinity;
+  let maxX = -Infinity;
+  let maxY = -Infinity;
+  for (const node of data.nodes) {
+    if (disconnected.has(node.id)) continue;
+    minX = Math.min(minX, (node.x ?? 0) - node.radius);
+    minY = Math.min(minY, (node.y ?? 0) - node.radius);
+    maxX = Math.max(maxX, (node.x ?? 0) + node.radius);
+    maxY = Math.max(maxY, (node.y ?? 0) + node.radius);
+  }
+  if (!Number.isFinite(minX)) return;
+  for (const node of data.nodes) {
+    if (!disconnected.has(node.id)) continue;
+    const loX = Math.min(minX + node.radius, (minX + maxX) / 2);
+    const hiX = Math.max(maxX - node.radius, (minX + maxX) / 2);
+    const loY = Math.min(minY + node.radius, (minY + maxY) / 2);
+    const hiY = Math.max(maxY - node.radius, (minY + maxY) / 2);
+    node.x = clamp(node.x ?? 0, loX, hiX);
+    node.y = clamp(node.y ?? 0, loY, hiY);
+    node.vx = 0;
+    node.vy = 0;
+  }
+}
+
+/**
+ * Gentle spring towards each node's deterministic Bloom target. Disconnected
+ * nodes use a stronger spring so their folder-constellation home holds.
+ */
 export function createBloomClusterForce(
   strength: number,
   targets: ReadonlyMap<string, BloomPoint>,
+  disconnected: ReadonlySet<string> = new Set(),
 ): Force<Graph2DNode, Graph2DLink> {
   let nodes: Graph2DNode[] = [];
   const force = ((alpha: number) => {
     for (const node of nodes) {
       const target = targets.get(node.id);
       if (!target) continue;
-      node.vx = (node.vx ?? 0) + (target.x - (node.x ?? 0)) * strength * alpha;
-      node.vy = (node.vy ?? 0) + (target.y - (node.y ?? 0)) * strength * alpha;
+      const k = disconnected.has(node.id)
+        ? strength * BLOOM_ORPHAN_ANCHOR_MULTIPLIER
+        : strength;
+      node.vx = (node.vx ?? 0) + (target.x - (node.x ?? 0)) * k * alpha;
+      node.vy = (node.vy ?? 0) + (target.y - (node.y ?? 0)) * k * alpha;
     }
   }) as Force<Graph2DNode, Graph2DLink>;
   force.initialize = (next: Graph2DNode[]) => {
@@ -138,6 +222,7 @@ export function createGraph2DSimulation(
   const depthMode = Boolean(options.depthOf);
   const forces = { ...options.forces };
   let bloomTargets: ReadonlyMap<string, BloomPoint> | null = null;
+  let disconnected: ReadonlySet<string> = new Set();
 
   if (depthMode) {
     seedGraphPositions(data.nodes, seed);
@@ -145,6 +230,7 @@ export function createGraph2DSimulation(
     const bloom = computeBloomLayout(data.nodes, seed);
     seedBloomPositions(data.nodes, seed, bloom);
     bloomTargets = bloom.targets;
+    disconnected = disconnectedBloomNodes(data);
   }
 
   const collideRadius = (): number => Math.max(2, forces.collide * 4);
@@ -180,11 +266,24 @@ export function createGraph2DSimulation(
       .force("x", forceX<Graph2DNode>(0).strength(0.05))
       .force("y", forceY<Graph2DNode>(0).strength(0.055));
   } else if (bloomTargets) {
-    simulation.force("cluster", createBloomClusterForce(0.05, bloomTargets));
+    simulation
+      .force("center", forceCenter<Graph2DNode>(0, 0))
+      .force(
+        "cluster",
+        createBloomClusterForce(0.05, bloomTargets, disconnected),
+      );
   }
 
+  if (!depthMode && disconnected.size > 0) {
+    const keepBounded = (): void =>
+      clampDisconnectedToMainBounds(data, disconnected);
+    simulation.on("tick.bloomBounds", keepBounded);
+  }
   const ticks = warmupTicksFor(data.nodes.length);
   for (let i = 0; i < ticks; i++) simulation.tick();
+  if (!depthMode && disconnected.size > 0) {
+    clampDisconnectedToMainBounds(data, disconnected);
+  }
   simulation.alpha(0);
 
   return {

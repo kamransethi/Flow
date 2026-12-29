@@ -6,16 +6,23 @@
 import type { GraphLabelMode } from "../../../../shared/messageTypes";
 import type { GraphStates } from "./types";
 
-/** A node's label box in screen pixels (x, y = top-left) and its degree. */
-export interface LabelCandidate {
-  id: string;
-  degree: number;
+export interface LabelBox {
   x: number;
   y: number;
   width: number;
   height: number;
+}
+
+/** A node's label box in screen pixels (x, y = top-left) and its degree. */
+export interface LabelCandidate extends LabelBox {
+  id: string;
+  degree: number;
+  /** Fallback boxes tried in order when the primary box collides. */
+  boxes?: readonly LabelBox[];
   /** Tag labels rank above untagged labels of the same degree. */
   tag?: boolean;
+  /** Optional kind rank overriding the default tag/non-tag rank. */
+  kindRank?: number;
 }
 
 export interface SelectLabelsInput {
@@ -37,19 +44,14 @@ export interface SelectLabelsInput {
   avoid?: readonly LabelBox[];
   /** Zoom at which `zoom` mode starts labelling. Default {@link ZOOM_LABEL_THRESHOLD}. */
   zoomThreshold?: number;
-}
-
-export interface LabelBox {
-  x: number;
-  y: number;
-  width: number;
-  height: number;
+  /** Optional sink for the box each picked label was placed at. */
+  pickedBoxes?: Map<string, LabelBox>;
 }
 
 /** Zoom at which `zoom` mode starts labelling, matching the 2D fade ramp start. */
 export const ZOOM_LABEL_THRESHOLD = 1.2;
 
-const overlaps = (a: LabelCandidate, b: LabelCandidate): boolean =>
+const overlaps = (a: LabelBox, b: LabelBox): boolean =>
   a.x < b.x + b.width &&
   b.x < a.x + a.width &&
   a.y < b.y + b.height &&
@@ -57,10 +59,10 @@ const overlaps = (a: LabelCandidate, b: LabelCandidate): boolean =>
 
 /** Uniform grid so each label only tests the few already placed near it. */
 class PlacedGrid {
-  private readonly cells = new Map<string, LabelCandidate[]>();
+  private readonly cells = new Map<string, LabelBox[]>();
   constructor(private readonly size: number) {}
 
-  private keys(box: LabelCandidate): string[] {
+  private keys(box: LabelBox): string[] {
     const out: string[] = [];
     const x0 = Math.floor(box.x / this.size);
     const x1 = Math.floor((box.x + box.width) / this.size);
@@ -72,7 +74,7 @@ class PlacedGrid {
     return out;
   }
 
-  collides(box: LabelCandidate): boolean {
+  collides(box: LabelBox): boolean {
     for (const key of this.keys(box)) {
       const bucket = this.cells.get(key);
       if (bucket?.some((placed) => overlaps(placed, box))) return true;
@@ -80,7 +82,7 @@ class PlacedGrid {
     return false;
   }
 
-  add(box: LabelCandidate): void {
+  add(box: LabelBox): void {
     for (const key of this.keys(box)) {
       const bucket = this.cells.get(key);
       if (bucket) bucket.push(box);
@@ -113,13 +115,15 @@ function isProtectedFocus(id: string, input: SelectLabelsInput): boolean {
 }
 
 /**
- * Label priority (spec 221 T013): hover > selected > focus neighbours > tags >
- * degree; ties break by id so the result never depends on input order.
+ * Label priority (spec 221 T013): hover > selected > focus neighbours > kind
+ * rank (tags above other nodes by default; 2D passes notes over tags/missing)
+ * > degree; ties break by id so the result never depends on input order.
  */
 function priorityOf(node: LabelCandidate, input: SelectLabelsInput): number {
-  if (input.hoverIds?.has(node.id)) return 5;
-  if (input.selectedIds?.has(node.id) || input.focusIds.has(node.id)) return 4;
-  if (input.neighborIds.has(node.id)) return 3;
+  if (input.hoverIds?.has(node.id)) return 6;
+  if (input.selectedIds?.has(node.id) || input.focusIds.has(node.id)) return 5;
+  if (input.neighborIds.has(node.id)) return 4;
+  if (node.kindRank != null) return node.kindRank;
   if (node.tag) return 2;
   return 1;
 }
@@ -143,26 +147,27 @@ export function selectLabels(input: SelectLabelsInput): Set<string> {
     cell = Math.max(cell, box.width, box.height);
   }
   const grid = new PlacedGrid(cell);
-  (input.avoid ?? []).forEach((box, i) => {
-    grid.add({
-      id: `__avoid_${i}`,
-      degree: 0,
-      x: box.x,
-      y: box.y,
-      width: box.width,
-      height: box.height,
-    });
-  });
+  for (const box of input.avoid ?? []) grid.add(box);
   const maxNonFocused = input.maxNonFocused;
   let nonFocused = 0;
   for (const node of candidates) {
     const focused = isProtectedFocus(node.id, input);
-    if (!focused) {
+    let box: LabelBox | undefined;
+    if (focused) {
+      box = node.boxes?.[0] ?? node;
+    } else {
       if (maxNonFocused != null && nonFocused >= maxNonFocused) continue;
-      if (grid.collides(node)) continue;
+      for (const candidateBox of node.boxes ?? [node]) {
+        if (!grid.collides(candidateBox)) {
+          box = candidateBox;
+          break;
+        }
+      }
+      if (!box) continue;
     }
-    grid.add(node);
+    grid.add(box);
     picked.add(node.id);
+    input.pickedBoxes?.set(node.id, box);
     if (!focused) nonFocused++;
   }
   return picked;

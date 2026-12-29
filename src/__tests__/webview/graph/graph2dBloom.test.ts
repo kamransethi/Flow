@@ -14,6 +14,7 @@ import {
 } from "../../../webview/graph-panel/foam/lib/graph-2d-data";
 import {
   createGraph2DSimulation,
+  disconnectedBloomNodes,
   layoutModeFor,
   SIMULATION_SEED,
   warmupTicksFor,
@@ -263,6 +264,39 @@ describe("Constellation Bloom simulation and Folders depth (T006/T007)", () => {
     );
     expect(warmupTicksFor(76)).toBe(180);
     expect(warmupTicksFor(1200)).toBe(60);
+  });
+
+  it("keeps an unlinked root note inside the main graph bounds instead of flinging it", () => {
+    const notes = [
+      node("/ws::docs/a.md"),
+      node("/ws::docs/b.md"),
+      node("/ws::docs/c.md"),
+      node("/ws::journal/x.md"),
+      node("/ws::CREDITS.md"),
+    ];
+    const fixture = visibleOf(notes, [
+      { source: "/ws::docs/a.md", target: "/ws::docs/b.md" },
+      { source: "/ws::docs/b.md", target: "/ws::docs/c.md" },
+      { source: "/ws::docs/c.md", target: "/ws::journal/x.md" },
+    ]);
+    const data = makeGraph2DData(fixture);
+    const orphan = data.byId.get("/ws::CREDITS.md")!;
+    const disconnected = disconnectedBloomNodes(data);
+    expect([...disconnected]).toEqual(["/ws::CREDITS.md"]);
+
+    const handle = createGraph2DSimulation(data, { forces: FORCES });
+    const linked = data.nodes.filter((n) => !disconnected.has(n.id));
+    const minX = Math.min(...linked.map((n) => (n.x ?? 0) - n.radius));
+    const maxX = Math.max(...linked.map((n) => (n.x ?? 0) + n.radius));
+    const minY = Math.min(...linked.map((n) => (n.y ?? 0) - n.radius));
+    const maxY = Math.max(...linked.map((n) => (n.y ?? 0) + n.radius));
+    expect(orphan.x!).toBeGreaterThanOrEqual(minX - 1e-6);
+    expect(orphan.x!).toBeLessThanOrEqual(maxX + 1e-6);
+    expect(orphan.y!).toBeGreaterThanOrEqual(minY - 1e-6);
+    expect(orphan.y!).toBeLessThanOrEqual(maxY + 1e-6);
+    expect(Number.isFinite(orphan.x)).toBe(true);
+    expect(Number.isFinite(orphan.y)).toBe(true);
+    handle.stop();
   });
 
   it("keeps Folders depth rings instead of Bloom choreography", () => {
