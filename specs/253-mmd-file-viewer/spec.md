@@ -3,11 +3,11 @@
 **Spec**: `253-mmd-file-viewer`
 **Mockup**: `(manual)`
 **Created**: 2026-12-29
-**Status**: Implemented (2026-12-29)
+**Status**: In validation
 **Workflow**: spec-kit
 **Surfaces**: `package.json` customEditors (`flow.cliDiagram`), `src/shared/diagramFormats.json`, `src/editor/diagramCliFileEditor.ts`, `src/webview/cli-diagram-panel/index.ts`
 **Default state**: On by default — no feature flag; `.mmd` files open in the preview-first diagram editor at default priority, exactly like `.d2`.
-**Visual evidence**: `specs/253-mmd-file-viewer/evidence/mmd-mac-vscode.png`, `specs/253-mmd-file-viewer/evidence/mmd-mac-vscode-edit-source.png`
+**Visual evidence**: `specs/253-mmd-file-viewer/evidence/mmd-mac-vscode.png`, `specs/253-mmd-file-viewer/evidence/mmd-mac-vscode-edit-source.png`, `specs/253-mmd-file-viewer/evidence/mmd-appserv-vscode.png`
 **Distinct from**: a plain text editor by opening on the rendered Mermaid preview with zoom controls and an Edit source toggle; distinct from the D2/DOT path by rendering in the webview from the bundled Mermaid runtime (no `mmdc` CLI needed) and mounting inline SVG so foreignObject labels show.
 
 ## Sections
