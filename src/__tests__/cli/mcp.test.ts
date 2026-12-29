@@ -9,8 +9,84 @@ import {
   MCP_TOOL_NAMES,
   parseMcpArgs,
   runMcpServer,
+  toolsListPayload,
 } from "../../cli/mcp";
 import { CLI_VERSION } from "../../cli/version";
+import { TOOL_CATALOG, type ToolName } from "../../shared/toolCatalog";
+import type { ToolAnnotations } from "../../shared/toolHints";
+
+const RO: ToolAnnotations = {
+  readOnlyHint: true,
+  destructiveHint: false,
+  idempotentHint: true,
+  openWorldHint: false,
+};
+
+const EXPECTED_MCP_ANNOTATIONS: Record<string, ToolAnnotations> = {
+  search_notes: RO,
+  get_vault_context: RO,
+  list_vaults: RO,
+  attach_vault: {
+    readOnlyHint: false,
+    destructiveHint: false,
+    idempotentHint: false,
+    openWorldHint: false,
+  },
+  get_note: RO,
+  create_note: {
+    readOnlyHint: false,
+    destructiveHint: false,
+    idempotentHint: false,
+    openWorldHint: false,
+  },
+  update_note: {
+    readOnlyHint: false,
+    destructiveHint: true,
+    idempotentHint: true,
+    openWorldHint: false,
+  },
+  append_to_note: {
+    readOnlyHint: false,
+    destructiveHint: false,
+    idempotentHint: false,
+    openWorldHint: false,
+  },
+  flow_overview: RO,
+  flow_list: RO,
+  flow_search: RO,
+  flow_doc: RO,
+  flow_comments: RO,
+  flow_neighbourhood: RO,
+  flow_blast: RO,
+  flow_issues: RO,
+  flow_orphans: RO,
+  flow_unlinked: RO,
+  flow_suggest: RO,
+  flow_fix_link: {
+    readOnlyHint: false,
+    destructiveHint: true,
+    idempotentHint: true,
+    openWorldHint: false,
+  },
+  flow_add_tag: {
+    readOnlyHint: false,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: false,
+  },
+  flow_set_property: {
+    readOnlyHint: false,
+    destructiveHint: true,
+    idempotentHint: true,
+    openWorldHint: false,
+  },
+  flow_link: {
+    readOnlyHint: false,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: false,
+  },
+};
 
 const roots: string[] = [];
 afterEach(() => {
@@ -123,6 +199,55 @@ describe("flow mcp adapter", () => {
         "flow_link",
       ]),
     );
+  });
+
+  it("emits all four annotations for all 23 tools in tools/list", async () => {
+    const { ws, storageRoot } = fixture();
+    const list = await rpc(
+      { jsonrpc: "2.0", id: 2, method: "tools/list" },
+      ws,
+      storageRoot,
+    );
+    const tools = (
+      list?.result as {
+        tools: Array<{ name: string; annotations: Record<string, unknown> }>;
+      }
+    ).tools;
+    expect(tools).toHaveLength(23);
+    expect(tools.map((t) => t.name).sort()).toEqual(
+      Object.keys(EXPECTED_MCP_ANNOTATIONS).sort(),
+    );
+    for (const tool of tools) {
+      for (const key of [
+        "readOnlyHint",
+        "destructiveHint",
+        "idempotentHint",
+        "openWorldHint",
+      ]) {
+        expect(typeof tool.annotations[key]).toBe("boolean");
+      }
+      expect(tool.annotations).toEqual(EXPECTED_MCP_ANNOTATIONS[tool.name]);
+    }
+    expect(
+      tools.find((t) => t.name === "attach_vault")?.annotations,
+    ).toMatchObject({ idempotentHint: false });
+  });
+
+  it("matches hint values on the four overlapping write tools across surfaces", () => {
+    const mcpByName = new Map(toolsListPayload().tools.map((t) => [t.name, t]));
+    const pairs: Array<[ToolName, string]> = [
+      ["flow_fix_broken_link", "flow_fix_link"],
+      ["flow_add_tag", "flow_add_tag"],
+      ["flow_set_property", "flow_set_property"],
+      ["flow_create_note_from_template", "create_note"],
+    ];
+    for (const [lmName, mcpName] of pairs) {
+      const lm = TOOL_CATALOG.find((t) => t.name === lmName);
+      const mcp = mcpByName.get(mcpName);
+      expect(lm).toBeDefined();
+      expect(mcp).toBeDefined();
+      expect(mcp?.annotations).toEqual(lm?.annotations);
+    }
   });
 
   it("matches Tolaria contracts for search, note read, and vault context", async () => {

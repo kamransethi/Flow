@@ -16,6 +16,12 @@ import {
   type McpProp,
   type McpToolSpec,
 } from "./mcpTypes";
+import {
+  ADDITIVE_WRITE_ANNOTATIONS,
+  DESTRUCTIVE_WRITE_ANNOTATIONS,
+  READ_ONLY_ANNOTATIONS,
+  type ToolAnnotations,
+} from "../shared/toolHints";
 import { TOLARIA_TOOLS } from "./mcpTolaria";
 import { CLI_VERSION } from "./version";
 
@@ -97,6 +103,7 @@ function requiredString(args: Record<string, unknown>, key: string): string {
 
 function tool(
   name: string,
+  annotations: ToolAnnotations,
   description: string,
   command: string,
   properties: Record<string, McpProp>,
@@ -106,6 +113,7 @@ function tool(
   return {
     name,
     description,
+    annotations,
     command,
     properties: { ...properties, workspace: WORKSPACE, vaultPath: WORKSPACE },
     required,
@@ -121,6 +129,7 @@ const PAGING: Record<string, McpProp> = {
 const TOOLS: McpToolSpec[] = [
   tool(
     "flow_overview",
+    READ_ONLY_ANNOTATIONS,
     "Vault statistics: documents, links, tags, properties, orphans, broken links.",
     "overview",
     {
@@ -134,6 +143,7 @@ const TOOLS: McpToolSpec[] = [
   ),
   tool(
     "flow_list",
+    READ_ONLY_ANNOTATIONS,
     "List documents, optionally filtered by tag and/or frontmatter property/value.",
     "list",
     {
@@ -156,6 +166,7 @@ const TOOLS: McpToolSpec[] = [
   ),
   tool(
     "flow_search",
+    READ_ONLY_ANNOTATIONS,
     "Full-text search over indexed note bodies; returns matching paths and snippets.",
     "search",
     { query: { type: "string", description: "Search text." }, ...PAGING },
@@ -168,6 +179,7 @@ const TOOLS: McpToolSpec[] = [
   ),
   tool(
     "flow_doc",
+    READ_ONLY_ANNOTATIONS,
     "Read one note's metadata, tags, properties, raw content, mtimeMs, outgoing links and backlinks.",
     "doc",
     { note: { type: "string", description: "Path, basename or title." } },
@@ -176,6 +188,7 @@ const TOOLS: McpToolSpec[] = [
   ),
   tool(
     "flow_comments",
+    READ_ONLY_ANNOTATIONS,
     "List review comments in one note.",
     "comments",
     {
@@ -191,6 +204,7 @@ const TOOLS: McpToolSpec[] = [
   ),
   tool(
     "flow_neighbourhood",
+    READ_ONLY_ANNOTATIONS,
     "Related notes via outgoing links, backlinks and shared tags.",
     "neighbourhood",
     {
@@ -208,6 +222,7 @@ const TOOLS: McpToolSpec[] = [
   ),
   tool(
     "flow_blast",
+    READ_ONLY_ANNOTATIONS,
     "Reverse reachability: notes whose links reach this note.",
     "blast",
     {
@@ -225,6 +240,7 @@ const TOOLS: McpToolSpec[] = [
   ),
   tool(
     "flow_issues",
+    READ_ONLY_ANNOTATIONS,
     "List broken_links (default) or isolated_docs issues.",
     "issues",
     {
@@ -245,6 +261,7 @@ const TOOLS: McpToolSpec[] = [
   ),
   tool(
     "flow_orphans",
+    READ_ONLY_ANNOTATIONS,
     "List isolated docs (no links in/out and no tags).",
     "orphans",
     {
@@ -260,6 +277,7 @@ const TOOLS: McpToolSpec[] = [
   ),
   tool(
     "flow_unlinked",
+    READ_ONLY_ANNOTATIONS,
     "List notes with no links in or out, regardless of tags.",
     "unlinked",
     PAGING,
@@ -271,6 +289,7 @@ const TOOLS: McpToolSpec[] = [
   ),
   tool(
     "flow_suggest",
+    READ_ONLY_ANNOTATIONS,
     "Rank link candidates for a note by shared tags, title words and neighbours.",
     "suggest",
     {
@@ -286,6 +305,7 @@ const TOOLS: McpToolSpec[] = [
   ),
   tool(
     "flow_fix_link",
+    DESTRUCTIVE_WRITE_ANNOTATIONS,
     "Replace every occurrence of a broken link target in one note (writes unless dry_run).",
     "fix-link",
     {
@@ -307,6 +327,7 @@ const TOOLS: McpToolSpec[] = [
   ),
   tool(
     "flow_add_tag",
+    ADDITIVE_WRITE_ANNOTATIONS,
     "Add a frontmatter tag to one note (writes unless dry_run).",
     "add-tag",
     {
@@ -323,6 +344,7 @@ const TOOLS: McpToolSpec[] = [
   ),
   tool(
     "flow_set_property",
+    DESTRUCTIVE_WRITE_ANNOTATIONS,
     "Set one frontmatter property on a note (writes unless dry_run).",
     "set-property",
     {
@@ -341,6 +363,7 @@ const TOOLS: McpToolSpec[] = [
   ),
   tool(
     "flow_link",
+    ADDITIVE_WRITE_ANNOTATIONS,
     "Add a wikilink under ## Related in a note; idempotent.",
     "link",
     {
@@ -392,6 +415,7 @@ export function toolsListPayload(): {
   tools: Array<{
     name: string;
     description: string;
+    annotations: ToolAnnotations;
     inputSchema: Record<string, unknown>;
   }>;
 } {
@@ -399,6 +423,7 @@ export function toolsListPayload(): {
     tools: ALL_TOOLS.map((t) => ({
       name: t.name,
       description: t.description,
+      annotations: t.annotations,
       inputSchema: {
         type: "object",
         properties: t.properties,

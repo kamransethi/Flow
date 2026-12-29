@@ -2,6 +2,7 @@
 
 import * as fs from "fs";
 import * as path from "path";
+import type { ToolAnnotations } from "../shared/toolHints";
 import { runCli } from "./program";
 import { isLikelyVaultRoot, readWorkspaceSettings } from "./workspace";
 
@@ -29,6 +30,7 @@ export interface McpCallContext {
 export interface McpToolSpec {
   name: string;
   description: string;
+  annotations: ToolAnnotations;
   properties: Record<string, McpProp>;
   required: string[];
   /** CLI-mapped tools: CLI command, positional count and argv mapping. */
