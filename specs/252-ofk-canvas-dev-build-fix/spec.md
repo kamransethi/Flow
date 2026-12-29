@@ -3,7 +3,7 @@
 **Spec**: `252-ofk-canvas-dev-build-fix`
 **Mockup**: `(manual)`
 **Created**: 2026-12-29
-**Status**: Draft
+**Status**: Implemented (2026-12-29)
 **Workflow**: spec-kit
 **Surfaces**: VS Code custom editor `flow.openflowCanvas` (direct open of `*.openflow.json`), slash/block/palette `ofk.canvas` in a Flow note, palette command `flow.newOpenflowCanvas`, dev build `npm run build:debug` (F5 preLaunchTask)
 **Default state**: clean profile / dev-host (F5) build from a canonical clone with no prior `dist/ofk-canvas`, no `OPENFLOWKIT_SRC` set, default settings

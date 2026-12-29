@@ -13,4 +13,4 @@
 - [x] T004 Focused Jest: guards, provider, create handler (FR-001, FR-003, FR-004, AC-001, AC-002, AC-003)
 - [x] T005 Real builds: APPSERV worktree sibling-source build; Mac fetched-source build in the canonical clone (FR-001, FR-002, AC-001, AC-006)
 - [x] T006 Clean-profile Electron visual proof, Mac + APPSERV: slash /canvas creates + opens canvas; direct open renders canvas; screenshots viewed (FR-003, FR-004, AC-002, AC-004)
-- [ ] T007 Full gate on branch, serial finish (merge, push, 0/0), sync Mac clone; verify AGENTS.md path (FR-006, AC-005, AC-006)
+- [x] T007 Full gate on branch, serial finish (merge, push, 0/0), sync Mac clone; verify AGENTS.md path (FR-006, AC-005, AC-006)
