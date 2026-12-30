@@ -105,6 +105,57 @@
       "regressionTests": [
         "src/__tests__/playwright/review-comments.spec.ts"
       ]
+    },
+    {
+      "id": "2026-12-29-comment-pageview-card",
+      "date": "2026-12-29",
+      "spec": "specs/257-comment-handtest-fixes/spec.md",
+      "fixLane": "comments-handtest-fixes",
+      "summary": "Kamran hand-test screenshot: block review comment in Page view rendered white with a dashed amber border spilling full page width and page-clamp padding; spec 250 evidence never enabled Page view.",
+      "classification": "visual-judgement",
+      "status": "covered",
+      "regressionTests": [
+        "src/__tests__/playwright/review-comments.spec.ts"
+      ]
+    },
+    {
+      "id": "2026-12-29-comment-slash-in-paragraph",
+      "date": "2026-12-29",
+      "spec": "specs/257-comment-handtest-fixes/spec.md",
+      "fixLane": "comments-handtest-fixes",
+      "summary": "Slash review comment trigger inside a paragraph with other text inserted a block after the paragraph instead of an inline pill at the cursor.",
+      "classification": "seam-untested",
+      "status": "covered",
+      "regressionTests": [
+        "src/__tests__/webview/features/reviewComments.test.ts",
+        "src/__tests__/playwright/review-comments.spec.ts"
+      ]
+    },
+    {
+      "id": "2026-12-29-comment-typed-pill",
+      "date": "2026-12-29",
+      "spec": "specs/257-comment-handtest-fixes/spec.md",
+      "fixLane": "comments-handtest-fixes",
+      "summary": "Typing %% comment %% inside a paragraph stayed literal until save/reload instead of converting immediately to the inline pill.",
+      "classification": "seam-untested",
+      "status": "covered",
+      "regressionTests": [
+        "src/__tests__/editor/obsidianComment.test.ts",
+        "src/__tests__/playwright/review-comments.spec.ts"
+      ]
+    },
+    {
+      "id": "2026-12-29-comment-edit-delete",
+      "date": "2026-12-29",
+      "spec": "specs/257-comment-handtest-fixes/spec.md",
+      "fixLane": "comments-handtest-fixes",
+      "summary": "The review comment edit composer had no far-left red Delete action; deleting required leaving the composer for the Review tab Resolve button.",
+      "classification": "seam-untested",
+      "status": "covered",
+      "regressionTests": [
+        "src/__tests__/webview/features/reviewComments.test.ts",
+        "src/__tests__/playwright/review-comments.spec.ts"
+      ]
     }
   ]
 }
