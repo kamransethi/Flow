@@ -45,19 +45,19 @@
       }
     },
     {
-      "file": "harness/tests/helpers/queueWorker.js",
-      "owner": "Flow maintainers",
-      "reason": "worker process holds the queue lock for a test-controlled duration",
-      "allowed": {
-        "Atomics.wait:holdMs": 1
-      }
-    },
-    {
       "file": "harness/tests/helpers/queuedFinish.js",
       "owner": "Flow maintainers",
       "reason": "worker process holds the lock for a test-controlled duration",
       "allowed": {
         "Atomics.wait:ms": 1
+      }
+    },
+    {
+      "file": "harness/tests/helpers/queueWorker.js",
+      "owner": "Flow maintainers",
+      "reason": "worker process holds the queue lock for a test-controlled duration",
+      "allowed": {
+        "Atomics.wait:holdMs": 1
       }
     },
     {
@@ -167,6 +167,18 @@
       }
     },
     {
+      "file": "src/__tests__/e2e/44-feature-tour-open-readme.spec.ts",
+      "owner": "Flow maintainers",
+      "reason": "E2E waits for the reopened tour window to settle, tabs to close and extra windows to appear; landed with spec 262",
+      "allowed": {
+        "waitForTimeout:300": 1,
+        "waitForTimeout:500": 1,
+        "waitForTimeout:3000": 1,
+        "waitForTimeout:800": 1,
+        "waitForTimeout:1000": 1
+      }
+    },
+    {
       "file": "src/__tests__/e2e/helpers/record.ts",
       "owner": "Flow maintainers",
       "reason": "documentation-recording pacing only (RECORD mode); not used in normal test runs",
@@ -204,6 +216,14 @@
       "reason": "short wait for an async outline update to commit",
       "allowed": {
         "setTimeout:20": 1
+      }
+    },
+    {
+      "file": "src/__tests__/features/featureTour.test.ts",
+      "owner": "Flow maintainers",
+      "reason": "short yield inside waitFor helper and pending-open marker test; landed with spec 262",
+      "allowed": {
+        "setTimeout:20": 2
       }
     },
     {
@@ -284,6 +304,15 @@
       "reason": "acceptance screenshot capture only (FLOW_ACCEPTANCE_CAPTURE=1); waits for render before capture",
       "allowed": {
         "waitForTimeout:250": 2
+      }
+    },
+    {
+      "file": "src/__tests__/playwright/page-view-alerts.spec.ts",
+      "owner": "Flow maintainers",
+      "reason": "let theme and page-view CSS transitions settle before measuring evidence; landed with spec 259",
+      "allowed": {
+        "waitForTimeout:60": 1,
+        "waitForTimeout:80": 1
       }
     },
     {

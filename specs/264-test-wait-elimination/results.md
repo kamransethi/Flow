@@ -1,4 +1,4 @@
-# Spec 002 — Test wait elimination results
+# Spec 264 — Test wait elimination results
 
 Phase 2 baseline and post-change measurements, focused suites, and gate results.
 Full wait-by-wait classifications are in [inventory.md](inventory.md).
@@ -55,3 +55,17 @@ Full gate (`npm run gate`) on this branch HEAD on Windows, 2026-12-30:
 | `test:e2e:smoke` | passed when run directly after the gate stopped: 16 passed | 189.6 s |
 
 Gate blocked at `test` on pre-existing failures unrelated to this branch (no production files changed): `gitRestoreService.realgit.test.ts` (2 tests) and `gitRecovery.realgit.test.ts` (1 test) reproduce on the unmodified main `develop` checkout; `cli.test.ts` timed out under full-suite load and passes on focused retry. The gate did not stamp HEAD because the `test` level failed. Branch committed and pushed; no merge to `develop` and no publish (launch held).
+
+## Merged-tree integration (2026-12-30, APPSERV Linux)
+
+- Integrated fresh `origin/develop` (`971213a`, including `263-merge-queue`) into `test-wait-elimination`; merge was clean.
+- Renumbered the provisional spec folder from `002` to `264-test-wait-elimination` (next free number after `origin/develop` reached 263) and updated tracked references.
+- `lint:test-waits` flagged 9 fixed waits that landed on `origin/develop` in specs 259 and 262 (3 files): allowlisted them with owner and reason without changing their tests. Merged allowlist: 104 residual rows across 54 files (99 guard keys + 5 helper-sleep call sites).
+
+Known failures verified on the merged tree with `GIT_CONFIG_NOSYSTEM=1`:
+
+| Check | Result | Notes |
+| --- | --- | --- |
+| `gitRestoreService.realgit.test.ts` + `gitRecovery.realgit.test.ts` (`--runInBand`) | passed | 2 suites, 17 tests passed on the merged tree and on unmodified `origin/develop` (`971213a`); the earlier failures were the parent-env `GIT_CONFIG_NOSYSTEM` issue, not the branch. |
+| Combined realgit + `cli.test.ts` (`--runInBand`) | realgit passed; `cli.test.ts` 1 timeout | `ports validate-markdown, validate-diagram, get-diagram, search-icons and diagram-syntax` exceeded Jest's 10 s timeout once under cold/parallel load; focused retry passed in 1.36 s. The branch changes no `cli` spec or production file, so this is the pre-existing load flake; the test timeout was not raised and no assertion was weakened. |
+| `npm run lint:all` | passed | Includes `lint:test-waits`; `lint:specs` OK (82 specs). |

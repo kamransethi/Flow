@@ -1,4 +1,4 @@
-# Spec 002 — Flow test wait inventory
+# Spec 264 — Flow test wait inventory
 
 Baseline scan of fixed time waits in Jest, Playwright and E2E tests: `waitForTimeout`, non-zero `setTimeout` sleeps and `Atomics.wait` in `src/__tests__` and `harness/tests` (Playwright fixture pages under `src/__tests__/playwright/harness/` and 0 ms macrotask flushes are excluded). Line numbers are the baseline line numbers before Phase 2 edits.
 
