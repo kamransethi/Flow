@@ -4,6 +4,8 @@
  * Values mirror themes/flow-light.css and themes/flow-dark.css; update both
  * when those tokens change.
  */
+import colors from "./flowChromeColors.json";
+
 export interface FlowChromeColors {
   primaryBg: string;
   primaryHover: string;
@@ -17,25 +19,4 @@ export interface FlowChromeColors {
 
 export const FLOW_CHROME_COLORS: Readonly<
   Record<"light" | "dark", FlowChromeColors>
-> = {
-  light: {
-    primaryBg: "#155DFF",
-    primaryHover: "#0042E0",
-    primaryFg: "#FFFFFF",
-    secondaryBg: "#EFEFED",
-    secondaryHover: "#EBEBEA",
-    secondaryFg: "#37352F",
-    secondaryBorder: "#EBEBEA",
-    focus: "#155DFF",
-  },
-  dark: {
-    primaryBg: "#155DFF",
-    primaryHover: "#1F64FD",
-    primaryFg: "#FFFFFF",
-    secondaryBg: "#2D2B27",
-    secondaryHover: "#34322D",
-    secondaryFg: "#E6E1D8",
-    secondaryBorder: "#34322D",
-    focus: "#78A4FF",
-  },
-};
+> = colors;

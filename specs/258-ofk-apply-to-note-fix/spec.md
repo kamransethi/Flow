@@ -88,8 +88,9 @@
 | `src/editor/handlers/openflowCanvasCreateHandler.ts` | register linked origin, open canvas beside note |
 | `src/editor/openflowCanvasProvider.ts` | `saveDocument` through workbench save for dirty state |
 | `src/features/activation/editors.ts` | pass `saveCanvas` dependency to the apply command |
-| `src/editor/openflowCanvasBridge.ts`, `src/shared/flowChromeColors.ts` | shared primary-action top bar style, Phosphor check icon, theme attr, debounce flush on Apply; host chrome colour values mirroring Flow tokens |
+| `src/editor/openflowCanvasBridge.ts`, `src/editor/flowChromeColors.ts`, `src/editor/flowChromeColors.json` | shared primary-action top bar style, Phosphor check icon, theme attr, debounce flush on Apply; host chrome colour values mirroring Flow tokens |
 | `src/__tests__/editor/{ofkFenceCanvas,openflowCanvasBridge,openflowCanvasProvider}.test.ts`, `src/__tests__/editor/handlers/openflowCanvasCreateHandler.test.ts` | focused Jest coverage |
 | `src/__tests__/e2e/openflow-canvas.spec.ts` | real VS Code journey, style/theme/width assertions and evidence capture |
+| `src/__tests__/e2e/41-performance-p0.spec.ts` | macOS platform modifier keys for the pre-existing performance smoke tests so the gate can pass on macOS |
 | `specs/258-ofk-apply-to-note-fix/*` | spec, plan, tasks, checklist, review, evidence, cost |
 | `CHANGELOG.md`, `docs/site/03.diagrams/01.diagrams.md`, `harness/state/escaped-defects.json` | user docs and escaped-defect record |

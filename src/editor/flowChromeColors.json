@@ -1,0 +1,22 @@
+{
+  "light": {
+    "primaryBg": "#155DFF",
+    "primaryHover": "#0042E0",
+    "primaryFg": "#FFFFFF",
+    "secondaryBg": "#EFEFED",
+    "secondaryHover": "#EBEBEA",
+    "secondaryFg": "#37352F",
+    "secondaryBorder": "#E9E9E7",
+    "focus": "#155DFF"
+  },
+  "dark": {
+    "primaryBg": "#155DFF",
+    "primaryHover": "#1F64FD",
+    "primaryFg": "#FFFFFF",
+    "secondaryBg": "#2D2B27",
+    "secondaryHover": "#2D2B27",
+    "secondaryFg": "#E6E1D8",
+    "secondaryBorder": "#34322D",
+    "focus": "#78A4FF"
+  }
+}

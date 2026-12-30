@@ -146,6 +146,20 @@ describe("applyCanvasToNote", () => {
     expect(vscode.workspace.fs.writeFile).not.toHaveBeenCalled();
   });
 
+  it("falls back to writing the file when saveCanvas declines", async () => {
+    const linked = vscode.Uri.file("/ws/diagram.openflow.json");
+    ofkLinkedCanvasSessions.set(linked, note);
+    const saveCanvas = jest.fn(async () => false);
+    expect(await applyCanvasToNote(linked, { ...deps(), saveCanvas })).toBe(
+      true,
+    );
+    expect(saveCanvas).toHaveBeenCalledWith(linked);
+    const [uri, data] = (vscode.workspace.fs.writeFile as jest.Mock).mock
+      .calls[0];
+    expect(uri.fsPath).toBe("/ws/diagram.openflow.json");
+    expect(new TextDecoder().decode(data)).toBe("{}");
+  });
+
   it("keeps the linked diagram untouched when its canvas text is gone", async () => {
     const linked = vscode.Uri.file("/ws/diagram.openflow.json");
     ofkLinkedCanvasSessions.set(linked, note);

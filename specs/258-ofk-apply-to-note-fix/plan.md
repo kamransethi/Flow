@@ -20,7 +20,7 @@
 
 ## Files and layers
 
-- Host: `src/editor/ofkFenceCanvas.ts`, `src/editor/handlers/openflowCanvasCreateHandler.ts`, `src/editor/openflowCanvasProvider.ts`, `src/features/activation/editors.ts`, `src/editor/openflowCanvasBridge.ts`, `src/shared/flowChromeColors.ts` — Jest host tests + real VS Code E2E.
+- Host: `src/editor/ofkFenceCanvas.ts`, `src/editor/handlers/openflowCanvasCreateHandler.ts`, `src/editor/openflowCanvasProvider.ts`, `src/features/activation/editors.ts`, `src/editor/openflowCanvasBridge.ts`, `src/editor/flowChromeColors.ts`, `src/editor/flowChromeColors.json` — Jest host tests + real VS Code E2E.
 - Tests: `src/__tests__/editor/ofkFenceCanvas.test.ts`, `src/__tests__/editor/handlers/openflowCanvasCreateHandler.test.ts`, `src/__tests__/editor/openflowCanvasProvider.test.ts`, `src/__tests__/editor/openflowCanvasBridge.test.ts`, `src/__tests__/e2e/openflow-canvas.spec.ts`.
 - Docs/harness: `specs/258-ofk-apply-to-note-fix/*`, `CHANGELOG.md`, `docs/site/03.diagrams/01.diagrams.md`, `harness/state/escaped-defects.json`.
 

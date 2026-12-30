@@ -7,7 +7,7 @@ import type {
   OfkCanvasBridgeRequest,
   OfkCanvasBridgeResult,
 } from "../shared/payloads/ofkCanvasPayloads";
-import { FLOW_CHROME_COLORS } from "../shared/flowChromeColors";
+import { FLOW_CHROME_COLORS } from "./flowChromeColors";
 import {
   buildWebviewCsp,
   escapeAttr,
