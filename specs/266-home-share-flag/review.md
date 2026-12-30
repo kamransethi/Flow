@@ -41,3 +41,16 @@ The follow-up review inspected the settings extraction, Home gating paths, canon
 **Final gate**: `npm run gate` passed build, lint, Jest, Playwright smoke, and E2E smoke on commit `d7049c68fbebf3cc020b11ba0d6e1ae460bf6326`; HEAD was stamped.
 
 A final test-only adjustment made the Home evidence screenshot opt-in through `FLOW_CAPTURE_ACCEPTANCE`, preventing random test-workspace titles from dirtying clean gate runs. It was validated with the Home E2E both with and without capture enabled; the final clean-commit gate passed.
+
+## Follow-up review — RBC fixture replacement
+
+**Reviewed diff**: follow-up changes against base SHA `67d472d0241e68ffc792b39094c2d2a65639849b`.
+**Reviewer context**: fresh read-only code-review subagent launched for this change; the task result did not expose a separate session identifier.
+
+**Files inspected**: replacement image, `sample.md`, E2E launcher, linked-file-health test, the debug note, and the new handoff and feedback records.
+
+**Findings**: CLEAR — no significant issues found.
+
+**Focused evidence**: linked-file-health E2E passed; `lint:docs` and `lint:specs` passed.
+
+**Residual risk**: `44-feature-tour-open-readme` failed twice at VS Code launch before workspace interaction; it did not validate the replacement.
