@@ -69,3 +69,18 @@ Known failures verified on the merged tree with `GIT_CONFIG_NOSYSTEM=1`:
 | `gitRestoreService.realgit.test.ts` + `gitRecovery.realgit.test.ts` (`--runInBand`) | passed | 2 suites, 17 tests passed on the merged tree and on unmodified `origin/develop` (`971213a`); the earlier failures were the parent-env `GIT_CONFIG_NOSYSTEM` issue, not the branch. |
 | Combined realgit + `cli.test.ts` (`--runInBand`) | realgit passed; `cli.test.ts` 1 timeout | `ports validate-markdown, validate-diagram, get-diagram, search-icons and diagram-syntax` exceeded Jest's 10 s timeout once under cold/parallel load; focused retry passed in 1.36 s. The branch changes no `cli` spec or production file, so this is the pre-existing load flake; the test timeout was not raised and no assertion was weakened. |
 | `npm run lint:all` | passed | Includes `lint:test-waits`; `lint:specs` OK (82 specs). |
+
+Full gate on the merged tree (APPSERV Linux, `GIT_CONFIG_NOSYSTEM=1`, `xvfb-run -a npm run gate`):
+
+| Level | Result | Wall time |
+| --- | --- | ---: |
+| `build:debug` | passed | 25.7 s |
+| `lint:all` (includes `lint:test-waits`) | passed | 30.0 s |
+| `test` | passed | 52.8 s |
+| `test:playwright:smoke` | passed | 203.7 s |
+| `test:e2e:smoke` | passed | 187.6 s |
+
+Gate stamped the merged feature HEAD (`dd45641`). Two earlier gate attempts without the Linux prerequisites failed on environment/load
+flakes, not branch code: `ofkDiagrams.test.ts` hit Jest's 10 s timeout under full-suite load (14 tests pass focused in 1.59 s; the branch
+does not touch the file or its production code), and E2E could not launch without an X display (`DISPLAY` unset; passes under
+`xvfb-run -a`). No test assertions or timeouts were weakened.
