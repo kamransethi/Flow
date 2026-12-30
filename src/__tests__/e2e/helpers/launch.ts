@@ -7,6 +7,7 @@ import {
 import * as path from "path";
 import * as fs from "fs";
 import * as os from "os";
+import { e2eGpuArgs, resolveE2eGpuMode } from "./gpuArgs";
 
 /** Platform modifier key for VS Code keyboard shortcuts. */
 export const MOD = process.platform === "darwin" ? "Meta" : "Control";
@@ -151,17 +152,17 @@ export async function launchVSCode(
       ? { dir: workspaceDir, size: { width: 1440, height: 900 } }
       : undefined,
     args: [
-      // Headless Linux (Xvfb) has no GPU: software WebGL via SwiftShader so
-      // the OpenFlowKit canvas actually renders instead of its WebGL-off
-      // fallback (spec 254 — the bundle now builds in every worktree gate,
-      // so the canvas E2E assertions really run there).
-      ...(process.platform === "linux"
-        ? [
-            "--use-gl=angle",
-            "--use-angle=swiftshader",
-            "--enable-unsafe-swiftshader",
-          ]
-        : []),
+      // Linux GPU (spec 255): hardware ANGLE/EGL when a DRM render node is
+      // accessible (APPSERV UHD 630 under Xvfb), SwiftShader fallback so the
+      // OpenFlowKit canvas renders instead of its WebGL-off fallback
+      // (spec 254). FLOW_E2E_GPU=hardware|swiftshader|off overrides.
+      ...e2eGpuArgs(
+        resolveE2eGpuMode(
+          process.platform,
+          process.env.FLOW_E2E_GPU,
+          hasAccessibleRenderNode(),
+        ),
+      ),
       "--extensionDevelopmentPath=" + EXTENSION_ROOT,
       "--disable-extensions",
       "--disable-workspace-trust",
@@ -227,6 +228,29 @@ export async function launchVSCode(
       }
     },
   };
+}
+
+/** True when a DRM render node exists and this process can open it. */
+function hasAccessibleRenderNode(): boolean {
+  if (process.platform !== "linux") return false;
+  try {
+    return fs
+      .readdirSync("/dev/dri")
+      .filter((name) => name.startsWith("renderD"))
+      .some((name) => {
+        try {
+          fs.accessSync(
+            path.join("/dev/dri", name),
+            fs.constants.R_OK | fs.constants.W_OK,
+          );
+          return true;
+        } catch {
+          return false;
+        }
+      });
+  } catch {
+    return false;
+  }
 }
 
 /** `process.env` without unset entries (Playwright's `env` wants strings). */
