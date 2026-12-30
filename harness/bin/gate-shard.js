@@ -18,17 +18,38 @@ const { loadManifest } = require("../lib/validation");
 const { discoverSuites } = require("../lib/affectedTests");
 const { parseShard, suitesForShard } = require("../lib/gateShard");
 
-function runJest(root, suites, selected) {
+const CHUNK_CHARS = 20000;
+
+function chunkSuites(suites) {
+  const chunks = [];
+  let current = [];
+  let length = 0;
+  for (const suite of suites) {
+    const add = suite.length + 1;
+    if (current.length > 0 && length + add > CHUNK_CHARS) {
+      chunks.push(current);
+      current = [];
+      length = 0;
+    }
+    current.push(suite);
+    length += add;
+  }
+  if (current.length > 0) chunks.push(current);
+  return chunks;
+}
+
+function runChunk(root, jestBin, chunk) {
   const outputFile = path.join(
     os.tmpdir(),
-    `flow-gate-shard-${process.pid}-${Date.now()}.json`,
+    `flow-gate-shard-${process.pid}-${Date.now()}-${Math.random().toString(16).slice(2)}.json`,
   );
-  const jestBin = require.resolve("jest/bin/jest");
-  const args = [jestBin, "--json", `--outputFile=${outputFile}`];
-  if (!(suites.length > 0 && selected.length === suites.length)) {
-    args.push("--runTestsByPath", ...selected);
-  }
-  const started = Date.now();
+  const args = [
+    jestBin,
+    "--json",
+    `--outputFile=${outputFile}`,
+    "--runTestsByPath",
+    ...chunk,
+  ];
   let result;
   try {
     result = spawnSync(process.execPath, args, {
@@ -37,18 +58,10 @@ function runJest(root, suites, selected) {
       env: { ...process.env, FORCE_COLOR: "0" },
     });
   } catch (err) {
-    try {
-      fs.rmSync(outputFile, { force: true });
-    } catch {
-      // ignore cleanup failure
-    }
-    return {
-      exitCode: 1,
-      error: err.message,
-      durationMs: Date.now() - started,
-    };
+    return { exitCode: 1, error: err.message };
   }
   let report = null;
+  let error;
   try {
     if (fs.existsSync(outputFile)) {
       const parsed = JSON.parse(fs.readFileSync(outputFile, "utf8"));
@@ -59,11 +72,13 @@ function runJest(root, suites, selected) {
         numTotalTests: parsed.numTotalTests,
         numPassedTests: parsed.numPassedTests,
         numFailedTests: parsed.numFailedTests,
-        success: parsed.success,
+        success: Boolean(parsed.success),
       };
+    } else {
+      error = "Jest did not write a JSON report";
     }
   } catch (err) {
-    report = { error: `could not read Jest JSON report: ${err.message}` };
+    error = `could not read Jest JSON report: ${err.message}`;
   } finally {
     try {
       fs.rmSync(outputFile, { force: true });
@@ -72,10 +87,46 @@ function runJest(root, suites, selected) {
     }
   }
   const exitCode = result.error || result.status === null ? 1 : result.status;
-  const summary = { exitCode, durationMs: Date.now() - started };
-  if (report) summary.jest = report;
-  if (result.error) summary.error = result.error.message;
-  return summary;
+  if (result.error) error = result.error.message;
+  return { exitCode, report, error };
+}
+
+function runJest(root, selected) {
+  const started = Date.now();
+  const jestBin = require.resolve("jest/bin/jest");
+  const total = {
+    numTotalTestSuites: 0,
+    numPassedTestSuites: 0,
+    numFailedTestSuites: 0,
+    numTotalTests: 0,
+    numPassedTests: 0,
+    numFailedTests: 0,
+    success: true,
+  };
+  let exitCode = 0;
+  let error;
+  for (const chunk of chunkSuites(selected)) {
+    const part = runChunk(root, jestBin, chunk);
+    if (part.report) {
+      for (const key of Object.keys(total)) {
+        if (key === "success") continue;
+        total[key] += part.report[key];
+      }
+      total.success = total.success && part.report.success;
+    }
+    if (part.error) error = part.error;
+    if (part.exitCode !== 0) {
+      exitCode = part.exitCode;
+      total.success = false;
+      break;
+    }
+  }
+  return {
+    exitCode,
+    durationMs: Date.now() - started,
+    jest: total,
+    ...(error ? { error } : {}),
+  };
 }
 
 function main(argv = process.argv.slice(2)) {
@@ -111,7 +162,7 @@ function main(argv = process.argv.slice(2)) {
   const selected = suitesForShard(suites, shard.index, shard.count);
   let run = { exitCode: 0, durationMs: 0 };
   if (selected.length > 0) {
-    run = runJest(root, suites, selected);
+    run = runJest(root, selected);
   }
   const summary = {
     shard: `${shard.index}/${shard.count}`,

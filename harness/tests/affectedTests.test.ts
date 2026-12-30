@@ -14,6 +14,11 @@ const validation = createRequire(__filename)(
 ) as {
   loadManifest(): Record<string, unknown>;
 };
+const bin = createRequire(__filename)(
+  path.join(REPO, "harness/bin/affected-tests.js"),
+) as {
+  parseArgs(argv: string[]): { json: boolean; base: string };
+};
 const lib = createRequire(__filename)(
   path.join(REPO, "harness/lib/affectedTests.js"),
 ) as {
@@ -92,6 +97,12 @@ beforeEach(() => {
   );
   write("src/__tests__/e2e/fixtures/sample.md", "# sample\n");
   write("src/__tests__/e2e/second.spec.ts", 'import "@playwright/test";\n');
+  write("src/__tests__/architecture/guard.test.ts", "// repository guard\n");
+  write("harness/lib/tool.js", "module.exports = {};\n");
+  write(
+    "harness/tests/tool.test.ts",
+    'const toolPath = "harness/lib/tool.js";\n',
+  );
   write("docs/guide.md", "# guide\n");
 });
 afterEach(() => fs.rmSync(root, { recursive: true, force: true }));
@@ -106,7 +117,10 @@ describe("affected-tests selector", () => {
   it("maps a changed source file to the Jest suites that import it", () => {
     const result = select(["src/core/a.ts"]);
     expect(result.jest).toMatchObject({
-      suites: ["src/core/a.test.ts"],
+      suites: [
+        "src/__tests__/architecture/guard.test.ts",
+        "src/core/a.test.ts",
+      ],
       full: false,
       fallback: false,
     });
@@ -120,11 +134,24 @@ describe("affected-tests selector", () => {
 
   it("maps through path aliases and transitive helper imports", () => {
     expect(select(["src/shared/alias.ts"]).jest.suites).toEqual([
+      "src/__tests__/architecture/guard.test.ts",
       "src/core/alias.test.ts",
     ]);
     expect(select(["src/__tests__/helpers/helper.ts"]).jest.suites).toEqual([
       "src/core/helper.test.ts",
     ]);
+  });
+
+  it("adds guardrail suites and path-referenced tests for source changes", () => {
+    const harness = select(["harness/lib/tool.js"]);
+    expect(harness.jest).toMatchObject({
+      suites: [
+        "harness/tests/tool.test.ts",
+        "src/__tests__/architecture/guard.test.ts",
+      ],
+      full: false,
+      fallback: false,
+    });
   });
 
   it("falls back to the full Jest suite when no suite imports a source file", () => {
@@ -219,6 +246,8 @@ describe("affected-tests selector", () => {
       manifest.affectedTests as never,
     );
     expect(discovered.jest).toEqual([
+      "harness/tests/tool.test.ts",
+      "src/__tests__/architecture/guard.test.ts",
       "src/core/a.test.ts",
       "src/core/alias.test.ts",
       "src/core/helper.test.ts",
@@ -239,5 +268,39 @@ describe("affected-tests selector", () => {
     expect(
       lib.snapshotOwner("src/__tests__/foo/__snapshots__/bar.test.ts.snap"),
     ).toBe("src/__tests__/foo/bar.test.ts");
+  });
+
+  it("rejects a missing --base value and a consumed flag", () => {
+    expect(bin.parseArgs(["--json"])).toEqual({
+      json: true,
+      base: "origin/develop",
+    });
+    expect(() => bin.parseArgs(["--base", "--json"])).toThrow("--base");
+    expect(() => bin.parseArgs(["--base"])).toThrow("--base");
+  });
+
+  it("falls back to every runner on an unresolved internal import", () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "affected-unresolved-"));
+    const put = (rel: string, content: string) => {
+      const full = path.join(dir, rel);
+      fs.mkdirSync(path.dirname(full), { recursive: true });
+      fs.writeFileSync(full, content);
+    };
+    put("src/a.test.ts", 'import "./missing";\n');
+    put("src/__tests__/playwright/p.spec.ts", 'import "@playwright/test";\n');
+    put("src/__tests__/e2e/e.spec.ts", 'import "@playwright/test";\n');
+    const result = lib.selectAffected({
+      root: dir,
+      files: ["src/a.test.ts"],
+      manifest,
+    });
+    fs.rmSync(dir, { recursive: true, force: true });
+    expect(result.jest.full).toBe(true);
+    expect(result.playwright.full).toBe(true);
+    expect(result.e2e.full).toBe(true);
+    expect(result.fallback).toBe(true);
+    expect(result.jest.reasons.join(" ")).toContain(
+      "unresolved internal import ./missing",
+    );
   });
 });

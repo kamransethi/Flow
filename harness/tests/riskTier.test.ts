@@ -18,6 +18,11 @@ const validation = createRequire(__filename)(
     };
   };
 };
+const bin = createRequire(__filename)(
+  path.join(REPO, "harness/bin/risk-tier.js"),
+) as {
+  parseArgs(argv: string[]): { json: boolean; base: string };
+};
 const lib = createRequire(__filename)(
   path.join(REPO, "harness/lib/riskTier.js"),
 ) as {
@@ -70,6 +75,7 @@ describe("risk tier mapping", () => {
       "src/webview/editor.ts",
       "src/shared/messageTypes.ts",
       "src/features/activation.ts",
+      "src/extension.ts",
       "package.json",
       "package.nls.json",
     ]) {
@@ -107,12 +113,16 @@ describe("risk tier mapping", () => {
     expect(lib.planForTier("docs", manifest)).toEqual(
       manifest.documentation.levels,
     );
-    expect(lib.planForTier("test", manifest)).toEqual(["lint:all", "test"]);
-    expect(lib.planForTier("source", manifest)).toEqual([
+    expect(lib.planForTier("test", manifest)).toEqual([
       "build:debug",
       "lint:all",
       "test",
+      "test:playwright:smoke",
+      "test:e2e:smoke",
     ]);
+    expect(lib.planForTier("source", manifest)).toEqual(
+      lib.planForTier("test", manifest),
+    );
     expect(lib.planForTier("user-visible", manifest)).toEqual(
       expect.arrayContaining([
         "build:debug",
@@ -137,5 +147,14 @@ describe("risk tier mapping", () => {
       { path: "src/webview/a.ts", tier: "user-visible" },
     ]);
     expect(result.plan).toEqual(lib.planForTier("user-visible", manifest));
+  });
+
+  it("rejects a missing --base value and a consumed flag", () => {
+    expect(bin.parseArgs(["--json"])).toEqual({
+      json: true,
+      base: "origin/develop",
+    });
+    expect(() => bin.parseArgs(["--base", "--json"])).toThrow("--base");
+    expect(() => bin.parseArgs(["--base"])).toThrow("--base");
   });
 });

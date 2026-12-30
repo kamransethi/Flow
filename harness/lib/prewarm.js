@@ -11,7 +11,11 @@ const fs = require("fs");
 const path = require("path");
 const { spawnSync } = require("child_process");
 const { git } = require("./worktreeCleanup");
-const { resolveQueueDir, defaultIsAlive } = require("./lifecycleQueue");
+const {
+  resolveQueueDir,
+  defaultIsAlive,
+  createLifecycleQueue,
+} = require("./lifecycleQueue");
 
 const STATE_FILE = "flow-prewarm.json";
 
@@ -86,7 +90,7 @@ function defaultRunNpm(args, { cwd }) {
   return result.status === null ? 1 : result.status;
 }
 
-function prewarm(
+async function prewarm(
   worktree,
   {
     base = "origin/develop",
@@ -124,84 +128,156 @@ function prewarm(
       reason: `on branch "${branch}", expected "${expectedBranch}" or detached HEAD`,
     };
   }
-  const before = git(worktree, ["rev-parse", "HEAD"]);
-  if (remote) {
-    try {
-      git(worktree, ["fetch", "--quiet", remote, remoteBranch]);
-    } catch (err) {
-      return {
-        ok: false,
-        refused: false,
-        reason: `git fetch ${remote} ${remoteBranch} failed: ${err.message}`,
-      };
-    }
-  }
-  let target;
+
+  let queue;
+  let handle;
   try {
-    target = git(worktree, ["rev-parse", `${base}^{commit}`]);
+    queue = createLifecycleQueue({ queueDir: resolveQueueDir(worktree) });
+    handle = await queue.acquire({
+      branch: branch || "detached",
+      base: expectedBranch,
+      worktree,
+      command: "prewarm",
+    });
   } catch (err) {
     return {
       ok: false,
-      refused: false,
-      reason: `cannot resolve ${base}: ${err.message}`,
+      refused: true,
+      reason: `could not acquire lifecycle queue: ${err.message}`,
     };
   }
-  let action = "up-to-date";
-  if (before !== target) {
-    let behind = true;
-    try {
-      git(worktree, ["merge-base", "--is-ancestor", "HEAD", target]);
-    } catch {
-      behind = false;
-    }
-    if (!behind) {
+
+  const work = () => {
+    const dirtyNow = git(worktree, ["status", "--porcelain"])
+      .split(/\r?\n/)
+      .filter(Boolean);
+    if (dirtyNow.length > 0) {
       return {
         ok: false,
         refused: true,
-        reason: `HEAD is ahead of or diverged from ${base}`,
+        reason: "working tree is dirty",
+        dirty: dirtyNow,
       };
     }
-    git(worktree, ["merge", "--ff-only", target]);
-    action = "fast-forwarded";
+    if (git(worktree, ["branch", "--show-current"]) !== branch) {
+      return {
+        ok: false,
+        refused: true,
+        reason: "branch changed while waiting for the lifecycle queue",
+      };
+    }
+    const before = git(worktree, ["rev-parse", "HEAD"]);
+    let target;
+    if (remote) {
+      try {
+        git(worktree, ["fetch", "--quiet", remote, remoteBranch]);
+        target = git(worktree, ["rev-parse", "FETCH_HEAD^{commit}"]);
+      } catch (err) {
+        return {
+          ok: false,
+          refused: false,
+          reason: `git fetch ${remote} ${remoteBranch} failed: ${err.message}`,
+        };
+      }
+    } else {
+      try {
+        target = git(worktree, ["rev-parse", `${base}^{commit}`]);
+      } catch (err) {
+        return {
+          ok: false,
+          refused: false,
+          reason: `cannot resolve ${base}: ${err.message}`,
+        };
+      }
+    }
+    let action = "up-to-date";
+    if (before !== target) {
+      let behind = true;
+      try {
+        git(worktree, ["merge-base", "--is-ancestor", "HEAD", target]);
+      } catch {
+        behind = false;
+      }
+      if (!behind) {
+        return {
+          ok: false,
+          refused: true,
+          reason: `HEAD is ahead of or diverged from ${base}`,
+        };
+      }
+      try {
+        git(worktree, ["merge", "--ff-only", target]);
+      } catch (err) {
+        return {
+          ok: false,
+          refused: false,
+          reason: `git merge --ff-only failed: ${err.message}`,
+        };
+      }
+      action = "fast-forwarded";
+    }
+    const head = git(worktree, ["rev-parse", "HEAD"]);
+    const hash = lockfileHash(worktree);
+    const previous = readState(worktree).lockfileHash || null;
+    const nodeModules = fs.existsSync(path.join(worktree, "node_modules"));
+    const needsInstall = !hash || !nodeModules || previous !== hash;
+    let installed = false;
+    if (needsInstall) {
+      const status = runNpm(["ci", "--no-audit", "--no-fund"], {
+        cwd: worktree,
+      });
+      if (status !== 0) {
+        return {
+          ok: false,
+          refused: false,
+          action,
+          from: before,
+          head,
+          reason: `npm ci failed with status ${status}`,
+          installed: false,
+        };
+      }
+      if (hash)
+        writeState(worktree, {
+          lockfileHash: hash,
+          installedAt: new Date().toISOString(),
+        });
+      installed = true;
+    }
+    return {
+      ok: true,
+      refused: false,
+      action,
+      from: before,
+      head,
+      lockfileHash: hash,
+      installed,
+      lockfileChanged: previous !== hash,
+    };
+  };
+
+  let result;
+  try {
+    result = work();
+  } catch (err) {
+    result = {
+      ok: false,
+      refused: false,
+      reason: err instanceof Error ? err.message : String(err),
+    };
   }
-  const head = git(worktree, ["rev-parse", "HEAD"]);
-  const hash = lockfileHash(worktree);
-  const previous = readState(worktree).lockfileHash || null;
-  const nodeModules = fs.existsSync(path.join(worktree, "node_modules"));
-  const needsInstall = !hash || !nodeModules || previous !== hash;
-  let installed = false;
-  if (needsInstall) {
-    const status = runNpm(["ci", "--no-audit", "--no-fund"], {
-      cwd: worktree,
-    });
-    if (status !== 0) {
+  try {
+    await handle.release();
+  } catch (err) {
+    if (result.ok) {
       return {
         ok: false,
         refused: false,
-        action,
-        from: before,
-        head,
-        reason: `npm ci failed with status ${status}`,
-        installed: false,
+        reason: `could not release lifecycle queue: ${err.message}`,
       };
     }
-    if (hash)
-      writeState(worktree, {
-        lockfileHash: hash,
-        installedAt: new Date().toISOString(),
-      });
-    installed = true;
   }
-  return {
-    ok: true,
-    refused: false,
-    action,
-    from: before,
-    head,
-    lockfileHash: hash,
-    installed,
-    lockfileChanged: previous !== hash,
-  };
+  return result;
 }
 
 module.exports = {

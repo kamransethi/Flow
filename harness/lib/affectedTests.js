@@ -9,8 +9,11 @@
 
 const fs = require("fs");
 const path = require("path");
-const { parseImports } = require("./importGraph");
+const ts = require("typescript");
 const { loadManifest, isDocumentation } = require("./validation");
+
+const ASSET_SPEC =
+  /\.(?:css|less|scss|sass|svg|png|jpe?g|gif|webp|ico|html?|wasm|pdf|woff2?|ttf|eot|mp4|webm|zip)$/i;
 
 const IGNORED_DIRS = new Set([
   "node_modules",
@@ -159,7 +162,9 @@ function resolveImport(root, fromFile, spec, config) {
 
 function buildImporters(root, config, files = listFiles(root, config)) {
   const importers = new Map();
+  const contents = new Map();
   const errors = [];
+  const unresolved = [];
   const exts = config.sourceExtensions || [".ts", ".tsx", ".js", ".json"];
   for (const file of files) {
     if (file.endsWith(".json")) continue;
@@ -167,21 +172,48 @@ function buildImporters(root, config, files = listFiles(root, config)) {
     if (/^src\/__tests__\/playwright\/harness\/.*-harness\.js$/.test(file)) {
       continue;
     }
-    let imports;
+    let text;
+    let specs;
     try {
-      imports = parseImports(path.join(root, file));
+      text = fs.readFileSync(path.join(root, file), "utf8");
+      contents.set(file, text);
+      specs = ts
+        .preProcessFile(text, true, true)
+        .importedFiles.map((imp) => imp.fileName);
     } catch {
       errors.push(file);
       continue;
     }
-    for (const imp of imports) {
-      const target = resolveImport(root, file, imp.spec, config);
-      if (!target || target === file) continue;
+    for (const spec of specs) {
+      const internal =
+        spec.startsWith(".") ||
+        Object.keys(config.pathAliases || {}).some((prefix) =>
+          spec.startsWith(prefix),
+        );
+      if (!internal) continue;
+      const target = resolveImport(root, file, spec, config);
+      if (!target) {
+        if (!ASSET_SPEC.test(spec)) unresolved.push({ file, spec });
+        continue;
+      }
+      if (target === file) continue;
       if (!importers.has(target)) importers.set(target, new Set());
       importers.get(target).add(file);
     }
   }
-  return { importers, errors };
+  return { importers, contents, errors, unresolved };
+}
+
+function addReferencesForGroup(group, file, contents, state, targets) {
+  const added = new Set();
+  for (const suite of targets) {
+    const text = contents.get(suite);
+    if (text && text.includes(file)) {
+      state[group].selected.add(suite);
+      added.add(suite);
+    }
+  }
+  return added;
 }
 
 function dependents(file, importers, targets) {
@@ -233,12 +265,18 @@ function selectAffected({
     ...new Set((files || []).map(normalize).filter(Boolean)),
   ].sort();
   const discovered = discoverSuites(root, config);
-  const { importers, errors } = buildImporters(root, config);
+  const { importers, contents, errors, unresolved } = buildImporters(
+    root,
+    config,
+  );
   const discoveredSets = {
     jest: new Set(discovered.jest),
     playwright: new Set(discovered.playwright),
     e2e: new Set(discovered.e2e),
   };
+  const alwaysAffectedJest = discovered.jest.filter((suite) =>
+    underPrefixes(suite, config.alwaysAffectedJestPaths),
+  );
   const state = {
     jest: { selected: new Set(), full: false, fallback: false, reasons: [] },
     playwright: {
@@ -263,6 +301,16 @@ function selectAffected({
     for (const suite of mapped) state[group].selected.add(suite);
     return mapped;
   };
+  const addReferences = (group, file) =>
+    addReferencesForGroup(group, file, contents, state, discoveredSets[group]);
+  const addGuardrails = () => {
+    for (const suite of alwaysAffectedJest) state.jest.selected.add(suite);
+  };
+  const uncertainJest = (file, mapped, referenced) => {
+    if (mapped.size === 0 && referenced.size === 0) {
+      full("jest", `no Jest suite imports or references ${file}`, true);
+    }
+  };
 
   if (changedFiles.length === 0) {
     for (const group of ["jest", "playwright", "e2e"]) {
@@ -270,7 +318,14 @@ function selectAffected({
     }
   }
   for (const file of errors) {
-    full("jest", `could not parse imports in ${file}`, true);
+    for (const group of ["jest", "playwright", "e2e"]) {
+      full(group, `could not parse imports in ${file}`, true);
+    }
+  }
+  for (const { file, spec } of unresolved) {
+    for (const group of ["jest", "playwright", "e2e"]) {
+      full(group, `unresolved internal import ${spec} in ${file}`, true);
+    }
   }
 
   for (const file of changedFiles) {
@@ -305,7 +360,8 @@ function selectAffected({
     if (testTree(file)) {
       if (file.startsWith("src/__tests__/playwright/")) {
         const mapped = addReverse("playwright", file);
-        if (mapped.size === 0) {
+        const referenced = addReferences("playwright", file);
+        if (mapped.size === 0 && referenced.size === 0) {
           full(
             "playwright",
             `test asset is not imported by a spec: ${file}`,
@@ -313,21 +369,29 @@ function selectAffected({
           );
         }
         addReverse("jest", file);
+        addReferences("jest", file);
         addReverse("e2e", file);
+        addReferences("e2e", file);
       } else if (file.startsWith("src/__tests__/e2e/")) {
         const mapped = addReverse("e2e", file);
-        if (mapped.size === 0) {
+        const referenced = addReferences("e2e", file);
+        if (mapped.size === 0 && referenced.size === 0) {
           full("e2e", `test asset is not imported by a spec: ${file}`, true);
         }
         addReverse("jest", file);
+        addReferences("jest", file);
         addReverse("playwright", file);
+        addReferences("playwright", file);
       } else {
         const mapped = addReverse("jest", file);
-        if (mapped.size === 0) {
+        const referenced = addReferences("jest", file);
+        if (mapped.size === 0 && referenced.size === 0) {
           full("jest", `test helper is not imported by a suite: ${file}`, true);
         }
         addReverse("playwright", file);
+        addReferences("playwright", file);
         addReverse("e2e", file);
+        addReferences("e2e", file);
       }
       continue;
     }
@@ -340,10 +404,10 @@ function selectAffected({
       continue;
     }
     if (file.startsWith("src/")) {
+      addGuardrails();
       const mappedJest = addReverse("jest", file);
-      if (mappedJest.size === 0) {
-        full("jest", `no Jest suite imports ${file}`, true);
-      }
+      const referencedJest = addReferences("jest", file);
+      uncertainJest(file, mappedJest, referencedJest);
       if (underPrefixes(file, config.broadPlaywrightPaths)) {
         full(
           "playwright",
@@ -352,7 +416,8 @@ function selectAffected({
         );
       } else {
         const mapped = addReverse("playwright", file);
-        if (mapped.size === 0) {
+        const referenced = addReferences("playwright", file);
+        if (mapped.size === 0 && referenced.size === 0) {
           full("playwright", `no Playwright spec maps to ${file}`, true);
         }
       }
@@ -360,35 +425,44 @@ function selectAffected({
         full("e2e", `bundled source affects extension E2E: ${file}`, false);
       } else {
         const mapped = addReverse("e2e", file);
-        if (mapped.size === 0) {
+        const referenced = addReferences("e2e", file);
+        if (mapped.size === 0 && referenced.size === 0) {
           full("e2e", `no E2E spec maps to ${file}`, true);
         }
       }
       continue;
     }
     if (file.startsWith("harness/")) {
+      addGuardrails();
       const mappedJest = addReverse("jest", file);
-      if (mappedJest.size === 0) {
-        full("jest", `no Jest suite imports ${file}`, true);
-      }
+      const referencedJest = addReferences("jest", file);
+      uncertainJest(file, mappedJest, referencedJest);
       addReverse("playwright", file);
+      addReferences("playwright", file);
       addReverse("e2e", file);
+      addReferences("e2e", file);
       continue;
     }
     if (file.startsWith("scripts/")) {
+      addGuardrails();
       const mappedJest = addReverse("jest", file);
-      if (mappedJest.size === 0) {
-        full("jest", `no Jest suite imports ${file}`, true);
-      }
+      const referencedJest = addReferences("jest", file);
+      uncertainJest(file, mappedJest, referencedJest);
       if (underPrefixes(file, config.broadPlaywrightPaths)) {
         full(
           "playwright",
           `build tooling affects browser harness: ${file}`,
           false,
         );
+      } else {
+        addReverse("playwright", file);
+        addReferences("playwright", file);
       }
       if (underPrefixes(file, config.broadE2ePaths)) {
         full("e2e", `build tooling affects extension E2E: ${file}`, false);
+      } else {
+        addReverse("e2e", file);
+        addReferences("e2e", file);
       }
       continue;
     }

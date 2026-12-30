@@ -21,14 +21,14 @@ const lib = createRequire(__filename)(
       runNpm?: (args: string[], opts: { cwd: string }) => number;
       isAlive?: (pid: number) => boolean;
     },
-  ): {
+  ): Promise<{
     ok: boolean;
     refused?: boolean;
     reason?: string;
     action?: string;
     installed?: boolean;
     dirty?: string[];
-  };
+  }>;
   lockfileHash(worktree: string): string | null;
   readState(worktree: string): { lockfileHash?: string };
 };
@@ -88,10 +88,10 @@ beforeEach(() => {
 afterEach(() => fs.rmSync(root, { recursive: true, force: true }));
 
 describe("prewarm", () => {
-  it("refuses a dirty tree without fetching or installing", () => {
+  it("refuses a dirty tree without fetching or installing", async () => {
     write(work, "dirty.txt", "do not touch\n");
     const npm = stubNpm();
-    const result = lib.prewarm(work, { runNpm: npm.runNpm });
+    const result = await lib.prewarm(work, { runNpm: npm.runNpm });
     expect(result).toMatchObject({
       ok: false,
       refused: true,
@@ -102,7 +102,7 @@ describe("prewarm", () => {
     expect(fs.existsSync(path.join(work, "dirty.txt"))).toBe(true);
   });
 
-  it("refuses when the lifecycle queue is busy or the branch is not develop", () => {
+  it("refuses when the lifecycle queue is busy or the branch is not develop", async () => {
     const ownerDir = path.join(
       work,
       ".git",
@@ -116,7 +116,7 @@ describe("prewarm", () => {
       JSON.stringify({ pid: process.pid }),
     );
     const npm = stubNpm();
-    const busy = lib.prewarm(work, { runNpm: npm.runNpm });
+    const busy = await lib.prewarm(work, { runNpm: npm.runNpm });
     expect(busy).toMatchObject({ ok: false, refused: true });
     expect(busy.reason).toContain("not idle");
 
@@ -125,15 +125,44 @@ describe("prewarm", () => {
       force: true,
     });
     git(work, ["switch", "-q", "-c", "feature"]);
-    const branch = lib.prewarm(work, { runNpm: npm.runNpm });
+    const branch = await lib.prewarm(work, { runNpm: npm.runNpm });
     expect(branch).toMatchObject({ ok: false, refused: true });
     expect(branch.reason).toContain('on branch "feature"');
     expect(npm.calls).toHaveLength(0);
   });
 
-  it("fast-forwards origin/develop and installs only when the lockfile hash changes", () => {
+  it("refuses ahead/diverged HEAD and a present git index.lock", async () => {
     const npm = stubNpm();
-    const first = lib.prewarm(work, { runNpm: npm.runNpm });
+    write(work, "package-lock.json", '{"lockfileVersion":3,"ahead":1}\n');
+    git(work, ["add", "."]);
+    git(work, ["commit", "-q", "-m", "local ahead"]);
+    const ahead = await lib.prewarm(work, { runNpm: npm.runNpm });
+    expect(ahead).toMatchObject({ ok: false, refused: true });
+    expect(ahead.reason).toContain("ahead of or diverged");
+
+    git(work, ["reset", "-q", "--hard", "origin/develop"]);
+    fs.writeFileSync(path.join(work, ".git", "index.lock"), "lock");
+    const locked = await lib.prewarm(work, { runNpm: npm.runNpm });
+    expect(locked).toMatchObject({
+      ok: false,
+      refused: true,
+      reason: "git index.lock is present",
+    });
+    expect(npm.calls).toHaveLength(0);
+  });
+
+  it("reports a fetch failure as a failed result, not a refusal", async () => {
+    fs.rmSync(remote, { recursive: true, force: true });
+    const npm = stubNpm();
+    const failed = await lib.prewarm(work, { runNpm: npm.runNpm });
+    expect(failed).toMatchObject({ ok: false, refused: false });
+    expect(failed.reason).toContain("git fetch origin develop failed");
+    expect(npm.calls).toHaveLength(0);
+  });
+
+  it("fast-forwards origin/develop and installs only when the lockfile hash changes", async () => {
+    const npm = stubNpm();
+    const first = await lib.prewarm(work, { runNpm: npm.runNpm });
     expect(first).toMatchObject({
       ok: true,
       action: "up-to-date",
@@ -142,7 +171,7 @@ describe("prewarm", () => {
     expect(npm.calls).toHaveLength(1);
     expect(npm.calls[0].args).toEqual(["ci", "--no-audit", "--no-fund"]);
 
-    const second = lib.prewarm(work, { runNpm: npm.runNpm });
+    const second = await lib.prewarm(work, { runNpm: npm.runNpm });
     expect(second).toMatchObject({
       ok: true,
       action: "up-to-date",
@@ -159,7 +188,7 @@ describe("prewarm", () => {
     git(other, ["commit", "-q", "-m", "bump lockfile"]);
     git(other, ["push", "-q", "origin", "develop"]);
 
-    const third = lib.prewarm(work, { runNpm: npm.runNpm });
+    const third = await lib.prewarm(work, { runNpm: npm.runNpm });
     expect(third).toMatchObject({
       ok: true,
       action: "fast-forwarded",
@@ -171,14 +200,14 @@ describe("prewarm", () => {
     ).toEqual({ lockfileVersion: 3, v: 2 });
     expect(lib.readState(work).lockfileHash).toBe(lib.lockfileHash(work));
 
-    const fourth = lib.prewarm(work, { runNpm: npm.runNpm });
+    const fourth = await lib.prewarm(work, { runNpm: npm.runNpm });
     expect(fourth).toMatchObject({ ok: true, installed: false });
     expect(npm.calls).toHaveLength(2);
   });
 
-  it("does not record a lockfile state when npm ci fails", () => {
+  it("does not record a lockfile state when npm ci fails", async () => {
     const npm = stubNpm();
-    const failed = lib.prewarm(work, {
+    const failed = await lib.prewarm(work, {
       runNpm: (args, opts) => {
         npm.runNpm(args, opts);
         return 1;
@@ -190,7 +219,7 @@ describe("prewarm", () => {
       reason: "npm ci failed with status 1",
     });
     expect(lib.readState(work).lockfileHash).toBeUndefined();
-    const retry = lib.prewarm(work, { runNpm: npm.runNpm });
+    const retry = await lib.prewarm(work, { runNpm: npm.runNpm });
     expect(retry).toMatchObject({ ok: true, installed: true });
     expect(npm.calls).toHaveLength(2);
   });

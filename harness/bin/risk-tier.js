@@ -18,8 +18,14 @@ function parseArgs(argv) {
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
     if (arg === "--json") out.json = true;
-    else if (arg === "--base") out.base = argv[++i];
-    else if (arg.startsWith("--base=")) out.base = arg.slice("--base=".length);
+    else if (arg === "--base") {
+      const value = argv[++i];
+      if (!value || value.startsWith("--")) {
+        throw new Error("--base needs a git ref");
+      }
+      out.base = value;
+    } else if (arg.startsWith("--base="))
+      out.base = arg.slice("--base=".length);
     else throw new Error(`unknown option: ${arg}`);
   }
   if (!out.base) throw new Error("--base needs a git ref");
@@ -27,14 +33,10 @@ function parseArgs(argv) {
 }
 
 function readChangedFiles(root, base) {
-  try {
-    return git(root, ["diff", "--name-only", `${base}...HEAD`])
-      .split(/\r?\n/)
-      .map(normalize)
-      .filter(Boolean);
-  } catch {
-    return [];
-  }
+  return git(root, ["diff", "--name-only", `${base}...HEAD`])
+    .split(/\r?\n/)
+    .map(normalize)
+    .filter(Boolean);
 }
 
 function format(result) {
@@ -60,19 +62,18 @@ function main() {
     console.error(err.message);
     process.exit(2);
   }
-  let root;
   try {
-    root = git(process.cwd(), ["rev-parse", "--show-toplevel"]);
+    const root = git(process.cwd(), ["rev-parse", "--show-toplevel"]);
+    const result = {
+      base: opts.base,
+      ...assessRisk(readChangedFiles(root, opts.base)),
+    };
+    if (opts.json) console.log(JSON.stringify(result, null, 2));
+    else console.log(format(result));
   } catch (err) {
-    console.error(`Not inside a git checkout: ${err.message}`);
+    console.error(err instanceof Error ? err.message : String(err));
     process.exit(1);
   }
-  const result = {
-    base: opts.base,
-    ...assessRisk(readChangedFiles(root, opts.base)),
-  };
-  if (opts.json) console.log(JSON.stringify(result, null, 2));
-  else console.log(format(result));
 }
 
 module.exports = { parseArgs, readChangedFiles, format };

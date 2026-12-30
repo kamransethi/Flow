@@ -3,8 +3,10 @@
  * Deterministic Jest sharding: same suite names and shard count give the same
  * buckets on every machine; every suite lands in exactly one shard.
  */
-import { spawnSync } from "child_process";
+import * as fs from "fs";
+import * as os from "os";
 import * as path from "path";
+import { spawnSync } from "child_process";
 import { createRequire } from "module";
 
 const REPO = path.resolve(__dirname, "../..");
@@ -61,7 +63,15 @@ describe("gate shard assignment", () => {
 
   it("parses valid shard arguments and rejects invalid ones", () => {
     expect(lib.parseShard("2/5")).toEqual({ index: 2, count: 5 });
-    for (const bad of ["0/2", "3/2", "1/0", "1", "a/b", "1/2/3"]) {
+    for (const bad of [
+      "0/2",
+      "3/2",
+      "1/0",
+      "1",
+      "a/b",
+      "1/2/3",
+      "1/999999999999",
+    ]) {
       expect(() => lib.parseShard(bad)).toThrow();
     }
     expect(() => lib.shardFor("src/a.test.ts", 0)).toThrow();
@@ -76,5 +86,35 @@ describe("gate shard assignment", () => {
     );
     expect(result.status).toBe(2);
     expect(result.stderr).toContain("shard index");
+  });
+
+  it("prints a JSON summary for an empty shard without invoking Jest", () => {
+    const repo = fs.mkdtempSync(path.join(os.tmpdir(), "gate-shard-empty-"));
+    spawnSync("git", ["init", "-q", repo], { encoding: "utf8" });
+    const result = spawnSync(
+      process.execPath,
+      [path.join(REPO, "harness/bin/gate-shard.js"), "--shard", "1/2"],
+      { cwd: repo, encoding: "utf8" },
+    );
+    fs.rmSync(repo, { recursive: true, force: true });
+    expect(result.status).toBe(0);
+    const summary = JSON.parse(result.stdout) as {
+      shard: string;
+      totalSuites: number;
+      selectedSuites: number;
+      suites: string[];
+      exitCode: number;
+      ok: boolean;
+      durationMs: number;
+    };
+    expect(summary).toMatchObject({
+      shard: "1/2",
+      totalSuites: 0,
+      selectedSuites: 0,
+      suites: [],
+      exitCode: 0,
+      ok: true,
+      durationMs: 0,
+    });
   });
 });

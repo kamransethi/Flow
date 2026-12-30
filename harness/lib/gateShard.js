@@ -12,9 +12,13 @@ function hashSuite(suite) {
   return crypto.createHash("sha256").update(normalize(suite)).digest("hex");
 }
 
+const MAX_SHARD_COUNT = 10000;
+
 function validateShard(count, index) {
-  if (!Number.isInteger(count) || count < 1) {
-    throw new Error("shard count must be a positive integer");
+  if (!Number.isInteger(count) || count < 1 || count > MAX_SHARD_COUNT) {
+    throw new Error(
+      `shard count must be an integer between 1 and ${MAX_SHARD_COUNT}`,
+    );
   }
   if (!Number.isInteger(index) || index < 1 || index > count) {
     throw new Error(`shard index must be between 1 and ${count}`);
@@ -53,6 +57,7 @@ function suitesForShard(suites, index, count) {
 }
 
 module.exports = {
+  MAX_SHARD_COUNT,
   hashSuite,
   shardFor,
   parseShard,

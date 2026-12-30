@@ -47,7 +47,7 @@
           "src/editor/",
           "src/extensions/"
         ],
-        "files": ["package.json", "package.nls.json"]
+        "files": ["package.json", "package.nls.json", "src/extension.ts"]
       },
       {
         "tier": "source",
@@ -63,8 +63,20 @@
         "lint:adr-catalog",
         "test:harness"
       ],
-      "test": ["lint:all", "test"],
-      "source": ["build:debug", "lint:all", "test"],
+      "test": [
+        "build:debug",
+        "lint:all",
+        "test",
+        "test:playwright:smoke",
+        "test:e2e:smoke"
+      ],
+      "source": [
+        "build:debug",
+        "lint:all",
+        "test",
+        "test:playwright:smoke",
+        "test:e2e:smoke"
+      ],
       "user-visible": [
         "build:debug",
         "lint:all",
@@ -99,6 +111,7 @@
       "@webview/": "src/webview/"
     },
     "broadPlaywrightPaths": ["src/", "scripts/"],
-    "broadE2ePaths": ["src/", "scripts/"]
+    "broadE2ePaths": ["src/", "scripts/"],
+    "alwaysAffectedJestPaths": ["src/__tests__/architecture/"]
   }
 }
