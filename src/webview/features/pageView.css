@@ -1,7 +1,9 @@
 /* Page view: authored top-level `\newpage` breaks split the document into
-   stacked content-height pages on the desk. Flat by design (Kamran
-   2026-12-29): no shadows, no panel bands — hairline edges, a flat desk
-   gap and the Page N label only. Tokens only. */
+   stacked content-height page cards on the desk. The meta row is the top
+   band of the first page card; each page carries one elevation shadow
+   while breaks stay flat gaps. Pages are numbered at the bottom centre of
+   each page only when the document contains a `\newpage` token; a
+   break-free document is one unnumbered card (spec 259). Tokens only. */
 @layer features {
   body.page-view-active {
     /* Page markers/decorations change layout height after scroll
@@ -10,8 +12,18 @@
     overflow-anchor: none;
   }
 
+  /* The meta row forms the top band of the first page card: same surface,
+     edge, radius and elevation as the blocks under it. Only its outer
+     top/side shadow shows; the bottom is clipped into the page body. */
   body.page-view-active .editor-meta-bar {
-    padding: var(--space-8) var(--space-12) var(--space-4);
+    padding: var(--space-12) clamp(var(--space-16), 4vw, var(--space-32))
+      var(--space-8);
+    background: var(--editor-bg);
+    border: 1px solid var(--color-border);
+    border-bottom: 0;
+    border-radius: var(--r-lg) var(--r-lg) 0 0;
+    box-shadow: var(--elev-1);
+    clip-path: inset(-16px -40px 0 -40px);
   }
 
   body.page-view-active .editor-paper {
@@ -30,18 +42,17 @@
     /* Zero vertical margins so blocks on one page form a continuous
        sheet; spacing moves to padding (margins showed desk seams
        between every block). */
-    margin-top: 0;
-    margin-bottom: 0;
-    margin-left: 0;
-    margin-right: 0;
-    padding-top: var(--space-8);
-    padding-bottom: var(--space-8);
-    padding-left: clamp(var(--space-16), 4vw, var(--space-32));
-    padding-right: clamp(var(--space-16), 4vw, var(--space-32));
+    margin: 0;
+    padding: var(--space-8) clamp(var(--space-16), 4vw, var(--space-32));
     border-left: 1px solid var(--color-border);
     border-right: 1px solid var(--color-border);
     background: var(--editor-bg);
-    box-shadow: none;
+    /* One card elevation across the whole page: each block clips its
+       shadow to the side edges, the page start exposes the top shadow,
+       and the footer exposes the bottom shadow, so no interior band
+       appears between blocks. */
+    box-shadow: var(--elev-1);
+    clip-path: inset(0 -40px 0 -40px);
   }
 
   body.page-view-active .markdown-editor > h1.page-view-node,
@@ -51,23 +62,48 @@
   }
 
   body.page-view-active .markdown-editor > .page-view-page-start {
-    margin-top: 0;
     padding-top: var(--space-24);
     border-top: 1px solid var(--color-border);
-    box-shadow: none;
+    border-top-left-radius: var(--r-lg);
+    border-top-right-radius: var(--r-lg);
+    clip-path: inset(-16px -40px 0 -40px);
   }
 
-  body.page-view-active .markdown-editor > .page-view-page-end {
-    padding-bottom: var(--space-24);
+  /* The first page continues the meta band above it: no second top
+     border, radius or inner top shadow. */
+  body.page-view-active .markdown-editor > .page-view-first-page {
+    padding-top: var(--space-8);
+    border-top: 0;
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+    clip-path: inset(0 -40px 0 -40px);
+  }
+
+  /* Bottom band of each non-empty page card: closes the card's borders,
+     radius, bottom shadow and holds the centred page number. */
+  body.page-view-active .markdown-editor > .page-view-page-footer {
+    box-sizing: border-box;
+    margin: 0;
+    padding: var(--space-8) clamp(var(--space-16), 4vw, var(--space-32))
+      var(--space-16);
+    border-left: 1px solid var(--color-border);
+    border-right: 1px solid var(--color-border);
     border-bottom: 1px solid var(--color-border);
-    box-shadow: none;
+    border-bottom-left-radius: var(--r-lg);
+    border-bottom-right-radius: var(--r-lg);
+    background: var(--editor-bg);
+    box-shadow: var(--elev-1);
+    clip-path: inset(0 -40px -16px -40px);
+    text-align: center;
   }
 
-  body.page-view-active
-    .markdown-editor
-    > .page-view-page-start.page-view-page-end {
-    padding-top: var(--space-24);
-    padding-bottom: var(--space-24);
+  /* Flat gap before an auto-paginated page (authored breaks are their
+     own flat desk gap below). */
+  body.page-view-active .markdown-editor > .page-view-page-gap {
+    height: var(--space-24);
+    margin: 0;
+    padding: 0;
+    pointer-events: none;
   }
 
   /* The break paragraph itself is the flat desk gap: token text hidden,
@@ -95,29 +131,31 @@
     user-select: none;
   }
 
-  /* Desk gap above every page after the first (auto-paginated pages
-     have no break band to provide it). */
-  body.page-view-active
-    .markdown-editor
-    > .page-view-page-marker:not(:first-child) {
-    margin-top: var(--space-24);
-  }
-
   .page-view-page-label {
-    margin: var(--space-4) 0 var(--space-2);
+    margin: 0;
     color: var(--color-fg-muted);
     font-family: var(--font-sans);
     font-size: var(--font-size-xs);
     font-weight: var(--weight-semibold);
     letter-spacing: 0.02em;
+    text-align: center;
     pointer-events: none;
   }
 
   .page-view-empty-page {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
     min-height: calc(var(--space-32) * 8);
-    margin: var(--space-4) 0;
+    margin: 0;
+    padding: var(--space-24) clamp(var(--space-16), 4vw, var(--space-32))
+      var(--space-16);
     border: 1px solid var(--color-border);
+    border-radius: var(--r-lg);
     background: var(--editor-bg);
-    box-shadow: none;
+    box-shadow: var(--elev-1);
+    clip-path: inset(-16px -40px -16px -40px);
   }
 }

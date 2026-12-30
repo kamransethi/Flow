@@ -15,10 +15,9 @@ export interface PageViewLayout {
 }
 
 /**
- * Reading-page budget in estimated line units. A long document with no
- * authored `\newpage` breaks still paginates: a new page starts before the
- * block that would overflow the budget, and a heading near the bottom
- * of a page starts the next page instead of orphaning there.
+ * Reading-page budget in estimated line units, used only once a document
+ * has an authored `\newpage` break (spec 259): further long runs paginate
+ * automatically. A break-free document stays one unnumbered page card.
  */
 export const PAGE_VIEW_PAGE_BUDGET = 52;
 
@@ -30,10 +29,11 @@ export interface PageViewLayoutItem {
   isHeading?: boolean;
 }
 
-/** Pure page plan: top-level `\newpage` divides pages; a leading break never makes page 0; long runs auto-paginate by weight. */
+/** Pure page plan: top-level `\newpage` divides pages; a leading break never makes page 0; with an authored break present, long runs auto-paginate by weight. */
 export function computePageViewLayout(
   items: ReadonlyArray<PageViewLayoutItem>,
 ): PageViewLayout {
+  const hasPageBreak = items.some((item) => item.isPageBreak);
   let page = 0;
   let seenContent = false;
   let pageWeight = 0;
@@ -48,7 +48,12 @@ export function computePageViewLayout(
       const overflows = pageWeight + weight > PAGE_VIEW_PAGE_BUDGET;
       const headingOrphan =
         item.isHeading === true && pageWeight > PAGE_VIEW_PAGE_BUDGET * 0.72;
-      if (pageHasContent && !item.isBlankLine && (overflows || headingOrphan)) {
+      if (
+        hasPageBreak &&
+        pageHasContent &&
+        !item.isBlankLine &&
+        (overflows || headingOrphan)
+      ) {
         page++;
         contentIndices[page] = [];
         pageWeight = 0;
@@ -88,18 +93,35 @@ export function computePageViewLayout(
   };
 }
 
-function createPageMarker(pageNumber: number, empty: boolean): HTMLElement {
-  const wrap = document.createElement("div");
-  wrap.className = "page-view-page-marker";
+function createPageLabel(pageNumber: number): HTMLElement {
   const label = document.createElement("div");
   label.className = "page-view-page-label";
   label.textContent = `Page ${pageNumber}`;
-  wrap.appendChild(label);
-  if (empty) {
-    const emptyPage = document.createElement("div");
-    emptyPage.className = "page-view-empty-page";
-    wrap.appendChild(emptyPage);
-  }
+  return label;
+}
+
+/** Bottom band of a page card; carries the centred page number when numbered. */
+function createPageFooter(pageNumber: number | null): HTMLElement {
+  const footer = document.createElement("div");
+  footer.className = "page-view-page-footer";
+  if (pageNumber !== null) footer.appendChild(createPageLabel(pageNumber));
+  return footer;
+}
+
+/** Flat gap before an auto-paginated page (authored breaks are their own gap). */
+function createPageGap(): HTMLElement {
+  const gap = document.createElement("div");
+  gap.className = "page-view-page-gap";
+  return gap;
+}
+
+function createEmptyPage(pageNumber: number): HTMLElement {
+  const wrap = document.createElement("div");
+  wrap.className = "page-view-page-marker";
+  const emptyPage = document.createElement("div");
+  emptyPage.className = "page-view-empty-page";
+  emptyPage.appendChild(createPageLabel(pageNumber));
+  wrap.appendChild(emptyPage);
   return wrap;
 }
 
@@ -157,19 +179,22 @@ export function buildPageViewDecorations(doc: ProseMirrorNode): DecorationSet {
       isHeading: node.type.name === "heading",
     });
   });
+  const hasPageBreak = children.some((child) => child.isPageBreak);
   const layout = computePageViewLayout(children);
   const pageStartPos = new Array<number>(layout.pageCount).fill(0);
+  const autoPageStart = new Array<boolean>(layout.pageCount).fill(false);
   children.forEach((child, index) => {
     if (layout.nodeKind[index] === "break") {
       pageStartPos[layout.nodePage[index]] = child.pos + child.node.nodeSize;
     }
   });
-  // Auto-paginated pages have no break node: their marker sits at the
+  // Auto-paginated pages have no break node: their gap sits at the
   // position of the page's first block.
   for (let page = 1; page < layout.pageCount; page++) {
     const first = layout.pageFirstNode[page];
     if (first >= 0 && pageStartPos[page] === 0) {
       pageStartPos[page] = children[first].pos;
+      autoPageStart[page] = true;
     }
   }
   const decos: Decoration[] = [];
@@ -187,6 +212,9 @@ export function buildPageViewDecorations(doc: ProseMirrorNode): DecorationSet {
       let cls = "page-view-node";
       if (layout.pageFirstNode[page] === index) cls += " page-view-page-start";
       if (layout.pageLastNode[page] === index) cls += " page-view-page-end";
+      if (page === 0 && layout.pageFirstNode[0] === index) {
+        cls += " page-view-first-page";
+      }
       attrs.class = cls;
     }
     decos.push(
@@ -195,13 +223,38 @@ export function buildPageViewDecorations(doc: ProseMirrorNode): DecorationSet {
   });
 
   for (let page = 0; page < layout.pageCount; page++) {
-    const pageEnd = layout.pageFirstNode[page] === -1;
-    const startPos = page === 0 ? 0 : pageStartPos[page];
+    const last = layout.pageLastNode[page];
+    if (last === -1) {
+      // A break-free empty document stays a plain empty editor.
+      if (!hasPageBreak) continue;
+      const startPos = page === 0 ? 0 : pageStartPos[page];
+      decos.push(
+        Decoration.widget(startPos, () => createEmptyPage(page + 1), {
+          key: `page-view-empty-${page + 1}`,
+          side: -1,
+        }),
+      );
+      continue;
+    }
+    if (autoPageStart[page]) {
+      decos.push(
+        Decoration.widget(pageStartPos[page], createPageGap, {
+          key: `page-view-gap-${page + 1}`,
+          side: -1,
+        }),
+      );
+    }
+    const lastChild = children[last];
+    const footerPos = lastChild.pos + lastChild.node.nodeSize;
     decos.push(
-      Decoration.widget(startPos, () => createPageMarker(page + 1, pageEnd), {
-        key: `page-view-marker-${page + 1}-${pageEnd ? "empty" : "full"}`,
-        side: -1,
-      }),
+      Decoration.widget(
+        footerPos,
+        () => createPageFooter(hasPageBreak ? page + 1 : null),
+        {
+          key: `page-view-footer-${page + 1}-${hasPageBreak ? "numbered" : "plain"}`,
+          side: -1,
+        },
+      ),
     );
   }
 

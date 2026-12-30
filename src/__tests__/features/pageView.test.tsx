@@ -127,24 +127,24 @@ describe("computePageViewLayout", () => {
     expect(layout.nodeKind).toEqual(["content", "leading-break", "content"]);
   });
 
-  it("auto-paginates a long break-free document by weight", () => {
+  it("does not paginate a long break-free document", () => {
     const heavy = { isPageBreak: false, weight: 20 };
     const layout = computePageViewLayout([heavy, heavy, heavy, heavy, heavy]);
-    // 20+20 fits the 52 budget; the third block starts page 2, etc.
-    expect(layout.pageCount).toBe(3);
-    expect(layout.nodePage).toEqual([0, 0, 1, 1, 2]);
-    expect(layout.pageFirstNode).toEqual([0, 2, 4]);
-    expect(layout.pageLastNode).toEqual([1, 3, 4]);
+    // No `\newpage` token: one unnumbered page regardless of weight.
+    expect(layout.pageCount).toBe(1);
+    expect(layout.nodePage).toEqual([0, 0, 0, 0, 0]);
+    expect(layout.pageFirstNode).toEqual([0]);
+    expect(layout.pageLastNode).toEqual([4]);
   });
 
-  it("a heading near the bottom starts the next page instead of orphaning", () => {
+  it("does not orphan a heading near the bottom without an authored break", () => {
     const layout = computePageViewLayout([
       { isPageBreak: false, weight: 40 },
       { isPageBreak: false, weight: 4, isHeading: true },
       { isPageBreak: false, weight: 10 },
     ]);
-    expect(layout.pageCount).toBe(2);
-    expect(layout.nodePage).toEqual([0, 1, 1]);
+    expect(layout.pageCount).toBe(1);
+    expect(layout.nodePage).toEqual([0, 0, 0]);
   });
 
   it("authored breaks still force a page and reset the budget", () => {
@@ -154,13 +154,13 @@ describe("computePageViewLayout", () => {
     expect(layout.nodePage).toEqual([0, 1, 1, 2]);
   });
 
-  it("one oversized block stays on its own tall page", () => {
+  it("one oversized block stays on a single tall page without an authored break", () => {
     const layout = computePageViewLayout([
       { isPageBreak: false, weight: 200 },
       p,
     ]);
-    expect(layout.pageCount).toBe(2);
-    expect(layout.nodePage).toEqual([0, 1]);
+    expect(layout.pageCount).toBe(1);
+    expect(layout.nodePage).toEqual([0, 0]);
   });
 });
 
@@ -172,8 +172,22 @@ describe("page view feature", () => {
     // No frontmatter at all (the README case): paginated on open.
     expect(document.body.classList.contains("page-view-active")).toBe(true);
     expect(labels()).toEqual(["Page 1", "Page 2", "Page 3"]);
+    expect(
+      Array.from(
+        document.querySelectorAll(
+          ".page-view-page-footer .page-view-page-label",
+        ),
+      ).map((el) => el.textContent),
+    ).toEqual(["Page 1", "Page 2", "Page 3"]);
     expect(document.querySelectorAll(".page-view-break")).toHaveLength(2);
     expect(document.querySelectorAll(".page-view-page-start")).toHaveLength(3);
+    expect(document.querySelectorAll(".page-view-page-footer")).toHaveLength(3);
+    expect(document.querySelectorAll(".page-view-first-page")).toHaveLength(1);
+    expect(
+      document
+        .querySelector(".page-view-page-start")
+        ?.classList.contains("page-view-first-page"),
+    ).toBe(true);
     expect(document.querySelectorAll(".page-view-empty-page")).toHaveLength(0);
 
     emitExtensionEvent("frontmatterChanged", { yaml: "page-view: false" });
@@ -197,15 +211,18 @@ describe("page view feature", () => {
     expect(document.body.classList.contains("page-view-active")).toBe(true);
   });
 
-  it("auto-paginates a long break-free document in the editor", () => {
+  it("keeps a long break-free document as one unnumbered page card", () => {
     const para = `<p>${"word ".repeat(120)}</p>`;
     initEditor(para.repeat(12));
     expect(document.body.classList.contains("page-view-active")).toBe(true);
-    expect(labels().length).toBeGreaterThan(1);
-    expect(labels()[0]).toBe("Page 1");
-    expect(document.querySelectorAll(".page-view-page-start")).toHaveLength(
-      labels().length,
-    );
+    expect(labels()).toEqual([]);
+    expect(document.querySelectorAll(".page-view-page-start")).toHaveLength(1);
+    expect(document.querySelectorAll(".page-view-page-footer")).toHaveLength(1);
+    expect(
+      document.querySelectorAll(".page-view-page-footer .page-view-page-label"),
+    ).toHaveLength(0);
+    expect(document.querySelectorAll(".page-view-page-gap")).toHaveLength(0);
+    expect(document.querySelectorAll(".page-view-page-marker")).toHaveLength(0);
   });
 
   it("shows an empty page for consecutive breaks and hides a leading break", () => {
@@ -249,14 +266,15 @@ describe("page view feature", () => {
     editor.view.dom.dispatchEvent(
       new KeyboardEvent("keydown", { key: "Delete", bubbles: true }),
     );
-    expect(labels()).toEqual(["Page 1"]);
+    // The last `\newpage` token is gone, so the document is unnumbered.
+    expect(labels()).toEqual([]);
     expect(editor.state.doc.textContent).toBe("onetwo");
   });
 
   it("a horizontal rule is ordinary content inside a page, not a split", () => {
     initEditor("<p>one</p><hr><p>two</p>");
     emitExtensionEvent("frontmatterChanged", { yaml: "page-view: true" });
-    expect(labels()).toEqual(["Page 1"]);
+    expect(labels()).toEqual([]);
     const rule = document.querySelector("hr");
     expect(rule?.classList.contains("page-view-node")).toBe(true);
     expect(document.querySelectorAll(".page-view-break")).toHaveLength(0);
@@ -265,7 +283,7 @@ describe("page view feature", () => {
   it("a marked token is ordinary text, matching export", () => {
     initEditor("<p>one</p><p><strong>\\newpage</strong></p><p>two</p>");
     emitExtensionEvent("frontmatterChanged", { yaml: "page-view: true" });
-    expect(labels()).toEqual(["Page 1"]);
+    expect(labels()).toEqual([]);
     expect(document.querySelectorAll(".page-view-break")).toHaveLength(0);
   });
 
@@ -284,7 +302,8 @@ describe("page view feature", () => {
     editor.view.dom.dispatchEvent(
       new KeyboardEvent("keydown", { key: "Backspace", bubbles: true }),
     );
-    expect(labels()).toEqual(["Page 1"]);
+    // The last `\newpage` token is gone, so the document is unnumbered.
+    expect(labels()).toEqual([]);
     expect(editor.state.doc.textContent).toContain("quoted");
     expect(editor.state.doc.textContent).not.toContain("\\newpage");
   });
