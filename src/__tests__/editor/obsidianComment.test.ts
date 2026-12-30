@@ -1,7 +1,9 @@
 /** @jest-environment jsdom */
-import { Editor, type JSONContent } from "@tiptap/core";
+import { Editor, Node, type JSONContent } from "@tiptap/core";
 import StarterKit from "@tiptap/starter-kit";
 import { productionMarkdownPipeline } from "../helpers/productionSchema";
+import { buildPanelsTestEditor } from "../extensions/panels/testEditorHelper";
+import { setMarkdownContentWithoutHistory } from "../../webview/core/editorExtensions";
 import { makeSyncEditor } from "../helpers/syncSaveEditor";
 import { getEditorMarkdownForSync } from "../../webview/utils/markdownSerialization";
 import { parseObsidianComments } from "../../shared/reviewComments";
@@ -223,6 +225,293 @@ describe("Obsidian comment node views (spec 250)", () => {
       ).toBe("check this later");
     } finally {
       view.destroy();
+    }
+  });
+});
+
+describe("typed Obsidian comments (spec 257)", () => {
+  function mount(extra: any[] = []): {
+    editor: Editor;
+    element: HTMLElement;
+  } {
+    const element = document.body.appendChild(document.createElement("div"));
+    const editor = buildPanelsTestEditor(
+      [
+        "obsidianCommentInline",
+        "obsidianCommentBlock",
+        "markdownInputRules",
+        "codeBlock",
+        "code",
+        "bulletList",
+        "listItem",
+        "undoGrouping",
+      ],
+      { element },
+    );
+    setMarkdownContentWithoutHistory(editor, "");
+    if (extra.length > 0) {
+      editor.destroy();
+      element.remove();
+      const el2 = document.body.appendChild(document.createElement("div"));
+      const ed2 = new Editor({
+        element: el2,
+        extensions: [
+          StarterKit,
+          ObsidianCommentInline,
+          ObsidianCommentBlock,
+          ...extra,
+        ],
+      });
+      return { editor: ed2, element: el2 };
+    }
+    return { editor, element };
+  }
+
+  function typeText(target: Editor, text: string): void {
+    for (const ch of text) {
+      const { from, to } = target.state.selection;
+      const handled = target.view.someProp("handleTextInput", (f) =>
+        f(target.view, from, to, ch, () =>
+          target.state.tr.insertText(ch, from, to),
+        ),
+      );
+      if (!handled) {
+        target.view.dispatch(target.state.tr.insertText(ch, from, to));
+      }
+    }
+  }
+
+  function commentNodes(target: Editor): Array<{ type: string; raw: string }> {
+    const out: Array<{ type: string; raw: string }> = [];
+    target.state.doc.descendants((node) => {
+      if (node.type.name.startsWith("obsidianComment")) {
+        out.push({ type: node.type.name, raw: node.textContent });
+        return false;
+      }
+      return true;
+    });
+    return out;
+  }
+
+  it("converts typed %% Author: text %% within a paragraph to an inline pill immediately", () => {
+    const { editor, element } = mount();
+    try {
+      editor.commands.focus();
+      typeText(editor, "Intro %% Dana: Check this %% tail");
+      expect(commentNodes(editor)).toEqual([
+        { type: "obsidianCommentInline", raw: "%% Dana: Check this %%" },
+      ]);
+      expect(
+        element.querySelectorAll('[data-obsidian-comment="inline"]'),
+      ).toHaveLength(1);
+      expect(
+        element.querySelector(".obsidian-comment-author")?.textContent,
+      ).toBe("Dana");
+      expect(element.querySelector(".obsidian-comment-text")?.textContent).toBe(
+        "Check this",
+      );
+      expect(getEditorMarkdownForSync(editor).trim()).toBe(
+        "Intro %% Dana: Check this %% tail",
+      );
+    } finally {
+      editor.destroy();
+      element.remove();
+    }
+  });
+
+  it("shows a typed plain comment body without a fake author", () => {
+    const { editor, element } = mount();
+    try {
+      editor.commands.focus();
+      typeText(editor, "Note %% check this later %% done");
+      expect(commentNodes(editor)).toEqual([
+        { type: "obsidianCommentInline", raw: "%% check this later %%" },
+      ]);
+      const pill = element.querySelector<HTMLElement>(
+        '[data-obsidian-comment="inline"]',
+      )!;
+      expect(
+        pill.querySelector<HTMLElement>(".obsidian-comment-author")!.hidden,
+      ).toBe(true);
+      expect(
+        pill.querySelector<HTMLElement>(".obsidian-comment-text")!.textContent,
+      ).toBe("check this later");
+      expect(getEditorMarkdownForSync(editor).trim()).toBe(
+        "Note %% check this later %% done",
+      );
+    } finally {
+      editor.destroy();
+      element.remove();
+    }
+  });
+
+  it("one undo restores the typed text", () => {
+    const { editor, element } = mount();
+    try {
+      editor.commands.focus();
+      typeText(editor, "Before %% Dana: Undo me %%");
+      expect(commentNodes(editor)).toHaveLength(1);
+      editor.commands.undo();
+      expect(commentNodes(editor)).toEqual([]);
+      expect(editor.state.doc.textContent).toBe("Before %% Dana: Undo me %%");
+    } finally {
+      editor.destroy();
+      element.remove();
+    }
+  });
+
+  it("keeps %%% and unclosed %% literal", () => {
+    const { editor, element } = mount();
+    try {
+      editor.commands.focus();
+      typeText(editor, "A %%% B");
+      expect(commentNodes(editor)).toEqual([]);
+      expect(editor.state.doc.textContent).toBe("A %%% B");
+      editor.commands.setContent({
+        type: "doc",
+        content: [{ type: "paragraph" }],
+      });
+      editor.commands.focus();
+      typeText(editor, "Unclosed %% Dana: text");
+      expect(commentNodes(editor)).toEqual([]);
+      expect(editor.state.doc.textContent).toBe("Unclosed %% Dana: text");
+    } finally {
+      editor.destroy();
+      element.remove();
+    }
+  });
+
+  it("leaves comments literal inside a code block", () => {
+    const { editor, element } = mount();
+    try {
+      editor.commands.setContent({
+        type: "doc",
+        content: [{ type: "codeBlock" }],
+      });
+      editor.commands.focus();
+      typeText(editor, "%% Dana: code %%");
+      expect(commentNodes(editor)).toEqual([]);
+      expect(editor.state.doc.firstChild?.type.name).toBe("codeBlock");
+      expect(editor.state.doc.textContent).toBe("%% Dana: code %%");
+    } finally {
+      editor.destroy();
+      element.remove();
+    }
+  });
+
+  it("leaves comments literal inside inline code", () => {
+    const { editor, element } = mount();
+    try {
+      editor.commands.setContent({
+        type: "doc",
+        content: [
+          {
+            type: "paragraph",
+            content: [
+              { type: "text", text: "before " },
+              { type: "text", text: "code", marks: [{ type: "code" }] },
+            ],
+          },
+        ],
+      });
+      editor.commands.setTextSelection(11);
+      typeText(editor, " %% Dana: code %%");
+      expect(commentNodes(editor)).toEqual([]);
+      expect(editor.state.doc.textContent).toContain("%% Dana: code %%");
+    } finally {
+      editor.destroy();
+      element.remove();
+    }
+  });
+
+  it("leaves comments literal inside a frontmatter node", () => {
+    const Frontmatter = Node.create({
+      name: "frontmatter",
+      group: "block",
+      content: "text*",
+      renderHTML() {
+        return ["div", { "data-frontmatter": "" }, 0];
+      },
+      parseHTML() {
+        return [{ tag: "div[data-frontmatter]" }];
+      },
+    });
+    const element = document.body.appendChild(document.createElement("div"));
+    const editor = new Editor({
+      element,
+      extensions: [
+        StarterKit,
+        ObsidianCommentInline,
+        ObsidianCommentBlock,
+        Frontmatter,
+      ],
+      content: {
+        type: "doc",
+        content: [
+          { type: "frontmatter", content: [{ type: "text", text: "t: " }] },
+        ],
+      },
+    });
+    try {
+      editor.commands.setTextSelection(4);
+      typeText(editor, "%% Dana: fm %%");
+      expect(commentNodes(editor)).toEqual([]);
+      expect(editor.state.doc.textContent).toBe("t: %% Dana: fm %%");
+    } finally {
+      editor.destroy();
+      element.remove();
+    }
+  });
+
+  it("round-trips the exact typed raw text through save and parse", () => {
+    const { editor, element } = mount();
+    try {
+      editor.commands.focus();
+      const typed = "Keep  %% Dana:  Spacing  %%  here";
+      typeText(editor, typed);
+      const raw = commentNodes(editor)[0]?.raw;
+      expect(raw).toBe("%% Dana:  Spacing  %%");
+      const saved = getEditorMarkdownForSync(editor).trim();
+      expect(saved).toBe(typed);
+      const reparsed = markdown.parse(saved);
+      expect(markdown.serialize(reparsed).trim()).toBe(typed);
+    } finally {
+      editor.destroy();
+      element.remove();
+    }
+  });
+
+  it("converts a typed comment inside a table cell and escapes a pipe without breaking the table", () => {
+    const { editor, element } = mount();
+    try {
+      setMarkdownContentWithoutHistory(editor, "");
+      editor.commands.setContent(
+        markdown.parse("| A | B |\n| --- | --- |\n| Cell | other |") as never,
+      );
+      let targetPos = -1;
+      editor.state.doc.descendants((node, pos) => {
+        if (targetPos < 0 && node.isText && node.text === "Cell") {
+          targetPos = pos + node.text.length;
+        }
+        return true;
+      });
+      expect(targetPos).toBeGreaterThan(0);
+      editor.commands.setTextSelection(targetPos);
+      typeText(editor, " %% Alex: check | pipe %%");
+      expect(commentNodes(editor)).toEqual([
+        { type: "obsidianCommentInline", raw: "%% Alex: check | pipe %%" },
+      ]);
+      const saved = getEditorMarkdownForSync(editor);
+      expect(saved).toContain("Cell %% Alex: check \\| pipe %%");
+      expect(saved.match(/^\|/gm)?.length).toBeGreaterThanOrEqual(3);
+      const found: Array<{ type: string; text: string }> = [];
+      collect(markdown.parse(saved), found);
+      expect(found).toEqual([
+        { type: "obsidianCommentInline", text: "%% Alex: check | pipe %%" },
+      ]);
+    } finally {
+      editor.destroy();
+      element.remove();
     }
   });
 });

@@ -6,7 +6,7 @@
  *  - ObsidianCommentBlock: standalone comment lines and `%%` blocks.
  */
 
-import { Node, type JSONContent } from "@tiptap/core";
+import { InputRule, Node, type JSONContent } from "@tiptap/core";
 import type { NodeViewRendererProps } from "@tiptap/core";
 import { parseObsidianComments } from "../../shared/reviewComments";
 import { runEditorCommand } from "../core/editorCommands";
@@ -108,6 +108,27 @@ interface CommentNodeView {
   ignoreMutation?(): boolean;
 }
 
+/**
+ * The complete inline comment ending at the end of `text`: `%%...%%` with
+ * exact delimiters, a non-empty single-line body and no inner delimiter.
+ */
+function findTypedInlineComment(
+  text: string,
+): { index: number; text: string } | null {
+  if (!text.endsWith("%%")) return null;
+  const closeStart = text.length - 2;
+  if (closeStart < 3 || text[closeStart - 1] === "%") return null;
+  for (let open = closeStart - 3; open >= 0; open--) {
+    if (text[open] !== "%" || text[open + 1] !== "%") continue;
+    if (open > 0 && text[open - 1] === "%") continue;
+    if (text[open + 2] === "%") continue;
+    const body = text.slice(open + 2, closeStart);
+    if (!body || /[\r\n]/.test(body) || body.includes("%%")) continue;
+    return { index: open, text: text.slice(open) };
+  }
+  return null;
+}
+
 function authorInitials(author: string): string {
   const words = author.trim().split(/\s+/).filter(Boolean);
   if (words.length === 0) return "?";
@@ -145,10 +166,16 @@ function createCommentNodeView(
   if (kind === "inline") {
     dom.append(iconEl, authorEl, textEl, rawEl);
   } else {
+    // The outer element is the top-level block Page view paints as a page
+    // segment; the inner card owns the highlight, border and padding so the
+    // page segment padding keeps it inside the page lines (spec 257).
+    const cardEl = document.createElement("div");
+    cardEl.className = "obsidian-comment-card";
     const headerEl = document.createElement("span");
     headerEl.className = "obsidian-comment-header";
     headerEl.append(iconEl, avatarEl, authorEl);
-    dom.append(headerEl, textEl, rawEl);
+    cardEl.append(headerEl, textEl, rawEl);
+    dom.append(cardEl);
   }
 
   const openEdit = (): void => {
@@ -245,6 +272,37 @@ export const ObsidianCommentInline = Node.create({
   addNodeView() {
     return (props: NodeViewRendererProps) =>
       createCommentNodeView(this.editor, props, "inline");
+  },
+
+  // Typing the closing %% of `%% ... %%` makes the comment a compact pill in
+  // the same edit. The node's raw content is the exact typed text; TipTap's
+  // rule runner skips code blocks and inline code, and the handler rejects
+  // frontmatter and non-textblocks (spec 257).
+  addInputRules() {
+    return [
+      new InputRule({
+        find: findTypedInlineComment,
+        handler: ({ state, range, match }) => {
+          const $start = state.doc.resolve(range.from);
+          if (
+            !$start.parent.inlineContent ||
+            $start.parent.type.spec.code ||
+            $start.parent.type.name === "frontmatter" ||
+            $start.parent.type.name === "yaml"
+          ) {
+            return null;
+          }
+          const raw = match[0];
+          const { tr } = state;
+          tr.replaceRangeWith(
+            range.from,
+            range.to,
+            this.type.create(null, state.schema.text(raw)),
+          );
+          return undefined;
+        },
+      }),
+    ];
   },
 
   parseMarkdown(token: { raw?: string; text?: string }) {

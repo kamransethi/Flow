@@ -334,6 +334,21 @@ describe("pasteHandler", () => {
       expect(result.content).toBe("Just plain text");
     });
 
+    it("should keep a pasted %% comment %% as literal plain text", () => {
+      const text = "Before %% Dana: Check this %% after";
+      const mockDataTransfer = createMockDataTransfer({
+        "text/plain": text,
+      });
+      const result = processPasteContent(mockDataTransfer);
+      expect(result).toEqual({
+        content: text,
+        wasConverted: false,
+        isImage: false,
+        isHtml: false,
+        isMarkdown: false,
+      });
+    });
+
     it("should pass markdown tables as raw markdown for TipTap parser", () => {
       const mockDataTransfer = createMockDataTransfer({
         "text/plain": "| A | B |\n| --- | --- |\n| 1 | 2 |",

@@ -12,8 +12,8 @@
     user-select: none;
   }
 
-  .obsidian-comment-node:focus-visible,
-  .obsidian-comment-node.ProseMirror-selectednode {
+  .obsidian-comment-inline:focus-visible,
+  .obsidian-comment-inline.ProseMirror-selectednode {
     outline: var(--focus-ring);
     outline-offset: var(--space-2);
   }
@@ -36,18 +36,41 @@
     background-color: var(--accent-yellow-light);
   }
 
+  /* Outer block = Page-view sheet segment carrier (page padding, side
+     borders, page background); the inner card owns the highlight fill,
+     dashed amber border and padding so Page view never overrides them. */
   .obsidian-comment-block {
+    display: block;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .obsidian-comment-block:focus-visible {
+    outline: none;
+  }
+
+  .obsidian-comment-block:focus-visible .obsidian-comment-card,
+  .obsidian-comment-block.ProseMirror-selectednode .obsidian-comment-card {
+    outline: var(--focus-ring);
+    outline-offset: var(--space-2);
+  }
+
+  .obsidian-comment-card {
     display: flex;
     flex-direction: column;
     gap: var(--space-6);
-    padding: var(--space-8) var(--space-12);
+    padding: var(--space-8) var(--space-20) var(--space-8) var(--space-12);
     margin: var(--flow-space-4) 0;
     border: 1px dashed color-mix(in srgb, var(--color-warning) 60%, transparent);
     border-radius: var(--r-md);
     background-color: var(--content-highlight-bg);
   }
 
-  .obsidian-comment-block:hover {
+  .obsidian-comment-block:hover .obsidian-comment-card {
     border-color: var(--color-warning);
     background-color: var(--accent-yellow-light);
   }
