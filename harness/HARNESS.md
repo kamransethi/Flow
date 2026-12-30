@@ -5,6 +5,7 @@ This is the owner's guide to the harness (ADR 0019, amended by ADR 0027).
 what is actually enforced, and how to check its health.
 
 **Sections:**
+[The software factory](#the-software-factory) ·
 [The two layers](#the-two-layers) ·
 [The lifecycle](#the-lifecycle) ·
 [Skills and routing](#skills-and-routing) ·
@@ -14,6 +15,57 @@ what is actually enforced, and how to check its health.
 [Refactor waves](#refactor-waves) ·
 [Checking harness health](#checking-harness-health) ·
 [Known limits and gotchas](#known-limits-and-gotchas)
+
+## The software factory
+
+Flow develops itself as a software factory: local agent runners do the work,
+the owner decides what to build, and the repository holds the proof and the
+durable record. No CI runs. Every gate runs on the machine and stamps the
+exact clean HEAD with the levels its changed paths require. The factory stays
+lean through one home per record, one lifecycle, bounded subagents and a
+documentation tier for docs-only changes.
+
+| Part | What it does | Home |
+| --- | --- | --- |
+| Owner brief and routing | States the work and picks the discipline; no duplicated detail | `AGENTS.md` |
+| Interaction discipline | Questions, paraphrase, options, plan, systematic debugging and focused review | `.agents/skills/` and `.opencode/agents/flow-wave.md` |
+| Feature memory | Spec, plan, tasks, checklist, mockups, review and debug notes, acceptance evidence and cost | `specs/<NNN>-<name>/` |
+| Decisions | One numbered ADR sequence for product and process, with generated index and catalog | `docs/adr/` |
+| Harness | Lifecycle scripts, guardrail lints, generators, hooks, evals and tests | `harness/` |
+| Live state | Rolling handoff, session handoffs, branch notes, per-run feedback and escaped defects | `harness/state/` |
+| User and agent docs | Public docs, readme, changelog and bundled product skills | `docs/site/`, `README.md`, `CHANGELOG.md`, `skills/` |
+
+The loop:
+
+1. `npm run session:start` prints state, recent handoffs and feedback, cleans
+   finished worktrees and warns when the clone is stale or dirty.
+2. `flow-build` fact-checks the request, asks only decision-changing questions,
+   paraphrases the understanding and plans. A non-trivial or ambiguous idea
+   starts in `flow-assess`.
+3. `npm run spec:new -- <name>` records the contract, or `npm run mockup:new`
+   first for UI. `npm run feature:start -- <name>` creates a worktree from
+   fresh `origin/develop`.
+4. Implementation is test-first at the layer `harness/docs/TESTING.md` names.
+   Defects route through `flow-debug`; changes under `src/shared/`, `harness/`,
+   `.opencode/agents/` or security boundaries get one bounded `flow-review`.
+5. `npm run gate` runs the required levels from
+   `harness/config/validation.json` and stamps the clean HEAD. A commit after
+   the gate invalidates the stamp.
+6. `npm run feature:finish` merges into `develop`, appends the cost row to the
+   owning spec, tests `develop`, removes the worktree and pushes. Before the
+   final commit, write one feedback fragment under `harness/state/feedback/`
+   and one handoff fragment under `harness/state/handoffs/`.
+7. Docs refresh through `flow-docs`; decisions get an ADR with
+   `npm run adr:new -- <name>`; unmerged lanes push their branch and report
+   residuals without merging or publishing.
+
+Parallel lanes code in separate worktrees; finishing is serial through the
+repo-wide lifecycle queue (ADR 0038); each canonical clone syncs from
+`origin/develop` (protocol: `AGENTS.md § Three-machine sync`). Mechanics live
+in `harness/docs/WORKFLOW.md`; enforcement is the next section. Known limits
+stay explicit: local runners depend on the machine's tools and environment,
+artifact evals prove artifacts rather than behaviour, and a green pre-commit
+hook is not a gate.
 
 ## The two layers
 

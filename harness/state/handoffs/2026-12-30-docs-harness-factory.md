@@ -1,0 +1,8 @@
+# 2026-12-30 — docs-harness-factory (spec 262)
+
+Docs and bundled-skill refresh for the landed Page view, alert, OFK and surface-consistency changes, plus the canonical `harness/HARNESS.md § The software factory` section with a pointer-only sentence in `AGENTS.md`. Branch `docs-harness-factory` from fresh `origin/develop`; no merge, no publish, no version bump, no `CREDENTIALS.env` read.
+
+- Updated `docs/site/02.writing/01.writing.md`, `docs/site/03.diagrams/01.diagrams.md`, `docs/site/08.guides/01.obsidian-alternative-vs-code.md` and `README.md` for shadowed Page view cards and `\newpage`, Backspace/Delete removal, alert and review-comment page containment, the shared preview-first diagram viewer for `.mmd`/`.ofk`/`.d2`/`.dot`/`.gv`, OFK view picker and problems, folded-only overflow, shared primary/danger actions, linked versus inline Apply to note, and current command/LM tool counts.
+- Added a hand-written Page breaks section and description update to `skills/flow-markdown/SKILL.md`; regenerated `.opencode/skills/flow-markdown/SKILL.md` with `npm run generate:skills`.
+- Added `## The software factory` with its section-index link to `harness/HARNESS.md` (model, record homes, loop, parallel/serial lanes, sync pointer, limits); `AGENTS.md` carries only the pointer sentence.
+- Spec 262 artifacts, one feedback row and this handoff are on the branch. Checks: docs lints, docs build, focused skill Jest, generator check, documentation-tier `npm run gate`; results in the final commit report. Residuals: task-specific docs changes are prose-only, no screenshots recaptured; other docs pages were audited but unchanged where still accurate.

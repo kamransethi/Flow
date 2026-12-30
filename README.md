@@ -61,7 +61,8 @@ See Flow in action — feature tour, guides, CLI reference and downloads on the 
 - **Edit formatted text or raw Markdown.** Use **Open as text** at any time to switch between the visual editor and source.
 - **Insert with the slash menu and ribbon.** Add headings, lists, tables, alerts, code blocks, diagrams, spreadsheets and panels. Format from the ribbon, the selection bar or keyboard shortcuts.
 - **Edit tables in place.** Move cells with `Tab` and `Shift+Tab`, resize columns, sort and align rows, toggle headers, export CSV or convert a table into visual panels.
-- **Use rich content blocks.** Write GitHub-style alerts (Note, Tip, Important, Warning, Caution), side-by-side panels with an icon picker, task lists, tables of contents, HTML comments, inline HTML (`<details>`, `<mark>`, `<sub>`, `<sup>`, `<kbd>`) and coloured status text.
+- **Use rich content blocks.** Write GitHub-style alerts (Note, Tip, Important, Warning, Caution), side-by-side panels with an icon picker, task lists, tables of contents, HTML comments, inline HTML (`<details>`, `<mark>`, `<sub>`, `<sup>`, `<kbd>`) and coloured status text. Alerts keep their type tint and hue border inside page lines in Page view.
+- **Lay out pages.** Page view stacks each note as shadowed page cards, on by default. A line containing only `\newpage` starts a new page in the editor and in Word/PDF export, while `---` stays an ordinary divider; a note with no `\newpage` stays one unnumbered card. Opt a note out with the **Page view** toolbar toggle or `page-view: false` in front matter.
 - **Work with code blocks.** Get syntax highlighting, a searchable language picker, line wrapping, a copy button and automatic Mermaid rendering.
 - **Manage images visually.** Paste, drag and drop, or search workspace images. Resize, rename or replace files and choose where Flow stores media.
 - **Keep save output clean.** Flow writes GitHub-Flavored Markdown and preserves untouched content exactly.
@@ -115,8 +116,8 @@ Write diagrams in fenced code blocks or open dedicated diagram files. Flow rende
 
 | Format | Highlights |
 | --- | --- |
-| **Mermaid** | Flowcharts, sequence, class, state, ER, Gantt, pie, Git, mindmap, timeline, block and quadrant diagrams. Edit source inline with a live preview, open a full-size viewer with zoom, pan and minimap, copy or export SVG, use theme-aware palettes, and convert one way to Drawing or OpenFlowKit. |
-| **OpenFlowKit** (`.ofk`, `ofk` fences) | Architecture and C4 diagrams with cloud icons, groups and switchable views. Dedicated `.ofk` editor with source and live preview. `.openflow.json` files open in the canvas editor. |
+| **Mermaid** | Flowcharts, sequence, class, state, ER, Gantt, pie, Git, mindmap, timeline, block and quadrant diagrams. `.mmd` files open preview-first with **Edit source**, zoom and fit; inline fences edit source with a live preview, and you can open a full-size viewer with zoom, pan and minimap, copy or export SVG, use theme-aware palettes, and convert one way to Drawing or OpenFlowKit. |
+| **OpenFlowKit** (`.ofk`, `.openflow.json`, `ofk` fences) | Architecture and C4 diagrams with cloud icons, groups and switchable views. `.ofk` files open in the shared preview-first viewer with **Edit source**, a view picker and a problems list. `.openflow.json` files open in the canvas editor, and `/canvas` from a saved note writes shapes back to that file with **Apply to note**. |
 | **BPMN 2.0** (`.bpmn`, `bpmn` fences) | Full bpmn.io modeler in a tab or inline. Drag shapes, connect and label, then choose **Apply to note**. Output stays plain-text XML with SVG export. |
 | **Excalidraw drawings** (`.excalidraw`, `drawing` fences) | Sketch on the Excalidraw canvas. Changes save back as scene JSON with an SVG preview, or link drawings from notes. |
 | **D2** (`.d2`, `d2` fences) | CLI-backed rendering with a preview-first editor, an **Edit source** toggle, clear diagnostics and a download link when the CLI is missing. |
@@ -125,6 +126,7 @@ Write diagrams in fenced code blocks or open dedicated diagram files. Flow rende
 ![Flow rendering a BPMN process and an Excalidraw drawing in one note](media/readme/diagram-formats.png)
 
 - **Diagram viewer.** Double-click a diagram or choose **Open diagram** for a full-size view with pan, zoom presets, fit-to-window, keyboard navigation, a minimap and SVG export.
+- **Consistent actions.** Primary actions such as **Edit source**, **Apply to note** and dialog confirm share one blue button style; delete, remove and discard actions use the shared red danger style with a matching icon, and only the final destructive confirmation is solid red.
 - **Draw.io compatible.** Flow renders `.drawio.svg` images inline. With the [Draw.io Integration](https://marketplace.visualstudio.com/items?itemName=hediet.vscode-drawio) extension installed, double-click a `.drawio.svg` file to edit it.
 - **Guided CLI setup.** When D2 or Graphviz is missing, the preview error card offers **Open download page** and **Check again**. Settings > **Doctor** reports every registered CLI.
 

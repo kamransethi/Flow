@@ -4,7 +4,7 @@ A VS Code extension: a WYSIWYG Markdown editor (tables, images, diagram embeds) 
 
 **Host agent first.** Flow runs inside VS Code. Expose context and tools (`flow_*` LM tools) and hand off to the host's agent through `HostAgent` (spec 129). Built-in AI stays off until the user picks a connection (`aiConnection`, default `disabled`; ADR 0016).
 
-**Harness** (ADR 0019, ADR 0029). Everything for running agent work lives in `harness/`; `harness/README.md` maps it and `harness/HARNESS.md` explains the system, what is enforced and how to check its health. All ADRs live in `docs/adr/`; everything about a feature — spec, plan, tasks, mockup, acceptance evidence and its cost row — lives in `specs/<NNN>-<name>/`.
+**Harness** (ADR 0019, ADR 0029). Everything for running agent work lives in `harness/`; `harness/README.md` maps it and `harness/HARNESS.md` explains the system, what is enforced and how to check its health. The software-factory model, record homes and end-to-end loop live in `harness/HARNESS.md § The software factory`; this file only routes to them. All ADRs live in `docs/adr/`; everything about a feature — spec, plan, tasks, mockup, acceptance evidence and its cost row — lives in `specs/<NNN>-<name>/`.
 
 **Start** by running `npm run session:start` first. **Feature lifecycle** (`harness/README.md § Feature lifecycle`, `harness/docs/WORKFLOW.md § Branching and worktrees`): `npm run feature:start -- <name>` → `npm run gate` → `npm run feature:finish`, then **leave the worktree** (`cd` back to the main checkout). **End** every session by writing a handoff fragment under `harness/state/handoffs/` (or the branch note) and curating `harness/state/STATE.md` on `develop` only when the live Now/Next view changes.
 

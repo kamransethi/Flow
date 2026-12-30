@@ -1,6 +1,6 @@
 ---
 name: flow-markdown
-description: Write Markdown for {{product.name}} with its extended syntax (highlights, alerts, panels, sized images, wikilinks, Mermaid and OFK diagrams). Use for every task that creates, edits or reviews .md files.
+description: Write Markdown for {{product.name}} with its extended syntax (page breaks, highlights, alerts, panels, sized images, wikilinks, Mermaid and OFK diagrams). Use for every task that creates, edits or reviews .md files.
 always_on: true
 ---
 
@@ -233,6 +233,10 @@ Designed from the slash menu; the block renders live in Flow.
 - Math: `$x^2$`, `$$y$$`. Kept as plain text; no math rendering.
 - Highlight with `==`: `==text==`. Typing `==text==` in the editor converts it to `<mark>`, but in a file it stays literal text. Write `<mark>text</mark>`.
 <!-- END GENERATED syntax -->
+
+## Page breaks
+
+A line containing only `\newpage` (blank line above and below) starts a new page in Page view and Word/PDF export. Use `\newpage`, never `---`, for pages; `---` stays a divider.
 
 ## Normalised on save
 
