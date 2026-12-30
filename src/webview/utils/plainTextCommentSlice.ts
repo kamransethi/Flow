@@ -85,7 +85,7 @@ export function plainTextWithCommentsToSlice(
       inline.push(comments[ci]);
       ci++;
     }
-    if (line.trim() === "" && inline.length === 0) {
+    if (line === "" && inline.length === 0) {
       flush();
       continue;
     }

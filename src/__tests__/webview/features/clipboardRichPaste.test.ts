@@ -232,6 +232,21 @@ describe("paste of Obsidian review comments (spec 257)", () => {
     expect(editor.getHTML()).not.toMatch(/<(em|strong|s|code|pre)\b/);
   });
 
+  it("keeps a whitespace-only line as a hard break inside the same paragraph", () => {
+    setup();
+    paste({ "text/plain": "a\n   \nb %% Dana: note %%" });
+    expect(editor.state.doc.childCount).toBe(1);
+    const paragraph = editor.state.doc.firstChild!;
+    const types: string[] = [];
+    paragraph.descendants((node) => {
+      types.push(node.type.name);
+      return true;
+    });
+    expect(types.filter((t) => t === "hardBreak")).toHaveLength(2);
+    expect(types).toContain("obsidianCommentInline");
+    expect(paragraph.textContent).toBe("a   b %% Dana: note %%");
+  });
+
   it("turns a pasted standalone %% Author: text %% line into a block card", () => {
     setup();
     paste({ "text/plain": "%% Sam: Block note %%" });
