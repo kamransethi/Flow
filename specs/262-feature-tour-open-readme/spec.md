@@ -1,13 +1,13 @@
 # Feature Specification: feature-tour-open-readme
 
-**Spec**: `261-feature-tour-open-readme`
+**Spec**: `262-feature-tour-open-readme`
 **Mockup**: `(manual)`
 **Created**: 2026-12-30
-**Status**: In validation (2026-12-30)
+**Status**: Implemented (2026-12-30)
 **Workflow**: spec-kit
 **Surfaces**: `src/features/featureTour.ts`, `src/features/activation/commands.ts`, `package.json`, `src/__tests__/e2e/44-feature-tour-open-readme.spec.ts`, `src/__tests__/e2e/helpers/launch.ts`
 **Default state**: On by default — every `Flow: Open feature tour` invocation opens the tour's `README.md` in the Flow editor in the tour window; no setting or feature flag.
-**Visual evidence**: `specs/261-feature-tour-open-readme/evidence/feature-tour-readme-active.png`, `specs/261-feature-tour-open-readme/evidence/feature-tour-manual-reopen.png`
+**Visual evidence**: `specs/262-feature-tour-open-readme/evidence/feature-tour-readme-active.png`, `specs/262-feature-tour-open-readme/evidence/feature-tour-manual-reopen.png`
 **Distinct from**: opening the tour folder manually or reloading it by acting only once from a pending-open marker written per invocation, not from `workbench.startupEditor`, a workspace setting or every startup/reload.
 
 ## Sections
@@ -62,7 +62,7 @@
 
 ## Acceptance criteria
 
-- **AC-001** (Journey, FR-001): `44-feature-tour-open-readme.spec.ts` invokes `Flow: Open feature tour` in real VS Code and asserts the new tour window has `README.md` as the active tab and its content rendered in the Flow editor; `specs/261-feature-tour-open-readme/evidence/feature-tour-readme-active.png` shows it and was viewed.
+- **AC-001** (Journey, FR-001): `44-feature-tour-open-readme.spec.ts` invokes `Flow: Open feature tour` in real VS Code and asserts the new tour window has `README.md` as the active tab and its content rendered in the Flow editor; `specs/262-feature-tour-open-readme/evidence/feature-tour-readme-active.png` shows it and was viewed.
 - **AC-002** (FR-001, FR-002): `featureTour.test.ts` proves the marker exists before `openFolder` on fresh and cached fallback, consumption deletes it and calls `vscode.openWith` with `flow.editor`, an unrelated workspace leaves it untouched, and a missing README deletes it with no `showErrorMessage`; `paletteManifest.test.ts` proves only the narrow marker activation event exists; the E2E manual reopen has no README tab (`feature-tour-manual-reopen.png` viewed).
 - **AC-003** (FR-003): `featureTour.test.ts` proves the watcher watches from the global-storage parent and opens README from a newly written marker before cleaning it up; E2E re-invocation opens README in the already-open tour window after its tab was closed.
 - **AC-004** (FR-004): Focused Jest, typecheck, ESLint and lint checks for touched areas pass; spec/plan/tasks/checklist, CHANGELOG and handoff exist with the evidence screenshots tracked.
@@ -91,6 +91,6 @@
 | `src/__tests__/architecture/paletteManifest.test.ts` | Activation-event narrowness test |
 | `src/__tests__/e2e/44-feature-tour-open-readme.spec.ts` | Real VS Code journey: cold README-active, already-open re-invoke, manual reopen |
 | `src/__tests__/e2e/helpers/launch.ts` | Optional reused `userDataDir` and folder-only launch for manual-reopen check |
-| `specs/261-feature-tour-open-readme/evidence/*.png` | Viewed journey screenshots |
+| `specs/262-feature-tour-open-readme/evidence/*.png` | Viewed journey screenshots |
 | `CHANGELOG.md` | Unreleased Fixed entry |
 | `harness/state/handoffs/` (session fragment for this branch) | Branch handoff for finish lane |

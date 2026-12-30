@@ -23,7 +23,7 @@
 - `src/features/activation/commands.ts`: feature-tour activator wiring — E2E activation.
 - `package.json`: activation event — architecture test (`paletteManifest.test.ts`).
 - `src/__tests__/e2e/44-feature-tour-open-readme.spec.ts` and `helpers/launch.ts`: journey and optional reused profile/folder-only launch — real VS Code Electron.
-- `specs/261-feature-tour-open-readme/*`, `CHANGELOG.md`, `harness/state/handoffs/...`: artifacts, docs, handoff.
+- `specs/262-feature-tour-open-readme/*`, `CHANGELOG.md`, `harness/state/handoffs/...`: artifacts, docs, handoff.
 
 ## Risks and out of scope
 

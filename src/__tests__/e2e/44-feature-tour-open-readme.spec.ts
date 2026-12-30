@@ -10,7 +10,7 @@ import {
 } from "./helpers/launch";
 
 /**
- * Spec 261: invoking Flow: Open feature tour must land in the new tour window
+ * Spec 262: invoking Flow: Open feature tour must land in the new tour window
  * with README.md active in the Flow editor, and reopening that folder without
  * the pending-open marker must not force README open again.
  */
@@ -56,7 +56,7 @@ async function invokeFeatureTour(session: VSCodeSession): Promise<Page> {
   return tourWindow;
 }
 
-test.describe("Feature tour opens README (spec 261)", () => {
+test.describe("Feature tour opens README (spec 262)", () => {
   test("command opens README active in the tour window; manual reopen does not", async () => {
     const captureDir = process.env.FLOW_CAPTURE_ACCEPTANCE;
     const sourceDir = fs.mkdtempSync(
