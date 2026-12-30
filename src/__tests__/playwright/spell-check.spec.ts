@@ -17,6 +17,7 @@
  */
 
 import { test, expect, Page } from "@playwright/test";
+import { settle } from "./playwrightWait";
 
 const SPELL_CHECK_PAGE = "/spell-check.html";
 
@@ -54,6 +55,26 @@ async function expectNoSpellErrors(page: Page): Promise<void> {
   await expect(page.locator(".spell-error")).toHaveCount(0, { timeout: 2_000 });
 }
 
+async function spellCheckRequests(page: Page): Promise<number> {
+  return page.evaluate(
+    () =>
+      (window as any).editorAPI
+        .getCapturedMessages()
+        .filter((m: { type: string }) => m.type === "spellCheck.request")
+        .length,
+  );
+}
+
+async function waitForSpellCheckRequest(
+  page: Page,
+  atLeast = 1,
+): Promise<void> {
+  await expect
+    .poll(() => spellCheckRequests(page))
+    .toBeGreaterThanOrEqual(atLeast);
+  await settle(page);
+}
+
 // ---------------------------------------------------------------------------
 // Test suite
 // ---------------------------------------------------------------------------
@@ -84,8 +105,8 @@ test.describe("Spell Check — decoration and ignore/add flows", () => {
   }) => {
     await setMarkdown(page, "This is correct text.");
 
-    // Give the debounced spell check time to fire and respond
-    await page.waitForTimeout(1_200);
+    // Wait for the debounced spell check to fire and respond.
+    await waitForSpellCheckRequest(page);
     await expectNoSpellErrors(page);
   });
 
@@ -142,10 +163,11 @@ test.describe("Spell Check — decoration and ignore/add flows", () => {
     ).toHaveCount(0, { timeout: 2_000 });
 
     // Trigger another explicit re-check
+    const requestsBefore = await spellCheckRequests(page);
     await page.evaluate(() =>
       (window as any).editorAPI.ignoreWord("__noop_trigger__"),
     );
-    await page.waitForTimeout(200);
+    await waitForSpellCheckRequest(page, requestsBefore + 1);
 
     // Still gone
     await expect(

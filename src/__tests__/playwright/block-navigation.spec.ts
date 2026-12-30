@@ -55,7 +55,7 @@ async function settle(page: Page): Promise<void> {
   await page.evaluate(
     () =>
       new Promise<void>((resolve) =>
-        requestAnimationFrame(() => setTimeout(resolve, 30)),
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
       ),
   );
 }

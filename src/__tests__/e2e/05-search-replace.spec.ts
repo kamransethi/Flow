@@ -12,11 +12,11 @@ test.describe("Search and Replace", () => {
 
       await editor.click();
       // Trigger search via ProseMirror view's dispatchEvent (real event simulation)
-      const opened = await frame.evaluate(() => {
+      await frame.evaluate(() => {
         const pmEl = document.querySelector(
           ".tiptap.ProseMirror",
         ) as HTMLElement | null;
-        if (!pmEl) return false;
+        if (!pmEl) return;
         // Try sending a real keyboard event through the prosemirror view
         const evt = new KeyboardEvent("keydown", {
           key: "f",
@@ -30,16 +30,15 @@ test.describe("Search and Replace", () => {
           composed: true,
         });
         pmEl.dispatchEvent(evt);
-        // Wait briefly then check if the find bar appeared
-        return new Promise<boolean>((resolve) => {
-          setTimeout(() => {
-            resolve(!!document.querySelector(".ui-find-bar"));
-          }, 400);
-        });
       });
 
+      const findBar = frame.locator(".ui-find-bar");
+      const opened = await findBar
+        .waitFor({ state: "visible", timeout: 5000 })
+        .then(() => true)
+        .catch(() => false);
+
       if (opened) {
-        const findBar = frame.locator(".ui-find-bar");
         await expect(findBar).toBeVisible({ timeout: 5000 });
         const searchInput = frame
           .locator('.ui-find-bar input[data-role="search"]')

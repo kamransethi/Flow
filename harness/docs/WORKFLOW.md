@@ -176,7 +176,7 @@ Fix every violation before committing. Sibling checks, all run in parallel by
 `lint:phosphor-icons`, `lint:export-palette`, `lint:lm-tools`, `lint:arch`,
 `lint:cycles`, `lint:message-contracts`, `lint:command-registration`,
 `lint:docs`, `lint:specs`, `lint:acceptance`, `lint:evals`, `lint:untracked-imports`,
-`lint:encoding`, `lint:ratchet-increase`, `lint:dead-code`. Shrink-only
+`lint:encoding`, `lint:test-waits`, `lint:ratchet-increase`, `lint:dead-code`. Shrink-only
 baselines: `harness/checks/baselines/architecture-baseline.json`,
 `harness/checks/baselines/design-tokens-baseline.json`.
 

@@ -11,6 +11,7 @@
  */
 
 import { test, expect, Page, ConsoleMessage } from "@playwright/test";
+import { settle } from "./playwrightWait";
 
 const EDITOR_PAGE = "/";
 
@@ -42,7 +43,7 @@ async function setMarkdown(page: Page, md: string): Promise<void> {
   await page.evaluate((content: string) => {
     (window as any).editorAPI.setMarkdown(content);
   }, md);
-  await page.waitForTimeout(150);
+  await settle(page);
 }
 
 async function getMarkdown(page: Page): Promise<string> {

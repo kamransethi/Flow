@@ -4,6 +4,7 @@
  * accessibility/narrow layout and 10k performance.
  */
 import { test, expect, Page } from "@playwright/test";
+import { settle } from "./playwrightWait";
 import type {
   SheetColumn,
   SheetRow,
@@ -304,7 +305,7 @@ async function clickCell(
     },
     { row, column },
   );
-  await page.waitForTimeout(120);
+  await settle(page);
   const rect = await page.evaluate(() => {
     const el = document.querySelector(
       ".ic-worksheet-cell-outline",
@@ -317,7 +318,7 @@ async function clickCell(
     rect.x + Math.min(rect.width / 2, 18),
     rect.y + rect.height / 2,
   );
-  await page.waitForTimeout(180);
+  await settle(page);
 }
 
 test.describe("Flow Sheets — generation and presets", () => {

@@ -4,6 +4,7 @@
  * (visual-editor.html mounts the production extensions and webview.css).
  */
 import { test, expect, type Page } from "@playwright/test";
+import { settle } from "./playwrightWait";
 
 type EditorWindow = Window & {
   editorAPI?: { isReady?: () => boolean; setMarkdown: (m: string) => void };
@@ -44,7 +45,7 @@ async function seed(page: Page): Promise<void> {
   await page.evaluate((md) => {
     (window as EditorWindow).editorAPI?.setMarkdown(md);
   }, MARKDOWN);
-  await page.waitForTimeout(300);
+  await settle(page);
 }
 
 /** Computed margin-top in px of the nth child (0-based) of a container. */
@@ -163,7 +164,7 @@ test.describe("content rhythm inside containers (spec 144, AC 1)", () => {
 test.describe("viewport-scaled side padding (spec 144, AC 7)", () => {
   async function sidePadding(page: Page, width: number): Promise<number> {
     await page.setViewportSize({ width, height: 800 });
-    await page.waitForTimeout(100);
+    await settle(page);
     return page.evaluate(() =>
       parseFloat(
         getComputedStyle(document.querySelector("#editor .markdown-editor")!)

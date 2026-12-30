@@ -21,6 +21,7 @@
  */
 
 import { test, expect, Page } from "@playwright/test";
+import { settle } from "./playwrightWait";
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -38,8 +39,7 @@ async function setMarkdown(page: Page, md: string): Promise<void> {
   await page.evaluate((content: string) => {
     (window as any).editorAPI.setMarkdown(content);
   }, md);
-  // Allow TipTap to finish rendering
-  await page.waitForTimeout(100);
+  await settle(page);
 }
 
 async function getMarkdown(page: Page): Promise<string> {
@@ -223,9 +223,8 @@ test.describe("Wikilink Visual & Integration Suite", () => {
     const link = page.locator('[data-wikilink-id="active-note"]');
     await expect(link).toBeVisible();
 
-    // Hover and wait for the 350ms timer + mock response
+    // Hover; the tooltip assertion waits for the 350ms timer + mock response.
     await link.dispatchEvent("mouseenter");
-    await page.waitForTimeout(600);
 
     const tooltip = page.locator("#wikilink-preview-tooltip");
     await expect(tooltip).toBeVisible({ timeout: 2_000 });
@@ -269,7 +268,6 @@ test.describe("Wikilink Visual & Integration Suite", () => {
     await expect(link).toBeVisible();
 
     await link.dispatchEvent("mouseenter");
-    await page.waitForTimeout(600);
 
     const tooltip = page.locator("#wikilink-preview-tooltip");
     await expect(tooltip).toBeVisible({ timeout: 2_000 });
@@ -306,7 +304,6 @@ test.describe("Wikilink Visual & Integration Suite", () => {
     await expect(link).toHaveText("shared-notebook");
 
     await link.dispatchEvent("mouseenter");
-    await page.waitForTimeout(600);
 
     const tooltip = page.locator("#wikilink-preview-tooltip");
     await expect(tooltip).toBeVisible({ timeout: 2_000 });
@@ -417,7 +414,7 @@ test.describe("Wikilink Visual & Integration Suite", () => {
 
     // Clicking Open dispatches openWikilink
     await navBtn.click();
-    await page.waitForTimeout(100);
+    await expect.poll(() => getLastMessage(page)).not.toBeNull();
 
     const msg = (await getLastMessage(page)) as {
       type: string;
@@ -441,7 +438,6 @@ test.describe("Wikilink Visual & Integration Suite", () => {
 
     await clearMessages(page);
     await link.click();
-    await page.waitForTimeout(100);
 
     // Popover should appear for broken links too
     const popover = page.locator("#link-popover");
@@ -506,7 +502,7 @@ test.describe("Wikilink Visual & Integration Suite", () => {
     const dropdown = page.locator(".slash-command-menu");
     await expect(dropdown).toBeVisible({ timeout: 3_000 });
     await editor.press("Enter");
-    await page.waitForTimeout(120);
+    await expect.poll(() => getMarkdown(page)).toContain("[[active-note]]");
 
     const output = await getMarkdown(page);
     expect(output).toContain("[[active-note]]");
@@ -524,7 +520,6 @@ test.describe("Wikilink Visual & Integration Suite", () => {
     await page.evaluate(() => {
       (window as any).editorAPI.setNoteIndex([], {});
     });
-    await page.waitForTimeout(50);
 
     await setMarkdown(page, "This has [[active-note]] in loading state.");
 
@@ -538,7 +533,6 @@ test.describe("Wikilink Visual & Integration Suite", () => {
         "active-note": "Active Note",
       });
     });
-    await page.waitForTimeout(100);
 
     await expect(link).toHaveClass(/wikilink-valid/);
     await expect(link).not.toHaveClass(/wikilink-loading/);

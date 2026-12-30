@@ -18,6 +18,7 @@
  */
 
 import { test, expect, Page } from "@playwright/test";
+import { settle } from "./playwrightWait";
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -35,7 +36,7 @@ async function setMarkdown(page: Page, md: string): Promise<void> {
   await page.evaluate((content: string) => {
     (window as any).editorAPI.setMarkdown(content);
   }, md);
-  await page.waitForTimeout(100);
+  await settle(page);
 }
 
 async function getMarkdown(page: Page): Promise<string> {
@@ -53,7 +54,6 @@ async function setNoteIndex(
     },
     { ids, titles },
   );
-  await page.waitForTimeout(50);
 }
 
 // ---------------------------------------------------------------------------
@@ -360,10 +360,9 @@ test.describe("Wikilink Stress Test Suite", () => {
     ].join("\n");
 
     await setMarkdown(page, md);
-    // Allow rendering
-    await page.waitForTimeout(200);
 
     const allLinks = page.locator("[data-wikilink]");
+    await expect.poll(() => allLinks.count()).toBeGreaterThan(5);
     const count = await allLinks.count();
     expect(count).toBeGreaterThan(5);
 
@@ -406,10 +405,10 @@ test.describe("Wikilink Stress Test Suite", () => {
     ].join("\n\n");
 
     await setMarkdown(page, md);
-    await page.waitForTimeout(200);
 
     // Each paragraph should have exactly one wikilink node
     const allLinks = page.locator("[data-wikilink]");
+    await expect(allLinks).toHaveCount(7);
     expect(await allLinks.count()).toBe(7);
 
     // Alias text
@@ -447,7 +446,6 @@ test.describe("Wikilink Stress Test Suite", () => {
     ].join("\n");
 
     await setMarkdown(page, md);
-    await page.waitForTimeout(150);
 
     // Both table-cell wikilinks should render as nodes
     const links = page.locator("[data-wikilink]");
@@ -480,7 +478,6 @@ test.describe("Wikilink Stress Test Suite", () => {
     ].join("\n");
 
     await setMarkdown(page, md);
-    await page.waitForTimeout(150);
 
     const brokenLink = page.locator(
       '[data-wikilink-id="workflow/duplicate-detection"]',
@@ -510,7 +507,6 @@ test.describe("Wikilink Stress Test Suite", () => {
     ].join("\n");
 
     await setMarkdown(page, md);
-    await page.waitForTimeout(150);
 
     const priorityLink = page.locator(
       '[data-wikilink-id="note-policy/priority-matrix#high-priority"]',
@@ -538,7 +534,6 @@ test.describe("Wikilink Stress Test Suite", () => {
     ].join("\n");
 
     await setMarkdown(page, md);
-    await page.waitForTimeout(150);
 
     const links = page.locator("[data-wikilink]");
     await expect(links).toHaveCount(3);

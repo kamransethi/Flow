@@ -301,7 +301,9 @@ test.describe("@smoke Constellation Bloom", () => {
 
     const before = await snapshot(page);
     await page.locator("#graphReplayEntrance").click();
-    await page.waitForTimeout(120);
+    await expect
+      .poll(async () => (await snapshot(page)).entranceActive)
+      .toBe(false);
     const after = await snapshot(page);
     expect(after.entranceActive).toBe(false);
     expect(after.zoom).toBeCloseTo(before.zoom, 0);
@@ -321,13 +323,13 @@ test.describe("@smoke Constellation Bloom", () => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await openFixture(page, BLOOM_FIXTURE, BLOOM_COUNTS);
     await waitForEngine(page);
-    await page.waitForTimeout(80);
+    await waitForSettled(page);
     const initial = await snapshot(page);
     expect(initial.entranceActive).toBe(false);
     expect(initial.zoom).toBeLessThan(200);
 
     await page.locator("#graphReplayEntrance").click();
-    await page.waitForTimeout(80);
+    await waitForSettled(page);
     const replayed = await snapshot(page);
     expect(replayed.entranceActive).toBe(false);
     expect(replayed.zoom).toBeCloseTo(initial.zoom, 0);
@@ -481,7 +483,12 @@ test.describe("@smoke Constellation Bloom", () => {
     await page.mouse.move(startAbs.x, startAbs.y);
     await page.mouse.down();
     await page.mouse.move(startAbs.x + dx, startAbs.y + dy, { steps: 8 });
-    await page.waitForTimeout(220);
+    await expect
+      .poll(async () => {
+        const p = await nodePosition(page, draggedId);
+        return Math.hypot(p.x - start.x - dx, p.y - start.y - dy);
+      })
+      .toBeLessThan(12);
     const during = await nodePosition(page, draggedId);
     expect(
       Math.hypot(during.x - start.x - dx, during.y - start.y - dy),

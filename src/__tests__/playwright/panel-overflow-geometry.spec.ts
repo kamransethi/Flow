@@ -5,6 +5,7 @@
  * page input usable, and every folded action reachable in ≤2 clicks.
  */
 import { test, expect, type Page } from "@playwright/test";
+import { settle } from "./playwrightWait";
 import * as fs from "fs";
 import * as path from "path";
 import { buildTestPdf } from "../helpers/buildTestPdf";
@@ -28,7 +29,7 @@ interface GeometryResult {
 }
 
 async function waitForPlan(page: Page): Promise<void> {
-  await page.waitForTimeout(180);
+  await settle(page);
 }
 
 async function measureHeader(
@@ -568,7 +569,7 @@ test.describe("Panel overflow geometry matrix @geometry", () => {
         "*",
       );
     }, message.requestId);
-    await page.waitForTimeout(100);
+    await settle(page);
     let height: number | undefined;
     for (const width of WIDTHS) {
       height = await assertSurfaceGeometry(page, width, {}, height);
@@ -604,7 +605,7 @@ test.describe("Panel overflow geometry matrix @geometry", () => {
       await page.waitForSelector(modeler.ready, {
         timeout: modeler.timeout,
       });
-      await page.waitForTimeout(200);
+      await settle(page);
       let height: number | undefined;
       for (const width of WIDTHS) {
         height = await assertSurfaceGeometry(
@@ -636,7 +637,8 @@ test.describe("Panel overflow geometry matrix @geometry", () => {
       };
     });
     await page.waitForSelector(".drawing-panel-root", { timeout: 15_000 });
-    await page.waitForTimeout(300);
+    await page.waitForSelector(".excalidraw", { timeout: 15_000 });
+    await settle(page);
     let height: number | undefined;
     for (const width of WIDTHS) {
       height = await assertSurfaceGeometry(
@@ -651,7 +653,7 @@ test.describe("Panel overflow geometry matrix @geometry", () => {
   test("OFK file editor header across widths", async ({ page }) => {
     await openPage(page, "/ofk-file-editor.html");
     await page.waitForSelector(".cli-diagram-preview-pane");
-    await page.waitForTimeout(100);
+    await settle(page);
     let height: number | undefined;
     for (const width of WIDTHS) {
       height = await assertSurfaceGeometry(page, width, {}, height);
@@ -674,7 +676,7 @@ test.describe("Panel overflow geometry matrix @geometry", () => {
     });
     await page.waitForSelector(".ui-panel-shell-header", { timeout: 20_000 });
     await page.waitForSelector("#ironcalc-root", { timeout: 20_000 });
-    await page.waitForTimeout(150);
+    await settle(page);
     let height: number | undefined;
     for (const width of WIDTHS) {
       height = await assertSurfaceGeometry(

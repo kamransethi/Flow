@@ -110,7 +110,7 @@ test.describe("Excalidraw Panel — Toolbar", () => {
   }) => {
     await resetHarness(page);
     await page.click("[data-slot='actions'] .ui-button-primary");
-    await page.waitForTimeout(500);
+    await expect.poll(() => getLastSave(page)).not.toBeNull();
 
     const save = await getLastSave(page);
     expect(save).not.toBeNull();
@@ -138,7 +138,7 @@ test.describe("Excalidraw Panel — Snapshot round-trip", () => {
   }) => {
     await gotoDrawingWith(page, "");
     await page.click("[data-slot='actions'] .ui-button-primary");
-    await page.waitForTimeout(500);
+    await expect.poll(() => getLastSave(page)).not.toBeNull();
 
     const save = await getLastSave(page);
     expect(save).not.toBeNull();
@@ -188,7 +188,7 @@ test.describe("Excalidraw Panel — Snapshot round-trip", () => {
       requestId: "roundtrip-test",
     });
     await page.click("[data-slot='actions'] .ui-button-primary");
-    await page.waitForTimeout(500);
+    await expect.poll(() => getLastSave(page)).not.toBeNull();
 
     const save = await getLastSave(page);
     expect(save).not.toBeNull();
@@ -206,7 +206,7 @@ test.describe("Excalidraw Panel — Snapshot round-trip", () => {
   test("custom requestId is preserved through save", async ({ page }) => {
     await gotoDrawingWith(page, "", { requestId: "custom-req-42" });
     await page.click("[data-slot='actions'] .ui-button-primary");
-    await page.waitForTimeout(500);
+    await expect.poll(() => getLastSave(page)).not.toBeNull();
 
     const save = await getLastSave(page);
     expect(save!.requestId).toBe("custom-req-42");

@@ -1,5 +1,6 @@
 import {
   _electron as electron,
+  expect,
   type ElectronApplication,
   type Page,
   type Frame,
@@ -271,13 +272,16 @@ function childEnv(extra?: Record<string, string>): Record<string, string> {
 
 /** Dismiss onboarding, hide toasts and wait for the editor webview. */
 async function settleWindow(window: Page): Promise<void> {
-  await window.waitForTimeout(5000);
-
-  for (let i = 0; i < 8; i++) {
-    const dismissed = await dismissOnboardingModal(window);
-    if (!dismissed) break;
-    await window.waitForTimeout(800);
-  }
+  await window
+    .locator(".monaco-workbench")
+    .waitFor({ state: "visible", timeout: 30_000 })
+    .catch(() => {});
+  await window
+    .locator("iframe.webview.ready")
+    .first()
+    .waitFor({ state: "attached", timeout: 30_000 })
+    .catch(() => {});
+  await dismissOnboarding(window);
 
   // Workbench notification toasts ("All installed extensions are temporarily
   // disabled" from --disable-extensions, sign-in prompts…) sit bottom-right
@@ -289,11 +293,24 @@ async function settleWindow(window: Page): Promise<void> {
     })
     .catch(() => {});
 
-  await window
-    .locator("iframe.webview.ready")
-    .waitFor({ state: "attached", timeout: 20_000 })
-    .catch(() => {});
-  await window.waitForTimeout(2000);
+  const editor = await waitForEditor(window, 30_000);
+  await editor
+    .locator('.flow-status-host-item[data-status-id="flow.status.graph"]')
+    .waitFor({ state: "attached", timeout: 20_000 });
+  await editor.evaluate(
+    () =>
+      new Promise<void>((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+      ),
+  );
+  await dismissOnboarding(window);
+}
+
+async function dismissOnboarding(window: Page): Promise<void> {
+  for (let i = 0; i < 8; i++) {
+    const dismissed = await dismissOnboardingModal(window);
+    if (!dismissed) break;
+  }
 }
 
 export function getEditorFrame(window: Page) {
@@ -315,18 +332,50 @@ export async function getEditorPage(window: Page): Promise<Frame | null> {
   return null;
 }
 
+/** Poll frames until `probe` matches; condition wait with Playwright polling. */
+export async function pollFrame(
+  window: Page,
+  probe: (frame: Frame) => Promise<boolean>,
+  options: { timeout?: number; message?: string } = {},
+): Promise<Frame> {
+  let found: Frame | undefined;
+  await expect
+    .poll(
+      async () => {
+        for (const frame of window.frames()) {
+          try {
+            if (await probe(frame)) {
+              found = frame;
+              return true;
+            }
+          } catch {
+            // Frame is navigating or was disposed; try the next one.
+          }
+        }
+        return false;
+      },
+      { timeout: options.timeout ?? 30_000, message: options.message },
+    )
+    .toBe(true);
+  if (!found) throw new Error(options.message ?? "Matching frame not found");
+  return found;
+}
+
 export async function waitForEditor(
   window: Page,
   timeoutMs = 30000,
 ): Promise<Frame> {
-  const deadline = Date.now() + timeoutMs;
-  while (Date.now() < deadline) {
-    const frame = await getEditorPage(window);
-    if (frame) return frame;
-    await window.waitForTimeout(500);
-  }
-  throw new Error(
-    "Editor frame with ProseMirror not found within " + timeoutMs + "ms",
+  return pollFrame(
+    window,
+    async (frame) => {
+      if (!frame.url().includes("vscode-webview")) return false;
+      return frame.evaluate(() => !!document.querySelector(".ProseMirror"));
+    },
+    {
+      timeout: timeoutMs,
+      message:
+        "Editor frame with ProseMirror not found within " + timeoutMs + "ms",
+    },
   );
 }
 
@@ -340,14 +389,16 @@ async function dismissOnboardingModal(window: Page): Promise<boolean> {
   ];
   for (const text of candidates) {
     const btn = window.getByRole("button", { name: text, exact: true });
-    if (await btn.isVisible({ timeout: 1500 }).catch(() => false)) {
+    if (await btn.isVisible().catch(() => false)) {
       await btn.click();
+      await btn.waitFor({ state: "hidden", timeout: 5000 }).catch(() => {});
       return true;
     }
   }
   const closeBtn = window.locator("button.codicon-close").first();
-  if (await closeBtn.isVisible({ timeout: 800 }).catch(() => false)) {
+  if (await closeBtn.isVisible().catch(() => false)) {
     await closeBtn.click();
+    await closeBtn.waitFor({ state: "hidden", timeout: 5000 }).catch(() => {});
     return true;
   }
   return false;

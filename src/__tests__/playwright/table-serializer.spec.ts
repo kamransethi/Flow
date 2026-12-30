@@ -11,6 +11,7 @@
 
 import { test, expect, type Page } from "@playwright/test";
 import * as path from "path";
+import { settle } from "./playwrightWait";
 
 const HARNESS = `file://${path.resolve(__dirname, "harness/serialization.html")}`;
 
@@ -21,7 +22,7 @@ async function loadHarness(page: Page) {
 
 async function roundTrip(page: Page, md: string): Promise<string> {
   await page.evaluate((m) => (window as any).editorAPI.setMarkdown(m), md);
-  await page.waitForTimeout(80);
+  await settle(page);
   return page.evaluate(() => (window as any).editorAPI.getMarkdown());
 }
 

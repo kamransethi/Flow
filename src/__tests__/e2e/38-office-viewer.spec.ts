@@ -1,49 +1,30 @@
 import { test, expect, type Frame, type Page } from "@playwright/test";
-import { launchVSCode } from "./helpers/launch";
+import { launchVSCode, pollFrame } from "./helpers/launch";
 
 /** The Office viewer's webview frame, once a document canvas has mounted. */
 async function findOfficeFrame(
   window: Page,
   timeoutMs = 20_000,
 ): Promise<Frame> {
-  const deadline = Date.now() + timeoutMs;
-  while (Date.now() < deadline) {
-    for (const frame of window.frames()) {
-      if (!frame.url().includes("vscode-webview")) continue;
-      try {
-        const mounted = await frame.evaluate(
-          () => !!document.querySelector(".office-viewer-host canvas"),
-        );
-        if (mounted) return frame;
-      } catch {
-        // Frame is navigating or not ours; keep looking.
-      }
-    }
-    await window.waitForTimeout(500);
-  }
-  throw new Error(`Office viewer did not render within ${timeoutMs}ms`);
+  return pollFrame(
+    window,
+    (frame) =>
+      frame.evaluate(
+        () => !!document.querySelector(".office-viewer-host canvas"),
+      ),
+    { timeout: timeoutMs, message: "Office viewer did not render" },
+  );
 }
 
 async function findSpreadsheetFrame(
   window: Page,
   timeoutMs = 20_000,
 ): Promise<Frame> {
-  const deadline = Date.now() + timeoutMs;
-  while (Date.now() < deadline) {
-    for (const frame of window.frames()) {
-      if (!frame.url().includes("vscode-webview")) continue;
-      try {
-        const mounted = await frame.evaluate(
-          () => !!document.querySelector("#ironcalc-root"),
-        );
-        if (mounted) return frame;
-      } catch {
-        // Frame is navigating or not ours; keep looking.
-      }
-    }
-    await window.waitForTimeout(500);
-  }
-  throw new Error(`Spreadsheet editor did not render within ${timeoutMs}ms`);
+  return pollFrame(
+    window,
+    (frame) => frame.evaluate(() => !!document.querySelector("#ironcalc-root")),
+    { timeout: timeoutMs, message: "Spreadsheet editor did not render" },
+  );
 }
 
 function webviewProblems(messages: string[]): string[] {

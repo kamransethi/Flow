@@ -416,7 +416,12 @@ test.describe("@smoke graph layout regression (spec 221)", () => {
     await page.mouse.move(startAbs.x, startAbs.y);
     await page.mouse.down();
     await page.mouse.move(startAbs.x + dx, startAbs.y + dy, { steps: 8 });
-    await page.waitForTimeout(220);
+    await expect
+      .poll(async () => {
+        const p = await nodePosition(page, HANDBOOK);
+        return Math.hypot(p.x - neighborHome.x, p.y - neighborHome.y);
+      })
+      .toBeGreaterThan(0.4);
     const neighborDuring = await nodePosition(page, HANDBOOK);
     expect(
       Math.hypot(

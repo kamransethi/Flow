@@ -1,5 +1,5 @@
 import { test, expect, type Frame, type Page } from "@playwright/test";
-import { launchVSCode, waitForEditor, MOD } from "./helpers/launch";
+import { launchVSCode, pollFrame, waitForEditor, MOD } from "./helpers/launch";
 import * as fs from "fs";
 import * as os from "os";
 import * as path from "path";
@@ -62,30 +62,33 @@ async function findFrameContaining(
   needle: string,
   timeoutMs = 15_000,
 ): Promise<Frame> {
-  const deadline = Date.now() + timeoutMs;
-  while (Date.now() < deadline) {
-    for (const frame of await editorFrames(window)) {
-      try {
-        const text = await frame.evaluate(
-          () => document.querySelector(".ProseMirror")?.textContent ?? "",
-        );
-        if (text.includes(needle)) return frame;
-      } catch {
-        // Frame closed/navigating.
-      }
-    }
-    await window.waitForTimeout(250);
-  }
-  throw new Error(
-    `No editor frame containing "${needle}" within ${timeoutMs}ms`,
+  return pollFrame(
+    window,
+    async (frame) => {
+      if (!frame.url().includes("vscode-webview")) return false;
+      const text = await frame.evaluate(
+        () => document.querySelector(".ProseMirror")?.textContent ?? "",
+      );
+      return text.includes(needle);
+    },
+    {
+      timeout: timeoutMs,
+      message: `No editor frame containing "${needle}" within ${timeoutMs}ms`,
+    },
   );
 }
 
 async function quickOpen(window: Page, name: string): Promise<void> {
   await window.keyboard.press(`${MOD}+P`);
-  await window.waitForTimeout(500);
+  await expect(window.locator(".quick-input-widget input").first()).toBeVisible(
+    { timeout: 5_000 },
+  );
   await window.keyboard.type(name, { delay: 15 });
-  await window.waitForTimeout(400);
+  await expect(
+    window
+      .locator(".quick-input-list .monaco-list-row", { hasText: name })
+      .first(),
+  ).toBeVisible({ timeout: 10_000 });
   await window.keyboard.press("Enter");
 }
 
@@ -107,22 +110,14 @@ async function findAnyFrameWith(
   selector: string,
   timeoutMs = 20_000,
 ): Promise<Frame> {
-  const deadline = Date.now() + timeoutMs;
-  while (Date.now() < deadline) {
-    for (const frame of window.frames()) {
-      try {
-        if (
-          await frame.evaluate((sel) => !!document.querySelector(sel), selector)
-        ) {
-          return frame;
-        }
-      } catch {
-        // Frame closed/navigating.
-      }
-    }
-    await window.waitForTimeout(250);
-  }
-  throw new Error(`No frame with "${selector}" within ${timeoutMs}ms`);
+  return pollFrame(
+    window,
+    (frame) => frame.evaluate((sel) => !!document.querySelector(sel), selector),
+    {
+      timeout: timeoutMs,
+      message: `No frame with "${selector}" within ${timeoutMs}ms`,
+    },
+  );
 }
 
 test.describe("Spec 235 P0: Mermaid lazy + retain-off state", () => {
@@ -169,9 +164,17 @@ test.describe("Spec 235 P0: Mermaid lazy + retain-off state", () => {
         "# Plain note\n\n```mermaid\nflowchart LR\n  P[Plain] --> L[Lazy]\n```\n",
       );
       await session.window.keyboard.press("Control+Shift+P");
-      await session.window.waitForTimeout(400);
+      await expect(
+        session.window.locator(".quick-input-widget input").first(),
+      ).toBeVisible({ timeout: 5_000 });
       await session.window.keyboard.type("File: Revert File", { delay: 20 });
-      await session.window.waitForTimeout(400);
+      await expect(
+        session.window
+          .locator(".quick-input-list .monaco-list-row", {
+            hasText: "File: Revert File",
+          })
+          .first(),
+      ).toBeVisible({ timeout: 5_000 });
       await session.window.keyboard.press("Enter");
       await expect(
         plain.locator(".mermaid-render-block svg").first(),
@@ -187,7 +190,9 @@ test.describe("Spec 235 P0: Mermaid lazy + retain-off state", () => {
       const done = plain.locator('button:has-text("Done")').first();
       if (await done.isVisible().catch(() => false)) {
         await done.click();
-        await session.window.waitForTimeout(500);
+        await expect(done)
+          .toBeHidden({ timeout: 5_000 })
+          .catch(() => {});
       }
       await quickOpen(session.window, "mermaid-note.md");
       const mermaidFrame = await findFrameContaining(
@@ -307,14 +312,12 @@ test.describe("Spec 235 P0: Mermaid lazy + retain-off state", () => {
       await firstPara.click();
       await session.window.keyboard.press("End");
       await session.window.keyboard.type(" ALPHA");
-      await session.window.waitForTimeout(800);
       const secondPara = frame.locator(".ProseMirror p", {
         hasText: "SECOND_EDIT_TARGET",
       });
       await secondPara.click();
       await session.window.keyboard.press("End");
       await session.window.keyboard.type(" BETA");
-      await session.window.waitForTimeout(800);
 
       // Select the whole marker paragraph with a real keyboard selection.
       const markerPara = frame.locator(".ProseMirror p", { hasText: MARKER });
@@ -325,7 +328,18 @@ test.describe("Spec 235 P0: Mermaid lazy + retain-off state", () => {
       await session.window.keyboard.press(
         MOD === "Meta" ? "Shift+Meta+ArrowRight" : "Shift+End",
       );
-      await session.window.waitForTimeout(300);
+      await expect
+        .poll(() =>
+          frame.evaluate(() => window.getSelection()?.toString() ?? ""),
+        )
+        .toBe(MARKER);
+      // Let the browser finish the selection scrolling pass before scrolling.
+      await frame.evaluate(
+        () =>
+          new Promise<void>((resolve) =>
+            requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+          ),
+      );
       const before = await frame.evaluate(() => ({
         selection: window.getSelection()?.toString() ?? "",
         text: document.querySelector(".ProseMirror")?.textContent ?? "",
@@ -336,18 +350,17 @@ test.describe("Spec 235 P0: Mermaid lazy + retain-off state", () => {
       expect(fs.readFileSync(longPath, "utf8")).toBe(original);
 
       await frame.evaluate(() => window.scrollTo(0, 1400));
-      await session.window.waitForTimeout(600);
-      expect(await frame.evaluate(() => window.scrollY)).toBeGreaterThan(1000);
+      await expect
+        .poll(() => frame.evaluate(() => Math.abs(window.scrollY - 1400)))
+        .toBeLessThanOrEqual(5);
       // Hide: retain is off, so the Markdown webview is destroyed.
       await quickOpen(session.window, "other.md");
       await findFrameContaining(session.window, "Another note to hide");
-      const deadline = Date.now() + 10_000;
-      while (
-        Date.now() < deadline &&
-        (await editorFrames(session.window)).length > 1
-      ) {
-        await session.window.waitForTimeout(250);
-      }
+      await expect
+        .poll(async () => (await editorFrames(session.window)).length, {
+          timeout: 10_000,
+        })
+        .toBe(1);
       expect((await editorFrames(session.window)).length).toBe(1);
 
       // Show again: state, selection, scroll and history restore.
@@ -356,7 +369,24 @@ test.describe("Spec 235 P0: Mermaid lazy + retain-off state", () => {
       await expect(reopened.locator(".ProseMirror")).toBeVisible({
         timeout: 20_000,
       });
-      await session.window.waitForTimeout(1200);
+      const restoredText = () =>
+        reopened.evaluate(
+          () => document.querySelector(".ProseMirror")?.textContent ?? "",
+        );
+      const restoredScrollDelta = () =>
+        reopened.evaluate(() => Math.abs(window.scrollY - 1400));
+      await expect
+        .poll(
+          () =>
+            reopened.evaluate(() => window.getSelection()?.toString() ?? ""),
+          { timeout: 10_000 },
+        )
+        .toBe(MARKER);
+      await expect.poll(restoredText, { timeout: 10_000 }).toContain("ALPHA");
+      await expect.poll(restoredText, { timeout: 10_000 }).toContain("BETA");
+      await expect
+        .poll(restoredScrollDelta, { timeout: 10_000 })
+        .toBeLessThanOrEqual(5);
       const restored = await reopened.evaluate(() => ({
         scrollY: window.scrollY,
         selection: window.getSelection()?.toString() ?? "",
@@ -378,27 +408,24 @@ test.describe("Spec 235 P0: Mermaid lazy + retain-off state", () => {
 
       // Undo twice, then redo twice, across the restored history.
       await reopened.locator(".ProseMirror").click();
-      await session.window.waitForTimeout(150);
+      const editorText = () =>
+        reopened.evaluate(
+          () => document.querySelector(".ProseMirror")?.textContent ?? "",
+        );
       await session.window.keyboard.press(`${MOD}+Z`);
-      await session.window.waitForTimeout(400);
-      let text = await reopened.evaluate(
-        () => document.querySelector(".ProseMirror")?.textContent ?? "",
-      );
+      await expect.poll(editorText).not.toContain("BETA");
+      let text = await editorText();
       expect(text).not.toContain("BETA");
       expect(text).toContain("ALPHA");
       await session.window.keyboard.press(`${MOD}+Z`);
-      await session.window.waitForTimeout(400);
-      text = await reopened.evaluate(
-        () => document.querySelector(".ProseMirror")?.textContent ?? "",
-      );
+      await expect.poll(editorText).not.toContain("ALPHA");
+      text = await editorText();
       expect(text).not.toContain("ALPHA");
       await session.window.keyboard.press(`${MOD}+Shift+Z`);
-      await session.window.waitForTimeout(400);
+      await expect.poll(editorText).toContain("ALPHA");
       await session.window.keyboard.press(`${MOD}+Shift+Z`);
-      await session.window.waitForTimeout(400);
-      text = await reopened.evaluate(
-        () => document.querySelector(".ProseMirror")?.textContent ?? "",
-      );
+      await expect.poll(editorText).toContain("BETA");
+      text = await editorText();
       expect(text).toContain("ALPHA");
       expect(text).toContain("BETA");
 
@@ -409,7 +436,6 @@ test.describe("Spec 235 P0: Mermaid lazy + retain-off state", () => {
       await thirdPara.click();
       await session.window.keyboard.press("End");
       await session.window.keyboard.type(" RAPID");
-      await session.window.waitForTimeout(50);
       await quickOpen(session.window, "other.md");
       await findFrameContaining(session.window, "Another note to hide");
       await quickOpen(session.window, "long.md");

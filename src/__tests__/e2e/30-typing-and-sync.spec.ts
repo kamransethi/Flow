@@ -183,7 +183,6 @@ test.describe("Typing and sync", () => {
   test("External change while idle is applied to the editor", async () => {
     const { session, frame, filePath } = await open();
     try {
-      await session.window.waitForTimeout(2500);
       fs.writeFileSync(
         filePath,
         "# Typing Sync\n\nDisk idle paragraph.\n",

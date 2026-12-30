@@ -5,27 +5,15 @@
 import { test, expect, type Frame, type Page } from "@playwright/test";
 import * as fs from "fs";
 import * as path from "path";
-import { launchVSCode } from "./helpers/launch";
+import { launchVSCode, pollFrame } from "./helpers/launch";
 
 async function findDmnFrame(window: Page, timeoutMs = 25_000): Promise<Frame> {
-  const deadline = Date.now() + timeoutMs;
-  while (Date.now() < deadline) {
-    for (const frame of window.frames()) {
-      if (!frame.url().includes("vscode-webview")) continue;
-      try {
-        if (
-          await frame.evaluate(
-            () => !!document.querySelector(".dmn-panel-root"),
-          )
-        )
-          return frame;
-      } catch {
-        // Frame is navigating or not ours; keep looking.
-      }
-    }
-    await window.waitForTimeout(400);
-  }
-  throw new Error(`DMN editor did not render within ${timeoutMs}ms`);
+  return pollFrame(
+    window,
+    (frame) =>
+      frame.evaluate(() => !!document.querySelector(".dmn-panel-root")),
+    { timeout: timeoutMs, message: "DMN editor did not render" },
+  );
 }
 
 test.describe("DMN custom editor", () => {

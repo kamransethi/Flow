@@ -33,11 +33,7 @@ async function open(): Promise<{
 }
 
 /** An external tool writes the file while the editor is idle. */
-async function externalWrite(
-  session: VSCodeSession,
-  filePath: string,
-): Promise<void> {
-  await session.window.waitForTimeout(2500);
+function externalWrite(filePath: string): void {
   fs.writeFileSync(filePath, AGENT, "utf8");
 }
 
@@ -46,7 +42,7 @@ test.describe("Agent edit review", () => {
     const { session, frame, filePath } = await open();
     try {
       const original = fs.readFileSync(filePath, "utf8");
-      await externalWrite(session, filePath);
+      externalWrite(filePath);
       const bar = frame.getByTestId("agent-review-bar");
       await expect(bar).toBeVisible({ timeout: 15000 });
       await expect(bar).toContainText("Agent changed 2 blocks");
@@ -72,7 +68,7 @@ test.describe("Agent edit review", () => {
   test("Open diff opens VS Code's diff editor against the snapshot", async () => {
     const { session, frame, filePath } = await open();
     try {
-      await externalWrite(session, filePath);
+      externalWrite(filePath);
       const bar = frame.getByTestId("agent-review-bar");
       await expect(bar).toBeVisible({ timeout: 15000 });
       await bar.getByRole("button", { name: "Open diff" }).click();
