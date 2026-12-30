@@ -30,7 +30,20 @@
      The header icon is a codicon from githubAlerts.ts (createIcon).
      ============================================ */
 
+/* Outer alert = page-view sheet segment carrier (same split as the review
+   comment card): the inner card owns the tint fill, hue border and padding
+   so Page view keeps them inside the page lines. */
 .markdown-editor .github-alert {
+  padding: 0;
+  border: 0;
+  background-color: transparent;
+  border-radius: 0;
+  font-style: normal;
+  color: var(--color-fg);
+  line-height: var(--lh-body);
+}
+
+.markdown-editor .github-alert-card {
   border-left: 3px solid var(--alert-hue, var(--color-border-strong));
   background-color: var(--alert-fill, var(--color-bg-subtle));
   padding: var(--space-12) var(--space-16);

@@ -49,6 +49,8 @@ export interface PanelOverflowConfig {
   header: HTMLElement;
   trigger: HTMLButtonElement;
   triggerSlot: HTMLElement;
+  /** Show the trigger/menu only for folded actions (no duplicate visible actions). */
+  foldedOnlyMenu?: boolean;
   declarations:
     | readonly PanelOverflowDeclaration[]
     | (() => readonly PanelOverflowDeclaration[]);
@@ -476,11 +478,26 @@ export function attachPanelOverflow(
   const syncTriggerSlot = (): void => {
     // Only menu-capable declarations count: commit actions, decorative info
     // hidden from the menu (filename/counts) and auxiliary actions decide.
-    const hasFoldable = getDeclarations().some(
-      (d) => d.tier !== "commit" && !d.hideInMenu,
-    );
+    const hasFoldable =
+      !config.foldedOnlyMenu &&
+      getDeclarations().some((d) => d.tier !== "commit" && !d.hideInMenu);
     const hasAux = config.auxiliary().length > 0;
     const show = hasFoldable || hasAux;
+    triggerSlot.hidden = !show;
+    trigger.hidden = !show;
+  };
+
+  const syncFoldedTrigger = (plan: TieredPlan): void => {
+    if (!config.foldedOnlyMenu) return;
+    const anyFolded = entries.some((entry) => {
+      if (!entry.wrapper || entry.control?.hasAttribute("hidden")) return false;
+      const decl = declById.get(entry.id);
+      if (!decl || decl.hideInMenu) return false;
+      const compactHidden =
+        plan.compacted.has(entry.id) && decl.compact === "hide";
+      return plan.hidden.has(entry.id) || compactHidden;
+    });
+    const show = anyFolded || config.auxiliary().length > 0;
     triggerSlot.hidden = !show;
     trigger.hidden = !show;
   };
@@ -564,7 +581,7 @@ export function attachPanelOverflow(
     }
 
     const aux = config.auxiliary();
-    if (out.length === 0 && aux.length === 0) {
+    if (!config.foldedOnlyMenu && out.length === 0 && aux.length === 0) {
       // Nothing is folded yet but the bar has foldable actions: keep the one
       // trigger useful by listing those actions instead of opening an empty menu.
       for (const entry of entries) {
@@ -612,6 +629,7 @@ export function attachPanelOverflow(
   const applyPlan = (plan: TieredPlan): void => {
     currentPlan = plan;
     focusPreservingApply(plan);
+    syncFoldedTrigger(plan);
   };
 
   const planNow = (): void => {

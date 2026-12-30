@@ -19,7 +19,7 @@
  * core/iconSets.ts; recents + remembered views in core/iconPickerState.ts.
  */
 
-import { createSpinner } from "../core/uiDomButtons";
+import { createButton, createSpinner } from "../core/uiDomButtons";
 import { activateExclusive } from "../core/exclusiveOverlay";
 import { applyThemeScope } from "../shared/flowTheme";
 import "./iconPicker.css";
@@ -208,15 +208,16 @@ function createPicker(anchor: HTMLElement, options: IconPickerOptions): void {
   const footerSet = el("span", "icon-picker-footer-set");
   footer.append(footerId, footerSet);
   if (options.allowRemove) {
-    const remove = el(
-      "button",
-      "btn btn-ghost icon-picker-remove",
-      "Remove icon",
-    );
-    remove.type = "button";
-    remove.addEventListener("click", () => {
-      close(true);
-      options.onRemove?.();
+    const remove = createButton({
+      label: "Remove icon",
+      variant: "danger",
+      iconStart: "trash",
+      size: "sm",
+      extraClass: "icon-picker-remove",
+      onClick: () => {
+        close(true);
+        options.onRemove?.();
+      },
     });
     footer.appendChild(remove);
   }
@@ -288,10 +289,13 @@ function createPicker(anchor: HTMLElement, options: IconPickerOptions): void {
   }
 
   function retryButton(onRetry: () => void): HTMLButtonElement {
-    const btn = el("button", "btn btn-ghost icon-picker-retry", "Retry");
-    btn.type = "button";
-    btn.addEventListener("click", onRetry);
-    return btn;
+    return createButton({
+      label: "Retry",
+      variant: "secondary",
+      size: "sm",
+      extraClass: "icon-picker-retry",
+      onClick: onRetry,
+    });
   }
 
   function renderCell(icon: PickerIcon, flatIndex: number): HTMLElement {

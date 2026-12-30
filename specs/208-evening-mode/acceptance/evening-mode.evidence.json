@@ -2,12 +2,12 @@
   "version": 2,
   "checklist": "specs/208-evening-mode/acceptance/evening-mode.md",
   "spec": "specs/208-evening-mode/spec.md",
-  "verifiedAt": "2026-12-29T20:00:53.520Z",
+  "verifiedAt": "2026-12-30T13:21:49.509Z",
   "items": {
     "evening-controls — Three-mode status-bar control and Settings row": {
       "check": "npx playwright test src/__tests__/playwright/themes.spec.ts",
       "screenshot": "specs/208-evening-mode/acceptance/evening-mode/evening-statusbar.png",
-      "sha256": "2f30322ac1f46c3a32deb48c58e82fdd0606bd4cc8a624fb4ac635bcf45e571b",
+      "sha256": "4a44f720fd7c5baf57ce392eccc74ed4284eaeda51352a223ace27f4e2929a48",
       "change": "Three-mode cycle button with per-mode icon and label, and the Settings Mode select",
       "surface": "src/webview/shared/flowStatusbar.ts` `src/webview/settings/pages/editorPage.ts` `src/config/settingsRegistry.ts",
       "surfaceHashes": {

@@ -2,7 +2,7 @@
   "version": 2,
   "checklist": "specs/001-themes/acceptance/themes.md",
   "spec": "specs/001-themes/spec.md",
-  "verifiedAt": "2026-12-29T17:30:22.838Z",
+  "verifiedAt": "2026-12-30T13:29:18.309Z",
   "items": {
     "cupertino-crisp — Cupertino Crisp": {
       "check": "npx playwright test src/__tests__/playwright/themes.spec.ts",
@@ -227,7 +227,7 @@
     "theme-switcher — Status-bar theme switcher": {
       "check": "npx playwright test src/__tests__/playwright/themes.spec.ts",
       "screenshot": "specs/001-themes/acceptance/themes/theme-switcher.png",
-      "sha256": "5eee66a3e8cbbc216d68e274e6fbf368fb9fd64a80409c936c593e64fd1c9b57",
+      "sha256": "6b2a94a25f467c09f175d403532feae0b23f67c8dbd39d408d118cea63f01185",
       "change": "Share one Flow status bar across the Markdown editor, Office, PDF, spreadsheet, diagram viewer, BPMN, drawing, HTML outline, Graph and `.ofk` file editor with a Theme swatch-card picker, one sun/moon Light/Dark toggle and the host status items moved out of the native VS Code status bar",
       "surface": "src/webview/shared/flowStatusbar.ts`, `src/webview/shared/ui/flow-statusbar.css`, `src/webview/components/FlowStatusbar.tsx`, `src/webview/chrome/editorStatusbar.ts`, `src/webview/chrome/editorShell.css`, `src/editor/flowChromeBridge.ts`, `src/editor/handlers/flowChromeHandler.ts`, `src/webview/core/uiDomPanels.ts`, `src/webview/components/PanelShell.tsx`, `src/webview/office-panel/officeChrome.ts`, `src/webview/features/ofkFileEditor.ts`, `src/shared/flowStatusbar.ts`, `src/shared/flowThemePresets.ts`, `src/webview/icons/phosphorIcons.ts",
       "surfaceHashes": {
@@ -238,10 +238,10 @@
         "src/webview/chrome/editorShell.css": "63c39850fb58276009c9b5f0b88b4d97e053b89609c85558e9d7adcbdc8ea14d",
         "src/editor/flowChromeBridge.ts": "0637d0487c63099236813e500552a1feb7663a6b6e4f6996538dac541cf1619b",
         "src/editor/handlers/flowChromeHandler.ts": "ff3cdff30c4db9a222384c0cf3e18a0c2a4bf0ac13547595bceae9ae04ce0f9f",
-        "src/webview/core/uiDomPanels.ts": "acd8e6d228d5f104d39b58039de32336f169c2ff7d3dd80322c1d8e9b7c79058",
-        "src/webview/components/PanelShell.tsx": "18b7331f645d8a36bfdb14bfd823a1b0cecdddba9502d7fc06a1175790e0efc1",
+        "src/webview/core/uiDomPanels.ts": "ad2e5ffe9e0dcd904b5f4b3a42aceccb010eeb6d7f7ac2aea2dc58d90bbca473",
+        "src/webview/components/PanelShell.tsx": "c8b399b5eefb0501e84d2926e8c525d54f0963cb7800d05d400e774f532648df",
         "src/webview/office-panel/officeChrome.ts": "2bd5648297f8901cdd1f41a8e62dae923f5013cdff8fa6e0578d7a6610d3f819",
-        "src/webview/features/ofkFileEditor.ts": "d91935f57ee67c43ea3d9dfaf5d5167cefc2ee0a0a81f1981ff93168a6e18c23",
+        "src/webview/features/ofkFileEditor.ts": "9c9367126351c8e36e8a4b3a84003d6d42fba8deae24a7f2b43bfed3b6c4fda7",
         "src/shared/flowStatusbar.ts": "f1cab1d57cffba48da8121b502375e1d43b9c875d14ef72d7516b0aa960c5bf5",
         "src/shared/flowThemePresets.ts": "33ac657cac6f7cfb2075982719db07992fa215062e2b3dae1c88e870092d1b8e",
         "src/webview/icons/phosphorIcons.ts": "6f99e15bb44f3c77778ce41f38893ae18f6bcd8c8e34d8b45fa9b04a3ba51d7d"

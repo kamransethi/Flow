@@ -1,4 +1,9 @@
-import { useId, type ButtonHTMLAttributes, type ReactNode } from "react";
+import {
+  useId,
+  type ButtonHTMLAttributes,
+  type ReactNode,
+  type Ref,
+} from "react";
 import {
   buttonModel,
   iconSizeForControl,
@@ -12,7 +17,7 @@ export interface ButtonProps extends Omit<
   ButtonHTMLAttributes<HTMLButtonElement>,
   "type" | "className"
 > {
-  /** Default "secondary". "danger" is red text on a transparent background. */
+  /** Default "secondary". "danger" is the shared red-tinted destructive style. */
   variant?: ButtonVariant;
   size?: ControlSize;
   /**
@@ -31,6 +36,7 @@ export interface ButtonProps extends Omit<
   type?: "button" | "submit" | "reset";
   className?: string;
   children?: ReactNode;
+  ref?: Ref<HTMLButtonElement>;
 }
 
 export function Button({
@@ -45,6 +51,7 @@ export function Button({
   iconEnd,
   type = "button",
   className,
+  ref,
   children,
   ...rest
 }: ButtonProps) {
@@ -64,6 +71,7 @@ export function Button({
   return (
     <button
       {...rest}
+      ref={ref}
       type={type}
       className={model.className}
       disabled={model.disabled}

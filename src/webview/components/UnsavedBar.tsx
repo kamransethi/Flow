@@ -52,6 +52,7 @@ export function UnsavedBar({
       <div className="ui-unsaved-bar-actions">
         <Button
           variant={discardDanger ? "danger" : "ghost"}
+          iconStart={discardDanger ? "trash" : undefined}
           onClick={onDiscard}
           disabled={busy}
         >

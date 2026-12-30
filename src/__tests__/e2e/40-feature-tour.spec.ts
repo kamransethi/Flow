@@ -621,10 +621,15 @@ test.describe("Feature tour samples", () => {
 
       await openSample(window, "02_diagrams/media/03_openflowkit_platform.ofk");
       const ofk = await findFrame(window, (frame) =>
-        frame.evaluate(() => !!document.querySelector(".ofk-file-source")),
+        frame.evaluate(
+          () =>
+            !!document.querySelector(".cli-diagram-editor") &&
+            !!document.body.textContent?.includes(
+              "03_openflowkit_platform.ofk",
+            ),
+        ),
       );
-      await expect(ofk.locator(".ofk-file-source")).toHaveValue(/architecture/);
-      await expect(ofk.locator(".ofk-render-block svg")).toBeVisible({
+      await expect(ofk.locator(".cli-diagram-preview svg")).toBeVisible({
         timeout: 25_000,
       });
       const viewPicker = ofk.locator("select.ofk-view-picker");
@@ -633,9 +638,13 @@ test.describe("Feature tour samples", () => {
         2,
       );
       await viewPicker.selectOption({ index: 1 });
-      await expect(ofk.locator(".ofk-render-block svg")).toBeVisible({
+      await expect(ofk.locator(".cli-diagram-preview svg")).toBeVisible({
         timeout: 20_000,
       });
+      await ofk.getByRole("button", { name: "Edit source" }).click();
+      await expect(ofk.locator(".cli-diagram-source")).toHaveValue(
+        /architecture/,
+      );
       await closeActiveTab(window);
 
       await openSample(

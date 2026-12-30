@@ -237,8 +237,7 @@
 }
 
 .icon-picker-retry {
-  padding: 2px var(--space-8);
-  font-size: var(--font-size-sm);
+  flex: none;
 }
 
 /* ── Footer ───────────────────────────────────────────────────────────────── */
@@ -269,9 +268,6 @@
 }
 
 .icon-picker-remove {
-  color: var(--color-danger);
   margin-left: auto;
-  padding: 2px var(--space-8);
-  font-size: var(--font-size-sm);
 }
 }

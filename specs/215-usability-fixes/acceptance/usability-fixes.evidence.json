@@ -2,7 +2,7 @@
   "version": 2,
   "checklist": "specs/215-usability-fixes/acceptance/usability-fixes.md",
   "spec": "specs/215-usability-fixes/spec.md",
-  "verifiedAt": "2026-12-29T20:43:34.009Z",
+  "verifiedAt": "2026-12-30T13:22:10.402Z",
   "items": {
     "wide-page-margins": {
       "check": "npx playwright test src/__tests__/playwright/usability-fixes.spec.ts",
@@ -25,11 +25,11 @@
     "diagram-viewer": {
       "check": "npx playwright test src/__tests__/playwright/diagram-viewer.spec.ts",
       "screenshot": "specs/215-usability-fixes/acceptance/usability-fixes/diagram-viewer.png",
-      "sha256": "a868ca4887342edced8fbf91ba174d33be19ef732b2fff4625e3381fc8fc35c0",
+      "sha256": "7466cfcfb910507a171533e8238c9072b2d46cd345f9002cd81e5d3569d52e00",
       "change": "Viewer gets native scrollbars, zoom/fit controls and an Edit source pane with Cancel and Apply to note",
       "surface": "src/webview/diagram-viewer-panel/diagramViewerApp.ts`, `src/webview/diagram-viewer-panel/diagram-viewer.css`, `src/editor/diagramViewerPanel.ts",
       "surfaceHashes": {
-        "src/webview/diagram-viewer-panel/diagramViewerApp.ts": "84217ca8faf77aa254042a95bda74c1bd35d7ce69240142e4331d37bced0699a",
+        "src/webview/diagram-viewer-panel/diagramViewerApp.ts": "eeea314544e9b56336d533442fe40306a0a63f7623e2dd09ab0d8c82adac777c",
         "src/webview/diagram-viewer-panel/diagram-viewer.css": "b55c3be0d38191899f19990d23a25fc4d8689fddfd53de2caff873aecda05ab2",
         "src/editor/diagramViewerPanel.ts": "76241a64aee04f302d0f14414de4630a96f1a73c5735f103e36d3be7175c2786"
       },

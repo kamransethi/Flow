@@ -270,6 +270,7 @@ describe("AC16: actions and their order", () => {
     ]);
     const remove = button(/Remove link/);
     expect(remove.classList.contains("ui-button-danger")).toBe(true);
+    expect(remove.querySelector(".phosphor-icon")).not.toBeNull();
     const divider = popover()!.querySelector('[role="separator"]')!;
     expect(divider).not.toBeNull();
     const copy = button(/Copy/);

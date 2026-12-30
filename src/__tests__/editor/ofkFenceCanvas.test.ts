@@ -3,6 +3,7 @@ import * as vscode from "vscode";
 import {
   applyCanvasToNote,
   ofkFenceSessions,
+  ofkLinkedCanvasSessions,
   openFenceOnCanvas,
 } from "../../editor/ofkFenceCanvas";
 import type { OfkEngine } from "../../core/graph/ofkEngine";
@@ -39,6 +40,7 @@ const engine = (over: Partial<OfkEngine> = {}): OfkEngine =>
 beforeEach(() => {
   jest.clearAllMocks();
   ofkFenceSessions.clear();
+  ofkLinkedCanvasSessions.clear();
   (vscode.workspace.openTextDocument as jest.Mock).mockResolvedValue({
     getText: () => noteText,
   });
@@ -119,5 +121,54 @@ describe("applyCanvasToNote", () => {
   it("refuses a canvas that has no session", async () => {
     expect(await applyCanvasToNote(scratch, deps())).toBe(false);
     expect(showWarningWithActions).toHaveBeenCalled();
+  });
+
+  it("writes a /canvas linked diagram back to its own file", async () => {
+    const linked = vscode.Uri.file("/ws/diagram.openflow.json");
+    ofkLinkedCanvasSessions.set(linked, note);
+    expect(await applyCanvasToNote(linked, deps())).toBe(true);
+    const [uri, data] = (vscode.workspace.fs.writeFile as jest.Mock).mock
+      .calls[0];
+    expect(uri).toBe(linked);
+    expect(new TextDecoder().decode(data)).toBe("{}");
+    expect(confirmModal).not.toHaveBeenCalled();
+    expect(showWarningWithActions).not.toHaveBeenCalled();
+  });
+
+  it("prefers saving the open linked canvas document when available", async () => {
+    const linked = vscode.Uri.file("/ws/diagram.openflow.json");
+    ofkLinkedCanvasSessions.set(linked, note);
+    const saveCanvas = jest.fn(async () => true);
+    expect(await applyCanvasToNote(linked, { ...deps(), saveCanvas })).toBe(
+      true,
+    );
+    expect(saveCanvas).toHaveBeenCalledWith(linked);
+    expect(vscode.workspace.fs.writeFile).not.toHaveBeenCalled();
+  });
+
+  it("falls back to writing the file when saveCanvas declines", async () => {
+    const linked = vscode.Uri.file("/ws/diagram.openflow.json");
+    ofkLinkedCanvasSessions.set(linked, note);
+    const saveCanvas = jest.fn(async () => false);
+    expect(await applyCanvasToNote(linked, { ...deps(), saveCanvas })).toBe(
+      true,
+    );
+    expect(saveCanvas).toHaveBeenCalledWith(linked);
+    const [uri, data] = (vscode.workspace.fs.writeFile as jest.Mock).mock
+      .calls[0];
+    expect(uri.fsPath).toBe("/ws/diagram.openflow.json");
+    expect(new TextDecoder().decode(data)).toBe("{}");
+  });
+
+  it("keeps the linked diagram untouched when its canvas text is gone", async () => {
+    const linked = vscode.Uri.file("/ws/diagram.openflow.json");
+    ofkLinkedCanvasSessions.set(linked, note);
+    expect(
+      await applyCanvasToNote(linked, {
+        engine: engine(),
+        getCanvasText: () => undefined,
+      }),
+    ).toBe(false);
+    expect(vscode.workspace.fs.writeFile).not.toHaveBeenCalled();
   });
 });

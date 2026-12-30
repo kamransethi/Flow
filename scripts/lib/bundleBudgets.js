@@ -18,8 +18,8 @@
 
 /** dist-relative bundle path -> maximum size in bytes. */
 const BUNDLE_BUDGETS = {
-  "webview.js": 5035008, // 4612373 measured 2026-12-28 (UTF-8 charset, spec 239)
-  "webview.css": 493568, // 449790 measured 2026-12-28 (spec 239)
+  "webview.js": 5035008, // 4628796 measured 2026-12-30 (spec 260 shared button tokens)
+  "webview.css": 493568, // 455117 measured 2026-12-30 (spec 260 shared button tokens)
   "extension.js": 3298304, // 3031014 measured 2026-12-28 (UTF-8 charset, spec 239)
   "semantic-worker.js": 65536, // 58782 measured 2026-12-22 (semantic index worker; spec 165)
   "cli/flow.cjs": 420864, // 381968 measured 2026-12-29 (spec 247 canonical tool registry: descriptions/examples ship in CLI help)
@@ -27,10 +27,10 @@ const BUNDLE_BUDGETS = {
   "side-bundles/ofk-engine.js": 2808832, // 2552651 measured 2026-12-22 (spec 168, ADR 0020)
   "side-bundles/ofk-data": 11332608, // 10301834 bytes of copied package data/ (icon art, grammar)
   "ofk-canvas": 18392064, // 16719293 measured 2026-12-22 (OpenFlowKit airgapped canvas)
-  "ofk-file-editor.js": 166912, // 151592 measured 2026-12-22
-  "ofk-file-editor.css": 2048, // 1308 measured 2026-12-22
-  "cli-diagram-panel.js": 191488, // 173305 measured 2026-12-29 (spec 253: .mmd Mermaid render + theme config in the preview-first file editor; on-demand panel, not eager)
-  "cli-diagram-panel.css": 3072, // 2047 measured 2026-12-22
+  "ofk-file-editor.js": 189440, // 171540 measured 2026-12-30 (spec 260 shared viewer shell; +10% KiB headroom)
+  "ofk-file-editor.css": 4096, // 3331 measured 2026-12-30 (spec 260 shared viewer shell CSS)
+  "cli-diagram-panel.js": 194560, // 176065 measured 2026-12-30 (spec 260 shared viewer shell; +10% KiB headroom)
+  "cli-diagram-panel.css": 3072, // 2368 measured 2026-12-30
   "graph.js": 1007616, // 915192 measured 2026-12-28 (spec 221 Canvas2D engine split; baseline 975774)
   "graph-engine.js": 90112, // 81473 measured 2026-12-28 (spec 221 lazy d3-force Canvas2D engine)
   "graph.css": 233472, // 211804 measured 2026-12-28 (spec 221 Canvas2D shell)
@@ -41,8 +41,8 @@ const BUNDLE_BUDGETS = {
   "pdf-panel.js": 942080, // 855578 measured 2026-12-22
   "pdf-panel.css": 141312, // 127923 measured 2026-12-22
   "office-panel.js": 4097024, // 3724018 measured 2026-12-22
-  "office-panel.css": 9216, // 7883 measured 2026-12-22
-  "diagram-viewer.js": 197632, // 179621 measured 2026-12-29 (spec 249 toolbar header items; +10% KiB headroom; was 150913 on 2026-12-22)
+  "office-panel.css": 9216, // 7805 measured 2026-12-30 (spec 260 shared primary token)
+  "diagram-viewer.js": 197632, // 180011 measured 2026-12-30 (spec 260 primary actions; spec 249 toolbar header items)
   "diagram-viewer.css": 4096, // 3257 measured 2026-12-24 (viewer scrollbars and Edit source pane; spec 215)
   "html-outline-panel.js": 440320, // 400127 measured 2026-12-22
   "html-outline-panel.css": 10240, // 9094 measured 2026-12-22

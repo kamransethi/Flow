@@ -162,6 +162,36 @@ describe("OpenflowCanvasProvider", () => {
     });
   });
 
+  it("saves the open canvas document back to its diagram file", async () => {
+    files.set(INDEX, "<html></html>");
+    files.set(key(diagram), "OLD");
+    const provider = new OpenflowCanvasProvider(ctx);
+    const { document } = await openPanel(provider);
+    document.applyEdit("NEW");
+    expect(document.isDirty).toBe(true);
+    await expect(provider.saveDocument(diagram)).resolves.toBe(true);
+    expect(files.get(key(diagram))).toBe("NEW");
+    expect(document.isDirty).toBe(false);
+    await expect(
+      provider.saveDocument(vscode.Uri.file("/ws/missing.openflow.json")),
+    ).resolves.toBe(false);
+  });
+
+  it("asks the workbench to save the active canvas tab", async () => {
+    files.set(INDEX, "<html></html>");
+    files.set(key(diagram), "OLD");
+    const provider = new OpenflowCanvasProvider(ctx);
+    const { document, panel } = await openPanel(provider);
+    (panel as unknown as { active?: boolean }).active = true;
+    document.applyEdit("NEW");
+    await expect(provider.saveDocument(diagram)).resolves.toBe(true);
+    expect(vscode.commands.executeCommand).toHaveBeenCalledWith(
+      "workbench.action.files.save",
+    );
+    expect(files.get(key(diagram))).toBe("NEW");
+    expect(document.isDirty).toBe(false);
+  });
+
   it("R9: without the bundle it warns once and opens the text editor", async () => {
     files.set(key(diagram), "TEXT");
     const provider = new OpenflowCanvasProvider(ctx);

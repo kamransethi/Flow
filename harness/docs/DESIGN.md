@@ -305,12 +305,23 @@ Row / Column / Table submenus for the advanced actions (settled; spec 128 §6.1)
 - **Footer order:** `[Destructive] ... [Cancel] [Secondary] [Primary]`. One
   primary per state, last on the right, a verb label, never "OK". Cancel is ghost.
   Primary is disabled until required fields are valid, with a hint.
-- **Danger style:** destructive actions are red text and icon on a transparent
-  background with a tint on hover (`.ui-button-danger`, `.ui-icon-button-danger`
-  in `shared/ui/button.css`; `.ui-menu-item-danger` in `shared/ui/menu.css`). Last in menus, after a
-  separator; far left in dialog footers.
+- **Primary action:** the shared primary button (`.ui-button-primary`,
+  `Button` / `createButton` `variant: "primary"`) is the one primary look:
+  `--btn-primary-bg` solid blue fill, `--btn-primary-fg` white text,
+  `--btn-primary-font-weight` semibold, shared `--font-sans` and shared Phosphor
+  icon sizing. PPTX Present, Edit source, Apply to note and dialog primary
+  actions all use it; don't add a per-surface primary style.
+- **Danger style:** destructive actions use red text and a matching red icon on
+  the shared danger-subtle surface with a danger border (`.ui-button-danger`,
+  `.ui-icon-button-danger` in `shared/ui/button.css`; `.ui-menu-item-danger` in
+  `shared/ui/menu.css` also gets the danger tint). Hover strengthens the tint;
+  buttons keep the `--color-danger` border. Last in menus, after a separator;
+  far left in dialog footers. Never ship a red-text-only delete action: pair the
+  danger variant with an icon (the shared trash icon for delete/remove/discard,
+  the action's own red icon where it is not a delete).
 - **Every destructive action is red, on every surface** (menus, icon strips,
-  toolbars, buttons, bars, dialogs): text and icon in `--color-danger`. Destructive
+  toolbars, buttons, bars, dialogs): text and icon in `--color-danger`, on the
+  shared danger surface. Destructive
   means it deletes, removes, clears, discards or reverts content or data:
   Delete row / column / table / block / selection, Clear cells, Remove link,
   Clear formatting, Clear conversation, Discard, Revert. Set `danger: true` on
@@ -323,8 +334,9 @@ Row / Column / Table submenus for the advanced actions (settled; spec 128 §6.1)
   that matches but is not destructive goes on its `NOT_DESTRUCTIVE` list with a reason.
 - **The only solid red button** is the final confirm of a destructive
   confirmation dialog ("Remove token?"): `.ui-button-danger-solid`, rendered by
-  `DialogSystem.form({ destructive: { confirmLabel } })` / `confirm({ destructive: true })`.
-- Hover and focus come from the component: tint on hover, `outline: var(--focus-ring)` on focus.
+  `DialogSystem.form({ destructive: { confirmLabel } })` / `confirm({ destructive: true })`,
+  with the shared trash icon.
+- Hover and focus come from the component: stronger tint on hover, `outline: var(--focus-ring)` on focus.
 
 ### Dialogs
 

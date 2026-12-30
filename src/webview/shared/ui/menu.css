@@ -56,12 +56,13 @@
 }
 
 .ui-menu-item-danger {
+  background: var(--color-danger-subtle);
   color: var(--color-danger);
 }
 
 .ui-menu-item-danger:hover,
 .ui-menu-item-danger:focus-visible {
-  background: var(--color-danger-subtle);
+  background: var(--btn-danger-soft-bg-hover);
 }
 
 .ui-menu-item[aria-disabled="true"] {
@@ -180,6 +181,7 @@
 }
 
 .ui-menu-strip-item-danger {
+  background: var(--color-danger-subtle);
   color: var(--color-danger);
 }
 
@@ -190,7 +192,7 @@
 
 .ui-menu-strip-item-danger:hover,
 .ui-menu-strip-item-danger:focus-visible {
-  background: var(--color-danger-subtle);
+  background: var(--btn-danger-soft-bg-hover);
 }
 
 .ui-menu-strip-item[aria-disabled="true"] {

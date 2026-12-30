@@ -1,6 +1,6 @@
 /* DEPRECATED: legacy overlay/backdrop styles for dialogs not yet migrated. Do not extend.
    New dialogs use DialogSystem.openForm() / confirm() (shared/ui/dialog.css).
-   Still in use: .overlay/.dialog/.dialog-title/-body/-actions/-sm/-lg, .btn variants,
+   Still in use: .overlay/.dialog/.dialog-title/-body/-actions/-sm/-lg,
    .field/.field-label/.field-hint/.input (emitted by core/dialogSystem.ts open()/addField()/addButton();
    also iconPicker.ts), .checkbox-row (graph control panel), .dialog-list, .dialog-thumbnail,
    file list and image-rename rows (image dialogs), .ai-refine-status
@@ -109,51 +109,6 @@ body.dialog-scroll-lock {
 
 .dialog-list li:last-child {
   border-bottom: none;
-}
-
-/* ── Standard buttons ─────────────────────────────────────────────────────── */
-.btn {
-  padding: 6px 14px;
-  border: none;
-  border-radius: var(--ui-radius-xs);
-  cursor: pointer;
-  font-family: var(--font-sans);
-  font-weight: 500;
-  font-size: var(--font-size-base);
-  line-height: var(--lh-base);
-  transition: opacity 0.15s;
-  white-space: nowrap;
-}
-
-.btn:hover {
-  opacity: 0.85;
-}
-
-.btn:focus-visible {
-  outline: var(--focus-ring);
-  outline-offset: 2px;
-}
-
-.btn-primary {
-  background: var(--color-accent-solid);
-  color: var(--color-fg-on-accent);
-}
-
-.btn-secondary {
-  background: var(--color-bg-controls);
-  color: var(--color-fg);
-  border: 1px solid var(--color-border);
-}
-
-.btn-danger {
-  background: var(--color-danger-solid);
-  color: var(--color-fg-on-danger);
-}
-
-.btn-ghost {
-  background: transparent;
-  color: var(--color-fg-subtle);
-  border: 1px solid var(--color-border);
 }
 
 /* ── Standard form inputs ─────────────────────────────────────────────────── */

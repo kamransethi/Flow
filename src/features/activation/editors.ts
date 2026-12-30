@@ -58,6 +58,8 @@ export const editorsActivator: FeatureActivator = {
             ),
             getCanvasText: (u) =>
               getOpenflowCanvasProvider()?.getDocumentText(u),
+            saveCanvas: (u) =>
+              getOpenflowCanvasProvider()?.saveDocument(u) ?? false,
           }),
       ),
     );

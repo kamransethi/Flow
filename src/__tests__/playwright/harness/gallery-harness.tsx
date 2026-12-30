@@ -183,8 +183,10 @@ function Gallery() {
             <Button variant="primary">Primary</Button>
             <Button variant="secondary">Secondary</Button>
             <Button variant="ghost">Ghost</Button>
-            <Button variant="danger">Danger</Button>
-            <Button variant="danger" solid>
+            <Button variant="danger" iconStart="trash">
+              Danger
+            </Button>
+            <Button variant="danger" solid iconStart="trash">
               Delete (solid confirm)
             </Button>
           </div>
@@ -711,7 +713,11 @@ function Gallery() {
                 createButton({ label: "Primary", variant: "primary" }),
                 createButton({ label: "Secondary", variant: "secondary" }),
                 createButton({ label: "Ghost", variant: "ghost" }),
-                createButton({ label: "Danger", variant: "danger" }),
+                createButton({
+                  label: "Danger",
+                  variant: "danger",
+                  iconStart: "trash",
+                }),
                 createButton({
                   label: "Disabled",
                   variant: "primary",
