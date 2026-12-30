@@ -334,19 +334,19 @@ describe("pasteHandler", () => {
       expect(result.content).toBe("Just plain text");
     });
 
-    it("should keep a pasted %% comment %% as literal plain text", () => {
-      const text = "Before %% Dana: Check this %% after";
-      const mockDataTransfer = createMockDataTransfer({
-        "text/plain": text,
-      });
-      const result = processPasteContent(mockDataTransfer);
-      expect(result).toEqual({
-        content: text,
-        wasConverted: false,
-        isImage: false,
-        isHtml: false,
-        isMarkdown: false,
-      });
+    it("keeps malformed %%% and unclosed %% paste as plain text", () => {
+      for (const text of ["A %%% B", "Unclosed %% Dana: text"]) {
+        const result = processPasteContent(
+          createMockDataTransfer({ "text/plain": text }),
+        );
+        expect(result).toEqual({
+          content: text,
+          wasConverted: false,
+          isImage: false,
+          isHtml: false,
+          isMarkdown: false,
+        });
+      }
     });
 
     it("should pass markdown tables as raw markdown for TipTap parser", () => {

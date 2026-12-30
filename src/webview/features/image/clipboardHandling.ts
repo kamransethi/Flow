@@ -37,6 +37,7 @@ import {
   pasteIntoCells,
 } from "../../utils/tableClipboard";
 import { MessageType } from "../../../shared/messageTypes";
+import { parseObsidianComments } from "../../../shared/reviewComments";
 import { devLog } from "../../utils/devLog";
 import { onHostMessage } from "../../core/hostMessageRouter";
 import { getAiState } from "../../core/aiState";
@@ -503,6 +504,12 @@ export function setupClipboardHandlers(
     // paragraphs and single newlines become hard breaks.
     if (result.content && !result.isImage) {
       event.preventDefault();
+      // A pasted complete %% comment %% becomes a pill/card immediately, like
+      // typed comments, with the same byte-exact Markdown round-trip.
+      if (parseObsidianComments(result.content).length > 0) {
+        insertMarkdownWithImages(editor, result.content, result.content);
+        return;
+      }
       const slice = plainTextToSlice(editor.schema, result.content);
       if (slice) {
         try {

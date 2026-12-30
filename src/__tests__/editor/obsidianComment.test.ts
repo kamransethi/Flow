@@ -481,6 +481,27 @@ describe("typed Obsidian comments (spec 257)", () => {
     }
   });
 
+  it("turns a pasted Markdown comment into a pill and saves it byte-identical", () => {
+    const { editor, element } = mount();
+    try {
+      editor.commands.insertContent("Before %% Dana: Pasted %% after", {
+        contentType: "markdown",
+      } as never);
+      expect(commentNodes(editor)).toEqual([
+        { type: "obsidianCommentInline", raw: "%% Dana: Pasted %%" },
+      ]);
+      expect(
+        element.querySelectorAll('[data-obsidian-comment="inline"]'),
+      ).toHaveLength(1);
+      expect(getEditorMarkdownForSync(editor).trim()).toBe(
+        "Before %% Dana: Pasted %% after",
+      );
+    } finally {
+      editor.destroy();
+      element.remove();
+    }
+  });
+
   it("converts a typed comment inside a table cell and escapes a pipe without breaking the table", () => {
     const { editor, element } = mount();
     try {

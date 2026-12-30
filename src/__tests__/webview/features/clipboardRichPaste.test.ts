@@ -12,6 +12,10 @@ jest.mock("../../../webview/utils/vscodeApi", () => ({
 import { Editor } from "@tiptap/core";
 import StarterKit from "@tiptap/starter-kit";
 import { Markdown } from "@tiptap/markdown";
+import {
+  ObsidianCommentBlock,
+  ObsidianCommentInline,
+} from "../../../webview/extensions/obsidianComment";
 import { TableKit } from "@tiptap/extension-table";
 import { setupClipboardHandlers } from "../../../webview/features/image/clipboardHandling";
 
@@ -40,6 +44,8 @@ function setup(content = "<p></p>", extra: "table" | "none" = "none"): void {
     extensions: [
       StarterKit,
       Markdown,
+      ObsidianCommentInline,
+      ObsidianCommentBlock,
       ...(extra === "table" ? [TableKit] : []),
     ],
     content,
@@ -199,5 +205,25 @@ describe("code copied from VS Code", () => {
     });
 
     expect(editor.getHTML()).toMatch(/<h1>Title<\/h1>/);
+  });
+});
+
+describe("paste of Obsidian review comments (spec 257)", () => {
+  it("turns a pasted %% Author: text %% into an inline pill immediately", () => {
+    setup();
+    const event = paste({
+      "text/plain": "Before %% Dana: Check this %% after",
+    });
+    expect(event.defaultPrevented).toBe(true);
+    const text: string[] = [];
+    const types: string[] = [];
+    editor.state.doc.descendants((node) => {
+      types.push(node.type.name);
+      if (node.isText) text.push(node.text ?? "");
+      return true;
+    });
+    expect(types).toContain("obsidianCommentInline");
+    expect(text.join("")).toBe("Before %% Dana: Check this %% after");
+    expect(editor.getHTML()).toContain("obsidian-comment-inline");
   });
 });
