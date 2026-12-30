@@ -33,7 +33,7 @@ claim or email.
 - Added focused unit tests under `harness/tests/` and recorded independent
   review findings and resolutions in `specs/263-merge-queue/review.md`.
 - Integrated fresh `origin/develop` (`530d32c`) and renumbered the provisional
-  spec folder from `specs/003-merge-queue` to `specs/263-merge-queue`.
+  spec folder from number 003 to `specs/263-merge-queue`.
 - Ran the full gate on the merged tree, merged into `develop`, pushed and
   verified `develop` matches `origin/develop`.
 
