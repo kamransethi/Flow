@@ -28,6 +28,7 @@
 - The Get started walkthrough is rewritten in plain English and matched to the current editor, Flow Home, knowledge-graph and AI settings labels.
 
 ### Fixed
+- Opening the feature tour now lands on the tour's README.md open in the Flow editor in the new window, including when the tour window is already open; reopening the tour folder later does not force README open again (spec 261).
 - GitHub alerts (Note, Warning, Caution and the other types) keep their tint fill and hue border inside the Page-view page lines instead of turning into plain page blocks (spec 259).
 - OpenFlowKit canvas **Apply to note** now writes back to the originating diagram: a `/canvas` inserted from a saved note opens the canvas beside the note, flushes pending canvas edits (including an immediate click after adding a shape), saves the latest shape JSON into the linked `.openflow.json` file, clears the tab dirty state, and no longer warns "This canvas was not opened from a diagram in a note."; the canvas top bar's Apply to note button now uses Flow's shared blue primary-action style, Inter font and Phosphor check icon in light/dark and narrow/wide layouts (spec 258).
 - Review comment cards keep their yellow highlight fill, dashed amber border and balanced left/right padding inside the Page-view page lines instead of turning white and spilling to the page edges (spec 257).
