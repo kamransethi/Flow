@@ -9,7 +9,7 @@
 
 ## Findings — round 1
 
-- **Medium** — `src/webview/features/linkPopover.ts:216,292`: the popover danger-action helper never passed `iconStart`, so its "Remove link" action shipped without the required red icon. **Resolved:** the helper now takes `icon` and defaults danger actions to the shared trash icon; Remove link passes `link-break`; `linkPopoverBehaviour.test.ts` asserts the red-icon element exists on the danger action.
+- **Medium** — `src/webview/features/linkPopover.ts:216` and `src/webview/features/linkPopover.ts:292`: the popover danger-action helper never passed `iconStart`, so its "Remove link" action shipped without the required red icon. **Resolved:** the helper now takes `icon` and defaults danger actions to the shared trash icon; Remove link passes `link-break`; `linkPopoverBehaviour.test.ts` asserts the red-icon element exists on the danger action.
 - **Low** — `src/webview/shared/ui/button.css:147-155`: the later `.ui-button-danger:disabled` border rule overrode the solid-confirm disabled `border-color: transparent`. **Resolved:** an explicit `.ui-button-danger-solid:disabled` rule follows the soft-danger disabled rule and restores a transparent border.
 - **Low** — `src/__tests__/playwright/cli-diagram-panel.spec.ts:226-291`: the narrow folded-only test only checked a non-empty menu and clicked "Edit source" conditionally, and only used the D2 fixture. **Resolved:** the D2 narrow test now requires the folded "Zoom in" item, clicks it and asserts the zoom readout changes; a second Mermaid narrow test requires the same folded menu reachability. The Edit source toggle also gained an explicit aria-label/title so its icon-only compacted state keeps an accessible name.
 

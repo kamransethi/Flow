@@ -19,4 +19,4 @@
 
 - [x] T008 Capture and personally view light+dark narrow+wide screenshots of every changed surface (`.mmd` viewer, `.ofk` viewer, diagram viewer Apply to note, dialog actions, button gallery) under `specs/260-surface-consistency/evidence/` (FR-005, AC-005)
 - [x] T009 Re-verify affected historical acceptance rows and update CHANGELOG, spec tasks/checklist, handoff/feedback fragments; run `flow-review` and record `review.md` findings/resolution (FR-006, FR-007, FR-008, AC-006)
-- [ ] T010 Run focused checks, full `npm run gate` plus matched Playwright/E2E/visual, push branch at checkpoints; finish serially after OFK lane lands, fresh origin integration, 0/0 + `ls-remote`, report SHAs; no publish/launch/CREDENTIALS access (FR-008, AC-007)
+- [x] T010 Run focused checks, full `npm run gate` plus matched Playwright/E2E/visual, push branch at checkpoints; finish serially after OFK lane lands, fresh origin integration, 0/0 + `ls-remote`, report SHAs; no publish/launch/CREDENTIALS access (FR-008, AC-007)

@@ -3,7 +3,7 @@
 **Spec**: `260-surface-consistency`
 **Mockup**: `(manual)`
 **Created**: 2026-12-30
-**Status**: In progress
+**Status**: Implemented (2026-12-30)
 **Workflow**: spec-kit
 **Surfaces**: `src/webview/cli-diagram-panel/index.ts`, `src/webview/cli-diagram-panel/cli-diagram-panel.css`, `src/webview/features/ofkFileEditor.ts`, `src/editor/ofkFileEditor.ts`, `src/editor/diagramCliFileEditor.ts`, `src/webview/diagram-viewer-panel/diagramViewerApp.ts`, `src/webview/extensions/textDiagramCard.ts`, `src/webview/shared/ui/button.css`, `src/webview/shared/ui/menu.css`, `src/webview/shared/tokens/components.css`, `src/webview/components/Button.tsx`, `src/webview/components/Dialog.tsx`, `src/webview/core/dialogForm.ts`, `src/webview/core/uiDomPanels.ts`, `src/webview/core/panelOverflow.ts`, `src/webview/office-panel/officeChrome.ts`, `src/webview/office-panel/office-panel.css`
 **Default state**: On by default — no feature flag. `.mmd`, `.d2`, `.dot`, `.gv` and `.ofk` files open preview-first with the shared viewer shell and an Edit source toggle; primary actions are blue with white semibold text via the shared primary token; destructive actions use the shared red-tinted danger pattern with a red icon; the overflow menu only lists folded/auxiliary actions.
