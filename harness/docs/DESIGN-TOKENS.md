@@ -349,8 +349,13 @@ Source: `src/webview/shared/tokens/components.css`.
 | `--btn-primary-bg` | `var(--color-accent-solid)` |  |
 | `--btn-primary-bg-hover` | `var(--color-accent-solid-hover)` |  |
 | `--btn-primary-fg` | `var(--color-fg-on-accent)` |  |
+| `--btn-primary-font-weight` | `var(--weight-semibold)` |  |
 | `--btn-danger-bg` | `var(--color-danger-solid)` |  |
 | `--btn-danger-fg` | `var(--color-fg-on-danger)` |  |
+| `--btn-danger-soft-bg` | `var(--color-danger-subtle)` |  |
+| `--btn-danger-soft-bg-hover` | `color-mix(in srgb, var(--color-danger) 18%, transparent)` |  |
+| `--btn-danger-border` | `var(--color-border-danger)` |  |
+| `--btn-danger-font-weight` | `var(--weight-medium)` |  |
 | `--btn-transition` | `background-color var(--dur-fast) var(--ease-standard)` |  |
 | `--control-height` | `var(--control-h-md)` | Form controls (inputs, selects, toggles) |
 | `--control-padding-x` | `var(--space-8)` |  |

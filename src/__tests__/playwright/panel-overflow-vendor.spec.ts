@@ -217,7 +217,7 @@ test.describe("Vendor verdicts at 480px @vendor", () => {
   test("OpenFlowKit canvas fits its 480px preview", async ({ page }) => {
     await openPage(page, "/ofk-file-editor.html");
     await page.setViewportSize({ width: 480, height: 800 });
-    await page.waitForSelector(".ofk-file-preview");
+    await page.waitForSelector(".cli-diagram-preview-pane");
     const request = await page.waitForFunction(() => {
       const posted = (
         window as unknown as { __posted: Array<Record<string, unknown>> }
@@ -243,11 +243,15 @@ test.describe("Vendor verdicts at 480px @vendor", () => {
         }),
       );
     }, msg.requestId);
-    await page.waitForSelector(".ofk-file-preview svg", { timeout: 10_000 });
+    await page.waitForSelector(".cli-diagram-preview svg", {
+      timeout: 10_000,
+    });
     await page.waitForTimeout(200);
     expect(await headerFits(page)).toBe(true);
     const verdict = await page.evaluate(() => {
-      const preview = document.querySelector<HTMLElement>(".ofk-file-preview")!;
+      const preview = document.querySelector<HTMLElement>(
+        ".cli-diagram-preview-pane",
+      )!;
       const pr = preview.getBoundingClientRect();
       const svg = preview.querySelector("svg")!.getBoundingClientRect();
       const picker = document.querySelector<HTMLElement>(".ofk-view-picker");

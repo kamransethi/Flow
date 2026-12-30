@@ -17,7 +17,7 @@ async function findSourceFrame(
   while (Date.now() < deadline) {
     for (const frame of window.frames()) {
       try {
-        if (await frame.locator(".ofk-file-source").count()) return frame;
+        if (await frame.locator(".cli-diagram-editor").count()) return frame;
       } catch {
         // Navigating or not ours.
       }
@@ -40,7 +40,10 @@ test.describe("OFK file editor", () => {
         .first()
         .click();
       const frame = await findSourceFrame(session.window);
-      const source = frame.locator(".ofk-file-source");
+      await expect(frame.locator(".cli-diagram-source-pane")).toBeHidden();
+      await frame.getByRole("button", { name: "Edit source" }).click();
+      const source = frame.locator(".cli-diagram-source");
+      await expect(source).toBeVisible();
       await expect(source).toHaveValue(original);
 
       await source.click();

@@ -106,7 +106,7 @@ export function mountDiagramViewer(
   });
   const editButton = createButton({
     label: "Edit source",
-    variant: "secondary",
+    variant: "primary",
     size: "sm",
     iconStart: "edit",
     onClick: () => enterEditMode(),
@@ -122,6 +122,7 @@ export function mountDiagramViewer(
     label: "Apply to note",
     variant: "primary",
     size: "sm",
+    iconStart: "check",
     onClick: () => applyEdit(),
   });
   applyButton.hidden = true;

@@ -150,6 +150,7 @@ function buildMissingCard(
       createButton({
         label: "Remove",
         variant: "danger",
+        iconStart: "trash",
         size: "sm",
         onClick: (e) => {
           e.preventDefault();

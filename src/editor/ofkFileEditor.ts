@@ -1,23 +1,24 @@
 /**
- * `.ofk` custom text editor (spec 168 US4): source + live preview + view
- * picker. The TextDocument is the source of truth, so VS Code owns dirty
- * state, Cmd/Ctrl+S, Revert, undo and hot exit. Webview edits are applied as
- * WorkspaceEdits; external changes are pushed in place (no reload). The panel
- * receives its messages directly (not through the MessageRouter) and answers
- * OFK_RENDER with the same engine as the note's ```ofk blocks.
+ * `.ofk` custom text editor (spec 168 US4): the OpenFlowKit file viewer on the
+ * same preview-first shell as the Mermaid/D2/Graphviz file editors. The
+ * TextDocument is the source of truth, so VS Code owns dirty state, Cmd/Ctrl+S,
+ * Revert, undo and hot exit. Webview edits are applied as WorkspaceEdits;
+ * external changes are pushed in place (no reload). The panel receives its
+ * messages directly (not through the MessageRouter) and answers OFK_RENDER
+ * with the same engine as the note's ```ofk blocks.
  */
 import * as path from "path";
 import * as vscode from "vscode";
 import { getExtensionConfig } from "../config/extensionConfig";
 import { loadOfkEngine, type OfkEngine } from "../core/graph/ofkEngine";
 import { postToWebview } from "../core/postToWebview";
-import { logWarn } from "../core/logger";
-import { attachFlowPanel, flowWebviewOptions } from "./flowPanel";
+import { flowWebviewOptions } from "./flowPanel";
 import { renderOfk } from "./handlers/ofkHandler";
-import { flowBodyThemeAttr, flowHtmlAttrs } from "../shared/flowThemeHtml";
+import type { FlowThemeMode } from "../shared/flowThemeHtml";
 import { MessageType } from "../shared/messageTypes";
 import type { OfkRenderResult } from "../shared/ofkTypes";
-import { getNonce, webviewHtml } from "./webviewShell";
+import { buildDiagramFileEditorHtml } from "./diagramCliFileEditor";
+import { attachDiagramFileDocumentSync } from "./diagramFileDocumentSync";
 
 export const OFK_VIEW_TYPE = "flow.ofk";
 
@@ -34,42 +35,19 @@ export function buildOfkFileEditorHtml(
   webview: vscode.Webview,
   extensionUri: vscode.Uri,
   text: string,
-  theme: string,
+  theme: FlowThemeMode,
   title: string,
   preset: unknown = "flow",
 ): string {
-  const nonce = getNonce();
-  const csp = webview.cspSource;
-  return webviewHtml({
-    webview,
+  return buildDiagramFileEditorHtml(webview, extensionUri, {
     title,
-    extensionUri,
-    assets: ["webview.css", "ofk-file-editor.css", "ofk-file-editor.js"],
-    init: { global: "FLOW_OFK_INIT", data: { text, fileName: title } },
-    htmlAttrs: flowHtmlAttrs(theme, preset),
-    bodyAttrs: flowBodyThemeAttr(theme, preset),
-    nonce,
-    csp: {
-      styles: ["'unsafe-inline'"],
-      scripts: [csp],
-      fonts: ["data:"],
-      images: ["data:", "blob:"],
-    },
-    body: `  <div id="root" class="ofk-file-editor"></div>`,
+    theme,
+    preset,
+    assets: ["ofk-file-editor.css", "ofk-file-editor.js"],
+    initGlobal: "FLOW_OFK_INIT",
+    initData: { text, fileName: title },
+    bodyClass: "cli-diagram-editor ofk-file-editor",
   });
-}
-
-function replaceDocumentText(
-  document: vscode.TextDocument,
-  text: string,
-): Thenable<boolean> {
-  const edit = new vscode.WorkspaceEdit();
-  edit.replace(
-    document.uri,
-    new vscode.Range(0, 0, document.lineCount, 0),
-    text,
-  );
-  return vscode.workspace.applyEdit(edit);
 }
 
 export class OfkFileEditorProvider implements vscode.CustomTextEditorProvider {
@@ -107,38 +85,16 @@ export class OfkFileEditorProvider implements vscode.CustomTextEditorProvider {
       getExtensionConfig().themePreset,
     );
 
-    // The text this editor wrote last, to skip our own change echo.
-    let lastApplied: string | null = null;
-
-    const docChange = vscode.workspace.onDidChangeTextDocument((e) => {
-      if (e.document.uri.toString() !== document.uri.toString()) return;
-      if (e.contentChanges.length === 0) return; // dirty-flag only
-      const text = e.document.getText();
-      if (text === lastApplied) return;
-      lastApplied = null;
-      void postToWebview(webview, MessageType.OFK_DOCUMENT_UPDATE, { text });
-    });
-
-    attachFlowPanel(webviewPanel, {
+    attachDiagramFileDocumentSync({
+      panel: webviewPanel,
       document,
-      onMessage: async (m) => {
-        const message = m as PanelMessage;
-        if (message?.type === MessageType.OFK_DOCUMENT_CHANGED) {
-          if (
-            typeof message.text !== "string" ||
-            message.text === document.getText()
-          )
-            return;
-          lastApplied = message.text;
-          const ok = await replaceDocumentText(document, message.text);
-          if (!ok) {
-            lastApplied = null;
-            logWarn(
-              "ofk",
-              `Could not apply a change to ${document.uri.fsPath}`,
-            );
-          }
-        } else if (message?.type === MessageType.OFK_RENDER) {
+      changedType: MessageType.OFK_DOCUMENT_CHANGED,
+      postUpdate: (text) => {
+        void postToWebview(webview, MessageType.OFK_DOCUMENT_UPDATE, { text });
+      },
+      logScope: "ofk",
+      onMessage: async (message) => {
+        if (message.type === MessageType.OFK_RENDER) {
           const result = await this.render(message);
           void postToWebview(webview, MessageType.OFK_RENDERED, {
             requestId: String(message.requestId ?? ""),
@@ -146,10 +102,6 @@ export class OfkFileEditorProvider implements vscode.CustomTextEditorProvider {
           });
         }
       },
-    });
-
-    webviewPanel.onDidDispose(() => {
-      docChange.dispose();
     });
   }
 }

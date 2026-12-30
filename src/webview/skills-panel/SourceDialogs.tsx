@@ -204,6 +204,7 @@ export function openManageSourcesDialog(sources: SkillSourceInfo[]): void {
     const button = createButton({
       label: "Remove",
       variant: "danger",
+      iconStart: "trash",
       size: "sm",
       onClick: () => {
         button.disabled = true;

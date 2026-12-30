@@ -223,11 +223,17 @@ function controls(view: EditorView, it: ReviewItem): HTMLElement {
   const add = (
     text: string,
     onClick: () => void,
-    opts: { disabled?: string; testId: string; danger?: boolean },
+    opts: {
+      disabled?: string;
+      testId: string;
+      danger?: boolean;
+      icon?: string;
+    },
   ) => {
     const button = createButton({
       label: text,
       variant: opts.danger ? "danger" : "ghost",
+      iconStart: opts.icon,
       size: "sm",
       disabled: Boolean(opts.disabled),
       disabledReason: opts.disabled,
@@ -253,6 +259,7 @@ function controls(view: EditorView, it: ReviewItem): HTMLElement {
   });
   add("Revert", () => revertChange(view, it.id), {
     danger: true,
+    icon: "arrow-counter-clockwise",
     testId: "agent-review-revert",
     disabled: isEditedByUser(view.state.doc, it)
       ? CANT_REVERT_REASON

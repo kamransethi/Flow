@@ -35,12 +35,14 @@ it("shows a spinner while rendering, then InlineError with Retry and no raw text
   expect(root.querySelector(".ui-spinner")).not.toBeNull();
   await flush();
   const error = root.querySelector(".ui-inline-error");
-  expect(error?.textContent).toContain("Could not draw the diagram");
+  expect(error?.textContent).toContain(
+    "OpenFlowKit could not render this diagram",
+  );
   expect(error?.textContent).toContain("engine missing");
   const retry = error?.querySelector<HTMLButtonElement>("button");
   expect(retry?.textContent).toBe("Retry");
   retry!.click();
   await flush();
   expect(requestOfkRender).toHaveBeenCalledTimes(2);
-  expect(root.querySelector(".ofk-file-preview svg")).not.toBeNull();
+  expect(root.querySelector(".cli-diagram-preview svg")).not.toBeNull();
 });

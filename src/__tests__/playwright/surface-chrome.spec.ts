@@ -122,13 +122,19 @@ test.describe("Document surface chrome parity @smoke", () => {
       0,
       1,
     );
-    const source = await box(page, ".ofk-file-source");
-    const preview = await box(page, ".ofk-file-preview");
-    const content = await box(page, ".ofk-file-content");
-    expect(source.left - content.left).toBeCloseTo(12, 1);
-    expect(source.top - content.top).toBeCloseTo(12, 1);
-    expect(preview.left - source.right).toBeCloseTo(12, 1);
+    await page.waitForSelector(".cli-diagram-preview-pane");
+    const preview = await box(page, ".cli-diagram-preview-pane");
+    const content = await box(page, ".cli-diagram-body");
+    expect(preview.left - content.left).toBeCloseTo(12, 1);
+    expect(preview.top - content.top).toBeCloseTo(12, 1);
     expect(content.right - preview.right).toBeCloseTo(12, 1);
-    expect(content.bottom - source.bottom).toBeCloseTo(12, 1);
+    expect(content.bottom - preview.bottom).toBeCloseTo(12, 1);
+    await expect(page.locator(".cli-diagram-source-pane")).toBeHidden();
+    await page.getByRole("button", { name: "Edit source" }).click();
+    const source = await box(page, ".cli-diagram-source-pane");
+    const splitPreview = await box(page, ".cli-diagram-preview-pane");
+    expect(source.width).toBeGreaterThan(100);
+    expect(source.left - splitPreview.right).toBeCloseTo(12, 1);
+    expect(content.right - source.right).toBeCloseTo(12, 1);
   });
 });

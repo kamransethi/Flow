@@ -47,49 +47,10 @@
   color: var(--color-danger);
 }
 
+/* Shared viewer shell layout lives in cli-diagram-panel.css; these are the
+   OpenFlowKit block and adapter details (view picker, problems list). */
 .ofk-source-editor {
   font-family: var(--font-mono);
-}
-
-.ofk-file-editor {
-  display: flex;
-  flex-direction: column;
-  height: 100vh;
-  box-sizing: border-box;
-  background: var(--color-bg);
-  color: var(--color-fg);
-}
-
-.ofk-file-editor > .ui-panel-shell {
-  flex: 1;
-  min-height: 0;
-}
-
-.ofk-file-content {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  height: 100%;
-  min-height: 0;
-  gap: var(--space-12);
-  padding: var(--space-12);
-  overflow: hidden;
-  box-sizing: border-box;
-}
-
-.ofk-file-source {
-  resize: none;
-  padding: var(--space-8);
-  min-height: 0;
-  font-size: var(--font-size-sm);
-}
-
-.ofk-file-preview {
-  overflow: auto;
-  min-height: 0;
-}
-
-.ofk-file-toolbar:empty {
-  display: none;
 }
 
 /* Large linked diagrams (OFK, BPMN, DMN) scroll inside their card instead of

@@ -2,7 +2,7 @@ import { createExternalChangeBar } from "../../../webview/core/externalChangeBar
 import { createUnsavedBar } from "../../../webview/core/uiDomPanels";
 
 describe("createUnsavedBar (DOM twin of UnsavedBar)", () => {
-  it("renders the message, a ghost discard and the primary last", () => {
+  it("renders the message, a danger discard with icon and the primary last", () => {
     const onPrimary = jest.fn();
     const onDiscard = jest.fn();
     const bar = createUnsavedBar({
@@ -21,12 +21,29 @@ describe("createUnsavedBar (DOM twin of UnsavedBar)", () => {
     );
     const buttons = bar.querySelectorAll(".ui-unsaved-bar-actions button");
     expect([...buttons].map((b) => b.textContent)).toEqual(["Skip", "Apply"]);
-    expect(buttons[0].className).toContain("ghost");
+    expect(buttons[0].className).toContain("ui-button-danger");
+    expect(buttons[0].querySelector(".phosphor-icon")).not.toBeNull();
     expect(buttons[1].className).toContain("primary");
     (buttons[0] as HTMLButtonElement).click();
     (buttons[1] as HTMLButtonElement).click();
     expect(onDiscard).toHaveBeenCalledTimes(1);
     expect(onPrimary).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps a non-destructive discard ghost when discardDanger is false", () => {
+    const bar = createUnsavedBar({
+      message: "Changed",
+      primaryLabel: "Apply",
+      discardLabel: "Close",
+      discardDanger: false,
+      onPrimary: () => undefined,
+      onDiscard: () => undefined,
+    });
+    const discard = bar.querySelector(
+      ".ui-unsaved-bar-actions button",
+    ) as HTMLButtonElement;
+    expect(discard.className).toContain("ui-button-ghost");
+    expect(discard.className).not.toContain("ui-button-danger");
   });
 });
 

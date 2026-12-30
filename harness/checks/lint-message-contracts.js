@@ -66,6 +66,8 @@ const EXTRA_HANDLER_FILES = [
   "src/editor/diagramViewerPanel.ts",
   "src/editor/modelerPanel.ts",
   "src/editor/diagramCliFileEditor.ts",
+  "src/editor/diagramFileDocumentSync.ts",
+  "src/editor/ofkFileEditor.ts",
   "src/editor/pdf/pdfCustomEditor.ts",
   "src/editor/office/officeCustomEditor.ts",
   "src/editor/htmlOutlineEditor.ts",
@@ -192,13 +194,14 @@ function isHandledViaEditorRouter(constant, handlerSources, providerSource) {
   const comparisonPat = new RegExp(
     `(?<!!)===?\\s*MessageType\\.${constant}\\b`,
   );
-  // `saveType: MessageType.X` / `cancelType: MessageType.X` — the config
-  // object handed to the shared panelDispatcher.ts, which does the actual
-  // `msg.type === saveType` comparison itself (so `constant` never appears
-  // next to `===` in the *handler* file — only in panelDispatcher.ts,
-  // compared against a variable, not a literal `MessageType.X`).
+  // `saveType: MessageType.X` / `cancelType: MessageType.X` /
+  // `changedType: MessageType.X` — the config object handed to the shared
+  // panelDispatcher.ts / diagramFileDocumentSync.ts, which do the actual
+  // `msg.type === ...` comparison themselves (so `constant` never appears
+  // next to `===` in the *handler* file — only in the shared helper, compared
+  // against a variable, not a literal `MessageType.X`).
   const dispatcherConfigPat = new RegExp(
-    `\\b(?:saveType|cancelType|previewType)\\s*:\\s*MessageType\\.${constant}\\b`,
+    `\\b(?:saveType|cancelType|previewType|changedType)\\s*:\\s*MessageType\\.${constant}\\b`,
   );
 
   for (const src of handlerSources) {

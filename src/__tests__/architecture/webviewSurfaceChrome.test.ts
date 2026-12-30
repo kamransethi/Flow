@@ -111,14 +111,14 @@ const COVERED: readonly Surface[] = [
   {
     out: "ofk-file-editor",
     entry: "src/webview/features/ofkFileEditor.ts",
-    renderer: "src/webview/features/ofkFileEditor.ts",
+    renderer: "src/webview/cli-diagram-panel/mountDiagramFileViewer.ts",
     marker: "createPanelShell",
     host: "src/editor/ofkFileEditor.ts",
   },
   {
     out: "cli-diagram-panel",
     entry: "src/webview/cli-diagram-panel/index.ts",
-    renderer: "src/webview/cli-diagram-panel/index.ts",
+    renderer: "src/webview/cli-diagram-panel/mountDiagramFileViewer.ts",
     marker: "createPanelShell",
     host: "src/editor/diagramCliFileEditor.ts",
   },
@@ -186,7 +186,7 @@ describe("webview surface chrome parity", () => {
         );
       } else {
         expect(source).toMatch(
-          /handleFlowChromeMessage|openFlowPanel|attachFlowPanel/,
+          /handleFlowChromeMessage|openFlowPanel|attachFlowPanel|attachDiagramFileDocumentSync/,
         );
         expect(source).not.toMatch(/\bchrome\s*:\s*false\b/);
       }

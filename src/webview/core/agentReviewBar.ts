@@ -133,12 +133,7 @@ export function createAgentReviewBar(
       disabled: o.disabled,
       disabledReason: o.disabledReason,
       title: o.disabledReason,
-      extraClass: [
-        o.variant === "danger" ? "ui-button-ghost" : "",
-        o.extraClass ?? "",
-      ]
-        .filter(Boolean)
-        .join(" "),
+      extraClass: o.extraClass,
       onClick,
     });
     if (o.testId) btn.dataset.testid = o.testId;
@@ -215,6 +210,7 @@ export function createAgentReviewBar(
       addAction("Revert all", () => opts.onRevertAll(), {
         testId: "agent-review-revert-all",
         variant: "danger",
+        icon: "arrow-counter-clockwise",
       }),
       separator(),
       addAction("Done", () => (opts.onDone ?? opts.onAcceptAll)(), {

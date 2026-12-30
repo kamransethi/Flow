@@ -4,7 +4,8 @@ UI checklist for Flow webview work.
 
 - Use shared components from `src/webview/components/` and the DOM helpers in `src/webview/core/`.
 - Style only with design tokens from `src/webview/shared/`; follow `harness/docs/DESIGN.md` § 7.
-- Use the danger style, red text and icon, for every destructive action.
+- Use the danger style, red text and red icon on the shared danger surface, for every destructive action.
+- Use the shared primary button (blue, white semibold text, shared icon) for primary actions; don't add a per-surface primary style.
 - Dialogs go through `DialogSystem.openForm` or `DialogSystem.confirm`.
 - Place the primary action last on the right.
 - After UI changes, run `npm run lint:css` and the relevant visual tests.

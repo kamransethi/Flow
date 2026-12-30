@@ -435,6 +435,7 @@ function showMarkdownFileLinkEditDialog(
     ],
     destructive: {
       label: "Remove link",
+      icon: "link-break",
       onClick: (ctx) => {
         const { tr } = view.state;
         tr.delete(pos, pos + node.nodeSize);

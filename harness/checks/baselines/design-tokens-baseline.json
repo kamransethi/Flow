@@ -14,7 +14,7 @@
     "src/webview/pdf-panel/pdf-panel.css": 5,
     "src/webview/settings/settings.tw.css": 1,
     "src/webview/settingsOverlay.css": 1,
-    "src/webview/utils/iconPicker.css": 3
+    "src/webview/utils/iconPicker.css": 1
   },
   "literal-shadow": {
     "src/webview/utils/iconPicker.css": 2

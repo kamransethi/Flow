@@ -105,6 +105,7 @@
 }
 
 .ui-block-menu-item-danger {
+  background: var(--color-danger-subtle);
   color: var(--color-danger);
 }
 

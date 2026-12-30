@@ -17,6 +17,7 @@ export function createButton(opts: {
   label: string;
   variant: DialogButtonVariant;
   type?: "button" | "submit";
+  iconStart?: string;
   onClick?: () => void;
 }): HTMLButtonElement {
   const solid = opts.variant === "danger-solid";
@@ -24,6 +25,7 @@ export function createButton(opts: {
     label: opts.label,
     variant: opts.variant === "danger-solid" ? "danger" : opts.variant,
     solid,
+    iconStart: opts.iconStart,
     onClick: opts.onClick,
   });
   if (opts.type) btn.type = opts.type;
