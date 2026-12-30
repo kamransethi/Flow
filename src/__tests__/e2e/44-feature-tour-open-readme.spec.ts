@@ -172,6 +172,15 @@ test.describe("Feature tour opens README (spec 262)", () => {
       path.join(__dirname, "fixtures", "sample.md"),
       path.join(sourceDir, "sample.md"),
     );
+    const userDataDir = path.join(sourceDir, ".vscode-user");
+    const marker = path.join(
+      userDataDir,
+      "User",
+      "globalStorage",
+      EXTENSION_ID,
+      "feature-tour",
+      ".flow-open-readme.json",
+    );
     const session = await launchVSCode(
       "sample.md",
       { "flow.aiConnection": "disabled" },
@@ -212,6 +221,18 @@ test.describe("Feature tour opens README (spec 262)", () => {
           hasText: "README.md",
         }),
       ).toBeVisible({ timeout: 30_000 });
+      await expect
+        .poll(() => fs.existsSync(marker), { timeout: 5_000 })
+        .toBe(false);
+      await session.window.waitForTimeout(1_000);
+      for (const extra of session.app.windows()) {
+        if (extra === session.window || extra === tourWindow) continue;
+        await expect(
+          extra.locator(".tabs-container .tab.active", {
+            hasText: "README.md",
+          }),
+        ).toBeVisible({ timeout: 30_000 });
+      }
     } finally {
       await session.teardown("feature-tour-open-readme-again");
       fs.rmSync(sourceDir, { recursive: true, force: true, maxRetries: 20 });

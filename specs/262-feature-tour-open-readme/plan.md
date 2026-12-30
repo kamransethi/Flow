@@ -8,12 +8,12 @@
 - Reuse the existing feature-tour command flow in `src/features/featureTour.ts`; add a small JSON pending-open marker (`.flow-open-readme.json`) written after `replaceFeatureTourCache` and before `openFolder` on fresh download and on the cached-fallback path.
 - Add the narrow `workspaceContains:.flow-open-readme.json` activation event so the tour window activates only when that marker is present in its folder; the feature-tour activator registers the command plus marker consumer/watcher.
 - Consume the marker only when the current workspace folder equals `featureTourCacheDir(context)`, delete it, and open `README.md` with `vscode.openWith` URI `flow.editor`; fail soft when README or the open command fails.
-- Handle an already-open tour window with a marker watcher based at the global-storage parent (not the cache folder, which fresh invocations replace). Open README on create/change and delete handled marker content after a short grace period for a newly opened window.
+- Handle an already-open tour window with a marker watcher based at the global-storage parent (not the cache folder, which fresh invocations replace). Open README on create/change and remove the handled marker immediately; a failed openFolder clears the marker.
 - Cover with focused Jest, a narrow activation-event test, and a real VS Code Electron journey (cold open, already-open re-invoke, manual reopen without marker).
 
 ## Architecture and contracts
 
-- No new message types, settings, dependencies or storage schema; the marker is a temporary JSON file inside the existing cache folder, removed on consumption (or after grace in an existing window).
+- No new message types, settings, dependencies or storage schema; the marker is a temporary JSON file inside the existing cache folder, removed on consumption (including from an already-open tour window).
 - `hasCachedFeatureTour`, archive extraction and cache replacement semantics are unchanged; marker is written after replacement and ignored by the README check.
 - Activation remains narrow: no `onStartupFinished` or broad `workspaceContains`.
 
@@ -27,6 +27,6 @@
 
 ## Risks and out of scope
 
-- Grace cleanup leaves the marker up to 1.5 s in an already-open window; a new window consumes it immediately, and manual reopen after that sees none.
+- Re-invocation focuses the existing tour window in real VS Code (no new window opens); any additional window is checked for README by E2E. A failed `openFolder` clears the marker so manual reopen stays clean.
 - Watcher is scoped to the marker path under the extension's global storage, not user workspaces.
 - Full gate/merge is deliberately left to the serial finish lane; no publish or version bump.

@@ -622,9 +622,27 @@ describe("feature tour pending-open marker", () => {
       expect.objectContaining({ fsPath: readme }),
       "flow.editor",
     );
-    // Left briefly so a newly opened tour window can consume it too.
-    expect(fs.existsSync(marker)).toBe(true);
     await waitFor(() => !fs.existsSync(marker));
     expect(fs.existsSync(marker)).toBe(false);
+  });
+
+  it("clears the marker when openFolder fails", async () => {
+    const root = tempRoot();
+    const { context } = makeContext(root);
+    const cacheDir = featureTourCacheDir(context);
+    const marker = path.join(cacheDir, FEATURE_TOUR_OPEN_MARKER);
+    const message = jest
+      .spyOn(vscode.window, "showErrorMessage")
+      .mockResolvedValue(undefined as never);
+    await openFeatureTour(context, {
+      fetchArchive: async () => makeZip({ [FEATURE_TOUR_README]: "# Tour\n" }),
+      openFolder: async () => {
+        throw new Error("open failed");
+      },
+    });
+    expect(fs.existsSync(marker)).toBe(false);
+    expect(message).toHaveBeenCalledWith(
+      expect.stringContaining("open failed"),
+    );
   });
 });

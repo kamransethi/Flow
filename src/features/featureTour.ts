@@ -454,6 +454,13 @@ async function markReadmePendingOpen(cacheDir: string): Promise<void> {
   }
 }
 
+/** Remove the pending-open marker after a failed openFolder. */
+async function clearReadmePendingOpen(cacheDir: string): Promise<void> {
+  await fs.promises
+    .rm(openMarkerPath(cacheDir), { force: true })
+    .catch(() => undefined);
+}
+
 /** True when the current window's workspace folder is the feature-tour cache. */
 function isFeatureTourWorkspace(
   context: vscode.ExtensionContext,
@@ -472,14 +479,11 @@ function openInFlowEditor(uri: vscode.Uri): Thenable<unknown> {
   return vscode.commands.executeCommand("vscode.openWith", uri, "flow.editor");
 }
 
-async function openTourReadme(
-  cacheDir: string,
-  openReadme: (uri: vscode.Uri) => Thenable<unknown>,
-): Promise<boolean> {
+async function openTourReadme(cacheDir: string): Promise<boolean> {
   const readme = path.join(cacheDir, FEATURE_TOUR_README);
   if (!fs.existsSync(readme)) return false;
   try {
-    await openReadme(vscode.Uri.file(readme));
+    await openInFlowEditor(vscode.Uri.file(readme));
     return true;
   } catch {
     return false;
@@ -493,23 +497,19 @@ async function openTourReadme(
  */
 export async function consumeFeatureTourOpenMarker(
   context: vscode.ExtensionContext,
-  options: { openReadme?: (uri: vscode.Uri) => Thenable<unknown> } = {},
 ): Promise<boolean> {
   if (!isFeatureTourWorkspace(context)) return false;
   const cacheDir = featureTourCacheDir(context);
   const marker = openMarkerPath(cacheDir);
   if (!fs.existsSync(marker)) return false;
   await fs.promises.rm(marker, { force: true }).catch(() => undefined);
-  return openTourReadme(cacheDir, options.openReadme ?? openInFlowEditor);
+  return openTourReadme(cacheDir);
 }
-
-/** How long an existing tour window leaves the marker for a new tour window. */
-const FEATURE_TOUR_MARKER_GRACE_MS = 1_500;
 
 /**
  * Activate-time consume plus a marker watcher for an already-open tour window.
- * The watcher only acts after the workspace guard passes and cleans the marker
- * up after a short grace period so a newly opened window can still consume it.
+ * The watcher only acts after the workspace guard passes and removes the
+ * marker content it handled so a later manual reopen does not force README.
  */
 export function registerFeatureTourOpenMarker(
   context: vscode.ExtensionContext,
@@ -544,14 +544,8 @@ export function registerFeatureTourOpenMarker(
     }
     if (content === lastHandled) return;
     lastHandled = content;
-    if (!(await openTourReadme(cacheDir, openInFlowEditor))) {
-      await removeIfUnchanged(content);
-      return;
-    }
-    const timer = setTimeout(() => {
-      void removeIfUnchanged(content);
-    }, FEATURE_TOUR_MARKER_GRACE_MS);
-    timer.unref?.();
+    await openTourReadme(cacheDir);
+    await removeIfUnchanged(content);
   };
 
   const ensureWatcher = (): void => {
@@ -634,6 +628,7 @@ export async function openFeatureTour(
           await openFolder(cacheDir);
           return;
         } catch (openError) {
+          await clearReadmePendingOpen(cacheDir);
           await showError(openError, "Could not open the feature tour");
           return;
         }
@@ -651,6 +646,7 @@ export async function openFeatureTour(
     try {
       await openFolder(cacheDir);
     } catch (error) {
+      await clearReadmePendingOpen(cacheDir);
       await showError(error, "Could not open the feature tour");
     }
     return;
