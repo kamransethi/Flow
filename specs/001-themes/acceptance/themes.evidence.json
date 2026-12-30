@@ -2,7 +2,7 @@
   "version": 2,
   "checklist": "specs/001-themes/acceptance/themes.md",
   "spec": "specs/001-themes/spec.md",
-  "verifiedAt": "2026-12-30T13:20:21.621Z",
+  "verifiedAt": "2026-12-30T13:29:18.309Z",
   "items": {
     "cupertino-crisp — Cupertino Crisp": {
       "check": "npx playwright test src/__tests__/playwright/themes.spec.ts",
@@ -238,7 +238,7 @@
         "src/webview/chrome/editorShell.css": "63c39850fb58276009c9b5f0b88b4d97e053b89609c85558e9d7adcbdc8ea14d",
         "src/editor/flowChromeBridge.ts": "0637d0487c63099236813e500552a1feb7663a6b6e4f6996538dac541cf1619b",
         "src/editor/handlers/flowChromeHandler.ts": "ff3cdff30c4db9a222384c0cf3e18a0c2a4bf0ac13547595bceae9ae04ce0f9f",
-        "src/webview/core/uiDomPanels.ts": "b3abe1784c533bdf4338bfe858cb52f583a71f2ed98884e20798df518095c962",
+        "src/webview/core/uiDomPanels.ts": "ad2e5ffe9e0dcd904b5f4b3a42aceccb010eeb6d7f7ac2aea2dc58d90bbca473",
         "src/webview/components/PanelShell.tsx": "c8b399b5eefb0501e84d2926e8c525d54f0963cb7800d05d400e774f532648df",
         "src/webview/office-panel/officeChrome.ts": "2bd5648297f8901cdd1f41a8e62dae923f5013cdff8fa6e0578d7a6610d3f819",
         "src/webview/features/ofkFileEditor.ts": "9c9367126351c8e36e8a4b3a84003d6d42fba8deae24a7f2b43bfed3b6c4fda7",
