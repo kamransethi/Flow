@@ -38,6 +38,15 @@ describe("buildOpenflowCanvasHtml", () => {
     expect(out).toContain('id="flow-ofk-topbar"');
     expect(out).toContain("Apply to note");
     expect(out).toContain("Architecture");
+    expect(out).toContain("ui-button ui-button-primary ui-button-sm primary");
+    expect(out).toContain(
+      'svg class="phosphor-icon codicon codicon-check ui-icon ui-icon-14"',
+    );
+    expect(out).toContain('data-theme="light"');
+    expect(out).toContain('window.dispatchEvent(new Event("pagehide"))');
+    expect(out).toContain("--ofk-primary-bg:#155DFF");
+    expect(out).toContain("--ofk-primary-fg:#FFFFFF");
+    expect(out).toContain("'Inter'");
     expect(out).not.toContain("library UI unchanged");
     expect(out).not.toContain("OpenFlowKit canvas ·");
     expect(out).toContain('<div id="root"></div>');

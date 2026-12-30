@@ -7,6 +7,7 @@ import {
 import type { HostPluginContext } from "../../../editor/hostPlugin";
 import type { MessageRouter } from "../../../editor/messageRouter";
 import { MessageType } from "../../../shared/messageTypes";
+import { ofkLinkedCanvasSessions } from "../../../editor/ofkFenceCanvas";
 import {
   OPENFLOW_CANVAS_UNAVAILABLE,
   registerOpenflowCanvasEditor,
@@ -51,6 +52,7 @@ const message = (requestId: string, documentPath = NOTE) => ({
 
 beforeEach(() => {
   jest.clearAllMocks();
+  ofkLinkedCanvasSessions.clear();
   executeCommand.mockResolvedValue(undefined);
   showWarningMessage.mockResolvedValue(undefined);
   fs.writeFile.mockResolvedValue(undefined);
@@ -109,7 +111,13 @@ describe("openflowCanvasCreateHandler", () => {
       "vscode.openWith",
       expect.objectContaining({ fsPath: "/notes/diagram.openflow.json" }),
       "flow.openflowCanvas",
+      { viewColumn: vscode.ViewColumn.Beside },
     );
+    expect(
+      ofkLinkedCanvasSessions.get(
+        vscode.Uri.file("/notes/diagram.openflow.json"),
+      )?.noteUri.fsPath,
+    ).toBe(NOTE);
   });
 
   it("strips a typed suffix and trims the name", async () => {

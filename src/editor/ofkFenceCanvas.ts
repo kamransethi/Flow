@@ -34,6 +34,28 @@ export const ofkFenceSessions = {
   clear: (): void => sessions.clear(),
 };
 
+/** A canvas created beside a note by `/canvas`; its diagram file is the origin. */
+export interface OfkLinkedCanvasSession {
+  noteUri: vscode.Uri;
+  canvasUri: vscode.Uri;
+}
+
+const linkedSessions = new Map<string, OfkLinkedCanvasSession>();
+
+export const ofkLinkedCanvasSessions = {
+  get: (canvas: vscode.Uri): OfkLinkedCanvasSession | undefined =>
+    linkedSessions.get(canvas.toString()),
+  set: (canvas: vscode.Uri, originNote: vscode.Uri): void => {
+    linkedSessions.set(canvas.toString(), {
+      noteUri: originNote,
+      canvasUri: canvas,
+    });
+  },
+  delete: (canvas: vscode.Uri): boolean =>
+    linkedSessions.delete(canvas.toString()),
+  clear: (): void => linkedSessions.clear(),
+};
+
 export const APPLY_OPENFLOW_CANVAS_COMMAND = "flow.applyOpenflowCanvasToNote";
 
 /** Scratch file name for one note and fence. */
@@ -109,15 +131,41 @@ export interface ApplyDeps {
   engine: OfkEngine;
   /** Live text of the open canvas document, saved or not. */
   getCanvasText: (scratch: vscode.Uri) => string | undefined;
+  /** Persist an open canvas document, clearing its dirty state. */
+  saveCanvas?: (scratch: vscode.Uri) => Promise<boolean> | boolean;
 }
 
-/** Write the canvas at `scratch` back into its note's fence. */
+/** Write the canvas at `scratch` back into its note's fence or diagram file. */
 export async function applyCanvasToNote(
   scratch: vscode.Uri | undefined,
   deps: ApplyDeps,
 ): Promise<boolean> {
-  const session = scratch && ofkFenceSessions.get(scratch);
-  if (!scratch || !session) {
+  if (!scratch) {
+    void showWarningWithActions(
+      "This canvas was not opened from a diagram in a note.",
+    );
+    return false;
+  }
+  const linked = ofkLinkedCanvasSessions.get(scratch);
+  if (linked) {
+    const canvasText = deps.getCanvasText(scratch);
+    if (canvasText === undefined) return false;
+    try {
+      const saved = (await deps.saveCanvas?.(scratch)) === true;
+      if (!saved) {
+        await vscode.workspace.fs.writeFile(
+          linked.canvasUri,
+          new TextEncoder().encode(canvasText),
+        );
+      }
+    } catch (err) {
+      void showError(err, "Could not save the diagram");
+      return false;
+    }
+    return true;
+  }
+  const session = ofkFenceSessions.get(scratch);
+  if (!session) {
     void showWarningWithActions(
       "This canvas was not opened from a diagram in a note.",
     );

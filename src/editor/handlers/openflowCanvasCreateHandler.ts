@@ -16,6 +16,7 @@ import {
   OPENFLOW_CANVAS_VIEW_TYPE,
   createOpenflowCanvasBesideNote,
 } from "../openflowCanvasProvider";
+import { ofkLinkedCanvasSessions } from "../ofkFenceCanvas";
 
 const SAVE_FIRST = "Save this note before creating an OpenFlowKit canvas.";
 
@@ -51,6 +52,7 @@ export async function handleCreateOpenflowCanvas(
   try {
     const created = await createOpenflowCanvasBesideNote(noteUri);
     if (!created) return;
+    ofkLinkedCanvasSessions.set(created.target, noteUri);
     await postToWebview(ctx.webview, MessageType.OPENFLOW_CANVAS_CREATED, {
       requestId,
       relativePath: created.relativePath,
@@ -60,6 +62,7 @@ export async function handleCreateOpenflowCanvas(
       "vscode.openWith",
       created.target,
       OPENFLOW_CANVAS_VIEW_TYPE,
+      { viewColumn: vscode.ViewColumn.Beside },
     );
   } catch (error) {
     logWarn(

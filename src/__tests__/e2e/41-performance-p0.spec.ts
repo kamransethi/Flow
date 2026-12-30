@@ -1,5 +1,5 @@
 import { test, expect, type Frame, type Page } from "@playwright/test";
-import { launchVSCode, waitForEditor } from "./helpers/launch";
+import { launchVSCode, waitForEditor, MOD } from "./helpers/launch";
 import * as fs from "fs";
 import * as os from "os";
 import * as path from "path";
@@ -82,7 +82,7 @@ async function findFrameContaining(
 }
 
 async function quickOpen(window: Page, name: string): Promise<void> {
-  await window.keyboard.press("Control+P");
+  await window.keyboard.press(`${MOD}+P`);
   await window.waitForTimeout(500);
   await window.keyboard.type(name, { delay: 15 });
   await window.waitForTimeout(400);
@@ -319,8 +319,12 @@ test.describe("Spec 235 P0: Mermaid lazy + retain-off state", () => {
       // Select the whole marker paragraph with a real keyboard selection.
       const markerPara = frame.locator(".ProseMirror p", { hasText: MARKER });
       await markerPara.click();
-      await session.window.keyboard.press("Home");
-      await session.window.keyboard.press("Shift+End");
+      await session.window.keyboard.press(
+        MOD === "Meta" ? "Meta+ArrowLeft" : "Home",
+      );
+      await session.window.keyboard.press(
+        MOD === "Meta" ? "Shift+Meta+ArrowRight" : "Shift+End",
+      );
       await session.window.waitForTimeout(300);
       const before = await frame.evaluate(() => ({
         selection: window.getSelection()?.toString() ?? "",
@@ -375,22 +379,22 @@ test.describe("Spec 235 P0: Mermaid lazy + retain-off state", () => {
       // Undo twice, then redo twice, across the restored history.
       await reopened.locator(".ProseMirror").click();
       await session.window.waitForTimeout(150);
-      await session.window.keyboard.press("Control+Z");
+      await session.window.keyboard.press(`${MOD}+Z`);
       await session.window.waitForTimeout(400);
       let text = await reopened.evaluate(
         () => document.querySelector(".ProseMirror")?.textContent ?? "",
       );
       expect(text).not.toContain("BETA");
       expect(text).toContain("ALPHA");
-      await session.window.keyboard.press("Control+Z");
+      await session.window.keyboard.press(`${MOD}+Z`);
       await session.window.waitForTimeout(400);
       text = await reopened.evaluate(
         () => document.querySelector(".ProseMirror")?.textContent ?? "",
       );
       expect(text).not.toContain("ALPHA");
-      await session.window.keyboard.press("Control+Shift+Z");
+      await session.window.keyboard.press(`${MOD}+Shift+Z`);
       await session.window.waitForTimeout(400);
-      await session.window.keyboard.press("Control+Shift+Z");
+      await session.window.keyboard.press(`${MOD}+Shift+Z`);
       await session.window.waitForTimeout(400);
       text = await reopened.evaluate(
         () => document.querySelector(".ProseMirror")?.textContent ?? "",
