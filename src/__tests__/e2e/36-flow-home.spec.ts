@@ -105,12 +105,14 @@ test.describe("Flow Home (spec 160)", () => {
       await expect(home.locator(".home-state")).toHaveCount(0, {
         timeout: 15_000,
       });
-      const evidence = path.resolve(
-        __dirname,
-        "../../../specs/266-home-share-flag/evidence/share-disabled.png",
-      );
-      fs.mkdirSync(path.dirname(evidence), { recursive: true });
-      await window.screenshot({ path: evidence });
+      if (process.env.FLOW_CAPTURE_ACCEPTANCE) {
+        const evidence = path.resolve(
+          __dirname,
+          "../../../specs/266-home-share-flag/evidence/share-disabled.png",
+        );
+        fs.mkdirSync(path.dirname(evidence), { recursive: true });
+        await window.screenshot({ path: evidence });
+      }
 
       // Open note opens the note (no direct Fix in the panel).
       await attention

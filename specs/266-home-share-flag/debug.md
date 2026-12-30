@@ -22,3 +22,7 @@ A symlinked-workspace regression test reproduced the failure. The writer now use
 - `npm test -- src/__tests__/core/graph/sheetWrite.test.ts src/__tests__/editor/handlers/sheetHandler.test.ts`
 - `npm test -- src/__tests__/features/gitSync/gitRestoreService.realgit.test.ts src/__tests__/features/gitSync/gitRecovery.realgit.test.ts src/__tests__/features/gitSync/gitShareService.realgit.test.ts`
 - `npm run gate` on commit `f77ff52127897b34b809a34b891346562f9f582a`: passed `build:debug`, `lint:all`, Jest, Playwright smoke, and E2E smoke; the exact HEAD was stamped.
+
+## Screenshot capture during smoke tests
+
+The Home E2E test wrote its evidence screenshot on every run. Its title bar includes an ephemeral test-workspace name, so the smoke gate changed the tracked PNG and prevented a clean-tree stamp even though the UI state was correct. Screenshot writing is now opt-in via `FLOW_CAPTURE_ACCEPTANCE`; ordinary E2E runs leave evidence untouched. The two Home E2E cases passed both without the variable and with explicit capture enabled.
