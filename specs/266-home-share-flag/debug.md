@@ -21,7 +21,7 @@ A symlinked-workspace regression test reproduced the failure. The writer now use
 
 - `npm test -- src/__tests__/core/graph/sheetWrite.test.ts src/__tests__/editor/handlers/sheetHandler.test.ts`
 - `npm test -- src/__tests__/features/gitSync/gitRestoreService.realgit.test.ts src/__tests__/features/gitSync/gitRecovery.realgit.test.ts src/__tests__/features/gitSync/gitShareService.realgit.test.ts`
-- `npm run gate` on commit `f77ff52127897b34b809a34b891346562f9f582a`: passed `build:debug`, `lint:all`, Jest, Playwright smoke, and E2E smoke; the exact HEAD was stamped.
+- `npm run gate` on final commit `d7049c68fbebf3cc020b11ba0d6e1ae460bf6326`: passed `build:debug`, `lint:all`, Jest, Playwright smoke, and E2E smoke; the exact HEAD was stamped.
 
 ## Screenshot capture during smoke tests
 

@@ -16,9 +16,9 @@ Implemented the default-off Flow Home Share feature flag; focused tests, accepta
 - `npm run build:debug`: passed after fetching the pinned OpenFlowKit source into ignored `tmp/`.
 - Final focused Jest: 17 suites, 146 tests passed; Flow Home E2E: 2 passed.
 - All three affected acceptance evidence sets refreshed; `npm run lint:acceptance` and `npm run lint:all` pass.
-- Commit: `f77ff52127897b34b809a34b891346562f9f582a`.
+- Final commit: `d7049c68fbebf3cc020b11ba0d6e1ae460bf6326`.
 - Branch `home-share-flag` is pushed and matches `origin/home-share-flag`; base `origin/develop` remains `8f1aebeb668344b1034cf07c7717b7cd0642a742`.
-- `npm run gate`: passed `build:debug`, `lint:all`, Jest (all suites), Playwright smoke and E2E smoke; HEAD is stamped.
+- `npm run gate` on the final commit: passed `build:debug`, `lint:all`, Jest (all suites), Playwright smoke and E2E smoke; HEAD is stamped.
 
 ## Next
 

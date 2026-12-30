@@ -38,6 +38,6 @@ The follow-up review inspected the settings extraction, Home gating paths, canon
 
 **Focused evidence**: lint passed; sheet writer and handler suites passed (16 tests); three real-git suites passed (29 tests); Home/settings suites passed (146 tests); Flow Home E2E passed (2 tests).
 
-**Final gate**: `npm run gate` passed build, lint, Jest, Playwright smoke, and E2E smoke on commit `f77ff52127897b34b809a34b891346562f9f582a`; HEAD was stamped.
+**Final gate**: `npm run gate` passed build, lint, Jest, Playwright smoke, and E2E smoke on commit `d7049c68fbebf3cc020b11ba0d6e1ae460bf6326`; HEAD was stamped.
 
-A final test-only adjustment made the Home evidence screenshot opt-in through `FLOW_CAPTURE_ACCEPTANCE`, preventing random test-workspace titles from dirtying clean gate runs. It was validated with the Home E2E both with and without capture enabled; the subsequent clean-commit gate is still pending.
+A final test-only adjustment made the Home evidence screenshot opt-in through `FLOW_CAPTURE_ACCEPTANCE`, preventing random test-workspace titles from dirtying clean gate runs. It was validated with the Home E2E both with and without capture enabled; the final clean-commit gate passed.
