@@ -3,7 +3,7 @@
 **Spec**: `258-page-alert-fill-fix`
 **Mockup**: `(manual)`
 **Created**: 2026-12-30
-**Status**: Draft
+**Status**: Implemented (2026-12-30)
 **Workflow**: spec-kit
 **Surfaces**: `src/webview/extensions/githubAlerts.ts`, `src/webview/extensions/githubAlerts.css`, `src/__tests__/playwright/page-view-alerts.spec.ts`, `src/__tests__/playwright/review-comments.spec.ts`, `specs/258-page-alert-fill-fix/evidence/`, `harness/state/escaped-defects.json`, `CHANGELOG.md`, `docs/site/02.writing/01.writing.md`
 **Default state**: On by default — GitHub alerts render with their type fill and hue border in Page view and continuous view; no setting or feature flag.

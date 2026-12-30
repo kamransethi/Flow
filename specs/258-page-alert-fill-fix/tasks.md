@@ -10,4 +10,4 @@
 ## Phase 2: Evidence, review and verification
 
 - [x] T003 Capture and view the eight light/dark, 700/1280, Page-view on/off alert screenshots; run focused Playwright/Jest checks (FR-001, FR-002, AC-001, AC-002)
-- [ ] T004 Write spec/plan/tasks/checklist, escaped-defect entry, CHANGELOG/docs and flow-review artifact; run full `npm run gate`, handoff and push branch without merge or publish (FR-003, AC-003)
+- [x] T004 Write spec/plan/tasks/checklist, escaped-defect entry, CHANGELOG/docs and flow-review artifact; run full `npm run gate`, handoff and push branch without merge or publish (FR-003, AC-003)
