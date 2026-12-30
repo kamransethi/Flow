@@ -209,6 +209,38 @@ describe("code copied from VS Code", () => {
 });
 
 describe("paste of Obsidian review comments (spec 257)", () => {
+  it("keeps surrounding plain-text syntax literal when a pasted comment converts", () => {
+    setup();
+    paste({
+      "text/plain":
+        "Keep _italic_ ~~strike~~ and %% Dana: Check this %% literal.\n\n    indented <b>html</b>",
+    });
+    const types: string[] = [];
+    let marked = 0;
+    editor.state.doc.descendants((node) => {
+      types.push(node.type.name);
+      if (node.isText && node.marks.length > 0) marked++;
+      return true;
+    });
+    expect(types).toContain("obsidianCommentInline");
+    expect(types).not.toContain("codeBlock");
+    expect(types).not.toContain("rawHtml");
+    expect(marked).toBe(0);
+    expect(editor.state.doc.textContent).toBe(
+      "Keep _italic_ ~~strike~~ and %% Dana: Check this %% literal.    indented <b>html</b>",
+    );
+    expect(editor.getHTML()).not.toMatch(/<(em|strong|s|code|pre)\b/);
+  });
+
+  it("turns a pasted standalone %% Author: text %% line into a block card", () => {
+    setup();
+    paste({ "text/plain": "%% Sam: Block note %%" });
+    expect(editor.state.doc.firstChild?.type.name).toBe("obsidianCommentBlock");
+    expect(editor.state.doc.firstChild?.textContent).toBe(
+      "%% Sam: Block note %%",
+    );
+  });
+
   it("turns a pasted %% Author: text %% into an inline pill immediately", () => {
     setup();
     const event = paste({

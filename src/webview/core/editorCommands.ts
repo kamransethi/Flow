@@ -428,16 +428,21 @@ interface ComposerContext {
   tableCell?: boolean;
 }
 
+function sameCommentNode(
+  current: PMNode | null | undefined,
+  target: PMNode,
+): current is PMNode {
+  return Boolean(
+    current &&
+    isCommentNode(current) &&
+    current.type === target.type &&
+    current.textContent === target.textContent,
+  );
+}
+
 function deleteCommentAt(editor: Editor, ref: CommentNodeRef): boolean {
   const current = editor.state.doc.nodeAt(ref.pos);
-  if (
-    !current ||
-    !isCommentNode(current) ||
-    current.type !== ref.node.type ||
-    current.textContent !== ref.node.textContent
-  ) {
-    return false;
-  }
+  if (!sameCommentNode(current, ref.node)) return false;
   const { tr } = editor.state;
   tr.delete(ref.pos, ref.pos + current.nodeSize);
   tr.setSelection(
@@ -521,9 +526,9 @@ async function openComposer(
   }
 
   if (context.mode === "edit" && context.target) {
-    const { pos } = context.target;
+    const { pos, node: target } = context.target;
     const current = editor.state.doc.nodeAt(pos);
-    if (!current || !isCommentNode(current)) {
+    if (!sameCommentNode(current, target)) {
       notify("That review comment changed; open it again to edit.");
       return;
     }

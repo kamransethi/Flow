@@ -416,6 +416,34 @@ describe("review comment commands", () => {
     expect(formSpy.mock.calls[0][0].title).toBe("Edit review comment");
   });
 
+  it("does not overwrite a different comment that replaced the target while saving", async () => {
+    const editorRef: { current?: Editor } = {};
+    formSpy.mockImplementation(async () => {
+      const current = editorRef.current!;
+      const pos = comments()[0].pos;
+      const next = current.schema.nodes.obsidianCommentBlock.create(
+        null,
+        current.schema.text("%% Sam: Different %%"),
+      );
+      const node = current.state.doc.nodeAt(pos)!;
+      current.view.dispatch(
+        current.state.tr.replaceWith(pos, pos + node.nodeSize, next),
+      );
+      return { author: "Dana", text: "Updated" };
+    });
+    editor = createEditor({
+      type: "doc",
+      content: [commentBlock("%% Sam: Original %%")],
+    });
+    editorRef.current = editor;
+    const pos = comments()[0].pos;
+    editor.commands.setNodeSelection(pos);
+    runEditorCommand("reviewComment.edit", editor);
+    await flush();
+    expect(comments().map((c) => c.text)).toEqual(["%% Sam: Different %%"]);
+    expect(statusMessages().join(" ")).toMatch(/changed/i);
+  });
+
   it("edits a comment in place", async () => {
     formSpy.mockResolvedValue({ author: "Dana", text: "Updated" });
     editor = createEditor({

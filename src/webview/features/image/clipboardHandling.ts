@@ -26,6 +26,7 @@ import {
 } from "../../utils/pasteHandler";
 import { copySelectionAsMarkdown } from "../../utils/copyMarkdown";
 import { queueImageFromUrl } from "./dragDrop";
+import { plainTextWithCommentsToSlice } from "../../utils/plainTextCommentSlice";
 import { getVscodeApi } from "../../utils/vscodeApi";
 import {
   isInsideTable,
@@ -37,7 +38,6 @@ import {
   pasteIntoCells,
 } from "../../utils/tableClipboard";
 import { MessageType } from "../../../shared/messageTypes";
-import { parseObsidianComments } from "../../../shared/reviewComments";
 import { devLog } from "../../utils/devLog";
 import { onHostMessage } from "../../core/hostMessageRouter";
 import { getAiState } from "../../core/aiState";
@@ -504,13 +504,11 @@ export function setupClipboardHandlers(
     // paragraphs and single newlines become hard breaks.
     if (result.content && !result.isImage) {
       event.preventDefault();
-      // A pasted complete %% comment %% becomes a pill/card immediately, like
-      // typed comments, with the same byte-exact Markdown round-trip.
-      if (parseObsidianComments(result.content).length > 0) {
-        insertMarkdownWithImages(editor, result.content, result.content);
-        return;
-      }
-      const slice = plainTextToSlice(editor.schema, result.content);
+      // Complete %% comments become pill/card nodes; everything else stays
+      // literal plain text (never parsed as Markdown).
+      const slice =
+        plainTextWithCommentsToSlice(editor.schema, result.content) ??
+        plainTextToSlice(editor.schema, result.content);
       if (slice) {
         try {
           editor.view.dispatch(
