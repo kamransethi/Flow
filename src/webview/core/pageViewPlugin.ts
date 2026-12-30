@@ -2,9 +2,9 @@ import { Extension } from "@tiptap/core";
 import { Plugin, PluginKey } from "@tiptap/pm/state";
 import type { Node as ProseMirrorNode } from "@tiptap/pm/model";
 import { Decoration, DecorationSet } from "@tiptap/pm/view";
-import { isPresentationSlideBoundary } from "../utils/presentationPanels";
+import { isPageBreakText } from "../../shared/pageView";
 
-export type PageViewNodeKind = "content" | "divider" | "leading-divider";
+export type PageViewNodeKind = "content" | "break" | "leading-break";
 
 export interface PageViewLayout {
   pageCount: number;
@@ -16,21 +16,21 @@ export interface PageViewLayout {
 
 /**
  * Reading-page budget in estimated line units. A long document with no
- * authored `---` dividers still paginates: a new page starts before the
+ * authored `\newpage` breaks still paginates: a new page starts before the
  * block that would overflow the budget, and a heading near the bottom
  * of a page starts the next page instead of orphaning there.
  */
 export const PAGE_VIEW_PAGE_BUDGET = 52;
 
 export interface PageViewLayoutItem {
-  isHr: boolean;
+  isPageBreak: boolean;
   isBlankLine?: boolean;
   /** Estimated height in line units; defaults to 1. */
   weight?: number;
   isHeading?: boolean;
 }
 
-/** Pure page plan: top-level hr divides pages; a leading hr never makes page 0; long runs auto-paginate by weight. */
+/** Pure page plan: top-level `\newpage` divides pages; a leading break never makes page 0; long runs auto-paginate by weight. */
 export function computePageViewLayout(
   items: ReadonlyArray<PageViewLayoutItem>,
 ): PageViewLayout {
@@ -43,13 +43,7 @@ export function computePageViewLayout(
   const contentIndices: number[][] = [[]];
 
   items.forEach((item, index) => {
-    const isDivider = isPresentationSlideBoundary(
-      "hr",
-      item.isHr,
-      false,
-      false,
-    );
-    if (!isDivider) {
+    if (!item.isPageBreak) {
       const weight = Math.max(1, item.weight ?? 1);
       const overflows = pageWeight + weight > PAGE_VIEW_PAGE_BUDGET;
       const headingOrphan =
@@ -72,7 +66,7 @@ export function computePageViewLayout(
     }
     if (!seenContent) {
       nodePage.push(0);
-      nodeKind.push("leading-divider");
+      nodeKind.push("leading-break");
       return;
     }
     page++;
@@ -80,7 +74,7 @@ export function computePageViewLayout(
     pageWeight = 0;
     pageHasContent = false;
     nodePage.push(page);
-    nodeKind.push("divider");
+    nodeKind.push("break");
   });
 
   return {
@@ -128,11 +122,27 @@ export function estimatePageViewWeight(node: ProseMirrorNode): number {
   return Math.max(2, lines + 1);
 }
 
+/**
+ * Structural break test, identical to export's shared `isPageBreakNode`:
+ * a paragraph whose only content is unmarked token text. A marked token
+ * (`**\\newpage**`, code, link) is ordinary text in both places.
+ */
+function isBreakNode(node: ProseMirrorNode): boolean {
+  if (node.type.name !== "paragraph" || node.childCount === 0) return false;
+  let text = "";
+  let plain = true;
+  node.forEach((child) => {
+    if (!child.isText || child.marks.length > 0) plain = false;
+    else text += child.text ?? "";
+  });
+  return plain && isPageBreakText(text);
+}
+
 export function buildPageViewDecorations(doc: ProseMirrorNode): DecorationSet {
   const children: Array<{
     node: ProseMirrorNode;
     pos: number;
-    isHr: boolean;
+    isPageBreak: boolean;
     isBlankLine: boolean;
     weight: number;
     isHeading: boolean;
@@ -141,7 +151,7 @@ export function buildPageViewDecorations(doc: ProseMirrorNode): DecorationSet {
     children.push({
       node,
       pos,
-      isHr: node.type.name === "horizontalRule",
+      isPageBreak: isBreakNode(node),
       isBlankLine: node.type.name === "blankLinePlaceholder",
       weight: estimatePageViewWeight(node),
       isHeading: node.type.name === "heading",
@@ -150,11 +160,11 @@ export function buildPageViewDecorations(doc: ProseMirrorNode): DecorationSet {
   const layout = computePageViewLayout(children);
   const pageStartPos = new Array<number>(layout.pageCount).fill(0);
   children.forEach((child, index) => {
-    if (layout.nodeKind[index] === "divider") {
+    if (layout.nodeKind[index] === "break") {
       pageStartPos[layout.nodePage[index]] = child.pos + child.node.nodeSize;
     }
   });
-  // Auto-paginated pages have no divider node: their marker sits at the
+  // Auto-paginated pages have no break node: their marker sits at the
   // position of the page's first block.
   for (let page = 1; page < layout.pageCount; page++) {
     const first = layout.pageFirstNode[page];
@@ -167,11 +177,11 @@ export function buildPageViewDecorations(doc: ProseMirrorNode): DecorationSet {
   children.forEach((child, index) => {
     const kind = layout.nodeKind[index];
     const attrs: Record<string, string> = {};
-    if (kind === "divider" || kind === "leading-divider") {
+    if (kind === "break" || kind === "leading-break") {
       attrs.class =
-        kind === "leading-divider"
-          ? "page-view-divider page-view-leading"
-          : "page-view-divider";
+        kind === "leading-break"
+          ? "page-view-break page-view-leading"
+          : "page-view-break";
     } else {
       const page = layout.nodePage[index];
       let cls = "page-view-node";
@@ -198,6 +208,104 @@ export function buildPageViewDecorations(doc: ProseMirrorNode): DecorationSet {
   return DecorationSet.create(doc, decos);
 }
 
+/**
+ * Simple break removal (Kamran 2026-12-29): Backspace at the start of a
+ * page (or with the break selected) deletes the `\newpage` paragraph and
+ * merges pages; Delete at the end of the previous page does the same.
+ * Without this, Backspace would join the page text into the token
+ * paragraph and corrupt it. One transaction, so Undo restores the break.
+ */
+export function pageBreakDeleteRange(
+  doc: ProseMirrorNode,
+  from: number,
+  to: number,
+  key: "Backspace" | "Delete",
+): { from: number; to: number } | null {
+  const children: Array<{ node: ProseMirrorNode; pos: number }> = [];
+  doc.forEach((node, pos) => children.push({ node, pos }));
+  const isBlank = (child: { node: ProseMirrorNode }) =>
+    child.node.type.name === "blankLinePlaceholder";
+  const hasContentBefore = (index: number) =>
+    children
+      .slice(0, index)
+      .some((child) => !isBlank(child) && !isBreakNode(child.node));
+
+  if (from !== to) {
+    // Only an exact break selection is ours; a selection merely covering
+    // a break (select-all, two pages) keeps default behaviour.
+    const selected = children.find(
+      (child, index) =>
+        isBreakNode(child.node) &&
+        hasContentBefore(index) &&
+        ((from === child.pos + 1 &&
+          to === child.pos + child.node.nodeSize - 1) ||
+          (from === child.pos && to === child.pos + child.node.nodeSize)),
+    );
+    return selected
+      ? { from: selected.pos, to: selected.pos + selected.node.nodeSize }
+      : null;
+  }
+
+  const $pos = doc.resolve(from);
+  if ($pos.depth < 1) return null;
+  const blockStart = $pos.before(1);
+  const index = children.findIndex((child) => child.pos === blockStart);
+  if (index < 0 || isBreakNode(children[index].node)) return null;
+
+  // Earliest/latest caret position inside a top-level block, descending
+  // into nested first/last children (blockquote, list, table cell…).
+  const edgePos = (node: ProseMirrorNode, pos: number, first: boolean) => {
+    let current = node;
+    let currentPos = pos;
+    while (!current.isTextblock && !current.isAtom && current.childCount > 0) {
+      const childIndex = first ? 0 : current.childCount - 1;
+      let offset = currentPos + 1;
+      for (let i = 0; i < childIndex; i++) offset += current.child(i).nodeSize;
+      current = current.child(childIndex);
+      currentPos = offset;
+    }
+    return first
+      ? currentPos + (current.isAtom ? 0 : 1)
+      : currentPos + current.nodeSize - (current.isAtom ? 0 : 1);
+  };
+
+  const neighbourBreak = (step: -1 | 1) => {
+    let i = index + step;
+    while (i >= 0 && i < children.length && isBlank(children[i])) i += step;
+    return i >= 0 && i < children.length && isBreakNode(children[i].node)
+      ? { child: children[i], index: i }
+      : null;
+  };
+
+  if (
+    key === "Backspace" &&
+    from === edgePos(children[index].node, blockStart, true)
+  ) {
+    const prev = neighbourBreak(-1);
+    // A leading break is invisible and creates no page; Backspace at the
+    // document start must not silently delete it.
+    if (prev && hasContentBefore(prev.index)) {
+      return {
+        from: prev.child.pos,
+        to: prev.child.pos + prev.child.node.nodeSize,
+      };
+    }
+  }
+  if (
+    key === "Delete" &&
+    from === edgePos(children[index].node, blockStart, false)
+  ) {
+    const next = neighbourBreak(1);
+    if (next && hasContentBefore(next.index)) {
+      return {
+        from: next.child.pos,
+        to: next.child.pos + next.child.node.nodeSize,
+      };
+    }
+  }
+  return null;
+}
+
 export const pageViewPluginKey = new PluginKey("pageView");
 
 export const pageViewPlugin = new Plugin({
@@ -215,6 +323,19 @@ export const pageViewPlugin = new Plugin({
         { active?: boolean } | undefined;
       if (!pluginState?.active) return null;
       return buildPageViewDecorations(state.doc);
+    },
+    handleKeyDown(view, event) {
+      if (event.key !== "Backspace" && event.key !== "Delete") return false;
+      if (event.ctrlKey || event.metaKey || event.altKey || event.isComposing)
+        return false;
+      const pluginState = pageViewPluginKey.getState(view.state) as
+        { active?: boolean } | undefined;
+      if (!pluginState?.active) return false;
+      const { from, to } = view.state.selection;
+      const range = pageBreakDeleteRange(view.state.doc, from, to, event.key);
+      if (!range) return false;
+      view.dispatch(view.state.tr.delete(range.from, range.to));
+      return true;
     },
   },
 });

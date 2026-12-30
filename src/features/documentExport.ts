@@ -39,7 +39,6 @@ import { ensureChromePath, findChromeExecutable } from "./chromeDetection";
 import { resolveHtmlImagePaths } from "./exportPathUtils";
 import { buildExportHTML, getDocxDocumentOptions } from "./exportStyles";
 import { postProcessDocx } from "./docxPostProcess";
-import { walkPmJson } from "./documentSerializer/walker";
 import { createHtmlRenderer } from "./documentSerializer/renderers/htmlRenderer";
 import { renderPageViewExportHtml } from "./pageViewExport";
 import { isPageViewEnabled } from "../shared/pageView";
@@ -201,7 +200,6 @@ export async function exportDocument(
         uri.fsPath,
         operation,
         document,
-        pageView,
       );
     } else if (format === "docx") {
       exportSucceeded = await exportToWord(
@@ -338,9 +336,10 @@ export async function exportDocumentFromPayload(
 
   const pageView = isPageViewEnabled(payload.frontmatter);
   const doc = payload.doc as unknown as ProseMirrorJSON;
-  const html = pageView
-    ? renderPageViewExportHtml(doc, createHtmlRenderer(), context)
-    : walkPmJson(doc, createHtmlRenderer(), context);
+  // `\newpage` is an authored, portable break: it breaks in export even
+  // when Page view is off for the note (footer numbers still follow the
+  // Page view switch). Break-free documents render identically either way.
+  const html = renderPageViewExportHtml(doc, createHtmlRenderer(), context);
 
   // @turbodocx/html-to-docx and puppeteer only fetch http/https — file://
   // URLs are silently skipped. Inline local images as base64 data URLs so
@@ -401,7 +400,6 @@ async function exportToPDF(
   outputPath: string,
   operation: LongRunningOperation,
   document: vscode.TextDocument,
-  pageView = false,
 ): Promise<boolean> {
   operation.report("Preparing PDF export…");
 
@@ -417,7 +415,7 @@ async function exportToPDF(
     return false;
   }
 
-  const completeHtml = buildExportHTML(html, theme, "pdf", pageView);
+  const completeHtml = buildExportHTML(html, theme, "pdf");
   const docDir = getDocumentBasePath(document);
   const htmlWithBase = completeHtml.replace(
     "<head>",
@@ -546,7 +544,7 @@ async function exportToWord(
   operation.report("Preparing document…");
 
   const cleanHtml = stripFrontmatter(html);
-  const fullHtml = buildExportHTML(cleanHtml, theme, "docx", pageView);
+  const fullHtml = buildExportHTML(cleanHtml, theme, "docx");
   const options = getDocxDocumentOptions(title, pageView);
 
   operation.report("Converting to Word format…");

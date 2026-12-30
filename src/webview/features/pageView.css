@@ -1,13 +1,13 @@
-/* Page view: authored top-level horizontal rules split the document into
-   stacked content-height pages on the desk. Tokens only. */
+/* Page view: authored top-level `\newpage` breaks split the document into
+   stacked content-height pages on the desk. Flat by design (Kamran
+   2026-12-29): no shadows, no panel bands — hairline edges, a flat desk
+   gap and the Page N label only. Tokens only. */
 @layer features {
   body.page-view-active {
     /* Page markers/decorations change layout height after scroll
        restore; scroll anchoring would then shift the restored
        position (retain-off reopen landed 300-500px off). */
     overflow-anchor: none;
-    --page-view-page-shadow:
-      -6px 0 16px -8px rgba(0, 0, 0, 0.18), 6px 0 16px -8px rgba(0, 0, 0, 0.18);
   }
 
   body.page-view-active .editor-meta-bar {
@@ -41,8 +41,6 @@
     border-left: 1px solid var(--color-border);
     border-right: 1px solid var(--color-border);
     background: var(--editor-bg);
-    /* No per-block shadow: it drew a seam line under every block.
-       Page start/end keep the shadow; side borders carry the edge. */
     box-shadow: none;
   }
 
@@ -56,17 +54,13 @@
     margin-top: 0;
     padding-top: var(--space-24);
     border-top: 1px solid var(--color-border);
-    border-top-left-radius: var(--r-lg);
-    border-top-right-radius: var(--r-lg);
     box-shadow: none;
   }
 
   body.page-view-active .markdown-editor > .page-view-page-end {
     padding-bottom: var(--space-24);
     border-bottom: 1px solid var(--color-border);
-    border-bottom-left-radius: var(--r-lg);
-    border-bottom-right-radius: var(--r-lg);
-    box-shadow: var(--page-view-page-shadow);
+    box-shadow: none;
   }
 
   body.page-view-active
@@ -76,15 +70,22 @@
     padding-bottom: var(--space-24);
   }
 
-  body.page-view-active .markdown-editor > hr.page-view-divider {
-    display: block;
+  /* The break paragraph itself is the flat desk gap: token text hidden,
+     no border, no shadow, no panel. */
+  body.page-view-active .markdown-editor > p.page-view-break {
     height: calc(var(--space-8) * 2);
     margin: var(--space-4) 0;
+    padding: 0;
     border: 0;
     background: transparent;
+    box-shadow: none;
+    color: transparent;
+    font-size: 0;
+    line-height: 0;
+    user-select: none;
   }
 
-  body.page-view-active .markdown-editor > hr.page-view-leading {
+  body.page-view-active .markdown-editor > p.page-view-leading {
     display: none;
   }
 
@@ -95,7 +96,7 @@
   }
 
   /* Desk gap above every page after the first (auto-paginated pages
-     have no divider band to provide it). */
+     have no break band to provide it). */
   body.page-view-active
     .markdown-editor
     > .page-view-page-marker:not(:first-child) {
@@ -116,8 +117,7 @@
     min-height: calc(var(--space-32) * 8);
     margin: var(--space-4) 0;
     border: 1px solid var(--color-border);
-    border-radius: var(--r-lg);
     background: var(--editor-bg);
-    box-shadow: var(--elev-1);
+    box-shadow: none;
   }
 }
