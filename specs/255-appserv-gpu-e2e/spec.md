@@ -3,7 +3,7 @@
 **Spec**: `255-appserv-gpu-e2e`
 **Mockup**: `(manual)`
 **Created**: 2026-12-30
-**Status**: Draft
+**Status**: Implemented (2026-12-29)
 **Workflow**: spec-kit
 **Surfaces**: none (internal test harness, no product UI)
 **Default state**: Linux E2E uses hardware GPU when a DRM render node is accessible; SwiftShader otherwise

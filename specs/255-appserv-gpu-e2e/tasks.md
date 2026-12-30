@@ -10,4 +10,4 @@
 ## Phase 2: Verification
 
 - [x] T003 Jest gpuArgs tests + live APPSERV hardware/SwiftShader probe evidence (FR-001, FR-002, FR-003, AC-001, AC-002, AC-003)
-- [ ] T004 E2E spec through launchVSCode under Xvfb, then gate + serial finish (FR-004, AC-004)
+- [x] T004 E2E spec through launchVSCode under Xvfb, then gate + serial finish (FR-004, AC-004)
