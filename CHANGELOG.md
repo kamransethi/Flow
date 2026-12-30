@@ -26,6 +26,7 @@
 - The Get started walkthrough is rewritten in plain English and matched to the current editor, Flow Home, knowledge-graph and AI settings labels.
 
 ### Fixed
+- GitHub alerts (Note, Warning, Caution and the other types) keep their tint fill and hue border inside the Page-view page lines instead of turning into plain page blocks (spec 258).
 - Review comment cards keep their yellow highlight fill, dashed amber border and balanced left/right padding inside the Page-view page lines instead of turning white and spilling to the page edges (spec 257).
 - Typing or choosing `/` review comment inside a paragraph, heading, list item or table cell now inserts the inline pill at the cursor with the surrounding text preserved; only a slash alone in an empty paragraph still becomes the block card.
 - Typing `%% Author: comment %%` (or plain `%% comment %%`) inside a paragraph now turns into the inline pill immediately, with one undo restoring typed text; pasting text containing a complete comment turns only the comment span into a pill/card while surrounding pasted text stays literal, and comments stay literal in code, inline code and front matter, malformed `%%%`/unclosed text stays literal, and plain comments show their body without a fake author.

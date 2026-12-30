@@ -504,8 +504,12 @@ export const GitHubAlerts = Node.create({
       const content = document.createElement("div");
       content.className = "github-alert-content";
 
-      container.appendChild(header);
-      container.appendChild(content);
+      const card = document.createElement("div");
+      card.className = "github-alert-card";
+      card.appendChild(header);
+      card.appendChild(content);
+
+      container.appendChild(card);
 
       return {
         dom: container,

@@ -156,6 +156,18 @@
         "src/__tests__/webview/features/reviewComments.test.ts",
         "src/__tests__/playwright/review-comments.spec.ts"
       ]
+    },
+    {
+      "id": "2026-12-29-alert-pageview-fill",
+      "date": "2026-12-29",
+      "spec": "specs/258-page-alert-fill-fix/spec.md",
+      "fixLane": "page-alert-fill-fix",
+      "summary": "NOTE/WARNING/CAUTION alerts lost their type fill and hue border in Page view because .page-view-node overrode the outer alert background, border and padding; spec 257 reported it as a residual without a regression check.",
+      "classification": "visual-judgement",
+      "status": "covered",
+      "regressionTests": [
+        "src/__tests__/playwright/page-view-alerts.spec.ts"
+      ]
     }
   ]
 }
