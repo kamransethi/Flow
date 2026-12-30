@@ -1,3 +1,9 @@
+---
+title: Launch Checklist
+category: Launch
+tags: [checklist, launch]
+status: In progress
+---
 # Launch Checklist
 
 What ships, who owns it, and what done means for the release.

@@ -370,9 +370,11 @@ test.describe("review comments", () => {
       const inlineRawEl = inlineEl.querySelector<HTMLElement>(
         ".obsidian-comment-raw",
       )!;
-      const note = document.querySelector<HTMLElement>(".github-alert-note")!;
+      const note = document.querySelector<HTMLElement>(
+        ".github-alert-note .github-alert-card",
+      )!;
       const warning = document.querySelector<HTMLElement>(
-        ".github-alert-warning",
+        ".github-alert-warning .github-alert-card",
       )!;
       const b = getComputedStyle(blockEl);
       const n = getComputedStyle(note);

@@ -23,5 +23,95 @@
       "lint:adr-catalog",
       "test:harness"
     ]
+  },
+  "riskTiers": {
+    "order": ["docs", "test", "source", "user-visible"],
+    "fallback": "user-visible",
+    "rules": [
+      {
+        "tier": "test",
+        "paths": ["src/__tests__/", "harness/tests/", "e2e/"],
+        "suffixes": [".test.ts", ".test.tsx", ".spec.ts", ".spec.tsx", ".snap"]
+      },
+      {
+        "tier": "docs",
+        "paths": ["docs/", "specs/", "harness/state/"],
+        "extensions": [".md"]
+      },
+      {
+        "tier": "user-visible",
+        "paths": [
+          "src/webview/",
+          "src/shared/",
+          "src/features/",
+          "src/editor/",
+          "src/extensions/"
+        ],
+        "files": ["package.json", "package.nls.json", "src/extension.ts"]
+      },
+      {
+        "tier": "source",
+        "paths": ["src/", "harness/", "scripts/"]
+      }
+    ],
+    "plans": {
+      "docs": [
+        "lint:docs",
+        "lint:specs",
+        "lint:acceptance",
+        "lint:evals",
+        "lint:adr-catalog",
+        "test:harness"
+      ],
+      "test": [
+        "build:debug",
+        "lint:all",
+        "test",
+        "test:playwright:smoke",
+        "test:e2e:smoke"
+      ],
+      "source": [
+        "build:debug",
+        "lint:all",
+        "test",
+        "test:playwright:smoke",
+        "test:e2e:smoke"
+      ],
+      "user-visible": [
+        "build:debug",
+        "lint:all",
+        "test",
+        "test:playwright:smoke",
+        "test:e2e:smoke",
+        "test:visual"
+      ]
+    }
+  },
+  "affectedTests": {
+    "jest": {
+      "roots": ["src/", "harness/"],
+      "suffixes": [".test.ts", ".test.tsx"],
+      "ignoreSuffixes": [".manual.test.ts"]
+    },
+    "playwright": {
+      "roots": ["src/__tests__/playwright/"],
+      "suffixes": [".spec.ts"]
+    },
+    "e2e": {
+      "roots": ["src/__tests__/e2e/"],
+      "suffixes": [".spec.ts"]
+    },
+    "graphRoots": ["src/", "harness/", "scripts/"],
+    "sourceExtensions": [".ts", ".tsx", ".js", ".mjs", ".cjs", ".json"],
+    "pathAliases": {
+      "@shared/": "src/shared/",
+      "@core/": "src/core/",
+      "@editor/": "src/editor/",
+      "@features/": "src/features/",
+      "@webview/": "src/webview/"
+    },
+    "broadPlaywrightPaths": ["src/", "scripts/"],
+    "broadE2ePaths": ["src/", "scripts/"],
+    "alwaysAffectedJestPaths": ["src/__tests__/architecture/"]
   }
 }

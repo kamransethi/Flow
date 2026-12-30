@@ -1,0 +1,1 @@
+| 2026-12-30 | specs/263-merge-queue | The merge-queue branch used provisional spec number 003 outside Flow's active 181+ sequence; on finish integration it was renumbered to the next free number, 263. | Reserve the next free Flow spec number when opening a lane or renumber before finish. |

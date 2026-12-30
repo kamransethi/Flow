@@ -7,15 +7,19 @@ import * as vscode from "vscode";
 import {
   FEATURE_TOUR_ARCHIVE_URL,
   FEATURE_TOUR_ARCHIVE_URLS,
+  FEATURE_TOUR_OPEN_MARKER,
+  FEATURE_TOUR_README,
   FEATURE_TOUR_REPO_URL,
   OPEN_FEATURE_TOUR_COMMAND,
   type FeatureTourFetch,
   type FeatureTourTransport,
+  consumeFeatureTourOpenMarker,
   downloadFeatureTourArchive,
   extractFeatureTourArchive,
   featureTourCacheDir,
   hasCachedFeatureTour,
   openFeatureTour,
+  registerFeatureTourOpenMarker,
   replaceFeatureTourCache,
   resolveFeatureTourEntry,
   RETRY_ACTION,
@@ -304,6 +308,28 @@ describe("feature tour download and cache", () => {
 describe("feature tour command", () => {
   afterEach(() => {
     jest.restoreAllMocks();
+    (vscode.workspace as { workspaceFolders: unknown }).workspaceFolders =
+      undefined;
+  });
+
+  it("writes the pending-open marker before opening the fresh cache", async () => {
+    const root = tempRoot();
+    const { context } = makeContext(root);
+    const cacheDir = featureTourCacheDir(context);
+    const marker = path.join(cacheDir, FEATURE_TOUR_OPEN_MARKER);
+    let markerAtOpen = false;
+    const openFolder = jest.fn(async () => {
+      markerAtOpen = fs.existsSync(marker);
+    });
+    await openFeatureTour(context, {
+      fetchArchive: async () => makeZip({ [FEATURE_TOUR_README]: "# Tour\n" }),
+      openFolder,
+    });
+    expect(openFolder).toHaveBeenCalledWith(cacheDir);
+    expect(markerAtOpen).toBe(true);
+    expect(JSON.parse(fs.readFileSync(marker, "utf8"))).toMatchObject({
+      file: FEATURE_TOUR_README,
+    });
   });
 
   it("downloads fresh, replaces the cache and opens it in a new window", async () => {
@@ -350,7 +376,11 @@ describe("feature tour command", () => {
     const cacheDir = featureTourCacheDir(context);
     fs.mkdirSync(cacheDir, { recursive: true });
     fs.writeFileSync(path.join(cacheDir, "README.md"), "# Last good\n");
-    const openFolder = jest.fn().mockResolvedValue(undefined);
+    const marker = path.join(cacheDir, FEATURE_TOUR_OPEN_MARKER);
+    let markerAtOpen = false;
+    const openFolder = jest.fn(async () => {
+      markerAtOpen = fs.existsSync(marker);
+    });
     const fail = jest.fn();
     await openFeatureTour(context, {
       fetchArchive: async () => {
@@ -360,6 +390,7 @@ describe("feature tour command", () => {
       fail,
     });
     expect(openFolder).toHaveBeenCalledWith(cacheDir);
+    expect(markerAtOpen).toBe(true);
     expect(fail).not.toHaveBeenCalled();
   });
 
@@ -460,5 +491,158 @@ describe("feature tour command", () => {
     expect(OPEN_FEATURE_TOUR_COMMAND).toBe("flow.openFeatureTour");
     expect(handlers.has("flow.openFeatureTour")).toBe(true);
     expect(context.subscriptions).toHaveLength(1);
+  });
+});
+
+describe("feature tour pending-open marker", () => {
+  afterEach(() => {
+    jest.restoreAllMocks();
+    (vscode.workspace as { workspaceFolders: unknown }).workspaceFolders =
+      undefined;
+  });
+
+  async function waitFor(
+    predicate: () => boolean,
+    timeoutMs = 3_000,
+  ): Promise<void> {
+    const deadline = Date.now() + timeoutMs;
+    while (!predicate()) {
+      if (Date.now() > deadline) throw new Error("condition timed out");
+      await new Promise((resolve) => setTimeout(resolve, 20));
+    }
+  }
+
+  function setWorkspaceFolders(...paths: string[]): void {
+    (vscode.workspace as { workspaceFolders: unknown }).workspaceFolders =
+      paths.map((fsPath) => ({ uri: { fsPath } }));
+  }
+
+  function seedTour(root: string) {
+    const { context } = makeContext(root);
+    const cacheDir = featureTourCacheDir(context);
+    fs.mkdirSync(cacheDir, { recursive: true });
+    const readme = path.join(cacheDir, FEATURE_TOUR_README);
+    const marker = path.join(cacheDir, FEATURE_TOUR_OPEN_MARKER);
+    fs.writeFileSync(readme, "# Tour\n");
+    fs.writeFileSync(marker, JSON.stringify({ file: FEATURE_TOUR_README }));
+    return { context, cacheDir, readme, marker };
+  }
+
+  it("consumes the marker in the tour workspace and opens README in the Flow editor", async () => {
+    const root = tempRoot();
+    const { context, cacheDir, readme, marker } = seedTour(root);
+    setWorkspaceFolders(cacheDir);
+    const execute = jest
+      .spyOn(vscode.commands, "executeCommand")
+      .mockResolvedValue(undefined as never);
+    await expect(consumeFeatureTourOpenMarker(context)).resolves.toBe(true);
+    expect(fs.existsSync(marker)).toBe(false);
+    expect(execute).toHaveBeenCalledWith(
+      "vscode.openWith",
+      expect.objectContaining({ fsPath: readme }),
+      "flow.editor",
+    );
+  });
+
+  it("leaves the marker alone in a workspace that is not the tour cache", async () => {
+    const root = tempRoot();
+    const { context, marker } = seedTour(root);
+    setWorkspaceFolders(path.join(root, "some-other-repo"));
+    const execute = jest
+      .spyOn(vscode.commands, "executeCommand")
+      .mockResolvedValue(undefined as never);
+    await expect(consumeFeatureTourOpenMarker(context)).resolves.toBe(false);
+    expect(fs.existsSync(marker)).toBe(true);
+    expect(execute).not.toHaveBeenCalled();
+  });
+
+  it("deletes the marker and fails soft when README.md is missing", async () => {
+    const root = tempRoot();
+    const { context, cacheDir, marker, readme } = seedTour(root);
+    fs.rmSync(readme);
+    setWorkspaceFolders(cacheDir);
+    const execute = jest
+      .spyOn(vscode.commands, "executeCommand")
+      .mockResolvedValue(undefined as never);
+    const showError = jest.spyOn(vscode.window, "showErrorMessage");
+    await expect(consumeFeatureTourOpenMarker(context)).resolves.toBe(false);
+    expect(fs.existsSync(marker)).toBe(false);
+    expect(execute).not.toHaveBeenCalled();
+    expect(showError).not.toHaveBeenCalled();
+  });
+
+  it("does nothing when no marker is pending", async () => {
+    const root = tempRoot();
+    const { context, cacheDir, marker } = seedTour(root);
+    fs.rmSync(marker);
+    setWorkspaceFolders(cacheDir);
+    const execute = jest
+      .spyOn(vscode.commands, "executeCommand")
+      .mockResolvedValue(undefined as never);
+    await expect(consumeFeatureTourOpenMarker(context)).resolves.toBe(false);
+    expect(execute).not.toHaveBeenCalled();
+  });
+
+  it("opens README from a marker written into an already-open tour window, then cleans up", async () => {
+    const root = tempRoot();
+    const { context, cacheDir, readme, marker } = seedTour(root);
+    fs.rmSync(marker);
+    setWorkspaceFolders(cacheDir);
+    let onDidCreate: (() => void) | undefined;
+    const watcher = {
+      onDidCreate: jest.fn((callback: () => void) => {
+        onDidCreate = callback;
+        return { dispose: jest.fn() };
+      }),
+      onDidChange: jest.fn(() => ({ dispose: jest.fn() })),
+      dispose: jest.fn(),
+    };
+    jest
+      .spyOn(vscode.workspace, "createFileSystemWatcher")
+      .mockReturnValue(watcher as unknown as vscode.FileSystemWatcher);
+    const execute = jest
+      .spyOn(vscode.commands, "executeCommand")
+      .mockResolvedValue(undefined as never);
+    registerFeatureTourOpenMarker(context);
+    const pattern = (vscode.workspace.createFileSystemWatcher as jest.Mock).mock
+      .calls[0][0] as { base: { fsPath: string }; pattern: string };
+    expect(pattern.base.fsPath).toBe(path.dirname(cacheDir));
+    expect(pattern.pattern).toBe(`feature-tour/${FEATURE_TOUR_OPEN_MARKER}`);
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(execute).not.toHaveBeenCalled();
+
+    fs.writeFileSync(
+      marker,
+      JSON.stringify({ file: FEATURE_TOUR_README, token: "second-run" }),
+    );
+    onDidCreate?.();
+    await waitFor(() => execute.mock.calls.length === 1);
+    expect(execute).toHaveBeenCalledWith(
+      "vscode.openWith",
+      expect.objectContaining({ fsPath: readme }),
+      "flow.editor",
+    );
+    await waitFor(() => !fs.existsSync(marker));
+    expect(fs.existsSync(marker)).toBe(false);
+  });
+
+  it("clears the marker when openFolder fails", async () => {
+    const root = tempRoot();
+    const { context } = makeContext(root);
+    const cacheDir = featureTourCacheDir(context);
+    const marker = path.join(cacheDir, FEATURE_TOUR_OPEN_MARKER);
+    const message = jest
+      .spyOn(vscode.window, "showErrorMessage")
+      .mockResolvedValue(undefined as never);
+    await openFeatureTour(context, {
+      fetchArchive: async () => makeZip({ [FEATURE_TOUR_README]: "# Tour\n" }),
+      openFolder: async () => {
+        throw new Error("open failed");
+      },
+    });
+    expect(fs.existsSync(marker)).toBe(false);
+    expect(message).toHaveBeenCalledWith(
+      expect.stringContaining("open failed"),
+    );
   });
 });

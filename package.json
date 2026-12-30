@@ -28,6 +28,7 @@
   },
   "activationEvents": [
     "onLanguage:markdown",
+    "workspaceContains:.flow-open-readme.json",
     "onCustomEditor:flow.editor",
     "onCustomEditor:flow.bpmn",
     "onCustomEditor:flow.dmn",
