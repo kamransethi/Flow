@@ -4,5 +4,5 @@
 - [x] Plan names the test layer and the files or areas touched.
 - [x] Tasks cover every FR (and AC).
 - [x] Mockups, research notes and evaluation reports are tracked under this spec folder.
-- [ ] Linked checks/tests pass and `npm run gate` is green on APPSERV at serial finish (local focused tests/build/lint done; full gate pending finish token).
+- [x] Linked checks/tests pass and `npm run gate` is green on the merged tree at serial finish.
 - [x] Journey evidence, viewed screenshots, default state and residuals are reported first.

@@ -3,7 +3,7 @@
    band of the first page card; each page carries one elevation shadow
    while breaks stay flat gaps. Pages are numbered at the bottom centre of
    each page only when the document contains a `\newpage` token; a
-   break-free document is one unnumbered card (spec 259). Tokens only. */
+   break-free document is one unnumbered card (spec 261). Tokens only. */
 @layer features {
   body.page-view-active {
     /* Page markers/decorations change layout height after scroll

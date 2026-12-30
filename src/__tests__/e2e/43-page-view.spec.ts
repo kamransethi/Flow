@@ -4,7 +4,7 @@ import * as path from "path";
 import { launchVSCode, waitForEditor } from "./helpers/launch";
 
 /**
- * Spec 259: Page view keeps `\newpage` flat gaps and page splitting, while
+ * Spec 261: Page view keeps `\newpage` flat gaps and page splitting, while
  * restoring the page card elevation, moving the meta row inside the top of
  * the first page aligned with the Properties panel top, and numbering pages
  * bottom-centre only when the document has a `\newpage` token; a break-free

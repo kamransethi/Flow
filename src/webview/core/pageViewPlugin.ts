@@ -16,7 +16,7 @@ export interface PageViewLayout {
 
 /**
  * Reading-page budget in estimated line units, used only once a document
- * has an authored `\newpage` break (spec 259): further long runs paginate
+ * has an authored `\newpage` break (spec 261): further long runs paginate
  * automatically. A break-free document stays one unnumbered page card.
  */
 export const PAGE_VIEW_PAGE_BUDGET = 52;
