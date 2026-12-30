@@ -14,12 +14,14 @@ Branch `surface-consistency` from `origin/develop` `9bc9b1d` on SHITBOX; pushed 
 
 ## Checks run
 
-- `npm run lint:all` green; `GIT_CONFIG_NOSYSTEM=1 npm test` green (896/897 suites; only `cli.test.ts` hit a transient timeout without env, then passed with env).
-- Playwright focused specs green: `cli-diagram-panel`, `ofk-file-viewer`, `surface-chrome`, `surface-consistency` (button contract + capture), `diagram-viewer`, `panel-overflow-vendor`, `panel-overflow-geometry`; `test:visual` green after refreshing only changed win32 baselines; E2E `ofk-file-editor.spec.ts` and `40-feature-tour.spec.ts --grep "opens every viewer"` passed.
+- `npm run gate` passed on `3a67edc` (HEAD stamped): build:debug 31.7s, lint:all 31.6s, Jest 102.2s, Playwright smoke 184.5s, E2E smoke 215.8s, visual 58.5s (`GIT_CONFIG_NOSYSTEM=1 FLOW_PW_PORT=4399` on SHITBOX).
+- Full `npm run test:playwright` was attempted separately and ran 672 tests before the shell 600s timeout; the only failures seen were the two pre-existing `toolbar-layout.spec.ts` cases (1024px/1000px), unrelated to spec 260.
+- Focused Playwright specs green: `cli-diagram-panel`, `ofk-file-viewer`, `surface-chrome`, `surface-consistency` (button contract + capture), `diagram-viewer`, `panel-overflow-vendor`, `panel-overflow-geometry`; `test:visual` green after refreshing only changed win32 baselines; E2E `ofk-file-editor.spec.ts` and `40-feature-tour.spec.ts --grep "opens every viewer"` passed; `linkPopoverBehaviour.test.ts` passed.
 - `acceptance:verify` green for `specs/001-themes/acceptance/themes.md`, `specs/181-visual-uplift/acceptance/visual-uplift.md`, `specs/191-bpmn-context-menu/acceptance/bpmn-context-menu.md`, `specs/204-theme-contrast/acceptance/theme-contrast.md`, `specs/208-evening-mode/acceptance/evening-mode.md`, `specs/215-usability-fixes/acceptance/usability-fixes.md`.
 
 ## Next
 
-- Review `review.md` findings; fix any blockers, re-run focused checks and write final commit.
-- Wait for OFK apply-to-note lane (`origin/ofk-apply-to-note-fix`, currently `e9a0e04` ahead of develop) to merge; then finish serially after it and before alert/docs/HARNESS with fresh `origin/develop` integration, full `npm run gate` on the merged tree (use `GIT_CONFIG_NOSYSTEM=1` on SHITBOX), push, verify 0/0 + `ls-remote`, and report SHAs.
+- Serial finish is pending the OFK lane: `origin/ofk-apply-to-note-fix` is still at `e9a0e04` ahead of `origin/develop` `9bc9b1d` and not merged as of 2026-12-30. Do not merge before it lands.
+- Once OFK lands: fetch, integrate fresh `origin/develop` (expect CHANGELOG.md conflict), resolve and re-run `npm run gate` on the merged tree with `GIT_CONFIG_NOSYSTEM=1 FLOW_PW_PORT=4399`, then `npm run feature:finish`, verify local `develop` == `origin/develop` (0/0) plus `git ls-remote`, and report SHAs. Branch is pushed at `3a67edc` (plus handoff update).
+- Flow Machine Sync chat announcement could not be sent from this session (no chat tool exposed); owner/coordinator to treat this handoff as finish-ready.
 - Launch held; no publish, release, version bump, or credential/env reads.
