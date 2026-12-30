@@ -1,9 +1,9 @@
-# Spec 003 — Merge-queue optimizations (Flow harness slice)
+# Spec 263 — Merge-queue optimizations (Flow harness slice)
 
 Branch: `merge-queue-optimizations`, cut from `origin/develop` at `473ae4f`.
-This slice is implemented on the branch only: no merge to `develop`, no
-publish, and no release launch. Spec 003 lives in flow-ops-private; this file
-records the Flow harness slice evidence.
+This slice was implemented on the branch without a release launch. Source spec
+003 lives in flow-ops-private; this Flow spec records the harness slice
+evidence.
 
 ## What was built
 
@@ -46,7 +46,7 @@ records the Flow harness slice evidence.
 - **Unit tests**: `harness/tests/affectedTests.test.ts`,
   `harness/tests/gateShard.test.ts`, `harness/tests/riskTier.test.ts`,
   `harness/tests/prewarm.test.ts`. Review record:
-  `specs/003-merge-queue/review.md`.
+  `specs/263-merge-queue/review.md`.
 
 ## Evidence
 
@@ -60,7 +60,7 @@ records the Flow harness slice evidence.
   encoding, ratchet and dead-code), including the independent-review fixes.
 - Direct ESLint on the new harness JS and test files passed with
   `--max-warnings 0`.
-- Independent review: `specs/003-merge-queue/review.md` (one bounded fresh
+- Independent review: `specs/263-merge-queue/review.md` (one bounded fresh
   reviewer; all findings resolved in the follow-up commit).
 - CLI smoke on this branch:
   - `node harness/bin/risk-tier.js --json`: tier `source`, 15 changed files

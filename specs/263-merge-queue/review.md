@@ -1,4 +1,4 @@
-# Spec 003 — Review (Flow harness slice)
+# Spec 263 — Review (Flow harness slice)
 
 ## Scope
 
@@ -11,7 +11,7 @@
   `harness/bin/prewarm.js`, `harness/bin/risk-tier.js`,
   `harness/tests/affectedTests.test.ts`, `harness/tests/gateShard.test.ts`,
   `harness/tests/prewarm.test.ts`, `harness/tests/riskTier.test.ts`,
-  `specs/003-merge-queue/results.md`.
+  `specs/263-merge-queue/results.md`.
 
 ## Reviewer
 

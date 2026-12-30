@@ -50,7 +50,7 @@ describe("risk tier mapping", () => {
   it("classifies docs, test, source and user-visible paths", () => {
     for (const file of [
       "docs/guide.md",
-      "specs/003-merge-queue/results.md",
+      "specs/263-merge-queue/results.md",
       "AGENTS.md",
       "harness/state/STATE.md",
     ]) {
