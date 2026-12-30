@@ -87,7 +87,7 @@ Page view decorates every top-level block with `.page-view-node` and sets the pa
 ## Testing
 
 - Layer: Jest (real TipTap editors in jsdom) for input rules, slash insertion branches, delete transaction, paste classification, serializer round-trip; Playwright browser harness for Page-view computed style/containment, slash/typed/delete journeys and screenshots; real VS Code Electron under APPSERV Xvfb for evidence screenshots; full `npm run gate`.
-- Proof: focused Jest 7 suites / 178 tests passed (`obsidianComment`, `pasteHandler`, `reviewComments`, `clipboardRichPaste`, `slashCommandContract`, `editorCommands`, `reviewTab`), Playwright `review-comments.spec.ts` 9 passed / 2 capture-skipped, full Jest 897 suites / 9,846 passed (36 skipped, 3 todo), harness and VS Code evidence screenshots in `specs/257-comment-handtest-fixes/evidence/`, whole-tree `npm run lint:specs`, `npm run lint:acceptance`, `npm run lint:docs`, and full `npm run gate` green on the final tree.
+- Proof: focused Jest 7 suites / 178 tests passed (`obsidianComment`, `pasteHandler`, `reviewComments`, `clipboardRichPaste`, `slashCommandContract`, `editorCommands`, `reviewTab`), Playwright `review-comments.spec.ts` 9 passed / 2 capture-skipped, full Jest 897 suites / 9,844 passed (36 skipped, 3 todo), harness and VS Code evidence screenshots in `specs/257-comment-handtest-fixes/evidence/`, whole-tree `npm run lint:specs`, `npm run lint:acceptance`, `npm run lint:docs`, and full `npm run gate` green on the final tree.
 
 ## Files
 
