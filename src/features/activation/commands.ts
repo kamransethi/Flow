@@ -5,7 +5,10 @@ import { registerLlmCommands } from "../llm/commands";
 import { registerChatParticipant } from "../llm/chatParticipant";
 import { registerEditorCommands } from "../editorCommands";
 import { registerOpenWithSystemCommand } from "../openWithSystem";
-import { registerFeatureTourCommand } from "../featureTour";
+import {
+  registerFeatureTourCommand,
+  registerFeatureTourOpenMarker,
+} from "../featureTour";
 
 export const gitSyncCommandActivator: FeatureActivator = {
   id: "git-sync-command",
@@ -46,6 +49,7 @@ export const featureTourActivator: FeatureActivator = {
   id: "feature-tour",
   activate: ({ extensionContext }) => {
     registerFeatureTourCommand(extensionContext);
+    registerFeatureTourOpenMarker(extensionContext);
   },
 };
 

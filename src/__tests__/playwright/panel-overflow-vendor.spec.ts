@@ -4,6 +4,7 @@
  * Flow-rendered bars). Run with `npx playwright test --grep @vendor`.
  */
 import { test, expect, type Page } from "@playwright/test";
+import { settle } from "./playwrightWait";
 
 async function openPage(
   page: Page,
@@ -51,7 +52,7 @@ test.describe("Vendor verdicts at 480px @vendor", () => {
     });
     await page.setViewportSize({ width: 480, height: 800 });
     await page.waitForSelector("#ironcalc-root button", { timeout: 20_000 });
-    await page.waitForTimeout(1200);
+    await settle(page);
     expect(await headerFits(page)).toBe(true);
     const verdict = await page.evaluate(() => {
       const root = document.querySelector<HTMLElement>("#ironcalc-root")!;
@@ -93,7 +94,8 @@ test.describe("Vendor verdicts at 480px @vendor", () => {
     });
     await page.setViewportSize({ width: 480, height: 800 });
     await page.waitForSelector(".drawing-panel-root", { timeout: 15_000 });
-    await page.waitForTimeout(1200);
+    await page.waitForSelector(".excalidraw", { timeout: 15_000 });
+    await settle(page);
     expect(await headerFits(page)).toBe(true);
     const verdict = await page.evaluate(() => {
       const mobile = document.querySelector(".App-toolbar--mobile");
@@ -124,7 +126,8 @@ test.describe("Vendor verdicts at 480px @vendor", () => {
     await page.waitForSelector("#bpmn-canvas .djs-element", {
       timeout: 25_000,
     });
-    await page.waitForTimeout(250);
+    await page.waitForSelector(".djs-palette", { timeout: 10_000 });
+    await settle(page);
     expect(await headerFits(page)).toBe(true);
     const verdict = await page.evaluate(() => {
       const palette = document.querySelector<HTMLElement>(".djs-palette");
@@ -160,7 +163,8 @@ test.describe("Vendor verdicts at 480px @vendor", () => {
     await page.waitForSelector("#dmn-canvas .djs-element", {
       timeout: 25_000,
     });
-    await page.waitForTimeout(250);
+    await page.waitForSelector(".djs-palette", { timeout: 10_000 });
+    await settle(page);
     expect(await headerFits(page)).toBe(true);
     const verdict = await page.evaluate(() => {
       const palette = document.querySelector<HTMLElement>(".djs-palette");
@@ -190,7 +194,8 @@ test.describe("Vendor verdicts at 480px @vendor", () => {
     await page.waitForSelector("#form-canvas .fjs-editor-container", {
       timeout: 25_000,
     });
-    await page.waitForTimeout(250);
+    await page.waitForSelector(".fjs-palette", { timeout: 10_000 });
+    await settle(page);
     expect(await headerFits(page)).toBe(true);
     const verdict = await page.evaluate(() => {
       const palette = document.querySelector<HTMLElement>(".fjs-palette");
@@ -246,7 +251,7 @@ test.describe("Vendor verdicts at 480px @vendor", () => {
     await page.waitForSelector(".cli-diagram-preview svg", {
       timeout: 10_000,
     });
-    await page.waitForTimeout(200);
+    await settle(page);
     expect(await headerFits(page)).toBe(true);
     const verdict = await page.evaluate(() => {
       const preview = document.querySelector<HTMLElement>(

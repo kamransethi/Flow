@@ -10,13 +10,35 @@ import path from "path";
 const GRAPH_HARNESS = `file://${path.resolve(__dirname, "harness", "graph-harness.html")}`;
 const ROADMAP = "/workspace::roadmap.md";
 
+async function waitForSettled(page: Page): Promise<void> {
+  await page.waitForFunction(
+    () => {
+      const host = document
+        .querySelector("foam-graph")
+        ?.shadowRoot?.querySelector("foam-graph-canvas") as
+        | (HTMLElement & {
+            rendererScene?: {
+              engine?: {
+                entrance?: { isActive: boolean };
+                raf: number | null;
+              };
+            };
+          })
+        | null;
+      const engine = host?.rendererScene?.engine;
+      return !!engine && !engine.entrance?.isActive && engine.raf === null;
+    },
+    { timeout: 10_000 },
+  );
+}
+
 async function openGraph(page: Page): Promise<void> {
   await page.setViewportSize({ width: 1000, height: 640 });
   await page.goto(`${GRAPH_HARNESS}?fixture=missing`);
   await expect(
     page.getByRole("group", { name: "Colour legend" }).locator("li"),
   ).toHaveCount(2, { timeout: 10_000 });
-  await page.waitForTimeout(600);
+  await waitForSettled(page);
 }
 
 type GraphCanvasHost = HTMLElement & {
@@ -186,7 +208,7 @@ test.describe("@smoke graph polish: motion and arcs", () => {
     await expect
       .poll(async () => (await canvasCounts(page)).arcs)
       .toBeGreaterThan(0);
-    await page.waitForTimeout(200);
+    await waitForSettled(page);
     expect((await canvasCounts(page)).sparks).toBe(0);
   });
 

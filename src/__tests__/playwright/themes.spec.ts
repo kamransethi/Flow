@@ -4,6 +4,7 @@
  * frame captures a fresh acceptance screenshot of both modes.
  */
 import { test, expect, type Frame } from "@playwright/test";
+import { settle } from "./playwrightWait";
 import * as fs from "fs";
 import * as path from "path";
 import {
@@ -83,8 +84,7 @@ async function seedFrame(
   await frame.evaluate((markdown) => {
     (window as EditorWindow).editorAPI?.setMarkdown?.(markdown);
   }, THEME_MARKDOWN);
-  await frame.evaluate(() => document.fonts.ready.then(() => true));
-  await frame.waitForTimeout(300);
+  await settle(frame);
   await frame.evaluate(() => {
     document.getElementById("status")?.remove();
   });
@@ -199,8 +199,7 @@ test.describe("Curated Flow theme presets", () => {
         "data-theme-preset",
         "warm-editorial",
       );
-      await page.evaluate(() => document.fonts.ready.then(() => true));
-      await page.waitForTimeout(100);
+      await settle(page);
 
       const result = await page.evaluate(() => {
         type RGBA = [number, number, number, number];

@@ -1,26 +1,16 @@
 import { test, expect, type Frame, type Page } from "@playwright/test";
 import * as fs from "fs";
 import * as path from "path";
-import { launchVSCode, waitForEditor } from "./helpers/launch";
+import { launchVSCode, pollFrame, waitForEditor } from "./helpers/launch";
 
 /** The PDF viewer's webview frame, once pdf.js has drawn a page into it. */
 async function findPdfFrame(window: Page, timeoutMs = 15_000): Promise<Frame> {
-  const deadline = Date.now() + timeoutMs;
-  while (Date.now() < deadline) {
-    for (const frame of window.frames()) {
-      if (!frame.url().includes("vscode-webview")) continue;
-      try {
-        const drawn = await frame.evaluate(
-          () => !!document.querySelector(".pdfViewer .page canvas"),
-        );
-        if (drawn) return frame;
-      } catch {
-        // Frame is navigating or not ours; keep looking.
-      }
-    }
-    await window.waitForTimeout(500);
-  }
-  throw new Error(`PDF viewer did not render within ${timeoutMs}ms`);
+  return pollFrame(
+    window,
+    (frame) =>
+      frame.evaluate(() => !!document.querySelector(".pdfViewer .page canvas")),
+    { timeout: timeoutMs, message: "PDF viewer did not render" },
+  );
 }
 
 const pageNumber = (frame: Frame) =>

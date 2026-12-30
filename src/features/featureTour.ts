@@ -25,6 +25,8 @@ export const FEATURE_TOUR_ARCHIVE_URLS = [
 ];
 export const FEATURE_TOUR_ARCHIVE_URL = FEATURE_TOUR_ARCHIVE_URLS[0];
 export const FEATURE_TOUR_CACHE_NAME = "feature-tour";
+export const FEATURE_TOUR_README = "README.md";
+export const FEATURE_TOUR_OPEN_MARKER = ".flow-open-readme.json";
 export const RETRY_ACTION = "Retry";
 export const OPEN_REPOSITORY_ACTION = "Open repository";
 export const FEATURE_TOUR_FETCH_TIMEOUT_MS = 60_000;
@@ -427,12 +429,150 @@ export function featureTourCacheDir(context: vscode.ExtensionContext): string {
 export function hasCachedFeatureTour(dir: string): boolean {
   try {
     return (
-      fs.existsSync(path.join(dir, "README.md")) &&
+      fs.existsSync(path.join(dir, FEATURE_TOUR_README)) &&
       fs.statSync(dir).isDirectory()
     );
   } catch {
     return false;
   }
+}
+
+function openMarkerPath(dir: string): string {
+  return path.join(dir, FEATURE_TOUR_OPEN_MARKER);
+}
+
+/** Write the pending-open marker after the cache is in place, before openFolder. */
+async function markReadmePendingOpen(cacheDir: string): Promise<void> {
+  const content = JSON.stringify({
+    file: FEATURE_TOUR_README,
+    token: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+  });
+  try {
+    await fs.promises.writeFile(openMarkerPath(cacheDir), content);
+  } catch {
+    // Marker is advisory; the folder still opens if it cannot be written.
+  }
+}
+
+/** Remove the pending-open marker after a failed openFolder. */
+async function clearReadmePendingOpen(cacheDir: string): Promise<void> {
+  await fs.promises
+    .rm(openMarkerPath(cacheDir), { force: true })
+    .catch(() => undefined);
+}
+
+/** True when the current window's workspace folder is the feature-tour cache. */
+function isFeatureTourWorkspace(
+  context: vscode.ExtensionContext,
+  folders = vscode.workspace.workspaceFolders,
+): boolean {
+  const cacheDir = path.resolve(featureTourCacheDir(context));
+  const normalize = (value: string) =>
+    process.platform === "win32" ? value.toLowerCase() : value;
+  return (folders ?? []).some(
+    (folder) =>
+      normalize(path.resolve(folder.uri.fsPath)) === normalize(cacheDir),
+  );
+}
+
+function openInFlowEditor(uri: vscode.Uri): Thenable<unknown> {
+  return vscode.commands.executeCommand("vscode.openWith", uri, "flow.editor");
+}
+
+async function openTourReadme(cacheDir: string): Promise<boolean> {
+  const readme = path.join(cacheDir, FEATURE_TOUR_README);
+  if (!fs.existsSync(readme)) return false;
+  try {
+    await openInFlowEditor(vscode.Uri.file(readme));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Consume the pending-open marker in the tour window and open README.md in
+ * the Flow editor. Guarded to the tour cache workspace so a stray marker in
+ * another folder never steals focus.
+ */
+export async function consumeFeatureTourOpenMarker(
+  context: vscode.ExtensionContext,
+): Promise<boolean> {
+  if (!isFeatureTourWorkspace(context)) return false;
+  const cacheDir = featureTourCacheDir(context);
+  const marker = openMarkerPath(cacheDir);
+  if (!fs.existsSync(marker)) return false;
+  await fs.promises.rm(marker, { force: true }).catch(() => undefined);
+  return openTourReadme(cacheDir);
+}
+
+/**
+ * Activate-time consume plus a marker watcher for an already-open tour window.
+ * The watcher only acts after the workspace guard passes and removes the
+ * marker content it handled so a later manual reopen does not force README.
+ */
+export function registerFeatureTourOpenMarker(
+  context: vscode.ExtensionContext,
+): void {
+  const cacheDir = featureTourCacheDir(context);
+  const marker = openMarkerPath(cacheDir);
+  let watcher: vscode.FileSystemWatcher | undefined;
+  let lastHandled = "";
+  let chain: Promise<unknown> = Promise.resolve();
+
+  const enqueue = (task: () => Promise<unknown>): void => {
+    chain = chain.then(task, task).catch(() => undefined);
+  };
+
+  const removeIfUnchanged = async (content: string): Promise<void> => {
+    try {
+      if ((await fs.promises.readFile(marker, "utf8")) === content) {
+        await fs.promises.rm(marker, { force: true });
+      }
+    } catch {
+      // Marker was already consumed or removed.
+    }
+  };
+
+  const onMarkerChanged = async (): Promise<void> => {
+    if (!isFeatureTourWorkspace(context)) return;
+    let content: string;
+    try {
+      content = await fs.promises.readFile(marker, "utf8");
+    } catch {
+      return;
+    }
+    if (content === lastHandled) return;
+    lastHandled = content;
+    await openTourReadme(cacheDir);
+    await removeIfUnchanged(content);
+  };
+
+  const ensureWatcher = (): void => {
+    if (!isFeatureTourWorkspace(context)) return;
+    if (!watcher) {
+      // Watch from the stable global-storage parent: the cache folder itself
+      // is replaced on every fresh invocation, which detaches a watcher based
+      // inside it.
+      watcher = vscode.workspace.createFileSystemWatcher(
+        new vscode.RelativePattern(
+          vscode.Uri.file(path.dirname(cacheDir)),
+          `${FEATURE_TOUR_CACHE_NAME}/${FEATURE_TOUR_OPEN_MARKER}`,
+        ),
+      );
+      context.subscriptions.push(
+        watcher,
+        watcher.onDidCreate(() => enqueue(onMarkerChanged)),
+        watcher.onDidChange(() => enqueue(onMarkerChanged)),
+      );
+    }
+    enqueue(() => consumeFeatureTourOpenMarker(context));
+  };
+
+  ensureWatcher();
+  context.subscriptions.push(
+    vscode.workspace.onDidChangeWorkspaceFolders(ensureWatcher),
+  );
 }
 
 async function openTourFolder(directory: string): Promise<void> {
@@ -478,14 +618,17 @@ export async function openFeatureTour(
       const archive = await fetchArchive((line) => operation.log(line));
       operation.report("Extracting the feature tour…");
       await replaceFeatureTourCache(archive, cacheDir);
+      await markReadmePendingOpen(cacheDir);
     } catch (error) {
       operation.log(`✗ ${toErrorMessage(error)}`);
       operation.dispose();
       if (hasCachedFeatureTour(cacheDir)) {
         try {
+          await markReadmePendingOpen(cacheDir);
           await openFolder(cacheDir);
           return;
         } catch (openError) {
+          await clearReadmePendingOpen(cacheDir);
           await showError(openError, "Could not open the feature tour");
           return;
         }
@@ -503,6 +646,7 @@ export async function openFeatureTour(
     try {
       await openFolder(cacheDir);
     } catch (error) {
+      await clearReadmePendingOpen(cacheDir);
       await showError(error, "Could not open the feature tour");
     }
     return;

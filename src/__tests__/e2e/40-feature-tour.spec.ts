@@ -4,6 +4,7 @@ import * as os from "os";
 import * as path from "path";
 import {
   launchVSCode,
+  pollFrame,
   waitForEditor,
   type VSCodeSession,
   MOD,
@@ -107,18 +108,10 @@ async function findFrame(
   probe: (frame: Frame) => Promise<boolean>,
   timeoutMs = 25_000,
 ): Promise<Frame> {
-  const deadline = Date.now() + timeoutMs;
-  while (Date.now() < deadline) {
-    for (const frame of window.frames()) {
-      try {
-        if (await probeFrame(frame, probe)) return frame;
-      } catch {
-        // Frame is navigating, disposing or not ours.
-      }
-    }
-    await window.waitForTimeout(400);
-  }
-  throw new Error(`No matching webview frame within ${timeoutMs}ms`);
+  return pollFrame(window, (frame) => probeFrame(frame, probe), {
+    timeout: timeoutMs,
+    message: `No matching webview frame within ${timeoutMs}ms`,
+  });
 }
 
 async function openSample(window: Page, relPath: string): Promise<void> {
@@ -141,6 +134,8 @@ async function openSample(window: Page, relPath: string): Promise<void> {
 }
 
 async function closeActiveTab(window: Page): Promise<void> {
+  const tabs = window.locator(".tabs-container .tab");
+  const before = await tabs.count();
   const activeTab = window.locator(".tabs-container .tab.active").first();
   const close = activeTab
     .locator(".tab-actions .codicon-close, .codicon-close")
@@ -153,18 +148,32 @@ async function closeActiveTab(window: Page): Promise<void> {
   } else {
     await window.keyboard.press(`${MOD}+w`, { delay: 20 });
   }
-  await window.waitForTimeout(350);
   const dialog = window.locator(".monaco-dialog-box").first();
-  if (await dialog.isVisible({ timeout: 300 }).catch(() => false)) {
+  await expect
+    .poll(
+      async () =>
+        (await dialog.isVisible().catch(() => false)) ||
+        (await tabs.count()) < before,
+      { timeout: 5_000 },
+    )
+    .toBe(true);
+  if (await dialog.isVisible().catch(() => false)) {
     const dontSave = dialog
       .getByRole("button", { name: /Don't Save|Don’t Save/i })
       .first();
-    if (await dontSave.isVisible({ timeout: 300 }).catch(() => false)) {
+    if (await dontSave.isVisible().catch(() => false)) {
       await dontSave.click().catch(() => {});
     } else {
       await window.keyboard.press("Escape").catch(() => {});
     }
-    await window.waitForTimeout(300);
+    await expect
+      .poll(
+        async () =>
+          !(await dialog.isVisible().catch(() => false)) ||
+          (await tabs.count()) < before,
+        { timeout: 5_000 },
+      )
+      .toBe(true);
   }
 }
 
@@ -179,14 +188,16 @@ async function closeOnboarding(window: Page): Promise<void> {
       "Skip",
     ]) {
       const button = window.getByRole("button", { name: text, exact: true });
-      if (await button.isVisible({ timeout: 300 }).catch(() => false)) {
+      if (await button.isVisible().catch(() => false)) {
         await button.click().catch(() => {});
+        await button
+          .waitFor({ state: "hidden", timeout: 5_000 })
+          .catch(() => {});
         dismissed = true;
         break;
       }
     }
     if (!dismissed) break;
-    await window.waitForTimeout(500);
   }
 }
 

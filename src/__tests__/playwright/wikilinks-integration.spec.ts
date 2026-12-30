@@ -14,6 +14,7 @@
 
 import { test, expect, Page } from "@playwright/test";
 import * as path from "path";
+import { settle } from "./playwrightWait";
 
 const GRAPH_HARNESS = `file://${path.resolve(
   __dirname,
@@ -34,7 +35,7 @@ async function setMarkdown(page: Page, md: string): Promise<void> {
   await page.evaluate((content: string) => {
     (window as any).editorAPI.setMarkdown(content);
   }, md);
-  await page.waitForTimeout(100);
+  await settle(page);
 }
 
 // ---------------------------------------------------------------------------

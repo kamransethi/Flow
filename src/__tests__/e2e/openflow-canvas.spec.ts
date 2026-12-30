@@ -259,7 +259,22 @@ test.describe("OpenFlowKit canvas editor", () => {
           await session.app.evaluate(({ BrowserWindow }, w) => {
             BrowserWindow.getAllWindows()[0]?.setSize(w, 820);
           }, width);
-          await window.waitForTimeout(800);
+          await expect
+            .poll(() =>
+              bar.evaluate((el) => {
+                const btn = el.querySelector("#flow-ofk-apply");
+                const right = btn?.getBoundingClientRect().right ?? 0;
+                const viewport =
+                  el.ownerDocument.defaultView?.innerWidth ?? Infinity;
+                return (
+                  el.scrollWidth <= el.clientWidth + 1 &&
+                  !!btn &&
+                  btn.getBoundingClientRect().width > 0 &&
+                  right <= viewport + 1
+                );
+              }),
+            )
+            .toBe(true);
           const fits = await bar.evaluate((el) => {
             const btn = el.querySelector("#flow-ofk-apply");
             const right = btn?.getBoundingClientRect().right ?? 0;

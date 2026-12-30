@@ -114,9 +114,6 @@ test("@smoke narrow table should be compact", async ({ page }) => {
   await page.goto("/");
   await waitForEditor(page);
 
-  // Add a small delay to let editor fully initialize
-  await page.waitForTimeout(1000);
-
   await setMarkdown(page, tableMarkdown);
 
   await page.waitForSelector("table", { timeout: 2000 });

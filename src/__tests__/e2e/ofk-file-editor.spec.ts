@@ -1,7 +1,7 @@
 import { test, expect, type Frame, type Page } from "@playwright/test";
 import * as fs from "fs";
 import * as path from "path";
-import { launchVSCode } from "./helpers/launch";
+import { launchVSCode, pollFrame } from "./helpers/launch";
 
 /**
  * Spec 168 US4: a .ofk file opens in the Flow OpenFlowKit editor. Typing in the
@@ -13,18 +13,11 @@ async function findSourceFrame(
   window: Page,
   timeoutMs = 30_000,
 ): Promise<Frame> {
-  const deadline = Date.now() + timeoutMs;
-  while (Date.now() < deadline) {
-    for (const frame of window.frames()) {
-      try {
-        if (await frame.locator(".cli-diagram-editor").count()) return frame;
-      } catch {
-        // Navigating or not ours.
-      }
-    }
-    await window.waitForTimeout(400);
-  }
-  throw new Error("OFK file editor frame not found");
+  return pollFrame(
+    window,
+    async (frame) => (await frame.locator(".cli-diagram-editor").count()) > 0,
+    { timeout: timeoutMs, message: "OFK file editor frame not found" },
+  );
 }
 
 test.describe("OFK file editor", () => {

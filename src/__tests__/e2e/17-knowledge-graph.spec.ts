@@ -1,5 +1,5 @@
 import { test, expect, type Frame, type Page } from "@playwright/test";
-import { launchVSCode, waitForEditor } from "./helpers/launch";
+import { launchVSCode, pollFrame, waitForEditor } from "./helpers/launch";
 import { startRecordPhase, recordStep, RECORD } from "./helpers/record";
 
 /** Find the Knowledge Graph webview frame that contains the graph canvas. */
@@ -7,24 +7,15 @@ async function findGraphFrame(
   window: Page,
   timeoutMs = 40_000,
 ): Promise<Frame> {
-  const deadline = Date.now() + timeoutMs;
-  while (Date.now() < deadline) {
-    for (const frame of window.frames()) {
-      try {
-        const isGraph = await frame.evaluate(
-          () =>
-            !!document.querySelector("foam-graph") ||
-            !!document.querySelector(".graph-panel"),
-        );
-        if (isGraph) return frame;
-      } catch {
-        // Detached or still navigating.
-      }
-    }
-    await window.waitForTimeout(400);
-  }
-  throw new Error(
-    `Knowledge Graph webview frame not found within ${timeoutMs}ms`,
+  return pollFrame(
+    window,
+    (frame) =>
+      frame.evaluate(
+        () =>
+          !!document.querySelector("foam-graph") ||
+          !!document.querySelector(".graph-panel"),
+      ),
+    { timeout: timeoutMs, message: "Knowledge Graph webview frame not found" },
   );
 }
 
@@ -40,9 +31,17 @@ test.describe("Knowledge Graph", () => {
       });
 
       await window.keyboard.press("Control+Shift+p");
-      await window.waitForTimeout(400);
+      await expect(
+        window.locator(".quick-input-widget input").first(),
+      ).toBeVisible({ timeout: 5_000 });
       await window.keyboard.type("Open knowledge graph");
-      await window.waitForTimeout(400);
+      await expect(
+        window
+          .locator(".quick-input-list .monaco-list-row", {
+            hasText: "Open knowledge graph",
+          })
+          .first(),
+      ).toBeVisible({ timeout: 5_000 });
       await window.keyboard.press("Enter");
 
       if (RECORD) {

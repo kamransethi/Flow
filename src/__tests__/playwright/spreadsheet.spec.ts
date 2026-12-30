@@ -191,7 +191,7 @@ test.describe("Spreadsheet Panel — Toolbar", () => {
   test("Save posts message with csv and meta @smoke", async ({ page }) => {
     await resetHarness(page);
     await page.click("[data-slot='actions'] .ui-button-primary");
-    await page.waitForTimeout(300);
+    await expect.poll(() => getLastSave(page)).not.toBeNull();
 
     const saveMsg = await getLastSave(page);
     expect(saveMsg).not.toBeNull();
@@ -319,7 +319,6 @@ test.describe("Spreadsheet Panel — IronCalc toolbar", () => {
     await expect(page.getByText("Auto")).toBeVisible({ timeout: 5000 });
 
     await page.keyboard.press("Escape");
-    await page.waitForTimeout(200);
     await expect(page.getByText("Percentage")).not.toBeVisible();
   });
 
@@ -350,7 +349,7 @@ test.describe("Spreadsheet Panel — Save round-trip", () => {
   }) => {
     await gotoSheetWith(page, "A,B\n10,20");
     await clickSave(page);
-    await page.waitForTimeout(200);
+    await expect.poll(() => getLastSave(page)).not.toBeNull();
 
     const save = await getLastSave(page);
     expect(save).not.toBeNull();
@@ -373,7 +372,7 @@ test.describe("Spreadsheet Panel — Save round-trip", () => {
     // was fixed to load real CSS and finish a run.
     await gotoSheetWith(page, "A,B\n10,=A1+20");
     await clickSave(page);
-    await page.waitForTimeout(200);
+    await expect.poll(() => getLastSave(page)).not.toBeNull();
 
     const save = await getLastSave(page);
     expect(save).not.toBeNull();
@@ -393,7 +392,7 @@ test.describe("Spreadsheet Panel — Save round-trip", () => {
       cells: { A1: { bold: true } },
     });
     await clickSave(page);
-    await page.waitForTimeout(200);
+    await expect.poll(() => getLastSave(page)).not.toBeNull();
 
     const save = await getLastSave(page);
     expect(save).not.toBeNull();
@@ -440,7 +439,7 @@ test.describe("Spreadsheet Panel — Keyboard shortcuts", () => {
     await resetHarness(page);
     await page.locator(".ui-panel-shell-header").click();
     await page.keyboard.press("Control+s");
-    await page.waitForTimeout(400);
+    await expect.poll(() => getLastSave(page)).not.toBeNull();
 
     const save = await getLastSave(page);
     expect(save).not.toBeNull();
@@ -450,7 +449,7 @@ test.describe("Spreadsheet Panel — Keyboard shortcuts", () => {
     await resetHarness(page);
     await page.locator(".ui-panel-shell-header").click();
     await page.keyboard.press("Meta+s");
-    await page.waitForTimeout(400);
+    await expect.poll(() => getLastSave(page)).not.toBeNull();
 
     const save = await getLastSave(page);
     expect(save).not.toBeNull();

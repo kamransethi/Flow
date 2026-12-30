@@ -59,7 +59,21 @@ test.describe("Large repository open (spec 172)", () => {
         await expect(frame.locator(".ProseMirror")).toContainText(
           "Body of note 0",
         );
-        await cold.window.waitForTimeout(10_000);
+        // The cold graph build persists graph.json when it finishes.
+        const graphJson = path.join(storageDir, "ws", "graph.json");
+        await expect
+          .poll(
+            () => {
+              try {
+                const parsed = JSON.parse(fs.readFileSync(graphJson, "utf8"));
+                return parsed?.meta?.documentCount ?? 0;
+              } catch {
+                return 0;
+              }
+            },
+            { timeout: 60_000 },
+          )
+          .toBeGreaterThanOrEqual(NOTE_COUNT);
       } finally {
         await cold.teardown();
       }

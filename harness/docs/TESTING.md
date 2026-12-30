@@ -520,7 +520,8 @@ individual shortcuts remain `npm run precommit` (`lint:all` + Jest) and
 `lint:design-tokens-doc`, `lint:phosphor-icons`, `lint:export-palette`,
 `lint:lm-tools`, `lint:arch`, `lint:cycles`, `lint:message-contracts`,
 `lint:command-registration`, `lint:docs`, `lint:specs`,
-`lint:acceptance`, `lint:evals`, `lint:untracked-imports`, `lint:ratchet-increase`, `lint:dead-code`.
+`lint:acceptance`, `lint:evals`, `lint:untracked-imports`, `lint:encoding`,
+`lint:test-waits`, `lint:ratchet-increase`, `lint:dead-code`.
 ts-jest transpiles tests using `tsconfig.json`'s `isolatedModules`; `typecheck`
 is the pass that reports TypeScript errors.
 

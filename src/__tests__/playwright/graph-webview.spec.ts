@@ -1008,8 +1008,23 @@ test.describe("Cinematic 3D graph (spec 183)", () => {
     await expect(page.locator("foam-graph-canvas-3d")).toBeVisible({
       timeout: 5_000,
     });
-    // Let the opening dolly settle so pointer picking is active.
-    await page.waitForTimeout(2400);
+    // Wait for the opening dolly to finish so pointer picking is active.
+    await page.waitForFunction(
+      () => {
+        const canvas = document
+          .querySelector("foam-graph")
+          ?.shadowRoot?.querySelector("foam-graph-canvas-3d") as
+          | (HTMLElement & {
+              rendererScene?: {
+                cam?: { flight?: unknown; controls?: { enabled?: boolean } };
+              };
+            })
+          | null;
+        const cam = canvas?.rendererScene?.cam;
+        return !!cam && !cam.flight && cam.controls?.enabled !== false;
+      },
+      { timeout: 10_000 },
+    );
   }
 
   test("3D overview uses real workspace folders, tag hubs and missing notes", async ({
@@ -1052,7 +1067,6 @@ test.describe("Cinematic 3D graph (spec 183)", () => {
     await openVault3D(page);
     const canvas = page.locator("foam-graph-canvas-3d");
     await page.mouse.move(605, 200);
-    await page.waitForTimeout(250);
     const tooltip = canvas.locator("#tooltip");
     await expect(tooltip).toBeVisible();
     await expect(tooltip).toContainText("people");

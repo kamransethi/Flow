@@ -1,7 +1,7 @@
 import { test, expect, type Frame, type Page } from "@playwright/test";
 import * as fs from "fs";
 import * as path from "path";
-import { launchVSCode } from "./helpers/launch";
+import { launchVSCode, pollFrame } from "./helpers/launch";
 
 /**
  * Spec 160: Flow Home in a real VS Code. One webview view replaces the six
@@ -26,18 +26,10 @@ async function findFrame(
   probe: (f: Frame) => Promise<boolean>,
   timeoutMs = 30_000,
 ): Promise<Frame> {
-  const deadline = Date.now() + timeoutMs;
-  while (Date.now() < deadline) {
-    for (const frame of window.frames()) {
-      try {
-        if (await probe(frame)) return frame;
-      } catch {
-        // Navigating or not ours.
-      }
-    }
-    await window.waitForTimeout(400);
-  }
-  throw new Error("frame not found");
+  return pollFrame(window, probe, {
+    timeout: timeoutMs,
+    message: "frame not found",
+  });
 }
 
 test.describe("Flow Home (spec 160)", () => {

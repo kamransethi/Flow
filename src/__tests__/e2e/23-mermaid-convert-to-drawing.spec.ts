@@ -1,5 +1,5 @@
 import { test, expect, type Frame, type Page } from "@playwright/test";
-import { launchVSCode, waitForEditor } from "./helpers/launch";
+import { launchVSCode, pollFrame, waitForEditor } from "./helpers/launch";
 
 /**
  * E2E for the "Convert to Drawing" mermaid feature (spec 104).
@@ -25,23 +25,11 @@ async function findFrameWith(
   selector: string,
   timeoutMs = 40_000,
 ): Promise<Frame> {
-  const deadline = Date.now() + timeoutMs;
-  while (Date.now() < deadline) {
-    for (const frame of window.frames()) {
-      if (!frame.url().includes("vscode-webview")) continue;
-      try {
-        const has = await frame.evaluate(
-          (sel) => !!document.querySelector(sel),
-          selector,
-        );
-        if (has) return frame;
-      } catch {
-        // Frame detached mid-iteration — keep looking.
-      }
-    }
-    await window.waitForTimeout(500);
-  }
-  throw new Error(`No webview frame with "${selector}" within ${timeoutMs}ms`);
+  return pollFrame(
+    window,
+    (frame) => frame.evaluate((sel) => !!document.querySelector(sel), selector),
+    { timeout: timeoutMs, message: `No webview frame with "${selector}"` },
+  );
 }
 
 test.describe("Mermaid — Convert to Drawing", () => {

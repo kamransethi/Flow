@@ -1,0 +1,453 @@
+{
+  "entries": [
+    {
+      "file": "harness/tests/cleanWorktrees.test.ts",
+      "owner": "Flow maintainers",
+      "reason": "spawned child holds its lock for 30 s to test clean-worktree timeout handling; not a test sleep",
+      "allowed": {
+        "setTimeout:30000": 1
+      }
+    },
+    {
+      "file": "harness/tests/finishFeature.test.ts",
+      "owner": "Flow maintainers",
+      "reason": "spawned child holds its lock for 30 s to test finish-feature timeout handling; not a test sleep",
+      "allowed": {
+        "setTimeout:30000": 1
+      }
+    },
+    {
+      "file": "harness/tests/finishQueueIntegration.test.ts",
+      "owner": "Flow maintainers",
+      "reason": "short yield for the queue lock file to appear in the integration test",
+      "allowed": {
+        "setTimeout:10": 1
+      }
+    },
+    {
+      "file": "harness/tests/gateQueueIntegration.test.ts",
+      "owner": "Flow maintainers",
+      "reason": "short yields (5-120 ms) for real queue worker processes; interleaving tests prove FIFO queue behaviour",
+      "allowed": {
+        "setTimeout:10": 1,
+        "setTimeout:120": 1,
+        "setTimeout:30": 2,
+        "Atomics.wait:ms": 1
+      }
+    },
+    {
+      "file": "harness/tests/helpers/gateQueueWorker.js",
+      "owner": "Flow maintainers",
+      "reason": "worker process holds the queue lock and emits a signal after a configured delay to test contention",
+      "allowed": {
+        "setTimeout:emitAfterMs": 1,
+        "Atomics.wait:ms": 1
+      }
+    },
+    {
+      "file": "harness/tests/helpers/queuedFinish.js",
+      "owner": "Flow maintainers",
+      "reason": "worker process holds the lock for a test-controlled duration",
+      "allowed": {
+        "Atomics.wait:ms": 1
+      }
+    },
+    {
+      "file": "harness/tests/helpers/queueWorker.js",
+      "owner": "Flow maintainers",
+      "reason": "worker process holds the queue lock for a test-controlled duration",
+      "allowed": {
+        "Atomics.wait:holdMs": 1
+      }
+    },
+    {
+      "file": "harness/tests/lifecycleQueue.test.ts",
+      "owner": "Flow maintainers",
+      "reason": "short yield for an async queue worker to start",
+      "allowed": {
+        "setTimeout:5": 1
+      }
+    },
+    {
+      "file": "harness/tests/lifecycleQueueProcess.test.ts",
+      "owner": "Flow maintainers",
+      "reason": "short yield for a child queue worker process to start",
+      "allowed": {
+        "setTimeout:10": 1
+      }
+    },
+    {
+      "file": "harness/tests/waveRunner.test.ts",
+      "owner": "Flow maintainers",
+      "reason": "polls for the async wave chain state to settle (50 ms)",
+      "allowed": {
+        "setTimeout:50": 2
+      }
+    },
+    {
+      "file": "src/__tests__/core/featureActivator.test.ts",
+      "owner": "Flow maintainers",
+      "reason": "short yield for the async activation timer under test",
+      "allowed": {
+        "setTimeout:20": 1
+      }
+    },
+    {
+      "file": "src/__tests__/e2e/22-selection-toolbar.spec.ts",
+      "owner": "Flow maintainers",
+      "reason": "absence assertion after the BubbleMenu updateDelay; the bar must stay hidden",
+      "allowed": {
+        "waitForTimeout:500": 1
+      }
+    },
+    {
+      "file": "src/__tests__/e2e/28-linked-file-health.spec.ts",
+      "owner": "Flow maintainers",
+      "reason": "lets the background graph index settle before reading the broken-link baseline",
+      "allowed": {
+        "waitForTimeout:1000": 1
+      }
+    },
+    {
+      "file": "src/__tests__/e2e/29-pdf-viewer.spec.ts",
+      "owner": "Flow maintainers",
+      "reason": "absence assertion: waits out a possible doubled undo from webview and workbench",
+      "allowed": {
+        "waitForTimeout:1000": 1
+      }
+    },
+    {
+      "file": "src/__tests__/e2e/30-typing-and-sync.spec.ts",
+      "owner": "Flow maintainers",
+      "reason": "absence assertion: waits out debounced save before checking the file is unchanged after undo-on-open",
+      "allowed": {
+        "waitForTimeout:1500": 1
+      }
+    },
+    {
+      "file": "src/__tests__/e2e/31-save-fidelity.spec.ts",
+      "owner": "Flow maintainers",
+      "reason": "absence assertions: blocked save stays on disk untouched, external CRLF reload completes, and no-op save writes nothing",
+      "allowed": {
+        "waitForTimeout:1500": 2,
+        "waitForTimeout:1000": 1
+      }
+    },
+    {
+      "file": "src/__tests__/e2e/33-agent-edit-review.spec.ts",
+      "owner": "Flow maintainers",
+      "reason": "absence assertion: a normal save must not raise the review bar after the file-watcher round-trip",
+      "allowed": {
+        "waitForTimeout:3000": 1
+      }
+    },
+    {
+      "file": "src/__tests__/e2e/40-feature-tour.spec.ts",
+      "owner": "Flow maintainers",
+      "reason": "absence assertions: derived-preview saves stay byte-identical; the 2500 ms timer is a defensive timeout for disposing webview frames, not a sleep",
+      "allowed": {
+        "waitForTimeout:800": 4,
+        "setTimeout:2500": 1
+      }
+    },
+    {
+      "file": "src/__tests__/e2e/41-performance-p0.spec.ts",
+      "owner": "Flow maintainers",
+      "reason": "absence assertion: lazy Mermaid script must not load after initial plain Markdown render",
+      "allowed": {
+        "waitForTimeout:500": 1
+      }
+    },
+    {
+      "file": "src/__tests__/e2e/42-get-started-walkthrough.spec.ts",
+      "owner": "Flow maintainers",
+      "reason": "acceptance screenshot only (FLOW_CAPTURE_ACCEPTANCE); waits for image paint before capture",
+      "allowed": {
+        "waitForTimeout:300": 1
+      }
+    },
+    {
+      "file": "src/__tests__/e2e/44-feature-tour-open-readme.spec.ts",
+      "owner": "Flow maintainers",
+      "reason": "E2E waits for the reopened tour window to settle, tabs to close and extra windows to appear; landed with spec 262",
+      "allowed": {
+        "waitForTimeout:300": 1,
+        "waitForTimeout:500": 1,
+        "waitForTimeout:3000": 1,
+        "waitForTimeout:800": 1,
+        "waitForTimeout:1000": 1
+      }
+    },
+    {
+      "file": "src/__tests__/e2e/helpers/record.ts",
+      "owner": "Flow maintainers",
+      "reason": "documentation-recording pacing only (RECORD mode); not used in normal test runs",
+      "allowed": {
+        "setTimeout:ms": 1
+      }
+    },
+    {
+      "file": "src/__tests__/editor/diagramCustomEditors.test.ts",
+      "owner": "Flow maintainers",
+      "reason": "short real-timer wait for a debounced editor update",
+      "allowed": {
+        "setTimeout:10": 1
+      }
+    },
+    {
+      "file": "src/__tests__/editor/handlers/documentSyncHandler.test.ts",
+      "owner": "Flow maintainers",
+      "reason": "holds the first queued edit open briefly to prove serialisation order",
+      "allowed": {
+        "setTimeout:ms": 1
+      }
+    },
+    {
+      "file": "src/__tests__/editor/handlers/modelerHandler.test.ts",
+      "owner": "Flow maintainers",
+      "reason": "short wait for a debounced modeler update",
+      "allowed": {
+        "setTimeout:10": 1
+      }
+    },
+    {
+      "file": "src/__tests__/editor/htmlOutlineEditor.test.ts",
+      "owner": "Flow maintainers",
+      "reason": "short wait for an async outline update to commit",
+      "allowed": {
+        "setTimeout:20": 1
+      }
+    },
+    {
+      "file": "src/__tests__/features/featureTour.test.ts",
+      "owner": "Flow maintainers",
+      "reason": "short yield inside waitFor helper and pending-open marker test; landed with spec 262",
+      "allowed": {
+        "setTimeout:20": 2
+      }
+    },
+    {
+      "file": "src/__tests__/features/flow/linkGuardian/headingChange.integration.test.ts",
+      "owner": "Flow maintainers",
+      "reason": "short yield for the async file-watcher integration flow",
+      "allowed": {
+        "setTimeout:10": 1
+      }
+    },
+    {
+      "file": "src/__tests__/features/flow/linkGuardian/linkIntegrityPipeline.integration.test.ts",
+      "owner": "Flow maintainers",
+      "reason": "short yield for the async link-integrity pipeline",
+      "allowed": {
+        "setTimeout:5": 1
+      }
+    },
+    {
+      "file": "src/__tests__/features/gitSync/gitSyncService.realgit.test.ts",
+      "owner": "Flow maintainers",
+      "reason": "hung-operation guard timeout for the real-git sync; not a sleep",
+      "allowed": {
+        "setTimeout:ms": 1
+      }
+    },
+    {
+      "file": "src/__tests__/helpers/sideBundles.ts",
+      "owner": "Flow maintainers",
+      "reason": "synchronous backoff while another test build holds the side-bundle build lock",
+      "allowed": {
+        "Atomics.wait:ms": 1
+      }
+    },
+    {
+      "file": "src/__tests__/playwright/graph-bloom-layout.spec.ts",
+      "owner": "Flow maintainers",
+      "reason": "acceptance screenshot capture only (FLOW_ACCEPTANCE_CAPTURE=1); skipped otherwise",
+      "allowed": {
+        "waitForTimeout:200": 3
+      }
+    },
+    {
+      "file": "src/__tests__/playwright/graph-folder-view.visual.spec.ts",
+      "owner": "Flow maintainers",
+      "reason": "visual snapshot settle after engine animation; exact pixel baseline",
+      "allowed": {
+        "waitForTimeout:250": 1
+      }
+    },
+    {
+      "file": "src/__tests__/playwright/graph-missing-note.visual.spec.ts",
+      "owner": "Flow maintainers",
+      "reason": "visual snapshot settle after engine animation; exact pixel baseline",
+      "allowed": {
+        "waitForTimeout:250": 1
+      }
+    },
+    {
+      "file": "src/__tests__/playwright/html-outline-panel.spec.ts",
+      "owner": "Flow maintainers",
+      "reason": "waits for the mock host load round-trip to apply before checking field preservation",
+      "allowed": {
+        "waitForTimeout:150": 1
+      }
+    },
+    {
+      "file": "src/__tests__/playwright/ironcalc-embed.spec.ts",
+      "owner": "Flow maintainers",
+      "reason": "absence assertion: proves no autosave fires on a background timer without an explicit flush",
+      "allowed": {
+        "waitForTimeout:NO_AUTOSAVE_WAIT_MS": 1
+      }
+    },
+    {
+      "file": "src/__tests__/playwright/office-panel.spec.ts",
+      "owner": "Flow maintainers",
+      "reason": "acceptance screenshot capture only (FLOW_ACCEPTANCE_CAPTURE=1); waits for render before capture",
+      "allowed": {
+        "waitForTimeout:250": 2
+      }
+    },
+    {
+      "file": "src/__tests__/playwright/page-view-alerts.spec.ts",
+      "owner": "Flow maintainers",
+      "reason": "let theme and page-view CSS transitions settle before measuring evidence; landed with spec 259",
+      "allowed": {
+        "waitForTimeout:60": 1,
+        "waitForTimeout:80": 1
+      }
+    },
+    {
+      "file": "src/__tests__/playwright/pdf-panel.spec.ts",
+      "owner": "Flow maintainers",
+      "reason": "waits for the initial pre-render window before measuring page canvas count",
+      "allowed": {
+        "waitForTimeout:1000": 1
+      }
+    },
+    {
+      "file": "src/__tests__/playwright/review-comments.spec.ts",
+      "owner": "Flow maintainers",
+      "reason": "short repaint settle for computed-style measurements and acceptance screenshots",
+      "allowed": {
+        "waitForTimeout:50": 4,
+        "waitForTimeout:60": 3,
+        "waitForTimeout:40": 1
+      }
+    },
+    {
+      "file": "src/__tests__/playwright/settings.spec.ts",
+      "owner": "Flow maintainers",
+      "reason": "lets the Escape key handler settle and checks there is no JS error",
+      "allowed": {
+        "waitForTimeout:200": 1
+      }
+    },
+    {
+      "file": "src/__tests__/playwright/surface-consistency.spec.ts",
+      "owner": "Flow maintainers",
+      "reason": "theme repaint settle for geometry and evidence capture",
+      "allowed": {
+        "waitForTimeout:120": 2,
+        "waitForTimeout:60": 1
+      }
+    },
+    {
+      "file": "src/__tests__/playwright/visual.spec.ts",
+      "owner": "Flow maintainers",
+      "reason": "visual snapshot settle for fonts, async node views and hover chrome hiding",
+      "allowed": {
+        "waitForTimeout:300": 2,
+        "waitForTimeout:50": 2,
+        "waitForTimeout:200": 3,
+        "waitForTimeout:100": 2
+      }
+    },
+    {
+      "file": "src/__tests__/services/autoInstaller.test.ts",
+      "owner": "Flow maintainers",
+      "reason": "short real-timer wait for the mocked async installer promise chain",
+      "allowed": {
+        "setTimeout:10": 5
+      }
+    },
+    {
+      "file": "src/__tests__/services/captureStdout.test.ts",
+      "owner": "Flow maintainers",
+      "reason": "spawned fake process stays alive to exercise the timeout path",
+      "allowed": {
+        "setTimeout:10000": 1
+      }
+    },
+    {
+      "file": "src/__tests__/services/diagramCli.test.ts",
+      "owner": "Flow maintainers",
+      "reason": "spawned fake CLI stays alive to exercise the timeout path",
+      "allowed": {
+        "setTimeout:5000": 1
+      }
+    },
+    {
+      "file": "src/__tests__/services/semanticIndex.test.ts",
+      "owner": "Flow maintainers",
+      "reason": "fixed sleep helper in the semantic-index debounce tests",
+      "allowed": {
+        "setTimeout:ms": 1
+      }
+    },
+    {
+      "file": "src/__tests__/webview/auditDocument.test.ts",
+      "owner": "Flow maintainers",
+      "reason": "simulates a delayed host response in the audit request flow",
+      "allowed": {
+        "setTimeout:10": 2
+      }
+    },
+    {
+      "file": "src/__tests__/webview/core/externalUpdateQueue.review.test.ts",
+      "owner": "Flow maintainers",
+      "reason": "timer injected through the setTimer seam to control debounce deterministically",
+      "allowed": {
+        "setTimeout:ms": 1
+      }
+    },
+    {
+      "file": "src/__tests__/webview/core/externalUpdateQueue.test.ts",
+      "owner": "Flow maintainers",
+      "reason": "timer injected through the setTimer seam to control debounce deterministically",
+      "allowed": {
+        "setTimeout:ms": 3
+      }
+    },
+    {
+      "file": "src/__tests__/webview/features/emojiPicker.test.ts",
+      "owner": "Flow maintainers",
+      "reason": "waits one debounce tick in the emoji picker test",
+      "allowed": {
+        "setTimeout:50": 1
+      }
+    },
+    {
+      "file": "src/__tests__/webview/features/linkPopoverBehaviour.test.ts",
+      "owner": "Flow maintainers",
+      "reason": "short wait for the link popover debounce",
+      "allowed": {
+        "setTimeout:50": 1
+      }
+    },
+    {
+      "file": "src/__tests__/webview/toolbar/selectionBarKeyboard.test.tsx",
+      "owner": "Flow maintainers",
+      "reason": "short wait for delayed keyboard focus handling",
+      "allowed": {
+        "setTimeout:50": 1
+      }
+    },
+    {
+      "file": "src/__tests__/webview/toolbar/toolbarRoving.test.tsx",
+      "owner": "Flow maintainers",
+      "reason": "short wait for delayed roving focus handling",
+      "allowed": {
+        "setTimeout:50": 1
+      }
+    }
+  ]
+}
