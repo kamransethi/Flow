@@ -18,5 +18,5 @@
 
 - [x] T007 Extend Playwright review-comments with Page-view computed style/geometry, slash-in-paragraph, typed pill, edit Delete and capture screenshots (FR-005, AC-001, AC-002, AC-003, AC-004)
 - [x] T008 Capture and view harness light/dark/narrow/wide/off screenshots and real VS Code Electron screenshots under APPSERV Xvfb (FR-006, AC-001, AC-006)
-- [ ] T009 Create spec/plan/tasks/checklist/review/cost artifacts, escaped-defect entries, CHANGELOG and user docs; run flow-review before gate (FR-008, AC-006)
-- [ ] T010 Run focused tests, full `npm run gate` in the worktree, record evidence and handoff, push branch without merge/publish (FR-008, AC-006)
+- [x] T009 Create spec/plan/tasks/checklist/review/cost artifacts, escaped-defect entries, CHANGELOG and user docs; run flow-review before gate (FR-008, AC-006)
+- [x] T010 Run focused tests, full `npm run gate` in the worktree, record evidence and handoff, push branch without merge/publish (FR-008, AC-006)

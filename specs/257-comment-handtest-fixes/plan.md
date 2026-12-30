@@ -10,7 +10,7 @@
 - Add a TipTap InputRule on `ObsidianCommentInline` that matches an exact single-line `%%...%%` ending at the caret, creates the inline node with raw content equal to the typed text, lets TipTap's rule runner skip code/inline code, and rejects frontmatter/non-textblocks.
 - Rework `reviewComment.insert`: validate range frontmatter/code first (keeping typed text on rejection), route slash ranges inside inline-content text blocks (except a slash alone in a top-level paragraph) to `insert-inline` at `range.from` after consuming the range, keep slash-alone block replacement, selection and no-range block behaviour, and avoid trailing spaces at paragraph end.
 - Reuse a `deleteCommentAt` helper for both resolve and the edit composer's `DialogSystem.form` `destructive` action; only edit mode passes `destructive`; dispatch one transaction with a nearby TextSelection and editor focus.
-- Route a pasted complete `%% ... %%` comment in the content paste handler through the Markdown parser so paste shows a pill immediately with the same byte-exact save; malformed `%%%`/unclosed paste stays literal plain text.
+- Build plain-text paste slices in `plainTextWithCommentsToSlice`: only complete `%% ... %%` comment spans become comment nodes (inline or standalone block), every other character stays literal text with no Markdown parsing, and malformed `%%%`/unclosed paste stays literal.
 - Extend unit tests at the editor-command/input-rule layer, then Playwright journeys + evidence capture; capture real VS Code Electron screenshots on APPSERV Xvfb; audit other Page-view card blocks and document residuals.
 
 ## Architecture and contracts

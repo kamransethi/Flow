@@ -3,7 +3,7 @@
 **Spec**: `257-comment-handtest-fixes`
 **Mockup**: `(manual)`
 **Created**: 2026-12-30
-**Status**: In progress
+**Status**: Implemented (2026-12-29)
 **Workflow**: spec-kit
 **Surfaces**: `src/webview/extensions/obsidianComment.ts`, `src/webview/extensions/obsidianComment.css`, `src/webview/core/editorCommands.ts`, `src/webview/core/reviewCommentRanges.ts`, `src/webview/features/image/clipboardHandling.ts`, `src/__tests__/playwright/review-comments.spec.ts`, `src/__tests__/playwright/harness/review-comments-harness.ts`, `harness/state/escaped-defects.json`, `CHANGELOG.md`, `docs/site/02.writing/01.writing.md`
 **Default state**: On by default — comments render as warm highlight cards/pills in Page view and continuous view, slash commands insert inline at the cursor within text, typed `%% ... %%` converts immediately, and the edit composer offers Delete; no setting or feature flag.
@@ -53,7 +53,7 @@ Page view decorates every top-level block with `.page-view-node` and sets the pa
 
 - **FR-001**: Block review comments render in all states (Page view on/off, narrow/wide, light/dark) as yellow highlight cards with dashed amber borders and balanced left/right padding (space-12 left, space-20 right), contained within the page content lines with no spill; inline pills stay yellow in Page view; serializer/export (.obsidian-comment-node), hidden raw content, selection/focus, print/presentation hiding and the Review tab keep working.
 - **FR-002**: `reviewComment.insert` with a slash range inside a text block that has other content (or a heading/list item/table cell) inserts the inline pill at the trigger position, consumes the trigger, and preserves surrounding text; slash alone in an empty top-level paragraph keeps block form replacing it; selection inserts inline after selection; palette/block-menu with no range keeps block form; code/frontmatter rejection keeps typed text and notifies; cancel consumes the trigger.
-- **FR-003**: Typing closing `%%` of `%% comment %%` (or `%% Author: text %%`) inside a paragraph converts it to a compact inline pill immediately; undo restores the typed text in one undo; `%%%` and unclosed `%%` stay literal; code blocks, inline code and frontmatter are excluded; authorless comments show body with no fake author; table cells escape a pipe without breaking the table; saved Markdown is byte-faithful with raw node content equal to the exact typed text; pasting a complete `%% ... %%` comment converts to a pill immediately through the content paste path while malformed `%%%`/unclosed paste stays literal plain text.
+- **FR-003**: Typing closing `%%` of `%% comment %%` (or `%% Author: text %%`) inside a paragraph converts it to a compact inline pill immediately; undo restores the typed text in one undo; `%%%` and unclosed `%%` stay literal; code blocks, inline code and frontmatter are excluded; authorless comments show body with no fake author; table cells escape a pipe without breaking the table; saved Markdown is byte-faithful with raw node content equal to the exact typed text; pasting text containing a complete `%% ... %%` comment converts only the comment span to a pill/card immediately while every other pasted character stays literal plain text (no Markdown parsing), and malformed `%%%`/unclosed paste stays literal.
 - **FR-004**: The edit composer for inline pills and block comments offers a red transparent Delete button far-left in the footer via `DialogSystem.form` `destructive: { label, onClick }` with no confirmation dialog; it deletes exactly that comment node in one undoable transaction reusing resolve semantics, preserves surrounding text/blocks, and leaves focus/selection sensible; the insert composer has no Delete.
 - **FR-005**: Playwright `review-comments.spec.ts` exercises the real Page-view computed card background/border/geometry and containment, slash-in-paragraph insertion, typed `%%` conversion, Delete from the edit panel, and an acceptance capture test producing the evidence screenshots in `specs/257-comment-handtest-fixes/evidence/`.
 - **FR-006**: Evidence screenshots are captured from both the Playwright harness and real VS Code Electron under APPSERV Xvfb (light/dark; Page view on/off, narrow/wide, inline pill, typed pill, edit panel with Delete), use neutral content with comments beside NOTE/WARNING alerts and page lines visible, and are personally viewed before completion.
@@ -67,7 +67,7 @@ Page view decorates every top-level block with `.page-view-node` and sets the pa
 - **Typed standalone comment line**: converts to an inline pill in its paragraph immediately; saved Markdown is the same standalone line and reloads as the block card. Block replacement at typing time is not added because the brief allows the inline minimum and the save stays byte-identical.
 - **Inline atom in a typed comment body**: if another input rule already turned part of the body into an inline atom (for example `[[Roadmap]]`), the text stays literal (no unsafe flattening) and saves byte-identically; it reopens as a comment card. Tested in `obsidianComment.test.ts`.
 - **Adjacent typed pills**: typing a comment directly before or after an existing pill inserts one separating space so the saved Markdown stays two comments instead of merging as `%%%%` on reload.
-- **Paste**: Flow plain-text paste routes a complete `%% ... %%` comment through the Markdown parser so it becomes a pill/card immediately (same exact Markdown round-trip); malformed `%%%`/unclosed text stays literal plain text.
+- **Paste**: Flow plain-text paste uses `plainTextWithCommentsToSlice`: only complete `%% ... %%` comment spans become pill/card nodes; other characters keep literal text nodes (no Markdown parsing, marks or code blocks), and malformed `%%%`/unclosed text stays literal. Single-line standalone pasted comments become a block card, inline comments stay inline, multi-line block comments keep raw lines.
 - **Other card blocks**: alerts/callouts/blockquotes/code blocks lose their tint/border in Page view too (confirmed); left unchanged per brief and reported as residual.
 
 ## Acceptance criteria
@@ -87,7 +87,7 @@ Page view decorates every top-level block with `.page-view-node` and sets the pa
 ## Testing
 
 - Layer: Jest (real TipTap editors in jsdom) for input rules, slash insertion branches, delete transaction, paste classification, serializer round-trip; Playwright browser harness for Page-view computed style/containment, slash/typed/delete journeys and screenshots; real VS Code Electron under APPSERV Xvfb for evidence screenshots; full `npm run gate`.
-- Proof: focused Jest and Playwright commands recorded in `review.md`/handoff, harness and VS Code evidence screenshots in `specs/257-comment-handtest-fixes/evidence/`, whole-tree `npm run lint:specs`, `npm run lint:acceptance`, `npm run lint:docs` and full `npm run gate` green on the final tree.
+- Proof: focused Jest 7 suites / 178 tests passed (`obsidianComment`, `pasteHandler`, `reviewComments`, `clipboardRichPaste`, `slashCommandContract`, `editorCommands`, `reviewTab`), Playwright `review-comments.spec.ts` 9 passed / 2 capture-skipped, full Jest 897 suites / 9,846 passed (36 skipped, 3 todo), harness and VS Code evidence screenshots in `specs/257-comment-handtest-fixes/evidence/`, whole-tree `npm run lint:specs`, `npm run lint:acceptance`, `npm run lint:docs`, and full `npm run gate` green on the final tree.
 
 ## Files
 
@@ -95,7 +95,7 @@ Page view decorates every top-level block with `.page-view-node` and sets the pa
 | --- | --- |
 | `src/webview/extensions/obsidianComment.ts`, `src/webview/extensions/obsidianComment.css` | inner card wrapper for Page-view containment; typed-comment InputRule; card styling |
 | `src/webview/core/editorCommands.ts`, `src/webview/core/reviewCommentRanges.ts` | slash insertion in text blocks; edit composer Delete; extracted range/selection guards |
-| `src/webview/features/image/clipboardHandling.ts` | route pasted complete comments through the Markdown parser |
+| `src/webview/features/image/clipboardHandling.ts`, `src/webview/utils/plainTextCommentSlice.ts` | plain-text paste slice: comment spans become nodes, everything else stays literal |
 | `src/__tests__/editor/obsidianComment.test.ts`, `src/__tests__/editor/pasteHandler.test.ts`, `src/__tests__/webview/features/clipboardRichPaste.test.ts` | typed comment, undo, exclusions, authorless, pipe escaping, round-trip, paste conversion and malformed-paste literal tests |
 | `src/__tests__/webview/features/reviewComments.test.ts` | slash-in-text-block branches and edit Delete transaction tests |
 | `src/__tests__/playwright/review-comments.spec.ts`, `src/__tests__/playwright/harness/review-comments-harness.ts`, `src/__tests__/playwright/harness/review-comments.html` | Page-view/slash/typed/delete journeys, evidence capture, real combined webview CSS + page-view API |
