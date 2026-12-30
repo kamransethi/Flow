@@ -119,6 +119,13 @@ describe("activation events (AC 14)", () => {
     expect(events).toContain("onLanguage:markdown");
   });
 
+  it("activates only for the narrow feature-tour pending-open marker", () => {
+    expect(events).toContain("workspaceContains:.flow-open-readme.json");
+    expect(
+      events.filter((event) => event.startsWith("workspaceContains:")),
+    ).toEqual(["workspaceContains:.flow-open-readme.json"]);
+  });
+
   it("activates for every contributed custom editor view type", () => {
     const viewTypes = (pkg.contributes.customEditors ?? []).map(
       (editor) => editor.viewType,

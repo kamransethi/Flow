@@ -80,6 +80,10 @@ export interface LaunchOptions {
   /** Return as soon as the window exists: no onboarding dismissal or settle
    * waits (timing tests; the caller waits for what it needs). */
   skipSettle?: boolean;
+  /** Reuse an existing user-data-dir instead of workspaceDir/.vscode-user. */
+  userDataDir?: string;
+  /** Pass --goto targetFile (default true); false opens the folder only. */
+  openFile?: boolean;
 }
 
 export async function launchVSCode(
@@ -99,7 +103,8 @@ export async function launchVSCode(
   }
   const targetFile = path.join(workspaceDir, fixtureName);
 
-  const userDataDir = path.join(workspaceDir, ".vscode-user");
+  const userDataDir =
+    options.userDataDir ?? path.join(workspaceDir, ".vscode-user");
   const userSettingsDir = path.join(userDataDir, "User");
   fs.mkdirSync(userSettingsDir, { recursive: true });
 
@@ -172,9 +177,9 @@ export async function launchVSCode(
       "--disable-telemetry",
       "--disable-updates",
       "--user-data-dir=" + userDataDir,
-      workspaceDir,
-      "--goto",
-      targetFile,
+      ...(options.openFile === false
+        ? [workspaceDir]
+        : [workspaceDir, "--goto", targetFile]),
     ],
     env: childEnv(options.env),
     timeout: 30_000,
