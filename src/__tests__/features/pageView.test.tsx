@@ -80,16 +80,16 @@ describe("page view default-on switch", () => {
 });
 
 describe("computePageViewLayout", () => {
-  const p = { isHr: false };
-  const hr = { isHr: true };
+  const p = { isPageBreak: false };
+  const hr = { isPageBreak: true };
 
-  it("keeps a divider-free document on one page", () => {
+  it("keeps a break-free document on one page", () => {
     const layout = computePageViewLayout([p, p, p]);
     expect(layout.pageCount).toBe(1);
     expect(layout.nodeKind).toEqual(["content", "content", "content"]);
   });
 
-  it("two dividers make three pages", () => {
+  it("two breaks make three pages", () => {
     const layout = computePageViewLayout([p, hr, p, hr, p]);
     expect(layout.pageCount).toBe(3);
     expect(layout.nodePage).toEqual([0, 1, 1, 2, 2]);
@@ -97,38 +97,38 @@ describe("computePageViewLayout", () => {
     expect(layout.pageLastNode).toEqual([0, 2, 4]);
   });
 
-  it("ignores a leading divider (no page 0)", () => {
+  it("ignores a leading break (no page 0)", () => {
     const layout = computePageViewLayout([hr, p, p]);
     expect(layout.pageCount).toBe(1);
-    expect(layout.nodeKind[0]).toBe("leading-divider");
+    expect(layout.nodeKind[0]).toBe("leading-break");
     expect(layout.nodePage).toEqual([0, 0, 0]);
     expect(layout.pageFirstNode).toEqual([1]);
   });
 
-  it("consecutive and trailing dividers keep empty authored pages", () => {
+  it("consecutive and trailing breaks keep empty authored pages", () => {
     const layout = computePageViewLayout([p, hr, hr, p, hr]);
     expect(layout.pageCount).toBe(4);
     expect(layout.pageFirstNode).toEqual([0, -1, 3, -1]);
     expect(layout.pageLastNode).toEqual([0, -1, 3, -1]);
   });
 
-  it("treats consecutive leading dividers and leading blank lines as leading", () => {
+  it("treats consecutive leading breaks and leading blank lines as leading", () => {
     expect(computePageViewLayout([hr, hr, p]).nodeKind).toEqual([
-      "leading-divider",
-      "leading-divider",
+      "leading-break",
+      "leading-break",
       "content",
     ]);
     const layout = computePageViewLayout([
-      { isHr: false, isBlankLine: true },
+      { isPageBreak: false, isBlankLine: true },
       hr,
       p,
     ]);
     expect(layout.pageCount).toBe(1);
-    expect(layout.nodeKind).toEqual(["content", "leading-divider", "content"]);
+    expect(layout.nodeKind).toEqual(["content", "leading-break", "content"]);
   });
 
-  it("auto-paginates a long divider-free document by weight", () => {
-    const heavy = { isHr: false, weight: 20 };
+  it("auto-paginates a long break-free document by weight", () => {
+    const heavy = { isPageBreak: false, weight: 20 };
     const layout = computePageViewLayout([heavy, heavy, heavy, heavy, heavy]);
     // 20+20 fits the 52 budget; the third block starts page 2, etc.
     expect(layout.pageCount).toBe(3);
@@ -139,35 +139,40 @@ describe("computePageViewLayout", () => {
 
   it("a heading near the bottom starts the next page instead of orphaning", () => {
     const layout = computePageViewLayout([
-      { isHr: false, weight: 40 },
-      { isHr: false, weight: 4, isHeading: true },
-      { isHr: false, weight: 10 },
+      { isPageBreak: false, weight: 40 },
+      { isPageBreak: false, weight: 4, isHeading: true },
+      { isPageBreak: false, weight: 10 },
     ]);
     expect(layout.pageCount).toBe(2);
     expect(layout.nodePage).toEqual([0, 1, 1]);
   });
 
-  it("authored dividers still force a break and reset the budget", () => {
-    const heavy = { isHr: false, weight: 40 };
+  it("authored breaks still force a page and reset the budget", () => {
+    const heavy = { isPageBreak: false, weight: 40 };
     const layout = computePageViewLayout([heavy, hr, heavy, heavy]);
     expect(layout.pageCount).toBe(3);
     expect(layout.nodePage).toEqual([0, 1, 1, 2]);
   });
 
   it("one oversized block stays on its own tall page", () => {
-    const layout = computePageViewLayout([{ isHr: false, weight: 200 }, p]);
+    const layout = computePageViewLayout([
+      { isPageBreak: false, weight: 200 },
+      p,
+    ]);
     expect(layout.pageCount).toBe(2);
     expect(layout.nodePage).toEqual([0, 1]);
   });
 });
 
 describe("page view feature", () => {
-  it("stacks pages with labels and dividers by default; explicit false opts out", () => {
-    initEditor("<p>one</p><hr><p>two</p><hr><p>three</p>");
+  it("stacks pages with labels and breaks by default; explicit false opts out", () => {
+    initEditor(
+      "<p>one</p><p>\\newpage</p><p>two</p><p>\\newpage</p><p>three</p>",
+    );
     // No frontmatter at all (the README case): paginated on open.
     expect(document.body.classList.contains("page-view-active")).toBe(true);
     expect(labels()).toEqual(["Page 1", "Page 2", "Page 3"]);
-    expect(document.querySelectorAll(".page-view-divider")).toHaveLength(2);
+    expect(document.querySelectorAll(".page-view-break")).toHaveLength(2);
     expect(document.querySelectorAll(".page-view-page-start")).toHaveLength(3);
     expect(document.querySelectorAll(".page-view-empty-page")).toHaveLength(0);
 
@@ -181,7 +186,7 @@ describe("page view feature", () => {
   });
 
   it("reasserts decorations after the plugin state is reset (history restore)", () => {
-    initEditor("<p>one</p><hr><p>two</p>");
+    initEditor("<p>one</p><p>\\newpage</p><p>two</p>");
     expect(labels()).toEqual(["Page 1", "Page 2"]);
     // Simulate EditorState replacement resetting the plugin to inactive:
     // the transaction listener reasserts page view immediately.
@@ -192,7 +197,7 @@ describe("page view feature", () => {
     expect(document.body.classList.contains("page-view-active")).toBe(true);
   });
 
-  it("auto-paginates a long divider-free document in the editor", () => {
+  it("auto-paginates a long break-free document in the editor", () => {
     const para = `<p>${"word ".repeat(120)}</p>`;
     initEditor(para.repeat(12));
     expect(document.body.classList.contains("page-view-active")).toBe(true);
@@ -203,31 +208,62 @@ describe("page view feature", () => {
     );
   });
 
-  it("shows an empty page for consecutive dividers and hides a leading divider", () => {
-    initEditor("<hr><p>one</p><hr><hr><p>two</p>");
+  it("shows an empty page for consecutive breaks and hides a leading break", () => {
+    initEditor(
+      "<p>\\newpage</p><p>one</p><p>\\newpage</p><p>\\newpage</p><p>two</p>",
+    );
     emitExtensionEvent("frontmatterChanged", { yaml: "page-view: true" });
     expect(labels()).toEqual(["Page 1", "Page 2", "Page 3"]);
     expect(document.querySelectorAll(".page-view-empty-page")).toHaveLength(1);
     expect(document.querySelectorAll(".page-view-leading")).toHaveLength(1);
   });
 
-  it("merges pages when a divider is deleted and undo restores them", () => {
-    initEditor("<p>one</p><hr><p>two</p><hr><p>three</p>");
+  it("Backspace at the start of a page removes the break; undo restores it", () => {
+    initEditor(
+      "<p>one</p><p>\\newpage</p><p>two</p><p>\\newpage</p><p>three</p>",
+    );
     emitExtensionEvent("frontmatterChanged", { yaml: "page-view: true" });
-    let hrPos = -1;
+    expect(labels()).toEqual(["Page 1", "Page 2", "Page 3"]);
+    let twoPos = -1;
     editor.state.doc.forEach((node, pos) => {
-      if (hrPos === -1 && node.type.name === "horizontalRule") hrPos = pos;
+      if (node.textContent === "two") twoPos = pos;
     });
-    expect(hrPos).toBeGreaterThan(-1);
-    const tr = editor.state.tr.delete(hrPos, hrPos + 1);
-    editor.view.dispatch(tr);
+    expect(twoPos).toBeGreaterThan(-1);
+    editor.commands.setTextSelection(twoPos + 1);
+    editor.view.dom.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Backspace", bubbles: true }),
+    );
     expect(labels()).toEqual(["Page 1", "Page 2"]);
+    // Page text is intact — the token paragraph went, nothing merged into it.
+    expect(editor.state.doc.textContent).toContain("onetwo");
+    expect(editor.state.doc.textContent).not.toContain("\\newpagetwo");
     editor.commands.undo();
     expect(labels()).toEqual(["Page 1", "Page 2", "Page 3"]);
+    expect(editor.state.doc.textContent).toContain("\\newpage");
+  });
+
+  it("Delete at the end of a page removes the following break", () => {
+    initEditor("<p>one</p><p>\\newpage</p><p>two</p>");
+    emitExtensionEvent("frontmatterChanged", { yaml: "page-view: true" });
+    editor.commands.setTextSelection(4); // end of "one"
+    editor.view.dom.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Delete", bubbles: true }),
+    );
+    expect(labels()).toEqual(["Page 1"]);
+    expect(editor.state.doc.textContent).toBe("onetwo");
+  });
+
+  it("a horizontal rule is ordinary content inside a page, not a split", () => {
+    initEditor("<p>one</p><hr><p>two</p>");
+    emitExtensionEvent("frontmatterChanged", { yaml: "page-view: true" });
+    expect(labels()).toEqual(["Page 1"]);
+    const rule = document.querySelector("hr");
+    expect(rule?.classList.contains("page-view-node")).toBe(true);
+    expect(document.querySelectorAll(".page-view-break")).toHaveLength(0);
   });
 
   it("is mutually exclusive with presentation mode", () => {
-    initEditor("<p>one</p><hr><p>two</p>");
+    initEditor("<p>one</p><p>\\newpage</p><p>two</p>");
     emitExtensionEvent("frontmatterChanged", { yaml: "page-view: true" });
     expect(document.body.classList.contains("page-view-active")).toBe(true);
     emitExtensionEvent("presentationModeChanged", { active: true });
@@ -251,7 +287,7 @@ describe("page view feature", () => {
   });
 
   it("can combine with focus mode", () => {
-    initEditor("<p>one</p><hr><p>two</p>");
+    initEditor("<p>one</p><p>\\newpage</p><p>two</p>");
     document.body.classList.add("flow-focus-mode");
     emitExtensionEvent("frontmatterChanged", { yaml: "page-view: true" });
     expect(document.body.classList.contains("page-view-active")).toBe(true);
@@ -260,7 +296,7 @@ describe("page view feature", () => {
   });
 
   it("view.pageView command toggles through the frontmatter service", () => {
-    initEditor("<p>one</p><hr><p>two</p>");
+    initEditor("<p>one</p><p>\\newpage</p><p>two</p>");
     const service = createFrontmatterService();
     service.loadFromDocument("---\ntitle: Example\n---\n\n<p>one</p>");
     const off = onExtensionEvent("flowPropertyChange", (change) =>

@@ -59,6 +59,12 @@ describe("Flow round-trip fixture", () => {
     expect(save(once)).toBe(once);
   });
 
+  it("round-trips the \\newpage page-break token byte-faithfully", () => {
+    const md =
+      "# Launch Checklist\n\nFirst page.\n\n\\newpage\n\n## Risks\n\n---\n\nSecond page.\n";
+    expect(save(md)).toBe(md.replace(/\n$/, ""));
+  });
+
   it("parses every element into its own node, not plain text", () => {
     const types = nodeTypes(markdown.parse(fixture));
     for (const expected of [

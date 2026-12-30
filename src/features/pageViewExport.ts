@@ -4,13 +4,10 @@ import type {
   WalkContext,
 } from "./documentSerializer/types";
 import { walkPmJson } from "./documentSerializer/walker";
+import { isPageBreakNode } from "../shared/pageView";
 
 /** Legacy page-break element recognized by @turbodocx/html-to-docx. */
 export const PAGE_BREAK_HTML = '<div class="page-break"></div>';
-
-function isPageBreakNode(node: ProseMirrorJSON): boolean {
-  return node.type === "horizontalRule";
-}
 
 function hasContent(nodes: ProseMirrorJSON[]): boolean {
   return nodes.some(
@@ -19,9 +16,10 @@ function hasContent(nodes: ProseMirrorJSON[]): boolean {
 }
 
 /**
- * Splits top-level nodes at horizontal rules into export pages. Leading,
- * trailing and consecutive dividers collapse so export never emits a blank
- * page. A divider-free document yields one page with its original nodes.
+ * Splits top-level nodes at `\newpage` break paragraphs into export pages.
+ * Leading, trailing and consecutive breaks collapse so export never emits
+ * a blank page. A break-free document yields one page with its original
+ * nodes. Horizontal rules are ordinary content and stay rules.
  */
 export function splitPageViewPages(doc: ProseMirrorJSON): ProseMirrorJSON[][] {
   const pages: ProseMirrorJSON[][] = [];
@@ -39,8 +37,8 @@ export function splitPageViewPages(doc: ProseMirrorJSON): ProseMirrorJSON[][] {
 }
 
 /**
- * Renders a document with top-level dividers as page breaks. Returns the same
- * HTML as `walkPmJson` when there are no dividers.
+ * Renders a document with top-level `\newpage` breaks as page breaks.
+ * Returns the same HTML as `walkPmJson` when there are no breaks.
  */
 export function renderPageViewExportHtml(
   doc: ProseMirrorJSON,

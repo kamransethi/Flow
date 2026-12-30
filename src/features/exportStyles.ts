@@ -192,10 +192,8 @@ export function buildExportHTML(
   contentHtml: string,
   theme: string,
   format: "pdf" | "docx",
-  pageView = false,
 ): string {
-  const styles =
-    format === "docx" ? getDocxStyles(theme) : getPdfStyles(theme, pageView);
+  const styles = format === "docx" ? getDocxStyles(theme) : getPdfStyles(theme);
   const withAlerts = injectAlertHeaders(contentHtml);
   const patchedHtml =
     format === "docx"
@@ -223,7 +221,7 @@ export function buildExportHTML(
 /**
  * Compact CSS for Chrome-headless PDF export, using the Flow theme palette.
  */
-export function getPdfStyles(theme: string, pageView = false): string {
+export function getPdfStyles(theme: string): string {
   const palette = buildColorPalette(theme === "dark" ? "dark" : "light");
   const text = palette.textPrimary;
   const bg = palette.bg;
@@ -395,7 +393,8 @@ export function getPdfStyles(theme: string, pageView = false): string {
       .content { max-width: none; padding: 0; }
       h1, h2, h3 { page-break-after: avoid; }
       pre, table, img { page-break-inside: avoid; }
-    }${pageView ? "\n    .page-break { break-after: page; page-break-after: always; }" : ""}
+    }
+    .page-break { break-after: page; page-break-after: always; }
   `;
 }
 
