@@ -279,14 +279,33 @@ test.describe("CLI diagram file editor @smoke", () => {
     for (const label of labels) {
       expect(visibleLabels).not.toContain(label.trim());
     }
-    const editItem = menu.locator(".ui-menu-item", {
-      hasText: "Edit source",
+    const zoomIn = menu.locator(".ui-menu-item", { hasText: "Zoom in" });
+    await expect(zoomIn).toBeVisible();
+    await zoomIn.first().click();
+    await expect(page.locator(".cli-diagram-zoom-readout")).not.toHaveText(
+      "100%",
+    );
+  });
+
+  test("keeps a folded action reachable for a Mermaid file at a narrow width", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 260, height: 700 });
+    await page.goto(`${PAGE_URL}#mermaid`);
+    await expect(
+      page.locator(".cli-diagram-preview svg.cli-diagram-svg"),
+    ).toBeVisible();
+    const trigger = page.locator(".ui-panel-shell-overflow .ui-menu-trigger");
+    await expect(trigger).toBeVisible();
+    await trigger.click();
+    const zoomIn = page.locator(".ui-menu-floating .ui-menu-item", {
+      hasText: "Zoom in",
     });
-    if ((await editItem.count()) > 0) {
-      await editItem.first().click();
-      await expect(page.locator(".cli-diagram-source-pane")).toBeVisible();
-    }
-    await page.keyboard.press("Escape");
+    await expect(zoomIn).toBeVisible();
+    await zoomIn.first().click();
+    await expect(page.locator(".cli-diagram-zoom-readout")).not.toHaveText(
+      "100%",
+    );
   });
 
   test("shows a render failure with Retry and keeps the error detail", async ({

@@ -90,6 +90,8 @@ export function mountDiagramFileViewer(
     onClick: () => setEditing(!editing),
   });
   toggle.setAttribute("aria-pressed", "false");
+  toggle.setAttribute("aria-label", "Edit source");
+  toggle.title = "Edit source";
 
   const body = document.createElement("div");
   body.className = "cli-diagram-body";
@@ -260,9 +262,10 @@ export function mountDiagramFileViewer(
     sourcePane.hidden = !editing;
     root.classList.toggle("is-editing-source", editing);
     toggle.setAttribute("aria-pressed", editing ? "true" : "false");
-    toggle
-      .querySelector(".ui-button-label")
-      ?.replaceChildren(editing ? "Show preview only" : "Edit source");
+    const label = editing ? "Show preview only" : "Edit source";
+    toggle.setAttribute("aria-label", label);
+    toggle.title = label;
+    toggle.querySelector(".ui-button-label")?.replaceChildren(label);
     if (editing) textarea.focus();
   };
 

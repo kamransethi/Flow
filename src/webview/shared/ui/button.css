@@ -154,6 +154,9 @@
   background: var(--color-bg-controls);
   border-color: var(--color-border);
 }
+.ui-button-danger-solid:disabled {
+  border-color: transparent;
+}
 .ui-button-loading:disabled { cursor: progress; }
 
 /* Hidden reason text referenced by aria-describedby. */

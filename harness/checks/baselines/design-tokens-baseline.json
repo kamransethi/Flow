@@ -2,7 +2,7 @@
   "//": "Shrink-only baseline for harness/checks/lint-design-tokens.js (UX review Phase 7). Pre-existing literal values only: a file may keep at most its count here, a new violation fails, and an entry higher than the real count fails as stale, so this file only ever shrinks. Lower or delete entries as you tokenise; never raise them.",
   "literal-spacing": {
     "src/webview/components/FileSearchPicker.css": 2,
-    "src/webview/core/dialogSystem.css": 16,
+    "src/webview/core/dialogSystem.css": 15,
     "src/webview/core/linkDialog.css": 9,
     "src/webview/core/mdProse.css": 3,
     "src/webview/editorChrome.css": 3,

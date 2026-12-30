@@ -1,0 +1,25 @@
+# 2026-12-30 — surface-consistency (spec 260)
+
+Branch `surface-consistency` from `origin/develop` `9bc9b1d` on SHITBOX; pushed at `6152461` (two commits) and waiting for the OFK apply-to-note lane to land before serial finish still ahead of alert/docs/HARNESS. Nothing published or launched; no CREDENTIALS/env read.
+
+## What changed
+
+- **Menu dedupe (FR-001)**: shared `panelOverflow`/`PanelShell` gained a `foldedOnlyMenu` mode; the preview-first diagram file viewer (`.mmd`, `.d2`, `.dot`, `.gv`, and `.ofk`) opts in so the overflow trigger/menu only appears for folded actions and never repeats visible Zoom/Fit/Edit source actions. Wide width has no trigger; narrow width exposes folded actions.
+- **Shared primary action (FR-002)**: PPTX Present's blue/white semibold primary treatment moved into shared `--btn-primary-*` tokens (`components.css`, `button.css`); the one-off office override was trimmed. Edit source and Apply to note use the shared primary variant with Phosphor icons; React `Dialog` now renders shared `Button` elements (with cancel ref), dialog primary/confirm use the shared `createButton` path, and the button audit migrated legacy `.btn` icon-picker buttons and dialog helper buttons to shared primitives.
+- **Shared destructive pattern (FR-003)**: danger buttons and icon buttons now use `--btn-danger-soft-bg`/`--btn-danger-border` with red text/icon and stronger hover tint; danger menu/strip items get the shared tint; only destructive confirm remains solid red with a trash icon. Missing icons were added/defaulted (dialog destructive/confirm, UnsavedBar discard, review/agent revert/delete, image/block remove, link removal) and ghost-class overrides plus UnsavedBar DOM/React drift were fixed.
+- **OFK file viewer rebuilt (FR-004)**: extracted `mountDiagramFileViewer.ts` (shared preview-first shell, zoom/fit, Edit source toggle, status/error card, view picker/problems support) from `cli-diagram-panel`; CLI entry supplies Mermaid/CLI adapter, `features/ofkFileEditor.ts` supplies the OFK adapter (host render, sanitized inline SVG, `.ofk-view-picker`, `.ofk-problems`, Retry). Host HTML/document sync extracted to `diagramCliFileEditor.ts`/`diagramFileDocumentSync.ts` and reused by `ofkFileEditor.ts`; `flow.ofk` view type preserved; legacy `.ofk-file-*` split-pane CSS removed.
+- **Evidence/tests (FR-005/FR-006)**: 16 light/dark narrow/wide screenshots captured and viewed under `specs/260-surface-consistency/evidence/`; new `ofk-file-viewer.spec.ts`, `surface-consistency.spec.ts`, expanded CLI/geometry/surface-chrome/vendor tests, updated E2E `.ofk` and feature-tour checks, refreshed win32 visual baselines; acceptance rows for 001/181/191/204/208/215 re-captured and verified via `acceptance:verify`.
+- **Docs/guards (FR-007)**: updated `DESIGN.md`, `flow-ui` skill, `DESIGN-TOKENS.md` (generated), `CHANGELOG.md`; `lint-message-contracts` now recognizes the shared `changedType` document-sync contract and scans `diagramFileDocumentSync.ts`/`ofkFileEditor.ts`; design-token baseline shrunk for `iconPicker.css`/`dialogSystem.css`; bundle budgets re-measured for the viewer shell (ofk/cli JS/CSS, webview, diagram viewer, office CSS; final commit carries `Ratchet-increase:` per ADR 0012).
+- **Review fixes**: `flow-review` round 1 fixed the link-popover danger action missing its red icon (helper default + `link-break`, regression test), disabled solid danger border override, and made the narrow folded-only D2/Mermaid tests require a specific folded action ("Zoom in") with an accessible name on the icon-only Edit source toggle.
+
+## Checks run
+
+- `npm run lint:all` green; `GIT_CONFIG_NOSYSTEM=1 npm test` green (896/897 suites; only `cli.test.ts` hit a transient timeout without env, then passed with env).
+- Playwright focused specs green: `cli-diagram-panel`, `ofk-file-viewer`, `surface-chrome`, `surface-consistency` (button contract + capture), `diagram-viewer`, `panel-overflow-vendor`, `panel-overflow-geometry`; `test:visual` green after refreshing only changed win32 baselines; E2E `ofk-file-editor.spec.ts` and `40-feature-tour.spec.ts --grep "opens every viewer"` passed.
+- `acceptance:verify` green for `specs/001-themes/acceptance/themes.md`, `specs/181-visual-uplift/acceptance/visual-uplift.md`, `specs/191-bpmn-context-menu/acceptance/bpmn-context-menu.md`, `specs/204-theme-contrast/acceptance/theme-contrast.md`, `specs/208-evening-mode/acceptance/evening-mode.md`, `specs/215-usability-fixes/acceptance/usability-fixes.md`.
+
+## Next
+
+- Review `review.md` findings; fix any blockers, re-run focused checks and write final commit.
+- Wait for OFK apply-to-note lane (`origin/ofk-apply-to-note-fix`, currently `e9a0e04` ahead of develop) to merge; then finish serially after it and before alert/docs/HARNESS with fresh `origin/develop` integration, full `npm run gate` on the merged tree (use `GIT_CONFIG_NOSYSTEM=1` on SHITBOX), push, verify 0/0 + `ls-remote`, and report SHAs.
+- Launch held; no publish, release, version bump, or credential/env reads.

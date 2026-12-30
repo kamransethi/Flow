@@ -206,6 +206,7 @@ export function showLinkPopover(opts: LinkPopoverOptions): void {
     onClick: () => void,
     extra: {
       danger?: boolean;
+      icon?: string;
       hint?: string;
       aria?: string;
       keepOpen?: boolean;
@@ -214,6 +215,7 @@ export function showLinkPopover(opts: LinkPopoverOptions): void {
     const btn = createButton({
       label: text,
       variant: extra.danger ? "danger" : "ghost",
+      iconStart: extra.icon ?? (extra.danger ? "trash" : undefined),
       size: "sm",
       onClick: () => {
         if (!extra.keepOpen) removePopover();
@@ -289,7 +291,10 @@ export function showLinkPopover(opts: LinkPopoverOptions): void {
     divider.className = "link-popover-divider";
     divider.setAttribute("role", "separator");
     actions.appendChild(divider);
-    action("Remove link", opts.onRemove, { danger: true });
+    action("Remove link", opts.onRemove, {
+      danger: true,
+      icon: "link-break",
+    });
   }
 
   popover.appendChild(actions);

@@ -2,7 +2,7 @@
   "version": 2,
   "checklist": "specs/204-theme-contrast/acceptance/theme-contrast.md",
   "spec": "specs/204-theme-contrast/spec.md",
-  "verifiedAt": "2026-12-30T13:21:23.487Z",
+  "verifiedAt": "2026-12-30T13:47:03.818Z",
   "items": {
     "theme-controls — Theme control contrast": {
       "check": "npx playwright test src/__tests__/playwright/themes.spec.ts",
@@ -18,7 +18,7 @@
         "src/webview/shared/themes/flow-light.css": "4d3d4783233d035a594fa650bc48dad634fa04b909eceea25fd4b529063dbe30",
         "src/webview/shared/themes/flow-dark.css": "06e86036e7f1383ee6cba1d250a9febf7ccf422ad9c4b666d91d740fb9624d41",
         "src/webview/shared/tokens/components.css": "a4bbc989e23855c5a21ea44b434f87bc71b201c02f2d2bcbbaffed16d0a405e3",
-        "src/webview/shared/ui/button.css": "8642269981b91da6a100eebb9e31101c6625dfe90c37c3d6468b38ef55c22725",
+        "src/webview/shared/ui/button.css": "c96d73b09e20ab69ceefb253143696c3553929d074587d053f133c98a0dcc99a",
         "src/webview/shared/ui/control.css": "effde2e1c6b9c677fb5fa5e585d65dca96e155ed8a355c0743b125caa05d2c4d",
         "src/webview/shared/ui/status.css": "2ab9e94d2a2239c44d2b423a9fba6c39f7a569a8a538d052becf60d70e1a1760",
         "src/webview/editor.prose.css": "9814c3b7b0ebc0709afba2e749888f18d643ff096f44b50424ed733f51188d74"
@@ -47,7 +47,7 @@
         "src/webview/shared/themes/flow-light.css": "4d3d4783233d035a594fa650bc48dad634fa04b909eceea25fd4b529063dbe30",
         "src/webview/shared/themes/flow-dark.css": "06e86036e7f1383ee6cba1d250a9febf7ccf422ad9c4b666d91d740fb9624d41",
         "src/webview/shared/tokens/components.css": "a4bbc989e23855c5a21ea44b434f87bc71b201c02f2d2bcbbaffed16d0a405e3",
-        "src/webview/shared/ui/button.css": "8642269981b91da6a100eebb9e31101c6625dfe90c37c3d6468b38ef55c22725",
+        "src/webview/shared/ui/button.css": "c96d73b09e20ab69ceefb253143696c3553929d074587d053f133c98a0dcc99a",
         "src/webview/shared/ui/control.css": "effde2e1c6b9c677fb5fa5e585d65dca96e155ed8a355c0743b125caa05d2c4d",
         "src/webview/shared/ui/status.css": "2ab9e94d2a2239c44d2b423a9fba6c39f7a569a8a538d052becf60d70e1a1760",
         "src/webview/editor.prose.css": "9814c3b7b0ebc0709afba2e749888f18d643ff096f44b50424ed733f51188d74"
