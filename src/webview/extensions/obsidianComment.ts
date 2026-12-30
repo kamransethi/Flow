@@ -120,7 +120,6 @@ function findTypedInlineComment(
   if (closeStart < 3 || text[closeStart - 1] === "%") return null;
   for (let open = closeStart - 3; open >= 0; open--) {
     if (text[open] !== "%" || text[open + 1] !== "%") continue;
-    if (open > 0 && text[open - 1] === "%") continue;
     if (text[open + 2] === "%") continue;
     const body = text.slice(open + 2, closeStart);
     if (!body || /[\r\n]/.test(body) || body.includes("%%")) continue;
@@ -292,13 +291,22 @@ export const ObsidianCommentInline = Node.create({
           ) {
             return null;
           }
+          const prev = $start.nodeBefore;
+          if (prev?.isText && prev.text?.endsWith("%")) return null;
+          // Adjacent pills need a separator in the saved Markdown, otherwise
+          // `%%%%` reads as one comment on reload (spec 257 review).
+          const beforePill = prev?.type.name === "obsidianCommentInline";
+          const afterPill =
+            state.doc.resolve(range.to).nodeAfter?.type.name ===
+            "obsidianCommentInline";
           const raw = match[0];
           const { tr } = state;
-          tr.replaceRangeWith(
-            range.from,
-            range.to,
-            this.type.create(null, state.schema.text(raw)),
-          );
+          if (beforePill) tr.insertText(" ", range.from);
+          const from = beforePill ? range.from + 1 : range.from;
+          const to = beforePill ? range.to + 1 : range.to;
+          const node = this.type.create(null, state.schema.text(raw));
+          tr.replaceRangeWith(from, to, node);
+          if (afterPill) tr.insertText(" ", from + node.nodeSize);
           return undefined;
         },
       }),

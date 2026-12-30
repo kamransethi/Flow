@@ -3,6 +3,7 @@ import { Editor, Node, type JSONContent } from "@tiptap/core";
 import StarterKit from "@tiptap/starter-kit";
 import { productionMarkdownPipeline } from "../helpers/productionSchema";
 import { buildPanelsTestEditor } from "../extensions/panels/testEditorHelper";
+import { WikilinkNode } from "../../webview/extensions/WikilinkNode";
 import { setMarkdownContentWithoutHistory } from "../../webview/core/editorExtensions";
 import { makeSyncEditor } from "../helpers/syncSaveEditor";
 import { getEditorMarkdownForSync } from "../../webview/utils/markdownSerialization";
@@ -360,6 +361,131 @@ describe("typed Obsidian comments (spec 257)", () => {
     }
   });
 
+  it("converts comments typed directly before or after an existing pill with a separating space", () => {
+    const { editor, element } = mount();
+    try {
+      editor.commands.focus();
+      typeText(editor, "%% Dana: First %%");
+      typeText(editor, "%% Sam: Second %%");
+      expect(commentNodes(editor)).toEqual([
+        { type: "obsidianCommentInline", raw: "%% Dana: First %%" },
+        { type: "obsidianCommentInline", raw: "%% Sam: Second %%" },
+      ]);
+      const saved = getEditorMarkdownForSync(editor).trim();
+      expect(saved).toBe("%% Dana: First %% %% Sam: Second %%");
+      const found: Array<{ type: string; text: string }> = [];
+      collect(markdown.parse(saved), found);
+      expect(found).toEqual([
+        { type: "obsidianCommentInline", text: "%% Dana: First %%" },
+        { type: "obsidianCommentInline", text: "%% Sam: Second %%" },
+      ]);
+      expect(element.querySelectorAll(".obsidian-comment-inline")).toHaveLength(
+        2,
+      );
+    } finally {
+      editor.destroy();
+      element.remove();
+    }
+  });
+
+  it("inserts a separating space when typing a pill before an existing pill", () => {
+    const { editor, element } = mount();
+    try {
+      editor.commands.setContent({
+        type: "doc",
+        content: [
+          {
+            type: "paragraph",
+            content: [
+              {
+                type: "obsidianCommentInline",
+                content: [{ type: "text", text: "%% Sam: Existing %%" }],
+              },
+            ],
+          },
+        ],
+      });
+      editor.commands.setTextSelection(1);
+      typeText(editor, "%% Dana: New %%");
+      expect(commentNodes(editor)).toEqual([
+        { type: "obsidianCommentInline", raw: "%% Dana: New %%" },
+        { type: "obsidianCommentInline", raw: "%% Sam: Existing %%" },
+      ]);
+      const saved = getEditorMarkdownForSync(editor).trim();
+      expect(saved).toBe("%% Dana: New %% %% Sam: Existing %%");
+      const found: Array<{ type: string; text: string }> = [];
+      collect(markdown.parse(saved), found);
+      expect(found).toEqual([
+        { type: "obsidianCommentInline", text: "%% Dana: New %%" },
+        { type: "obsidianCommentInline", text: "%% Sam: Existing %%" },
+      ]);
+      expect(element.querySelectorAll(".obsidian-comment-inline")).toHaveLength(
+        2,
+      );
+    } finally {
+      editor.destroy();
+      element.remove();
+    }
+  });
+
+  it("keeps a comment containing an inline atom literal until save and reopens it as a pill", () => {
+    const element = document.body.appendChild(document.createElement("div"));
+    const editor = new Editor({
+      element,
+      extensions: [
+        StarterKit,
+        ObsidianCommentInline,
+        ObsidianCommentBlock,
+        WikilinkNode,
+      ],
+      content: {
+        type: "doc",
+        content: [
+          {
+            type: "paragraph",
+            content: [
+              { type: "text", text: "%% Dana: see " },
+              {
+                type: "wikilink",
+                attrs: {
+                  identifier: "Roadmap",
+                  alias: "",
+                  broken: false,
+                  embedded: false,
+                },
+              },
+              { type: "text", text: " %" },
+            ],
+          },
+        ],
+      },
+    });
+    try {
+      editor.commands.focus("end");
+      const { from, to } = editor.state.selection;
+      const handled = editor.view.someProp("handleTextInput", (f) =>
+        f(editor.view, from, to, "%", () =>
+          editor.state.tr.insertText("%", from, to),
+        ),
+      );
+      if (!handled) {
+        editor.view.dispatch(editor.state.tr.insertText("%", from, to));
+      }
+      expect(commentNodes(editor)).toEqual([]);
+      const saved = markdown.serialize(editor.getJSON()).trim();
+      expect(saved).toBe("%% Dana: see [[Roadmap]] %%");
+      const reloaded = markdown.parse(saved);
+      const found: Array<{ type: string; text: string }> = [];
+      collect(reloaded, found);
+      expect(found).toEqual([
+        { type: "obsidianCommentBlock", text: "%% Dana: see [[Roadmap]] %%" },
+      ]);
+    } finally {
+      editor.destroy();
+      element.remove();
+    }
+  });
+
   it("keeps %%% and unclosed %% literal", () => {
     const { editor, element } = mount();
     try {
@@ -367,6 +493,37 @@ describe("typed Obsidian comments (spec 257)", () => {
       typeText(editor, "A %%% B");
       expect(commentNodes(editor)).toEqual([]);
       expect(editor.state.doc.textContent).toBe("A %%% B");
+      editor.commands.setContent({
+        type: "doc",
+        content: [{ type: "paragraph" }],
+      });
+      editor.commands.focus();
+      typeText(editor, "%%% note %%");
+      expect(commentNodes(editor)).toEqual([]);
+      expect(editor.state.doc.textContent).toBe("%%% note %%");
+      editor.commands.setContent({
+        type: "doc",
+        content: [
+          {
+            type: "paragraph",
+            content: [{ type: "text", text: "%% note " }],
+          },
+        ],
+      });
+      editor.commands.focus("end");
+      const closing = editor.state.selection;
+      const closingHandled = editor.view.someProp("handleTextInput", (f) =>
+        f(editor.view, closing.from, closing.to, "%%%", () =>
+          editor.state.tr.insertText("%%%", closing.from, closing.to),
+        ),
+      );
+      if (!closingHandled) {
+        editor.view.dispatch(
+          editor.state.tr.insertText("%%%", closing.from, closing.to),
+        );
+      }
+      expect(commentNodes(editor)).toEqual([]);
+      expect(editor.state.doc.textContent).toBe("%% note %%%");
       editor.commands.setContent({
         type: "doc",
         content: [{ type: "paragraph" }],

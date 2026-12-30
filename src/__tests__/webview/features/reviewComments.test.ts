@@ -722,6 +722,32 @@ describe("review comment commands", () => {
       expect(editor.state.doc.textContent).toBe("BeforeAfter");
     });
 
+    it("does not delete a different comment that replaced the target while editing", async () => {
+      formSpy.mockResolvedValue(null);
+      editor = createEditor({
+        type: "doc",
+        content: [commentBlock("%% Sam: Original %%")],
+      });
+      const pos = comments()[0].pos;
+      editor.commands.setNodeSelection(pos);
+      runEditorCommand("reviewComment.edit", editor);
+      await flush();
+      const options = formSpy.mock.calls[0][0];
+      const next = editor.schema.nodes.obsidianCommentBlock.create(
+        null,
+        editor.schema.text("%% Sam: Different %%"),
+      );
+      const node = editor.state.doc.nodeAt(pos)!;
+      editor.view.dispatch(
+        editor.state.tr.replaceWith(pos, pos + node.nodeSize, next),
+      );
+      const close = jest.fn();
+      options.destructive.onClick({ values: {}, close });
+      expect(close).toHaveBeenCalledWith(null);
+      expect(comments().map((c) => c.text)).toEqual(["%% Sam: Different %%"]);
+      expect(statusMessages().join(" ")).toMatch(/changed/i);
+    });
+
     it("does not offer Delete in the insert composer", async () => {
       editor = createEditor({
         type: "doc",

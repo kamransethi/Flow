@@ -65,6 +65,8 @@ Page view decorates every top-level block with `.page-view-node` and sets the pa
 - **Block card visual**: Kamran asked for bigger right padding; space-12 left / space-20 right is used and judged from the evidence screenshots.
 - **Palette/block-menu with no slash range**: keep spec 203 block form; only slash-range insertion inside a non-empty text block switches to inline at cursor.
 - **Typed standalone comment line**: converts to an inline pill in its paragraph immediately; saved Markdown is the same standalone line and reloads as the block card. Block replacement at typing time is not added because the brief allows the inline minimum and the save stays byte-identical.
+- **Inline atom in a typed comment body**: if another input rule already turned part of the body into an inline atom (for example `[[Roadmap]]`), the text stays literal (no unsafe flattening) and saves byte-identically; it reopens as a comment card. Tested in `obsidianComment.test.ts`.
+- **Adjacent typed pills**: typing a comment directly before or after an existing pill inserts one separating space so the saved Markdown stays two comments instead of merging as `%%%%` on reload.
 - **Paste**: Flow plain-text paste routes a complete `%% ... %%` comment through the Markdown parser so it becomes a pill/card immediately (same exact Markdown round-trip); malformed `%%%`/unclosed text stays literal plain text.
 - **Other card blocks**: alerts/callouts/blockquotes/code blocks lose their tint/border in Page view too (confirmed); left unchanged per brief and reported as residual.
 

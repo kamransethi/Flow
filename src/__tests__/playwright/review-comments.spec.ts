@@ -594,6 +594,24 @@ test.describe("review comments", () => {
     expect(m.cardLeft).toBeGreaterThanOrEqual(m.contentLeft - 1.5);
     expect(m.cardRight).toBeLessThanOrEqual(m.contentRight + 1.5);
 
+    for (const width of [700, 1280]) {
+      await page.setViewportSize({ width, height: 720 });
+      await page.evaluate(() => {
+        (window as W).reviewAPI?.setTheme("light");
+        (window as W).reviewAPI?.setPageView(true);
+      });
+      await page.waitForTimeout(50);
+      m = await measure();
+      expect(m.pageView).toBe(true);
+      expect(m.cardBg).toBe(m.expected);
+      expect(m.borderTopStyle).toBe("dashed");
+      expect(m.paddingLeft).toBe("12px");
+      expect(m.paddingRight).toBe("20px");
+      expect(m.cardLeft).toBeGreaterThanOrEqual(m.contentLeft - 1.5);
+      expect(m.cardRight).toBeLessThanOrEqual(m.contentRight + 1.5);
+    }
+
+    await page.setViewportSize({ width: 960, height: 720 });
     await page.evaluate(() => {
       (window as W).reviewAPI?.setTheme("light");
       (window as W).reviewAPI?.setPageView(false);

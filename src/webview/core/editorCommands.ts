@@ -430,7 +430,14 @@ interface ComposerContext {
 
 function deleteCommentAt(editor: Editor, ref: CommentNodeRef): boolean {
   const current = editor.state.doc.nodeAt(ref.pos);
-  if (!current || !isCommentNode(current)) return false;
+  if (
+    !current ||
+    !isCommentNode(current) ||
+    current.type !== ref.node.type ||
+    current.textContent !== ref.node.textContent
+  ) {
+    return false;
+  }
   const { tr } = editor.state;
   tr.delete(ref.pos, ref.pos + current.nodeSize);
   tr.setSelection(
