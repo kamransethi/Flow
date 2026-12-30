@@ -21,4 +21,4 @@ A symlinked-workspace regression test reproduced the failure. The writer now use
 
 - `npm test -- src/__tests__/core/graph/sheetWrite.test.ts src/__tests__/editor/handlers/sheetHandler.test.ts`
 - `npm test -- src/__tests__/features/gitSync/gitRestoreService.realgit.test.ts src/__tests__/features/gitSync/gitRecovery.realgit.test.ts src/__tests__/features/gitSync/gitShareService.realgit.test.ts`
-- `npm run gate`: passed `build:debug`, `lint:all`, Jest, Playwright smoke, and E2E smoke. The dirty worktree prevented stamping; rerun after commit for the required exact-HEAD stamp.
+- `npm run gate` on commit `f77ff52127897b34b809a34b891346562f9f582a`: passed `build:debug`, `lint:all`, Jest, Playwright smoke, and E2E smoke; the exact HEAD was stamped.

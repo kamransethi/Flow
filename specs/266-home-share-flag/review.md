@@ -38,4 +38,4 @@ The follow-up review inspected the settings extraction, Home gating paths, canon
 
 **Focused evidence**: lint passed; sheet writer and handler suites passed (16 tests); three real-git suites passed (29 tests); Home/settings suites passed (146 tests); Flow Home E2E passed (2 tests).
 
-**Final gate**: `npm run gate` passed build, lint, Jest, Playwright smoke, and E2E smoke. The worktree was dirty, so no exact-HEAD stamp was written; rerun after commit.
+**Final gate**: `npm run gate` passed build, lint, Jest, Playwright smoke, and E2E smoke on commit `f77ff52127897b34b809a34b891346562f9f582a`; HEAD was stamped.

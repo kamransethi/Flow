@@ -1,6 +1,6 @@
 # 2026-12-30 — Home share flag
 
-Implemented the default-off Flow Home Share feature flag; focused tests, acceptance evidence, review and all gate levels pass. The dirty worktree prevented the required committed-HEAD stamp.
+Implemented the default-off Flow Home Share feature flag; focused tests, acceptance evidence, review and all gate levels pass on the pushed commit.
 
 ## What changed
 
@@ -16,9 +16,10 @@ Implemented the default-off Flow Home Share feature flag; focused tests, accepta
 - `npm run build:debug`: passed after fetching the pinned OpenFlowKit source into ignored `tmp/`.
 - Final focused Jest: 17 suites, 146 tests passed; Flow Home E2E: 2 passed.
 - All three affected acceptance evidence sets refreshed; `npm run lint:acceptance` and `npm run lint:all` pass.
-- `npm run gate`: passed `build:debug`, `lint:all`, Jest (all suites), Playwright smoke and E2E smoke. The tree was dirty, so the gate did not stamp HEAD.
+- Commit: `f77ff52127897b34b809a34b891346562f9f582a`.
+- Branch `home-share-flag` is pushed and matches `origin/home-share-flag`; base `origin/develop` remains `8f1aebeb668344b1034cf07c7717b7cd0642a742`.
+- `npm run gate`: passed `build:debug`, `lint:all`, Jest (all suites), Playwright smoke and E2E smoke; HEAD is stamped.
 
 ## Next
 
-- Commit and push the ready feature branch, then rerun `npm run gate` on the clean committed HEAD to obtain the required stamp.
-- Wait for the serial finish token before merging to `develop`; do not run `feature:finish` without it.
+- Wait for the serial finish token before running `npm run feature:finish`; do not merge to `develop` without it.
