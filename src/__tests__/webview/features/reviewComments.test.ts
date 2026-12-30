@@ -16,6 +16,7 @@ import {
   getEditorCommand,
 } from "../../../webview/core/editorCommands";
 import { setCurrentDocumentPath } from "../../../webview/core/documentPath";
+import { runBlockMenuCommand } from "../../../webview/core/blockMenu";
 import {
   buildReviewHandoffPrompt,
   parseObsidianComments,
@@ -487,6 +488,249 @@ describe("review comment commands", () => {
     expect(parseObsidianComments(comments()[0].text)[0]).toMatchObject({
       author: "Dana",
       text: "Hello",
+    });
+  });
+
+  function rangeOf(needle: string): { from: number; to: number } {
+    let found: { from: number; to: number } | null = null;
+    editor.state.doc.descendants((node, pos) => {
+      if (found) return false;
+      if (node.isText && node.text?.includes(needle)) {
+        const offset = node.text.indexOf(needle);
+        found = { from: pos + offset, to: pos + offset + needle.length };
+        return false;
+      }
+      return true;
+    });
+    if (!found) throw new Error(`text not found: ${needle}`);
+    return found;
+  }
+
+  describe("slash comments in text blocks (spec 257)", () => {
+    it.each([
+      [
+        "mid",
+        "The release ships on /comme March 3.",
+        "The release ships on %% Dana: Check this %% March 3.",
+      ],
+      [
+        "start",
+        "/comme The release ships.",
+        "%% Dana: Check this %% The release ships.",
+      ],
+      [
+        "end",
+        "The release ships /comme",
+        "The release ships %% Dana: Check this %%",
+      ],
+    ])(
+      "inserts an inline pill at the trigger in a paragraph (%s)",
+      async (_where, text, expected) => {
+        editor = createEditor({ type: "doc", content: [paragraph(text)] });
+        const range = rangeOf("/comme");
+        editor.commands.setTextSelection(range.to);
+        runBlockMenuCommand(editor, "reviewComment.insert", { range });
+        await flush();
+        expect(comments()).toHaveLength(1);
+        expect(comments()[0].type).toBe("obsidianCommentInline");
+        expect(editor.state.doc.textContent).toBe(expected);
+      },
+    );
+
+    it("inserts an inline pill inside a heading, list item and table cell", async () => {
+      editor = createEditor({
+        type: "doc",
+        content: [
+          {
+            type: "heading",
+            attrs: { level: 2 },
+            content: [{ type: "text", text: "Release /comme plan" }],
+          },
+          {
+            type: "bulletList",
+            content: [
+              {
+                type: "listItem",
+                content: [paragraph("Item /comme text")],
+              },
+            ],
+          },
+          {
+            type: "table",
+            content: [
+              {
+                type: "tableRow",
+                content: [
+                  {
+                    type: "tableCell",
+                    attrs: { colspan: 1, rowspan: 1, colwidth: null },
+                    content: [paragraph("Cell /comme text")],
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      });
+      for (let i = 0; i < 3; i++) {
+        const range = rangeOf("/comme");
+        editor.commands.setTextSelection(range.to);
+        runBlockMenuCommand(editor, "reviewComment.insert", { range });
+        await flush();
+      }
+      expect(comments().map((c) => c.type)).toEqual([
+        "obsidianCommentInline",
+        "obsidianCommentInline",
+        "obsidianCommentInline",
+      ]);
+      expect(editor.state.doc.textContent).toBe(
+        "Release %% Dana: Check this %% planItem %% Dana: Check this %% textCell %% Dana: Check this %% text",
+      );
+      expect(editor.state.doc.child(0).type.name).toBe("heading");
+      expect(editor.state.doc.child(1).type.name).toBe("bulletList");
+      expect(editor.state.doc.child(2).type.name).toBe("table");
+    });
+
+    it("cancel consumes the slash trigger and keeps the surrounding text", async () => {
+      formSpy.mockResolvedValue(null);
+      editor = createEditor({
+        type: "doc",
+        content: [paragraph("The release ships on /comme March 3.")],
+      });
+      const range = rangeOf("/comme");
+      editor.commands.setTextSelection(range.to);
+      runBlockMenuCommand(editor, "reviewComment.insert", { range });
+      await flush();
+      expect(comments()).toEqual([]);
+      expect(editor.state.doc.textContent).not.toContain("/comme");
+      expect(editor.state.doc.textContent).toContain("March 3.");
+    });
+
+    it("keeps the block form when the slash is alone in an empty paragraph", async () => {
+      editor = createEditor({
+        type: "doc",
+        content: [paragraph("/comme"), paragraph("Keep me")],
+      });
+      const range = rangeOf("/comme");
+      editor.commands.setTextSelection(range.to);
+      runBlockMenuCommand(editor, "reviewComment.insert", { range });
+      await flush();
+      expect(comments().map((c) => c.type)).toEqual(["obsidianCommentBlock"]);
+      expect(editor.state.doc.firstChild?.type.name).toBe(
+        "obsidianCommentBlock",
+      );
+      expect(editor.state.doc.textContent).toContain("Keep me");
+    });
+
+    it("rejects slash comments in code and frontmatter, keeping the typed text", async () => {
+      editor = createEditor({
+        type: "doc",
+        content: [
+          {
+            type: "codeBlock",
+            content: [{ type: "text", text: "/comme code" }],
+          },
+        ],
+      });
+      let range = rangeOf("/comme");
+      editor.commands.setTextSelection(range.to);
+      runBlockMenuCommand(editor, "reviewComment.insert", { range });
+      await flush();
+      expect(formSpy).not.toHaveBeenCalled();
+      expect(editor.state.doc.textContent).toBe("/comme code");
+      expect(statusMessages().join(" ")).toMatch(/code/i);
+      editor.destroy();
+      editor = createEditor({
+        type: "doc",
+        content: [
+          {
+            type: "frontmatter",
+            content: [{ type: "text", text: "title: /comme" }],
+          },
+        ],
+      });
+      range = rangeOf("/comme");
+      editor.commands.setTextSelection(range.to);
+      runBlockMenuCommand(editor, "reviewComment.insert", { range });
+      await flush();
+      expect(formSpy).not.toHaveBeenCalled();
+      expect(editor.state.doc.textContent).toBe("title: /comme");
+      expect(statusMessages().join(" ")).toMatch(/frontmatter/i);
+    });
+  });
+
+  describe("delete from the edit composer (spec 257)", () => {
+    it("offers a far-left Delete only when editing, and removes exactly the inline node in one undoable transaction", async () => {
+      formSpy.mockResolvedValue(null);
+      editor = createEditor({
+        type: "doc",
+        content: [
+          {
+            type: "paragraph",
+            content: [
+              { type: "text", text: "Hello " },
+              commentInline("%% Dana: Remove me %%"),
+              { type: "text", text: " world" },
+            ],
+          },
+        ],
+      });
+      const pos = comments()[0].pos;
+      editor.commands.setNodeSelection(pos);
+      runEditorCommand("reviewComment.edit", editor);
+      await flush();
+      const options = formSpy.mock.calls[0][0];
+      expect(options.destructive).toEqual({
+        label: "Delete",
+        onClick: expect.any(Function),
+      });
+      expect(options.primary).toBe("Save");
+      const close = jest.fn();
+      const focusSpy = jest.spyOn(editor.view, "focus");
+      options.destructive.onClick({ values: {}, close });
+      expect(close).toHaveBeenCalledWith(null);
+      expect(comments()).toEqual([]);
+      expect(editor.state.doc.textContent).toBe("Hello  world");
+      expect(editor.state.doc.firstChild?.type.name).toBe("paragraph");
+      expect(focusSpy).toHaveBeenCalled();
+      expect(editor.state.selection.empty).toBe(true);
+      expect(editor.can().undo()).toBe(true);
+      editor.commands.undo();
+      expect(comments()).toHaveLength(1);
+      expect(comments()[0].text).toBe("%% Dana: Remove me %%");
+    });
+
+    it("removes a block comment and preserves neighboring blocks", async () => {
+      formSpy.mockResolvedValue(null);
+      editor = createEditor({
+        type: "doc",
+        content: [
+          paragraph("Before"),
+          commentBlock("%% Sam: Block to delete %%"),
+          paragraph("After"),
+        ],
+      });
+      const pos = comments()[0].pos;
+      editor.commands.setNodeSelection(pos);
+      runEditorCommand("reviewComment.edit", editor);
+      await flush();
+      const options = formSpy.mock.calls[0][0];
+      const close = jest.fn();
+      options.destructive.onClick({ values: {}, close });
+      expect(comments()).toEqual([]);
+      expect(editor.state.doc.childCount).toBe(2);
+      expect(editor.state.doc.textContent).toBe("BeforeAfter");
+    });
+
+    it("does not offer Delete in the insert composer", async () => {
+      editor = createEditor({
+        type: "doc",
+        content: [paragraph("Target")],
+      });
+      editor.commands.setTextSelection(3);
+      runEditorCommand("reviewComment.insert", editor);
+      await flush();
+      expect(formSpy.mock.calls[0][0].destructive).toBeUndefined();
     });
   });
 });

@@ -17,7 +17,9 @@ import { setPreserveHtmlComments } from "../../../webview/extensions/htmlComment
 import { mountReviewTab } from "../../../webview/features/reviewTab";
 import { openBlockMenu } from "../../../webview/core/blockMenu";
 import { setCurrentDocumentPath } from "../../../webview/core/documentPath";
+import { emitExtensionEvent } from "../../../webview/core/extensionEventBus";
 import { featureRegistry } from "../../../webview/core/featureRegistry";
+import "../../../webview/features/pageView";
 import { TextSelection } from "@tiptap/pm/state";
 
 setPreserveHtmlComments(true);
@@ -86,6 +88,7 @@ export interface ReviewHarnessApi {
   setCaret(needle: string): void;
   focusEnd(): void;
   setTheme(theme: "light" | "dark"): void;
+  setPageView(active: boolean): void;
   openInsertMenu(): void;
   getSelection(): {
     type: string;
@@ -144,6 +147,11 @@ const api: ReviewHarnessApi = {
     document.documentElement.setAttribute("data-theme", theme);
     document.documentElement.setAttribute("data-theme-preset", "flow");
     document.body.setAttribute("data-theme", theme);
+  },
+  setPageView(active: boolean): void {
+    emitExtensionEvent("frontmatterChanged", {
+      yaml: active ? null : "page-view: false",
+    });
   },
   openInsertMenu(): void {
     const { from } = editor.state.selection;

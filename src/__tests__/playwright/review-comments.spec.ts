@@ -15,6 +15,7 @@ interface API {
   setCaret(needle: string): void;
   focusEnd(): void;
   setTheme(theme: "light" | "dark"): void;
+  setPageView(active: boolean): void;
   openInsertMenu(): void;
   getSelection(): {
     type: string;
@@ -35,6 +36,23 @@ const FIXTURE = [
   "The release ships on March 3.",
   "",
   "%% Priya: This table needs a source. %%",
+  "",
+].join("\n");
+
+const FIXTURE_257 = [
+  "# Website Redesign",
+  "",
+  "> [!NOTE]",
+  "> Keep the launch checklist in the Team Handbook.",
+  "",
+  "The Q1 Roadmap starts on Monday.",
+  "",
+  "> [!WARNING]",
+  "> Review the Launch Checklist before publishing.",
+  "",
+  "%% Sam Rivera: Add the owner to the Launch Checklist. %%",
+  "",
+  "An inline note %% Dana Scully: Confirm the Q1 Roadmap date %% in a paragraph.",
   "",
 ].join("\n");
 
@@ -295,8 +313,7 @@ test.describe("review comments", () => {
     await expect(dialog).toBeHidden();
     const md2 = await getMarkdown(page);
     expect(md2).not.toContain("/ad");
-    expect(md2).toContain("Sample paragraph text.");
-    expect(md2).toContain("%% Kam: Sample %%");
+    expect(md2).toContain("Sample %% Kam: Sample %% paragraph text.");
   });
 
   test("comments use the warm highlight form, distinct from NOTE and WARNING alerts", async ({
@@ -339,7 +356,7 @@ test.describe("review comments", () => {
     expect(await inline.innerText()).not.toContain("%%");
     const styles = await page.evaluate(() => {
       const blockEl = document.querySelector<HTMLElement>(
-        '[data-obsidian-comment="block"]',
+        '[data-obsidian-comment="block"] .obsidian-comment-card',
       )!;
       const inlineEl = document.querySelector<HTMLElement>(
         '[data-obsidian-comment="inline"]',
@@ -455,6 +472,7 @@ test.describe("review comments", () => {
       { timeout: 10_000 },
     );
     await page.evaluate(() => {
+      (window as W).reviewAPI?.setPageView(false);
       (window as W).reviewAPI?.setMarkdown(
         [
           "# Website Redesign",
@@ -481,6 +499,346 @@ test.describe("review comments", () => {
       await page.waitForTimeout(50);
       await card.screenshot({
         path: path.join(outDir, `comments-vs-alerts-${theme}.png`),
+      });
+    }
+  });
+
+  test("block comment stays a yellow dashed card inside the page lines in Page view", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 960, height: 720 });
+    await page.goto("/review-comments.html");
+    await page.waitForFunction(
+      () => (window as W).reviewAPI?.isReady() === true,
+      undefined,
+      { timeout: 10_000 },
+    );
+    await page.evaluate((fixture) => {
+      (window as W).reviewAPI?.setTheme("light");
+      (window as W).reviewAPI?.setPageView(true);
+      (window as W).reviewAPI?.setMarkdown(fixture);
+    }, FIXTURE_257);
+    await expect(page.locator("body")).toHaveClass(/page-view-active/);
+    await expect(
+      page.locator('[data-obsidian-comment="block"] .obsidian-comment-card'),
+    ).toHaveCount(1);
+
+    const measure = () =>
+      page.evaluate(() => {
+        const card = document.querySelector<HTMLElement>(
+          '[data-obsidian-comment="block"] .obsidian-comment-card',
+        )!;
+        const inline = document.querySelector<HTMLElement>(
+          '[data-obsidian-comment="inline"]',
+        )!;
+        const paragraph = document.querySelector<HTMLElement>(
+          ".markdown-editor > p",
+        )!;
+        const editor = document.querySelector<HTMLElement>(".markdown-editor")!;
+        const probe = document.createElement("div");
+        probe.style.backgroundColor = "var(--content-highlight-bg)";
+        document.body.appendChild(probe);
+        const expected = getComputedStyle(probe).backgroundColor;
+        probe.remove();
+        const c = getComputedStyle(card);
+        const p = getComputedStyle(paragraph);
+        const cardRect = card.getBoundingClientRect();
+        const paraRect = paragraph.getBoundingClientRect();
+        const editorRect = editor.getBoundingClientRect();
+        return {
+          pageView: document.body.classList.contains("page-view-active"),
+          expected,
+          cardBg: c.backgroundColor,
+          editorBg: getComputedStyle(editor).backgroundColor,
+          inlineBg: getComputedStyle(inline).backgroundColor,
+          borderTopStyle: c.borderTopStyle,
+          borderLeftStyle: c.borderLeftStyle,
+          borderRightStyle: c.borderRightStyle,
+          borderBottomStyle: c.borderBottomStyle,
+          paddingLeft: c.paddingLeft,
+          paddingRight: c.paddingRight,
+          cardLeft: cardRect.left,
+          cardRight: cardRect.right,
+          contentLeft:
+            paraRect.left +
+            parseFloat(p.borderLeftWidth) +
+            parseFloat(p.paddingLeft),
+          contentRight:
+            paraRect.right -
+            parseFloat(p.borderRightWidth) -
+            parseFloat(p.paddingRight),
+          editorLeft: editorRect.left,
+          editorRight: editorRect.right,
+        };
+      });
+
+    let m = await measure();
+    expect(m.pageView).toBe(true);
+    expect(m.cardBg).toBe(m.expected);
+    expect(m.cardBg).not.toBe(m.editorBg);
+    expect(m.inlineBg).toBe(m.expected);
+    expect(m.borderTopStyle).toBe("dashed");
+    expect(m.borderLeftStyle).toBe("dashed");
+    expect(m.borderRightStyle).toBe("dashed");
+    expect(m.borderBottomStyle).toBe("dashed");
+    expect(m.paddingLeft).toBe("12px");
+    expect(m.paddingRight).toBe("20px");
+    expect(m.cardLeft).toBeGreaterThanOrEqual(m.contentLeft - 1.5);
+    expect(m.cardRight).toBeLessThanOrEqual(m.contentRight + 1.5);
+
+    await page.evaluate(() => (window as W).reviewAPI?.setTheme("dark"));
+    await page.waitForTimeout(50);
+    m = await measure();
+    expect(m.cardBg).toBe(m.expected);
+    expect(m.cardBg).not.toBe(m.editorBg);
+    expect(m.cardLeft).toBeGreaterThanOrEqual(m.contentLeft - 1.5);
+    expect(m.cardRight).toBeLessThanOrEqual(m.contentRight + 1.5);
+
+    await page.evaluate(() => {
+      (window as W).reviewAPI?.setTheme("light");
+      (window as W).reviewAPI?.setPageView(false);
+    });
+    await page.waitForTimeout(50);
+    m = await measure();
+    expect(m.pageView).toBe(false);
+    expect(m.cardBg).toBe(m.expected);
+    expect(m.borderTopStyle).toBe("dashed");
+    expect(m.paddingLeft).toBe("12px");
+    expect(m.paddingRight).toBe("20px");
+    expect(m.cardLeft).toBeGreaterThanOrEqual(m.editorLeft - 1);
+    expect(m.cardRight).toBeLessThanOrEqual(m.editorRight + 1);
+  });
+
+  test("slash /comme inside a paragraph inserts the inline pill at the trigger", async ({
+    page,
+  }) => {
+    await page.goto("/review-comments.html");
+    await page.waitForFunction(
+      () => (window as W).reviewAPI?.isReady() === true,
+      undefined,
+      { timeout: 10_000 },
+    );
+    await page.evaluate(() => {
+      (window as W).reviewAPI?.setMarkdown(
+        "# Website Redesign\n\nThe launch ships on March 3.\n",
+      );
+      (window as W).reviewAPI?.setCaret("March");
+    });
+    await page.keyboard.type("/comme");
+    const menu = page.locator(".slash-command-menu");
+    await expect(menu).toBeVisible();
+    await menu
+      .locator(".slash-command-item", { hasText: "Add review comment" })
+      .click();
+    const dialog = page.locator("dialog.ui-dialog");
+    await expect(dialog).toBeVisible();
+    await dialog.getByLabel("Author").fill("Dana Scully");
+    await dialog.getByLabel("Comment").fill("Check the date.");
+    await dialog.getByRole("button", { name: "Add comment" }).click();
+    await expect(dialog).toBeHidden();
+
+    const md = await getMarkdown(page);
+    expect(md).not.toContain("/comme");
+    expect(md).toContain(
+      "The launch ships on %% Dana Scully: Check the date. %% March 3.",
+    );
+    await expect(page.locator('[data-obsidian-comment="inline"]')).toHaveCount(
+      1,
+    );
+    await expect(page.locator('[data-obsidian-comment="block"]')).toHaveCount(
+      0,
+    );
+  });
+
+  test("typing %% comment %% inside a paragraph converts to a pill immediately", async ({
+    page,
+  }) => {
+    await page.goto("/review-comments.html");
+    await page.waitForFunction(
+      () => (window as W).reviewAPI?.isReady() === true,
+      undefined,
+      { timeout: 10_000 },
+    );
+    await page.evaluate(() => {
+      (window as W).reviewAPI?.setMarkdown(
+        "# Website Redesign\n\nThe Q1 Roadmap starts on Monday.\n",
+      );
+      (window as W).reviewAPI?.setCaret("Monday");
+    });
+    await page.keyboard.type("%% Dana Scully: Confirm the Q1 Roadmap date %% ");
+    const inline = page.locator('[data-obsidian-comment="inline"]');
+    await expect(inline).toHaveCount(1);
+    await expect(inline.locator(".obsidian-comment-author")).toHaveText(
+      "Dana Scully",
+    );
+    await expect(inline.locator(".obsidian-comment-text")).toHaveText(
+      "Confirm the Q1 Roadmap date",
+    );
+    const md = await getMarkdown(page);
+    expect(md).toContain(
+      "The Q1 Roadmap starts on %% Dana Scully: Confirm the Q1 Roadmap date %% Monday.",
+    );
+  });
+
+  test("edit composer deletes a comment far-left without a confirm", async ({
+    page,
+  }) => {
+    await page.goto("/review-comments.html");
+    await page.waitForFunction(
+      () => (window as W).reviewAPI?.isReady() === true,
+      undefined,
+      { timeout: 10_000 },
+    );
+    await page.evaluate((fixture) => {
+      (window as W).reviewAPI?.setMarkdown(fixture);
+    }, FIXTURE_257);
+    const dialog = page.locator("dialog.ui-dialog");
+
+    await page.locator('[data-obsidian-comment="block"]').click();
+    await expect(dialog).toBeVisible();
+    const start = dialog.locator(".ui-dialog-footer-start button");
+    await expect(start).toHaveText("Delete");
+    await expect(start).toHaveClass(/ui-button-danger/);
+    await expect(start).not.toHaveClass(/ui-button-danger-solid/);
+    await expect(dialog.locator(".ui-dialog-footer-end button")).toHaveText([
+      "Cancel",
+      "Save",
+    ]);
+    await start.click();
+    await expect(dialog).toBeHidden();
+    let md = await getMarkdown(page);
+    expect(md).not.toContain("Sam Rivera");
+    expect(md).toContain("The Q1 Roadmap starts on Monday.");
+    expect(md).toContain("An inline note %% Dana Scully:");
+
+    // The insert composer has no Delete.
+    await page.evaluate(() =>
+      (window as W).reviewAPI?.setCaret("The Q1 Roadmap starts"),
+    );
+    await page.evaluate(() => (window as W).reviewAPI?.openInsertMenu());
+    await page
+      .locator(".ui-block-menu")
+      .locator('[role="option"]', { hasText: "Add review comment" })
+      .click();
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByRole("button", { name: "Delete" })).toHaveCount(0);
+    await expect(
+      dialog.getByRole("button", { name: "Add comment" }),
+    ).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+
+    // Delete the inline pill from its edit composer too.
+    await page.locator('[data-obsidian-comment="inline"]').click();
+    await expect(dialog).toBeVisible();
+    await dialog.getByRole("button", { name: "Delete" }).click();
+    await expect(dialog).toBeHidden();
+    md = await getMarkdown(page);
+    expect(md).not.toContain("Dana Scully");
+    expect(md).toContain("An inline note  in a paragraph.");
+    await expect(page.locator('[data-obsidian-comment="inline"]')).toHaveCount(
+      0,
+    );
+  });
+
+  test("captures spec 257 visual evidence when requested", async ({ page }) => {
+    test.skip(
+      process.env.FLOW_ACCEPTANCE_CAPTURE !== "1",
+      "set FLOW_ACCEPTANCE_CAPTURE=1 to refresh harness screenshots",
+    );
+    const outDir = path.resolve(
+      __dirname,
+      "../../../specs/257-comment-handtest-fixes/evidence",
+    );
+    fs.mkdirSync(outDir, { recursive: true });
+    await page.setViewportSize({ width: 1000, height: 760 });
+    await page.goto("/review-comments.html");
+    await page.waitForFunction(
+      () => (window as W).reviewAPI?.isReady() === true,
+      undefined,
+      { timeout: 10_000 },
+    );
+    await page.evaluate((fixture) => {
+      (window as W).reviewAPI?.setPageView(true);
+      (window as W).reviewAPI?.setTheme("light");
+      (window as W).reviewAPI?.setMarkdown(fixture);
+    }, FIXTURE_257);
+    const editor = page.locator("#editor .markdown-editor");
+    const resetFixture = async (theme: "light" | "dark") => {
+      await page.evaluate(
+        ({ fixture, t }) => {
+          (window as W).reviewAPI?.setPageView(true);
+          (window as W).reviewAPI?.setTheme(t);
+          (window as W).reviewAPI?.setMarkdown(fixture);
+        },
+        { fixture: FIXTURE_257, t: theme },
+      );
+      await page.waitForTimeout(60);
+    };
+    await expect(
+      page.locator('[data-obsidian-comment="block"] .obsidian-comment-card'),
+    ).toBeVisible();
+
+    for (const theme of ["light", "dark"] as const) {
+      // Re-set the fixture before each shot so no node selection/focus ring
+      // from the dialog step leaks into the screenshot.
+      await resetFixture(theme);
+      await editor.screenshot({
+        path: path.join(outDir, `comments-pageview-block-${theme}.png`),
+      });
+      await page
+        .locator('[data-obsidian-comment="inline"]')
+        .locator("xpath=..")
+        .screenshot({
+          path: path.join(outDir, `inline-pill-${theme}.png`),
+        });
+      await page.locator('[data-obsidian-comment="block"]').click();
+      const dialog = page.locator("dialog.ui-dialog");
+      await expect(dialog).toBeVisible();
+      await page.screenshot({
+        path: path.join(outDir, `edit-panel-delete-${theme}.png`),
+      });
+      await page.keyboard.press("Escape");
+      await expect(dialog).toBeHidden();
+    }
+
+    await resetFixture("light");
+    for (const [name, width] of [
+      ["narrow", 700],
+      ["wide", 1280],
+    ] as const) {
+      await page.setViewportSize({ width, height: 760 });
+      await resetFixture("light");
+      await page.waitForTimeout(40);
+      await editor.screenshot({
+        path: path.join(outDir, `comments-pageview-block-${name}-light.png`),
+      });
+    }
+
+    await page.setViewportSize({ width: 1000, height: 760 });
+    await resetFixture("light");
+    await page.evaluate(() => (window as W).reviewAPI?.setPageView(false));
+    await page.waitForTimeout(60);
+    await editor.screenshot({
+      path: path.join(outDir, "comments-pageview-off-light.png"),
+    });
+
+    await page.evaluate(() => {
+      (window as W).reviewAPI?.setPageView(true);
+      (window as W).reviewAPI?.setMarkdown(
+        "# Website Redesign\n\n> [!NOTE]\n> Keep the launch checklist in the Team Handbook.\n\nThe Q1 Roadmap starts on Monday.\n",
+      );
+      (window as W).reviewAPI?.setCaret("Monday");
+    });
+    await page.keyboard.type("%% Dana Scully: Confirm the Q1 Roadmap date %% ");
+    await expect(page.locator('[data-obsidian-comment="inline"]')).toHaveCount(
+      1,
+    );
+    for (const theme of ["light", "dark"] as const) {
+      await page.evaluate((t) => (window as W).reviewAPI?.setTheme(t), theme);
+      await page.waitForTimeout(60);
+      await editor.screenshot({
+        path: path.join(outDir, `typed-comment-pill-${theme}.png`),
       });
     }
   });

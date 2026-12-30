@@ -35,6 +35,13 @@ import { currentPlatform, formatShortcut } from "../utils/platform";
 import { registerSettingsListener } from "./featureRegistry";
 import { onHostMessage } from "./hostMessageRouter";
 import { DialogSystem } from "./dialogSystem";
+import type { DialogFormContext } from "./dialogForm";
+import {
+  ancestorInFrontmatter,
+  isTableCellParent,
+  rangeHasCode,
+  selectionHasCode,
+} from "./reviewCommentRanges";
 import { copyToClipboard } from "../utils/clipboardUtils";
 import { getCurrentDocumentPath } from "./documentPath";
 
@@ -411,45 +418,6 @@ function commentRawParts(raw: string): { author: string; text: string } {
   };
 }
 
-function isTableCellParent($from: {
-  node(depth: number): PMNode;
-  depth: number;
-}): boolean {
-  for (let depth = $from.depth; depth > 0; depth--) {
-    const name = $from.node(depth).type.name;
-    if (name === "tableCell" || name === "tableHeader") return true;
-  }
-  return false;
-}
-
-function ancestorInFrontmatter($from: TextSelection["$from"]): boolean {
-  for (let depth = $from.depth; depth >= 0; depth--) {
-    const name = $from.node(depth).type.name;
-    if (name === "frontmatter" || name === "yaml") return true;
-  }
-  return false;
-}
-
-function selectionHasCode(editor: Editor): boolean {
-  const { selection, storedMarks } = editor.state;
-  if (selection.$from.parent.type.name === "codeBlock") return true;
-  const marks = storedMarks ?? selection.$from.marks();
-  if (marks.some((mark) => mark.type.name === "code")) return true;
-  let hasCode = false;
-  editor.state.doc.nodesBetween(selection.from, selection.to, (node) => {
-    if (node.type.name === "codeBlock") {
-      hasCode = true;
-      return false;
-    }
-    if (node.isText && node.marks.some((m) => m.type.name === "code")) {
-      hasCode = true;
-      return false;
-    }
-    return true;
-  });
-  return hasCode;
-}
-
 interface ComposerContext {
   mode: "insert-inline" | "insert-block" | "edit";
   target?: CommentNodeRef;
@@ -460,6 +428,19 @@ interface ComposerContext {
   tableCell?: boolean;
 }
 
+function deleteCommentAt(editor: Editor, ref: CommentNodeRef): boolean {
+  const current = editor.state.doc.nodeAt(ref.pos);
+  if (!current || !isCommentNode(current)) return false;
+  const { tr } = editor.state;
+  tr.delete(ref.pos, ref.pos + current.nodeSize);
+  tr.setSelection(
+    TextSelection.near(tr.doc.resolve(Math.min(ref.pos, tr.doc.content.size))),
+  );
+  editor.view.dispatch(tr.scrollIntoView());
+  editor.view.focus();
+  return true;
+}
+
 async function openComposer(
   editor: Editor,
   context: ComposerContext,
@@ -468,6 +449,7 @@ async function openComposer(
     context.mode === "edit" && context.target
       ? commentRawParts(context.target.node.textContent)
       : { author: reviewCommentAuthor, text: "" };
+  const editTarget = context.mode === "edit" ? context.target : undefined;
   const values = await DialogSystem.form({
     title:
       context.mode === "edit" ? "Edit review comment" : "Add review comment",
@@ -503,6 +485,19 @@ async function openComposer(
       }
       return errors;
     },
+    ...(editTarget
+      ? {
+          destructive: {
+            label: "Delete",
+            onClick: (ctx: DialogFormContext) => {
+              if (!deleteCommentAt(editor, editTarget)) {
+                notify("That review comment changed; open it again to edit.");
+              }
+              ctx.close(null);
+            },
+          },
+        }
+      : {}),
   });
   if (!values) return;
   const { author, text } = fieldValues(values);
@@ -543,7 +538,8 @@ async function openComposer(
     const nextChar = offset < parentText.length ? parentText[offset] : "";
     const leading =
       prevChar === " " || prevChar === "\t" || prevChar === "" ? "" : " ";
-    const trailing = nextChar === " " || nextChar === "\t" ? "" : " ";
+    const trailing =
+      nextChar === " " || nextChar === "\t" || nextChar === "" ? "" : " ";
     const nodes: Array<Record<string, unknown>> = [];
     if (leading) nodes.push({ type: "text", text: leading });
     nodes.push({
@@ -624,7 +620,19 @@ registerEditorCommand({
       void openComposer(editor, { mode: "edit", target });
       return;
     }
-    if (ancestorInFrontmatter(selection.$from)) {
+    if (range) {
+      const $rangeFrom = editor.state.doc.resolve(range.from);
+      if (ancestorInFrontmatter($rangeFrom)) {
+        notify("Review comments cannot be added inside frontmatter.");
+        return;
+      }
+      if (rangeHasCode(editor, range)) {
+        notify(
+          "Review comments cannot be added inside code. Place the cursor on the block and use the block form.",
+        );
+        return;
+      }
+    } else if (ancestorInFrontmatter(selection.$from)) {
       notify("Review comments cannot be added inside frontmatter.");
       return;
     }
@@ -656,19 +664,49 @@ registerEditorCommand({
       });
       return;
     }
-    // Block form: insert after the enclosing top-level block (or replace the
-    // slash paragraph when the slash trigger was its only content).
-    let replaceBlockFrom: number | undefined;
     if (range) {
-      replaceBlockFrom = consumeSlashRange(editor, range).replaceBlockFrom;
+      const $rangeFrom = editor.state.doc.resolve(range.from);
+      const slashOnlyParagraph =
+        $rangeFrom.depth === 1 &&
+        $rangeFrom.parent.type.name === "paragraph" &&
+        range.from === $rangeFrom.start() &&
+        range.to === $rangeFrom.end();
+      // Slash trigger inside a text block with other content (or a heading,
+      // list item or table cell): insert the inline pill where the trigger
+      // was typed. A slash alone in a top-level paragraph keeps the block
+      // form that replaces the paragraph (spec 250).
+      if (!$rangeFrom.parent.inlineContent || slashOnlyParagraph) {
+        const replaceBlockFrom = consumeSlashRange(
+          editor,
+          range,
+        ).replaceBlockFrom;
+        const $from = editor.state.selection.$from;
+        const insertAfter =
+          $from.depth >= 1 ? $from.after(1) : editor.state.doc.content.size;
+        void openComposer(editor, {
+          mode: "insert-block",
+          insertAfter,
+          replaceBlockFrom,
+        });
+        return;
+      }
+      const tableCell = isTableCellParent($rangeFrom);
+      editor.chain().focus().deleteRange(range).run();
+      void openComposer(editor, {
+        mode: "insert-inline",
+        tableCell,
+        inlinePos: range.from,
+      });
+      return;
     }
+    // Block form (block menu/palette with no slash range): insert after the
+    // enclosing top-level block.
     const $from = editor.state.selection.$from;
     const insertAfter =
       $from.depth >= 1 ? $from.after(1) : editor.state.doc.content.size;
     void openComposer(editor, {
       mode: "insert-block",
       insertAfter,
-      replaceBlockFrom,
     });
   },
 });
@@ -693,11 +731,7 @@ registerEditorCommand({
       notify("Place the cursor in a review comment to resolve it.");
       return;
     }
-    const tr = editor.state.tr.delete(
-      existing.pos,
-      existing.pos + existing.node.nodeSize,
-    );
-    editor.view.dispatch(tr);
+    deleteCommentAt(editor, existing);
   },
 });
 
