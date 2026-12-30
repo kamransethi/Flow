@@ -122,6 +122,22 @@ export function estimatePageViewWeight(node: ProseMirrorNode): number {
   return Math.max(2, lines + 1);
 }
 
+/**
+ * Structural break test, identical to export's shared `isPageBreakNode`:
+ * a paragraph whose only content is unmarked token text. A marked token
+ * (`**\\newpage**`, code, link) is ordinary text in both places.
+ */
+function isBreakNode(node: ProseMirrorNode): boolean {
+  if (node.type.name !== "paragraph" || node.childCount === 0) return false;
+  let text = "";
+  let plain = true;
+  node.forEach((child) => {
+    if (!child.isText || child.marks.length > 0) plain = false;
+    else text += child.text ?? "";
+  });
+  return plain && isPageBreakText(text);
+}
+
 export function buildPageViewDecorations(doc: ProseMirrorNode): DecorationSet {
   const children: Array<{
     node: ProseMirrorNode;
@@ -135,8 +151,7 @@ export function buildPageViewDecorations(doc: ProseMirrorNode): DecorationSet {
     children.push({
       node,
       pos,
-      isPageBreak:
-        node.type.name === "paragraph" && isPageBreakText(node.textContent),
+      isPageBreak: isBreakNode(node),
       isBlankLine: node.type.name === "blankLinePlaceholder",
       weight: estimatePageViewWeight(node),
       isHeading: node.type.name === "heading",
@@ -193,10 +208,6 @@ export function buildPageViewDecorations(doc: ProseMirrorNode): DecorationSet {
   return DecorationSet.create(doc, decos);
 }
 
-function isBreakNode(node: ProseMirrorNode): boolean {
-  return node.type.name === "paragraph" && isPageBreakText(node.textContent);
-}
-
 /**
  * Simple break removal (Kamran 2026-12-29): Backspace at the start of a
  * page (or with the break selected) deletes the `\newpage` paragraph and
@@ -212,12 +223,23 @@ export function pageBreakDeleteRange(
 ): { from: number; to: number } | null {
   const children: Array<{ node: ProseMirrorNode; pos: number }> = [];
   doc.forEach((node, pos) => children.push({ node, pos }));
-  const breaks = children.filter((child) => isBreakNode(child.node));
+  const isBlank = (child: { node: ProseMirrorNode }) =>
+    child.node.type.name === "blankLinePlaceholder";
+  const hasContentBefore = (index: number) =>
+    children
+      .slice(0, index)
+      .some((child) => !isBlank(child) && !isBreakNode(child.node));
 
   if (from !== to) {
-    const selected = breaks.find(
-      (child) =>
-        from <= child.pos + 1 && to >= child.pos + child.node.nodeSize - 1,
+    // Only an exact break selection is ours; a selection merely covering
+    // a break (select-all, two pages) keeps default behaviour.
+    const selected = children.find(
+      (child, index) =>
+        isBreakNode(child.node) &&
+        hasContentBefore(index) &&
+        ((from === child.pos + 1 &&
+          to === child.pos + child.node.nodeSize - 1) ||
+          (from === child.pos && to === child.pos + child.node.nodeSize)),
     );
     return selected
       ? { from: selected.pos, to: selected.pos + selected.node.nodeSize }
@@ -227,23 +249,58 @@ export function pageBreakDeleteRange(
   const $pos = doc.resolve(from);
   if ($pos.depth < 1) return null;
   const blockStart = $pos.before(1);
-  const blockEnd = $pos.after(1);
   const index = children.findIndex((child) => child.pos === blockStart);
-  if (index < 0) return null;
+  if (index < 0 || isBreakNode(children[index].node)) return null;
 
-  if (key === "Backspace" && from === blockStart + 1) {
-    const prev = children[index - 1];
-    if (prev && isBreakNode(prev.node)) {
-      return { from: prev.pos, to: prev.pos + prev.node.nodeSize };
+  // Earliest/latest caret position inside a top-level block, descending
+  // into nested first/last children (blockquote, list, table cell…).
+  const edgePos = (node: ProseMirrorNode, pos: number, first: boolean) => {
+    let current = node;
+    let currentPos = pos;
+    while (!current.isTextblock && !current.isAtom && current.childCount > 0) {
+      const childIndex = first ? 0 : current.childCount - 1;
+      let offset = currentPos + 1;
+      for (let i = 0; i < childIndex; i++) offset += current.child(i).nodeSize;
+      current = current.child(childIndex);
+      currentPos = offset;
     }
-    if (isBreakNode(children[index].node)) {
-      return { from: blockStart, to: blockEnd };
+    return first
+      ? currentPos + (current.isAtom ? 0 : 1)
+      : currentPos + current.nodeSize - (current.isAtom ? 0 : 1);
+  };
+
+  const neighbourBreak = (step: -1 | 1) => {
+    let i = index + step;
+    while (i >= 0 && i < children.length && isBlank(children[i])) i += step;
+    return i >= 0 && i < children.length && isBreakNode(children[i].node)
+      ? { child: children[i], index: i }
+      : null;
+  };
+
+  if (
+    key === "Backspace" &&
+    from === edgePos(children[index].node, blockStart, true)
+  ) {
+    const prev = neighbourBreak(-1);
+    // A leading break is invisible and creates no page; Backspace at the
+    // document start must not silently delete it.
+    if (prev && hasContentBefore(prev.index)) {
+      return {
+        from: prev.child.pos,
+        to: prev.child.pos + prev.child.node.nodeSize,
+      };
     }
   }
-  if (key === "Delete" && from === blockEnd - 1) {
-    const next = children[index + 1];
-    if (next && isBreakNode(next.node)) {
-      return { from: next.pos, to: next.pos + next.node.nodeSize };
+  if (
+    key === "Delete" &&
+    from === edgePos(children[index].node, blockStart, false)
+  ) {
+    const next = neighbourBreak(1);
+    if (next && hasContentBefore(next.index)) {
+      return {
+        from: next.child.pos,
+        to: next.child.pos + next.child.node.nodeSize,
+      };
     }
   }
   return null;
@@ -269,6 +326,8 @@ export const pageViewPlugin = new Plugin({
     },
     handleKeyDown(view, event) {
       if (event.key !== "Backspace" && event.key !== "Delete") return false;
+      if (event.ctrlKey || event.metaKey || event.altKey || event.isComposing)
+        return false;
       const pluginState = pageViewPluginKey.getState(view.state) as
         { active?: boolean } | undefined;
       if (!pluginState?.active) return false;

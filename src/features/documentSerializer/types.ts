@@ -25,6 +25,8 @@ export interface WalkContext {
   localImages: Map<string, LocalImageRef>;
   /** Set once by walkPmJson on the root ctx and shared by reference across ctx copies; tracks per-format counts for linkedContent nodes (which have no nodeId attr). */
   linkedContentCounts?: Map<string, number>;
+  /** Same sharing contract as linkedContentCounts, for diagram node ids. */
+  diagramTypeCounts?: Map<string, number>;
 }
 
 export interface MarkSpec {

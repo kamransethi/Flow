@@ -81,7 +81,7 @@ describe("page view default-on switch", () => {
 
 describe("computePageViewLayout", () => {
   const p = { isPageBreak: false };
-  const hr = { isPageBreak: true };
+  const brk = { isPageBreak: true };
 
   it("keeps a break-free document on one page", () => {
     const layout = computePageViewLayout([p, p, p]);
@@ -90,7 +90,7 @@ describe("computePageViewLayout", () => {
   });
 
   it("two breaks make three pages", () => {
-    const layout = computePageViewLayout([p, hr, p, hr, p]);
+    const layout = computePageViewLayout([p, brk, p, brk, p]);
     expect(layout.pageCount).toBe(3);
     expect(layout.nodePage).toEqual([0, 1, 1, 2, 2]);
     expect(layout.pageFirstNode).toEqual([0, 2, 4]);
@@ -98,7 +98,7 @@ describe("computePageViewLayout", () => {
   });
 
   it("ignores a leading break (no page 0)", () => {
-    const layout = computePageViewLayout([hr, p, p]);
+    const layout = computePageViewLayout([brk, p, p]);
     expect(layout.pageCount).toBe(1);
     expect(layout.nodeKind[0]).toBe("leading-break");
     expect(layout.nodePage).toEqual([0, 0, 0]);
@@ -106,21 +106,21 @@ describe("computePageViewLayout", () => {
   });
 
   it("consecutive and trailing breaks keep empty authored pages", () => {
-    const layout = computePageViewLayout([p, hr, hr, p, hr]);
+    const layout = computePageViewLayout([p, brk, brk, p, brk]);
     expect(layout.pageCount).toBe(4);
     expect(layout.pageFirstNode).toEqual([0, -1, 3, -1]);
     expect(layout.pageLastNode).toEqual([0, -1, 3, -1]);
   });
 
   it("treats consecutive leading breaks and leading blank lines as leading", () => {
-    expect(computePageViewLayout([hr, hr, p]).nodeKind).toEqual([
+    expect(computePageViewLayout([brk, brk, p]).nodeKind).toEqual([
       "leading-break",
       "leading-break",
       "content",
     ]);
     const layout = computePageViewLayout([
       { isPageBreak: false, isBlankLine: true },
-      hr,
+      brk,
       p,
     ]);
     expect(layout.pageCount).toBe(1);
@@ -149,7 +149,7 @@ describe("computePageViewLayout", () => {
 
   it("authored breaks still force a page and reset the budget", () => {
     const heavy = { isPageBreak: false, weight: 40 };
-    const layout = computePageViewLayout([heavy, hr, heavy, heavy]);
+    const layout = computePageViewLayout([heavy, brk, heavy, heavy]);
     expect(layout.pageCount).toBe(3);
     expect(layout.nodePage).toEqual([0, 1, 1, 2]);
   });
@@ -260,6 +260,57 @@ describe("page view feature", () => {
     const rule = document.querySelector("hr");
     expect(rule?.classList.contains("page-view-node")).toBe(true);
     expect(document.querySelectorAll(".page-view-break")).toHaveLength(0);
+  });
+
+  it("a marked token is ordinary text, matching export", () => {
+    initEditor("<p>one</p><p><strong>\\newpage</strong></p><p>two</p>");
+    emitExtensionEvent("frontmatterChanged", { yaml: "page-view: true" });
+    expect(labels()).toEqual(["Page 1"]);
+    expect(document.querySelectorAll(".page-view-break")).toHaveLength(0);
+  });
+
+  it("Backspace works when the page starts with a blockquote", () => {
+    initEditor(
+      "<p>one</p><p>\\newpage</p><blockquote><p>quoted</p></blockquote>",
+    );
+    emitExtensionEvent("frontmatterChanged", { yaml: "page-view: true" });
+    expect(labels()).toEqual(["Page 1", "Page 2"]);
+    let quotedPos = -1;
+    editor.state.doc.descendants((node, pos) => {
+      if (node.textContent === "quoted" && node.type.name === "paragraph")
+        quotedPos = pos;
+    });
+    editor.commands.setTextSelection(quotedPos + 1);
+    editor.view.dom.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Backspace", bubbles: true }),
+    );
+    expect(labels()).toEqual(["Page 1"]);
+    expect(editor.state.doc.textContent).toContain("quoted");
+    expect(editor.state.doc.textContent).not.toContain("\\newpage");
+  });
+
+  it("Backspace at document start does not delete an invisible leading break", () => {
+    initEditor("<p>\\newpage</p><p>one</p>");
+    emitExtensionEvent("frontmatterChanged", { yaml: "page-view: true" });
+    editor.commands.setTextSelection(11); // start of "one"
+    editor.view.dom.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Backspace", bubbles: true }),
+    );
+    expect(editor.state.doc.textContent).toContain("\\newpage");
+  });
+
+  it("a selection merely covering a break keeps default deletion", () => {
+    initEditor("<p>one</p><p>\\newpage</p><p>two</p>");
+    emitExtensionEvent("frontmatterChanged", { yaml: "page-view: true" });
+    editor.commands.setTextSelection({
+      from: 1,
+      to: editor.state.doc.content.size,
+    });
+    editor.view.dom.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Backspace", bubbles: true }),
+    );
+    expect(editor.state.doc.textContent).not.toContain("one");
+    expect(editor.state.doc.textContent).not.toContain("two");
   });
 
   it("is mutually exclusive with presentation mode", () => {

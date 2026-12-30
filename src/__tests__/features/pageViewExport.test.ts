@@ -105,6 +105,21 @@ describe("page view export splitting", () => {
     );
     expect(html).not.toContain(PAGE_BREAK_HTML);
     expect(html).toContain("\\newpage");
+    const marked = render(
+      doc(p("One"), {
+        type: "paragraph",
+        content: [
+          { type: "text", text: "\\newpage", marks: [{ type: "bold" }] },
+        ],
+      }),
+    );
+    expect(marked).not.toContain(PAGE_BREAK_HTML);
+    expect(marked).toContain("\\newpage");
+  });
+
+  it("a break-only document exports no literal token", () => {
+    expect(render(doc(brk))).toBe("");
+    expect(render(doc(brk, brk))).toBe("");
   });
 });
 
@@ -156,11 +171,12 @@ describe("page view Word export OOXML", () => {
     expect(footer).toContain('instr="PAGE"');
   });
 
-  it("keeps a page-view-off export free of page breaks and footers", async () => {
-    const plain = render(doc(p("One"), p("Two")));
+  it("page-view-off still breaks at the token, without footers", async () => {
+    const plain = render(doc(p("One"), brk, p("Two")));
     const buffer = await docxBuffer(plain, false);
     const documentXml = await xml(buffer, "word/document.xml");
-    expect(documentXml).not.toContain('w:type="page"');
+    expect(documentXml.match(/<w:br w:type="page"\/>/g)).toHaveLength(1);
+    expect(documentXml).not.toContain("\\newpage");
     const zip = await JSZip.loadAsync(buffer);
     expect(Object.keys(zip.files).some((name) => name.includes("footer"))).toBe(
       false,

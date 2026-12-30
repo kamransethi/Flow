@@ -25,9 +25,14 @@ export function walkPmJson(
   // so nodes without an explicit nodeId attr get a stable, deterministic key.
   // The linkedContent counter lives ON the root ctx as shared state so the
   // renderer and extension serializers share the same per-format sequence.
-  const linkedContentCounts = new Map<string, number>();
+  // Reuse counters already on the context so page-by-page export walks
+  // (pageViewExport) keep one sequence instead of reissuing asset ids.
+  const linkedContentCounts =
+    context.linkedContentCounts ?? new Map<string, number>();
   context.linkedContentCounts = linkedContentCounts;
-  const diagramTypeCounts = new Map<string, number>();
+  const diagramTypeCounts =
+    context.diagramTypeCounts ?? new Map<string, number>();
+  context.diagramTypeCounts = diagramTypeCounts;
   return walkPmNode(
     node,
     visitor,

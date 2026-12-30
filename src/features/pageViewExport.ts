@@ -46,7 +46,13 @@ export function renderPageViewExportHtml(
   context: WalkContext,
 ): string {
   const pages = splitPageViewPages(doc);
-  if (pages.length === 0) return walkPmJson(doc, renderer, context);
+  if (pages.length === 0) {
+    // Break-only document: no literal token in the output.
+    const onlyBreaks = (doc.content ?? []).some((node) =>
+      isPageBreakNode(node),
+    );
+    return onlyBreaks ? "" : walkPmJson(doc, renderer, context);
+  }
   return pages
     .map((content) => walkPmJson({ type: "doc", content }, renderer, context))
     .join(PAGE_BREAK_HTML);

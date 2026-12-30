@@ -3,7 +3,7 @@
 **Spec**: `256-page-newpage-flat-fix`
 **Mockup**: `(manual)`
 **Created**: 2026-12-29
-**Status**: Draft
+**Status**: Implemented (2026-12-29)
 **Workflow**: spec-kit
 **Surfaces**: Markdown editor Page view, Word/PDF export, docs site
 **Default state**: Page view on by default (spec 245 amendment); launch held, RC only
