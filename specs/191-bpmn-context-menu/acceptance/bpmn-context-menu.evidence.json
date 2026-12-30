@@ -2,12 +2,12 @@
   "version": 2,
   "checklist": "specs/191-bpmn-context-menu/acceptance/bpmn-context-menu.md",
   "spec": "specs/191-bpmn-context-menu/spec.md",
-  "verifiedAt": "2026-12-29T16:37:37.153Z",
+  "verifiedAt": "2026-12-30T13:20:57.433Z",
   "items": {
     "bpmn-element-context-menu — Task element menu": {
       "check": "npx playwright test src/__tests__/playwright/bpmn-panel.spec.ts",
       "screenshot": "specs/191-bpmn-context-menu/acceptance/bpmn-context-menu/bpmn-element-context-menu.png",
-      "sha256": "fcb49d30261319785012ec1febafc42f9ae5aba668f7d1b8dda9710bb6edd68c",
+      "sha256": "5de7f3d3d38afe76a6f178080c379d9db9719a146bdab2f64fbf9e807d0e11d8",
       "change": "Flow context menu on the BPMN canvas with clipboard, Rename, Change type…, Append, Add text annotation, Color, Link, Size… and danger Delete per shape type plus optional menu swatches",
       "surface": "src/webview/bpmn-panel/bpmnContextMenu.ts`, `src/webview/bpmn-panel/BpmnApp.tsx`, `src/webview/bpmn-panel/bpmnEditorControls.ts`, `src/webview/core/uiDomContextMenu.ts`, `src/webview/shared/ui/menu.css",
       "surfaceHashes": {
@@ -15,7 +15,7 @@
         "src/webview/bpmn-panel/BpmnApp.tsx": "406678c336d707de0a330a49fa473d8c6ef56711e4f0d97bfd02da0540f2e018",
         "src/webview/bpmn-panel/bpmnEditorControls.ts": "e319516fc840e46bc0d4553fdd8cceb3f9df278b89a7f82a2c72bff9f80a1fed",
         "src/webview/core/uiDomContextMenu.ts": "51a88d78c80eec89dbb0f9df4b208e336190f946e0222212b40f2feecee17f01",
-        "src/webview/shared/ui/menu.css": "a9d0a2384dc9f1d34b5c34d4008deb35b06768ac18ececd7f48c705e741a0860"
+        "src/webview/shared/ui/menu.css": "830fe3479edbd2b41cde2568aab9a0633732fa2404cb957fb63d9c177ee6a05b"
       },
       "required": [
         "Right-clicking an unselected task selects it and opens a Flow menu in the shared `ui-menu` look instead of the native text menu.",
@@ -28,7 +28,7 @@
     "bpmn-append-and-color-submenus — Append and Color submenus": {
       "check": "npx playwright test src/__tests__/playwright/bpmn-panel.spec.ts",
       "screenshot": "specs/191-bpmn-context-menu/acceptance/bpmn-context-menu/bpmn-append-and-color-submenus.png",
-      "sha256": "9f7859aeabea2ca26dfd201ab71d374542bfeadbe444f25632538cacaed8de1b",
+      "sha256": "9de17ac189bb5e1e026d1b5798959e3c416dfe141032ea0925d225ffdf9496c7",
       "change": "Append, Color and Link submenus with context-pad append targets, seven color presets with fill/stroke swatches and current-preset check, and Link edit/open/remove",
       "surface": "src/webview/bpmn-panel/bpmnContextMenu.ts`, `src/webview/bpmn-panel/bpmnEditorControls.ts`, `src/webview/bpmn-panel/bpmnLinks.ts`, `src/webview/core/uiDomButtons.ts`, `src/webview/components/Menu.tsx",
       "surfaceHashes": {
@@ -49,7 +49,7 @@
     "bpmn-event-and-gateway-menus — Event and gateway menus": {
       "check": "npx playwright test src/__tests__/playwright/bpmn-panel.spec.ts",
       "screenshot": "specs/191-bpmn-context-menu/acceptance/bpmn-context-menu/bpmn-event-and-gateway-menus.png",
-      "sha256": "a9d512658b267d8d3e59c655041df8c0f0b7ed7af8cfa2c9189fe32b963e9420",
+      "sha256": "d93444cefe783af24f3f442e0501ad606a140bde8b718920b9713c93a995b189",
       "change": "Type-aware event and gateway menus: event definitions and append/Size for events, gateway types and append without Size for gateways",
       "surface": "src/webview/bpmn-panel/bpmnContextMenu.ts`, `src/webview/bpmn-panel/bpmnEditorControls.ts`, `src/webview/bpmn-panel/bpmnResize.ts",
       "surfaceHashes": {
@@ -67,7 +67,7 @@
     "bpmn-subprocess-context-menu — Sub-process menu": {
       "check": "npx playwright test src/__tests__/playwright/bpmn-panel.spec.ts",
       "screenshot": "specs/191-bpmn-context-menu/acceptance/bpmn-context-menu/bpmn-subprocess-context-menu.png",
-      "sha256": "b4ba4787fc28f382cb8b4cec1075bac8e5c89a91b154bedc8b47412c2c270b18",
+      "sha256": "d2c0142ffcabd8928dbc13fd3c38c12b7747f7b0e87f6f30b882163012f16ba1",
       "change": "Sub-process menu with Change type…, Collapse/Expand sub-process, Append, annotation, Color, Link, Size… and danger Delete",
       "surface": "src/webview/bpmn-panel/bpmnContextMenu.ts`, `src/webview/bpmn-panel/bpmnEditorControls.ts`, `src/webview/bpmn-panel/bpmnResize.ts",
       "surfaceHashes": {
@@ -85,7 +85,7 @@
     "bpmn-pool-and-lane-menus — Pool and lane menus": {
       "check": "npx playwright test src/__tests__/playwright/bpmn-panel.spec.ts",
       "screenshot": "specs/191-bpmn-context-menu/acceptance/bpmn-context-menu/bpmn-pool-and-lane-menus.png",
-      "sha256": "2997a47f3d03969001c3dd11708837c3dcf4d7cd75c72ab3387bcabe6359dcd0",
+      "sha256": "a1f6203275d7dfc9350d78175a0c6bde5e807fa35e07eba440e9f22e9de4e438",
       "change": "Pool/lane menu with Collapse/Expand pool, Change type… on pools, Add lane above/below and Divide into lanes per context-pad rules",
       "surface": "src/webview/bpmn-panel/bpmnContextMenu.ts`, `src/webview/bpmn-panel/bpmnEditorControls.ts`, `src/webview/bpmn-panel/bpmnResize.ts",
       "surfaceHashes": {
@@ -103,7 +103,7 @@
     "bpmn-data-annotation-group-menus — Data, annotation and group menus": {
       "check": "npx playwright test src/__tests__/playwright/bpmn-panel.spec.ts",
       "screenshot": "specs/191-bpmn-context-menu/acceptance/bpmn-context-menu/bpmn-data-annotation-group-menus.png",
-      "sha256": "0619f09128740831727b4372ce6306e2727454c7e96c1c05d0f84521da895885",
+      "sha256": "57fbd8b481d8f7cdf45aa32942e73e682b76ab38c09f1501fe5147c4b5d50f44",
       "change": "Data reference menu with Change type… and Add text annotation, text annotation Edit text/Size and group Rename/Size without Change type…",
       "surface": "src/webview/bpmn-panel/bpmnContextMenu.ts`, `src/webview/bpmn-panel/bpmnEditorControls.ts`, `src/webview/bpmn-panel/bpmnResize.ts",
       "surfaceHashes": {
@@ -121,7 +121,7 @@
     "bpmn-connection-menus — Connection menus": {
       "check": "npx playwright test src/__tests__/playwright/bpmn-panel.spec.ts",
       "screenshot": "specs/191-bpmn-context-menu/acceptance/bpmn-context-menu/bpmn-connection-menus.png",
-      "sha256": "6e94d0d81f3201a350d7ee65431f7928b440c61e13389e5af52b5b235e51693b",
+      "sha256": "ff4976e76be7a9f3c516598574310426e324f2ae8ce2cf35b1adae4db698e85e",
       "change": "Sequence flow Change flow type…/Add text annotation and message-flow/association menus that keep only applicable connection actions",
       "surface": "src/webview/bpmn-panel/bpmnContextMenu.ts`, `src/webview/bpmn-panel/bpmnEditorControls.ts`, `src/webview/bpmn-panel/bpmnLinks.ts",
       "surfaceHashes": {
@@ -139,7 +139,7 @@
     "bpmn-multi-selection-context-menu — Multi-selection menu": {
       "check": "npx playwright test src/__tests__/playwright/bpmn-panel.spec.ts",
       "screenshot": "specs/191-bpmn-context-menu/acceptance/bpmn-context-menu/bpmn-multi-selection-context-menu.png",
-      "sha256": "9ef08910965e3a71251c536d5e9ac6ea59facf6d1c25d008b77c0448accec466",
+      "sha256": "0cacbaa5c779bde616b65694abd3d9f2c923b12602c00081ef0563e360ffbc82",
       "change": "Multi-selection menu with clipboard, Color, Align submenu, Distribute, Space evenly and danger Delete selection while keeping the selection",
       "surface": "src/webview/bpmn-panel/bpmnContextMenu.ts`, `src/webview/bpmn-panel/bpmnEditorControls.ts",
       "surfaceHashes": {
@@ -156,7 +156,7 @@
     "bpmn-canvas-context-menu — Canvas menu": {
       "check": "npx playwright test src/__tests__/playwright/bpmn-panel.spec.ts",
       "screenshot": "specs/191-bpmn-context-menu/acceptance/bpmn-context-menu/bpmn-canvas-context-menu.png",
-      "sha256": "de5e23b9fb01698777d08e3fd8c9a4da24f85059932a089cbbac477b6e745b2e",
+      "sha256": "189222a963111edb69d050ef4cb77e62855c4a3b824308140950646feb89f4b7",
       "change": "Canvas-background menu with Paste, Select all, Move to origin, Grid snapping checkbox, Fit diagram and Reset zoom to 100%",
       "surface": "src/webview/bpmn-panel/bpmnContextMenu.ts`, `src/webview/bpmn-panel/BpmnApp.tsx`, `src/webview/bpmn-panel/bpmnEditorControls.ts",
       "surfaceHashes": {
@@ -174,7 +174,7 @@
     "bpmn-change-type-popup-and-labels — Change type popup and label behaviour": {
       "check": "npx playwright test src/__tests__/playwright/bpmn-panel.spec.ts",
       "screenshot": "specs/191-bpmn-context-menu/acceptance/bpmn-context-menu/bpmn-change-type-popup-and-labels.png",
-      "sha256": "dbe040d8c68d7666a4905568882241395a747c3b43ca369eac94df8a9989ca5f",
+      "sha256": "61f024737ab2289dde3a98dedb9e1ea69a5ea9c87e1ecf8d54c61762a65c62b9",
       "change": "Change type opens the stock searchable bpmn-js replace popup at the click point; labels resolve to their owner and native text menus stay in editing/search/popovers",
       "surface": "src/webview/bpmn-panel/bpmnContextMenu.ts`, `src/webview/bpmn-panel/BpmnApp.tsx`, `src/webview/bpmn-panel/bpmnEditorControls.ts",
       "surfaceHashes": {

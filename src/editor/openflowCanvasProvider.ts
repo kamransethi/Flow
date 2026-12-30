@@ -47,6 +47,7 @@ export const OPENFLOW_CANVAS_UNAVAILABLE =
 
 interface LivePanel {
   readonly panel: vscode.WebviewPanel;
+  readonly uri: vscode.Uri;
   readonly broker: AgentRequestBroker;
   /** The document the canvas last announced (OFK_CANVAS_AGENT_HELLO). */
   hello: unknown;
@@ -128,6 +129,27 @@ export class OpenflowCanvasProvider implements vscode.CustomEditorProvider<Openf
   /** The live text (saved or unsaved) of the open canvas document at `uri`. */
   getDocumentText(uri: vscode.Uri): string | undefined {
     return this.documents.get(uri.toString())?.text;
+  }
+
+  /** Persist an open canvas document and clear its dirty state. */
+  async saveDocument(uri: vscode.Uri): Promise<boolean> {
+    const document = this.documents.get(uri.toString());
+    if (!document) return false;
+    try {
+      const live = [...this.panels].find(
+        (entry) => entry.uri.toString() === uri.toString(),
+      );
+      if (live?.panel.active) {
+        // The workbench owns custom-editor dirty state and only clears it
+        // when it runs the save itself.
+        await vscode.commands.executeCommand("workbench.action.files.save");
+      }
+      if (document.isDirty) await document.save();
+      return true;
+    } catch (err) {
+      logWarn("openflow-canvas", `Save failed: ${toErrorMessage(err)}`);
+      return false;
+    }
   }
 
   /** True when the canvas bundle shipped in this build (spec 254). */
@@ -229,6 +251,7 @@ export class OpenflowCanvasProvider implements vscode.CustomEditorProvider<Openf
 
     const live: LivePanel = {
       panel: webviewPanel,
+      uri: document.uri,
       broker: new AgentRequestBroker(),
       hello: undefined,
     };

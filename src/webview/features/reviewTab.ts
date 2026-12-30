@@ -224,6 +224,7 @@ export function mountReviewTab(
       const resolve = createButton({
         label: "Resolve",
         variant: "danger",
+        iconStart: "trash",
         size: "sm",
         onClick: () => {
           const current = getEditor();

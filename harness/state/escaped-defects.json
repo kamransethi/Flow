@@ -160,13 +160,29 @@
     {
       "id": "2026-12-29-alert-pageview-fill",
       "date": "2026-12-29",
-      "spec": "specs/258-page-alert-fill-fix/spec.md",
+      "spec": "specs/259-page-alert-fill-fix/spec.md",
       "fixLane": "page-alert-fill-fix",
       "summary": "NOTE/WARNING/CAUTION alerts lost their type fill and hue border in Page view because .page-view-node overrode the outer alert background, border and padding; spec 257 reported it as a residual without a regression check.",
       "classification": "visual-judgement",
       "status": "covered",
       "regressionTests": [
         "src/__tests__/playwright/page-view-alerts.spec.ts"
+      ]
+    },
+    {
+      "id": "2026-12-30-ofk-apply-to-note",
+      "date": "2026-12-30",
+      "spec": "specs/258-ofk-apply-to-note-fix/spec.md",
+      "fixLane": "ofk-apply-to-note-fix",
+      "summary": "Hand-test journey `/canvas` in a note -> save -> open canvas -> add shape -> Apply to note warned \"This canvas was not opened from a diagram in a note.\" because slash-created canvases had no fence session and the button only handled inline fences; the canvas also opened in the same tab (losing the embed reply), flushed edits on an 800ms debounce, and the top bar used system AccentColor/system font without the shared primary style or icon.",
+      "classification": "seam-untested",
+      "status": "covered",
+      "regressionTests": [
+        "src/__tests__/editor/ofkFenceCanvas.test.ts",
+        "src/__tests__/editor/handlers/openflowCanvasCreateHandler.test.ts",
+        "src/__tests__/editor/openflowCanvasProvider.test.ts",
+        "src/__tests__/editor/openflowCanvasBridge.test.ts",
+        "src/__tests__/e2e/openflow-canvas.spec.ts"
       ]
     }
   ]

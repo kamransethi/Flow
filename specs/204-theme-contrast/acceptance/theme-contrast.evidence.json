@@ -2,12 +2,12 @@
   "version": 2,
   "checklist": "specs/204-theme-contrast/acceptance/theme-contrast.md",
   "spec": "specs/204-theme-contrast/spec.md",
-  "verifiedAt": "2026-12-29T17:30:51.749Z",
+  "verifiedAt": "2026-12-30T13:47:03.818Z",
   "items": {
     "theme-controls — Theme control contrast": {
       "check": "npx playwright test src/__tests__/playwright/themes.spec.ts",
       "screenshot": "specs/204-theme-contrast/acceptance/theme-contrast/theme-controls.png",
-      "sha256": "18f00e6dbe2d737252460519919e93a640be2b268778a44f92992ebe817e3c81",
+      "sha256": "48ae8e90084417cbb316bbd88910c0f24587dba42aa905fe8d5855f42336496d",
       "change": "Solve Light themes with white ink on darkened solid accent/danger fills; raise muted/subtle/placeholder and info-chip contrast; give switch tracks and focus rings 3:1 contrast",
       "surface": "src/webview/shared/themes/theme-warm-editorial.css`, `src/webview/shared/themes/theme-rose-lumiere.css`, `src/webview/shared/themes/theme-lavender-atelier.css`, `src/webview/shared/themes/theme-nordic-paper.css`, `src/webview/shared/themes/flow-light.css`, `src/webview/shared/themes/flow-dark.css`, `src/webview/shared/tokens/components.css`, `src/webview/shared/ui/button.css`, `src/webview/shared/ui/control.css`, `src/webview/shared/ui/status.css`, `src/webview/editor.prose.css",
       "surfaceHashes": {
@@ -17,8 +17,8 @@
         "src/webview/shared/themes/theme-nordic-paper.css": "bffc595aa68962eeeef132964a7684dff59ba1c1868de28d1689b9a4a6f24550",
         "src/webview/shared/themes/flow-light.css": "4d3d4783233d035a594fa650bc48dad634fa04b909eceea25fd4b529063dbe30",
         "src/webview/shared/themes/flow-dark.css": "06e86036e7f1383ee6cba1d250a9febf7ccf422ad9c4b666d91d740fb9624d41",
-        "src/webview/shared/tokens/components.css": "8a24997b48d3c6a06d4b0ea13eb03f2637a129fdf7ad9dd2987180f9f3cf3bd7",
-        "src/webview/shared/ui/button.css": "4f09dd4a2c3ef8ed3e23eef1df32c90d86f9d5dd83fb6e1eb636e7af4e66059b",
+        "src/webview/shared/tokens/components.css": "a4bbc989e23855c5a21ea44b434f87bc71b201c02f2d2bcbbaffed16d0a405e3",
+        "src/webview/shared/ui/button.css": "c96d73b09e20ab69ceefb253143696c3553929d074587d053f133c98a0dcc99a",
         "src/webview/shared/ui/control.css": "effde2e1c6b9c677fb5fa5e585d65dca96e155ed8a355c0743b125caa05d2c4d",
         "src/webview/shared/ui/status.css": "2ab9e94d2a2239c44d2b423a9fba6c39f7a569a8a538d052becf60d70e1a1760",
         "src/webview/editor.prose.css": "9814c3b7b0ebc0709afba2e749888f18d643ff096f44b50424ed733f51188d74"
@@ -36,7 +36,7 @@
     "theme-controls-dark — Dark theme control contrast": {
       "check": "npx playwright test src/__tests__/playwright/themes.spec.ts",
       "screenshot": "specs/204-theme-contrast/acceptance/theme-contrast/theme-controls-dark.png",
-      "sha256": "1f90c91799d87e5f5507f059858f0463b40c599979c3360662631add06277687",
+      "sha256": "273784be3ee26beabd27109d0e38c67a140e6bba129005819a6fed819d68c293",
       "change": "Use the darkened solid accent fill with white on-accent ink in Dark themes instead of dark ink on light fills; keep bright accent text for links and status inks; fix switch off-track and danger solid ink",
       "surface": "src/webview/shared/themes/theme-warm-editorial.css`, `src/webview/shared/themes/theme-rose-lumiere.css`, `src/webview/shared/themes/theme-lavender-atelier.css`, `src/webview/shared/themes/theme-nordic-paper.css`, `src/webview/shared/themes/flow-light.css`, `src/webview/shared/themes/flow-dark.css`, `src/webview/shared/tokens/components.css`, `src/webview/shared/ui/button.css`, `src/webview/shared/ui/control.css`, `src/webview/shared/ui/status.css`, `src/webview/editor.prose.css",
       "surfaceHashes": {
@@ -46,8 +46,8 @@
         "src/webview/shared/themes/theme-nordic-paper.css": "bffc595aa68962eeeef132964a7684dff59ba1c1868de28d1689b9a4a6f24550",
         "src/webview/shared/themes/flow-light.css": "4d3d4783233d035a594fa650bc48dad634fa04b909eceea25fd4b529063dbe30",
         "src/webview/shared/themes/flow-dark.css": "06e86036e7f1383ee6cba1d250a9febf7ccf422ad9c4b666d91d740fb9624d41",
-        "src/webview/shared/tokens/components.css": "8a24997b48d3c6a06d4b0ea13eb03f2637a129fdf7ad9dd2987180f9f3cf3bd7",
-        "src/webview/shared/ui/button.css": "4f09dd4a2c3ef8ed3e23eef1df32c90d86f9d5dd83fb6e1eb636e7af4e66059b",
+        "src/webview/shared/tokens/components.css": "a4bbc989e23855c5a21ea44b434f87bc71b201c02f2d2bcbbaffed16d0a405e3",
+        "src/webview/shared/ui/button.css": "c96d73b09e20ab69ceefb253143696c3553929d074587d053f133c98a0dcc99a",
         "src/webview/shared/ui/control.css": "effde2e1c6b9c677fb5fa5e585d65dca96e155ed8a355c0743b125caa05d2c4d",
         "src/webview/shared/ui/status.css": "2ab9e94d2a2239c44d2b423a9fba6c39f7a569a8a538d052becf60d70e1a1760",
         "src/webview/editor.prose.css": "9814c3b7b0ebc0709afba2e749888f18d643ff096f44b50424ed733f51188d74"

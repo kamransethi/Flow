@@ -175,14 +175,14 @@ test.describe("Page-view alerts", () => {
     }
   });
 
-  test("captures spec 258 alert evidence when requested", async ({ page }) => {
+  test("captures spec 259 alert evidence when requested", async ({ page }) => {
     test.skip(
       process.env.FLOW_ACCEPTANCE_CAPTURE !== "1",
       "set FLOW_ACCEPTANCE_CAPTURE=1 to refresh evidence screenshots",
     );
     const outDir = path.resolve(
       __dirname,
-      "../../../specs/258-page-alert-fill-fix/evidence",
+      "../../../specs/259-page-alert-fill-fix/evidence",
     );
     fs.mkdirSync(outDir, { recursive: true });
     await page.setViewportSize({ width: 1000, height: 900 });

@@ -23,6 +23,7 @@ const FOCUSABLE =
 
 export { lockBodyScroll } from "./dialogScrollLock";
 import { lockBodyScroll } from "./dialogScrollLock";
+import { createButton } from "./uiDomButtons";
 import {
   openDialogForm,
   type DialogFormOptions,
@@ -256,12 +257,12 @@ export const DialogSystem = {
     label: string,
     onClick: () => void,
   ): HTMLButtonElement {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = `btn btn-${variant}`;
-    btn.textContent = label;
-    btn.addEventListener("click", onClick);
-    return btn;
+    return createButton({
+      label,
+      variant,
+      size: "md",
+      onClick,
+    });
   },
 
   /**

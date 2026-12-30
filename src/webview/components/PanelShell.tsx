@@ -43,6 +43,8 @@ export interface PanelShellProps {
   items?: readonly PanelShellItem[];
   /** Entries of the "more actions" menu; no trigger when empty. */
   overflow?: readonly MenuEntry[];
+  /** Show the overflow trigger/menu only when an action actually folded. */
+  foldedOnlyMenu?: boolean;
   overflowLabel?: string;
   /** Loading / empty / error overlay, e.g. a PanelStatus. */
   status?: ReactNode;
@@ -99,6 +101,7 @@ export function PanelShell({
   actions,
   items,
   overflow,
+  foldedOnlyMenu,
   overflowLabel = OVERFLOW_TRIGGER_LABEL,
   status,
   children,
@@ -111,7 +114,9 @@ export function PanelShell({
       ? `${title} — ${fileName}`
       : title;
   const hasFoldable =
-    items?.some((item) => item.tier !== "commit" && !item.hideInMenu) ?? false;
+    !foldedOnlyMenu &&
+    (items?.some((item) => item.tier !== "commit" && !item.hideInMenu) ??
+      false);
   const hasOverflow = hasFoldable || (overflow?.length ?? 0) > 0;
 
   const headerRef = useRef<HTMLElement>(null);
@@ -136,6 +141,7 @@ export function PanelShell({
       header,
       trigger,
       triggerSlot,
+      foldedOnlyMenu,
       declarations: () => declarationsRef.current,
       auxiliary: () => auxiliaryRef.current,
       overflowLabel: overflowLabelRef.current,

@@ -23,7 +23,7 @@
 - `src/webview/extensions/githubAlerts.css`: outer reset and inner card styling — Playwright computed-style assertions + CSS token lint.
 - `src/__tests__/playwright/page-view-alerts.spec.ts`: computed-style matrix and screenshot capture — Playwright.
 - `src/__tests__/playwright/review-comments.spec.ts`: alert selector now queries the inner card — Playwright regression.
-- `specs/258-page-alert-fill-fix/*`, `harness/state/escaped-defects.json`, `CHANGELOG.md`, `docs/site/02.writing/01.writing.md`: artifacts/evidence/docs — spec, docs and harness lint/gate.
+- `specs/259-page-alert-fill-fix/*`, `harness/state/escaped-defects.json`, `CHANGELOG.md`, `docs/site/02.writing/01.writing.md`: artifacts/evidence/docs — spec, docs and harness lint/gate.
 
 ## Risks and out of scope
 

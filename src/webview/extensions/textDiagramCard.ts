@@ -364,6 +364,7 @@ export function createTextDiagramCard<E, S extends { svg: string }>(
         label: "Apply to note",
         variant: "primary",
         size: "sm",
+        iconStart: "check",
         onClick: () => finishEditing(true),
       }),
     );

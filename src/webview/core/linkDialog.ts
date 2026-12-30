@@ -406,6 +406,7 @@ export function showLinkDialog(editor: Editor): void {
       ? {
           destructive: {
             label: "Remove link",
+            icon: "link-break",
             onClick: (ctx: DialogFormContext) => {
               removeLinkAtRange(active);
               active.shouldRestoreSelectionOnHide = false;

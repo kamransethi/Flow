@@ -1,13 +1,13 @@
 # Feature Specification: page-alert-fill-fix
 
-**Spec**: `258-page-alert-fill-fix`
+**Spec**: `259-page-alert-fill-fix`
 **Mockup**: `(manual)`
 **Created**: 2026-12-30
 **Status**: Implemented (2026-12-30)
 **Workflow**: spec-kit
-**Surfaces**: `src/webview/extensions/githubAlerts.ts`, `src/webview/extensions/githubAlerts.css`, `src/__tests__/playwright/page-view-alerts.spec.ts`, `src/__tests__/playwright/review-comments.spec.ts`, `specs/258-page-alert-fill-fix/evidence/`, `harness/state/escaped-defects.json`, `CHANGELOG.md`, `docs/site/02.writing/01.writing.md`
+**Surfaces**: `src/webview/extensions/githubAlerts.ts`, `src/webview/extensions/githubAlerts.css`, `src/__tests__/playwright/page-view-alerts.spec.ts`, `src/__tests__/playwright/review-comments.spec.ts`, `specs/259-page-alert-fill-fix/evidence/`, `harness/state/escaped-defects.json`, `CHANGELOG.md`, `docs/site/02.writing/01.writing.md`
 **Default state**: On by default — GitHub alerts render with their type fill and hue border in Page view and continuous view; no setting or feature flag.
-**Visual evidence**: `specs/258-page-alert-fill-fix/evidence/alerts-pageview-on-700-light.png`, `specs/258-page-alert-fill-fix/evidence/alerts-pageview-on-700-dark.png`, `specs/258-page-alert-fill-fix/evidence/alerts-pageview-on-1280-light.png`, `specs/258-page-alert-fill-fix/evidence/alerts-pageview-on-1280-dark.png`, `specs/258-page-alert-fill-fix/evidence/alerts-pageview-off-700-light.png`, `specs/258-page-alert-fill-fix/evidence/alerts-pageview-off-700-dark.png`, `specs/258-page-alert-fill-fix/evidence/alerts-pageview-off-1280-light.png`, `specs/258-page-alert-fill-fix/evidence/alerts-pageview-off-1280-dark.png`
+**Visual evidence**: `specs/259-page-alert-fill-fix/evidence/alerts-pageview-on-700-light.png`, `specs/259-page-alert-fill-fix/evidence/alerts-pageview-on-700-dark.png`, `specs/259-page-alert-fill-fix/evidence/alerts-pageview-on-1280-light.png`, `specs/259-page-alert-fill-fix/evidence/alerts-pageview-on-1280-dark.png`, `specs/259-page-alert-fill-fix/evidence/alerts-pageview-off-700-light.png`, `specs/259-page-alert-fill-fix/evidence/alerts-pageview-off-700-dark.png`, `specs/259-page-alert-fill-fix/evidence/alerts-pageview-off-1280-light.png`, `specs/259-page-alert-fill-fix/evidence/alerts-pageview-off-1280-dark.png`
 **Distinct from**: review comments by a solid 3px type-hue left border, flat type-tinted fill, header icon/label and properties chip versus the dashed amber comment card and inline pill; plain blockquotes stay unfilled with a neutral border.
 
 ## Sections
@@ -50,7 +50,7 @@ Page view decorates every top-level block with `.page-view-node` and applies pag
 
 - **FR-001**: GitHub alerts (NOTE, WARNING, CAUTION and the other types) keep their type tint background, 3px solid type-hue left border, radius and internal padding in Page view on and Page view off, light and dark, narrow and wide; in Page view the alert card sits inside the page content lines while the outer page segment keeps the page background, clamp side padding and 1px page side border; callout properties, type switching, Markdown serialization and HTML/DOCX/PDF exports stay unchanged.
 - **FR-002**: Playwright `page-view-alerts.spec.ts` measures the real combined webview CSS and Note/Warning/Caution alerts for expected fill, hue border color/width and horizontal containment in all requested combinations (light/dark, 700/1280 widths, Page view on/off), and an opt-in acceptance capture writes eight screenshots for viewing.
-- **FR-003**: Spec 258 artifacts (spec, plan, tasks, checklist, review, evidence), escaped-defect log entry, CHANGELOG/user docs, flow-review artifact, full `npm run gate` stamp and session handoff exist; branch `page-alert-fill-fix` is pushed without merging to `develop`, publishing, bumping the version or reading `.env`.
+- **FR-003**: Spec 259 artifacts (spec, plan, tasks, checklist, review, evidence), escaped-defect log entry, CHANGELOG/user docs, flow-review artifact, full `npm run gate` stamp and session handoff exist; branch `page-alert-fill-fix` is pushed without merging to `develop`, publishing, bumping the version or reading `.env`.
 
 ## Clarifications
 
@@ -61,7 +61,7 @@ Page view decorates every top-level block with `.page-view-node` and applies pag
 ## Acceptance criteria
 
 - **AC-001** (Journey, FR-001, FR-002): Playwright asserts NOTE, WARNING and CAUTION cards in Page view have the expected per-type fill (not transparent/editor background), a 3px solid expected hue left border, and card left/right inside the sibling paragraph's page content lines; Page view off keeps the same fill/border inside the editor; all states pass for light/dark and 700/1280 widths.
-- **AC-002** (FR-002): The eight evidence screenshots exist under `specs/258-page-alert-fill-fix/evidence/` and are personally viewed showing all three alerts filled, bordered and contained on page lines when Page view is on.
+- **AC-002** (FR-002): The eight evidence screenshots exist under `specs/259-page-alert-fill-fix/evidence/` and are personally viewed showing all three alerts filled, bordered and contained on page lines when Page view is on.
 - **AC-003** (FR-003): Spec artifacts, escaped-defect entry, docs/CHANGELOG, flow-review `review.md`, focused test results, full gate stamp and handoff exist; branch is pushed without merge, publish, version bump or `.env` access.
 
 ## Out of scope
@@ -82,7 +82,7 @@ Page view decorates every top-level block with `.page-view-node` and applies pag
 | `src/webview/extensions/githubAlerts.css` | reset outer alert style; card owns fill, hue border, radius and padding |
 | `src/__tests__/playwright/page-view-alerts.spec.ts` | computed fill/border/containment matrix and evidence capture |
 | `src/__tests__/playwright/review-comments.spec.ts` | update alert computed-style selector to the inner card |
-| `specs/258-page-alert-fill-fix/evidence/*` | eight harness screenshots across theme, width and Page view state |
+| `specs/259-page-alert-fill-fix/evidence/*` | eight harness screenshots across theme, width and Page view state |
 | `harness/state/escaped-defects.json` | linked regression-test entry for the Page-view alert residual |
 | `CHANGELOG.md`, `docs/site/02.writing/01.writing.md` | user-facing changelog and Page-view note |
-| `specs/258-page-alert-fill-fix/{spec,plan,tasks,checklist,review}.md` | spec artifacts |
+| `specs/259-page-alert-fill-fix/{spec,plan,tasks,checklist,review}.md` | spec artifacts |

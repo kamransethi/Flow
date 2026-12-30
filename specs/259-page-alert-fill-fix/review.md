@@ -1,10 +1,10 @@
-# Review — page-alert-fill-fix (spec 258)
+# Review — page-alert-fill-fix (spec 259)
 
 ## Scope
 
 - Base SHA: `9bc9b1d99346365c5a2270e4239e7eebe7b0129c` (`origin/develop`).
-- Reviewed worktree HEAD: `2ab3389` (`fix(alerts): keep alert fill and border in Page view (spec 258)`); diff `git diff 9bc9b1d..2ab3389`.
-- Changed scope: `src/webview/extensions/githubAlerts.{ts,css}`, `src/__tests__/playwright/page-view-alerts.spec.ts`, `src/__tests__/playwright/review-comments.spec.ts`, `specs/258-page-alert-fill-fix/*` and evidence PNGs, `harness/state/escaped-defects.json`, `CHANGELOG.md`, `docs/site/02.writing/01.writing.md`.
+- Reviewed worktree HEAD: `2ab3389` (`fix(alerts): keep alert fill and border in Page view (spec 259)`); diff `git diff 9bc9b1d..2ab3389`.
+- Changed scope: `src/webview/extensions/githubAlerts.{ts,css}`, `src/__tests__/playwright/page-view-alerts.spec.ts`, `src/__tests__/playwright/review-comments.spec.ts`, `specs/259-page-alert-fill-fix/*` and evidence PNGs, `harness/state/escaped-defects.json`, `CHANGELOG.md`, `docs/site/02.writing/01.writing.md`.
 - Trigger: harness state/log changes plus optional review of the webview alert DOM/CSS change.
 
 ## Reviewer context and files inspected
@@ -13,7 +13,7 @@ One bounded fresh reviewer subagent (session `ses_d38f8d1acffeZ8ZrMJ2797a7Fy`, r
 
 ## Findings
 
-- **Low** — `specs/258-page-alert-fill-fix/checklist.md:7` was checked while `specs/258-page-alert-fill-fix/tasks.md:10` (T004) was still open and `specs/258-page-alert-fill-fix/spec.md:6` was still `Draft`.
+- **Low** — `specs/259-page-alert-fill-fix/checklist.md:7` was checked while `specs/259-page-alert-fill-fix/tasks.md:10` (T004) was still open and `specs/259-page-alert-fill-fix/spec.md:6` was still `Draft`.
   - **Resolution**: T004 is checked and the spec is marked `Implemented (2026-12-30)` in the final artifact commit after focused tests and the gate; the checklist reflects the completed state.
 - No Critical, High, or Medium findings.
 

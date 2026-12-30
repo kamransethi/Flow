@@ -100,6 +100,8 @@ export interface PanelShellOptions {
   items?: readonly PanelShellDomItem[];
   /** Entries of the "more actions" menu. Omit or leave empty for no trigger. */
   overflow?: readonly MenuEntry[];
+  /** Show the overflow trigger/menu only when an action actually folded. */
+  foldedOnlyMenu?: boolean;
   overflowLabel?: string;
   body?: SlotContent;
   status?: SlotContent;
@@ -239,9 +241,9 @@ export function createPanelShell(opts: PanelShellOptions): PanelShellHandle {
     }
   }
   const updateTriggerVisibility = () => {
-    const hasFoldable = declarations.some(
-      (d) => d.tier !== "commit" && !d.hideInMenu,
-    );
+    const hasFoldable =
+      !opts.foldedOnlyMenu &&
+      declarations.some((d) => d.tier !== "commit" && !d.hideInMenu);
     const hasAux = overflow.length > 0;
     slots.overflow.hidden = !(hasFoldable || hasAux);
     trigger.hidden = slots.overflow.hidden;
@@ -277,6 +279,7 @@ export function createPanelShell(opts: PanelShellOptions): PanelShellHandle {
     header,
     trigger,
     triggerSlot: slots.overflow,
+    foldedOnlyMenu: opts.foldedOnlyMenu,
     declarations: () => declarations,
     auxiliary: () => overflow,
     overflowLabel: opts.overflowLabel,
@@ -378,8 +381,9 @@ export function createFloatingBar(opts: FloatingBarOptions): HTMLElement {
 export interface UnsavedBarAction {
   label: string;
   onClick: () => void;
-  /** "ghost" (default) or "danger" (red ghost) for a destructive action. */
+  /** "ghost" (default) or "danger" for a destructive action. */
   variant?: "ghost" | "danger";
+  icon?: string;
   testId?: string;
 }
 
@@ -390,6 +394,8 @@ export interface UnsavedBarOptions {
   /** Omit for a bar with no discard button. */
   onDiscard?: () => void;
   discardLabel?: string;
+  /** Discard throws the draft away, so it is red (default true). */
+  discardDanger?: boolean;
   /** Further ghost actions before the primary (spec 142 review bars). */
   actions?: readonly UnsavedBarAction[];
   testId?: string;
@@ -416,10 +422,12 @@ export function createUnsavedBar(opts: UnsavedBarOptions): HTMLElement {
   if (opts.primaryTestId) primary.dataset.testid = opts.primaryTestId;
   const { onDiscard } = opts;
   if (onDiscard) {
+    const discardDanger = opts.discardDanger !== false;
     actions.append(
       createButton({
         label: opts.discardLabel ?? "Discard",
-        variant: "ghost",
+        variant: discardDanger ? "danger" : "ghost",
+        iconStart: discardDanger ? "trash" : undefined,
         onClick: () => onDiscard(),
       }),
     );
@@ -428,8 +436,8 @@ export function createUnsavedBar(opts: UnsavedBarOptions): HTMLElement {
     const button = createButton({
       label: action.label,
       variant: action.variant ?? "ghost",
-      // A destructive bar action is a red ghost (DESIGN § 8.1).
-      extraClass: action.variant === "danger" ? "ui-button-ghost" : undefined,
+      iconStart:
+        action.variant === "danger" ? (action.icon ?? "trash") : action.icon,
       onClick: () => action.onClick(),
     });
     if (action.testId) button.dataset.testid = action.testId;

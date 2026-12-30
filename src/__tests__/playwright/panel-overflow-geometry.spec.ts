@@ -571,12 +571,7 @@ test.describe("Panel overflow geometry matrix @geometry", () => {
     await page.waitForTimeout(100);
     let height: number | undefined;
     for (const width of WIDTHS) {
-      height = await assertSurfaceGeometry(
-        page,
-        width,
-        { expectOverflowTrigger: true },
-        height,
-      );
+      height = await assertSurfaceGeometry(page, width, {}, height);
     }
   });
 
@@ -655,16 +650,11 @@ test.describe("Panel overflow geometry matrix @geometry", () => {
 
   test("OFK file editor header across widths", async ({ page }) => {
     await openPage(page, "/ofk-file-editor.html");
-    await page.waitForSelector(".ui-panel-shell-header");
+    await page.waitForSelector(".cli-diagram-preview-pane");
     await page.waitForTimeout(100);
     let height: number | undefined;
     for (const width of WIDTHS) {
-      height = await assertSurfaceGeometry(
-        page,
-        width,
-        { expectOverflowTrigger: false },
-        height,
-      );
+      height = await assertSurfaceGeometry(page, width, {}, height);
     }
   });
 

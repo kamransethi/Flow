@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, type ReactNode } from "react";
+import { Button } from "./Button";
 import { Icon } from "./Icon";
 
 export interface DialogAction {
@@ -27,7 +28,7 @@ export interface DialogProps {
    */
   destructive?:
     | { confirmLabel: string; onClick: () => void }
-    | { label: string; onClick: () => void };
+    | { label: string; onClick: () => void; icon?: string };
   pending?: boolean;
   pendingLabel?: string;
   error?: string | null;
@@ -131,53 +132,53 @@ export function Dialog({
         <div className="ui-dialog-footer">
           <div className="ui-dialog-footer-start">
             {farLeft && (
-              <button
-                type="button"
-                className="ui-button ui-button-danger ui-button-md"
+              <Button
+                variant="danger"
+                iconStart={farLeft.icon ?? "trash"}
                 disabled={pending}
                 onClick={farLeft.onClick}
               >
                 {farLeft.label}
-              </button>
+              </Button>
             )}
           </div>
           <div className="ui-dialog-footer-end">
-            <button
+            <Button
               ref={cancelRef}
-              type="button"
-              className="ui-button ui-button-secondary ui-button-md"
+              variant="secondary"
               disabled={pending}
               onClick={requestCancel}
             >
               {cancelLabel}
-            </button>
+            </Button>
             {secondary && (
-              <button
-                type="button"
-                className="ui-button ui-button-secondary ui-button-md"
+              <Button
+                variant="secondary"
                 disabled={pending}
                 onClick={secondary.onClick}
               >
                 {secondary.label}
-              </button>
+              </Button>
             )}
             {confirmation ? (
-              <button
+              <Button
                 type="submit"
-                className="ui-button ui-button-danger-solid ui-button-md"
+                variant="danger"
+                solid
+                iconStart="trash"
                 disabled={pending}
               >
                 {confirmation.confirmLabel}
-              </button>
+              </Button>
             ) : primary ? (
-              <button
+              <Button
                 type="submit"
-                className="ui-button ui-button-primary ui-button-md"
+                variant="primary"
                 disabled={primaryDisabled}
                 aria-describedby={hint ? hintId : undefined}
               >
                 {primary.label}
-              </button>
+              </Button>
             ) : null}
           </div>
         </div>

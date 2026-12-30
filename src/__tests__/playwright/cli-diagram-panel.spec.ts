@@ -223,6 +223,91 @@ test.describe("CLI diagram file editor @smoke", () => {
     expect(posted.some((m) => m.type === "cliDiagramRender")).toBe(false);
   });
 
+  test("has no duplicate overflow menu actions at wide width", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1000, height: 700 });
+    await page.goto(PAGE_URL);
+    const request = await nextMessage(page, "cliDiagramRender");
+    await replyRendered(page, request, {
+      ok: true,
+      svg: '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="60"><rect width="120" height="60" fill="#eef"/></svg>',
+    });
+    await expect(
+      page.locator(".ui-panel-shell-overflow .ui-menu-trigger"),
+    ).toBeHidden();
+    const edit = page.getByRole("button", { name: "Edit source" });
+    await expect(edit).toBeVisible();
+    await expect(edit).toHaveClass(/ui-button-primary/);
+    const style = await edit.evaluate((el) => {
+      const s = getComputedStyle(el);
+      return {
+        bg: s.backgroundColor,
+        fg: s.color,
+        weight: Number(s.fontWeight),
+        icon: Boolean(el.querySelector(".phosphor-icon")),
+      };
+    });
+    expect(style.bg).toBe("rgb(21, 93, 255)");
+    expect(style.fg).toBe("rgb(255, 255, 255)");
+    expect(style.weight).toBeGreaterThanOrEqual(600);
+    expect(style.icon).toBe(true);
+  });
+
+  test("shows folded-only overflow actions at a narrow width", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 260, height: 700 });
+    await page.goto(PAGE_URL);
+    const request = await nextMessage(page, "cliDiagramRender");
+    await replyRendered(page, request, {
+      ok: true,
+      svg: '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="60"><rect width="120" height="60" fill="#eef"/></svg>',
+    });
+    const trigger = page.locator(".ui-panel-shell-overflow .ui-menu-trigger");
+    await expect(trigger).toBeVisible();
+    await trigger.click();
+    const menu = page.locator(".ui-menu-floating");
+    await expect(menu).toBeVisible();
+    const labels = await menu.locator(".ui-menu-item").allTextContents();
+    expect(labels.length).toBeGreaterThan(0);
+    const visibleLabels = await page
+      .locator(".ui-panel-shell-header button:visible")
+      .evaluateAll((nodes) =>
+        nodes.map((n) => n.textContent?.trim() ?? "").filter(Boolean),
+      );
+    for (const label of labels) {
+      expect(visibleLabels).not.toContain(label.trim());
+    }
+    const zoomIn = menu.locator(".ui-menu-item", { hasText: "Zoom in" });
+    await expect(zoomIn).toBeVisible();
+    await zoomIn.first().click();
+    await expect(page.locator(".cli-diagram-zoom-readout")).not.toHaveText(
+      "100%",
+    );
+  });
+
+  test("keeps a folded action reachable for a Mermaid file at a narrow width", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 260, height: 700 });
+    await page.goto(`${PAGE_URL}#mermaid`);
+    await expect(
+      page.locator(".cli-diagram-preview svg.cli-diagram-svg"),
+    ).toBeVisible();
+    const trigger = page.locator(".ui-panel-shell-overflow .ui-menu-trigger");
+    await expect(trigger).toBeVisible();
+    await trigger.click();
+    const zoomIn = page.locator(".ui-menu-floating .ui-menu-item", {
+      hasText: "Zoom in",
+    });
+    await expect(zoomIn).toBeVisible();
+    await zoomIn.first().click();
+    await expect(page.locator(".cli-diagram-zoom-readout")).not.toHaveText(
+      "100%",
+    );
+  });
+
   test("shows a render failure with Retry and keeps the error detail", async ({
     page,
   }) => {

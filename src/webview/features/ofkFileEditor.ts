@@ -1,135 +1,91 @@
 /**
- * Webview of the `.ofk` file editor (spec 168 US4): the source on one side,
- * the live preview and a view picker on the other. The host's TextDocument is
- * the source of truth: edits go out as OFK_DOCUMENT_CHANGED (debounced), and
- * OFK_DOCUMENT_UPDATE pushes external changes in without a reload.
+ * `.ofk` file viewer: the OpenFlowKit render adapter mounted in the same
+ * preview-first viewer shell/DNA as the Mermaid, D2 and Graphviz file viewers.
+ * The host's TextDocument is the source of truth; edits go out as
+ * OFK_DOCUMENT_CHANGED (debounced) and OFK_DOCUMENT_UPDATE pushes external
+ * changes in without a reload.
  */
 import "../shared/layers.css";
+import "../extensions/cliDiagram.css";
+import "../cli-diagram-panel/cli-diagram-panel.css";
 import "../extensions/ofk.css";
 import { MessageType, postTypedMessage } from "../../shared/messageTypes";
-import type { OfkRenderResult } from "../../shared/ofkTypes";
 import { requestOfkRender } from "../extensions/ofkRenderClient";
 import { mountOfkSvg } from "../extensions/ofkSvg";
-import { createSpinner } from "../core/uiDomButtons";
-import { createInlineError, createSelect } from "../core/uiDomFields";
-import { createPanelShell } from "../core/uiDomPanels";
-import { initFlowTheme } from "../shared/flowTheme";
+import { getFlowTheme, initFlowTheme } from "../shared/flowTheme";
 import { getVscodeApi } from "../utils/vscodeApi";
+import {
+  mountDiagramFileViewer,
+  type DiagramFileRenderResult,
+  type DiagramFileViewerAdapter,
+} from "../cli-diagram-panel/mountDiagramFileViewer";
 
-const SEND_DELAY_MS = 250;
+function createOfkAdapter(): DiagramFileViewerAdapter {
+  let view: string | null = null;
+  return {
+    setView(next: string): void {
+      view = next;
+    },
+    async render(source, context): Promise<DiagramFileRenderResult> {
+      const result = await requestOfkRender(source, view, getFlowTheme());
+      if (result.svg) {
+        view = result.view ?? view;
+        return {
+          ok: true,
+          views: result.views,
+          view: result.view ?? view,
+          problems: result.problems,
+          mount(target) {
+            mountOfkSvg(target, result.svg ?? "");
+          },
+        };
+      }
+      const first =
+        result.problems.find((p) => p.severity === "error") ??
+        result.problems[0];
+      return {
+        ok: false,
+        views: result.views,
+        view: result.view ?? view,
+        problems: result.problems,
+        error: {
+          message: "OpenFlowKit could not render this diagram",
+          reason: first
+            ? `Line ${first.line}: ${first.message}`
+            : (result.unavailable ?? "Nothing to draw"),
+          hint: "Fix the source and try again.",
+          actions: [
+            {
+              label: "Retry",
+              variant: "secondary",
+              onClick: context.retry,
+            },
+          ],
+        },
+      };
+    },
+  };
+}
 
 export function mountOfkFileEditor(
   root: HTMLElement,
   initialText: string,
   fileName?: string,
 ): { setText(text: string): void } {
-  root.classList.add("ofk-file-editor");
-  const source = document.createElement("textarea");
-  source.className = "ofk-file-source ofk-source-editor";
-  source.setAttribute("aria-label", "OpenFlowKit source");
-  source.spellcheck = false;
-  source.value = initialText;
-
-  const preview = document.createElement("div");
-  preview.className = "ofk-file-preview";
-  const toolbar = document.createElement("div");
-  toolbar.className = "ofk-file-toolbar";
-  const drawing = document.createElement("div");
-  drawing.className = "ofk-render-block";
-  preview.append(toolbar, drawing);
-  const content = document.createElement("div");
-  content.className = "ofk-file-content";
-  content.append(source, preview);
-  const shell = createPanelShell({
-    title: "OpenFlowKit",
-    fileName,
-    mark: "graph",
-    items: [],
-    body: content,
-  });
-  root.replaceChildren(shell.el);
-
-  let view: string | null = null;
-  let renderSeq = 0;
-  let sendTimer: ReturnType<typeof setTimeout> | null = null;
-
-  const showResult = (result: OfkRenderResult) => {
-    const holder = document.createElement("div");
-    const children: HTMLElement[] = [];
-    if (result.svg) {
-      mountOfkSvg(holder, result.svg);
-      children.push(holder);
-    } else {
-      const error = document.createElement("div");
-      error.className = "ofk-file-error";
-      error.appendChild(
-        createInlineError({
-          message: "Could not draw the diagram",
-          reason: result.unavailable ?? "Nothing to draw",
-          hint: "Fix the source on the left, then retry.",
-          onRetry: () => void render(),
-        }),
-      );
-      children.push(error);
-    }
-    if (result.problems.length > 0) {
-      const list = document.createElement("ul");
-      list.className = "ofk-problems";
-      for (const p of result.problems) {
-        const li = document.createElement("li");
-        li.dataset.severity = p.severity;
-        li.textContent = `Line ${p.line}: ${p.message}`;
-        list.appendChild(li);
-      }
-      children.push(list);
-    }
-    drawing.replaceChildren(...children);
-
-    toolbar.replaceChildren();
-    if (result.views.length > 1) {
-      const picker = createSelect({
-        ariaLabel: "View",
-        size: "sm",
-        className: "ofk-view-picker",
-        value: result.view ?? result.views[0],
-        options: result.views.map((v) => ({ value: v, label: v })),
-      });
-      picker.addEventListener("change", () => {
-        view = picker.value;
-        void render();
-      });
-      toolbar.appendChild(picker);
-    }
-  };
-
-  const render = async () => {
-    const seq = ++renderSeq;
-    toolbar.replaceChildren();
-    drawing.replaceChildren(createSpinner({ size: "sm" }));
-    const result = await requestOfkRender(source.value, view);
-    if (seq === renderSeq) showResult(result);
-  };
-
-  source.addEventListener("input", () => {
-    void render();
-    if (sendTimer) clearTimeout(sendTimer);
-    sendTimer = setTimeout(() => {
-      sendTimer = null;
-      postTypedMessage(MessageType.OFK_DOCUMENT_CHANGED, {
-        text: source.value,
-      });
-    }, SEND_DELAY_MS);
-  });
-
-  void render();
-  return {
-    setText(text: string) {
-      // A pending local edit wins over the echo of an older document state.
-      if (sendTimer || text === source.value) return;
-      source.value = text;
-      void render();
+  return mountDiagramFileViewer(
+    root,
+    {
+      formatId: "ofk",
+      label: "OpenFlowKit",
+      fileName,
+      text: initialText,
     },
-  };
+    createOfkAdapter(),
+    {
+      onDocumentChanged: (text) =>
+        postTypedMessage(MessageType.OFK_DOCUMENT_CHANGED, { text }),
+    },
+  );
 }
 
 declare global {

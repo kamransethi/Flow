@@ -158,22 +158,22 @@ describe("DialogSystem", () => {
     it("applies correct CSS class", () => {
       expect(
         DialogSystem.button("primary", "", () => {}).classList.contains(
-          "btn-primary",
+          "ui-button-primary",
         ),
       ).toBe(true);
       expect(
         DialogSystem.button("secondary", "", () => {}).classList.contains(
-          "btn-secondary",
+          "ui-button-secondary",
         ),
       ).toBe(true);
       expect(
         DialogSystem.button("danger", "", () => {}).classList.contains(
-          "btn-danger",
+          "ui-button-danger",
         ),
       ).toBe(true);
       expect(
         DialogSystem.button("ghost", "", () => {}).classList.contains(
-          "btn-ghost",
+          "ui-button-ghost",
         ),
       ).toBe(true);
     });
@@ -227,7 +227,9 @@ describe("DialogSystem", () => {
         },
       );
 
-      (document.querySelector(".btn-primary") as HTMLButtonElement).click();
+      (
+        document.querySelector(".ui-button-primary") as HTMLButtonElement
+      ).click();
 
       await expect(promise).resolves.toBe("ok");
       expect(document.querySelector(".overlay")).toBeNull();
@@ -277,7 +279,9 @@ describe("DialogSystem", () => {
         },
       );
 
-      (document.querySelector(".btn-primary") as HTMLButtonElement).click();
+      (
+        document.querySelector(".ui-button-primary") as HTMLButtonElement
+      ).click();
       await promise;
 
       expect(onCleanup).toHaveBeenCalledTimes(1);

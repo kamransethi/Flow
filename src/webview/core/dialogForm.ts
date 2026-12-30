@@ -74,6 +74,7 @@ export interface DialogFormOptions {
     | {
         label: string;
         onClick: (ctx: DialogFormContext) => void | Promise<void>;
+        icon?: string;
       };
   size?: "sm" | "md" | "lg";
   /** Runs on submit; may be async. Rejection keeps the dialog open and shows the message. */
@@ -231,6 +232,7 @@ export function openDialogForm(opts: DialogFormOptions): DialogFormHandle {
     label:
       confirmation?.confirmLabel ?? opts.primary ?? (info ? "Close" : "OK"),
     variant: confirmation ? "danger-solid" : "primary",
+    iconStart: confirmation ? "trash" : undefined,
     type: "submit",
   });
   primaryBtn.setAttribute("aria-describedby", hint.id);
@@ -238,6 +240,7 @@ export function openDialogForm(opts: DialogFormOptions): DialogFormHandle {
     ? createButton({
         label: farLeft.label,
         variant: "danger",
+        iconStart: farLeft.icon ?? "trash",
         onClick: () => void runAction(farLeft.onClick),
       })
     : null;

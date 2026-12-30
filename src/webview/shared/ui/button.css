@@ -71,6 +71,7 @@
 .ui-button-primary {
   background: var(--btn-primary-bg);
   color: var(--btn-primary-fg);
+  font-weight: var(--btn-primary-font-weight);
 }
 .ui-button-primary:hover:not(:disabled) { background: var(--btn-primary-bg-hover); }
 
@@ -93,21 +94,29 @@
   color: var(--color-fg);
 }
 
-/* Destructive: red text on transparent, red tint on hover. */
+/* Destructive: shared red-tinted, red-bordered danger action with a red icon. */
 .ui-button-danger,
 .ui-icon-button-danger {
-  background: transparent;
+  background: var(--btn-danger-soft-bg);
+  border-color: var(--btn-danger-border);
   color: var(--color-danger);
+  font-weight: var(--btn-danger-font-weight);
+}
+.ui-button-danger .ui-icon,
+.ui-icon-button-danger .ui-icon {
+  color: inherit;
 }
 .ui-button-danger:hover:not(:disabled),
 .ui-icon-button-danger:hover:not(:disabled) {
-  background: var(--color-danger-subtle);
+  background: var(--btn-danger-soft-bg-hover);
+  border-color: var(--color-danger);
   color: var(--color-danger);
 }
 
 /* Solid red: final confirm of a destructive confirmation dialog only. */
 .ui-button-danger-solid {
   background: var(--btn-danger-bg);
+  border-color: var(--btn-danger-bg);
   color: var(--btn-danger-fg);
 }
 .ui-button-danger-solid:hover:not(:disabled) {
@@ -137,7 +146,16 @@
 .ui-button-primary:disabled,
 .ui-button-danger-solid:disabled {
   background: var(--color-bg-controls);
+  border-color: transparent;
   color: var(--color-fg-disabled);
+}
+.ui-button-danger:disabled,
+.ui-icon-button-danger:disabled {
+  background: var(--color-bg-controls);
+  border-color: var(--color-border);
+}
+.ui-button-danger-solid:disabled {
+  border-color: transparent;
 }
 .ui-button-loading:disabled { cursor: progress; }
 

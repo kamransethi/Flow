@@ -250,7 +250,6 @@ function createBar(
     iconStart: "trash",
     variant: "danger",
     size: "sm",
-    extraClass: "ui-button-ghost",
     onClick: () => deleteSelection(editor, range),
   });
   del.dataset.testid = "block-selection-delete";
