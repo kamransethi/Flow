@@ -163,7 +163,7 @@ test.describe("Spec 235 P0: Mermaid lazy + retain-off state", () => {
         path.join(workspaceDir, "plain-note.md"),
         "# Plain note\n\n```mermaid\nflowchart LR\n  P[Plain] --> L[Lazy]\n```\n",
       );
-      await session.window.keyboard.press("Control+Shift+P");
+      await session.window.keyboard.press(`${MOD}+Shift+P`);
       await expect(
         session.window.locator(".quick-input-widget input").first(),
       ).toBeVisible({ timeout: 5_000 });
