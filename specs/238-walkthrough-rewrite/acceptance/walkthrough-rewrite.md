@@ -30,7 +30,7 @@ Created: 2026-12-29
 ### See how your notes connect
 
 - [x] VS Code Walkthrough shows step title "See how your notes connect".
-- [x] Body names **Flow → Open knowledge graph**, **Workspace health → Open full graph**, **Needs attention**, **Fix**/**Choose**, **Rebuild index**/**Rebuild** and "if Flow Home is turned on".
+- [x] Body names **Flow → Open knowledge graph**, Flow Home's **This note** section (**Open full graph**) and collapsed **Workspace health** section, **Needs attention**, and **Rebuild index**/**Rebuild**.
 - [x] No old "Link health" wording remains.
 
 ### Turn on AI your way

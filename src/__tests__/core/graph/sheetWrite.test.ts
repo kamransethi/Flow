@@ -106,6 +106,28 @@ describe("spec 231 surgical sheet writer", () => {
     expect(changed2[1]).toMatch(/^\+owner: '?\[\[Bob\]\]'?/);
   });
 
+  it("writes through a symlinked workspace path", () => {
+    const { ws, file, rel } = tempNote();
+    const alias = `${ws}-alias`;
+    fs.symlinkSync(
+      ws,
+      alias,
+      process.platform === "win32" ? "junction" : "dir",
+    );
+    roots.unshift(alias);
+
+    const result = writeSheetProperty(alias, {
+      notePath: rel,
+      key: "priority",
+      value: 5,
+      kind: "number",
+      expectedMtime: fs.statSync(file).mtimeMs,
+    });
+
+    expect(result).toMatchObject({ ok: true, changed: true });
+    expect(fs.readFileSync(file, "utf8")).toContain("priority: 5");
+  });
+
   it("edits capitalized frontmatter keys in place without adding a duplicate", () => {
     const { ws, file, rel } = tempNote(
       '---\nStatus: In progress\r\nPriority: 3\r\nOwner: "[[Alice]]"\r\n---\r\n\r\n# Task\r\n',

@@ -166,7 +166,8 @@ export class FlowHomeViewProvider implements vscode.WebviewViewProvider {
       runCommand: (cmd, commitMessage) =>
         void runHomeCommand(cmd, commitMessage),
       onOpen: () => {
-        if (!deps.refreshRemote) return;
+        if (!getExtensionConfig().homeShareEnabled || !deps.refreshRemote)
+          return;
         void deps
           .refreshRemote()
           .then(() => this.scheduleRefresh())

@@ -31,7 +31,15 @@ let configDir: string;
 const savedEnv: Record<string, string | undefined> = {};
 
 function git(cwd: string, ...args: string[]): string {
-  return execFileSync("git", args, { cwd, encoding: "utf-8" });
+  const gitDirArgs =
+    cwd === remoteDir &&
+    !args.some((arg) => arg === "--git-dir" || arg.startsWith("--git-dir="))
+      ? ["--git-dir", remoteDir]
+      : [];
+  return execFileSync("git", [...gitDirArgs, ...args], {
+    cwd,
+    encoding: "utf-8",
+  });
 }
 
 function configure(dir: string, name = "Alex"): void {

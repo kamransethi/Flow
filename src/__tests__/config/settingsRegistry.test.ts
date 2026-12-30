@@ -55,6 +55,17 @@ describe("SETTINGS_REGISTRY — package.json parity", () => {
     });
   });
 
+  it("declares Home sharing as a hidden, default-off feature flag (spec 266)", () => {
+    expect(
+      SETTINGS_REGISTRY.find((e) => e.key === "home.share.enabled"),
+    ).toMatchObject({
+      configField: "homeShareEnabled",
+      type: "boolean",
+      default: false,
+      uiVisible: false,
+    });
+  });
+
   it("has no index data directory: Flow data always lives in the Flow home (spec 165)", () => {
     expect(SETTINGS_REGISTRY_KEYS).not.toContain("indexer.dataDir");
   });
@@ -85,6 +96,7 @@ describe("SETTINGS_REGISTRY — package.json parity", () => {
           "aiModel",
           "skills.sources",
           "home.enabled",
+          "home.share.enabled",
           "autoUpdate.enabled",
           "autoUpdate.checkFrequency",
         ].includes(key),

@@ -4,13 +4,13 @@
  * atomically through updateNoteContent with an expected-mtime guard.
  */
 import * as fs from "fs";
-import * as path from "path";
 import { editFrontmatterField } from "../../shared/frontmatterUtils";
 import type { SheetColumn } from "../../shared/payloads/sheetPayloads";
 import type { GraphPropertyValue } from "../../shared/propertyTypes";
 import { validateSheetValue } from "../../shared/sheetModel";
 import { parseFrontmatterKeyLine } from "./frontmatterKeys";
 import { updateNoteContent } from "./noteContent";
+import { relativeTo } from "./writeToolFs";
 import { resolveNoteInsideWorkspace } from "./writeTools";
 
 export interface SheetPropertyWriteInput {
@@ -39,13 +39,6 @@ export const SHEET_CONFLICT_REASON =
 
 function isConflictMessage(message: string): boolean {
   return /changed on disk/i.test(message);
-}
-
-function relativePath(workspacePath: string, abs: string): string {
-  return path
-    .relative(path.resolve(workspacePath), abs)
-    .split(path.sep)
-    .join("/");
 }
 
 function splitBom(source: string): { bom: string; rest: string } {
@@ -133,7 +126,7 @@ export function writeSheetProperty(
   }
 
   try {
-    const rel = relativePath(workspacePath, abs);
+    const rel = relativeTo(workspacePath, abs);
     const result = updateNoteContent(
       workspacePath,
       {
@@ -182,7 +175,7 @@ export function restoreSheetBytes(
     const result = updateNoteContent(
       workspacePath,
       {
-        file: relativePath(workspacePath, abs),
+        file: relativeTo(workspacePath, abs),
         content,
         expected_mtime: expectedMtime,
       },

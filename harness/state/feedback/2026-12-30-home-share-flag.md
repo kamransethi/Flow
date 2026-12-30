@@ -1,0 +1,1 @@
+| 2026-12-30 | `specs/266-home-share-flag` | VS Code renders an empty Activity Bar `.badge-content` element even when no badge is set, so a DOM-presence assertion failed. | Assert the badge content is empty rather than asserting the element is absent. |

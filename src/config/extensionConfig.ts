@@ -55,6 +55,8 @@ export interface ExtensionConfig {
   themeOverride: "light" | "dark";
   /** @deprecated Flow Home is always available; `flow.home.enabled` is ignored. */
   homeEnabled: boolean;
+  /** Show Flow Home's experimental sharing surfaces and background checks. */
+  homeShareEnabled: boolean;
   /** Flow Home sidebar theme: follow VS Code (default) or the Flow theme. */
   homePanelTheme: "vscode" | "flow";
   tocMaxDepth: number;

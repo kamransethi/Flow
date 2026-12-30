@@ -28,6 +28,7 @@ function sources(over: Partial<HomeSources> = {}): HomeSources {
   const issues = [issue("gone"), issue("dup", "ambiguous")];
   return {
     hasFolder: true,
+    shareEnabled: true,
     note: {
       kind: "note",
       note: { ...a, folder: "", tags: ["t"] },

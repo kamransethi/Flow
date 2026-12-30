@@ -2392,6 +2392,11 @@
           "markdownDescription": "**Deprecated**: Flow Home is always available in the Activity Bar. This setting is kept only so existing `settings.json` files stay valid; its value is ignored.",
           "deprecationMessage": "Deprecated: Flow Home is always available and this setting is ignored. You can remove it from settings.json."
         },
+        "flow.home.share.enabled": {
+          "type": "boolean",
+          "default": false,
+          "description": "Enable the experimental Share strip and card in Flow Home. Disabled by default while this feature is unfinished."
+        },
         "flow.homePanelTheme": {
           "type": "string",
           "enum": [

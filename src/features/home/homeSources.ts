@@ -241,7 +241,7 @@ export async function readHomeBadge(): Promise<{
   const folder = active.folder ?? vscode.workspace.workspaceFolders?.[0];
   let decision = false;
   let offline = false;
-  if (folder) {
+  if (getExtensionConfig().homeShareEnabled && folder) {
     try {
       const share = await readGitShareInfo(folder.uri.fsPath);
       decision = share.state === "ok" && share.conflict;
@@ -429,15 +429,17 @@ export async function readHomeSources(
 
   return {
     hasFolder: folders.length > 0,
+    shareEnabled: cfg.homeShareEnabled,
     restricted: vscode.workspace.isTrusted === false,
     note,
     workspace: workspacePath ? await readWorkspace(workspacePath, state) : null,
-    share: workspacePath
-      ? {
-          workspaceLabel: workspaceFolder?.name || "Main workspace",
-          ...(await readGitShareInfo(workspacePath)),
-        }
-      : null,
+    share:
+      cfg.homeShareEnabled && workspacePath
+        ? {
+            workspaceLabel: workspaceFolder?.name || "Main workspace",
+            ...(await readGitShareInfo(workspacePath)),
+          }
+        : null,
     setup: {
       hasWorkspace: folders.length > 0,
       graph: {

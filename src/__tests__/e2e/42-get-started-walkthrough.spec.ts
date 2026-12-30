@@ -33,7 +33,7 @@ const STEPS = [
     title: "See how your notes connect",
     expected: [
       "Flow → Open knowledge graph",
-      "Workspace health → Open full graph",
+      "This note section (Open full graph) or its collapsed Workspace health section",
       "Needs attention",
       "Rebuild index",
     ],

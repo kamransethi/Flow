@@ -33,7 +33,7 @@ async function findFrame(
 }
 
 test.describe("Flow Home (spec 160)", () => {
-  test("note counts, badge, Fix, and the legacy link health command", async () => {
+  test("@smoke default-off hides Share while preserving Home behavior", async () => {
     const session = await launchVSCode(NOTE, {
       "flow.aiConnection": "disabled",
       "flow.llmVisionProvider": "Disabled",
@@ -83,6 +83,8 @@ test.describe("Flow Home (spec 160)", () => {
 
       // One column: no tabs, This note lists the open note's links.
       await expect(home.getByRole("tab")).toHaveCount(0);
+      await expect(home.locator(".home-share-strip")).toHaveCount(0);
+      await expect(home.locator("#section-share")).toHaveCount(0);
       await expect(home.locator("#section-note")).toContainText("This note");
       await expect(home.locator("#section-note")).toContainText(
         "Linked from 1",
@@ -96,14 +98,26 @@ test.describe("Flow Home (spec 160)", () => {
       await expect(attention).not.toContainText("placeholder");
 
       // Badge is interrupt-only: a broken link does not badge the sidebar.
-      await expect(
-        window.locator(
-          ".part.activitybar .action-item:has(a[aria-label^='Flow']) .badge-content",
-        ),
-      ).toHaveCount(0);
+      const flowBadge = window.locator(
+        ".part.activitybar .action-item:has(a[aria-label^='Flow']) .badge-content",
+      );
+      await expect(flowBadge).toBeEmpty();
+      await expect(home.locator(".home-state")).toHaveCount(0, {
+        timeout: 15_000,
+      });
+      const evidence = path.resolve(
+        __dirname,
+        "../../../specs/266-home-share-flag/evidence/share-disabled.png",
+      );
+      fs.mkdirSync(path.dirname(evidence), { recursive: true });
+      await window.screenshot({ path: evidence });
 
       // Open note opens the note (no direct Fix in the panel).
-      await attention.getByRole("button", { name: "Open note" }).click();
+      await attention
+        .getByRole("listitem")
+        .filter({ hasText: NOTE })
+        .getByRole("button", { name: "Open note" })
+        .click();
       await expect
         .poll(() => fs.existsSync(path.join(session.workspaceDir, NOTE)))
         .toBe(true);
@@ -115,6 +129,32 @@ test.describe("Flow Home (spec 160)", () => {
       });
     } finally {
       await session.teardown("flow-home");
+    }
+  });
+
+  test("@smoke the setting opts the Share strip and card back in", async () => {
+    const session = await launchVSCode(NOTE, {
+      "flow.aiConnection": "disabled",
+      "flow.llmVisionProvider": "Disabled",
+      "flow.home.share.enabled": true,
+    });
+    const { window } = session;
+    try {
+      await findFrame(window, (frame) =>
+        frame.evaluate(() => !!document.querySelector(".tiptap.ProseMirror")),
+      );
+      await window
+        .locator('.activitybar .action-label[aria-label^="Flow"]')
+        .first()
+        .click({ force: true });
+
+      const home = await findFrame(window, (frame) =>
+        frame.evaluate(() => !!document.querySelector(".home-app")),
+      );
+      await expect(home.locator(".home-share-strip")).toBeVisible();
+      await expect(home.locator("#section-share")).toBeVisible();
+    } finally {
+      await session.teardown("flow-home-share-enabled");
     }
   });
 });

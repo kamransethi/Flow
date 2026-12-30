@@ -39,6 +39,7 @@ const issue = (
 function sources(over: Partial<HomeSources> = {}): HomeSources {
   return {
     hasFolder: true,
+    shareEnabled: true,
     note: {
       kind: "note",
       note: {
@@ -96,6 +97,26 @@ function sources(over: Partial<HomeSources> = {}): HomeSources {
 }
 
 describe("buildHomeSnapshot", () => {
+  it("omits all share-derived Home signals when sharing is disabled", () => {
+    const { snapshot } = buildHomeSnapshot(
+      sources({
+        shareEnabled: false,
+        share: share({
+          files: [{ path: "Q1 Roadmap.md", kind: "edited" }],
+          conflict: true,
+          offline: true,
+        }),
+        graphStatus: { phase: "error", errorMessage: "disk full" },
+      }),
+    );
+
+    expect(snapshot.share).toBeNull();
+    expect(snapshot.left.attention.map((item) => item.id)).toEqual([
+      "index:error",
+    ]);
+    expect(snapshot.left.badge).toBe(1);
+  });
+
   it("builds the one-column left panel with header, create and health actions", () => {
     const { snapshot, actions } = buildHomeSnapshot(sources());
     expect(snapshot.left.header.newNoteActionId).toBe("newNote");

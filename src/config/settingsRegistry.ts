@@ -9,6 +9,7 @@
  */
 
 import type { SettingRegistryEntry } from "./settingsRegistryTypes";
+import { HOME_SETTINGS } from "./homeSettings";
 import { SHEET_SETTINGS } from "./sheetSettings";
 
 export type { SettingRegistryEntry };
@@ -115,17 +116,7 @@ export const SETTINGS_REGISTRY: SettingRegistryEntry[] = [
       "Curated Flow palette family. The mode in flow.theme stays independent; this chooses the colour theme. Flow keeps the original palette.",
     uiVisible: true,
   },
-  {
-    key: "home.enabled",
-    configField: "homeEnabled",
-    type: "boolean",
-    default: true,
-    markdownDescription:
-      "**Deprecated**: Flow Home is always available in the Activity Bar. This setting is kept only so existing `settings.json` files stay valid; its value is ignored.",
-    deprecationMessage:
-      "Deprecated: Flow Home is always available and this setting is ignored. You can remove it from settings.json.",
-    uiVisible: false,
-  },
+  ...HOME_SETTINGS,
   {
     key: "homePanelTheme",
     configField: "homePanelTheme",

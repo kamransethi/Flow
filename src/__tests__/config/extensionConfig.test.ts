@@ -20,6 +20,10 @@ describe("getExtensionConfig — indexer defaults", () => {
   it("defaults indexerSemanticEnabled to false (spec 165)", () => {
     expect(getExtensionConfig().indexerSemanticEnabled).toBe(false);
   });
+
+  it("defaults Home sharing to disabled (spec 266)", () => {
+    expect(getExtensionConfig().homeShareEnabled).toBe(false);
+  });
 });
 
 // Spec 105 (webview-architecture-consolidation): getExtensionConfig() reads

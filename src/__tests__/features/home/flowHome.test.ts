@@ -6,17 +6,33 @@ import {
   LEGACY_FOCUS_ALIASES,
   registerFlowHome,
 } from "../../../features/home/flowHome";
+import { HOME_SHARE_COMMANDS } from "../../../features/home/homeShareCommands";
 import * as homeSources from "../../../features/home/homeSources";
 import {
   showError,
   showWarningWithActions,
 } from "../../../features/notifications";
+import * as homeShareActions from "../../../features/home/homeShareActions";
 import * as pluginsIndex from "../../../features/plugins/index";
+
+const mockConfig = { homeShareEnabled: false };
+const mockConfigListeners: Array<
+  (config: { homeShareEnabled: boolean }) => void
+> = [];
 
 jest.mock("../../../core/logger", () => ({
   logInfo: jest.fn(),
   logWarn: jest.fn(),
   logError: jest.fn(),
+}));
+jest.mock("../../../config/extensionConfig", () => ({
+  getExtensionConfig: () => mockConfig,
+  onConfigChange: (
+    listener: (config: { homeShareEnabled: boolean }) => void,
+  ) => {
+    mockConfigListeners.push(listener);
+    return { dispose: jest.fn() };
+  },
 }));
 
 const providerMock = {
@@ -86,7 +102,18 @@ jest.mock("../../../features/notifications", () => ({
   showError: jest.fn(),
   showWarningWithActions: jest.fn(),
 }));
+jest.mock("../../../features/home/homeShareActions", () => ({
+  openShareDiff: jest.fn(),
+  openShareHistory: jest.fn(),
+  refreshShareRemote: jest.fn(async () => {}),
+  runShareGetLatest: jest.fn(),
+  runShareRecovery: jest.fn(),
+  runShareResolve: jest.fn(),
+  runShareSave: jest.fn(),
+  runShareUndo: jest.fn(),
+}));
 
+const mockRefreshShareRemote = homeShareActions.refreshShareRemote as jest.Mock;
 const win = vscode.window as unknown as Record<string, jest.Mock>;
 const contexts: vscode.ExtensionContext[] = [];
 
@@ -113,6 +140,8 @@ function commandHandler(id: string): (...args: unknown[]) => unknown {
 
 beforeEach(() => {
   jest.clearAllMocks();
+  mockConfigListeners.length = 0;
+  mockConfig.homeShareEnabled = false;
   wikiLinkReset();
   win.registerWebviewViewProvider = jest.fn(() => ({ dispose: jest.fn() }));
   win.onDidChangeActiveTextEditor = jest.fn(() => ({ dispose: jest.fn() }));
@@ -164,6 +193,21 @@ describe("registerFlowHome", () => {
     interval.mockRestore();
   });
 
+  it("refreshes Home and checks the remote only when the flag turns on", async () => {
+    registerFlowHome(makeContext());
+    providerDeps.onViewResolved?.();
+    const onConfigChange = mockConfigListeners[0];
+    expect(onConfigChange).toBeDefined();
+
+    onConfigChange?.({ homeShareEnabled: false });
+    expect(mockRefreshShareRemote).not.toHaveBeenCalled();
+
+    onConfigChange?.({ homeShareEnabled: true });
+    await Promise.resolve();
+    expect(providerMock.scheduleRefresh).toHaveBeenCalled();
+    expect(mockRefreshShareRemote).toHaveBeenCalledTimes(1);
+  });
+
   it("schedules a refresh from the index, editor and tab triggers once opened", () => {
     registerFlowHome(makeContext());
     providerDeps.onViewResolved?.();
@@ -213,12 +257,13 @@ describe("registerFlowHome", () => {
     },
   );
 
-  it("registers New note, From template and share retry commands", () => {
+  it("keeps all share commands registered while the feature flag is off", () => {
     registerFlowHome(makeContext());
     for (const id of [
       "flow.home.newNote",
       "flow.home.newFromTemplate",
       "flow.home.retryShare",
+      ...Object.values(HOME_SHARE_COMMANDS),
     ]) {
       expect(() => commandHandler(id)).not.toThrow();
     }
