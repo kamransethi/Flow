@@ -1,6 +1,6 @@
 # Feature Specification: docs-harness-factory
 
-**Spec**: `262-docs-harness-factory`
+**Spec**: `265-docs-harness-factory`
 **Mockup**: `(manual)`
 **Created**: 2026-12-30
 **Status**: Implemented (2026-12-30)
@@ -26,7 +26,7 @@
 ## Understanding
 
 - **Goal**: bring the public docs, the bundled `flow-markdown` agent skill and the harness guide in line with the landed Page view, alert, OFK and surface-consistency work, and add one canonical software-factory section to `harness/HARNESS.md`.
-- **Scope**: docs site writing, diagrams, AI and Obsidian comparison pages; README highlights; bundled `flow-markdown` skill page-break guidance and generated dogfood copy; `harness/HARNESS.md` software-factory section; one-line `AGENTS.md` pointer; spec 262 artifacts, feedback and handoff fragments.
+- **Scope**: docs site writing, diagrams, AI and Obsidian comparison pages; README highlights; bundled `flow-markdown` skill page-break guidance and generated dogfood copy; `harness/HARNESS.md` software-factory section; one-line `AGENTS.md` pointer; spec 265 artifacts, feedback and handoff fragments.
 - **Assumptions / exclusions**: documentation only, no product behavior change; neutral examples only, no employer or client names; no merge to `develop`, no publish/release/version bump, no reading or committing `CREDENTIALS.env`; `AGENTS.md` points to the canonical section instead of duplicating it.
 - **Confirmed paraphrase**: update docs and agent-facing (MCP/skill) guidance for the landed Page/alert/OFK/surface changes, put the software-factory section in `harness/HARNESS.md` with only a pointer in `AGENTS.md`, work on branch `docs-harness-factory` from fresh `origin/develop`, run the required docs lint/gate levels, commit and push the branch without merging or publishing.
 
@@ -53,7 +53,7 @@ The landed Page view (`\newpage`, shadowed cards, alert fill), OFK canvas/file v
 - **FR-002**: Update `docs/site/03.diagrams/01.diagrams.md`, `docs/site/04.ai/01.ai.md`, `README.md` and `docs/site/08.guides/01.obsidian-alternative-vs-code.md` for landed OFK and surface changes: shared preview-first diagram file viewer (`.mmd`, `.ofk`, `.d2`, `.dot`, `.gv`), **Edit source**, OFK view picker and problems list, folded-only overflow menu, shared primary blue and danger red actions, linked versus inline **Apply to note**, Page view highlights and current command/LM tool counts; neutral examples only.
 - **FR-003**: Update `skills/flow-markdown/SKILL.md` to teach `\newpage` page breaks and explicitly reject `---` for pages, update its description, regenerate `.opencode/skills/flow-markdown/SKILL.md` through the skill generator, keep the skill under its lightweight word budget and pass its focused Jest and generator checks.
 - **FR-004**: Add a canonical `## The software factory` section to `harness/HARNESS.md` (with its section-index link) covering the local-runner model, record homes, end-to-end loop, parallel lanes, serial finishing, sync pointer and honest limits; in `AGENTS.md` add only a pointer to that section.
-- **FR-005**: Complete lane artifacts and verification: spec 262 files, one feedback fragment and one handoff fragment, doc lints and docs build, the required documentation-tier gate on the final clean HEAD, commit and push branch `docs-harness-factory`; no merge, publish, version bump or credential/env access.
+- **FR-005**: Complete lane artifacts and verification: spec 265 files, one feedback fragment and one handoff fragment, doc lints and docs build, the required documentation-tier gate on the final clean HEAD, commit and push branch `docs-harness-factory`; no merge, publish, version bump or credential/env access.
 
 ## Clarifications
 
@@ -65,7 +65,7 @@ The landed Page view (`\newpage`, shadowed cards, alert fill), OFK canvas/file v
 - **AC-002** (FR-002): `docs/site/03.diagrams/01.diagrams.md`, `docs/site/04.ai/01.ai.md`, `README.md` and `docs/site/08.guides/01.obsidian-alternative-vs-code.md` describe the shared preview-first viewer, folded-only overflow, shared actions, linked/inline Apply, the bundled skill's Page view guidance and current counts, with no employer or client examples; `npm run docs:build` passes.
 - **AC-003** (FR-003): `skills/flow-markdown/SKILL.md` has the Page breaks section and updated description, `.opencode/skills/flow-markdown/SKILL.md` is synced by `npm run generate:skills`, `node harness/gen/generate-skills.js --check` passes, and focused Jest `flowMarkdownSkill.test.ts` plus `skillSections.test.ts` pass.
 - **AC-004** (FR-004): `harness/HARNESS.md` contains `## The software factory` and its index link, `AGENTS.md` contains only the pointer sentence to that section, and `npm run lint:docs` resolves it.
-- **AC-005** (FR-005): spec 262 tasks are checked, feedback and handoff fragments exist, `npm run gate` passes on the final clean HEAD with the documentation tier stamp, branch `docs-harness-factory` is pushed, and nothing is merged, published or read from credential files.
+- **AC-005** (FR-005): spec 265 tasks are checked, feedback and handoff fragments exist, `npm run gate` passes on the final clean HEAD with the documentation tier stamp, branch `docs-harness-factory` is pushed, and nothing is merged, published or read from credential files.
 
 ## Out of scope
 
@@ -94,4 +94,4 @@ The landed Page view (`\newpage`, shadowed cards, alert fill), OFK canvas/file v
 | `AGENTS.md` | Pointer to `harness/HARNESS.md § The software factory` only |
 | `harness/state/feedback/2026-12-30-docs-harness-factory.md` | One feedback row |
 | `harness/state/handoffs/2026-12-30-docs-harness-factory.md` | Session handoff fragment |
-| `specs/262-docs-harness-factory/{spec,plan,tasks,checklist}.md` | Spec artifacts |
+| `specs/265-docs-harness-factory/{spec,plan,tasks,checklist}.md` | Spec artifacts |

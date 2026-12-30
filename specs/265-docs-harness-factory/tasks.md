@@ -11,4 +11,4 @@
 
 ## Phase 2: Verification
 
-- [x] T005 Write spec 262 artifacts, feedback and handoff fragments; run docs lints/build, focused skill checks and the documentation-tier gate on the final clean HEAD; commit and push branch without merging or publishing (FR-005, AC-005)
+- [x] T005 Write spec 265 artifacts, feedback and handoff fragments; run docs lints/build, focused skill checks and the documentation-tier gate on the final clean HEAD; commit and push branch without merging or publishing (FR-005, AC-005)
