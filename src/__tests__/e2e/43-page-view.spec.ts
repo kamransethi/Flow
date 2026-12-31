@@ -216,7 +216,12 @@ test.describe("Page view", () => {
           .querySelector(".page-view-page-footer")!
           .getBoundingClientRect();
         return {
-          overflowX: document.documentElement.scrollWidth - window.innerWidth,
+          // clientWidth excludes any classic scrollbar, unlike innerWidth.
+          overflowX: Math.max(
+            0,
+            document.documentElement.scrollWidth -
+              document.documentElement.clientWidth,
+          ),
           metaInsideDesk:
             meta.left >= surface.left - 1 && meta.right <= surface.right + 1,
           footerInsideDesk:

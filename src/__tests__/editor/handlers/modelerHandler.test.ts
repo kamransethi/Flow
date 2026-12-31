@@ -66,7 +66,7 @@ describe("handleModelerOpen", () => {
     expect(createPanel).toHaveBeenCalledWith(
       "flowBpmn",
       "BPMN process \u2014 test.md",
-      expect.anything(),
+      vscode.ViewColumn.Beside,
       expect.objectContaining({ enableScripts: true }),
     );
     expect(panel.webview.html).toContain('"mode":"block"');

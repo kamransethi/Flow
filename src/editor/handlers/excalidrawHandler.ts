@@ -82,7 +82,10 @@ async function handleOpenExcalidrawEditor(
   const panel = openFlowPanel(
     "flowDrawing",
     panelTitle,
-    vscode.ViewColumn.Active,
+    // Beside keeps the note editor visible: the Markdown webview releases
+    // hidden tabs (retainContextWhenHidden off), so an Active-column panel
+    // would dispose it before EXCALIDRAW_SAVED could reach the note.
+    vscode.ViewColumn.Beside,
     context.extensionUri,
     {
       document: ctx.document,

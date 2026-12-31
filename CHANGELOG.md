@@ -33,6 +33,7 @@
 
 ### Fixed
 
+- **Apply to note** from the drawing, spreadsheet and BPMN/DMN/Form editors now reaches the note again: those editors open beside the note so the Markdown editor webview stays alive to receive the saved content (follow-up to the hidden-tab memory release). Converting a Mermaid diagram to a drawing works end to end again.
 - Opening the feature tour now lands on the tour's README.md open in the Flow editor in the new window, including when the tour window is already open; reopening the tour folder later does not force README open again (spec 262).
 - Page view page cards carry one elevation shadow again with the date/read-time/pills meta row inside the top of the first page, aligned with the Properties panel top; page numbers sit bottom-center inside each numbered page when the note contains `\newpage`, while a note with no `\newpage` token stays one unnumbered card with no pagination marks or gaps. `\newpage` gaps stay flat with no extra shadowed panel bands, and the toolbar stays flat (spec 261).
 - GitHub alerts (Note, Warning, Caution and the other types) keep their tint fill and hue border inside the Page-view page lines instead of turning into plain page blocks (spec 259).

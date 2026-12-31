@@ -131,7 +131,7 @@ describe("handleOpenExcalidrawEditor", () => {
     expect(createPanel).toHaveBeenCalledWith(
       "flowDrawing",
       "Drawing — test.md",
-      expect.anything(),
+      vscode.ViewColumn.Beside,
       expect.objectContaining({ enableScripts: true }),
     );
   });

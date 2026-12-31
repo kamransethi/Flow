@@ -82,7 +82,8 @@ async function handleOpenSpreadsheetEditor(
   const panel = openFlowPanel(
     "flowSpreadsheet",
     `Spreadsheet — ${path.basename(ctx.document.uri.fsPath)}`,
-    vscode.ViewColumn.Active,
+    // Beside keeps the note webview alive to receive SPREADSHEET_SAVED.
+    vscode.ViewColumn.Beside,
     context.extensionUri,
     {
       document: ctx.document,

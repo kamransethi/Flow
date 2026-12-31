@@ -54,7 +54,7 @@ describe("handleOpenSpreadsheetEditor", () => {
     expect(createPanel).toHaveBeenCalledWith(
       "flowSpreadsheet",
       "Spreadsheet — test.md",
-      expect.anything(),
+      vscode.ViewColumn.Beside,
       expect.objectContaining({ enableScripts: true }),
     );
   });

@@ -128,7 +128,8 @@ export function openModelerBlockPanel(
   const panel = openFlowPanel(
     format.modeler.panelViewType,
     title,
-    vscode.ViewColumn.Active,
+    // Beside keeps the note webview alive to receive MODELER_SAVED.
+    vscode.ViewColumn.Beside,
     context.extensionUri,
     {
       document: ctx.document,
