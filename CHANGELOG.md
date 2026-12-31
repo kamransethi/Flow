@@ -18,6 +18,7 @@
 
 ### Changed
 
+- The public README and documentation site no longer credit the upstream project; the required MIT copyright and permission notice remains in [THIRD_PARTY_LICENSES.md](https://github.com/kamransethi/Flow/blob/develop/THIRD_PARTY_LICENSES.md).
 - Share in Flow Home and the skills marketplace are hidden behind off-by-default hidden feature flags: `flow.home.share.enabled` gates the Share strip/card and automatic Home remote checks, and `flow.skills.marketplace.enabled` gates the Skills library entry and `flow.skills.*` palette commands.
 - Diagram file viewers (`.mmd`, `.d2`, `.dot`, `.gv`) no longer repeat visible Zoom/Fit/Edit source actions in the `More actions` menu: the overflow trigger appears only when an action actually folds, and the menu lists only folded actions. `.ofk` files now open in the same preview-first viewer shell as Mermaid/D2/Graphviz — rendered preview first, **Edit source** toggle, zoom/fit, shared status bar, view picker when a diagram has views and a readable problems list — instead of the old split-pane editor.
 - Primary actions share one blue, white-semibold button with the shared font and icon system: **Edit source**, **Apply to note**, dialog primary actions and PPTX **Present** match. Destructive actions across buttons, icon buttons and menus now use the shared red-tinted, red-bordered danger pattern with a matching red icon instead of red text alone; only a destructive confirmation's final button is solid red.
