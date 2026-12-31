@@ -208,11 +208,11 @@ describe("Link health store", () => {
 });
 
 describe("fixBrokenLinks (Show all broken links)", () => {
-  it("opens Flow Home on the attention section; there is no feature flag", async () => {
+  it("opens Flow Home on the Inbox section; there is no feature flag", async () => {
     await command("flow.fixBrokenLinks")();
     expect(vscode.commands.executeCommand).toHaveBeenCalledWith(
       "flow.home.open",
-      "workspace",
+      "inbox",
     );
     expect(vscode.window.showQuickPick).not.toHaveBeenCalled();
   });
@@ -368,15 +368,15 @@ describe("showIssues and audit.start", () => {
     });
     expect(vscode.commands.executeCommand).not.toHaveBeenCalledWith(
       "flow.home.open",
-      "workspace",
+      "inbox",
     );
   });
 
-  it("showIssues opens Home on the attention section without a Flow editor", async () => {
+  it("showIssues opens Home on the Inbox section without a Flow editor", async () => {
     await command("flow.linkHealth.showIssues")();
     expect(vscode.commands.executeCommand).toHaveBeenCalledWith(
       "flow.home.open",
-      "workspace",
+      "inbox",
     );
   });
 

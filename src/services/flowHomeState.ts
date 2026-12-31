@@ -50,18 +50,6 @@ function recentByWorkspace(
     : {};
 }
 
-function isValidSection(raw: unknown): boolean {
-  return (
-    raw === "share" ||
-    raw === "attention" ||
-    raw === "get-started" ||
-    raw === "continue" ||
-    raw === "note" ||
-    raw === "create" ||
-    raw === "health"
-  );
-}
-
 export function createFlowHomeState(
   context: vscode.ExtensionContext,
 ): FlowHomeState {
@@ -90,7 +78,7 @@ export function createFlowHomeState(
     },
     section() {
       const current = context.workspaceState.get<unknown>(HOME_SECTION_KEY);
-      if (isValidSection(current)) return sanitizeHomeSection(current);
+      if (current !== undefined) return sanitizeHomeSection(current);
       return (
         migrateLegacyTab(
           context.workspaceState.get<unknown>(HOME_LEGACY_TAB_KEY),

@@ -9,8 +9,20 @@ export function runAction(actionId: string, commitMessage?: string): void {
   });
 }
 
-export function dismissGetStarted(): void {
-  postTypedMessage(MessageType.HOME_DISMISS_GET_STARTED, {});
+export function setNoteStatus(
+  notePath: string,
+  value: string,
+  expectedMtime: number,
+): void {
+  postTypedMessage(MessageType.HOME_SET_STATUS, {
+    notePath,
+    value,
+    expectedMtime,
+  });
+}
+
+export function undoNoteStatus(): void {
+  postTypedMessage(MessageType.HOME_UNDO_STATUS, {});
 }
 
 export function homeReady(): void {

@@ -14,6 +14,7 @@ import { onFlowStatusChange } from "../../services/flowStatusState";
 import { migrateLegacyTab } from "../../shared/flowHomeState";
 import {
   isHomeSectionId,
+  migrateLegacySection,
   type HomeSectionId,
 } from "../../shared/payloads/homePayloads";
 import { getProgressState } from "../flow/flowCallbacks";
@@ -49,7 +50,13 @@ import {
   runShareUndo,
 } from "./homeShareActions";
 import { logWarn } from "../../core/logger";
+import { createHomeStatusStore, type HomeStatusStore } from "./homeStatusWrite";
+import { indexMarkdownFileForWikilinks } from "../flow/flowIndexer";
+import { getScopedProjectionContexts } from "../flow/flowWikilinkQueries";
+import { notifyWikilinkChange } from "../flow/flowState";
+import type { HomeStatusResult } from "../../shared/payloads/homePayloads";
 
+const SCOPE = "[Flow home]";
 export const WALKTHROUGH_ID = "flow.getStarted";
 export const HOME_OPEN_COMMAND = "flow.home.open";
 const SECRET_PREFIX = "flow.";
@@ -57,13 +64,24 @@ const GRAPH_POLL_MS = 1000;
 
 /** Former view ids whose `.focus` commands keep working for user keybindings (plan § 7). */
 export const LEGACY_FOCUS_ALIASES: Readonly<Record<string, HomeSectionId>> = {
-  "flow.view.graph.focus": "health",
-  "flow.view.linkHealth.focus": "attention",
+  "flow.view.graph.focus": "inbox",
+  "flow.view.linkHealth.focus": "inbox",
   "flow.view.writing.focus": "note",
   "flow.view.integrations.focus": "share",
-  "flow.view.plugins.focus": "health",
-  "flow.view.getStarted.focus": "get-started",
+  "flow.view.plugins.focus": "inbox",
+  "flow.view.getStarted.focus": "inbox",
 };
+
+async function reindexStatusNote(root: string, rel: string): Promise<void> {
+  const db = getScopedProjectionContexts().find(
+    (c) => c.workspacePath === root,
+  )?.db;
+  if (!db) return;
+  await indexMarkdownFileForWikilinks(db, root, path.join(root, rel), true);
+  db.resolveLinks();
+  db.scheduleSave();
+  notifyWikilinkChange();
+}
 
 function workspaceRoot(): string | undefined {
   const active = readActiveNote();
@@ -104,6 +122,55 @@ export function registerFlowHome(
 
   let gitApi: GitApi | undefined;
   let gitWatched = false;
+  const statusStores = new Map<string, HomeStatusStore>();
+  const statusStoreFor = (root: string): HomeStatusStore => {
+    let store = statusStores.get(root);
+    if (!store) {
+      store = createHomeStatusStore(root);
+      statusStores.set(root, store);
+    }
+    return store;
+  };
+  const noWorkspaceStatus = (): HomeStatusResult => ({
+    ok: false,
+    kind: "error",
+    message: "Open a folder before changing a status.",
+    canUndo: false,
+  });
+  const writeStatus = async (input: {
+    notePath: string;
+    value: string;
+    expectedMtime: number;
+  }): Promise<HomeStatusResult> => {
+    const root = workspaceRoot();
+    if (!root) return noWorkspaceStatus();
+    const result = statusStoreFor(root).write(
+      input.notePath,
+      input.value,
+      input.expectedMtime,
+    );
+    if (result.ok) {
+      try {
+        await reindexStatusNote(root, input.notePath);
+      } catch (err) {
+        logWarn(SCOPE, `Status reindex failed: ${String(err)}`);
+      }
+    }
+    return result;
+  };
+  const undoStatus = async (): Promise<HomeStatusResult> => {
+    const root = workspaceRoot();
+    if (!root) return noWorkspaceStatus();
+    const result = statusStoreFor(root).undo();
+    if (result.ok && result.notePath) {
+      try {
+        await reindexStatusNote(root, result.notePath);
+      } catch (err) {
+        logWarn(SCOPE, `Status undo reindex failed: ${String(err)}`);
+      }
+    }
+    return result;
+  };
   const refresh = () => provider.scheduleRefresh();
   const watchRepo = (repo: GitApiRepository) =>
     context.subscriptions.push(repo.state.onDidChange(refresh));
@@ -128,6 +195,8 @@ export function registerFlowHome(
     },
     refreshRemote: refreshShareRemote,
     onViewResolved: () => setupLazy(),
+    writeStatus,
+    undoStatus,
   });
 
   let lazy = false;
@@ -217,6 +286,7 @@ export function registerFlowHome(
       tab === undefined
         ? state.section()
         : (migrateLegacyTab(tab) ??
+            migrateLegacySection(tab) ??
             (isHomeSectionId(tab) ? tab : state.section())),
     );
 
@@ -228,7 +298,7 @@ export function registerFlowHome(
     vscode.commands.registerCommand(HOME_OPEN_COMMAND, openHome),
     vscode.commands.registerCommand("flow.home.showGetStarted", async () => {
       await state.showGetStarted();
-      await provider.reveal("get-started");
+      await provider.reveal("inbox");
       refresh();
     }),
     vscode.commands.registerCommand("flow.home.refresh", refresh),

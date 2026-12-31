@@ -1,4 +1,5 @@
 import type {
+  HomeDocRow,
   HomeLeftPanel,
   HomeNeighbour,
   HomeNoteModel,
@@ -6,10 +7,13 @@ import type {
   HomeProblem,
   HomeRow,
   HomeSetupModel,
+  HomePipelineModel,
   HomeShareModel,
   HomeSnapshot,
   HomeWorkspaceModel,
 } from "../../../shared/payloads/homePayloads";
+import { SHEET_STATUS_OPTIONS } from "../../../shared/sheetModel";
+import { statusTone } from "../../../shared/statusPipeline";
 
 export function ref(name: string): HomeNoteRef {
   return {
@@ -203,35 +207,190 @@ export function makeSetup(
   };
 }
 
+export function makeDoc(overrides: Partial<HomeDocRow> = {}): HomeDocRow {
+  const path = overrides.path ?? "docs/note.md";
+  return {
+    path,
+    title: path.replace(/^.*\//, "").replace(/\.md$/, ""),
+    status: "In progress",
+    owner: "Alex",
+    mtimeMs: 1_700_000_000_000,
+    hasFrontmatter: true,
+    openActionId: `open:${path}`,
+    ...overrides,
+  };
+}
+
+export function makePipeline(
+  overrides: Partial<HomePipelineModel> = {},
+): HomePipelineModel {
+  const docs: HomeDocRow[] = [
+    makeDoc({
+      path: "Alpha Plan.md",
+      title: "Alpha Plan",
+      status: "In progress",
+      owner: "Alex",
+    }),
+    makeDoc({
+      path: "Beta Notes.md",
+      title: "Beta Notes",
+      status: "Not started",
+      owner: "Sam",
+    }),
+    makeDoc({
+      path: "Charter.md",
+      title: "Charter",
+      status: "Done",
+      owner: "Alex",
+    }),
+    makeDoc({
+      path: "Design Review.md",
+      title: "Design Review",
+      status: "In review",
+      owner: "Priya",
+    }),
+    makeDoc({
+      path: "Field Notes.md",
+      title: "Field Notes",
+      status: "Blocked",
+      owner: "Sam",
+    }),
+    makeDoc({
+      path: "Glossary.md",
+      title: "Glossary",
+      status: "In progress",
+      owner: null,
+    }),
+    makeDoc({
+      path: "Handbook.md",
+      title: "Handbook",
+      status: "Backlog",
+      owner: "Alex",
+    }),
+    makeDoc({ path: "Index.md", title: "Index", status: null, owner: "Priya" }),
+    makeDoc({
+      path: "Journal.md",
+      title: "Journal",
+      status: "Done",
+      owner: "Alex",
+    }),
+    makeDoc({
+      path: "Zero Frontmatter.md",
+      title: "Zero Frontmatter",
+      status: null,
+      owner: null,
+      hasFrontmatter: false,
+    }),
+  ];
+  const sorted = [...docs].sort((a, b) => a.title.localeCompare(b.title));
+  const values = [
+    "Not started",
+    "In progress",
+    "Blocked",
+    "Done",
+    "In review",
+    "Backlog",
+  ];
+  const counts = new Map<string, number>();
+  for (const d of sorted) {
+    if (d.status) counts.set(d.status, (counts.get(d.status) ?? 0) + 1);
+  }
+  const statuses = values
+    .filter((v) => counts.has(v))
+    .map((value) => ({
+      value,
+      count: counts.get(value) ?? 0,
+      tone: statusTone(value),
+    }));
+  const missingCount = sorted.filter((d) => !d.status).length;
+  return {
+    property: "status",
+    statuses,
+    missingCount,
+    totalDocs: sorted.length,
+    docs: sorted,
+    statusOptions: [
+      ...SHEET_STATUS_OPTIONS,
+      ...statuses
+        .map((s) => s.value)
+        .filter(
+          (v) =>
+            !SHEET_STATUS_OPTIONS.some(
+              (o) => o.toLowerCase() === v.toLowerCase(),
+            ),
+        ),
+    ],
+    openSheetActionId: "openSheets",
+    ...overrides,
+  };
+}
+
+export function makeZeroFrontmatterPipeline(): HomePipelineModel {
+  const docs = [
+    makeDoc({
+      path: "Notes.md",
+      title: "Notes",
+      status: null,
+      owner: null,
+      hasFrontmatter: false,
+    }),
+    makeDoc({
+      path: "Scratch.md",
+      title: "Scratch",
+      status: null,
+      owner: null,
+      hasFrontmatter: false,
+    }),
+    makeDoc({
+      path: "Todo.md",
+      title: "Todo",
+      status: null,
+      owner: null,
+      hasFrontmatter: false,
+    }),
+  ].sort((a, b) => a.title.localeCompare(b.title));
+  return {
+    property: "status",
+    statuses: [],
+    missingCount: docs.length,
+    totalDocs: docs.length,
+    docs,
+    statusOptions: [...SHEET_STATUS_OPTIONS],
+    emptyKind: "noFrontmatter",
+    openSheetActionId: "openSheets",
+  };
+}
+
 export function makeLeft(
   overrides: Partial<HomeLeftPanel> = {},
 ): HomeLeftPanel {
   return {
-    getStarted: makeSetup().getStarted,
     header: {
       newNoteActionId: "newNote",
       overflow: [
         { actionId: "skillsLibrary", label: "Skills library" },
-        { actionId: "showGetStarted", label: "Get started" },
         { actionId: "settings", label: "Settings" },
         { actionId: "log", label: "Show log" },
       ],
     },
-    attention: [
+    inbox: [
       {
-        id: "share:decision",
-        problem: "Some changes need your choice before they can be shared.",
-        actionLabel: "Resolve",
-        actionId: "share:resolve",
+        id: "comment:Plan.md",
+        kind: "comment",
+        problem: "2 unresolved comments in Plan.md",
+        actionLabel: "Open note",
+        actionId: "open:Plan.md",
       },
       {
         id: "link:broken:Hub.md",
+        kind: "broken-link",
         problem: "2 broken links in Hub.md",
         actionLabel: "Open note",
         actionId: "openp:b1",
       },
     ],
-    attentionTotal: 2,
+    inboxTotal: 2,
+    pipeline: makePipeline(),
     recent: Array.from({ length: 7 }, (_, i) => ref(`Recent${i}`)),
     thisNote: {
       title: "BRD Template",
@@ -240,18 +399,8 @@ export function makeLeft(
       openGraphActionId: "openGraph",
       showInGraphActionId: "showInGraph",
     },
-    create: {
-      newNoteActionId: "newNote",
-      fromTemplateActionId: "fromTemplate",
-    },
-    health: {
-      totals: { notes: 158, links: 412, orphans: 7 },
-      rows: [row("i.state", "158 notes", "up to date", "ok")],
-      quickScanActionId: "quick",
-      rebuildActionId: "rebuild",
-    },
-    badge: 1,
-    badgeTooltip: "Sharing needs your decision",
+    badge: 2,
+    badgeTooltip: "2 Inbox items need attention",
     ...overrides,
   };
 }

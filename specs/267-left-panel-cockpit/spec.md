@@ -7,7 +7,7 @@
 **Workflow**: spec-kit
 **Surfaces**: Flow Home left panel (`src/webview/home-panel/`), Flow Sheets webview opened from the panel, frontmatter writeback on disk
 **Default state**: On by default with Flow Home (no new flag). Existing `flow.home.enabled` remains deprecated/ignored. Pipeline reads the fixed `status` frontmatter property with no settings.
-**Visual evidence**: `specs/267-left-panel-cockpit/evidence/` (light/dark 240/320/480 default and zero-frontmatter screenshots)
+**Visual evidence**: `specs/267-left-panel-cockpit/evidence/default-240-light.png`, `specs/267-left-panel-cockpit/evidence/default-240-dark.png`, `specs/267-left-panel-cockpit/evidence/default-320-light.png`, `specs/267-left-panel-cockpit/evidence/default-320-dark.png`, `specs/267-left-panel-cockpit/evidence/default-480-light.png`, `specs/267-left-panel-cockpit/evidence/default-480-dark.png`, `specs/267-left-panel-cockpit/evidence/zero-240-light.png`, `specs/267-left-panel-cockpit/evidence/zero-240-dark.png`, `specs/267-left-panel-cockpit/evidence/zero-320-light.png`, `specs/267-left-panel-cockpit/evidence/zero-320-dark.png`, `specs/267-left-panel-cockpit/evidence/zero-480-light.png`, `specs/267-left-panel-cockpit/evidence/zero-480-dark.png`
 **Distinct from**: `specs/246-left-panel-one-panel` by replacing Get started, Create and Workspace health with a tier-1 Inbox above a status Pipeline that filters a capped Docs mini sheet with pill writeback. No map, tier 2, LIVE, create/skills/preset chips.
 
 ## Sections
@@ -74,12 +74,12 @@ The one-column panel still carries first-run/Create/health leftovers that compet
 - **AC-004** (FR-004): `homePipelineModel.test.ts` covers status discovery, counts, known tones and deterministic hash fallback for unknown values; no settings added.
 - **AC-005** (FR-005): Playwright/visual tests at 240/320/480 assert Inbox appears above Pipeline; chip click filters Docs rows.
 - **AC-006** (FR-006): Playwright tests assert 8-row cap, Title+Status columns, Owner visibility at 240 vs 320 and 480, no date column, and Open full sheet posting/opening the sheet.
-- **AC-007** (FR-007): node test for status writeback uses real `writeSheetProperty` on a temp vault, proves frontmatter disk edit, conflict message and undo restore; controller tests cover result messages; Playwright covers pill edit -> posted message and conflict/undo status.
+- **AC-007** (Journey, FR-007): node test for status writeback uses real `writeSheetProperty` on a temp vault, proves frontmatter disk edit, conflict message and undo restore; controller tests cover result messages; Playwright covers pill edit -> posted message and conflict/undo status.
 - **AC-008** (FR-008): model and Playwright cover zero-frontmatter and partial-frontmatter fixtures/states; visual evidence includes zero-frontmatter screenshots.
 - **AC-009** (FR-009): Playwright keyboard/ARIA test covers Tab order, Enter/Escape on pill menu, focus return, aria-pressed filters and labelled regions.
 - **AC-010** (FR-010): `flowHomeViewProvider.test.ts` hidden refresh matrix assertions remain green; hidden badge reflects tier-1 only and hidden CPU/idle measurement recorded in spec evidence.
 - **AC-011** (FR-011): `flowHomeState`/state service tests cover the migration table; `lint:docs` passes with ADR 0017 and docs site updated.
-- **AC-012** (FR-012): dated tracker entry exists before the implementation commit; E2E journey covers pipeline filter -> pill edit -> frontmatter on disk -> undo/conflict and tier-1 fix -> badge clears.
+- **AC-012** (Journey, FR-012): dated tracker entry exists before the implementation commit; E2E journey covers pipeline filter -> pill edit -> frontmatter on disk -> undo/conflict and tier-1 fix -> badge clears.
 
 ## Decisions
 
@@ -91,6 +91,9 @@ The one-column panel still carries first-run/Create/health leftovers that compet
 - **D6 Removed sections**: Get started, Create, Workspace health, Get started overflow; state values migrate to remaining sections.
 - **D7 Share coordination**: Share components untouched apart from keeping the host Share source compatible with the separate `home-share-flag` branch; no clobber.
 - **D8 No-shows**: map, tier 2, LIVE, create/skills/preset chips, pipeline settings.
+- **D9 Migration table**: removed remembered sections `attention`→inbox, `get-started`→inbox, `create`→docs, `health`→inbox; legacy tabs `note`→note, `workspace`→share, `skills`→docs, `setup`→inbox; legacy focus aliases graph/linkHealth/plugins/getStarted→inbox, writing→note, integrations→share.
+- **D10 Hidden badge**: comment files are scanned with an mtime+size cache; broken-link files come from the link-health store; hidden refresh CPU measured at ~1.4 ms average per refresh on a 500-doc vault (see `specs/267-left-panel-cockpit/evidence/hidden-refresh-cpu.md`).
+- **D11 Reconstruction**: the Pepper spec file was unavailable on this MacBook, so slice 1 was reconstructed from the owner brief; visual evidence uses the Playwright default and zero-frontmatter fixtures plus the real-vault E2E journey in VS Code.
 
 ## Out of scope
 
@@ -103,16 +106,16 @@ The one-column panel still carries first-run/Create/health leftovers that compet
 
 ## Files
 
-| File | Role |
-| --- | --- |
-| `src/shared/payloads/homePayloads.ts` | Pipeline/Inbox/doc types, status messages, section migration ids |
-| `src/features/home/homePipelineModel.ts` | Pure status discovery tones, docs rows, zero/partial states |
-| `src/features/home/homeLeftPanelModel.ts` | Inbox tier-1 model, badge, removed leftovers, pipeline wiring |
-| `src/features/home/homeSources.ts` | Read docs/status/owner/comments, tier-1 badge |
-| `src/features/home/homeSnapshot.ts` | Snapshot wiring + status actions |
-| `src/features/home/flowHomeView.ts`, `flowHome.ts` | Status write/undo host path, hidden refresh |
-| `src/webview/home-panel/LeftPanel.tsx`, new pipeline/docs component | Cockpit UI, filtering, pill menu, ARIA |
-| `src/webview/home-panel/home-left.css`, `home-panel.css` | Tokens-only responsive layout |
-| `docs/adr/0017-flow-home-and-vscode-surfaces.md`, `docs/site/05.knowledge/01.knowledge-and-views.md` | ADR + docs site update |
-| `harness/state/dogfood-tracker.md` | Dated kill/dogfood check tracker |
-| `src/__tests__/features/home/*`, `src/__tests__/webview/home-panel/*`, `src/__tests__/playwright/home-panel*.spec.ts`, `src/__tests__/e2e/36-flow-home.spec.ts` | Tests, fixtures, screenshots |
+| File                                                                                                                                                            | Role                                                             |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| `src/shared/payloads/homePayloads.ts`                                                                                                                           | Pipeline/Inbox/doc types, status messages, section migration ids |
+| `src/features/home/homePipelineModel.ts`                                                                                                                        | Pure status discovery tones, docs rows, zero/partial states      |
+| `src/features/home/homeLeftPanelModel.ts`                                                                                                                       | Inbox tier-1 model, badge, removed leftovers, pipeline wiring    |
+| `src/features/home/homeSources.ts`                                                                                                                              | Read docs/status/owner/comments, tier-1 badge                    |
+| `src/features/home/homeSnapshot.ts`                                                                                                                             | Snapshot wiring + status actions                                 |
+| `src/features/home/flowHomeView.ts`, `flowHome.ts`                                                                                                              | Status write/undo host path, hidden refresh                      |
+| `src/webview/home-panel/LeftPanel.tsx`, new pipeline/docs component                                                                                             | Cockpit UI, filtering, pill menu, ARIA                           |
+| `src/webview/home-panel/home-left.css`, `home-panel.css`                                                                                                        | Tokens-only responsive layout                                    |
+| `docs/adr/0017-flow-home-and-vscode-surfaces.md`, `docs/site/05.knowledge/01.knowledge-and-views.md`                                                            | ADR + docs site update                                           |
+| `harness/state/dogfood-tracker.md`                                                                                                                              | Dated kill/dogfood check tracker                                 |
+| `src/__tests__/features/home/*`, `src/__tests__/webview/home-panel/*`, `src/__tests__/playwright/home-panel*.spec.ts`, `src/__tests__/e2e/36-flow-home.spec.ts` | Tests, fixtures, screenshots                                     |

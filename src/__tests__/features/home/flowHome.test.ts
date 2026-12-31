@@ -184,11 +184,17 @@ describe("registerFlowHome", () => {
     registerFlowHome(makeContext());
     const open = commandHandler("flow.home.open");
     await open("setup");
-    expect(providerMock.reveal).toHaveBeenLastCalledWith("health");
+    expect(providerMock.reveal).toHaveBeenLastCalledWith("inbox");
     await open("workspace");
     expect(providerMock.reveal).toHaveBeenLastCalledWith("share");
     await open("attention");
-    expect(providerMock.reveal).toHaveBeenLastCalledWith("attention");
+    expect(providerMock.reveal).toHaveBeenLastCalledWith("inbox");
+    await open("get-started");
+    expect(providerMock.reveal).toHaveBeenLastCalledWith("inbox");
+    await open("create");
+    expect(providerMock.reveal).toHaveBeenLastCalledWith("docs");
+    await open("health");
+    expect(providerMock.reveal).toHaveBeenLastCalledWith("inbox");
     await open("nope");
     expect(providerMock.reveal).toHaveBeenLastCalledWith("share");
     await open();
@@ -199,7 +205,7 @@ describe("registerFlowHome", () => {
     registerFlowHome(makeContext());
     await commandHandler("flow.home.showGetStarted")();
     expect(showGetStarted).toHaveBeenCalled();
-    expect(providerMock.reveal).toHaveBeenCalledWith("get-started");
+    expect(providerMock.reveal).toHaveBeenCalledWith("inbox");
     commandHandler("flow.home.refresh")();
     expect(providerMock.scheduleRefresh).toHaveBeenCalled();
   });

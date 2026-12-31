@@ -1,5 +1,6 @@
 import { test, expect, type Frame, type Page } from "@playwright/test";
 import * as fs from "fs";
+import * as os from "os";
 import * as path from "path";
 import { launchVSCode, pollFrame } from "./helpers/launch";
 
@@ -87,34 +88,172 @@ test.describe("Flow Home (spec 160)", () => {
       await expect(home.locator("#section-note")).toContainText(
         "Linked from 1",
       );
-      const attention = home.locator("#section-attention");
-      await expect(attention).toContainText(
-        "1 broken link in flow-home-note.md",
-      );
-      await expect(attention).toContainText("Open note");
-      // Placeholders and orphans are never attention items.
-      await expect(attention).not.toContainText("placeholder");
+      const inbox = home.locator("#section-inbox");
+      await expect(inbox).toContainText("1 broken link in flow-home-note.md");
+      await expect(inbox).toContainText("Open note");
+      // Placeholders are never Inbox items; Get started, Create and health are gone.
+      await expect(inbox).not.toContainText("placeholder");
+      await expect(home.locator("#section-pipeline")).toContainText("Pipeline");
+      await expect(home.locator("#section-create")).toHaveCount(0);
+      await expect(home.locator("#section-health")).toHaveCount(0);
 
-      // Badge is interrupt-only: a broken link does not badge the sidebar.
-      await expect(
-        window.locator(
-          ".part.activitybar .action-item:has(a[aria-label^='Flow']) .badge-content",
-        ),
-      ).toHaveCount(0);
+      // Badge counts tier-1 Inbox items only (fixture workspace comments/links).
+      const badge = window.locator(
+        ".part.activitybar .action-item:has(a[aria-label^='Flow']) .badge-content",
+      );
+      await expect(badge).toBeVisible();
+      await expect(badge).toHaveText(/^[1-9]\d*$/);
 
       // Open note opens the note (no direct Fix in the panel).
-      await attention.getByRole("button", { name: "Open note" }).click();
+      await inbox
+        .locator("li", { hasText: "1 broken link in flow-home-note.md" })
+        .getByRole("button", { name: "Open note" })
+        .click();
       await expect
         .poll(() => fs.existsSync(path.join(session.workspaceDir, NOTE)))
         .toBe(true);
 
-      // The legacy link health focus command opens Home and focuses attention.
+      // The legacy link health focus command opens Home and focuses Inbox.
       await window.keyboard.press("Control+Alt+Shift+F9");
-      await expect(home.locator("#section-attention")).toBeVisible({
+      await expect(home.locator("#section-inbox")).toBeVisible({
         timeout: 10_000,
       });
     } finally {
       await session.teardown("flow-home");
+    }
+  });
+
+  test("journey: pipeline filter -> pill edit -> frontmatter on disk -> undo/conflict -> tier-1 fix clears badge", async () => {
+    const workspaceDir = fs.mkdtempSync(
+      path.join(os.tmpdir(), "flow-home-cockpit-"),
+    );
+    const planPath = path.join(workspaceDir, "plan.md");
+    const donePath = path.join(workspaceDir, "done.md");
+    const planBody = [
+      "---",
+      "title: Plan",
+      "status: In progress",
+      "owner: Alex",
+      "---",
+      "",
+      "# Plan",
+      "",
+      "Broken link [[Gone]] and %% Alex: add detail %%",
+      "",
+    ].join("\n");
+    fs.writeFileSync(planPath, planBody);
+    fs.writeFileSync(
+      donePath,
+      "---\ntitle: Done doc\nstatus: Done\nowner: Sam\n---\n\n# Done doc\n",
+    );
+    const session = await launchVSCode(
+      "plan.md",
+      {
+        "flow.aiConnection": "disabled",
+        "flow.llmVisionProvider": "Disabled",
+      },
+      { workspaceDir },
+    );
+    const { window } = session;
+    try {
+      await findFrame(window, (f) =>
+        f.evaluate(() => !!document.querySelector(".tiptap.ProseMirror")),
+      );
+      await window
+        .locator('.activitybar .action-label[aria-label^="Flow"]')
+        .first()
+        .click({ force: true });
+      const home = await findFrame(window, (f) =>
+        f.evaluate(() => !!document.querySelector(".home-app")),
+      );
+      const badge = window.locator(
+        ".part.activitybar .action-item:has(a[aria-label^='Flow']) .badge-content",
+      );
+      // plan.md has one comment file item and one broken-link file item.
+      await expect(badge).toHaveText("2");
+
+      // Pipeline filter narrows the Docs mini sheet.
+      const filters = home.getByRole("group", {
+        name: "Filter docs by status",
+      });
+      await expect(filters).toBeVisible({ timeout: 20_000 });
+      const evidenceDir = process.env.FLOW_EVIDENCE_DIR;
+      if (evidenceDir) {
+        fs.mkdirSync(evidenceDir, { recursive: true });
+        fs.writeFileSync(
+          path.join(evidenceDir, "e2e-real-vault.png"),
+          await home.locator(".home-app").screenshot(),
+        );
+      }
+      await filters.getByRole("button", { name: /In progress/ }).click();
+      const rows = home.locator("#section-docs tbody tr");
+      await expect(rows).toHaveCount(1);
+      await expect(rows.first()).toContainText("Plan");
+
+      // Pill edit writes frontmatter on disk.
+      await home
+        .getByRole("button", { name: "Status for Plan: In progress" })
+        .click();
+      await home
+        .getByRole("menu", { name: "Change status for Plan" })
+        .getByRole("menuitem", { name: "Done", exact: true })
+        .click();
+      await expect
+        .poll(() => fs.readFileSync(planPath, "utf8"))
+        .toContain("status: Done");
+      expect(fs.readFileSync(planPath, "utf8")).toContain("owner: Alex");
+      expect(fs.readFileSync(planPath, "utf8")).toContain(
+        "Broken link [[Gone]]",
+      );
+
+      // Undo restores the previous bytes.
+      const undo = home
+        .locator(".home-status-notice")
+        .getByRole("button", { name: "Undo" });
+      await expect(undo).toBeVisible();
+      await undo.click();
+      await expect.poll(() => fs.readFileSync(planPath, "utf8")).toBe(planBody);
+
+      // Wait for the post-undo snapshot, then open the pill menu and change the
+      // file's mtime before choosing: the host's expected mtime is now stale.
+      await expect(
+        home.getByRole("button", { name: "Status for Plan: In progress" }),
+      ).toBeVisible({ timeout: 10_000 });
+      await home
+        .getByRole("button", { name: "Status for Plan: In progress" })
+        .click();
+      const conflictMenu = home.getByRole("menu", {
+        name: "Change status for Plan",
+      });
+      await expect(conflictMenu).toBeVisible();
+      const future = new Date(Date.now() + 10_000);
+      fs.utimesSync(planPath, future, future);
+      await conflictMenu
+        .getByRole("menuitem", { name: "Blocked", exact: true })
+        .dispatchEvent("click");
+      await expect(home.locator(".home-status-notice")).toContainText(
+        "This note changed on disk after the sheet loaded. Nothing was written; reload the sheet and try again.",
+        { timeout: 10_000 },
+      );
+      expect(fs.readFileSync(planPath, "utf8")).toBe(planBody);
+
+      // Fixing tier-1 issues clears Inbox and the badge to zero.
+      fs.writeFileSync(planPath, "# Plan\n\nClean now.\n");
+      await expect
+        .poll(
+          async () =>
+            (await badge.count()) === 0
+              ? ""
+              : ((await badge.first().textContent()) ?? "").trim(),
+          { timeout: 20_000 },
+        )
+        .toBe("");
+      await expect(home.locator("#section-inbox")).toHaveCount(0, {
+        timeout: 20_000,
+      });
+    } finally {
+      await session.teardown("flow-home-cockpit");
+      fs.rmSync(workspaceDir, { recursive: true, force: true });
     }
   });
 });

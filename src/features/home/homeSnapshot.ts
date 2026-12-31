@@ -7,7 +7,11 @@
 import type { GraphStatus, LogSeverity } from "../../services/flowStatusState";
 import type { HomeSnapshot } from "../../shared/payloads/homePayloads";
 import { STATUS_COMMANDS } from "../flowStatusModel";
-import { buildLeftPanelModel } from "./homeLeftPanelModel";
+import {
+  buildLeftPanelModel,
+  type HomeCommentInput,
+} from "./homeLeftPanelModel";
+import type { HomeDocInput } from "./homePipelineModel";
 import { buildNoteModel, type NoteModelInput } from "./homeNoteModel";
 import {
   createActionRegistry,
@@ -34,6 +38,9 @@ export interface HomeSources {
   /** Index phase and error, for the state line and badge. */
   graphStatus: Pick<GraphStatus, "phase" | "errorMessage">;
   logSeverity?: LogSeverity;
+  workspacePath?: string;
+  docs?: readonly HomeDocInput[];
+  comments?: readonly HomeCommentInput[];
 }
 
 export function buildHomeSnapshot(sources: HomeSources): {
@@ -68,9 +75,11 @@ export function buildHomeSnapshot(sources: HomeSources): {
       note,
       workspace,
       share,
-      setup,
       settingsActionId,
       showLogActionId,
+      workspacePath: sources.workspacePath ?? "",
+      docs: sources.docs ?? [],
+      comments: sources.comments ?? [],
     },
     registry,
   );

@@ -1,17 +1,24 @@
 /**
- * FlowHomeApp.tsx — the Flow Home sidebar webview (spec 160, one-column
- * panel Spec 246). State comes whole from the host (`HOME_SNAPSHOT`); the
- * webview only renders and posts action ids.
+ * FlowHomeApp.tsx — the Flow Home sidebar webview (spec 160, stewardship
+ * cockpit slice 1 Spec 267). State comes whole from the host (`HOME_SNAPSHOT`);
+ * the webview only renders, filters the Docs sheet and posts action ids or
+ * status edits.
  */
 
 import { useEffect, useState } from "react";
 import { EmptyState } from "../components/EmptyState";
 import { MessageType } from "../../shared/messageTypes";
-import type { HomeSnapshot } from "../../shared/payloads/homePayloads";
+import type {
+  HomeSnapshot,
+  HomeStatusResult,
+} from "../../shared/payloads/homePayloads";
 import { LeftPanel } from "./LeftPanel";
 
 export function FlowHomeApp() {
   const [snapshot, setSnapshot] = useState<HomeSnapshot | null>(null);
+  const [statusResult, setStatusResult] = useState<HomeStatusResult | null>(
+    null,
+  );
   const [focus, setFocus] = useState<{ section: string; seq: number } | null>(
     null,
   );
@@ -22,6 +29,12 @@ export function FlowHomeApp() {
         type?: string;
         snapshot?: HomeSnapshot;
         section?: unknown;
+        result?: HomeStatusResult;
+        ok?: boolean;
+        kind?: HomeStatusResult["kind"];
+        message?: string;
+        canUndo?: boolean;
+        notePath?: string;
       } | null;
       if (!message) return;
       if (message.type === MessageType.HOME_SNAPSHOT && message.snapshot) {
@@ -31,6 +44,19 @@ export function FlowHomeApp() {
         typeof message.section === "string"
       ) {
         setFocus({ section: message.section, seq: Date.now() });
+      } else if (message.type === MessageType.HOME_STATUS_RESULT) {
+        const result: HomeStatusResult =
+          message.result ??
+          ({
+            ok: message.ok === true,
+            kind: message.kind ?? "error",
+            message: message.message ?? "",
+            canUndo: message.canUndo === true,
+            ...(typeof message.notePath === "string"
+              ? { notePath: message.notePath }
+              : {}),
+          } as HomeStatusResult);
+        setStatusResult(result);
       }
     };
     window.addEventListener("message", onMessage);
@@ -47,7 +73,12 @@ export function FlowHomeApp() {
 
   return (
     <div className="home-app">
-      <LeftPanel left={snapshot.left} share={snapshot.share} focus={focus} />
+      <LeftPanel
+        left={snapshot.left}
+        share={snapshot.share}
+        focus={focus}
+        statusResult={statusResult}
+      />
     </div>
   );
 }

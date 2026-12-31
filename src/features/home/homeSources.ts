@@ -6,6 +6,7 @@
  * database.
  */
 
+import * as fs from "fs";
 import * as path from "path";
 import * as vscode from "vscode";
 import { getExtensionConfig } from "../../config/extensionConfig";
@@ -38,7 +39,16 @@ import { readPluginInstallState } from "../plugins/pythonEnv";
 import { discoverPlugins } from "../plugins/registry";
 import { readIntegrations, type GitState } from "./integrationsView";
 import { readGitShareInfo } from "../gitSync/gitShareService";
-import { computeHomeBadgeFlags } from "./homeLeftPanelModel";
+import {
+  getAllDocumentsWithMeta,
+  getAllTypedPropertiesByDocId,
+} from "../../core/graph/sheetStore";
+import type { GraphPropertyValue } from "../../shared/propertyTypes";
+import { listReviewComments } from "../../shared/reviewComments";
+import { isPlaceholderTarget } from "../../shared/placeholderLinks";
+import type { HomeDocInput } from "./homePipelineModel";
+import type { HomeCommentInput } from "./homeLeftPanelModel";
+import { computeHomeBadge } from "./homeLeftPanelModel";
 import type { HomeSources } from "./homeSnapshot";
 import type { NoteLink, NoteModelInput, OutgoingLink } from "./homeNoteModel";
 import { fileKey, type WorkspaceModelInput } from "./homeWorkspaceModel";
@@ -232,29 +242,144 @@ function readOrphans(workspacePath: string): NoteLink[] {
   }
 }
 
-/** Interrupt-only badge while Home is hidden: reads share flags and graph status, no snapshot. */
+interface CommentScan {
+  mtimeMs: number;
+  size: number;
+  count: number;
+}
+
+const commentScans = new Map<string, CommentScan>();
+const isMarkdownPath = (rel: string) => /\.(md|markdown)$/i.test(rel);
+const scanKey = (workspacePath: string, rel: string) =>
+  `${workspacePath}\u0000${rel}`;
+
+/** Per-file unresolved review-comment count, cached by mtime + size. */
+function scanCommentCount(workspacePath: string, rel: string): number {
+  const abs = path.join(workspacePath, rel);
+  let stat: fs.Stats;
+  try {
+    stat = fs.statSync(abs);
+  } catch {
+    commentScans.delete(scanKey(workspacePath, rel));
+    return 0;
+  }
+  const key = scanKey(workspacePath, rel);
+  const cached = commentScans.get(key);
+  if (cached && cached.mtimeMs === stat.mtimeMs && cached.size === stat.size) {
+    return cached.count;
+  }
+  let count: number;
+  try {
+    count = listReviewComments(fs.readFileSync(abs, "utf8")).length;
+  } catch {
+    count = 0;
+  }
+  commentScans.set(key, { mtimeMs: stat.mtimeMs, size: stat.size, count });
+  return count;
+}
+
+function propertyText(value: GraphPropertyValue | undefined): string | null {
+  if (typeof value === "string") {
+    const trimmed = value.trim();
+    return trimmed || null;
+  }
+  if (typeof value === "number" || typeof value === "boolean") {
+    return String(value);
+  }
+  if (Array.isArray(value)) {
+    for (const entry of value) {
+      const text = propertyText(entry as GraphPropertyValue);
+      if (text) return text;
+    }
+  }
+  return null;
+}
+
+function propertyByName(
+  props: Record<string, { value: GraphPropertyValue }>,
+  key: string,
+): string | null {
+  const wanted = key.toLowerCase();
+  for (const [name, record] of Object.entries(props)) {
+    if (name.toLowerCase() === wanted) return propertyText(record.value);
+  }
+  return null;
+}
+
+/** Docs for the Pipeline and Docs mini sheet (fixed `status` property). */
+export function readPipelineDocs(
+  workspacePath: string,
+  db: GraphDatabase,
+): HomeDocInput[] {
+  const docs = getAllDocumentsWithMeta(db).filter((doc) =>
+    isMarkdownPath(doc.path),
+  );
+  const typed = getAllTypedPropertiesByDocId(db);
+  return docs.map((doc) => {
+    const props = typed.get(doc.id) ?? {};
+    let mtimeMs: number;
+    try {
+      mtimeMs = fs.statSync(path.join(workspacePath, doc.path)).mtimeMs;
+    } catch {
+      mtimeMs = 0;
+    }
+    return {
+      path: doc.path,
+      title: doc.title || stemOf(doc.path),
+      status: propertyByName(props, "status"),
+      owner: propertyByName(props, "owner"),
+      mtimeMs,
+      hasFrontmatter: Object.keys(props).length > 0,
+    };
+  });
+}
+
+function readInboxComments(
+  workspacePath: string,
+  db: GraphDatabase,
+): HomeCommentInput[] {
+  const out: HomeCommentInput[] = [];
+  for (const doc of getAllDocumentsWithMeta(db)) {
+    if (!isMarkdownPath(doc.path)) continue;
+    const count = scanCommentCount(workspacePath, doc.path);
+    if (count > 0) out.push({ file: doc.path, count });
+  }
+  return out;
+}
+
+function brokenLinkFiles(
+  workspacePath: string,
+  issues: readonly LinkIssue[],
+): number {
+  const files = new Set<string>();
+  for (const issue of issues) {
+    if (issue.workspacePath !== workspacePath) continue;
+    if (issue.kind !== "broken") continue;
+    if (isPlaceholderTarget(issue.target)) continue;
+    files.add(issue.file);
+  }
+  return files.size;
+}
+
+/**
+ * Hidden refresh reads only the tier-1 badge: unresolved comment files and
+ * broken-link files, never a snapshot or Git state.
+ */
 export async function readHomeBadge(): Promise<{
   count: number;
   tooltip?: string;
 }> {
   const active = readActiveNote();
   const folder = active.folder ?? vscode.workspace.workspaceFolders?.[0];
-  let decision = false;
-  let offline = false;
-  if (folder) {
-    try {
-      const share = await readGitShareInfo(folder.uri.fsPath);
-      decision = share.state === "ok" && share.conflict;
-      offline = share.state === "ok" && share.offline;
-    } catch {
-      // No share info: no share interrupt.
-    }
-  }
-  return computeHomeBadgeFlags({
-    decision,
-    offline,
-    indexError: getFlowStatus().graph.phase === "error",
-  });
+  if (!folder) return { count: 0 };
+  const workspacePath = folder.uri.fsPath;
+  const db = getScopedProjectionContexts().find(
+    (c) => c.workspacePath === workspacePath,
+  )?.db;
+  const comments = db ? readInboxComments(workspacePath, db).length : 0;
+  const store = getLinkHealthRegistration()?.store;
+  const broken = brokenLinkFiles(workspacePath, store?.visibleIssues ?? []);
+  return computeHomeBadge(comments + broken);
 }
 
 /** Template notes: Markdown files inside a `templates` (or `_templates`) folder, max two. */
@@ -427,9 +552,16 @@ export async function readHomeSources(
   const checker = status.updates.checker;
   const started = state.getStarted();
 
+  const docs = workspacePath && db ? readPipelineDocs(workspacePath, db) : [];
+  const comments =
+    workspacePath && db ? readInboxComments(workspacePath, db) : [];
+
   return {
     hasFolder: folders.length > 0,
     restricted: vscode.workspace.isTrusted === false,
+    workspacePath: workspacePath ?? "",
+    docs,
+    comments,
     note,
     workspace: workspacePath ? await readWorkspace(workspacePath, state) : null,
     share: workspacePath

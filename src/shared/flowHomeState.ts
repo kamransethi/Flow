@@ -7,6 +7,7 @@
 import {
   isHomeSectionId,
   LEGACY_HOME_TABS,
+  migrateLegacySection,
   type HomeSectionId,
   type LegacyHomeTab,
 } from "./payloads/homePayloads";
@@ -50,8 +51,8 @@ export const LEGACY_TAB_SECTIONS: Readonly<
 > = {
   note: "note",
   workspace: "share",
-  skills: "create",
-  setup: "health",
+  skills: "docs",
+  setup: "inbox",
 };
 
 /** Maps a remembered pre-one-panel tab to its new section, or undefined. */
@@ -63,7 +64,8 @@ export function migrateLegacyTab(raw: unknown): HomeSectionId | undefined {
 }
 
 export function sanitizeHomeSection(raw: unknown): HomeSectionId {
-  return isHomeSectionId(raw) ? raw : "share";
+  if (isHomeSectionId(raw)) return raw;
+  return migrateLegacySection(raw) ?? "share";
 }
 
 /**

@@ -74,7 +74,11 @@ describe("touchRecent", () => {
 
 describe("one-column section state and legacy tab migration", () => {
   it("keeps known sections and defaults to share", () => {
-    expect(sanitizeHomeSection("attention")).toBe("attention");
+    expect(sanitizeHomeSection("inbox")).toBe("inbox");
+    expect(sanitizeHomeSection("attention")).toBe("inbox");
+    expect(sanitizeHomeSection("get-started")).toBe("inbox");
+    expect(sanitizeHomeSection("create")).toBe("docs");
+    expect(sanitizeHomeSection("health")).toBe("inbox");
     expect(sanitizeHomeSection("note")).toBe("note");
     expect(sanitizeHomeSection("nope")).toBe("share");
     expect(sanitizeHomeSection(undefined)).toBe("share");
@@ -82,8 +86,8 @@ describe("one-column section state and legacy tab migration", () => {
   it("maps remembered tabs to sections and ignores junk", () => {
     expect(migrateLegacyTab("note")).toBe("note");
     expect(migrateLegacyTab("workspace")).toBe("share");
-    expect(migrateLegacyTab("skills")).toBe("create");
-    expect(migrateLegacyTab("setup")).toBe("health");
+    expect(migrateLegacyTab("skills")).toBe("docs");
+    expect(migrateLegacyTab("setup")).toBe("inbox");
     expect(migrateLegacyTab("nope")).toBeUndefined();
     expect(migrateLegacyTab(undefined)).toBeUndefined();
   });
