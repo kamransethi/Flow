@@ -10,6 +10,7 @@ Flow releases, downloadable `.vsix` files and release notes are on [GitHub Relea
 - [Download the latest `.vsix`](/downloads/latest.vsix)
 - [Installation guide](/docs/start/get-started#install)
 - [Feature tour](/docs/start/feature-tour)
+- [Roadmap](https://github.com/kamransethi/Flow/blob/develop/ROADMAP.md)
 
 ## Update
 
