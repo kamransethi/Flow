@@ -68,7 +68,7 @@ FlowIntel answers only as well as the repository explains itself. Owner-call que
 
 - Layer: documentation tier from `harness/config/validation.json`.
 - Proof: `npm run gate` runs the documentation tier (doc lints + harness Jest).
-- Pre-write re-verification: FlowIntel MCP at indexed `develop` SHA `b6f209e76ecdd199ef3a74ce4ffde552b7f8a880` — fonts query surfaced only ADR 0004/DESIGN § 3 and no user-facing list (the enum is only in `package.json`); themes query surfaced the partial theme docs page plus specs 001/208 and ADR 0036; DOCX query surfaced export docs and ADR 0014 but capability search had no DOCX export entry; owner-call golden category has 11 questions at 10/11 top-3.
+- Pre-write re-verification: FlowIntel MCP at indexed `develop` SHA `b6f209e76ecdd199ef3a74ce4ffde552b7f8a880` — fonts query surfaced only ADR 0004/DESIGN § 3 and no user-facing list (the enum is in `package.json` and source settings; code search finds `settingsRegistry.ts`/`fontStacks.ts`); themes query surfaced the partial theme docs page plus specs 001/208 and ADR 0036; DOCX query surfaced export docs and ADR 0014 but capability search had no DOCX export entry; owner-call golden category has 11 questions at 10/11 top-3.
 - Post-landing: refresh the FlowIntel index, run a roadmap/documentation query and the golden gate, and record the numbers.
 
 ## Files
