@@ -1,0 +1,3 @@
+# Roadmap semantic search not-found verdict
+
+Added one Later item to `ROADMAP.md` for built-in semantic search's missing not-found verdict (spec 165): `topK` sorts dot products and vector-plus-FTS fusion returns an RRF rank score, discarding absolute cosine similarity, so an absent-topic query still gets nearest neighbours. Item asks for best cosine plus calibrated `found`/`weak`/`not_found`, mirroring FlowIntel's verdict design once proven, linking `src/core/graph/queries/semantic.ts`. Owner chose to note it only, no fix queued; documentation-tier gate green; no product, release or publish changes. Post-landing: refresh index, prove roadmap query returns the item at indexed SHA == `origin/develop`.
