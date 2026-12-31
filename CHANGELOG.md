@@ -2,7 +2,13 @@
 
 ---
 
-## [Unreleased](https://github.com/kamransethi/Flow/compare/v2026.12.2701...HEAD)
+## [Unreleased](https://github.com/kamransethi/Flow/compare/v2026.12.3101...HEAD)
+
+_Nothing yet._
+
+---
+
+## [2026.12.3101](https://github.com/kamransethi/Flow/compare/v2026.12.2701...v2026.12.3101) — 2026-12-31
 
 ### Added
 
