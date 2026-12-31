@@ -114,6 +114,14 @@ test.describe("Flow Home (spec 160)", () => {
       );
       await expect(badge).toBeVisible();
       await expect(badge).toHaveText(/^[1-9]\d*$/);
+      if (process.env.FLOW_CAPTURE_ACCEPTANCE) {
+        const evidence = path.resolve(
+          __dirname,
+          "../../../specs/266-home-share-flag/evidence/share-disabled.png",
+        );
+        fs.mkdirSync(path.dirname(evidence), { recursive: true });
+        await home.locator(".home-app").screenshot({ path: evidence });
+      }
 
       // Open note opens the note (no direct Fix in the panel).
       await inbox

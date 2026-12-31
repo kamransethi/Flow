@@ -72,7 +72,7 @@ describe("FlowHomeViewProvider hidden refresh", () => {
   it("updates only the interrupt badge from readHomeBadge without a snapshot", async () => {
     readHomeBadge.mockResolvedValue({
       count: 1,
-      tooltip: "Sharing needs your decision",
+      tooltip: "1 Inbox item needs attention",
     });
     const { provider, view } = setup();
     provider.scheduleRefresh();
@@ -81,7 +81,7 @@ describe("FlowHomeViewProvider hidden refresh", () => {
     expect(readHomeSources).not.toHaveBeenCalled();
     expect(view.badge).toEqual({
       value: 1,
-      tooltip: "Sharing needs your decision",
+      tooltip: "1 Inbox item needs attention",
     });
   });
 
