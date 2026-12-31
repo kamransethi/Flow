@@ -1,24 +1,30 @@
 /**
- * homeLeftPanelModel.ts: the one-column Flow Home left panel (Spec 246).
- * Composes the existing note, workspace, share and setup models into fixed
- * sections: header, share, attention, get started, continue, this note,
- * create, health. Pure; every click is an action id.
+ * homeLeftPanelModel.ts: the Flow Home stewardship cockpit left panel
+ * (spec 246 one column, spec 267 slice 1). Fixed order: header, share, Inbox
+ * (tier 1 only), Pipeline, Docs mini sheet, Continue, This note. Pure; every
+ * click is an action id.
  */
 
 import type { GraphStatus } from "../../services/flowStatusState";
+import { pathStyleFor } from "../../core/graph/pathStyle";
 import {
   HOME_COMPACT_LIMIT,
-  type HomeAttentionItem,
+  type HomeInboxItem,
   type HomeLeftPanel,
   type HomeNoteModel,
   type HomePanelState,
-  type HomeRow,
-  type HomeSetupModel,
+  type HomePipelineModel,
   type HomeShareModel,
   type HomeWorkspaceModel,
 } from "../../shared/payloads/homePayloads";
 import { OPEN_SKILLS_LIBRARY_COMMAND } from "../../shared/skillCommands";
+import { buildPipelineModel, type HomeDocInput } from "./homePipelineModel";
 import { registerCommand, type ActionRegistry } from "./homeRows";
+
+export interface HomeCommentInput {
+  file: string;
+  count: number;
+}
 
 export interface LeftPanelInput {
   hasFolder: boolean;
@@ -27,9 +33,11 @@ export interface LeftPanelInput {
   note: HomeNoteModel;
   workspace: HomeWorkspaceModel | null;
   share: HomeShareModel | null;
-  setup: HomeSetupModel;
   settingsActionId: string;
   showLogActionId: string;
+  workspacePath?: string;
+  docs?: readonly HomeDocInput[];
+  comments?: readonly HomeCommentInput[];
 }
 
 type LinkProblem = {
@@ -39,12 +47,12 @@ type LinkProblem = {
   impact: number;
 };
 
-function linkAttention(
+function brokenLinkInbox(
   workspace: HomeWorkspaceModel | null,
-): HomeAttentionItem[] {
+): HomeInboxItem[] {
   if (!workspace) return [];
-  const out: HomeAttentionItem[] = [];
-  for (const kind of ["broken", "ambiguous"] as const) {
+  const out: HomeInboxItem[] = [];
+  for (const kind of ["broken"] as const) {
     const group = workspace.groups.find((g) => g.kind === kind);
     if (!group) continue;
     const byFile = new Map<
@@ -68,10 +76,10 @@ function linkAttention(
       (a, b) => b[1].impact - a[1].impact || a[0].localeCompare(b[0]),
     );
     for (const [file, row] of rows) {
-      const word = kind === "broken" ? "broken link" : "ambiguous link";
       out.push({
-        id: `link:${kind}:${file}`,
-        problem: `${row.count} ${word}${row.count === 1 ? "" : "s"} in ${file}`,
+        id: `link:broken:${file}`,
+        kind: "broken-link",
+        problem: `${row.count} broken link${row.count === 1 ? "" : "s"} in ${file}`,
         actionLabel: "Open note",
         actionId: row.first.openActionId,
       });
@@ -80,20 +88,29 @@ function linkAttention(
   return out;
 }
 
-function setupBlocker(
-  setup: HomeSetupModel,
-  settingsActionId: string,
-): HomeAttentionItem | null {
-  const row = setup.connections.find(
-    (r: HomeRow) => r.tone === "danger" || r.tone === "warn",
-  );
-  if (!row) return null;
-  return {
-    id: `setup:${row.id}`,
-    problem: `${row.label}: ${row.description ?? "needs attention"}`,
-    actionLabel: "Open",
-    actionId: row.actionId ?? settingsActionId,
-  };
+function commentInbox(
+  input: LeftPanelInput,
+  registry: ActionRegistry,
+): HomeInboxItem[] {
+  if (!input.comments?.length) return [];
+  const workspacePath = input.workspacePath ?? "";
+  return [...input.comments]
+    .sort((a, b) => a.file.localeCompare(b.file))
+    .map((comment) => ({
+      id: `comment:${comment.file}`,
+      kind: "comment" as const,
+      problem: `${comment.count} unresolved comment${comment.count === 1 ? "" : "s"} in ${comment.file}`,
+      actionLabel: "Open note",
+      actionId: registerCommand(
+        registry,
+        `openComment:${comment.file}`,
+        "vscode.open",
+        pathStyleFor(workspacePath, comment.file).join(
+          workspacePath,
+          comment.file,
+        ),
+      ),
+    }));
 }
 
 function panelState(
@@ -147,35 +164,16 @@ function panelState(
   return undefined;
 }
 
-export interface HomeBadgeFlags {
-  decision: boolean;
-  offline: boolean;
-  indexError: boolean;
-}
-
-/** Interrupt-worthy badge: decision/conflict, failed share, index error only. */
-export function computeHomeBadgeFlags(flags: HomeBadgeFlags): {
+/** Tier-1 badge only: unresolved comment files + broken-link files. */
+export function computeHomeBadge(inboxTotal: number): {
   count: number;
   tooltip?: string;
 } {
-  const reasons: string[] = [];
-  if (flags.decision) reasons.push("Sharing needs your decision");
-  if (flags.offline) reasons.push("Couldn't reach your team");
-  if (flags.indexError) reasons.push("Link index error");
-  return reasons.length
-    ? { count: reasons.length, tooltip: reasons.join(" · ") }
-    : { count: 0 };
-}
-
-export function computeHomeBadge(
-  share: HomeShareModel | null,
-  graphStatus: Pick<GraphStatus, "phase">,
-): { count: number; tooltip?: string } {
-  return computeHomeBadgeFlags({
-    decision: share?.kind === "decision",
-    offline: share?.offline === true,
-    indexError: graphStatus.phase === "error",
-  });
+  if (!Number.isFinite(inboxTotal) || inboxTotal <= 0) return { count: 0 };
+  return {
+    count: inboxTotal,
+    tooltip: `${inboxTotal} Inbox item${inboxTotal === 1 ? "" : "s"} ${inboxTotal === 1 ? "needs" : "need"} attention`,
+  };
 }
 
 export function buildLeftPanelModel(
@@ -187,11 +185,6 @@ export function buildLeftPanelModel(
     "newNote",
     "flow.home.newNote",
   );
-  const fromTemplateActionId = registerCommand(
-    registry,
-    "fromTemplate",
-    "flow.home.newFromTemplate",
-  );
   const openFolderActionId = registerCommand(
     registry,
     "openFolder",
@@ -202,10 +195,10 @@ export function buildLeftPanelModel(
     "manageTrust",
     "workbench.trust.manage",
   );
-  const retryShareActionId = registerCommand(
+  const openSheetActionId = registerCommand(
     registry,
-    "retryShare",
-    "flow.home.retryShare",
+    "openSheets",
+    "flow.openSheets",
   );
 
   const overflow: HomeLeftPanel["header"]["overflow"] = [
@@ -217,48 +210,24 @@ export function buildLeftPanelModel(
       ),
       label: "Skills library",
     },
-    {
-      actionId: registerCommand(
-        registry,
-        "showGetStarted",
-        "flow.home.showGetStarted",
-      ),
-      label: "Get started",
-    },
     { actionId: input.settingsActionId, label: "Settings" },
     { actionId: input.showLogActionId, label: "Show log" },
   ];
 
-  const attention: HomeAttentionItem[] = [];
-  if (input.share?.kind === "decision" && input.share.resolveActionId) {
-    attention.push({
-      id: "share:decision",
-      problem: "Some changes need your choice before they can be shared.",
-      actionLabel: "Resolve",
-      actionId: input.share.resolveActionId,
-    });
-  }
-  if (input.share?.offline) {
-    attention.push({
-      id: "share:offline",
-      problem: "Couldn't reach your team right now.",
-      actionLabel: "Try again",
-      actionId: retryShareActionId,
-    });
-  }
-  if (input.graphStatus.phase === "error") {
-    attention.push({
-      id: "index:error",
-      problem: "The link index couldn't finish.",
-      actionLabel: "Show log",
-      actionId: input.showLogActionId,
-    });
-  }
-  const blocker = setupBlocker(input.setup, input.settingsActionId);
-  if (blocker) attention.push(blocker);
-  attention.push(...linkAttention(input.workspace));
+  const inbox: HomeInboxItem[] = [
+    ...commentInbox(input, registry),
+    ...brokenLinkInbox(input.workspace),
+  ];
+  const pipeline: HomePipelineModel = buildPipelineModel(
+    {
+      workspacePath: input.workspacePath ?? "",
+      docs: input.docs ?? [],
+      openSheetActionId,
+    },
+    registry,
+  );
 
-  const badge = computeHomeBadge(input.share, input.graphStatus);
+  const badge = computeHomeBadge(inbox.length);
   const state = panelState(
     input,
     newNoteActionId,
@@ -267,22 +236,13 @@ export function buildLeftPanelModel(
   );
   const left: HomeLeftPanel = {
     header: { newNoteActionId, overflow },
-    attention,
-    attentionTotal: attention.length,
+    inbox,
+    inboxTotal: inbox.length,
+    pipeline,
     recent: (input.workspace?.recent ?? []).slice(0, HOME_COMPACT_LIMIT),
-    create: { newNoteActionId, fromTemplateActionId },
-    health: input.workspace
-      ? {
-          totals: input.workspace.totals,
-          rows: input.workspace.index.rows,
-          quickScanActionId: input.workspace.index.quickScanActionId,
-          rebuildActionId: input.workspace.index.rebuildActionId,
-        }
-      : null,
     badge: badge.count,
   };
   if (state) left.state = state;
-  if (input.setup.getStarted) left.getStarted = input.setup.getStarted;
   if (input.note.kind === "note") {
     left.thisNote = {
       title: input.note.title ?? "Note",

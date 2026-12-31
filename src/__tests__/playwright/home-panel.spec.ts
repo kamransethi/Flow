@@ -1,8 +1,8 @@
 /**
- * Flow Home sidebar (spec 160, one-column left panel Spec 246) — Playwright
- * tests. Drives the real `src/webview/home-panel/index.tsx` bundle the way
- * the extension host does: a flattened `{ type: "homeSnapshot", snapshot }`
- * message.
+ * Flow Home stewardship cockpit (spec 246 one column, spec 267 slice 1) —
+ * Playwright tests. Drives the real `src/webview/home-panel/index.tsx` bundle
+ * the way the extension host does: a flattened `{ type: "homeSnapshot",
+ * snapshot }` message.
  */
 
 import { test, expect, type Page } from "@playwright/test";
@@ -11,6 +11,7 @@ import {
   makeSetup,
   makeSnapshot,
   makeWorkspace,
+  makeZeroFrontmatterPipeline,
 } from "../webview/home-panel/homeFixtures";
 
 const PAGE_URL = "/home-panel.html";
@@ -45,11 +46,11 @@ const posted = (page: Page) =>
         .__posted,
   );
 
-test.describe("Flow Home panel", () => {
-  test("@smoke renders one column with no tabs, header actions and section order", async ({
+test.describe("Flow Home cockpit", () => {
+  test("@smoke renders one column without leftovers and with tier-1 Inbox above Pipeline", async ({
     page,
   }) => {
-    await page.setViewportSize({ width: 320, height: 720 });
+    await page.setViewportSize({ width: 320, height: 900 });
     await load(page);
     await expect(page.getByRole("tab")).toHaveCount(0);
     await expect(page.locator(".home-brand")).toHaveText("Flow");
@@ -63,30 +64,31 @@ test.describe("Flow Home panel", () => {
     const text = (await page.locator(".home-app").innerText()).toLowerCase();
     const at = (s: string) => text.indexOf(s.toLowerCase());
     expect(at("Main workspace")).toBeGreaterThanOrEqual(0);
-    expect(at("Main workspace")).toBeLessThan(at("Needs attention"));
-    expect(at("Needs attention")).toBeLessThan(at("Continue"));
+    expect(at("Main workspace")).toBeLessThan(at("Inbox"));
+    expect(at("Inbox")).toBeLessThan(at("Pipeline"));
+    expect(at("Pipeline")).toBeLessThan(at("Docs"));
+    expect(at("Docs")).toBeLessThan(at("Continue"));
     expect(at("Continue")).toBeLessThan(at("This note"));
-    expect(at("This note")).toBeLessThan(at("Create"));
-    expect(at("Create")).toBeLessThan(at("Workspace health"));
-    await expect(page.locator("details.home-health")).not.toHaveAttribute(
-      "open",
-      "",
-    );
+    for (const gone of ["get started", "create", "workspace health"]) {
+      expect(text).not.toContain(gone);
+    }
+    await expect(page.locator("#section-attention")).toHaveCount(0);
+    await expect(page.locator("#section-health")).toHaveCount(0);
+    await expect(page.locator("#section-create")).toHaveCount(0);
   });
 
-  test("overflow menu lists Skills library, Get started, Settings and Show log", async ({
+  test("overflow menu lists Skills library, Settings and Show log", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 320, height: 720 });
     await load(page);
     await page.getByRole("button", { name: "More actions" }).click();
     const items = page.getByRole("menuitem");
-    await expect(items).toHaveCount(4);
+    await expect(items).toHaveCount(3);
     await expect(items.nth(0)).toContainText("Skills library");
-    await expect(items.nth(1)).toContainText("Get started");
-    await expect(items.nth(2)).toContainText("Settings");
-    await expect(items.nth(3)).toContainText("Show log");
-    await items.nth(2).click();
+    await expect(items.nth(1)).toContainText("Settings");
+    await expect(items.nth(2)).toContainText("Show log");
+    await items.nth(1).click();
     expect(await posted(page)).toContainEqual({
       type: "homeRunAction",
       actionId: "settings",
@@ -98,8 +100,7 @@ test.describe("Flow Home panel", () => {
   }) => {
     await page.setViewportSize({ width: 320, height: 720 });
     await load(page);
-    const brand = page.locator(".home-brand");
-    await brand.click();
+    await page.locator(".home-brand").click();
     const header = page.locator(".home-header");
     await header.getByRole("button", { name: "New note" }).focus();
     await page.keyboard.press("Tab");
@@ -134,29 +135,21 @@ test.describe("Flow Home panel", () => {
     await expect(page.locator("body")).not.toContainText(/\bgit\b/i);
   });
 
-  test("focus message opens Workspace health and scrolls to a section", async ({
+  test("focus message scrolls to a named section", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 720 });
+    await load(page);
+    await post(page, { type: "homeFocusSection", section: "docs" });
+    await expect(page.locator("#section-docs")).toBeVisible();
+  });
+
+  test("shows at most 3 Inbox items with View all and hides at 0", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 320, height: 720 });
     await load(page);
-    await expect(page.locator(".home-brand")).toBeVisible();
-    await post(page, { type: "homeFocusSection", section: "health" });
-    await expect(page.locator("details.home-health")).toHaveAttribute(
-      "open",
-      "",
-    );
-  });
-
-  test("shows at most 3 attention items with View all", async ({ page }) => {
-    await page.setViewportSize({ width: 320, height: 720 });
-    await page.goto(PAGE_URL);
-    await page.waitForFunction(() =>
-      (
-        window as unknown as { __posted: Array<{ type: string }> }
-      ).__posted.some((m) => m.type === "homeReady"),
-    );
     const items = Array.from({ length: 4 }, (_, i) => ({
       id: `p${i}`,
+      kind: "comment" as const,
       problem: `Problem ${i}`,
       actionLabel: "Open note",
       actionId: `open:${i}`,
@@ -164,25 +157,27 @@ test.describe("Flow Home panel", () => {
     await post(page, {
       type: "homeSnapshot",
       snapshot: makeSnapshot({
-        left: makeLeft({ attention: items, attentionTotal: items.length }),
+        left: makeLeft({ inbox: items, inboxTotal: items.length }),
       }),
     });
     await expect(page.getByText("Problem 0")).toBeVisible();
     await expect(page.getByText("Problem 3")).toHaveCount(0);
     await page.getByRole("button", { name: "View all 4" }).click();
     await expect(page.getByText("Problem 3")).toBeVisible();
+    await post(page, {
+      type: "homeSnapshot",
+      snapshot: makeSnapshot({
+        left: makeLeft({ inbox: [], inboxTotal: 0 }),
+      }),
+    });
+    await expect(page.locator("#section-inbox")).toHaveCount(0);
   });
 
   test("shows one designed state line with at most one action", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 320, height: 720 });
-    await page.goto(PAGE_URL);
-    await page.waitForFunction(() =>
-      (
-        window as unknown as { __posted: Array<{ type: string }> }
-      ).__posted.some((m) => m.type === "homeReady"),
-    );
+    await load(page);
     await post(page, {
       type: "homeSnapshot",
       snapshot: makeSnapshot({
@@ -199,5 +194,147 @@ test.describe("Flow Home panel", () => {
     const state = page.locator(".home-state");
     await expect(state).toContainText("Open a folder to see your notes.");
     await expect(state.getByRole("button")).toHaveCount(1);
+  });
+
+  test("@smoke filters the Docs mini sheet from Pipeline chips", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 900 });
+    await load(page);
+    const docs = page.locator("#section-docs");
+    await expect(docs.locator("tbody tr")).toHaveCount(8);
+    const headers = await docs.locator("thead th").allInnerTexts();
+    expect(headers.map((h) => h.trim())).toEqual(["Title", "Status", "Owner"]);
+    const group = page.getByRole("group", { name: "Filter docs by status" });
+    await expect(group).toBeVisible();
+    const inProgress = group.getByRole("button", { name: /In progress/ });
+    await expect(inProgress).toHaveAttribute("aria-pressed", "false");
+    await inProgress.click();
+    await expect(inProgress).toHaveAttribute("aria-pressed", "true");
+    await expect(docs.locator("tbody tr")).toHaveCount(2);
+    await expect(docs.locator("tbody tr").first()).toContainText("In progress");
+    await group.getByRole("button", { name: /No status/ }).click();
+    await expect(docs.locator("tbody tr")).toHaveCount(2);
+    const missingLabels = await docs
+      .locator(".home-status-pill")
+      .allInnerTexts();
+    expect(missingLabels.sort()).toEqual(["No frontmatter", "No status"]);
+    await group.getByRole("button", { name: /^All/ }).click();
+    await expect(docs.locator("tbody tr")).toHaveCount(8);
+  });
+
+  test("Owner column is hidden at 240px and shown at 320px and 480px", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 240, height: 900 });
+    await load(page);
+    const ownerHeader = page.locator("#section-docs thead .home-docs-owner");
+    await expect(ownerHeader).toBeHidden();
+    await page.setViewportSize({ width: 320, height: 900 });
+    await expect(ownerHeader).toBeVisible();
+    await expect(
+      page.locator("#section-docs tbody .home-docs-owner").first(),
+    ).toBeVisible();
+    await page.setViewportSize({ width: 480, height: 900 });
+    await expect(ownerHeader).toBeVisible();
+    await expect(page.locator("#section-docs tbody tr")).toHaveCount(8);
+  });
+
+  test("zero-frontmatter fixture shows guidance and No frontmatter pills", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 900 });
+    await load(page);
+    await post(page, {
+      type: "homeSnapshot",
+      snapshot: makeSnapshot({
+        left: makeLeft({ pipeline: makeZeroFrontmatterPipeline() }),
+      }),
+    });
+    await expect(page.locator("#section-pipeline")).toContainText(
+      "No frontmatter yet",
+    );
+    await expect(page.getByRole("group")).toHaveCount(0);
+    const pills = page.locator("#section-docs .home-status-pill");
+    await expect(pills).toHaveCount(3);
+    for (const pill of await pills.all()) {
+      await expect(pill).toHaveText("No frontmatter");
+    }
+  });
+
+  test("status pill menu writes via HOME_SET_STATUS, shows conflict and undo", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 480, height: 900 });
+    await load(page);
+    const pill = page.getByRole("button", {
+      name: "Status for Alpha Plan: In progress",
+    });
+    await expect(pill).toHaveAttribute("aria-haspopup", "menu");
+    await pill.click();
+    const menu = page.getByRole("menu", {
+      name: "Change status for Alpha Plan",
+    });
+    await expect(menu).toBeVisible();
+    await menu.getByRole("menuitem", { name: "Done", exact: true }).click();
+    expect(await posted(page)).toContainEqual({
+      type: "homeSetStatus",
+      workspacePath: "/ws",
+      notePath: "Alpha Plan.md",
+      value: "Done",
+      expectedMtime: 1_700_000_000_000,
+    });
+    await post(page, {
+      type: "homeStatusResult",
+      ok: false,
+      kind: "conflict",
+      message:
+        "This note changed on disk after the sheet loaded. Nothing was written; reload the sheet and try again.",
+      canUndo: true,
+      notePath: "Alpha Plan.md",
+    });
+    const notice = page.locator(".home-status-notice");
+    await expect(notice).toBeVisible();
+    await expect(notice).toContainText("This note changed on disk");
+    await notice.getByRole("button", { name: "Undo" }).click();
+    expect(await posted(page)).toContainEqual({
+      type: "homeUndoStatus",
+      workspacePath: "/ws",
+    });
+  });
+
+  test("keyboard and ARIA: pill menu opens with Enter, closes with Escape and restores focus", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 480, height: 900 });
+    await load(page);
+    const pill = page.getByRole("button", {
+      name: "Status for Alpha Plan: In progress",
+    });
+    await pill.focus();
+    await page.keyboard.press("Enter");
+    const menu = page.getByRole("menu", {
+      name: "Change status for Alpha Plan",
+    });
+    await expect(menu).toBeVisible();
+    await expect(menu.getByRole("menuitem").first()).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(menu).toHaveCount(0);
+    await expect(pill).toBeFocused();
+    const chips = page.getByRole("group", { name: "Filter docs by status" });
+    await expect(chips.getByRole("button").first()).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+  });
+
+  test("Open full sheet posts the sheet action id", async ({ page }) => {
+    await page.setViewportSize({ width: 480, height: 900 });
+    await load(page);
+    await page.getByRole("button", { name: "Open full sheet" }).click();
+    expect(await posted(page)).toContainEqual({
+      type: "homeRunAction",
+      actionId: "openSheets",
+    });
   });
 });

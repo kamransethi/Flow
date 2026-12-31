@@ -9,21 +9,40 @@ export const HOME_MESSAGE_TYPES = {
   HOME_READY: "homeReady",
   HOME_RUN_ACTION: "homeRunAction",
   HOME_DISMISS_GET_STARTED: "homeDismissGetStarted",
+  HOME_SET_STATUS: "homeSetStatus",
+  HOME_UNDO_STATUS: "homeUndoStatus",
+  HOME_STATUS_RESULT: "homeStatusResult",
   HOME_SNAPSHOT: "homeSnapshot",
   HOME_FOCUS_SECTION: "homeFocusSection",
 } as const;
 
-/** Sections of the one-column left panel, in fixed order. */
+/** Sections of the stewardship cockpit (spec 267), in fixed order. */
 export const HOME_SECTIONS = [
   "share",
-  "attention",
-  "get-started",
+  "inbox",
+  "pipeline",
+  "docs",
   "continue",
   "note",
-  "create",
-  "health",
 ] as const;
 export type HomeSectionId = (typeof HOME_SECTIONS)[number];
+
+/** Removed section ids still found in remembered state, mapped to a home. */
+export const LEGACY_HOME_SECTIONS: Readonly<Record<string, HomeSectionId>> = {
+  attention: "inbox",
+  "get-started": "inbox",
+  create: "docs",
+  health: "inbox",
+};
+
+export function migrateLegacySection(
+  value: unknown,
+): HomeSectionId | undefined {
+  return typeof value === "string" &&
+    Object.prototype.hasOwnProperty.call(LEGACY_HOME_SECTIONS, value)
+    ? LEGACY_HOME_SECTIONS[value]
+    : undefined;
+}
 
 export function isHomeSectionId(value: unknown): value is HomeSectionId {
   return (
@@ -43,6 +62,11 @@ export type LegacyHomeTab = (typeof LEGACY_HOME_TABS)[number];
 
 export const HOME_ATTENTION_LIMIT = 3;
 export const HOME_COMPACT_LIMIT = 5;
+export const HOME_STATUS_PROPERTY = "status";
+export const HOME_DOCS_LIMIT = 8;
+
+export type HomeStatusTone =
+  "neutral" | "info" | "accent" | "success" | "warning" | "danger";
 
 export type HomeTone = "ok" | "info" | "warn" | "danger" | "muted";
 
@@ -263,28 +287,63 @@ export interface HomePanelState {
   actionId?: string;
 }
 
+export interface HomeInboxItem {
+  id: string;
+  kind: "comment" | "broken-link";
+  problem: string;
+  actionLabel: string;
+  actionId: string;
+}
+
+export interface HomePipelineStatus {
+  value: string;
+  count: number;
+  tone: HomeStatusTone;
+}
+
+export interface HomeDocRow {
+  path: string;
+  title: string;
+  status: string | null;
+  owner: string | null;
+  mtimeMs: number;
+  hasFrontmatter: boolean;
+  openActionId: string;
+}
+
+export interface HomePipelineModel {
+  workspacePath: string;
+  property: typeof HOME_STATUS_PROPERTY;
+  statuses: HomePipelineStatus[];
+  missingCount: number;
+  totalDocs: number;
+  docs: HomeDocRow[];
+  statusOptions: string[];
+  emptyKind?: "noDocs" | "noFrontmatter" | "noStatus";
+  openSheetActionId: string;
+}
+
+export interface HomeStatusResult {
+  ok: boolean;
+  kind: "written" | "conflict" | "error" | "unchanged" | "undone";
+  message: string;
+  canUndo: boolean;
+  notePath?: string;
+  workspacePath?: string;
+}
+
 export interface HomeLeftPanel {
   header: {
     newNoteActionId: string;
     overflow: HomeAction[];
   };
   state?: HomePanelState;
-  getStarted?: HomeSetupModel["getStarted"];
-  attention: HomeAttentionItem[];
-  attentionTotal: number;
+  inbox: HomeInboxItem[];
+  inboxTotal: number;
+  pipeline: HomePipelineModel;
   recent: HomeNoteRef[];
   thisNote?: HomeThisNote;
-  create: {
-    newNoteActionId: string;
-    fromTemplateActionId: string;
-  };
-  health: {
-    totals: { notes: number; links: number; orphans: number } | null;
-    rows: HomeRow[];
-    quickScanActionId: string;
-    rebuildActionId: string;
-  } | null;
-  /** Interrupt-worthy count for the sidebar badge. */
+  /** Tier-1 Inbox count for the sidebar badge; 0 clears it. */
   badge: number;
   badgeTooltip?: string;
 }
@@ -307,9 +366,19 @@ export type HomeWebviewToHostPayloads = {
     commitMessage?: string;
   };
   [HOME_MESSAGE_TYPES.HOME_DISMISS_GET_STARTED]: Record<string, never>;
+  [HOME_MESSAGE_TYPES.HOME_SET_STATUS]: {
+    workspacePath: string;
+    notePath: string;
+    value: string;
+    expectedMtime: number;
+  };
+  [HOME_MESSAGE_TYPES.HOME_UNDO_STATUS]: {
+    workspacePath: string;
+  };
 };
 
 export type HomeHostToWebviewPayloads = {
   [HOME_MESSAGE_TYPES.HOME_SNAPSHOT]: { snapshot: HomeSnapshot };
   [HOME_MESSAGE_TYPES.HOME_FOCUS_SECTION]: { section: HomeSectionId };
+  [HOME_MESSAGE_TYPES.HOME_STATUS_RESULT]: HomeStatusResult;
 };

@@ -5,12 +5,12 @@ Mockup: (manual)
 Manifest: specs/238-walkthrough-rewrite/acceptance/walkthrough-rewrite.frames.json
 Created: 2026-12-29
 
-| Frame / menu | Owning production surface | Concrete change | Test / check | Fresh screenshot | Status |
-| --- | --- | --- | --- | --- | --- |
-| Open a note in Flow | `src/features/home/flowHome.ts` `media/walkthrough/openFile.md` `package.nls.json` | Rewritten open-a-note step: plain Markdown, Flow → Open in text editor, Word/PowerPoint/Excel/PDF viewers | `npm run test:e2e -- 42-get-started-walkthrough` | `specs/238-walkthrough-rewrite/acceptance/walkthrough-rewrite/open-a-note-in-flow.png` | complete |
-| Write with the toolbar and slash menu | `src/features/home/flowHome.ts` `media/walkthrough/toolbar.md` `package.nls.json` | Rewritten toolbar/slash step: spreadsheets, task lists, tables of contents, diagrams, AI actions when AI is on | `npm run test:e2e -- 42-get-started-walkthrough` | `specs/238-walkthrough-rewrite/acceptance/walkthrough-rewrite/write-with-the-toolbar-and-slash-menu.png` | complete |
-| See how your notes connect | `src/features/home/flowHome.ts` `media/walkthrough/graph.md` `package.nls.json` | Rewritten graph step: Flow → Open knowledge graph, Flow Home Workspace health/Needs attention, Rebuild index | `npm run test:e2e -- 42-get-started-walkthrough` | `specs/238-walkthrough-rewrite/acceptance/walkthrough-rewrite/see-how-your-notes-connect.png` | complete |
-| Turn on AI your way | `src/features/home/flowHome.ts` `media/walkthrough/ai.md` `package.nls.json` | Rewritten AI step: Settings → AI (Beta), Local IDE agent / Ollama-compatible endpoint, off by default, Ask AI in place vs Keep/Revert review | `npm run test:e2e -- 42-get-started-walkthrough` | `specs/238-walkthrough-rewrite/acceptance/walkthrough-rewrite/turn-on-ai-your-way.png` | complete |
+| Frame / menu                          | Owning production surface                                                          | Concrete change                                                                                                                              | Test / check                                     | Fresh screenshot                                                                                         | Status   |
+| ------------------------------------- | ---------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ | -------------------------------------------------------------------------------------------------------- | -------- |
+| Open a note in Flow                   | `src/features/home/flowHome.ts` `media/walkthrough/openFile.md` `package.nls.json` | Rewritten open-a-note step: plain Markdown, Flow → Open in text editor, Word/PowerPoint/Excel/PDF viewers                                    | `npm run test:e2e -- 42-get-started-walkthrough` | `specs/238-walkthrough-rewrite/acceptance/walkthrough-rewrite/open-a-note-in-flow.png`                   | complete |
+| Write with the toolbar and slash menu | `src/features/home/flowHome.ts` `media/walkthrough/toolbar.md` `package.nls.json`  | Rewritten toolbar/slash step: spreadsheets, task lists, tables of contents, diagrams, AI actions when AI is on                               | `npm run test:e2e -- 42-get-started-walkthrough` | `specs/238-walkthrough-rewrite/acceptance/walkthrough-rewrite/write-with-the-toolbar-and-slash-menu.png` | complete |
+| See how your notes connect            | `src/features/home/flowHome.ts` `media/walkthrough/graph.md` `package.nls.json`    | Rewritten graph step: Flow → Open knowledge graph, Flow Home This note/Inbox, Rebuild index                                                  | `npm run test:e2e -- 42-get-started-walkthrough` | `specs/238-walkthrough-rewrite/acceptance/walkthrough-rewrite/see-how-your-notes-connect.png`            | complete |
+| Turn on AI your way                   | `src/features/home/flowHome.ts` `media/walkthrough/ai.md` `package.nls.json`       | Rewritten AI step: Settings → AI (Beta), Local IDE agent / Ollama-compatible endpoint, off by default, Ask AI in place vs Keep/Revert review | `npm run test:e2e -- 42-get-started-walkthrough` | `specs/238-walkthrough-rewrite/acceptance/walkthrough-rewrite/turn-on-ai-your-way.png`                   | complete |
 
 ## Required items
 
@@ -30,7 +30,7 @@ Created: 2026-12-29
 ### See how your notes connect
 
 - [x] VS Code Walkthrough shows step title "See how your notes connect".
-- [x] Body names **Flow → Open knowledge graph**, Flow Home's **This note** section (**Open full graph**) and collapsed **Workspace health** section, **Needs attention**, and **Rebuild index**/**Rebuild**.
+- [x] Body names **Flow → Open knowledge graph**, **Open full graph**, **Inbox**, **Rebuild index** and "if Flow Home is turned on".
 - [x] No old "Link health" wording remains.
 
 ### Turn on AI your way

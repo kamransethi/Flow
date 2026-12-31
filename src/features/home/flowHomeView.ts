@@ -16,6 +16,7 @@ import type { HostToWebviewPayloadMap } from "../../shared/messageTypes";
 import type {
   HomeSectionId,
   HomeSnapshot,
+  HomeStatusResult,
 } from "../../shared/payloads/homePayloads";
 import { flashSuccess, showWarningWithActions } from "../notifications";
 import { FLOW_HOME_VIEW_ID } from "./homeTree";
@@ -53,6 +54,14 @@ export interface HomeControllerDeps {
   notify(text: string): void;
   warn(text: string): void;
   log(text: string): void;
+  /** Status pill writeback (spec 267), backed by writeSheetProperty. */
+  writeStatus?: (input: {
+    workspacePath: string;
+    notePath: string;
+    value: string;
+    expectedMtime: number;
+  }) => Promise<HomeStatusResult>;
+  undoStatus?: (workspacePath: string) => Promise<HomeStatusResult>;
 }
 
 export interface FlowHomeController {
@@ -107,6 +116,67 @@ export function createFlowHomeController(
         case MessageType.HOME_DISMISS_GET_STARTED:
           await deps.state.setDismissed(true);
           return push();
+        case MessageType.HOME_SET_STATUS: {
+          const workspacePath = isStr(msg.workspacePath)
+            ? msg.workspacePath.trim()
+            : "";
+          const notePath = isStr(msg.notePath) ? msg.notePath.trim() : "";
+          const value = typeof msg.value === "string" ? msg.value : "";
+          const expectedMtime =
+            typeof msg.expectedMtime === "number" &&
+            Number.isFinite(msg.expectedMtime)
+              ? msg.expectedMtime
+              : 0;
+          const snapshotWorkspace = snapshot?.left.pipeline.workspacePath ?? "";
+          let result: HomeStatusResult;
+          if (
+            !workspacePath ||
+            workspacePath !== snapshotWorkspace ||
+            !notePath ||
+            !value.trim() ||
+            !deps.writeStatus
+          ) {
+            result = {
+              ok: false,
+              kind: "error",
+              message: "Could not write that status.",
+              canUndo: false,
+              ...(notePath ? { notePath } : {}),
+            };
+          } else {
+            result = await deps.writeStatus({
+              workspacePath,
+              notePath,
+              value,
+              expectedMtime,
+            });
+            if (result.ok) deps.notify(result.message);
+          }
+          deps.post(MessageType.HOME_STATUS_RESULT, result);
+          await push();
+          return;
+        }
+        case MessageType.HOME_UNDO_STATUS: {
+          const workspacePath = isStr(msg.workspacePath)
+            ? msg.workspacePath.trim()
+            : "";
+          const snapshotWorkspace = snapshot?.left.pipeline.workspacePath ?? "";
+          const result: HomeStatusResult =
+            deps.undoStatus &&
+            workspacePath &&
+            workspacePath === snapshotWorkspace
+              ? await deps.undoStatus(workspacePath)
+              : {
+                  ok: false,
+                  kind: "error",
+                  message: "Nothing to undo.",
+                  canUndo: false,
+                };
+          if (result.ok) deps.notify(result.message);
+          deps.post(MessageType.HOME_STATUS_RESULT, result);
+          await push();
+          return;
+        }
         default:
           return;
       }
@@ -121,6 +191,8 @@ export interface FlowHomeViewDeps {
   refreshRemote?: () => Promise<void>;
   /** First time the view resolves: start watchers and polling lazily. */
   onViewResolved?: () => void;
+  writeStatus?: HomeControllerDeps["writeStatus"];
+  undoStatus?: HomeControllerDeps["undoStatus"];
 }
 
 /** Light/dark of the active VS Code color theme, for the first paint. */
@@ -179,6 +251,8 @@ export class FlowHomeViewProvider implements vscode.WebviewViewProvider {
       notify: (text) => flashSuccess(text),
       warn: (text) => void showWarningWithActions(text),
       log: (text) => logWarn(SCOPE, text),
+      writeStatus: deps.writeStatus,
+      undoStatus: deps.undoStatus,
     });
   }
 

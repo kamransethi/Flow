@@ -97,7 +97,7 @@ function sources(over: Partial<HomeSources> = {}): HomeSources {
 }
 
 describe("buildHomeSnapshot", () => {
-  it("omits all share-derived Home signals when sharing is disabled", () => {
+  it("omits share model and share-derived signals when sharing is disabled", () => {
     const { snapshot } = buildHomeSnapshot(
       sources({
         shareEnabled: false,
@@ -111,115 +111,113 @@ describe("buildHomeSnapshot", () => {
     );
 
     expect(snapshot.share).toBeNull();
-    expect(snapshot.left.attention.map((item) => item.id)).toEqual([
-      "index:error",
-    ]);
-    expect(snapshot.left.badge).toBe(1);
+    expect(snapshot.left.inbox).toEqual([]);
+    expect(snapshot.left.badge).toBe(0);
   });
 
-  it("builds the one-column left panel with header, create and health actions", () => {
+  it("builds the cockpit column without Get started, Create or Workspace health", () => {
     const { snapshot, actions } = buildHomeSnapshot(sources());
     expect(snapshot.left.header.newNoteActionId).toBe("newNote");
     expect(snapshot.left.header.overflow.map((a) => a.label)).toEqual([
       "Skills library",
-      "Get started",
       "Settings",
       "Show log",
     ]);
-    expect(snapshot.left.create.fromTemplateActionId).toBe("fromTemplate");
-    expect(snapshot.left.health?.quickScanActionId).toBe("quickScan");
+    expect(snapshot.left.pipeline.property).toBe("status");
+    expect(snapshot.left.inbox).toEqual([]);
+    expect(snapshot.left.badge).toBe(0);
+    expect("create" in snapshot.left).toBe(false);
+    expect("health" in snapshot.left).toBe(false);
+    expect("getStarted" in snapshot.left).toBe(false);
     for (const id of [
       snapshot.settingsActionId,
       snapshot.showLogActionId,
       snapshot.left.header.newNoteActionId,
-      snapshot.left.create.fromTemplateActionId,
-      snapshot.left.health?.rebuildActionId ?? "",
+      snapshot.left.pipeline.openSheetActionId,
       ...snapshot.left.header.overflow.map((a) => a.actionId),
     ]) {
       expect(actions.has(id)).toBe(true);
     }
   });
 
-  it("maps broken/ambiguous link issues to open-note attention items and never orphans/placeholders", () => {
-    const base = sources();
+  it("maps broken links and unresolved comments to tier-1 Inbox items and never tier-2 sources", () => {
+    const base = sources({
+      comments: [{ file: "Plan.md", count: 2 }],
+    });
     base.workspace = {
       ...base.workspace!,
       issues: [issue("x"), issue("dup", "ambiguous"), issue("tbd")],
       orphans: [{ workspacePath: "/ws", path: "lonely.md", title: "Lonely" }],
     };
     const { snapshot, actions } = buildHomeSnapshot(base);
-    const attention = snapshot.left.attention;
-    expect(attention.map((a) => a.problem)).toEqual([
+    const inbox = snapshot.left.inbox;
+    expect(inbox.map((a) => a.problem)).toEqual([
+      "2 unresolved comments in Plan.md",
       "1 broken link in a.md",
-      "1 ambiguous link in a.md",
     ]);
-    expect(attention.every((a) => a.actionLabel === "Open note")).toBe(true);
-    expect(attention.some((a) => a.problem.includes("orphan"))).toBe(false);
-    expect(attention.some((a) => a.problem.includes("placeholder"))).toBe(
-      false,
-    );
-    for (const a of attention) expect(actions.has(a.actionId)).toBe(true);
+    expect(inbox.every((a) => a.actionLabel === "Open note")).toBe(true);
+    expect(inbox.some((a) => a.problem.includes("orphan"))).toBe(false);
+    expect(inbox.some((a) => a.problem.includes("placeholder"))).toBe(false);
+    expect(inbox.some((a) => a.problem.includes("ambiguous"))).toBe(false);
+    expect(snapshot.left.badge).toBe(2);
+    for (const a of inbox) expect(actions.has(a.actionId)).toBe(true);
   });
 
-  it("adds share decision, offline and index error to attention", () => {
+  it("never adds share decisions, offline, index errors or setup blockers to Inbox or badge", () => {
     const base = sources({
       share: share({
         files: [{ path: "Website Redesign.md", kind: "edited" }],
         conflict: true,
+        offline: true,
       }),
       graphStatus: { phase: "error", errorMessage: "disk full" },
     });
     const { snapshot } = buildHomeSnapshot(base);
-    expect(snapshot.left.attention.map((a) => a.id)).toEqual([
-      "share:decision",
-      "index:error",
-    ]);
-    const offline = buildHomeSnapshot(
-      sources({ share: share({ offline: true }) }),
-    ).snapshot;
-    expect(offline.left.attention[0]).toMatchObject({
-      id: "share:offline",
-      actionLabel: "Try again",
-    });
-  });
-
-  it("treats offline with pending changes as a failed share for attention and badge", () => {
-    const { snapshot } = buildHomeSnapshot(
-      sources({
-        share: share({
-          files: [{ path: "Q1 Roadmap.md", kind: "edited" }],
-          offline: true,
-        }),
-      }),
-    );
     expect(snapshot.share?.offline).toBe(true);
-    expect(snapshot.left.badge).toBe(1);
-    expect(snapshot.left.attention[0]).toMatchObject({ id: "share:offline" });
+    expect(snapshot.left.inbox).toEqual([]);
+    expect(snapshot.left.badge).toBe(0);
   });
 
-  it("keeps the badge interrupt-only (decision, failed share, index error)", () => {
+  it("keeps the badge tier-1 only (comments + broken links) and clears at zero", () => {
     expect(buildHomeSnapshot(sources()).snapshot.left.badge).toBe(0);
-    const unshared = buildHomeSnapshot(
-      sources({
-        share: share({
-          files: [{ path: "Q1 Roadmap.md", kind: "new" }],
-          behind: 2,
-        }),
-      }),
+    const broken = sources();
+    broken.workspace = {
+      ...broken.workspace!,
+      issues: [issue("x")],
+    };
+    expect(buildHomeSnapshot(broken).snapshot.left.badge).toBe(1);
+    const comments = buildHomeSnapshot(
+      sources({ comments: [{ file: "Plan.md", count: 3 }] }),
     ).snapshot;
-    expect(unshared.left.badge).toBe(0);
+    expect(comments.left.badge).toBe(1);
     expect(
       buildHomeSnapshot(sources({ share: share({ conflict: true }) })).snapshot
         .left.badge,
-    ).toBe(1);
-    expect(
-      buildHomeSnapshot(sources({ share: share({ offline: true }) })).snapshot
-        .left.badge,
-    ).toBe(1);
+    ).toBe(0);
     expect(
       buildHomeSnapshot(sources({ graphStatus: { phase: "error" } })).snapshot
         .left.badge,
-    ).toBe(1);
+    ).toBe(0);
+  });
+
+  it("wires docs into the Pipeline with zero/partial frontmatter states", () => {
+    const zero = buildHomeSnapshot(
+      sources({
+        workspacePath: "/ws",
+        docs: [
+          {
+            path: "a.md",
+            title: "A",
+            status: null,
+            owner: null,
+            mtimeMs: 1,
+            hasFrontmatter: false,
+          },
+        ],
+      }),
+    ).snapshot;
+    expect(zero.left.pipeline.emptyKind).toBe("noFrontmatter");
+    expect(zero.left.pipeline.missingCount).toBe(1);
   });
 
   it("limits Continue to 5 recent notes and copies the open note's links", () => {
@@ -262,19 +260,5 @@ describe("buildHomeSnapshot", () => {
       sources({ graphStatus: { phase: "error", errorMessage: "x" } }),
     );
     expect(err).toMatchObject({ kind: "indexError", actionLabel: "Show log" });
-  });
-
-  it("includes Get started only when the setup model has it", () => {
-    const base = sources();
-    base.setup = {
-      ...base.setup,
-      getStarted: { dismissed: false, walkthroughOpened: false },
-    };
-    expect(
-      buildHomeSnapshot(base).snapshot.left.getStarted?.steps,
-    ).toHaveLength(2);
-    expect(
-      buildHomeSnapshot(sources()).snapshot.left.getStarted,
-    ).toBeUndefined();
   });
 });

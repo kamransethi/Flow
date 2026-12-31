@@ -1,22 +1,29 @@
 /**
- * LeftPanel.tsx — the one scrolling column of Flow Home (Spec 246): fixed
- * section order, header/overflow, share, attention, get started, continue,
- * this note, create and collapsed workspace health. State comes whole from
- * the host snapshot; clicks post action ids.
+ * LeftPanel.tsx — the one scrolling column of Flow Home (Spec 246) shaped into
+ * the stewardship cockpit slice 1 (Spec 267): header, share, tier-1 Inbox,
+ * status Pipeline, filtered Docs mini sheet, Continue and This note. State
+ * comes whole from the host snapshot; clicks post action ids.
  */
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "../components/Button";
-import { Icon } from "../components/Icon";
 import { IconButton } from "../components/IconButton";
-import { MenuButton } from "../components/Menu";
+import { Menu, MenuButton } from "../components/Menu";
 import {
   HOME_ATTENTION_LIMIT,
   HOME_COMPACT_LIMIT,
+  type HomeDocRow,
   type HomeLeftPanel,
+  type HomePipelineModel,
   type HomeShareModel,
+  type HomeStatusResult,
 } from "../../shared/payloads/homePayloads";
-import { dismissGetStarted, runAction } from "./homeActions";
+import {
+  filterPipelineDocs,
+  pipelineEmptyText,
+  statusTone,
+} from "../../shared/statusPipeline";
+import { runAction, setNoteStatus, undoNoteStatus } from "./homeActions";
 import { HomeSection, ToneDot } from "./HomeSection";
 import { NoteRefList } from "./NoteLists";
 import { ShareCard } from "./ShareCard";
@@ -45,54 +52,12 @@ function StateLine({ state }: { state: NonNullable<HomeLeftPanel["state"]> }) {
   );
 }
 
-function GetStarted({
-  getStarted,
-}: {
-  getStarted: NonNullable<HomeLeftPanel["getStarted"]>;
-}) {
-  const total = getStarted.steps.length;
-  return (
-    <HomeSection
-      id="section-get-started"
-      title={`Get started · ${getStarted.done} of ${total}`}
-      trailing={
-        <Button variant="ghost" size="sm" onClick={dismissGetStarted}>
-          Dismiss
-        </Button>
-      }
-    >
-      <ul className="home-list">
-        {getStarted.steps.map((step) => (
-          <li key={step.id} className="home-step" data-done={step.done}>
-            <Icon
-              name={step.done ? "check" : "circle-large-outline"}
-              size={14}
-            />
-            <span className="home-step-label">{step.label}</span>
-            {!step.done && step.action ? (
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={() => runAction(step.action?.actionId ?? "")}
-              >
-                {step.action.label}
-              </Button>
-            ) : null}
-          </li>
-        ))}
-      </ul>
-    </HomeSection>
-  );
-}
-
-function Attention({ left }: { left: HomeLeftPanel }) {
+function Inbox({ left }: { left: HomeLeftPanel }) {
   const [all, setAll] = useState(false);
-  if (left.attention.length === 0) return null;
-  const shown = all
-    ? left.attention
-    : left.attention.slice(0, HOME_ATTENTION_LIMIT);
+  if (left.inbox.length === 0) return null;
+  const shown = all ? left.inbox : left.inbox.slice(0, HOME_ATTENTION_LIMIT);
   return (
-    <HomeSection id="section-attention" title="Needs attention">
+    <HomeSection id="section-inbox" title="Inbox">
       <ul className="home-list">
         {shown.map((item) => (
           <li key={item.id} className="home-attention-item">
@@ -107,11 +72,233 @@ function Attention({ left }: { left: HomeLeftPanel }) {
           </li>
         ))}
       </ul>
-      {left.attentionTotal > HOME_ATTENTION_LIMIT && !all ? (
+      {left.inboxTotal > HOME_ATTENTION_LIMIT && !all ? (
         <Button variant="ghost" size="sm" onClick={() => setAll(true)}>
-          {`View all ${left.attentionTotal}`}
+          {`View all ${left.inboxTotal}`}
         </Button>
       ) : null}
+    </HomeSection>
+  );
+}
+
+function PipelineFilters({
+  pipeline,
+  filter,
+  onFilter,
+}: {
+  pipeline: HomePipelineModel;
+  filter: string;
+  onFilter: (value: string) => void;
+}) {
+  if (pipeline.emptyKind) {
+    return (
+      <p className="home-muted home-pipeline-empty">
+        {pipelineEmptyText(pipeline.emptyKind)}
+      </p>
+    );
+  }
+  return (
+    <div
+      className="home-pipeline-filters"
+      role="group"
+      aria-label="Filter docs by status"
+    >
+      <button
+        type="button"
+        className="home-filter-chip"
+        aria-pressed={filter === "all"}
+        onClick={() => onFilter("all")}
+      >
+        <span>All</span>
+        <span className="home-filter-count">{pipeline.totalDocs}</span>
+      </button>
+      {pipeline.statuses.map((status) => (
+        <button
+          key={status.value}
+          type="button"
+          className="home-filter-chip"
+          aria-pressed={filter.toLowerCase() === status.value.toLowerCase()}
+          onClick={() => onFilter(status.value)}
+        >
+          <span
+            className="home-status-dot"
+            data-tone={status.tone}
+            aria-hidden="true"
+          />
+          <span>{status.value}</span>
+          <span className="home-filter-count">{status.count}</span>
+        </button>
+      ))}
+      {pipeline.missingCount > 0 ? (
+        <button
+          type="button"
+          className="home-filter-chip"
+          aria-pressed={filter === "__missing__"}
+          onClick={() => onFilter("__missing__")}
+        >
+          <span>No status</span>
+          <span className="home-filter-count">{pipeline.missingCount}</span>
+        </button>
+      ) : null}
+    </div>
+  );
+}
+
+function Pipeline({
+  pipeline,
+  filter,
+  onFilter,
+}: {
+  pipeline: HomePipelineModel;
+  filter: string;
+  onFilter: (value: string) => void;
+}) {
+  return (
+    <HomeSection id="section-pipeline" title="Pipeline">
+      <PipelineFilters
+        pipeline={pipeline}
+        filter={filter}
+        onFilter={onFilter}
+      />
+    </HomeSection>
+  );
+}
+
+function StatusPill({
+  workspacePath,
+  doc,
+  options,
+}: {
+  workspacePath: string;
+  doc: HomeDocRow;
+  options: string[];
+}) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLButtonElement>(null);
+  const wasOpen = useRef(false);
+  useEffect(() => {
+    if (wasOpen.current && !open) ref.current?.focus();
+    wasOpen.current = open;
+  }, [open]);
+  const label =
+    doc.status ?? (doc.hasFrontmatter ? "No status" : "No frontmatter");
+  return (
+    <>
+      <button
+        ref={ref}
+        type="button"
+        className="home-status-pill"
+        data-tone={doc.status ? statusTone(doc.status) : "neutral"}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-label={`Status for ${doc.title}: ${label}`}
+        onClick={() => setOpen((value) => !value)}
+      >
+        {label}
+      </button>
+      <Menu
+        open={open}
+        label={`Change status for ${doc.title}`}
+        anchorRef={ref}
+        placement="bottom-start"
+        items={options.map((option) => ({
+          type: "item" as const,
+          label: option,
+          onSelect: () => {
+            setOpen(false);
+            setNoteStatus(workspacePath, doc.path, option, doc.mtimeMs);
+          },
+        }))}
+        onClose={() => setOpen(false)}
+      />
+    </>
+  );
+}
+
+function Docs({
+  left,
+  filter,
+  statusResult,
+}: {
+  left: HomeLeftPanel;
+  filter: string;
+  statusResult: HomeStatusResult | null;
+}) {
+  const docs = filterPipelineDocs(left.pipeline.docs, filter);
+  return (
+    <HomeSection
+      id="section-docs"
+      title="Docs"
+      trailing={
+        <Button
+          variant="ghost"
+          size="sm"
+          iconEnd="link-external"
+          onClick={() => runAction(left.pipeline.openSheetActionId)}
+        >
+          Open full sheet
+        </Button>
+      }
+    >
+      {statusResult ? (
+        <div
+          className="home-status-notice"
+          data-kind={statusResult.kind}
+          role="status"
+        >
+          <span className="home-status-notice-text">
+            {statusResult.message}
+          </span>
+          {statusResult.canUndo ? (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => undoNoteStatus(left.pipeline.workspacePath)}
+            >
+              Undo
+            </Button>
+          ) : null}
+        </div>
+      ) : null}
+      {docs.length === 0 ? (
+        <p className="home-muted">No docs match this status.</p>
+      ) : (
+        <table className="home-docs-table" aria-label="Docs">
+          <thead>
+            <tr>
+              <th scope="col">Title</th>
+              <th scope="col">Status</th>
+              <th scope="col" className="home-docs-owner">
+                Owner
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {docs.map((doc) => (
+              <tr key={doc.path}>
+                <td className="home-docs-title">
+                  <button
+                    type="button"
+                    className="home-li home-doc-link"
+                    title={doc.path}
+                    onClick={() => runAction(doc.openActionId)}
+                  >
+                    <span className="home-li-title">{doc.title}</span>
+                  </button>
+                </td>
+                <td className="home-docs-status">
+                  <StatusPill
+                    workspacePath={left.pipeline.workspacePath}
+                    doc={doc}
+                    options={left.pipeline.statusOptions}
+                  />
+                </td>
+                <td className="home-docs-owner">{doc.owner ?? "—"}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
     </HomeSection>
   );
 }
@@ -160,70 +347,29 @@ function ThisNote({ left }: { left: HomeLeftPanel }) {
   );
 }
 
-function Health({ left }: { left: HomeLeftPanel }) {
-  const health = left.health;
-  if (!health) return null;
-  return (
-    <details id="section-health" className="home-health">
-      <summary className="home-health-summary">Workspace health</summary>
-      <div className="home-health-body">
-        {health.totals ? (
-          <dl className="home-stats">
-            <div>
-              <dd>{health.totals.notes}</dd>
-              <dt>notes</dt>
-            </div>
-            <div>
-              <dd>{health.totals.links}</dd>
-              <dt>links</dt>
-            </div>
-            <div>
-              <dd>{health.totals.orphans}</dd>
-              <dt>orphans</dt>
-            </div>
-          </dl>
-        ) : (
-          <p className="home-muted">The index is not ready yet.</p>
-        )}
-        {health.rows.map((row) => (
-          <div key={row.id} className="home-conn" title={row.tooltip}>
-            <ToneDot tone={row.tone} />
-            <span className="home-conn-name">{row.label}</span>
-            {row.description ? (
-              <span className="home-conn-state">{row.description}</span>
-            ) : null}
-          </div>
-        ))}
-        <div className="home-actions-row">
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={() => runAction(health.quickScanActionId)}
-          >
-            Quick scan
-          </Button>
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={() => runAction(health.rebuildActionId)}
-          >
-            Rebuild
-          </Button>
-        </div>
-      </div>
-    </details>
-  );
-}
-
 export function LeftPanel({
   left,
   share,
   focus,
+  statusResult = null,
 }: {
   left: HomeLeftPanel;
   share: HomeShareModel | null;
   focus?: { section: string; seq: number } | null;
+  statusResult?: HomeStatusResult | null;
 }) {
+  const [filter, setFilter] = useState("all");
+  useEffect(() => {
+    if (filter === "all" || filter === "__missing__") return;
+    if (
+      !left.pipeline.statuses.some(
+        (s) => s.value.toLowerCase() === filter.toLowerCase(),
+      )
+    ) {
+      setFilter("all");
+    }
+  }, [filter, left.pipeline.statuses]);
+
   useEffect(() => {
     if (focus) scrollToSection(focus.section);
   }, [focus]);
@@ -278,9 +424,13 @@ export function LeftPanel({
           </div>
         ) : null}
 
-        <Attention left={left} />
-
-        {left.getStarted ? <GetStarted getStarted={left.getStarted} /> : null}
+        <Inbox left={left} />
+        <Pipeline
+          pipeline={left.pipeline}
+          filter={filter}
+          onFilter={setFilter}
+        />
+        <Docs left={left} filter={filter} statusResult={statusResult} />
 
         {left.recent.length > 0 ? (
           <HomeSection id="section-continue" title="Continue">
@@ -289,28 +439,6 @@ export function LeftPanel({
         ) : null}
 
         <ThisNote left={left} />
-
-        <HomeSection id="section-create" title="Create">
-          <div className="home-create-row">
-            <Button
-              variant="secondary"
-              size="sm"
-              iconStart="add"
-              onClick={() => runAction(left.create.newNoteActionId)}
-            >
-              New note
-            </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => runAction(left.create.fromTemplateActionId)}
-            >
-              From template…
-            </Button>
-          </div>
-        </HomeSection>
-
-        <Health left={left} />
       </div>
     </div>
   );

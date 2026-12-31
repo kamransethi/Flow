@@ -61,7 +61,7 @@ export function getActiveFlowWebview(): vscode.Webview | undefined {
 }
 
 function focusLinkHealthView(): Thenable<unknown> {
-  return vscode.commands.executeCommand("flow.home.open", "workspace");
+  return vscode.commands.executeCommand("flow.home.open", "inbox");
 }
 
 export interface LinkHealthRegistration {

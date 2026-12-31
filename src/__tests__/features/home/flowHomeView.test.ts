@@ -29,6 +29,7 @@ function sources(over: Partial<HomeSources> = {}): HomeSources {
   return {
     hasFolder: true,
     shareEnabled: true,
+    workspacePath: "/ws",
     note: {
       kind: "note",
       note: { ...a, folder: "", tags: ["t"] },
@@ -96,6 +97,20 @@ function setup(src: HomeSources = sources()) {
     notify: jest.fn(),
     warn: jest.fn(),
     log: jest.fn(),
+    writeStatus: jest.fn(async () => ({
+      ok: true,
+      kind: "written" as const,
+      message: "Status updated in a.md.",
+      canUndo: true,
+      notePath: "a.md",
+    })),
+    undoStatus: jest.fn(async () => ({
+      ok: true,
+      kind: "undone" as const,
+      message: "Undid the status change.",
+      canUndo: false,
+      notePath: "a.md",
+    })),
   } satisfies HomeControllerDeps;
   return { deps, controller: createFlowHomeController(deps) };
 }
@@ -116,7 +131,10 @@ describe("Flow Home controller", () => {
         snapshot: expect.objectContaining({ hasFolder: true }),
       }),
     );
-    expect(deps.setBadge).toHaveBeenCalledWith(0, undefined);
+    expect(deps.setBadge).toHaveBeenCalledWith(
+      1,
+      "1 Inbox item needs attention",
+    );
   });
 
   it("passes a Save & share message through with its action id", async () => {
@@ -149,12 +167,25 @@ describe("Flow Home controller", () => {
     );
   });
 
-  it("sets only the interrupt-worthy badge and clears it at 0", async () => {
-    const { deps, controller } = setup();
+  it("sets only the tier-1 Inbox badge and clears it at 0", async () => {
+    const { deps, controller } = setup(
+      sources({ workspace: { ...sources().workspace!, issues: [] } }),
+    );
     await controller.handle(msg(MessageType.HOME_READY));
     expect(deps.setBadge).toHaveBeenCalledWith(0, undefined);
-    const decision = setup(
+    const broken = setup(
       sources({
+        workspace: { ...sources().workspace!, issues: [issue("gone")] },
+      }),
+    );
+    await broken.controller.handle(msg(MessageType.HOME_READY));
+    expect(broken.deps.setBadge).toHaveBeenCalledWith(
+      1,
+      "1 Inbox item needs attention",
+    );
+    const shareOnly = setup(
+      sources({
+        workspace: { ...sources().workspace!, issues: [] },
         share: {
           workspaceLabel: "Main workspace",
           state: "ok",
@@ -163,16 +194,73 @@ describe("Flow Home controller", () => {
           ahead: 0,
           behind: 0,
           conflict: true,
-          offline: false,
+          offline: true,
           arrivals: [],
           lastCommit: null,
         },
       }),
     );
-    await decision.controller.handle(msg(MessageType.HOME_READY));
-    expect(decision.deps.setBadge).toHaveBeenCalledWith(
-      1,
-      "Sharing needs your decision",
+    await shareOnly.controller.handle(msg(MessageType.HOME_READY));
+    expect(shareOnly.deps.setBadge).toHaveBeenCalledWith(0, undefined);
+  });
+
+  it("writes a status pill through the host callback, posts the result and refreshes", async () => {
+    const { deps, controller } = setup();
+    await controller.handle(msg(MessageType.HOME_READY));
+    await controller.handle(
+      msg(MessageType.HOME_SET_STATUS, {
+        workspacePath: "/ws",
+        notePath: "docs/a.md",
+        value: "Done",
+        expectedMtime: 123,
+      }),
+    );
+    expect(deps.writeStatus).toHaveBeenCalledWith({
+      workspacePath: "/ws",
+      notePath: "docs/a.md",
+      value: "Done",
+      expectedMtime: 123,
+    });
+    expect(deps.post).toHaveBeenCalledWith(
+      MessageType.HOME_STATUS_RESULT,
+      expect.objectContaining({ ok: true, kind: "written", canUndo: true }),
+    );
+    expect(deps.post).toHaveBeenCalledWith(
+      MessageType.HOME_SNAPSHOT,
+      expect.anything(),
+    );
+    await controller.handle(
+      msg(MessageType.HOME_UNDO_STATUS, { workspacePath: "/ws" }),
+    );
+    expect(deps.undoStatus).toHaveBeenCalledWith("/ws");
+    expect(deps.post).toHaveBeenCalledWith(
+      MessageType.HOME_STATUS_RESULT,
+      expect.objectContaining({ ok: true, kind: "undone" }),
+    );
+  });
+
+  it("rejects malformed status writes without calling the writer", async () => {
+    const { deps, controller } = setup();
+    await controller.handle(
+      msg(MessageType.HOME_SET_STATUS, {
+        workspacePath: "/ws",
+        notePath: 7,
+        value: "",
+        expectedMtime: "nope",
+      }),
+    );
+    await controller.handle(
+      msg(MessageType.HOME_SET_STATUS, {
+        workspacePath: "/another/folder",
+        notePath: "docs/a.md",
+        value: "Done",
+        expectedMtime: 123,
+      }),
+    );
+    expect(deps.writeStatus).not.toHaveBeenCalled();
+    expect(deps.post).toHaveBeenCalledWith(
+      MessageType.HOME_STATUS_RESULT,
+      expect.objectContaining({ ok: false, kind: "error" }),
     );
   });
 

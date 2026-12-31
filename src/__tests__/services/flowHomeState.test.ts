@@ -43,8 +43,16 @@ describe("createFlowHomeState (spec 160)", () => {
   it("round-trips the section and sanitises garbage", async () => {
     const { state, workspaceState } = setup();
     expect(state.section()).toBe("share");
-    await state.setSection("attention");
-    expect(state.section()).toBe("attention");
+    await state.setSection("inbox");
+    expect(state.section()).toBe("inbox");
+    workspaceState.store.set("flowHome.section", "attention");
+    expect(state.section()).toBe("inbox");
+    workspaceState.store.set("flowHome.section", "get-started");
+    expect(state.section()).toBe("inbox");
+    workspaceState.store.set("flowHome.section", "create");
+    expect(state.section()).toBe("docs");
+    workspaceState.store.set("flowHome.section", "health");
+    expect(state.section()).toBe("inbox");
     workspaceState.store.set("flowHome.section", 42);
     expect(state.section()).toBe("share");
   });
