@@ -284,6 +284,8 @@ function assertRuntimeAssets() {
     'dist/sql-wasm.wasm',
     'dist/ironcalc_bg.wasm',
     'dist/ironcalc_xlsx_bg.wasm',
+    'dist/node_modules/flexsearch/package.json',
+    'dist/node_modules/flexsearch/dist/flexsearch.bundle.min.js',
     'dist/cli/sql-wasm.wasm',
     'dist/pdfjs/pdf.worker.min.mjs',
     'dist/ooxml/docx_parser_bg.wasm',

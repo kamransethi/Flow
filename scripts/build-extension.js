@@ -46,7 +46,7 @@ const buildOptions = {
   // Native N-API modules must remain runtime `require()` calls. esbuild cannot
   // bundle their platform-specific `.node` binaries. `sharp` is an optional
   // native require inside @turbodocx/html-to-docx (DOCX image conversion).
-  external: ['vscode', 'sharp', '@excalidraw/excalidraw'],
+  external: ['vscode', 'sharp', '@excalidraw/excalidraw', 'flexsearch'],
   format: 'cjs',
   platform: 'node',
   // Emit UTF-8 directly; ASCII escapes bloat the minified release bundle.
@@ -220,6 +220,24 @@ function copyExcalidrawAddon() {
   }
 }
 
+function copyFlexsearchRuntime() {
+  // searchIndex.ts requires flexsearch lazily; keep it external so the
+  // default CJS bundle is loaded at runtime instead of eagerly adding ~53 KB.
+  const pkgDir = path.join(__dirname, '..', 'node_modules', 'flexsearch');
+  const destDir = path.join(__dirname, '..', 'dist', 'node_modules', 'flexsearch');
+  const files = ['package.json', 'dist/flexsearch.bundle.min.js'];
+  if (!fs.existsSync(pkgDir)) {
+    console.warn('⚠️  flexsearch not found — full-text search will not work. Run: npm install');
+    return;
+  }
+  for (const file of files) {
+    const src = path.join(pkgDir, file);
+    const dest = path.join(destDir, file);
+    fs.mkdirSync(path.dirname(dest), { recursive: true });
+    fs.copyFileSync(src, dest);
+  }
+}
+
 function copyIronCalcXlsxWasm() {
   // @ironcalc/wasm-xlsx (the extension host's .xlsx reader/writer) is bundled
   // by esbuild (JS), but its .wasm must sit next to dist/extension.js so
@@ -281,6 +299,7 @@ async function build() {
     copyInterFonts();
     copySqlJsWasm();
     copyExcalidrawAddon();
+    copyFlexsearchRuntime();
     copyIronCalcXlsxWasm();
     copyDictionaryFiles();
     copyOrtWasm();
@@ -297,6 +316,7 @@ async function build() {
       copyInterFonts();
       copySqlJsWasm();
       copyExcalidrawAddon();
+      copyFlexsearchRuntime();
       copyIronCalcXlsxWasm();
       copyDictionaryFiles();
 
