@@ -24,6 +24,15 @@ Flow is a WYSIWYG Markdown editor for Visual Studio Code: visual writing with cl
 - **Spec 268 — default-off flags.** Share in Flow Home and the skills marketplace stay hidden behind off-by-default `flow.home.share.enabled` and `flow.skills.marketplace.enabled`; enabling either is an owner hand-test decision ([spec 268](specs/268-feature-flags-share-skills/spec.md)).
 - **Harness follow-ups in `STATE.md`:** spec 202 Phase 6 verification, spec 199 audit follow-ups and the UX assessment for open visual-uplift rows ([STATE](harness/state/STATE.md)).
 
+## Documentation debt — explain-itself track
+
+FlowIntel answers only as well as the repository explains itself. A question it cannot answer from the index is a documentation task, not a retrieval fix; these gaps came from the 2026-12-30 owner-call questions (11 questions, 10/11 top-3):
+
+- **Fonts.** Write a user-facing list of the available fonts and how to change them: defaults are Inter (headings, body and UI) and IBM Plex Mono (code); `flow.fontHeading`, `flow.fontBody` and `flow.fontCode` exist, but the enum lives only in [package.json](package.json) and is not indexed ([ADR 0004](docs/adr/0004-design-system-and-themes.md), [DESIGN § 3 Typography](harness/docs/DESIGN.md#3-typography)).
+- **Themes.** Write a user-facing list of the ten curated presets and the three modes (Daylight, Evening and Night) instead of the partial [themes page](docs/site/05.knowledge/01.knowledge-and-views.md#themes); preset names live in [flowThemePresets.ts](src/shared/flowThemePresets.ts) ([spec 001](specs/001-themes/spec.md), [spec 208](specs/208-evening-mode/spec.md), [ADR 0036](docs/adr/0036-theme-modes.md)).
+- **Capability registry completeness.** Add missing FlowIntel capability-registry entries, starting with DOCX/Word export, which [Git, import and export](docs/site/06.integrations/01.git-and-export.md#export) and [ADR 0014](docs/adr/0014-viewers-and-export-pipelines.md) document but no surfacing registry entry covers.
+- **The rule.** When FlowIntel cannot answer a question, write the doc or registry entry, index it, and add the question to the FlowIntel golden gate; update this track as each gap closes ([spec 270](specs/270-roadmap-documentation-debt/spec.md)).
+
 ## Later — evidenced directions
 
 - **Diagram parity and charts.** Vega-Lite is the next chart format, with listed Phase 2 items (Sheets-preset chart, frontmatter/table/XLSX data, data-table toggle, remote-data opt-in, Vega full grammar, worker compile) ([spec 233](specs/233-vega-lite/spec.md)); Graphviz WASM and a recorded D2 engine decision are Phase 3 of spec 235 ([spec 235](specs/235-performance-lazy-loading/tasks.md)). Formats stay registry-driven ([ADR 0021](docs/adr/0021-registry-driven-diagram-formats.md)).
