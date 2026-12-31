@@ -19,6 +19,28 @@ const mockExtContext = {
   extensionUri: vscode.Uri.file("/ext"),
 } as unknown as vscode.ExtensionContext;
 
+function noteDoc(text: string) {
+  return {
+    uri: vscode.Uri.file("/workspace/test.md"),
+    getText: jest.fn(() => text),
+    languageId: "markdown",
+    fileName: "/workspace/test.md",
+    lineCount: text.split("\n").length,
+    lineAt: jest.fn(),
+    positionAt: jest.fn((offset: number) => {
+      const before = text.slice(0, offset);
+      const lines = before.split("\n");
+      return new vscode.Position(
+        lines.length - 1,
+        lines[lines.length - 1].length,
+      );
+    }),
+    eol: vscode.EndOfLine.LF,
+  } as unknown as vscode.TextDocument;
+}
+
+const BPMN_ORIGIN = { index: 1, body: "<bpmn/>" };
+
 describe("registerModelerHandlers", () => {
   it("registers MODELER_OPEN handler", () => {
     const router = makeRouter();
@@ -59,6 +81,7 @@ describe("handleModelerOpen", () => {
         format: "bpmn",
         requestId: "r1",
         content: "<bpmn/>",
+        origin: BPMN_ORIGIN,
       },
       ctx,
     );
@@ -66,7 +89,7 @@ describe("handleModelerOpen", () => {
     expect(createPanel).toHaveBeenCalledWith(
       "flowBpmn",
       "BPMN process \u2014 test.md",
-      vscode.ViewColumn.Beside,
+      vscode.ViewColumn.Active,
       expect.objectContaining({ enableScripts: true }),
     );
     expect(panel.webview.html).toContain('"mode":"block"');
@@ -103,13 +126,17 @@ describe("handleModelerOpen", () => {
         format: "bpmn",
         requestId: "r1",
         content: "</script><script>alert(1)</script>",
+        origin: BPMN_ORIGIN,
       },
       buildTestContext(),
     );
     expect(panel.webview.html).not.toContain("</script><script>alert(1)");
   });
 
-  it("posts MODELER_SAVED to the editor webview when the panel saves", async () => {
+  it("applies the BPMN fence from the host and disposes the panel", async () => {
+    const applyEdit = jest
+      .spyOn(vscode.workspace, "applyEdit")
+      .mockResolvedValue(true as never);
     const panel = makeMockPanel();
     jest
       .spyOn(vscode.window, "createWebviewPanel")
@@ -117,7 +144,9 @@ describe("handleModelerOpen", () => {
 
     const router = makeRouter();
     registerModelerHandlers(router as never, mockExtContext);
-    const ctx = buildTestContext();
+    const ctx = buildTestContext({
+      document: noteDoc("# Note\n\n```bpmn\n<bpmn/>\n```\n"),
+    });
 
     await router.dispatch(
       MessageType.MODELER_OPEN,
@@ -126,6 +155,7 @@ describe("handleModelerOpen", () => {
         format: "bpmn",
         requestId: "r1",
         content: "<bpmn/>",
+        origin: BPMN_ORIGIN,
       },
       ctx,
     );
@@ -138,16 +168,63 @@ describe("handleModelerOpen", () => {
       content: "<updated/>",
       svg: "<svg/>",
     });
+    await new Promise((resolve) => setTimeout(resolve, 0));
 
-    expect(ctx.sent).toEqual([
-      expect.objectContaining({
-        type: MessageType.MODELER_SAVED,
+    expect(applyEdit).toHaveBeenCalledTimes(1);
+    const edit = applyEdit.mock.calls[0][0] as vscode.WorkspaceEdit;
+    const replaces = (edit as unknown as { replaces: Array<{ text: string }> })
+      .replaces;
+    expect(replaces[0].text).toMatch(
+      /^<updated\/>\n<!-- flow-preview: [A-Za-z0-9+/=]+ -->\n$/,
+    );
+    expect(ctx.sent).toEqual([]);
+    expect(panel.dispose).toHaveBeenCalled();
+    applyEdit.mockRestore();
+  });
+
+  it("keeps the panel open and posts an error when Apply fails", async () => {
+    const applyEdit = jest
+      .spyOn(vscode.workspace, "applyEdit")
+      .mockResolvedValue(false as never);
+    const panel = makeMockPanel();
+    jest
+      .spyOn(vscode.window, "createWebviewPanel")
+      .mockReturnValue(panel as never);
+    const router = makeRouter();
+    registerModelerHandlers(router as never, mockExtContext);
+    const ctx = buildTestContext({
+      document: noteDoc("```bpmn\n<bpmn/>\n```\n"),
+    });
+    await router.dispatch(
+      MessageType.MODELER_OPEN,
+      {
+        type: MessageType.MODELER_OPEN,
         format: "bpmn",
         requestId: "r1",
-        content: "<updated/>",
-        svg: "<svg/>",
+        content: "<bpmn/>",
+        origin: BPMN_ORIGIN,
+      },
+      ctx,
+    );
+    panel.simulateMessage({
+      type: MessageType.MODELER_PANEL_SAVE,
+      format: "bpmn",
+      requestId: "r1",
+      content: "<updated/>",
+      svg: "<svg/>",
+    });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(panel.dispose).not.toHaveBeenCalled();
+    expect(panel.webview.postMessage).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: MessageType.MODELER_PANEL_SAVE_RESULT,
+        format: "bpmn",
+        requestId: "r1",
+        ok: false,
+        error: expect.stringContaining("rejected"),
       }),
-    ]);
+    );
+    applyEdit.mockRestore();
   });
 
   it("disposes the panel when cancel command is received", async () => {
@@ -167,6 +244,7 @@ describe("handleModelerOpen", () => {
         format: "bpmn",
         requestId: "r1",
         content: "",
+        origin: BPMN_ORIGIN,
       },
       ctx,
     );
@@ -193,6 +271,7 @@ describe("handleModelerOpen", () => {
           format: "bpmn",
           requestId: "r1",
           content: "<bpmn/>",
+          origin: BPMN_ORIGIN,
         },
         ctx,
       );
@@ -376,6 +455,7 @@ describe("handleGenerateBpmnPreview (off-screen, UX review P-20)", () => {
         format: "dmn",
         requestId: "d1",
         content: "<definitions/>",
+        origin: { index: 1, body: "<definitions/>" },
       },
       ctx,
     );
@@ -422,6 +502,7 @@ describe("handleGenerateBpmnPreview (off-screen, UX review P-20)", () => {
         format: "form",
         requestId: "f1",
         content: '{"type":"default","components":[]}',
+        origin: { index: 1, body: '{"type":"default","components":[]}' },
       },
       ctx,
     );

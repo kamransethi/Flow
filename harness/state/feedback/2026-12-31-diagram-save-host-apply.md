@@ -1,0 +1,1 @@
+| 2026-12-31 | specs/275-diagram-save-host-apply | Worktree Playwright checks need a fresh `build:playwright-harness` and a private `FLOW_PW_PORT` (4399); reused port 4321 served a stale harness without panel bundles. | Keep `FLOW_PW_PORT` override and run harness build in worktree checks. |

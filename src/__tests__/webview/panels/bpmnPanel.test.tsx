@@ -299,6 +299,26 @@ describe("BpmnApp", () => {
     );
   });
 
+  it("block mode: a host apply error stays visible as an alert", async () => {
+    await mount({ content: "<a/>", mode: "block" });
+    await hostMessage({
+      type: MessageType.MODELER_PANEL_SAVE_RESULT,
+      format: "bpmn",
+      requestId: "r1",
+      ok: false,
+      error: "The note rejected the change. Nothing was saved.",
+    });
+    const alert = host.querySelector(".ui-inline-error");
+    expect(alert?.getAttribute("role")).toBe("alert");
+    expect(alert?.textContent).toContain(
+      "The diagram could not be applied to the note",
+    );
+    expect(alert?.textContent).toContain(
+      "The note rejected the change. Nothing was saved.",
+    );
+    expect(alert?.textContent).toContain("Your edits are still open here");
+  });
+
   it("block mode: messages for file mode are ignored", async () => {
     await mount({ content: "<a/>", mode: "block" });
     await hostMessage({

@@ -505,11 +505,11 @@ export type WebviewToHostPayloadMap = Panels.PanelToHostPayloads & {
     requestId: string;
     snapshot: string;
     /**
-     * Mermaid source to convert into the initial drawing scene (spec 104).
-     * When present, the panel ignores `snapshot` and instead runs
-     * @excalidraw/mermaid-to-excalidraw on this source to build the scene.
+     * Mermaid source to convert into the initial drawing scene (spec 104);
+     * ignores `snapshot` and builds the scene from this source.
      */
     mermaidSource?: string;
+    origin?: { index: number; body: string };
   };
   [MessageType.OPEN_SPREADSHEET_EDITOR]: {
     requestId: string;

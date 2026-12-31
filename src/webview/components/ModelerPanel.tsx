@@ -36,6 +36,7 @@ export interface ModelerPanelMessages {
   openFailed: string;
   recordFailed: string;
   applyFailed: string;
+  applyFailedHint: string;
   updateFailed: string;
   updateFailedHint: string;
   openFileHint: string;
@@ -48,6 +49,8 @@ const DEFAULT_MESSAGES: ModelerPanelMessages = {
   openFailed: "This diagram could not be opened",
   recordFailed: "Your last change could not be recorded",
   applyFailed: "The diagram could not be applied to the note",
+  applyFailedHint:
+    "Your edits are still open here. Check the note and try Apply to note again.",
   updateFailed: "The file changed but could not be shown",
   updateFailedHint:
     "Fix the source in a text editor, or undo the change there.",
@@ -265,6 +268,7 @@ export function ModelerPanel<
   const handleApply = useCallback(async () => {
     const live = modelerRef.current;
     if (!live || !modeler) return;
+    setError(null);
     setApplying(true);
     try {
       const { xml: savedXml } = await live.saveXML({ format: true });
@@ -286,6 +290,39 @@ export function ModelerPanel<
       setApplying(false);
     }
   }, [format, requestId, post, messages.applyFailed, modeler]);
+
+  useEffect(() => {
+    const onMessage = (event: MessageEvent) => {
+      const msg = event.data as
+        | {
+            type?: string;
+            format?: unknown;
+            ok?: unknown;
+            error?: unknown;
+          }
+        | undefined;
+      if (
+        msg?.type !== MessageType.MODELER_PANEL_SAVE_RESULT ||
+        msg.format !== format
+      ) {
+        return;
+      }
+      if (msg.ok === true) {
+        setError(null);
+        return;
+      }
+      setError({
+        message: messages.applyFailed,
+        reason:
+          typeof msg.error === "string"
+            ? msg.error
+            : "The note did not accept the change.",
+        hint: messages.applyFailedHint,
+      });
+    };
+    window.addEventListener("message", onMessage);
+    return () => window.removeEventListener("message", onMessage);
+  }, [format, messages.applyFailed, messages.applyFailedHint]);
 
   const handleCancel = useCallback(() => {
     post({ type: MessageType.MODELER_PANEL_CANCEL, format });

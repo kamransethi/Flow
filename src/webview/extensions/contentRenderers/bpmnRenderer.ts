@@ -128,13 +128,19 @@ const bpmnRenderer: ContentRenderer = {
 
   disposePreview: disposeEmbedCards,
 
-  openEditor(content: unknown, requestId: string): void {
+  openEditor(
+    content: unknown,
+    requestId: string,
+    _filePath?: string | null,
+    origin?,
+  ): void {
     const raw = typeof content === "string" ? content : "";
     const xml = stripFlowPreview(raw) || BPMN_STUB;
     emitExtensionEvent("diagram:open-bpmn", {
       format: "bpmn",
       requestId,
       content: xml,
+      ...(origin ? { origin } : {}),
     });
   },
 

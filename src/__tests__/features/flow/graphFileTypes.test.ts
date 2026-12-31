@@ -53,6 +53,13 @@ describe("graphEditorViewTypeFor (open graph nodes by file type, P-08)", () => {
     ["/ws/data/codes.xlsx", "flow.spreadsheet"],
     ["/ws/data/codes.csv", "flow.spreadsheet"],
     ["/ws/art/sketch.excalidraw", "flow.drawing"],
+    ["/ws/diagrams/arch.ofk", "flow.ofk"],
+    ["/ws/diagrams/flow.mmd", "flow.cliDiagram"],
+    ["/ws/diagrams/flow.d2", "flow.cliDiagram"],
+    ["/ws/diagrams/flow.dot", "flow.cliDiagram"],
+    ["/ws/diagrams/flow.gv", "flow.cliDiagram"],
+    ["/ws/pages/report.html", "flow.htmlOutline"],
+    ["/ws/canvas/board.openflow.json", "flow.openflowCanvas"],
   ])("%s opens with %s", (file, viewType) => {
     expect(graphEditorViewTypeFor(file)).toBe(viewType);
   });

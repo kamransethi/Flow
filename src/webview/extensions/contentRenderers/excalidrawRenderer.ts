@@ -11,6 +11,7 @@
 //   host → webview: EXCALIDRAW_SAVED        { requestId, snapshot, svg? }
 
 import { MessageType } from "../../../shared/messageTypes";
+import { withExcalidrawSvgPreview } from "../../../shared/excalidrawSnapshot";
 import { emitExtensionEvent } from "../../core/extensionEventBus";
 import { disposeEmbedCards } from "../../core/uiDomEmbedCard";
 import { attachWidthResize, columnMaxWidth } from "../../utils/widthResize";
@@ -215,10 +216,19 @@ const excalidrawRenderer: ContentRenderer = {
 
   disposePreview: disposeEmbedCards,
 
-  openEditor(content: unknown, requestId: string): void {
+  openEditor(
+    content: unknown,
+    requestId: string,
+    _filePath?: string | null,
+    origin?,
+  ): void {
     const snapshot =
       typeof content === "string" ? content : JSON.stringify(content);
-    emitExtensionEvent("diagram:open-excalidraw", { requestId, snapshot });
+    emitExtensionEvent("diagram:open-excalidraw", {
+      requestId,
+      snapshot,
+      ...(origin ? { origin } : {}),
+    });
   },
 
   onSaved: MessageType.EXCALIDRAW_SAVED,
@@ -231,16 +241,7 @@ const excalidrawRenderer: ContentRenderer = {
     // re-running the lightweight SVG generator.
     const snapshot = typeof msg.snapshot === "string" ? msg.snapshot : "";
     const svg = typeof msg.svg === "string" ? msg.svg : undefined;
-
-    if (!svg || !snapshot) return snapshot;
-
-    try {
-      const data = JSON.parse(snapshot) as Record<string, unknown>;
-      data.__svgPreview = svg;
-      return JSON.stringify(data);
-    } catch {
-      return snapshot;
-    }
+    return withExcalidrawSvgPreview(snapshot, svg);
   },
 
   serializeContent(data: unknown): string {

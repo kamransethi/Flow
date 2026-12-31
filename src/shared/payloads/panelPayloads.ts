@@ -64,4 +64,5 @@ export type PanelToWebviewPayloads =
     OfkCanvas.OfkCanvasHostToWebviewPayloads &
     OpenflowCanvasCreate.OpenflowCanvasCreateHostToWebviewPayloads &
     Modeler.ModelerHostToWebviewPayloads &
+    Excalidraw.ExcalidrawHostToWebviewPayloads &
     DiagramViewer.DiagramViewerHostToWebviewPayloads;

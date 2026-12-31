@@ -145,34 +145,111 @@ export interface FencedBlock {
   body: string;
 }
 
-/** Every fenced code block, in order; an unclosed fence runs to the end. */
-export function findFencedBlocks(content: string): FencedBlock[] {
-  const blocks: FencedBlock[] = [];
-  let current: (Omit<FencedBlock, "body"> & { lines: string[] }) | null = null;
-  const finish = () => {
+export interface FencedBlockRange extends FencedBlock {
+  /** Character offset just after the opening fence line (body start). */
+  bodyStartOffset: number;
+  /** Character offset where the body ends (closing fence line start, or EOF). */
+  bodyEndOffset: number;
+  /** True when a closing fence line ended the block. */
+  closed: boolean;
+}
+
+function nextLineOffset(content: string, lineOffset: number): number {
+  const nl = content.indexOf("\n", lineOffset);
+  return nl === -1 ? content.length : nl + 1;
+}
+
+/** Every fenced code block with body offsets, in order. */
+export function findFencedBlockRanges(content: string): FencedBlockRange[] {
+  const blocks: FencedBlockRange[] = [];
+  let current:
+    | (Omit<FencedBlockRange, "body" | "closed" | "bodyEndOffset"> & {
+        lines: string[];
+      })
+    | null = null;
+  const finish = (bodyEndOffset: number, closed: boolean) => {
     if (!current) return;
     const { lines, ...rest } = current;
-    blocks.push({ ...rest, body: lines.join("\n") });
+    blocks.push({
+      ...rest,
+      body: lines.join("\n"),
+      bodyEndOffset,
+      closed,
+    });
     current = null;
   };
-  const unclosed = walkFenceLines(content, (line, _o, index, kind, info) => {
-    if (kind === "open") {
-      current = {
-        lang: (info.trim().split(/\s+/)[0] ?? "").toLowerCase(),
-        info: info.trim(),
-        openLine: index,
-        bodyStartLine: index + 1,
-        lines: [],
-      };
-    } else if (kind === "inside") current?.lines.push(line);
-    else if (kind === "close") finish();
-  });
-  if (unclosed) {
+  const unclosed = walkFenceLines(
+    content,
+    (line, offset, index, kind, info) => {
+      if (kind === "open") {
+        current = {
+          lang: (info.trim().split(/\s+/)[0] ?? "").toLowerCase(),
+          info: info.trim(),
+          openLine: index,
+          bodyStartLine: index + 1,
+          bodyStartOffset: nextLineOffset(content, offset),
+          lines: [],
+        };
+      } else if (kind === "inside") current?.lines.push(line);
+      else if (kind === "close") finish(offset, true);
+    },
+  );
+  if (unclosed && current) {
     // A trailing newline leaves an empty last "line" that isn't body text.
     const open = current as { lines: string[] } | null;
     if (open && open.lines.at(-1) === "" && content.endsWith("\n"))
       open.lines.pop();
-    finish();
+    finish(content.length, false);
   }
   return blocks;
+}
+
+/** Every fenced code block, in order; an unclosed fence runs to the end. */
+export function findFencedBlocks(content: string): FencedBlock[] {
+  return findFencedBlockRanges(content).map(
+    ({ lang, info, openLine, bodyStartLine, body }) => ({
+      lang,
+      info,
+      openLine,
+      bodyStartLine,
+      body,
+    }),
+  );
+}
+
+function normalizeFenceBody(body: string): string {
+  return body.replace(/\r\n?/g, "\n");
+}
+
+/**
+ * Locate the fence a note editor opened, guarded by the original body.
+ * `ordinal` is the 1-based index among fences of `lang` when the editor
+ * opened. With an ordinal the same ordinal must still hold the original body
+ * (never guess another block); without one the body must match exactly one
+ * fence. Missing, changed or ambiguous targets refuse the edit.
+ */
+export function findFenceForEdit(
+  content: string,
+  lang: string,
+  originalBody: string,
+  ordinal?: number,
+): FencedBlockRange | null {
+  const wanted = normalizeFenceBody(originalBody);
+  const blocks = findFencedBlockRanges(content).filter(
+    (block) => block.lang === lang.toLowerCase(),
+  );
+  if (
+    typeof ordinal === "number" &&
+    Number.isInteger(ordinal) &&
+    ordinal >= 1
+  ) {
+    const byOrdinal = blocks[ordinal - 1];
+    return byOrdinal && normalizeFenceBody(byOrdinal.body) === wanted
+      ? byOrdinal
+      : null;
+  }
+  const matches = blocks.filter(
+    (block) => normalizeFenceBody(block.body) === wanted,
+  );
+  return matches.length === 1 ? matches[0] : null;
 }

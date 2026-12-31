@@ -131,14 +131,24 @@ export const GRAPH_EDITOR_VIEW_TYPES: Readonly<Record<string, string>> = {
   ".bpmn": "flow.bpmn",
   ".dmn": "flow.dmn",
   ".form": "flow.form",
+  ".ofk": "flow.ofk",
+  ".mmd": "flow.cliDiagram",
+  ".d2": "flow.cliDiagram",
+  ".dot": "flow.cliDiagram",
+  ".gv": "flow.cliDiagram",
   ".xlsx": "flow.spreadsheet",
   ".csv": "flow.spreadsheet",
   ".tsv": "flow.spreadsheet",
   ".excalidraw": "flow.drawing",
+  ".html": "flow.htmlOutline",
+  ".htm": "flow.htmlOutline",
 };
 
 /** The custom editor view type for a graph node's file, or null for the default editor. */
 export function graphEditorViewTypeFor(filePath: string): string | null {
+  if (filePath.toLowerCase().endsWith(".openflow.json")) {
+    return "flow.openflowCanvas";
+  }
   return GRAPH_EDITOR_VIEW_TYPES[getPathExtensionLower(filePath)] ?? null;
 }
 

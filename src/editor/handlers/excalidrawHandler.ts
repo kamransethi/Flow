@@ -19,6 +19,8 @@ import { getExtensionConfig } from "../../config/extensionConfig";
 import { logWarn } from "../../core/logger";
 import { distAssetUri, getNonce, webviewHtml } from "../webviewShell";
 import { renderExcalidrawSvg } from "../../shared/excalidrawSvgFallback";
+import { withExcalidrawSvgPreview } from "../../shared/excalidrawSnapshot";
+import { applyFenceContent, isValidFenceOrigin } from "../diagramFenceApply";
 
 export function registerExcalidrawHandlers(
   router: MessageRouter,
@@ -76,16 +78,26 @@ async function handleOpenExcalidrawEditor(
   const requestId = message.requestId as string;
   const snapshot = (message.snapshot as string) ?? "";
   const mermaidSource = message.mermaidSource as string | undefined;
+  const origin = message.origin;
+  const fenceOrigin = isValidFenceOrigin(origin) ? origin : null;
+  const isConversion = typeof mermaidSource === "string";
+  if (!isConversion && !fenceOrigin) {
+    logWarn(
+      "drawing",
+      "Ignored drawing open request without a note fence location.",
+    );
+    return;
+  }
   const { theme, themePreset } = getExtensionConfig();
 
   const panelTitle = drawingPanelTitle(ctx.document.uri.fsPath);
+  let applying = false;
   const panel = openFlowPanel(
     "flowDrawing",
     panelTitle,
-    // Beside keeps the note editor visible: the Markdown webview releases
-    // hidden tabs (retainContextWhenHidden off), so an Active-column panel
-    // would dispose it before EXCALIDRAW_SAVED could reach the note.
-    vscode.ViewColumn.Beside,
+    // Mermaid conversion replies to the note webview, so it stays beside the
+    // note. Normal block edits apply host-side in the active column at full size.
+    isConversion ? vscode.ViewColumn.Beside : vscode.ViewColumn.Active,
     context.extensionUri,
     {
       document: ctx.document,
@@ -97,13 +109,57 @@ async function handleOpenExcalidrawEditor(
       }>({
         saveType: MessageType.EXCALIDRAW_PANEL_SAVE,
         cancelType: MessageType.EXCALIDRAW_PANEL_CANCEL,
-        onSave: (msg) => {
-          void postToWebview(ctx.webview, MessageType.EXCALIDRAW_SAVED, {
-            requestId: msg.requestId ?? requestId,
-            snapshot: msg.snapshot ?? "",
-            ...(msg.svg !== undefined ? { svg: msg.svg } : {}),
-          });
-          panel.dispose();
+        onSave: async (msg) => {
+          if (applying) return;
+          applying = true;
+          const replyId = msg.requestId ?? requestId;
+          try {
+            if (isConversion) {
+              await postToWebview(ctx.webview, MessageType.EXCALIDRAW_SAVED, {
+                requestId: replyId,
+                snapshot: msg.snapshot ?? "",
+                ...(msg.svg !== undefined ? { svg: msg.svg } : {}),
+              });
+              panel.dispose();
+              return;
+            }
+            if (!fenceOrigin) return;
+            const content = withExcalidrawSvgPreview(
+              msg.snapshot ?? "",
+              msg.svg,
+            );
+            const result = await applyFenceContent(
+              ctx.document,
+              "drawing",
+              fenceOrigin,
+              content,
+            );
+            if (result.ok) {
+              panel.dispose();
+              return;
+            }
+            await postToWebview(
+              panel.webview,
+              MessageType.EXCALIDRAW_PANEL_SAVE_RESULT,
+              { requestId: replyId, ok: false, error: result.error },
+            );
+          } catch (error) {
+            logWarn(
+              "drawing",
+              `Could not apply the drawing: ${error instanceof Error ? error.message : String(error)}`,
+            );
+            await postToWebview(
+              panel.webview,
+              MessageType.EXCALIDRAW_PANEL_SAVE_RESULT,
+              {
+                requestId: replyId,
+                ok: false,
+                error: "The drawing could not be applied. Nothing was saved.",
+              },
+            );
+          } finally {
+            applying = false;
+          }
         },
         onCancel: () => panel.dispose(),
       }),

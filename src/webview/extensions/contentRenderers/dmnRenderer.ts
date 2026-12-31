@@ -140,13 +140,19 @@ const dmnRenderer: ContentRenderer = {
 
   disposePreview: disposeEmbedCards,
 
-  openEditor(content: unknown, requestId: string): void {
+  openEditor(
+    content: unknown,
+    requestId: string,
+    _filePath?: string | null,
+    origin?,
+  ): void {
     const raw = typeof content === "string" ? content : "";
     const xml = stripFlowPreview(raw) || DMN_STUB;
     emitExtensionEvent("diagram:open-dmn", {
       format: "dmn",
       requestId,
       content: xml,
+      ...(origin ? { origin } : {}),
     });
   },
 

@@ -23,6 +23,8 @@ import {
 import { logWarn } from "../core/logger";
 import { getNonce, webviewHtml } from "./webviewShell";
 import type { HandlerContext, RoutedMessage } from "./messageRouter";
+import { appendFlowPreview } from "../shared/flowPreview";
+import { applyFenceContent, isValidFenceOrigin } from "./diagramFenceApply";
 
 type RegistryFormat = (typeof DIAGRAM_FORMATS)[number];
 
@@ -123,13 +125,23 @@ export function openModelerBlockPanel(
   ctx: HandlerContext,
   context: vscode.ExtensionContext,
 ): void {
+  const origin = message.origin;
+  if (!isValidFenceOrigin(origin)) {
+    logWarn(
+      format.modeler.engine,
+      `Ignored ${format.id} open request without a note fence location.`,
+    );
+    return;
+  }
   const { theme, themePreset } = getExtensionConfig();
   const title = modelerPanelTitle(format, ctx.document.uri.fsPath);
+  let applying = false;
   const panel = openFlowPanel(
     format.modeler.panelViewType,
     title,
-    // Beside keeps the note webview alive to receive MODELER_SAVED.
-    vscode.ViewColumn.Beside,
+    // Inline saves apply host-side to the note TextDocument, so the panel can
+    // use the full active column even though the note webview is disposed.
+    vscode.ViewColumn.Active,
     context.extensionUri,
     {
       document: ctx.document,
@@ -142,15 +154,53 @@ export function openModelerBlockPanel(
       }>({
         saveType: MessageType.MODELER_PANEL_SAVE,
         cancelType: MessageType.MODELER_PANEL_CANCEL,
-        onSave: (msg) => {
-          if (msg.format !== format.id) return;
-          postToWebview(ctx.webview, MessageType.MODELER_SAVED, {
-            format: format.id as DiagramFormatId,
-            requestId: msg.requestId ?? message.requestId,
-            content: msg.content ?? "",
-            svg: msg.svg ?? "",
-          });
-          panel.dispose();
+        onSave: async (msg) => {
+          if (msg.format !== format.id || applying) return;
+          applying = true;
+          const replyId = msg.requestId ?? message.requestId;
+          try {
+            const content =
+              format.modeler.previewCodec && msg.svg
+                ? appendFlowPreview(msg.content ?? "", msg.svg)
+                : (msg.content ?? "");
+            const result = await applyFenceContent(
+              ctx.document,
+              format.id,
+              origin,
+              content,
+            );
+            if (result.ok) {
+              panel.dispose();
+              return;
+            }
+            await postToWebview(
+              panel.webview,
+              MessageType.MODELER_PANEL_SAVE_RESULT,
+              {
+                format: format.id as DiagramFormatId,
+                requestId: replyId,
+                ok: false,
+                error: result.error,
+              },
+            );
+          } catch (error) {
+            logWarn(
+              format.modeler.engine,
+              `Could not apply the ${format.id} diagram: ${error instanceof Error ? error.message : String(error)}`,
+            );
+            await postToWebview(
+              panel.webview,
+              MessageType.MODELER_PANEL_SAVE_RESULT,
+              {
+                format: format.id as DiagramFormatId,
+                requestId: replyId,
+                ok: false,
+                error: "The diagram could not be applied. Nothing was saved.",
+              },
+            );
+          } finally {
+            applying = false;
+          }
         },
         onCancel: () => panel.dispose(),
       }),

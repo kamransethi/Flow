@@ -4,6 +4,7 @@ import { Node, mergeAttributes } from "@tiptap/core";
 import { contentRendererRegistry } from "./contentRenderers";
 import { createRendererCard } from "./contentRenderers/rendererCard";
 import { linkedDiagramIndex } from "./textDiagramCard";
+import { openLinkedContentEditor } from "./linkedContentOpen";
 import type { ExternalRenderContext } from "./contentRenderers/types";
 import { MessageType } from "../../shared/messageTypes";
 import { emitExtensionEvent } from "../core/extensionEventBus";
@@ -558,17 +559,16 @@ function addSharedNodeView() {
 
     function openEditor() {
       if (!renderer) return;
-      const requestId = `${format}-${Math.random().toString(36).slice(2, 10)}`;
-      pendingRequestId = requestId;
-      const contentToEdit =
-        currentMode === "external"
-          ? (cachedExternalContent ?? renderer.stub)
-          : currentContent || renderer.stub;
-      renderer.openEditor(
-        renderer.parseContent(contentToEdit),
-        requestId,
-        currentFilePath,
-      );
+      const opened = openLinkedContentEditor({
+        editor,
+        getPos,
+        renderer,
+        format,
+        mode: currentMode as "inline" | "external",
+        filePath: currentFilePath,
+        content: currentContent || renderer.stub,
+      });
+      if (opened) pendingRequestId = opened.requestId;
     }
 
     // Requests a renderer's derived-preview asset (e.g. BPMN's cached SVG,

@@ -1,5 +1,6 @@
 // src/webview/extensions/contentRenderers/types.ts
 import type { MessageTypeValue } from "../../../shared/messageTypes";
+import type { DiagramFenceOrigin } from "../../../shared/diagramFenceOrigin";
 import type { ExtensionEventMap } from "../../core/extensionEventBus";
 import type { ExternalDraftPayload } from "../../core/pendingExternalWrites";
 import type { EmbedCardAction } from "../../core/uiDomEmbedCard";
@@ -82,6 +83,7 @@ export interface ContentRenderer {
     content: unknown,
     requestId: string,
     filePath?: string | null,
+    origin?: DiagramFenceOrigin,
   ): void;
   /** The host→webview message type signaling a successful save */
   onSaved: MessageTypeValue;

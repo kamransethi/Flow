@@ -2,7 +2,7 @@
   "version": 2,
   "checklist": "specs/188-bpmn-editor-features/acceptance/bpmn-editor-features.md",
   "spec": "specs/188-bpmn-editor-features/spec.md",
-  "verifiedAt": "2026-12-31T19:13:28.613Z",
+  "verifiedAt": "2026-12-31T23:46:44.506Z",
   "items": {
     "BPMN selection toolbar": {
       "check": "npx playwright test src/__tests__/playwright/bpmn-panel.spec.ts",
@@ -52,9 +52,9 @@
       "surfaceHashes": {
         "src/webview/bpmn-panel/BpmnToolbar.tsx": "3c14de7c218442f271f772784d9d57df4b4152400937a0d3ea612fa00b5856f6",
         "src/webview/bpmn-panel/bpmnLinks.ts": "b89a6d127e0c2e573ebe9318d2a958682113391522fa3e3c5a4386515edee925",
-        "src/editor/modelerPanel.ts": "ad7ccc272ca7e37612f873499dbb5ef295dcd1c3806af498ab95feaffb7b8a22",
+        "src/editor/modelerPanel.ts": "5f634dacd2bbce897bcc71fbbad6aec0df15ae36692e6233a4c7628156b70441",
         "src/editor/diagramCustomEditors.ts": "1760b9ff4b395971cd8e61e160a49d073cda4c56921e9ed08dfe9eda65cfc33f",
-        "src/editor/utils/linkNavigation.ts": "7a192b8a4814107af3c96e18f00f32412fc46c6a7a73291d722bc15ddd1af385"
+        "src/editor/utils/linkNavigation.ts": "856387709ef5eb5bd8a41c8356b3a4fed100fbb1c0b016e5d048335a576280f9"
       },
       "required": [
         "Link popover with field, Save, Open and Remove actions, accepts http/https/mailto and workspace paths with optional Markdown anchor, shows inline validation for unsafe schemes and removes on empty save.",

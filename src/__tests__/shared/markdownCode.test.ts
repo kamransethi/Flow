@@ -5,6 +5,10 @@ import {
   maskMarkdownCode,
   rewriteOutsideCode,
 } from "../../shared/markdownCode";
+import {
+  findFenceForEdit,
+  findFencedBlockRanges,
+} from "../../shared/markdownCodeRanges";
 
 describe("maskMarkdownCode", () => {
   it("blanks inline spans and keeps length", () => {
@@ -176,5 +180,67 @@ describe("findFencedBlocks (spec 166)", () => {
 
   it("ignores inline code that looks like a fence", () => {
     expect(findFencedBlocks("``` `x` ```\nplain")).toEqual([]);
+  });
+});
+
+describe("findFenceForEdit (spec 275)", () => {
+  const note = [
+    "# Note",
+    "",
+    "```bpmn",
+    "<old/>",
+    "```",
+    "",
+    "```drawing",
+    '{"elements":[]}',
+    "```",
+  ].join("\n");
+
+  it("finds the matching fence at its ordinal and body range", () => {
+    const block = findFenceForEdit(note, "bpmn", "<old/>", 1);
+    expect(block).not.toBeNull();
+    expect(block?.body).toBe("<old/>");
+    expect(note.slice(block!.bodyStartOffset, block!.bodyEndOffset)).toBe(
+      "<old/>\n",
+    );
+    expect(block?.closed).toBe(true);
+  });
+
+  it("refuses when the body changed at the ordinal", () => {
+    const changed = note.replace("<old/>", "<other/>");
+    expect(findFenceForEdit(changed, "bpmn", "<old/>", 1)).toBeNull();
+  });
+
+  it("refuses when another same-format fence shifted the ordinal", () => {
+    const shifted = note.replace("```bpmn", "```bpmn\n<new/>\n```\n\n```bpmn");
+    expect(findFenceForEdit(shifted, "bpmn", "<old/>", 1)).toBeNull();
+  });
+
+  it("tolerates a moved body only when it is unique and no ordinal is given", () => {
+    const moved =
+      note.replace("```bpmn\n<old/>", "```bpmn\n<new/>") +
+      "\n```bpmn\n<old/>\n```";
+    expect(findFenceForEdit(moved, "bpmn", "<old/>")).not.toBeNull();
+    expect(findFenceForEdit(moved, "bpmn", "<old/>", 1)).toBeNull();
+  });
+
+  it("refuses duplicate bodies without an ordinal", () => {
+    const dup = "```bpmn\n<x/>\n```\n\n```bpmn\n<x/>\n```";
+    expect(findFenceForEdit(dup, "bpmn", "<x/>")).toBeNull();
+  });
+
+  it("matches CRLF notes against an LF origin body", () => {
+    const crlf = "```bpmn\r\n<a/>\r\n```\r\n";
+    const block = findFenceForEdit(crlf, "bpmn", "<a/>", 1);
+    expect(block?.body).toBe("<a/>");
+    expect(block?.bodyStartOffset).toBe(crlf.indexOf("<a/>"));
+  });
+
+  it("reports unclosed fences to EOF", () => {
+    const src = "```bpmn\n<x/>";
+    const [block] = findFencedBlockRanges(src);
+    expect(block.closed).toBe(false);
+    expect(block.bodyEndOffset).toBe(src.length);
+    expect(findFenceForEdit(src, "bpmn", "<x/>", 1)?.body).toBe("<x/>");
   });
 });

@@ -395,7 +395,7 @@ describe("LinkedContentNode — spreadsheet (static, read-only preview)", () => 
     editor.destroy();
   });
 
-  it("stages panel edits and writes them only from ⋯ Save linked file", () => {
+  it("opens an external spreadsheet in its file editor, not the block panel", () => {
     let readRequestId = "";
     window.addEventListener(
       "linkedContent:readFile",
@@ -427,73 +427,28 @@ describe("LinkedContentNode — spreadsheet (static, read-only preview)", () => 
     );
     expect(editor.view.dom.textContent).toContain("Widget");
 
-    let capturedRequestId: string | null = null;
-    window.addEventListener("diagram:open-spreadsheet", ((e: CustomEvent) => {
-      capturedRequestId = e.detail.requestId;
-    }) as EventListener);
+    const opened: string[] = [];
+    let blockPanelOpened = false;
+    const onOpenFile = (e: Event) =>
+      opened.push((e as CustomEvent<{ path: string }>).detail.path);
+    const onBlock = () => {
+      blockPanelOpened = true;
+    };
+    window.addEventListener("linkedContent:openFile", onOpenFile);
+    window.addEventListener("diagram:open-spreadsheet", onBlock);
 
     const openButton = editor.view.dom.querySelector(
       '[data-action="open"]',
     ) as HTMLButtonElement;
     openButton.click();
-    expect(capturedRequestId).not.toBeNull();
-
-    const writeEvents: Array<{
-      filePath: string;
-      content: string;
-      requestId: string;
-    }> = [];
-    window.addEventListener("linkedContent:writeFile", ((e: CustomEvent) => {
-      writeEvents.push(e.detail);
-    }) as EventListener);
-
-    window.dispatchEvent(
-      new MessageEvent("message", {
-        data: {
-          type: MessageType.SPREADSHEET_SAVED,
-          requestId: capturedRequestId,
-          csv: "Item,Total\nGizmo,99",
-          meta: null,
-        },
-      }),
-    );
-
-    expect(editor.view.dom.textContent).toContain("Gizmo");
-    expect(editor.view.dom.textContent).not.toContain("Widget");
-    expect(writeEvents).toHaveLength(0);
-
-    const root = editor.view.dom as HTMLElement;
-    expect(
-      root.querySelector<HTMLElement>(".ui-embed-card-status")?.dataset.status,
-    ).toBe("unsaved");
-    openMore(root);
-    expect(menuItem("save-file").getAttribute("aria-disabled")).not.toBe(
-      "true",
-    );
-    menuItem("save-file").click();
-
-    expect(writeEvents.length).toBe(1);
-    expect(writeEvents[0].filePath).toBe("./sheet.csv");
-    expect(writeEvents[0].content).toBe("Item,Total\nGizmo,99");
-    window.dispatchEvent(
-      new MessageEvent("message", {
-        data: {
-          type: MessageType.LINKED_FILE_WRITE_RESULT,
-          filePath: "./sheet.csv",
-          requestId: writeEvents[0].requestId,
-          status: "ok",
-          revision: "saved-revision",
-        },
-      }),
-    );
-    closeMenus();
-    openMore(root);
-    expect(menuItem("save-file").getAttribute("aria-disabled")).toBe("true");
-    closeMenus();
+    window.removeEventListener("linkedContent:openFile", onOpenFile);
+    window.removeEventListener("diagram:open-spreadsheet", onBlock);
+    expect(opened).toEqual(["./sheet.csv"]);
+    expect(blockPanelOpened).toBe(false);
     editor.destroy();
   });
 
-  it("preserves a local draft and prompts when the file changes on disk", () => {
+  it("refreshes the preview from the file watcher without a local draft", () => {
     let readRequestId = "";
     window.addEventListener(
       "linkedContent:readFile",
@@ -524,28 +479,6 @@ describe("LinkedContentNode — spreadsheet (static, read-only preview)", () => 
       }),
     );
 
-    let editorRequestId = "";
-    window.addEventListener(
-      "diagram:open-spreadsheet",
-      ((event: CustomEvent) => {
-        editorRequestId = event.detail.requestId;
-      }) as EventListener,
-      { once: true },
-    );
-    (
-      editor.view.dom.querySelector('[data-action="open"]') as HTMLButtonElement
-    ).click();
-    window.dispatchEvent(
-      new MessageEvent("message", {
-        data: {
-          type: MessageType.SPREADSHEET_SAVED,
-          requestId: editorRequestId,
-          csv: "local draft",
-          meta: null,
-        },
-      }),
-    );
-
     window.dispatchEvent(
       new MessageEvent("message", {
         data: {
@@ -558,26 +491,11 @@ describe("LinkedContentNode — spreadsheet (static, read-only preview)", () => 
       }),
     );
 
-    expect(editor.view.dom.textContent).toContain("local draft");
+    expect(editor.view.dom.textContent).toContain("external edit");
     const conflict = editor.view.dom.querySelector(
       ".linked-content-conflict",
     ) as HTMLElement;
-    expect(conflict.style.display).toBe("");
-
-    let overwrite: CustomEvent | undefined;
-    window.addEventListener(
-      "linkedContent:writeFile",
-      ((event: CustomEvent) => {
-        overwrite = event;
-      }) as EventListener,
-      { once: true },
-    );
-    (
-      conflict.querySelector('[data-action="overwrite"]') as HTMLButtonElement
-    ).click();
-    expect(overwrite?.detail).toEqual(
-      expect.objectContaining({ overwrite: true, content: "local draft" }),
-    );
+    expect(conflict.style.display).toBe("none");
     editor.destroy();
   });
 });

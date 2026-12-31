@@ -1,6 +1,7 @@
 /** Generic diagram modeler messages with a format discriminator (spec 196). */
 
 import type { DiagramFormatId } from "../diagramRegistry.generated";
+import type { DiagramFenceOrigin } from "../diagramFenceOrigin";
 
 export const MODELER_MESSAGE_TYPES = {
   /** Main editor → host: open a block modeler panel. */
@@ -11,6 +12,8 @@ export const MODELER_MESSAGE_TYPES = {
   MODELER_PANEL_SAVE: "modelerPanelSave",
   /** Block panel → host: Cancel. */
   MODELER_PANEL_CANCEL: "modelerPanelCancel",
+  /** Host → block panel: whether Apply to note reached the note. */
+  MODELER_PANEL_SAVE_RESULT: "modelerPanelSaveResult",
   /** File editor webview → host: the document changed. */
   MODELER_DOCUMENT_CHANGED: "modelerDocumentChanged",
   /** Host → file editor webview: the file changed elsewhere. */
@@ -30,6 +33,8 @@ export type ModelerWebviewToHostPayloads = {
     format: DiagramFormatId;
     requestId: string;
     content: string;
+    /** Inline fence location; absent only for non-note callers. */
+    origin?: DiagramFenceOrigin;
   };
   [MODELER_MESSAGE_TYPES.MODELER_PANEL_SAVE]: {
     format: DiagramFormatId;
@@ -61,6 +66,12 @@ export type ModelerHostToWebviewPayloads = {
     requestId: string;
     content: string;
     svg: string;
+  };
+  [MODELER_MESSAGE_TYPES.MODELER_PANEL_SAVE_RESULT]: {
+    format: DiagramFormatId;
+    requestId: string;
+    ok: boolean;
+    error?: string;
   };
   [MODELER_MESSAGE_TYPES.MODELER_DOCUMENT_UPDATE]: {
     format: DiagramFormatId;

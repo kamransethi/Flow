@@ -14,6 +14,7 @@ import {
   setPendingScrollAnchor,
 } from "../../core/activeWebview";
 import { openPdfInTab } from "../pdf/pdfPanels";
+import { graphEditorViewTypeFor } from "../../core/graph/graphFileTypes";
 import {
   extractLinkFragment,
   resolveLocalUriWithStat,
@@ -133,6 +134,16 @@ export async function openFileLinkTarget(
         }
       }
     } else {
+      const viewType = graphEditorViewTypeFor(fileUri.fsPath);
+      if (viewType) {
+        await vscode.commands.executeCommand(
+          "vscode.openWith",
+          fileUri,
+          viewType,
+          { viewColumn: vscode.ViewColumn.Active, preview: false },
+        );
+        return;
+      }
       try {
         const doc = await vscode.workspace.openTextDocument(fileUri);
         await vscode.window.showTextDocument(doc);

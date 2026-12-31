@@ -10,6 +10,7 @@ import type { Editor } from "@tiptap/core";
 import type { SettingsTarget } from "../../shared/settingsPages";
 import type { DiagramViewerKind } from "../../shared/payloads/diagramViewerPayloads";
 import type { DiagramFormatId } from "../../shared/diagramRegistry.generated";
+import type { DiagramFenceOrigin } from "../../shared/diagramFenceOrigin";
 
 /** `detail` of a `flowPropertyChange` event (properties pane/meta chips). */
 export interface FrontmatterPropertyChange {
@@ -21,6 +22,8 @@ export interface FrontmatterPropertyChange {
 
 export type ExtensionEventMap = {
   "linkedContent:open": { nodeId: string; filePath: string; format?: string };
+  /** Open a linked file in its Flow file editor rather than the block panel. */
+  "linkedContent:openFile": { path: string };
   "linkedContent:create": { placeholder: string };
   "linkedContent:download": { src: string; filename: string };
   "linkedContent:delete": { nodeId: string };
@@ -71,21 +74,25 @@ export type ExtensionEventMap = {
     format: DiagramFormatId;
     requestId: string;
     content: string;
+    origin?: DiagramFenceOrigin;
   };
   "diagram:open-dmn": {
     format: DiagramFormatId;
     requestId: string;
     content: string;
+    origin?: DiagramFenceOrigin;
   };
   "diagram:open-form": {
     format: DiagramFormatId;
     requestId: string;
     content: string;
+    origin?: DiagramFenceOrigin;
   };
   "diagram:open-excalidraw": {
     requestId: string;
     snapshot: string;
     mermaidSource?: string;
+    origin?: DiagramFenceOrigin;
   };
   "diagram:open-spreadsheet": {
     requestId: string;

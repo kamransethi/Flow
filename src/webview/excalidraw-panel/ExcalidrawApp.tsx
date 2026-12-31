@@ -260,6 +260,7 @@ export function ExcalidrawApp({
   );
   const [offscreen, setOffscreen] = useState<OffscreenEdges>(NO_OFFSCREEN);
   const [applying, setApplying] = useState(false);
+  const [applyError, setApplyError] = useState<string | null>(null);
   const applyingRef = useRef(false);
 
   const snapshotInitialData = useMemo(
@@ -432,6 +433,7 @@ export function ExcalidrawApp({
     if (!api || applyingRef.current) return;
     applyingRef.current = true;
     setApplying(true);
+    setApplyError(null);
     try {
       const elements = api.getSceneElements();
       const appState = api.getAppState();
@@ -469,6 +471,25 @@ export function ExcalidrawApp({
     postTypedMessage(MessageType.EXCALIDRAW_PANEL_CANCEL, {});
   }, []);
 
+  useEffect(() => {
+    const onMessage = (event: MessageEvent) => {
+      const msg = event.data as
+        { type?: string; ok?: unknown; error?: unknown } | undefined;
+      if (msg?.type !== MessageType.EXCALIDRAW_PANEL_SAVE_RESULT) return;
+      if (msg.ok === true) {
+        setApplyError(null);
+        return;
+      }
+      setApplyError(
+        typeof msg.error === "string"
+          ? msg.error
+          : "The drawing could not be applied. Nothing was saved.",
+      );
+    };
+    window.addEventListener("message", onMessage);
+    return () => window.removeEventListener("message", onMessage);
+  }, []);
+
   const { title, fileName } = splitPanelTitle(document.title, "Drawing");
   const status =
     conversion.status === "converting" ? (
@@ -484,6 +505,16 @@ export function ExcalidrawApp({
         action={{
           label: "Continue with an empty drawing",
           onClick: () => setConversionErrorDismissed(true),
+        }}
+      />
+    ) : applyError ? (
+      <PanelStatus
+        state="error"
+        title="The drawing was not saved"
+        description={applyError}
+        action={{
+          label: "Dismiss",
+          onClick: () => setApplyError(null),
         }}
       />
     ) : null;

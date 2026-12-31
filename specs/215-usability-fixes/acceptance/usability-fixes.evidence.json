@@ -2,7 +2,7 @@
   "version": 2,
   "checklist": "specs/215-usability-fixes/acceptance/usability-fixes.md",
   "spec": "specs/215-usability-fixes/spec.md",
-  "verifiedAt": "2026-12-31T02:34:00.614Z",
+  "verifiedAt": "2026-12-31T23:47:38.787Z",
   "items": {
     "wide-page-margins": {
       "check": "npx playwright test src/__tests__/playwright/usability-fixes.spec.ts",
@@ -53,7 +53,7 @@
       "surface": "src/webview/core/editorExtensions.ts`, `src/webview/extensions/contentRenderers/dmnRenderer.ts",
       "surfaceHashes": {
         "src/webview/core/editorExtensions.ts": "3a9188f42fbaf95a9434195512b2a78519008b219e460d824ed6a24bbcf901fc",
-        "src/webview/extensions/contentRenderers/dmnRenderer.ts": "8791fdb600595e364f23dc89cfc8a259d1f496f76ff71d85902e3c182de87e4d"
+        "src/webview/extensions/contentRenderers/dmnRenderer.ts": "50625058387d5b952a111ca0e89de05ef6b8d1ceac1232db17bbe30bb4905f4d"
       },
       "required": [
         "Selected card without placeholder overlay: selected DMN card has no `.is-empty` element and no “Type / for blocks” text over its header"

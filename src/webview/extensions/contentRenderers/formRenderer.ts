@@ -194,13 +194,19 @@ const formRenderer: ContentRenderer = {
     disposeEmbedCards(element);
   },
 
-  openEditor(content: unknown, requestId: string): void {
+  openEditor(
+    content: unknown,
+    requestId: string,
+    _filePath?: string | null,
+    origin?,
+  ): void {
     const raw = typeof content === "string" ? content : "";
     const schema = raw.trim() ? raw : FORM_STUB;
     emitExtensionEvent("diagram:open-form", {
       format: "form",
       requestId,
       content: schema,
+      ...(origin ? { origin } : {}),
     });
   },
 

@@ -2,7 +2,7 @@
   "version": 2,
   "checklist": "specs/201-dmn-form-panels/acceptance/dmn-form-panels.md",
   "spec": "specs/201-dmn-form-panels/spec.md",
-  "verifiedAt": "2026-12-29T16:36:51.828Z",
+  "verifiedAt": "2026-12-31T23:47:16.252Z",
   "items": {
     "dmn-panel-file — DMN panel file mode": {
       "check": "npx playwright test src/__tests__/playwright/dmn-panel.spec.ts",
@@ -12,7 +12,7 @@
       "surface": "src/webview/dmn-panel/DmnApp.tsx`, `src/webview/components/ModelerPanel.tsx`, `src/webview/dmn-panel/dmnModeler.ts`, `src/webview/dmn-panel/dmn-panel.css`, `src/webview/dmn-panel/dmn-dark.css",
       "surfaceHashes": {
         "src/webview/dmn-panel/DmnApp.tsx": "e33834fd58bad05adec24f38d71fcffafcc20172b0877a1fbdcf47711af97f14",
-        "src/webview/components/ModelerPanel.tsx": "f162662137e683bdecc9dafee49b9cb74bd79f493c322452ccb55abab1144484",
+        "src/webview/components/ModelerPanel.tsx": "deac5437c88f91ec61bfd31cc00873b8149a51fff16dc204bd0abfa7f027d55a",
         "src/webview/dmn-panel/dmnModeler.ts": "fd25385298fdbbd06bb88688a774fa96b02e132a2954c435f4a27209b993a8c4",
         "src/webview/dmn-panel/dmn-panel.css": "3e28b2b9705736404cd0be2a3b1544fffbff4f53d09c5fea93a7b337330e17b6",
         "src/webview/dmn-panel/dmn-dark.css": "ee3218b59f1e9d7b1d3a0f292022ef882aa9bd2373d798284208ae7dd9c19c29"
@@ -33,7 +33,7 @@
       "change": "Cached DRD SVG embed card with Copy DMN XML, Export (Copy as SVG, Save as SVG) and Open in DMN editor",
       "surface": "src/webview/extensions/contentRenderers/dmnRenderer.ts`, `src/webview/extensions/dmn.ts`, `src/webview/dmn-panel/previewLoader.ts`, `src/webview/core/uiDomEmbedCard.ts",
       "surfaceHashes": {
-        "src/webview/extensions/contentRenderers/dmnRenderer.ts": "8791fdb600595e364f23dc89cfc8a259d1f496f76ff71d85902e3c182de87e4d",
+        "src/webview/extensions/contentRenderers/dmnRenderer.ts": "50625058387d5b952a111ca0e89de05ef6b8d1ceac1232db17bbe30bb4905f4d",
         "src/webview/extensions/dmn.ts": "6d083ed1c98d499646797f66ea4d3a59b335c64e49ca2ba9638a88d2847d1dff",
         "src/webview/dmn-panel/previewLoader.ts": "3f0fb42ebbcf26fd3d0c8ea4382c961e408ecf99e72e8f597b97a7330f66c569",
         "src/webview/core/uiDomEmbedCard.ts": "e7cfcfc42591e850a774c518ee2f4311c6516e8965b89201b5a6f824006fca9f"
@@ -58,7 +58,7 @@
         "src/webview/form-panel/formModeler.ts": "d54851029aac575ddd75f99f6844f571dfbb31ee017997dbd204db5981c4aba4",
         "src/webview/form-panel/form-panel.css": "40b2a556cd4c1ac3c5f628a9e11f2e70c2c4d240b168690961621854d9878884",
         "src/webview/form-panel/form-dark.css": "16ad1d3eca709502beb9383a98a9e17980ca1bd18379199e063744a42b947966",
-        "src/webview/components/ModelerPanel.tsx": "f162662137e683bdecc9dafee49b9cb74bd79f493c322452ccb55abab1144484"
+        "src/webview/components/ModelerPanel.tsx": "deac5437c88f91ec61bfd31cc00873b8149a51fff16dc204bd0abfa7f027d55a"
       },
       "required": [
         "PanelShell header shows the `Form` title, file name, shared zoom group and Fit diagram slot, with Cancel and Apply to note in block mode.",
@@ -76,7 +76,7 @@
       "change": "Live form-js renderer card with Copy form schema, Export and Open in Form editor, disposing cleanly on re-render",
       "surface": "src/webview/extensions/contentRenderers/formRenderer.ts`, `src/webview/extensions/form.ts`, `src/webview/extensions/formEmbed.css`, `src/webview/core/uiDomEmbedCard.ts",
       "surfaceHashes": {
-        "src/webview/extensions/contentRenderers/formRenderer.ts": "1e549400890ee8385d94f85ecc7fb3e3d6ac3e9bc6f9012b087552dc9ba9b6b6",
+        "src/webview/extensions/contentRenderers/formRenderer.ts": "a4a856ec62d0debbfa0c1f1649d452f5574517a4513bae1743e1d39e506e4f04",
         "src/webview/extensions/form.ts": "817c5d3c928cbbd89df3ce0d1a0b20ebcc6db47de6b94c5b4d7dec57b9c7fb30",
         "src/webview/extensions/formEmbed.css": "e35ea8bd75d905d81cb7ebd7c8ef190bea5948104c7a661fb0f7d138b2953eea",
         "src/webview/core/uiDomEmbedCard.ts": "e7cfcfc42591e850a774c518ee2f4311c6516e8965b89201b5a6f824006fca9f"

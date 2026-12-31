@@ -17,6 +17,7 @@ export const EVENT_WIRING: Partial<
   Record<keyof ExtensionEventMap, keyof WebviewToHostPayloadMap>
 > = {
   // ── LinkedContent file operations ────────────────────────────────────────
+  "linkedContent:openFile": MessageType.OPEN_FILE_LINK,
   "linkedContent:readFile": MessageType.READ_LINKED_FILE,
   "linkedContent:writeFile": MessageType.WRITE_LINKED_FILE,
   "linkedContent:writeXlsx": MessageType.WRITE_XLSX_LINKED_FILE,
