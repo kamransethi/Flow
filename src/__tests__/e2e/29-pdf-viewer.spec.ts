@@ -13,6 +13,17 @@ async function findPdfFrame(window: Page, timeoutMs = 15_000): Promise<Frame> {
   );
 }
 
+/** Distance from the scroll viewport top to the linked page's top edge. */
+const pageTopOffset = (frame: Frame, page: number) =>
+  frame.evaluate((n) => {
+    const container = document.querySelector(".pdf-viewer-container");
+    const el = document.querySelector(`.page[data-page-number='${n}']`);
+    if (!container || !el) return Number.POSITIVE_INFINITY;
+    return Math.abs(
+      el.getBoundingClientRect().top - container.getBoundingClientRect().top,
+    );
+  }, page);
+
 const pageNumber = (frame: Frame) =>
   frame.locator(".pdf-page-input").inputValue();
 
@@ -105,7 +116,9 @@ test.describe("PDF viewer", () => {
         .click({ modifiers: ["ControlOrMeta"] });
 
       const pdf = await findPdfFrame(session.window);
-      await expect.poll(() => pageNumber(pdf)).toBe("2");
+      // The linked page scrolls to the top; the page-number input can settle
+      // one page later when a narrow pane shows two pages at once.
+      await expect.poll(() => pageTopOffset(pdf, 2)).toBeLessThan(120);
 
       // The markdown tab is still open next to it, and was not modified.
       await expect(
@@ -127,7 +140,7 @@ test.describe("PDF viewer", () => {
         .getByRole("link", { name: "Report page two" })
         .click({ modifiers: ["ControlOrMeta"] });
       const pdf = await findPdfFrame(session.window);
-      await expect.poll(() => pageNumber(pdf)).toBe("2");
+      await expect.poll(() => pageTopOffset(pdf, 2)).toBeLessThan(120);
 
       await editor
         .getByRole("link", { name: "Report page four" })
