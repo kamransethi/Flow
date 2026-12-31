@@ -13,7 +13,7 @@ After the initial review, the Home settings entries were moved unchanged into `s
 - `src/config/{settingsRegistry.ts,extensionConfig.ts}`
 - `src/features/home/{homeSources.ts,homeSnapshot.ts,flowHomeView.ts,flowHome.ts}`
 - `src/__tests__/config/{settingsRegistry.test.ts,extensionConfig.test.ts}`
-- `src/__tests__/features/home/{homeSnapshot.test.ts,homeSources.test.ts,flowHome.test.ts,flowHomeView.test.ts,flowHomeViewProvider.test.ts}`
+- `src/__tests__/features/home/{homeSnapshot.test.ts,homeSourcesFlags.test.ts,flowHome.test.ts,flowHomeView.test.ts,flowHomeViewProvider.test.ts}`
 - `src/__tests__/e2e/36-flow-home.spec.ts`
 - `harness/state/{handoffs/2026-12-30-home-share-flag.md,feedback/2026-12-30-home-share-flag.md}`
 

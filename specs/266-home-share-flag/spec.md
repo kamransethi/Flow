@@ -91,7 +91,7 @@ Flow Home currently shows the Share status strip and card and can surface sharin
 | `src/__tests__/config/settingsRegistry.test.ts` | Registry/schema assertions |
 | `src/__tests__/config/extensionConfig.test.ts` | Default config assertion |
 | `src/__tests__/features/home/homeSnapshot.test.ts` | Disabled and enabled model behavior |
-| `src/__tests__/features/home/homeSources.test.ts` | Hidden-badge read gating |
+| `src/__tests__/features/home/homeSourcesFlags.test.ts` | Hidden-badge and share-read gating |
 | `src/__tests__/features/home/flowHome.test.ts` | Live enable check and unchanged commands |
 | `src/__tests__/features/home/flowHomeViewProvider.test.ts` | Background check gating |
 | `src/__tests__/features/home/flowHomeView.test.ts` | Existing snapshot/controller behavior |
