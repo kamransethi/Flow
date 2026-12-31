@@ -9,6 +9,7 @@ import {
   makeLeft,
   makeNote,
   makePipeline,
+  makeShare,
   makeSnapshot,
   makeZeroFrontmatterPipeline,
 } from "./homeFixtures";
@@ -84,24 +85,25 @@ describe("FlowHomeApp stewardship cockpit", () => {
     const labels = Array.from(
       container.querySelectorAll('[role="menuitem"]'),
     ).map((e) => e.textContent);
-    expect(labels).toEqual(["Skills library", "Settings", "Show log"]);
+    expect(labels).toEqual(["Settings", "Show log"]);
     click(
       container.querySelector('[role="menuitem"][data-id]') ??
         container.querySelector('[role="menuitem"]'),
     );
     expect(posted.pop()).toMatchObject({
       type: MessageType.HOME_RUN_ACTION,
-      actionId: "skillsLibrary",
+      actionId: "settings",
     });
   });
 
   it("removes Get started, Create and Workspace health and orders Inbox above Pipeline", () => {
     snapshot();
     expect(container.querySelector("[role=tablist]")).toBeNull();
+    expect(container.querySelector(".home-share-strip")).toBeNull();
+    expect(container.querySelector("#section-share")).toBeNull();
     const text = container.textContent ?? "";
     const at = (s: string) => text.indexOf(s);
-    expect(at("Main workspace")).toBeGreaterThanOrEqual(0);
-    expect(at("Main workspace")).toBeLessThan(at("Inbox"));
+    expect(at("Inbox")).toBeGreaterThanOrEqual(0);
     expect(at("Inbox")).toBeLessThan(at("Pipeline"));
     expect(at("Pipeline")).toBeLessThan(at("Docs"));
     expect(at("Docs")).toBeLessThan(at("Continue"));
@@ -298,7 +300,7 @@ describe("FlowHomeApp stewardship cockpit", () => {
   });
 
   it("keeps the share strip and Share card and scrolls to share on strip click", () => {
-    snapshot();
+    snapshot({ share: makeShare() });
     const strip =
       container.querySelector<HTMLButtonElement>(".home-share-strip");
     expect(strip?.textContent).toContain("3 changes not shared");

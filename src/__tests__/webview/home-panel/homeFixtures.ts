@@ -370,7 +370,6 @@ export function makeLeft(
     header: {
       newNoteActionId: "newNote",
       overflow: [
-        { actionId: "skillsLibrary", label: "Skills library" },
         { actionId: "settings", label: "Settings" },
         { actionId: "log", label: "Show log" },
       ],
@@ -457,7 +456,7 @@ export function makeSnapshot(
     hasFolder: true,
     note: makeNote(),
     workspace: null,
-    share: makeShare(),
+    share: null,
     setup: makeSetup(),
     left: makeLeft(),
     settingsActionId: "settings",

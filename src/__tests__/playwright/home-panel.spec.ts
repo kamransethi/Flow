@@ -9,6 +9,7 @@ import { test, expect, type Page } from "@playwright/test";
 import {
   makeLeft,
   makeSetup,
+  makeShare,
   makeSnapshot,
   makeWorkspace,
   makeZeroFrontmatterPipeline,
@@ -61,10 +62,11 @@ test.describe("Flow Home cockpit", () => {
     await expect(
       header.getByRole("button", { name: "More actions" }),
     ).toBeVisible();
+    await expect(page.locator(".home-share-strip")).toHaveCount(0);
+    await expect(page.locator("#section-share")).toHaveCount(0);
     const text = (await page.locator(".home-app").innerText()).toLowerCase();
     const at = (s: string) => text.indexOf(s.toLowerCase());
-    expect(at("Main workspace")).toBeGreaterThanOrEqual(0);
-    expect(at("Main workspace")).toBeLessThan(at("Inbox"));
+    expect(at("Inbox")).toBeGreaterThanOrEqual(0);
     expect(at("Inbox")).toBeLessThan(at("Pipeline"));
     expect(at("Pipeline")).toBeLessThan(at("Docs"));
     expect(at("Docs")).toBeLessThan(at("Continue"));
@@ -77,18 +79,17 @@ test.describe("Flow Home cockpit", () => {
     await expect(page.locator("#section-create")).toHaveCount(0);
   });
 
-  test("overflow menu lists Skills library, Settings and Show log", async ({
+  test("overflow menu lists Settings and Show log by default", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 320, height: 720 });
     await load(page);
     await page.getByRole("button", { name: "More actions" }).click();
     const items = page.getByRole("menuitem");
-    await expect(items).toHaveCount(3);
-    await expect(items.nth(0)).toContainText("Skills library");
-    await expect(items.nth(1)).toContainText("Settings");
-    await expect(items.nth(2)).toContainText("Show log");
-    await items.nth(1).click();
+    await expect(items).toHaveCount(2);
+    await expect(items.nth(0)).toContainText("Settings");
+    await expect(items.nth(1)).toContainText("Show log");
+    await items.nth(0).click();
     expect(await posted(page)).toContainEqual({
       type: "homeRunAction",
       actionId: "settings",
@@ -117,6 +118,14 @@ test.describe("Flow Home cockpit", () => {
   }) => {
     await page.setViewportSize({ width: 320, height: 720 });
     await load(page);
+    await post(page, {
+      type: "homeSnapshot",
+      snapshot: makeSnapshot({
+        workspace: makeWorkspace(),
+        setup: makeSetup(),
+        share: makeShare(),
+      }),
+    });
     const strip = page.locator(".home-share-strip");
     await expect(strip).toContainText("3 changes not shared");
     await expect(page.getByText("Main workspace")).toBeVisible();
