@@ -13,7 +13,7 @@ The test helpers now pass `--git-dir <remote>` only when the named remote is the
 
 ## Sheet writes
 
-The sheet writer suites failed on the macOS temporary directory alias: `os.tmpdir()` returned `/var/folders/...`, while `fs.realpathSync()` returned `/private/var/folders/...`. `sheetWrite.ts` computed a relative note path from the unresolved workspace root, then the shared writer canonicalized that root and rejected the resulting path as outside the workspace.
+The sheet writer suites failed on the macOS temporary directory path alias: `os.tmpdir()` returned an unresolved path, while `fs.realpathSync()` returned its canonical target. `sheetWrite.ts` computed a relative note path from the unresolved workspace root, then the shared writer canonicalized that root and rejected the resulting path as outside the workspace.
 
 A symlinked-workspace regression test reproduced the failure. The writer now uses the existing canonicalizing `relativeTo` helper from `writeToolFs`; the path boundary remains enforced. The sheet writer and handler suites pass.
 

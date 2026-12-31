@@ -56,3 +56,9 @@ A final test-only adjustment made the Home evidence screenshot opt-in through `F
 **Residual risk**: `44-feature-tour-open-readme` failed twice at VS Code launch before workspace interaction; it did not validate the replacement.
 
 The first full gate found a copy-guard hit in the new text records. The wording and state-record filenames were made brand-neutral; the guard is included in the next full gate.
+
+## Merge integration on fresh develop
+
+**Base**: fresh `origin/develop` (`3ac63b7300532e57a06429f0a2d30722f7e8fa31`), including spec 267 left-panel cockpit and spec 268 Share/skills marketplace flags.
+
+**Resolution**: overlapping settings, Home host/test and E2E files take develop's spec 267 + spec 268 implementation so the cockpit stays and both `flow.home.share.enabled` and `flow.skills.marketplace.enabled` remain hidden and off by default. Branch-unique fixes remain: canonicalized sheet-write paths, bare-remote real-git test helpers, and this spec's artifacts. The default-off E2E capture is opt-in and refreshes `evidence/share-disabled.png` on the merged cockpit surface.
