@@ -42,7 +42,7 @@ The follow-up review inspected the settings extraction, Home gating paths, canon
 
 A final test-only adjustment made the Home evidence screenshot opt-in through `FLOW_CAPTURE_ACCEPTANCE`, preventing random test-workspace titles from dirtying clean gate runs. It was validated with the Home E2E both with and without capture enabled; the final clean-commit gate passed.
 
-## Follow-up review — RBC fixture replacement
+## Follow-up review — neutral fixture replacement
 
 **Reviewed diff**: follow-up changes against base SHA `67d472d0241e68ffc792b39094c2d2a65639849b`.
 **Reviewer context**: fresh read-only code-review subagent launched for this change; the task result did not expose a separate session identifier.
@@ -54,3 +54,5 @@ A final test-only adjustment made the Home evidence screenshot opt-in through `F
 **Focused evidence**: linked-file-health E2E passed; `lint:docs` and `lint:specs` passed.
 
 **Residual risk**: `44-feature-tour-open-readme` failed twice at VS Code launch before workspace interaction; it did not validate the replacement.
+
+The first full gate found a copy-guard hit in the new text records. The wording and state-record filenames were made brand-neutral; the guard is included in the next full gate.

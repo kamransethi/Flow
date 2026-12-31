@@ -27,8 +27,8 @@ A symlinked-workspace regression test reproduced the failure. The writer now use
 
 The Home E2E test wrote its evidence screenshot on every run. Its title bar includes an ephemeral test-workspace name, so the smoke gate changed the tracked PNG and prevented a clean-tree stamp even though the UI state was correct. Screenshot writing is now opt-in via `FLOW_CAPTURE_ACCEPTANCE`; ordinary E2E runs leave evidence untouched. The two Home E2E cases passed both without the variable and with explicit capture enabled.
 
-## RBC artwork in the shared E2E fixture
+## Branded artwork in the shared E2E fixture
 
-The RBC logo shown during testing was in `src/__tests__/e2e/fixtures/sample-image.png`, embedded by `src/__tests__/e2e/fixtures/sample.md`. The E2E launcher copies the shared fixture set into fresh workspaces, and `28-linked-file-health.spec.ts` relies on this image path to verify broken-link tracking. Replaced the branded artwork with a generated, neutral landscape at the same path and dimensions, preserving the fixture and its test coverage.
+The unwanted logo shown during testing was in `src/__tests__/e2e/fixtures/sample-image.png`, embedded by `src/__tests__/e2e/fixtures/sample.md`. The E2E launcher copies the shared fixture set into fresh workspaces, and `28-linked-file-health.spec.ts` relies on this image path to verify broken-link tracking. Replaced the branded artwork with a generated, neutral landscape at the same path and dimensions, preserving the fixture and its test coverage.
 
 The linked-image health E2E passed after replacement. The `44-feature-tour-open-readme` E2E failed twice before opening its workspace: VS Code exited before Playwright could obtain the first window. This test failure occurs during launch, before fixture interaction.

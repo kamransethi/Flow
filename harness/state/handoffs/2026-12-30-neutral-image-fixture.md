@@ -1,4 +1,4 @@
-# 2026-12-30 — RBC fixture cleanup
+# 2026-12-30 — Neutral image fixture
 
 Replaced the branded artwork in the shared E2E image fixture with a neutral landscape while preserving its path and linked-file test coverage.
 
@@ -11,7 +11,7 @@ Replaced the branded artwork in the shared E2E image fixture with a neutral land
 
 - `npm run test:e2e -- 28-linked-file-health`: passed.
 - `npm run test:e2e -- 44-feature-tour-open-readme`: failed twice during VS Code launch, before opening the workspace or interacting with the fixture.
-- The final gate is pending the committed change.
+- The first full gate exposed a copy-guard hit in the text records; the wording and filenames are now neutralized. The final gate is pending the committed correction.
 
 ## Next
 
