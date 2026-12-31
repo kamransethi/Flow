@@ -8,7 +8,10 @@ import * as fs from "fs";
 import * as path from "path";
 import * as vscode from "vscode";
 import { createNoteFromTemplate } from "../../core/graph/writeTools";
-import { onConfigChange } from "../../config/extensionConfig";
+import {
+  getExtensionConfig,
+  onConfigChange,
+} from "../../config/extensionConfig";
 import { createFlowHomeState } from "../../services/flowHomeState";
 import { onFlowStatusChange } from "../../services/flowStatusState";
 import { migrateLegacyTab } from "../../shared/flowHomeState";
@@ -269,13 +272,24 @@ export function registerFlowHome(
       touchActiveNote();
       refresh();
     };
+    let shareWasEnabled = getExtensionConfig().homeShareEnabled;
     keep(
       onSkillCatalogChange(refresh),
       vscode.window.onDidChangeActiveTextEditor(onEditorChange),
       vscode.window.tabGroups.onDidChangeTabs(onEditorChange),
       onFlowStatusChange(refresh),
       onWikilinkIndexChange(refresh),
-      onConfigChange(refresh),
+      onConfigChange((config) => {
+        refresh();
+        if (config.homeShareEnabled && !shareWasEnabled) {
+          void refreshShareRemote()
+            .then(refresh)
+            .catch((err: unknown) =>
+              logWarn("[Flow home]", `Background check failed: ${String(err)}`),
+            );
+        }
+        shareWasEnabled = config.homeShareEnabled;
+      }),
       onDidChangeLinkIgnore(refresh),
       onPluginsChanged(refresh),
       vscode.workspace.onDidChangeWorkspaceFolders(refresh),

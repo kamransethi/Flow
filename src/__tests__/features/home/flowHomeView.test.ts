@@ -28,6 +28,8 @@ function sources(over: Partial<HomeSources> = {}): HomeSources {
   const issues = [issue("gone"), issue("dup", "ambiguous")];
   return {
     hasFolder: true,
+    shareEnabled: true,
+    skillsMarketplaceEnabled: true,
     workspacePath: "/ws",
     note: {
       kind: "note",

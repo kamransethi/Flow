@@ -55,6 +55,25 @@ describe("SETTINGS_REGISTRY — package.json parity", () => {
     });
   });
 
+  it("declares Home sharing and the skills marketplace as hidden, default-off feature flags (spec 268)", () => {
+    expect(
+      SETTINGS_REGISTRY.find((e) => e.key === "home.share.enabled"),
+    ).toMatchObject({
+      configField: "homeShareEnabled",
+      type: "boolean",
+      default: false,
+      uiVisible: false,
+    });
+    expect(
+      SETTINGS_REGISTRY.find((e) => e.key === "skills.marketplace.enabled"),
+    ).toMatchObject({
+      configField: "skillsMarketplaceEnabled",
+      type: "boolean",
+      default: false,
+      uiVisible: false,
+    });
+  });
+
   it("has no index data directory: Flow data always lives in the Flow home (spec 165)", () => {
     expect(SETTINGS_REGISTRY_KEYS).not.toContain("indexer.dataDir");
   });
@@ -84,7 +103,9 @@ describe("SETTINGS_REGISTRY — package.json parity", () => {
           "llmProvider",
           "aiModel",
           "skills.sources",
+          "skills.marketplace.enabled",
           "home.enabled",
+          "home.share.enabled",
           "autoUpdate.enabled",
           "autoUpdate.checkFrequency",
         ].includes(key),

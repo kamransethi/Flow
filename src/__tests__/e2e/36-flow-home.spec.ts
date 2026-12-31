@@ -84,6 +84,17 @@ test.describe("Flow Home (spec 160)", () => {
 
       // One column: no tabs, This note lists the open note's links.
       await expect(home.getByRole("tab")).toHaveCount(0);
+      // Share and the skills marketplace are off by default.
+      await expect(home.locator(".home-share-strip")).toHaveCount(0);
+      await expect(home.locator("#section-share")).toHaveCount(0);
+      await home.getByRole("button", { name: "More actions" }).click();
+      await expect(
+        home.getByRole("menuitem", { name: "Settings" }),
+      ).toBeVisible();
+      await expect(
+        home.getByRole("menuitem", { name: "Skills library" }),
+      ).toHaveCount(0);
+      await window.keyboard.press("Escape");
       await expect(home.locator("#section-note")).toContainText("This note");
       await expect(home.locator("#section-note")).toContainText(
         "Linked from 1",
@@ -120,6 +131,36 @@ test.describe("Flow Home (spec 160)", () => {
       });
     } finally {
       await session.teardown("flow-home");
+    }
+  });
+
+  test("@smoke enabling the flags restores Share and the Skills library entry", async () => {
+    const session = await launchVSCode(NOTE, {
+      "flow.aiConnection": "disabled",
+      "flow.llmVisionProvider": "Disabled",
+      "flow.home.share.enabled": true,
+      "flow.skills.marketplace.enabled": true,
+    });
+    const { window } = session;
+    try {
+      await findFrame(window, (f) =>
+        f.evaluate(() => !!document.querySelector(".tiptap.ProseMirror")),
+      );
+      await window
+        .locator('.activitybar .action-label[aria-label^="Flow"]')
+        .first()
+        .click({ force: true });
+      const home = await findFrame(window, (f) =>
+        f.evaluate(() => !!document.querySelector(".home-app")),
+      );
+      await expect(home.locator(".home-share-strip")).toBeVisible();
+      await expect(home.locator("#section-share")).toBeVisible();
+      await home.getByRole("button", { name: "More actions" }).click();
+      await expect(
+        home.getByRole("menuitem", { name: "Skills library" }),
+      ).toBeVisible();
+    } finally {
+      await session.teardown("flow-home-flags-enabled");
     }
   });
 

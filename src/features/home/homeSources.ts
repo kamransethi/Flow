@@ -594,18 +594,21 @@ export async function readHomeSources(
 
   return {
     hasFolder: folders.length > 0,
+    shareEnabled: cfg.homeShareEnabled,
+    skillsMarketplaceEnabled: cfg.skillsMarketplaceEnabled,
     restricted: vscode.workspace.isTrusted === false,
     workspacePath: workspacePath ?? "",
     docs: pipelineData.docs,
     comments: pipelineData.comments,
     note,
     workspace: workspacePath ? await readWorkspace(workspacePath, state) : null,
-    share: workspacePath
-      ? {
-          workspaceLabel: workspaceFolder?.name || "Main workspace",
-          ...(await readGitShareInfo(workspacePath)),
-        }
-      : null,
+    share:
+      cfg.homeShareEnabled && workspacePath
+        ? {
+            workspaceLabel: workspaceFolder?.name || "Main workspace",
+            ...(await readGitShareInfo(workspacePath)),
+          }
+        : null,
     setup: {
       hasWorkspace: folders.length > 0,
       graph: {

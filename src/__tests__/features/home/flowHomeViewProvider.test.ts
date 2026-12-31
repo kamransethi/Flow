@@ -1,10 +1,21 @@
 import * as vscode from "vscode";
-import { FlowHomeViewProvider } from "../../../features/home/flowHomeView";
+import {
+  FlowHomeViewProvider,
+  type FlowHomeController,
+} from "../../../features/home/flowHomeView";
 import * as sources from "../../../features/home/homeSources";
+import { MessageType } from "../../../shared/messageTypes";
 
+const mockConfig = { homeShareEnabled: false };
 jest.mock("../../../features/home/homeSources", () => ({
   readHomeSources: jest.fn(),
   readHomeBadge: jest.fn(),
+}));
+jest.mock("../../../features/home/homeSnapshot", () => ({
+  buildHomeSnapshot: () => ({
+    snapshot: { left: { badge: 0 } },
+    actions: new Map(),
+  }),
 }));
 jest.mock("../../../core/logger", () => ({
   logInfo: jest.fn(),
@@ -14,6 +25,7 @@ jest.mock("../../../core/logger", () => ({
 jest.mock("../../../config/extensionConfig", () => ({
   SECTION: "flow",
   getExtensionConfig: () => ({
+    homeShareEnabled: mockConfig.homeShareEnabled,
     homePanelTheme: "vscode",
     theme: "dark",
     themePreset: "flow",
@@ -22,8 +34,11 @@ jest.mock("../../../config/extensionConfig", () => ({
 
 const readHomeSources = sources.readHomeSources as jest.Mock;
 const readHomeBadge = sources.readHomeBadge as jest.Mock;
+const refreshRemote = jest.fn(async () => {});
 
 afterEach(() => {
+  mockConfig.homeShareEnabled = false;
+  refreshRemote.mockClear();
   jest.useRealTimers();
 });
 
@@ -46,6 +61,7 @@ function setup() {
   const provider = new FlowHomeViewProvider(context, {
     state: state as never,
     git: async () => undefined,
+    refreshRemote,
   });
   const view = { visible: false, webview, badge: undefined as unknown };
   (provider as unknown as { view: unknown }).view = view;
@@ -75,5 +91,20 @@ describe("FlowHomeViewProvider hidden refresh", () => {
     provider.scheduleRefresh();
     await jest.advanceTimersByTimeAsync(250);
     expect(view.badge).toBeUndefined();
+  });
+
+  it("runs the background remote check only when Home sharing is enabled", async () => {
+    const { provider } = setup();
+    const controller = (
+      provider as unknown as { controller: FlowHomeController }
+    ).controller;
+    readHomeSources.mockResolvedValue({});
+
+    await controller.handle({ type: MessageType.HOME_READY });
+    expect(refreshRemote).not.toHaveBeenCalled();
+
+    mockConfig.homeShareEnabled = true;
+    await controller.handle({ type: MessageType.HOME_READY });
+    expect(refreshRemote).toHaveBeenCalledTimes(1);
   });
 });

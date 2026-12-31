@@ -39,6 +39,8 @@ const issue = (
 function sources(over: Partial<HomeSources> = {}): HomeSources {
   return {
     hasFolder: true,
+    shareEnabled: true,
+    skillsMarketplaceEnabled: true,
     note: {
       kind: "note",
       note: {
@@ -96,6 +98,30 @@ function sources(over: Partial<HomeSources> = {}): HomeSources {
 }
 
 describe("buildHomeSnapshot", () => {
+  it("omits Share and the Skills library entry when both flags are disabled", () => {
+    const { snapshot, actions } = buildHomeSnapshot(
+      sources({
+        shareEnabled: false,
+        skillsMarketplaceEnabled: false,
+        share: share({
+          files: [{ path: "Q1 Roadmap.md", kind: "edited" }],
+          conflict: true,
+          offline: true,
+        }),
+        graphStatus: { phase: "error", errorMessage: "disk full" },
+      }),
+    );
+
+    expect(snapshot.share).toBeNull();
+    expect(snapshot.left.header.overflow.map((a) => a.label)).toEqual([
+      "Settings",
+      "Show log",
+    ]);
+    expect(actions.has("skillsLibrary")).toBe(false);
+    expect(snapshot.left.inbox).toEqual([]);
+    expect(snapshot.left.badge).toBe(0);
+  });
+
   it("builds the cockpit column without Get started, Create or Workspace health", () => {
     const { snapshot, actions } = buildHomeSnapshot(sources());
     expect(snapshot.left.header.newNoteActionId).toBe("newNote");

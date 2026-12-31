@@ -16,7 +16,7 @@ import {
   notifySkillCatalogChanged,
   removeCustomSkillSource,
 } from "../services/skillLibraryRuntime";
-import { SECTION } from "../config/extensionConfig";
+import { getExtensionConfig, SECTION } from "../config/extensionConfig";
 import { confirmModal, showError, flashSuccess } from "./notifications";
 import {
   createSkillsLibraryController,
@@ -29,6 +29,7 @@ const SAFE_HOST = /^[A-Za-z0-9.-]+$/;
 
 /** Updates every Flow-managed skill that has a newer catalog version. */
 async function updateAll(context: vscode.ExtensionContext): Promise<void> {
+  if (!getExtensionConfig().skillsMarketplaceEnabled) return;
   const catalog = getSkillCatalog(context);
   const stale = listInstalledWithUpdates(
     installerEnv(),
@@ -59,6 +60,7 @@ async function updateAll(context: vscode.ExtensionContext): Promise<void> {
 }
 
 async function refresh(context: vscode.ExtensionContext): Promise<void> {
+  if (!getExtensionConfig().skillsMarketplaceEnabled) return;
   try {
     await getSkillCatalog(context).refresh();
   } catch (err) {
@@ -68,6 +70,7 @@ async function refresh(context: vscode.ExtensionContext): Promise<void> {
 }
 
 function signIn(host: unknown): void {
+  if (!getExtensionConfig().skillsMarketplaceEnabled) return;
   if (typeof host !== "string" || !SAFE_HOST.test(host)) return;
   const terminal = vscode.window.createTerminal({
     name: `GitHub sign-in (${host})`,
@@ -77,6 +80,7 @@ function signIn(host: unknown): void {
 }
 
 function requestAccess(url: unknown): void {
+  if (!getExtensionConfig().skillsMarketplaceEnabled) return;
   if (typeof url === "string" && /^https:\/\//i.test(url))
     void vscode.env.openExternal(vscode.Uri.parse(url));
 }
@@ -84,8 +88,10 @@ function requestAccess(url: unknown): void {
 export function registerSkillsHomeCommands(
   context: vscode.ExtensionContext,
 ): void {
-  const openLibrary = (): Thenable<unknown> =>
-    vscode.commands.executeCommand(OPEN_SKILLS_LIBRARY_COMMAND);
+  const openLibrary = (): Thenable<unknown> | undefined =>
+    getExtensionConfig().skillsMarketplaceEnabled
+      ? vscode.commands.executeCommand(OPEN_SKILLS_LIBRARY_COMMAND)
+      : undefined;
   const { registerCommand } = vscode.commands;
 
   context.subscriptions.push(
@@ -98,9 +104,11 @@ export function registerSkillsHomeCommands(
     registerCommand(SKILLS_COMMANDS.openInstalled, openLibrary),
     // The library opens with its Add source dialog (one dialog, one validator).
     registerCommand(SKILLS_COMMANDS.addSource, () =>
-      vscode.commands.executeCommand(OPEN_SKILLS_LIBRARY_COMMAND, {
-        addSource: true,
-      }),
+      getExtensionConfig().skillsMarketplaceEnabled
+        ? vscode.commands.executeCommand(OPEN_SKILLS_LIBRARY_COMMAND, {
+            addSource: true,
+          })
+        : undefined,
     ),
     registerCommand(SKILLS_COMMANDS.removeSource, removeSource),
     // A sources edit (dialog, settings.json, trust change) re-renders Home.
@@ -117,6 +125,7 @@ export function registerSkillsHomeCommands(
 
 /** Removes a user or workspace source from the setting level that defines it. */
 export async function removeSource(sourceId: unknown): Promise<void> {
+  if (!getExtensionConfig().skillsMarketplaceEnabled) return;
   if (typeof sourceId !== "string" || !sourceId.startsWith("custom:")) {
     logInfo(LOG_SCOPE, `Ignored remove for source ${String(sourceId)}`);
     return;

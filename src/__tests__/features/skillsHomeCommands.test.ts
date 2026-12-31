@@ -3,6 +3,12 @@ import { registerSkillsHomeCommands } from "../../features/skillsHomeCommands";
 import { OPEN_SKILLS_LIBRARY_COMMAND } from "../../features/skillsLibraryPanel";
 import { SKILLS_COMMANDS } from "../../shared/skillCommands";
 
+const mockConfig = { skillsMarketplaceEnabled: true };
+jest.mock("../../config/extensionConfig", () => ({
+  SECTION: "flow",
+  getExtensionConfig: () => mockConfig,
+}));
+
 const refreshCatalog = jest.fn(async () => undefined);
 const notifyChanged = jest.fn();
 jest.mock("../../services/skillLibraryRuntime", () => ({
@@ -37,6 +43,7 @@ const handlers = new Map<string, Handler>();
 
 beforeEach(() => {
   jest.clearAllMocks();
+  mockConfig.skillsMarketplaceEnabled = true;
   handlers.clear();
   Object.assign(vscode.window, { createTerminal });
   (vscode.commands.registerCommand as jest.Mock).mockImplementation(
@@ -56,6 +63,29 @@ describe("registerSkillsHomeCommands", () => {
   it("registers every Skills tab command", () => {
     for (const id of Object.values(SKILLS_COMMANDS))
       expect(handlers.has(id)).toBe(true);
+  });
+
+  it("keeps every command inert while the marketplace flag is off, then runs when it turns on", async () => {
+    mockConfig.skillsMarketplaceEnabled = false;
+    const id = "custom:github.com/acme/skills/skills";
+    for (const cmd of Object.values(SKILLS_COMMANDS)) await run(cmd, id);
+    await run(SKILLS_COMMANDS.signIn, "ghe.example.com");
+    await run(SKILLS_COMMANDS.requestAccess, "https://github.com/o/r");
+    await run(SKILLS_COMMANDS.addSource);
+    await run(SKILLS_COMMANDS.openInstalled, "global");
+    expect(refreshCatalog).not.toHaveBeenCalled();
+    expect(notifyChanged).not.toHaveBeenCalled();
+    expect(createTerminal).not.toHaveBeenCalled();
+    expect(vscode.env.openExternal).not.toHaveBeenCalled();
+    expect(vscode.commands.executeCommand).not.toHaveBeenCalled();
+    expect(confirmModal).not.toHaveBeenCalled();
+
+    mockConfig.skillsMarketplaceEnabled = true;
+    await run(SKILLS_COMMANDS.addSource);
+    expect(vscode.commands.executeCommand).toHaveBeenCalledWith(
+      OPEN_SKILLS_LIBRARY_COMMAND,
+      { addSource: true },
+    );
   });
 
   it("signs in with gh in a terminal, for a safe host only", () => {

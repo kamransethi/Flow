@@ -40,6 +40,7 @@ function input(over: Partial<LeftPanelInput> = {}): LeftPanelInput {
     note: emptyNote,
     workspace,
     share: null,
+    skillsMarketplaceEnabled: true,
     settingsActionId: "settings",
     showLogActionId: "log",
     workspacePath: "/ws",
@@ -117,6 +118,19 @@ describe("buildLeftPanelModel (cockpit slice 1)", () => {
     expect("getStarted" in left).toBe(false);
     expect("create" in left).toBe(false);
     expect("health" in left).toBe(false);
+  });
+
+  it("hides the Skills library overflow entry when the marketplace flag is off", () => {
+    const registry = createActionRegistry();
+    const left = buildLeftPanelModel(
+      input({ skillsMarketplaceEnabled: false }),
+      registry,
+    );
+    expect(left.header.overflow.map((a) => a.label)).toEqual([
+      "Settings",
+      "Show log",
+    ]);
+    expect(registry.get("skillsLibrary")).toBeUndefined();
   });
 
   it("collects unresolved comments and broken links only, grouped per file", () => {

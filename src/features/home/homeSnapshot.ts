@@ -27,6 +27,8 @@ import {
 
 export interface HomeSources {
   hasFolder: boolean;
+  shareEnabled: boolean;
+  skillsMarketplaceEnabled: boolean;
   /** Workspace trust: false in Restricted Mode. */
   restricted?: boolean;
   note: NoteModelInput;
@@ -55,7 +57,9 @@ export function buildHomeSnapshot(sources: HomeSources): {
         registry,
       )
     : null;
-  const share = buildShareModel(sources.share, registry);
+  const share = sources.shareEnabled
+    ? buildShareModel(sources.share, registry)
+    : null;
   const setup = buildSetupModel(sources.setup, registry);
   const settingsActionId = registerCommand(
     registry,
@@ -75,6 +79,7 @@ export function buildHomeSnapshot(sources: HomeSources): {
       note,
       workspace,
       share,
+      skillsMarketplaceEnabled: sources.skillsMarketplaceEnabled,
       settingsActionId,
       showLogActionId,
       workspacePath: sources.workspacePath ?? "",

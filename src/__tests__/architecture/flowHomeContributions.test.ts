@@ -209,7 +209,7 @@ describe("spec 125 commands", () => {
     expect(entry?.when).toBe("false");
   });
 
-  it("leaves the panel and Skills Library palette commands ungated", () => {
+  it("leaves panel commands ungated and gates the skills marketplace palette entries", () => {
     const palette = c.menus.commandPalette;
     for (const id of ["flow.home.showGetStarted", "flow.home.refresh"]) {
       const entry = palette.find((m) => m.command === id);
@@ -222,7 +222,7 @@ describe("spec 125 commands", () => {
       "flow.skills.addSource",
     ]) {
       const entry = palette.find((m) => m.command === id);
-      expect(entry?.when ?? "").not.toContain("flow.home.enabled");
+      expect(entry?.when).toBe("config.flow.skills.marketplace.enabled");
     }
   });
 

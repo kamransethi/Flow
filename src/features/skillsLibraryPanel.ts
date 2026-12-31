@@ -512,6 +512,7 @@ export function registerSkillsLibrary(context: vscode.ExtensionContext): void {
   let controller: SkillsLibraryController | undefined;
   let pendingAddSource = false;
   const open = (options?: { addSource?: boolean }): void => {
+    if (!getExtensionConfig().skillsMarketplaceEnabled) return;
     const addSource = options?.addSource === true;
     if (panel) {
       panel.reveal();
