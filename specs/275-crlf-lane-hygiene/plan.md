@@ -16,7 +16,7 @@
 ## Files and layers
 
 - Root config: `.editorconfig`, `.gitattributes`, `jest.config.js`.
-- Test helper: `src/__tests__/helpers/gitEnv.ts` + four `realgit.test.ts` suites (focused real-git regression).
+- Test helper: `src/__tests__/helpers/gitEnv.ts` + the four real-git suites under `src/__tests__/features/gitSync/` (focused regression).
 - Harness/scripts: `harness/lib/worktreeCleanup.js`, `harness/lib/gitPush.js`, `scripts/release.mjs`, `scripts/deploy-docs.mjs`, `scripts/fetch-ofk-canvas-src.js`.
 - Policy: `AGENTS.md`, `.opencode/agents/flow-wave.md`.
 - Harness Jest: `harness/tests/lineEndings.test.ts`, `harness/tests/laneHygiene.test.ts`.

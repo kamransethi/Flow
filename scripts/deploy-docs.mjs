@@ -13,26 +13,23 @@
 import { execFileSync, execSync } from 'child_process';
 import fs from 'fs';
 import path from 'path';
+import { createRequire } from 'module';
 import { fileURLToPath } from 'url';
 
+const require = createRequire(import.meta.url);
+const { lfGitEnv } = require('./lib/lfGitEnv.js');
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
 const DIST = path.join(ROOT, 'docs', 'site', '.vitepress', 'dist');
 const DOWNLOADS_DIR = path.join(ROOT, 'docs', 'site', 'public', 'downloads');
-
-const LF_GIT_ENV = {
-  GIT_CONFIG_COUNT: '1',
-  GIT_CONFIG_KEY_0: 'core.autocrlf',
-  GIT_CONFIG_VALUE_0: 'false',
-};
 
 function run(cmd, opts = {}) {
   console.log(`> ${cmd}`);
   execSync(cmd, {
     stdio: 'inherit',
     cwd: ROOT,
-    env: { ...process.env, ...LF_GIT_ENV },
     ...opts,
+    env: lfGitEnv(opts.env || process.env),
   });
 }
 

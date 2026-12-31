@@ -4,12 +4,16 @@
  * `execFileSync("git", ...)` unless the env is passed explicitly. Ignore the
  * host system Git config (Git for Windows sets core.autocrlf=true) and pin LF.
  */
-export function cleanGitEnv(): NodeJS.ProcessEnv {
+export function cleanGitEnv(
+  base: NodeJS.ProcessEnv = process.env,
+): NodeJS.ProcessEnv {
+  const parsed = Number.parseInt(base.GIT_CONFIG_COUNT ?? "", 10);
+  const index = Number.isInteger(parsed) && parsed > 0 ? parsed : 0;
   return {
-    ...process.env,
+    ...base,
     GIT_CONFIG_NOSYSTEM: "1",
-    GIT_CONFIG_COUNT: "1",
-    GIT_CONFIG_KEY_0: "core.autocrlf",
-    GIT_CONFIG_VALUE_0: "false",
+    GIT_CONFIG_COUNT: String(index + 1),
+    [`GIT_CONFIG_KEY_${index}`]: "core.autocrlf",
+    [`GIT_CONFIG_VALUE_${index}`]: "false",
   };
 }

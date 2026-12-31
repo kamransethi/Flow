@@ -45,6 +45,7 @@ import {
 } from './lib/packaging.js';
 
 const require = createRequire(import.meta.url);
+const { lfGitEnv } = require('./lib/lfGitEnv.js');
 const releaseChecks = require('./lib/releaseChecks.js');
 const releaseCredentials = require('./lib/releaseCredentials.js');
 const releasePlan = require('./lib/releasePlan.js');
@@ -62,20 +63,13 @@ const REPO_URL = 'https://github.com/kamransethi/Flow';
 const SSH_KEEPALIVE = 'ssh -o ServerAliveInterval=20 -o ServerAliveCountMax=60';
 // Windows system Git config defaults core.autocrlf=true; pin LF for every
 // git/npm child so release commits and tests never rewrite line endings.
-const LF_GIT_ENV = {
-  GIT_CONFIG_COUNT: '1',
-  GIT_CONFIG_KEY_0: 'core.autocrlf',
-  GIT_CONFIG_VALUE_0: 'false',
-};
 const pushEnv = {
-  ...process.env,
-  ...LF_GIT_ENV,
+  ...lfGitEnv(process.env),
   GIT_SSH_COMMAND: process.env.GIT_SSH_COMMAND || SSH_KEEPALIVE,
 };
 // Release paths require the pinned OpenFlowKit canvas bundle (spec 251).
 const releaseEnv = {
-  ...process.env,
-  ...LF_GIT_ENV,
+  ...lfGitEnv(process.env),
   FLOW_REQUIRE_OFK_CANVAS: '1',
 };
 
@@ -144,8 +138,8 @@ function run(cmd, opts = {}) {
   return execSync(cmd, {
     cwd: ROOT,
     encoding: 'utf8',
-    env: { ...process.env, ...LF_GIT_ENV },
     ...execOpts,
+    env: lfGitEnv(execOpts.env || process.env),
   });
 }
 
@@ -154,8 +148,8 @@ function capture(cmd, opts = {}) {
     cwd: ROOT,
     encoding: 'utf8',
     stdio: ['ignore', 'pipe', 'pipe'],
-    env: { ...process.env, ...LF_GIT_ENV },
     ...opts,
+    env: lfGitEnv(opts.env || process.env),
   }).trim();
 }
 

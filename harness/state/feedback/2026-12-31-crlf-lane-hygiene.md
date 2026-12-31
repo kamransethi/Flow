@@ -1,0 +1,1 @@
+| 2026-12-31 | specs/275-crlf-lane-hygiene | Windows system `core.autocrlf=true` leaked into Jest jsdom real-git children and temp repos, and lanes hung after final report via `question` calls or auto-backgrounded shell jobs (orphan SSH loop survived 12h). | Root-fixed LF config/scripts/test env and lane exit rules (spec 275); no parent `GIT_CONFIG_NOSYSTEM` needed for gate. |

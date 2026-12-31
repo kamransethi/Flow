@@ -1,20 +1,25 @@
 /** @jest-environment node */
 /**
- * Root LF policy: .gitattributes/.editorconfig keep the repo LF, and git
- * helpers used by harness scripts pin core.autocrlf=false so a Windows
- * system config (core.autocrlf=true) cannot turn temp repos CRLF.
+ * Root LF policy: .gitattributes/.editorconfig keep the repo LF, Jest ignores
+ * system Git config, and git helpers used by harness scripts pin
+ * core.autocrlf=false so a Windows system config cannot turn temp repos CRLF.
  */
 import * as fs from "fs";
 import * as os from "os";
 import * as path from "path";
 import { spawnSync } from "child_process";
 import { createRequire } from "module";
+import { cleanGitEnv } from "../../src/__tests__/helpers/gitEnv";
 
 const REPO = path.resolve(__dirname, "../..");
-const { git } = createRequire(__filename)(
+const requireFn = createRequire(__filename);
+const { git } = requireFn(
   path.join(REPO, "harness/lib/worktreeCleanup.js"),
 ) as {
   git(cwd: string, args: string[]): string;
+};
+const { lfGitEnv } = requireFn(path.join(REPO, "scripts/lib/lfGitEnv.js")) as {
+  lfGitEnv(base?: NodeJS.ProcessEnv): NodeJS.ProcessEnv;
 };
 
 let root: string;
@@ -28,7 +33,18 @@ afterEach(() => {
 });
 
 function rawGit(args: string[], cwd = root): void {
-  const r = spawnSync("git", args, { cwd, encoding: "utf8" });
+  const env = { ...process.env };
+  for (const key of Object.keys(env)) {
+    if (
+      key === "GIT_CONFIG_COUNT" ||
+      key === "GIT_CONFIG_PARAMETERS" ||
+      key.startsWith("GIT_CONFIG_KEY_") ||
+      key.startsWith("GIT_CONFIG_VALUE_")
+    ) {
+      delete env[key];
+    }
+  }
+  const r = spawnSync("git", args, { cwd, encoding: "utf8", env });
   if (r.status !== 0)
     throw new Error(`git ${args.join(" ")} failed: ${r.stderr}`);
 }
@@ -41,7 +57,7 @@ function initRepo(autocrlf: boolean): void {
 }
 
 describe("repo LF policy", () => {
-  it("declares root .editorconfig LF and .gitattributes LF rules", () => {
+  it("declares root LF rules in .editorconfig and .gitattributes", () => {
     const editorconfig = fs.readFileSync(
       path.join(REPO, ".editorconfig"),
       "utf8",
@@ -53,6 +69,32 @@ describe("repo LF policy", () => {
     expect(editorconfig).toMatch(/^root\s*=\s*true$/m);
     expect(editorconfig).toMatch(/^end_of_line\s*=\s*lf$/m);
     expect(gitattributes).toMatch(/^\*\s+text=auto\s+eol=lf$/m);
+    expect(gitattributes).toMatch(/^\*\.sh\s+text\s+eol=lf$/m);
+    expect(gitattributes).toMatch(/^\*\.ps1\s+text\s+eol=lf$/m);
+  });
+
+  it("ignores system git config in Jest and pins LF in test env helpers", () => {
+    const jestConfig = fs.readFileSync(
+      path.join(REPO, "jest.config.js"),
+      "utf8",
+    );
+    expect(jestConfig).toContain("GIT_CONFIG_NOSYSTEM");
+    const base = {
+      ...process.env,
+      GIT_CONFIG_COUNT: "1",
+      GIT_CONFIG_KEY_0: "safe.directory",
+      GIT_CONFIG_VALUE_0: "/example",
+    };
+    const env = lfGitEnv(base);
+    expect(env.GIT_CONFIG_COUNT).toBe("2");
+    expect(env.GIT_CONFIG_KEY_0).toBe("safe.directory");
+    expect(env.GIT_CONFIG_KEY_1).toBe("core.autocrlf");
+    expect(env.GIT_CONFIG_VALUE_1).toBe("false");
+    const testEnv = cleanGitEnv(base);
+    expect(testEnv.GIT_CONFIG_NOSYSTEM).toBe("1");
+    expect(testEnv.GIT_CONFIG_COUNT).toBe("2");
+    expect(testEnv.GIT_CONFIG_KEY_1).toBe("core.autocrlf");
+    expect(testEnv.GIT_CONFIG_VALUE_1).toBe("false");
   });
 
   it("harness git pins LF even when local core.autocrlf=true", () => {

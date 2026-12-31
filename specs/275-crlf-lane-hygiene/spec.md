@@ -81,7 +81,7 @@ Windows system Git config (`core.autocrlf=true`) leaks into temp test repositori
 | `.gitattributes` | Explicit LF rule for text and shell/PowerShell scripts |
 | `jest.config.js` | Ignore Windows system git config in test children |
 | `src/__tests__/helpers/gitEnv.ts` | Shared clean Git env for real-git tests |
-| `src/__tests__/features/gitSync/*.realgit.test.ts` | Pass clean Git env to git children |
+| `src/__tests__/features/gitSync/` real-git suites | Pass clean Git env to git children |
 | `harness/lib/worktreeCleanup.js`, `harness/lib/gitPush.js` | Pin `core.autocrlf=false` in harness git helpers |
 | `scripts/release.mjs`, `scripts/deploy-docs.mjs`, `scripts/fetch-ofk-canvas-src.js` | Pin LF Git env for release/deploy/fetch children |
 | `AGENTS.md`, `.opencode/agents/flow-wave.md` | Lane exit hygiene rules |
