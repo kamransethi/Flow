@@ -99,5 +99,6 @@ After spec 272, runtime user docs still had stale or missing facts from features
 | `media/walkthrough/toolbar.md`, `media/walkthrough/graph.md` | Walkthrough copy |
 | `CHANGELOG.md` | Missing Restore/Share recovery and diagram insert entries |
 | `ROADMAP.md` | Font/theme documentation debt marked resolved |
+| `src/__tests__/cli/quickWins.test.ts` | Update CLI guide parity expectation to current release wording and `flow doctor` |
 | Non-neutral old office screenshots | Removed from docs shots and README media |
 | `specs/224-docs-hero-alive-lines/acceptance/docs-hero-alive-lines.evidence.json` | Refreshed `FlowHome.vue` production-surface hash; hero screenshots unchanged |
