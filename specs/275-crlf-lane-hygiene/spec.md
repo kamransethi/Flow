@@ -3,7 +3,7 @@
 **Spec**: `275-crlf-lane-hygiene`
 **Mockup**: `(manual)`
 **Created**: 2026-12-31
-**Status**: Draft
+**Status**: Implemented (2026-12-31)
 **Workflow**: spec-kit
 **Surfaces**: none (internal harness, scripts and developer-tooling policy; no product UI)
 **Default state**: Repository, harness scripts and test git helpers are LF-only on every OS; lanes must exit without blocking questions or background jobs.
