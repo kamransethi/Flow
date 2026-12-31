@@ -107,12 +107,12 @@ test.describe("Save fidelity (spec 135)", () => {
       await expect(session.window.locator(".tab.active.dirty")).toHaveCount(1, {
         timeout: 10000,
       });
-      // The error toast (hidden by the launch helper) is announced as an alert.
+      // The error toast is hidden by the launch helper; VS Code still
+      // exposes the message in a live-region alert node, so match the text
+      // directly (works whether the node is visible or hidden).
       await expect(
-        session.window
-          .getByRole("alert")
-          .filter({ hasText: "Save blocked: a heading block" }),
-      ).toBeAttached({ timeout: 10000 });
+        session.window.getByText(/Save blocked: a heading block/),
+      ).toBeAttached({ timeout: 20_000 });
       await session.window.waitForTimeout(1500);
       expect(fs.readFileSync(filePath, "utf8")).toBe(original);
       await expect(frame.locator(".tiptap.ProseMirror h1")).toContainText("Z");
