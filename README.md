@@ -46,7 +46,7 @@ See Flow in action — feature tour, guides, CLI reference and downloads on the 
 | --- | --- |
 | **[Visual Markdown editing](https://kamransethi.github.io/Flow/docs/writing/writing)** | Edit formatted Markdown with a ribbon toolbar, slash menu, live tables, alerts, panels, images, code blocks and keyboard shortcuts. Open the raw Markdown whenever you need it. |
 | **[Save fidelity](https://kamransethi.github.io/Flow/docs/writing/writing)** | Flow rewrites only the blocks you edit. Untouched lists, fences, reference links, HTML and line endings keep their original bytes, so Git diffs stay focused. |
-| **[Diagrams and drawings](https://kamransethi.github.io/Flow/docs/diagrams/diagrams)** | Render and edit Mermaid, OpenFlowKit, BPMN, DMN, Excalidraw, D2 and Graphviz diagrams inline or in dedicated tabs. |
+| **[Diagrams and drawings](https://kamransethi.github.io/Flow/docs/diagrams/diagrams)** | Render and edit Mermaid, OpenFlowKit, BPMN, DMN, Excalidraw, D2, Graphviz and Draw.io diagrams inline or in dedicated tabs. |
 | **[Office and PDF files](https://kamransethi.github.io/Flow/docs/documents/office-files)** | Open Word, PowerPoint and PDF files in read-only Flow viewers, edit spreadsheets in the Flow Spreadsheet Editor, and edit HTML page or slide text in Flow Outline. |
 | **[Knowledge graph and links](https://kamransethi.github.io/Flow/docs/knowledge/knowledge-and-views)** | Index the workspace locally, browse 2D and 3D graphs, follow backlinks and wikilinks, search notes, and let Link Guardian repair or report links. |
 | **[Flow Home](https://kamransethi.github.io/Flow/docs/knowledge/knowledge-and-views#flow-home)** | Open the left-panel cockpit with tier-1 Inbox, a status Pipeline and an editable Docs mini sheet. Share and the skills marketplace stay off by default behind opt-in flags. |
@@ -63,20 +63,19 @@ See Flow in action — feature tour, guides, CLI reference and downloads on the 
 - **Insert with the slash menu and ribbon.** Add headings, lists, tables, alerts, code blocks, diagrams, spreadsheets and panels. Format from the ribbon, the selection bar or keyboard shortcuts.
 - **Edit tables in place.** Move cells with `Tab` and `Shift+Tab`, resize columns, sort and align rows, toggle headers, export CSV or convert a table into visual panels.
 - **Use rich content blocks.** Write GitHub-style alerts (Note, Tip, Important, Warning, Caution), side-by-side panels with an icon picker, task lists, tables of contents, HTML comments, inline HTML (`<details>`, `<mark>`, `<sub>`, `<sup>`, `<kbd>`) and coloured status text. Alerts keep their type tint and hue border inside page lines in Page view.
+- **Review comments.** Add inline or block comments as plain `%% Author: comment %%` Markdown, see them as highlighted notes or pills in the editor, and find open comments in the Review tab and Flow Home's Inbox. Your author name is saved once in `flow.review.commentAuthor`.
 - **Lay out pages.** Page view stacks each note as shadowed page cards, on by default. A line containing only `\newpage` starts a new page in the editor and in Word/PDF export, while `---` stays an ordinary divider; a note with no `\newpage` stays one unnumbered card. Opt a note out with the **Page view** toolbar toggle or `page-view: false` in front matter.
 - **Work with code blocks.** Get syntax highlighting, a searchable language picker, line wrapping, a copy button and automatic Mermaid rendering.
 - **Manage images visually.** Paste, drag and drop, or search workspace images. Resize, rename or replace files and choose where Flow stores media.
 - **Keep save output clean.** Flow writes GitHub-Flavored Markdown and preserves untouched content exactly.
 - **Find and focus.** Search and replace with regex, case and whole-word options. Use inline spell check with a personal dictionary, focus mode, outline, word count and reading time.
-- **Inspect properties and history.** Edit YAML front matter as fields, choose a document icon, inspect backlinks and outgoing links, review recent Git commits and open side-by-side diffs.
+- **Inspect properties and history.** Edit YAML front matter as fields, choose a document icon, inspect backlinks and outgoing links, review recent Git commits, open side-by-side diffs and **Restore this version** from the last 10 commits as a new working change (never a history rewrite).
 - **Present and theme.** Turn a note into a slide deck with Presentation Mode. Pick Daylight, Evening, Night or one of ten curated palettes, and adjust fonts, width and zoom.
 - **Export and share.** Export to Word (`.docx`) or PDF with diagrams, images and tables. Paste rich HTML, Word or spreadsheet content and Flow converts it to Markdown, including nested tables.
 
 ## Office documents inside VS Code
 
 Flow opens common business files in dedicated tabs with the same Flow theme and status bar.
-
-![Flow Office: viewing a Word document, presenting a slide deck, and editing a spreadsheet](media/readme/office.gif)
 
 | Format | What Flow does |
 | --- | --- |
@@ -90,9 +89,9 @@ Flow opens common business files in dedicated tabs with the same Flow theme and 
 | --- | --- |
 | ![Flow Office Viewer showing a Word document](media/readme/office-word.png) | ![Flow Office Viewer presenting a slide deck](media/readme/office-present.png) |
 
-| Spreadsheets | PDF files |
-| --- | --- |
-| ![Flow Spreadsheet Editor showing the Leader Criteria sheet with a selected cell and formula bar](media/readme/office-excel.png) | ![Flow PDF Viewer showing a brochure cover](media/readme/office-pdf.png) |
+| PDF files |
+| --- |
+| ![Flow PDF Viewer showing a brochure cover](media/readme/office-pdf.png) |
 
 ### Flow Outline for HTML and decks
 
@@ -123,29 +122,32 @@ Write diagrams in fenced code blocks or open dedicated diagram files. Flow rende
 | **Excalidraw drawings** (`.excalidraw`, `drawing` fences) | Sketch on the Excalidraw canvas. Changes save back as scene JSON with an SVG preview, or link drawings from notes. |
 | **D2** (`.d2`, `d2` fences) | CLI-backed rendering with a preview-first editor, an **Edit source** toggle, clear diagnostics and a download link when the CLI is missing. |
 | **Graphviz DOT** (`.dot`, `.gv`, `dot` fences) | A CLI-backed workflow with preview-first editing and SVG export for Graphviz diagrams. |
+| **Draw.io** (`drawio` fences, `.drawio.svg`, `.drawio`) | `drawio` fences render through the `draw.io` CLI. `.drawio.svg` renders inline and opens in the Draw.io Integration extension on double-click; `.drawio` XML opens as text. |
 
 ![Flow rendering a BPMN process and an Excalidraw drawing in one note](media/readme/diagram-formats.png)
 
 - **Diagram viewer.** Double-click a diagram or choose **Open diagram** for a full-size view with pan, zoom presets, fit-to-window, keyboard navigation, a minimap and SVG export.
 - **Consistent actions.** Primary actions such as **Edit source**, **Apply to note** and dialog confirm share one blue button style; delete, remove and discard actions use the shared red danger style with a matching icon, and only the final destructive confirmation is solid red.
-- **Draw.io compatible.** Flow renders `.drawio.svg` images inline. With the [Draw.io Integration](https://marketplace.visualstudio.com/items?itemName=hediet.vscode-drawio) extension installed, double-click a `.drawio.svg` file to edit it.
-- **Guided CLI setup.** When D2 or Graphviz is missing, the preview error card offers **Open download page** and **Check again**. Settings > **Doctor** reports every registered CLI.
+- **Draw.io compatible.** Flow renders `.drawio.svg` images inline. With the [Draw.io Integration](https://marketplace.visualstudio.com/items?itemName=hediet.vscode-drawio) extension installed, double-click a `.drawio.svg` file to edit it. Insert Draw.io, D2, Graphviz, OpenFlowKit and Mermaid diagrams from the slash menu, block menu, toolbar or Command Palette.
+- **Guided CLI setup.** When D2, Graphviz or Draw.io is missing, the preview error card offers **Open download page** and **Check again**. Settings > **Doctor** and the terminal command `flow doctor` report every registered CLI with the exact fix for your OS.
 
 ## Knowledge graph, links and search
 
 Flow indexes your workspace in the background and turns links, tags and titles into a navigable map.
 
-![Switching the Flow Knowledge Graph from the GPU-rendered 2D view to an orbiting 3D constellation of workspace folders and tags](media/readme/graph.gif)
+![Switching the Flow Knowledge Graph from the 2D Constellation Bloom view to an orbiting 3D constellation of workspace folders and tags](media/readme/graph.gif)
 
 - **Wikilinks and backlinks.** Type `[[` for autocomplete over workspace notes, use `[[note|alias]]`, and see backlinks with surrounding context in the Properties panel.
-- **2D and 3D knowledge graph.** Explore a GPU-rendered node-link graph with folder, tag, attachment, image and missing-note nodes. Switch to 3D, search titles, tags, folders and link text, open detail cards, jump to a note or export the graph as PNG.
+- **2D and 3D knowledge graph.** The 2D view opens with Constellation Bloom: folder constellations on a ring around a golden tag hub, clustered entrance, hover and selection focus, and spring drag. **Refresh** replays the layout, and **Reduced motion** in the graph settings sheet turns animation off. Switch to the orbiting 3D view, search titles, tags, folders and link text, filter groups, jump to a note or export the graph as PNG.
 - **Folders view.** Browse the workspace hierarchy as a radial tree with each note attached to its folder.
 - **Link Guardian.** Renames and moves update links automatically. Deleting a linked file warns you first, and renamed headings repair `#anchor` links. Broken and ambiguous links appear in Properties > Issues and the Problems panel, with placeholder links such as `[[tbd]]` listed separately.
-- **Search.** Full-text search covers indexed files. Optional semantic search uses a local embedding model, runs without a cloud service and stays off by default.
+- **Search.** Full-text search covers indexed files. Optional semantic search uses a local embedding model, runs without a cloud service and stays off by default. Build-output folders (`dist/`, `out/`, `build/`), `node_modules` and hidden folders are skipped when indexing.
 
 ## Flow Sheets
 
 Run **Flow: Open Flow Sheets** from the Command Palette to see your notes and typed frontmatter as an ephemeral sheet built from the knowledge-graph index. Notes and frontmatter remain the source of truth and no workbook file is saved.
+
+![Flow Sheets showing notes and typed frontmatter with status, priority, due date and owner columns](media/readme/flow-sheets.png)
 
 - **Presets.** Switch between Team (default), Mine, Needs my decision, Blocked, Due this week and Unassigned, or sort from the sheet toolbar. Each view regenerates from the typed index.
 - **Identity.** Set `flow.sheet.identity` (or use **Use Git name** in Settings) for Mine and Needs my decision. Ownership matches owner and assignee; last-committed-by never counts, and an empty identity opens Team.
@@ -174,6 +176,7 @@ AI in Flow is optional and human-gated. Leave it disabled and no note data leave
 ## Git, import and export
 
 - **Save to Git.** Commit, pull and push the current file from the toolbar with a pre-filled commit message, live status steps and conflict handling.
+- **Restore a past version.** Properties > History lists the last 10 commits with side-by-side diffs. **Restore this version** writes that content back as a new working change after a safety snapshot, so history is never rewritten.
 - **Import by paste or conversion.** Paste from a browser, Word or a spreadsheet to get Markdown. Paste images or workspace paths to attach files and insert links.
 - **Export when you need a file.** Word and PDF exports include tables, code blocks, images and rendered diagrams.
 
@@ -198,7 +201,7 @@ Read the [Flow CLI guide](https://kamransethi.github.io/Flow/docs/ai/cli?ref=rea
 
 1. Install **Flow** from the [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=kamransethi.gpt-ai-markdown-editor) or [Open VSX](https://open-vsx.org/extension/kamransethi/gpt-ai-markdown-editor). You can also download the latest `.vsix` from [GitHub Releases](https://github.com/kamransethi/Flow/releases).
 2. Open any `.md` or `.markdown` file. Flow opens it automatically. Right-click a file and choose **Flow > Open in Flow editor** or **Open in text editor** at any time.
-3. Run **Flow: Open settings** to choose a theme, pick an AI connection or check your setup with **Doctor**.
+3. Run **Flow: Open settings** to choose a theme, pick an AI connection or check your setup with **Doctor**; in a terminal, `flow doctor` prints the same checks with exact fixes.
 4. Run **Flow: Open feature tour** to open a guided sample workspace in a new window and explore every editor and file format.
 
 Updates come from the VS Code Marketplace or Open VSX.

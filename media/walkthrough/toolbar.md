@@ -6,6 +6,6 @@ Everything you need to write is at the top of the editor: headings, bold, lists,
 
 - Headings, quotes and callouts
 - Tables, spreadsheets, task lists and tables of contents
-- Diagrams — Mermaid, drawings, BPMN, DMN and forms, edited inline or in their own tab
+- Diagrams — Mermaid, OpenFlowKit, drawings, BPMN, DMN, forms, D2, Graphviz and Draw.io, edited inline or in their own tab
 
 Diagrams stay as text inside your note, so they version with the document and your AI agent can read and update them too.

@@ -83,10 +83,14 @@ const features = [
     title: 'Word, PDF and spreadsheets, inside VS Code',
     text: 'Read Word and PowerPoint in the Office viewer, annotate PDFs, edit Excel workbooks with formulas and mount CSV or XLSX sheets next to your notes.',
     media: {
-      kind: 'video',
-      video: 'office.mp4',
-      poster: 'office-poster.webp',
-      alt: 'Switching between the Word viewer, PowerPoint deck, PDF brochure and spreadsheet editor in Flow',
+      kind: 'images',
+      images: [
+        { src: 'office-word.webp', alt: 'Flow Office Viewer showing a Word document' },
+        {
+          src: 'inline-spreadsheet.webp',
+          alt: 'A read-only spreadsheet block mounted inside a Flow note',
+        },
+      ],
     },
     link: '/docs/documents/office-files',
     linkLabel: 'Explore office files',
