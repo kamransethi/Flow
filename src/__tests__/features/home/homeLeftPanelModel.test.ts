@@ -89,7 +89,7 @@ describe("computeHomeBadge", () => {
     expect(computeHomeBadge(-2)).toEqual({ count: 0 });
     expect(computeHomeBadge(1)).toEqual({
       count: 1,
-      tooltip: "1 Inbox item need attention",
+      tooltip: "1 Inbox item needs attention",
     });
     expect(computeHomeBadge(3)).toEqual({
       count: 3,

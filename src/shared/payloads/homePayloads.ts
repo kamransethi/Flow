@@ -312,6 +312,7 @@ export interface HomeDocRow {
 }
 
 export interface HomePipelineModel {
+  workspacePath: string;
   property: typeof HOME_STATUS_PROPERTY;
   statuses: HomePipelineStatus[];
   missingCount: number;
@@ -328,6 +329,7 @@ export interface HomeStatusResult {
   message: string;
   canUndo: boolean;
   notePath?: string;
+  workspacePath?: string;
 }
 
 export interface HomeLeftPanel {
@@ -365,11 +367,14 @@ export type HomeWebviewToHostPayloads = {
   };
   [HOME_MESSAGE_TYPES.HOME_DISMISS_GET_STARTED]: Record<string, never>;
   [HOME_MESSAGE_TYPES.HOME_SET_STATUS]: {
+    workspacePath: string;
     notePath: string;
     value: string;
     expectedMtime: number;
   };
-  [HOME_MESSAGE_TYPES.HOME_UNDO_STATUS]: Record<string, never>;
+  [HOME_MESSAGE_TYPES.HOME_UNDO_STATUS]: {
+    workspacePath: string;
+  };
 };
 
 export type HomeHostToWebviewPayloads = {

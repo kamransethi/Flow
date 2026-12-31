@@ -10,19 +10,21 @@ export function runAction(actionId: string, commitMessage?: string): void {
 }
 
 export function setNoteStatus(
+  workspacePath: string,
   notePath: string,
   value: string,
   expectedMtime: number,
 ): void {
   postTypedMessage(MessageType.HOME_SET_STATUS, {
+    workspacePath,
     notePath,
     value,
     expectedMtime,
   });
 }
 
-export function undoNoteStatus(): void {
-  postTypedMessage(MessageType.HOME_UNDO_STATUS, {});
+export function undoNoteStatus(workspacePath: string): void {
+  postTypedMessage(MessageType.HOME_UNDO_STATUS, { workspacePath });
 }
 
 export function homeReady(): void {

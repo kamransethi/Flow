@@ -304,6 +304,7 @@ export function makePipeline(
     }));
   const missingCount = sorted.filter((d) => !d.status).length;
   return {
+    workspacePath: "/ws",
     property: "status",
     statuses,
     missingCount,
@@ -350,6 +351,7 @@ export function makeZeroFrontmatterPipeline(): HomePipelineModel {
     }),
   ].sort((a, b) => a.title.localeCompare(b.title));
   return {
+    workspacePath: "/ws",
     property: "status",
     statuses: [],
     missingCount: docs.length,

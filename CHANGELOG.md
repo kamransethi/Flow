@@ -12,7 +12,7 @@
 - Build-output folders (`dist/`, `out/`, `build/`) are excluded from vault indexing on every surface, not just Link Guardian.
 
 - Flow Sheets (`Flow: Open Flow Sheets`): an ephemeral IronCalc sheet generated from the knowledge-graph index with typed frontmatter properties, link property-key provenance, Team/Mine/Needs my decision/Blocked/Due this week/Unassigned presets, conditional formatting, read-only derived cells, Flow-owned mapped-cell editing with mtime conflict stops and exact-byte undo, a dedicated `flow.sheet.identity` setting with the Use Git name helper, and labelled snapshot CSV export. Notes and frontmatter remain the source of truth.
-- Flow Home is now always available from the Activity Bar — the `flow.home.enabled` feature flag and Beta labelling are gone (the setting remains declared, deprecated and ignored, so existing `settings.json` files stay valid). The panel is one scrolling column with no tabs: Share status and card (changed files, **Get latest**, **Save & share**, **History**, in plain English), Needs attention, Get started, Continue, This note, Create and collapsed Workspace health, in that fixed order with empty sections hidden.
+- Flow Home is now always available from the Activity Bar — the `flow.home.enabled` feature flag and Beta labelling are gone (the setting remains declared, deprecated and ignored, so existing `settings.json` files stay valid). The panel is one scrolling stewardship-cockpit column with no tabs: Share status and card (in plain English), tier-1 **Inbox** (unresolved review comments and broken links, badge and clear-to-zero), **Pipeline** (fixed `status` frontmatter property, discovered values, semantic and hash-fallback colours, no pipeline settings), **Docs** mini sheet (cap 8, Title and Status, Owner at 320px and wider, no date column, status pill writeback through Flow Sheets with conflict message and undo, **Open full sheet**), Continue and This note. Get started, Create and Workspace health are removed; no map, tier 2 or LIVE activity.
 
 ### Changed
 
@@ -28,6 +28,7 @@
 - The Get started walkthrough is rewritten in plain English and matched to the current editor, Flow Home, knowledge-graph and AI settings labels.
 
 ### Fixed
+
 - Opening the feature tour now lands on the tour's README.md open in the Flow editor in the new window, including when the tour window is already open; reopening the tour folder later does not force README open again (spec 262).
 - Page view page cards carry one elevation shadow again with the date/read-time/pills meta row inside the top of the first page, aligned with the Properties panel top; page numbers sit bottom-center inside each numbered page when the note contains `\newpage`, while a note with no `\newpage` token stays one unnumbered card with no pagination marks or gaps. `\newpage` gaps stay flat with no extra shadowed panel bands, and the toolbar stays flat (spec 261).
 - GitHub alerts (Note, Warning, Caution and the other types) keep their tint fill and hue border inside the Page-view page lines instead of turning into plain page blocks (spec 259).
@@ -78,6 +79,7 @@
 - About dialog hides the built-in GitHub update check unless `flow.autoUpdate.enabled` is on, reports the AGPL-3.0 license, and points the Features and AI help links at the current documentation pages.
 - CLI: a fresh `flow index` reports that the index is up to date, and `flow comments` uses the same `file` key for found, missing and ambiguous notes. Errors keep exit code 1 and return stable `{ "error": ... }` JSON on stderr with `--json`.
 - The `@flow` chat participant contribution now uses the name `flow`; `SECURITY.md` lists calendar-version support instead of the old 3.x table.
+
 ---
 
 ## [2026.12.2401](https://github.com/kamransethi/Flow/compare/v2026.12.2301...v2026.12.2401) — 2026-12-24

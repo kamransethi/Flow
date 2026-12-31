@@ -215,9 +215,10 @@ test.describe("Flow Home cockpit", () => {
     await expect(docs.locator("tbody tr").first()).toContainText("In progress");
     await group.getByRole("button", { name: /No status/ }).click();
     await expect(docs.locator("tbody tr")).toHaveCount(2);
-    for (const pill of await docs.locator(".home-status-pill").all()) {
-      await expect(pill).toHaveText("No status");
-    }
+    const missingLabels = await docs
+      .locator(".home-status-pill")
+      .allInnerTexts();
+    expect(missingLabels.sort()).toEqual(["No frontmatter", "No status"]);
     await group.getByRole("button", { name: /^All/ }).click();
     await expect(docs.locator("tbody tr")).toHaveCount(8);
   });
@@ -239,7 +240,7 @@ test.describe("Flow Home cockpit", () => {
     await expect(page.locator("#section-docs tbody tr")).toHaveCount(8);
   });
 
-  test("zero-frontmatter fixture shows guidance and No status pills", async ({
+  test("zero-frontmatter fixture shows guidance and No frontmatter pills", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 320, height: 900 });
@@ -257,7 +258,7 @@ test.describe("Flow Home cockpit", () => {
     const pills = page.locator("#section-docs .home-status-pill");
     await expect(pills).toHaveCount(3);
     for (const pill of await pills.all()) {
-      await expect(pill).toHaveText("No status");
+      await expect(pill).toHaveText("No frontmatter");
     }
   });
 
@@ -278,6 +279,7 @@ test.describe("Flow Home cockpit", () => {
     await menu.getByRole("menuitem", { name: "Done", exact: true }).click();
     expect(await posted(page)).toContainEqual({
       type: "homeSetStatus",
+      workspacePath: "/ws",
       notePath: "Alpha Plan.md",
       value: "Done",
       expectedMtime: 1_700_000_000_000,
@@ -295,7 +297,10 @@ test.describe("Flow Home cockpit", () => {
     await expect(notice).toBeVisible();
     await expect(notice).toContainText("This note changed on disk");
     await notice.getByRole("button", { name: "Undo" }).click();
-    expect(await posted(page)).toContainEqual({ type: "homeUndoStatus" });
+    expect(await posted(page)).toContainEqual({
+      type: "homeUndoStatus",
+      workspacePath: "/ws",
+    });
   });
 
   test("keyboard and ARIA: pill menu opens with Enter, closes with Escape and restores focus", async ({

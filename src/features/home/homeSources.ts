@@ -39,11 +39,11 @@ import { readPluginInstallState } from "../plugins/pythonEnv";
 import { discoverPlugins } from "../plugins/registry";
 import { readIntegrations, type GitState } from "./integrationsView";
 import { readGitShareInfo } from "../gitSync/gitShareService";
+import { getAllDocumentsWithMeta } from "../../core/graph/sheetStore";
 import {
-  getAllDocumentsWithMeta,
-  getAllTypedPropertiesByDocId,
-} from "../../core/graph/sheetStore";
-import type { GraphPropertyValue } from "../../shared/propertyTypes";
+  extractFrontmatter,
+  parseFrontmatter,
+} from "../../shared/frontmatterUtils";
 import { listReviewComments } from "../../shared/reviewComments";
 import { isPlaceholderTarget } from "../../shared/placeholderLinks";
 import type { HomeDocInput } from "./homePipelineModel";
@@ -249,9 +249,17 @@ interface CommentScan {
 }
 
 const commentScans = new Map<string, CommentScan>();
+const MAX_COMMENT_SCANS = 5000;
 const isMarkdownPath = (rel: string) => /\.(md|markdown)$/i.test(rel);
 const scanKey = (workspacePath: string, rel: string) =>
   `${workspacePath}\u0000${rel}`;
+
+function rememberCommentScan(key: string, entry: CommentScan): void {
+  if (!commentScans.has(key) && commentScans.size >= MAX_COMMENT_SCANS) {
+    commentScans.clear();
+  }
+  commentScans.set(key, entry);
+}
 
 /** Per-file unresolved review-comment count, cached by mtime + size. */
 function scanCommentCount(workspacePath: string, rel: string): number {
@@ -274,11 +282,15 @@ function scanCommentCount(workspacePath: string, rel: string): number {
   } catch {
     count = 0;
   }
-  commentScans.set(key, { mtimeMs: stat.mtimeMs, size: stat.size, count });
+  rememberCommentScan(key, {
+    mtimeMs: stat.mtimeMs,
+    size: stat.size,
+    count,
+  });
   return count;
 }
 
-function propertyText(value: GraphPropertyValue | undefined): string | null {
+function propertyText(value: unknown): string | null {
   if (typeof value === "string") {
     const trimmed = value.trim();
     return trimmed || null;
@@ -288,7 +300,7 @@ function propertyText(value: GraphPropertyValue | undefined): string | null {
   }
   if (Array.isArray(value)) {
     for (const entry of value) {
-      const text = propertyText(entry as GraphPropertyValue);
+      const text = propertyText(entry);
       if (text) return text;
     }
   }
@@ -296,42 +308,65 @@ function propertyText(value: GraphPropertyValue | undefined): string | null {
 }
 
 function propertyByName(
-  props: Record<string, { value: GraphPropertyValue }>,
+  props: Record<string, unknown>,
   key: string,
 ): string | null {
   const wanted = key.toLowerCase();
-  for (const [name, record] of Object.entries(props)) {
-    if (name.toLowerCase() === wanted) return propertyText(record.value);
+  for (const [name, value] of Object.entries(props)) {
+    if (name.toLowerCase() === wanted) return propertyText(value);
   }
   return null;
 }
 
-/** Docs for the Pipeline and Docs mini sheet (fixed `status` property). */
-export function readPipelineDocs(
+export interface HomePipelineData {
+  docs: HomeDocInput[];
+  comments: HomeCommentInput[];
+}
+
+/**
+ * Reads status/owner frontmatter and unresolved review comments straight from
+ * each Markdown file, so the Pipeline and Inbox work even when the knowledge
+ * graph indexer (which fills the properties table) is off or stale.
+ */
+export function readPipelineData(
   workspacePath: string,
   db: GraphDatabase,
-): HomeDocInput[] {
-  const docs = getAllDocumentsWithMeta(db).filter((doc) =>
-    isMarkdownPath(doc.path),
-  );
-  const typed = getAllTypedPropertiesByDocId(db);
-  return docs.map((doc) => {
-    const props = typed.get(doc.id) ?? {};
-    let mtimeMs: number;
+): HomePipelineData {
+  const docs: HomeDocInput[] = [];
+  const comments: HomeCommentInput[] = [];
+  for (const doc of getAllDocumentsWithMeta(db)) {
+    if (!isMarkdownPath(doc.path)) continue;
+    const abs = path.join(workspacePath, doc.path);
+    let content: string | null;
+    let stat: fs.Stats | null;
     try {
-      mtimeMs = fs.statSync(path.join(workspacePath, doc.path)).mtimeMs;
+      stat = fs.statSync(abs);
+      content = fs.readFileSync(abs, "utf8");
     } catch {
-      mtimeMs = 0;
+      stat = null;
+      content = null;
     }
-    return {
+    const frontmatter = content !== null ? extractFrontmatter(content) : null;
+    const props = frontmatter ? parseFrontmatter(content ?? "") : {};
+    const count = content !== null ? listReviewComments(content).length : 0;
+    if (content !== null && stat !== null) {
+      rememberCommentScan(scanKey(workspacePath, doc.path), {
+        mtimeMs: stat.mtimeMs,
+        size: stat.size,
+        count,
+      });
+    }
+    docs.push({
       path: doc.path,
       title: doc.title || stemOf(doc.path),
       status: propertyByName(props, "status"),
       owner: propertyByName(props, "owner"),
-      mtimeMs,
-      hasFrontmatter: Object.keys(props).length > 0,
-    };
-  });
+      mtimeMs: stat?.mtimeMs ?? 0,
+      hasFrontmatter: frontmatter !== null,
+    });
+    if (count > 0) comments.push({ file: doc.path, count });
+  }
+  return { docs, comments };
 }
 
 function readInboxComments(
@@ -552,16 +587,17 @@ export async function readHomeSources(
   const checker = status.updates.checker;
   const started = state.getStarted();
 
-  const docs = workspacePath && db ? readPipelineDocs(workspacePath, db) : [];
-  const comments =
-    workspacePath && db ? readInboxComments(workspacePath, db) : [];
+  const pipelineData =
+    workspacePath && db
+      ? readPipelineData(workspacePath, db)
+      : { docs: [], comments: [] };
 
   return {
     hasFolder: folders.length > 0,
     restricted: vscode.workspace.isTrusted === false,
     workspacePath: workspacePath ?? "",
-    docs,
-    comments,
+    docs: pipelineData.docs,
+    comments: pipelineData.comments,
     note,
     workspace: workspacePath ? await readWorkspace(workspacePath, state) : null,
     share: workspacePath

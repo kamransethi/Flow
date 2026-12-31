@@ -5,6 +5,7 @@
  */
 
 import * as fs from "fs";
+import * as path from "path";
 import {
   restoreSheetBytes,
   SHEET_CONFLICT_REASON,
@@ -51,8 +52,12 @@ export function createHomeStatusStore(workspacePath: string): HomeStatusStore {
           notePath,
         };
       }
+      const rel = path
+        .relative(root, path.resolve(root, notePath))
+        .split(path.sep)
+        .join("/");
       const outcome = writeSheetProperty(root, {
-        notePath,
+        notePath: rel,
         key: "status",
         value: trimmed,
         kind: "string",
@@ -61,24 +66,24 @@ export function createHomeStatusStore(workspacePath: string): HomeStatusStore {
       if (outcome.ok) {
         if (outcome.changed) {
           undoStack.push({
-            file: notePath,
+            file: rel,
             previousContent: outcome.previousContent ?? "",
             afterMtimeMs: outcome.mtimeMs ?? 0,
           });
           return {
             ok: true,
             kind: "written",
-            message: `Status updated in ${notePath}.`,
+            message: `Status updated in ${rel}.`,
             canUndo: true,
-            notePath,
+            notePath: rel,
           };
         }
         return {
           ok: true,
           kind: "unchanged",
-          message: `Status is already set in ${notePath}.`,
+          message: `Status is already set in ${rel}.`,
           canUndo,
-          notePath,
+          notePath: rel,
         };
       }
       if (outcome.conflict) {
@@ -126,6 +131,12 @@ export function createHomeStatusStore(workspacePath: string): HomeStatusStore {
       );
       if (result.ok) {
         undoStack.pop();
+        // Earlier writes to the same file expect the new mtime of this restore.
+        if (result.mtimeMs !== undefined) {
+          for (const prev of undoStack) {
+            if (prev.file === entry.file) prev.afterMtimeMs = result.mtimeMs;
+          }
+        }
         return {
           ok: true,
           kind: "undone",

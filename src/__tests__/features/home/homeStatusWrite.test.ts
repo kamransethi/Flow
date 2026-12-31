@@ -124,3 +124,69 @@ describe("homeStatusWrite (real writeSheetProperty)", () => {
     }
   });
 });
+
+describe("homeStatusWrite safety and multi-step undo", () => {
+  it("refuses traversal and non-Markdown paths without writing", () => {
+    const vault = tempVault(ORIGINAL);
+    try {
+      const store = createHomeStatusStore(vault.dir);
+      expect(store.write("../escape.md", "Done", vault.mtime())).toMatchObject({
+        ok: false,
+        kind: "error",
+      });
+      expect(store.write("note.txt", "Done", vault.mtime())).toMatchObject({
+        ok: false,
+        kind: "error",
+      });
+      expect(vault.read()).toBe(ORIGINAL);
+      expect(
+        fs.existsSync(path.join(path.dirname(vault.dir), "escape.md")),
+      ).toBe(false);
+    } finally {
+      vault.cleanup();
+    }
+  });
+
+  it("undoes two consecutive status writes on the same file", () => {
+    const vault = tempVault(ORIGINAL);
+    try {
+      const store = createHomeStatusStore(vault.dir);
+      expect(store.write("note.md", "Blocked", vault.mtime()).ok).toBe(true);
+      const blocked = vault.read();
+      expect(store.write("note.md", "Done", vault.mtime()).ok).toBe(true);
+      expect(vault.read()).toContain("status: Done");
+      const firstUndo = store.undo();
+      expect(firstUndo).toMatchObject({
+        ok: true,
+        kind: "undone",
+        canUndo: true,
+      });
+      expect(vault.read()).toBe(blocked);
+      const secondUndo = store.undo();
+      expect(secondUndo).toMatchObject({
+        ok: true,
+        kind: "undone",
+        canUndo: false,
+      });
+      expect(vault.read()).toBe(ORIGINAL);
+    } finally {
+      vault.cleanup();
+    }
+  });
+
+  it("normalises an absolute note path inside the workspace and reports it relative", () => {
+    const vault = tempVault(ORIGINAL);
+    try {
+      const store = createHomeStatusStore(vault.dir);
+      const result = store.write(vault.file, "Done", vault.mtime());
+      expect(result).toMatchObject({
+        ok: true,
+        kind: "written",
+        notePath: "note.md",
+      });
+      expect(vault.read()).toContain("status: Done");
+    } finally {
+      vault.cleanup();
+    }
+  });
+});

@@ -28,6 +28,7 @@ function sources(over: Partial<HomeSources> = {}): HomeSources {
   const issues = [issue("gone"), issue("dup", "ambiguous")];
   return {
     hasFolder: true,
+    workspacePath: "/ws",
     note: {
       kind: "note",
       note: { ...a, folder: "", tags: ["t"] },
@@ -131,7 +132,7 @@ describe("Flow Home controller", () => {
     );
     expect(deps.setBadge).toHaveBeenCalledWith(
       1,
-      "1 Inbox item need attention",
+      "1 Inbox item needs attention",
     );
   });
 
@@ -179,7 +180,7 @@ describe("Flow Home controller", () => {
     await broken.controller.handle(msg(MessageType.HOME_READY));
     expect(broken.deps.setBadge).toHaveBeenCalledWith(
       1,
-      "1 Inbox item need attention",
+      "1 Inbox item needs attention",
     );
     const shareOnly = setup(
       sources({
@@ -204,14 +205,17 @@ describe("Flow Home controller", () => {
 
   it("writes a status pill through the host callback, posts the result and refreshes", async () => {
     const { deps, controller } = setup();
+    await controller.handle(msg(MessageType.HOME_READY));
     await controller.handle(
       msg(MessageType.HOME_SET_STATUS, {
+        workspacePath: "/ws",
         notePath: "docs/a.md",
         value: "Done",
         expectedMtime: 123,
       }),
     );
     expect(deps.writeStatus).toHaveBeenCalledWith({
+      workspacePath: "/ws",
       notePath: "docs/a.md",
       value: "Done",
       expectedMtime: 123,
@@ -224,8 +228,10 @@ describe("Flow Home controller", () => {
       MessageType.HOME_SNAPSHOT,
       expect.anything(),
     );
-    await controller.handle(msg(MessageType.HOME_UNDO_STATUS));
-    expect(deps.undoStatus).toHaveBeenCalled();
+    await controller.handle(
+      msg(MessageType.HOME_UNDO_STATUS, { workspacePath: "/ws" }),
+    );
+    expect(deps.undoStatus).toHaveBeenCalledWith("/ws");
     expect(deps.post).toHaveBeenCalledWith(
       MessageType.HOME_STATUS_RESULT,
       expect.objectContaining({ ok: true, kind: "undone" }),
@@ -236,9 +242,18 @@ describe("Flow Home controller", () => {
     const { deps, controller } = setup();
     await controller.handle(
       msg(MessageType.HOME_SET_STATUS, {
+        workspacePath: "/ws",
         notePath: 7,
         value: "",
         expectedMtime: "nope",
+      }),
+    );
+    await controller.handle(
+      msg(MessageType.HOME_SET_STATUS, {
+        workspacePath: "/another/folder",
+        notePath: "docs/a.md",
+        value: "Done",
+        expectedMtime: 123,
       }),
     );
     expect(deps.writeStatus).not.toHaveBeenCalled();

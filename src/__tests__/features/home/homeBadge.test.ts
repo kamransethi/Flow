@@ -18,7 +18,11 @@ jest.mock("../../../core/graph/sheetStore", () => ({
 import { getScopedProjectionContexts } from "../../../features/flow/flowWikilinkQueries";
 import { getLinkHealthRegistration } from "../../../features/flow/linkGuardian/linkHealthView";
 import { getAllDocumentsWithMeta } from "../../../core/graph/sheetStore";
-import { readHomeBadge } from "../../../features/home/homeSources";
+import {
+  readHomeBadge,
+  readPipelineData,
+} from "../../../features/home/homeSources";
+import { createHomeStatusStore } from "../../../features/home/homeStatusWrite";
 
 const contextsMock = getScopedProjectionContexts as jest.Mock;
 const registrationMock = getLinkHealthRegistration as jest.Mock;
@@ -58,6 +62,61 @@ afterEach(() => {
   contextsMock.mockReset();
   registrationMock.mockReset();
   docsMock.mockReset();
+});
+
+describe("readPipelineData direct frontmatter", () => {
+  it("reads status and owner from disk even when the properties table is empty", () => {
+    const dir = setupVault({
+      "a.md": "---\ntitle: A\nstatus: Blocked\nowner: Alex\n---\n\nBody\n",
+      "b.md": "---\ntitle: B\n---\n\nNo status here.\n",
+      "c.md": "# Plain\n\nNo frontmatter.\n%% Sam: check this %%\n",
+    });
+    try {
+      const data = readPipelineData(dir, {} as never);
+      expect(data.docs).toEqual([
+        expect.objectContaining({
+          path: "a.md",
+          status: "Blocked",
+          owner: "Alex",
+          hasFrontmatter: true,
+        }),
+        expect.objectContaining({
+          path: "b.md",
+          status: null,
+          hasFrontmatter: true,
+        }),
+        expect.objectContaining({
+          path: "c.md",
+          status: null,
+          hasFrontmatter: false,
+        }),
+      ]);
+      expect(data.comments).toEqual([{ file: "c.md", count: 1 }]);
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("reflects a status write immediately on the next read", () => {
+    const dir = setupVault({
+      "a.md": "---\ntitle: A\nstatus: In progress\nowner: Alex\n---\n\nBody\n",
+    });
+    try {
+      const store = createHomeStatusStore(dir);
+      const file = path.join(dir, "a.md");
+      expect(store.write("a.md", "Done", fs.statSync(file).mtimeMs).ok).toBe(
+        true,
+      );
+      const data = readPipelineData(dir, {} as never);
+      expect(data.docs[0]).toMatchObject({
+        path: "a.md",
+        status: "Done",
+        owner: "Alex",
+      });
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
 });
 
 describe("readHomeBadge tier-1 hidden refresh", () => {

@@ -29,7 +29,6 @@ export function FlowHomeApp() {
         type?: string;
         snapshot?: HomeSnapshot;
         section?: unknown;
-        result?: HomeStatusResult;
         ok?: boolean;
         kind?: HomeStatusResult["kind"];
         message?: string;
@@ -45,18 +44,15 @@ export function FlowHomeApp() {
       ) {
         setFocus({ section: message.section, seq: Date.now() });
       } else if (message.type === MessageType.HOME_STATUS_RESULT) {
-        const result: HomeStatusResult =
-          message.result ??
-          ({
-            ok: message.ok === true,
-            kind: message.kind ?? "error",
-            message: message.message ?? "",
-            canUndo: message.canUndo === true,
-            ...(typeof message.notePath === "string"
-              ? { notePath: message.notePath }
-              : {}),
-          } as HomeStatusResult);
-        setStatusResult(result);
+        setStatusResult({
+          ok: message.ok === true,
+          kind: message.kind ?? "error",
+          message: message.message ?? "",
+          canUndo: message.canUndo === true,
+          ...(typeof message.notePath === "string"
+            ? { notePath: message.notePath }
+            : {}),
+        });
       }
     };
     window.addEventListener("message", onMessage);

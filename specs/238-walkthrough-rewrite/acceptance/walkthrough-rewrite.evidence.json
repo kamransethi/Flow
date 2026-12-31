@@ -2,16 +2,16 @@
   "version": 2,
   "checklist": "specs/238-walkthrough-rewrite/acceptance/walkthrough-rewrite.md",
   "spec": "specs/238-walkthrough-rewrite/spec.md",
-  "verifiedAt": "2026-12-31T00:20:46.494Z",
+  "verifiedAt": "2026-12-31T00:27:59.339Z",
   "items": {
     "Open a note in Flow": {
       "check": "npm run test:e2e -- 42-get-started-walkthrough",
       "screenshot": "specs/238-walkthrough-rewrite/acceptance/walkthrough-rewrite/open-a-note-in-flow.png",
-      "sha256": "7dcb4a51b2f35b1c5f00607716a1d7a0871ba22a66b0d6ccb9a7b477c1eaee31",
+      "sha256": "dcca7a18d7c01a3a6d46ac34a603b894d477198d117f27b80f9de35a462a05cf",
       "change": "Rewritten open-a-note step: plain Markdown, Flow → Open in text editor, Word/PowerPoint/Excel/PDF viewers",
       "surface": "src/features/home/flowHome.ts` `media/walkthrough/openFile.md` `package.nls.json",
       "surfaceHashes": {
-        "src/features/home/flowHome.ts": "3e051e96d0c8d987b9c678ec5dcbeab50eb13438ec91f154aef7e90fc9d17a16"
+        "src/features/home/flowHome.ts": "929476e2d536309138ac880eded6c4eea26b49600f458e403136b391a35f5431"
       },
       "required": [
         "VS Code Walkthrough shows step title \"Open a note in Flow\".",
@@ -23,11 +23,11 @@
     "Write with the toolbar and slash menu": {
       "check": "npm run test:e2e -- 42-get-started-walkthrough",
       "screenshot": "specs/238-walkthrough-rewrite/acceptance/walkthrough-rewrite/write-with-the-toolbar-and-slash-menu.png",
-      "sha256": "f377929f42c0544fff782ccfddd7edf8135de8c477b2c3daaf73d0f9ad1465e2",
+      "sha256": "7861fb0dfe11ff8e5c7abc2d4884bbc9678381d6a9c2933db9ce8c66ca8517fe",
       "change": "Rewritten toolbar/slash step: spreadsheets, task lists, tables of contents, diagrams, AI actions when AI is on",
       "surface": "src/features/home/flowHome.ts` `media/walkthrough/toolbar.md` `package.nls.json",
       "surfaceHashes": {
-        "src/features/home/flowHome.ts": "3e051e96d0c8d987b9c678ec5dcbeab50eb13438ec91f154aef7e90fc9d17a16"
+        "src/features/home/flowHome.ts": "929476e2d536309138ac880eded6c4eea26b49600f458e403136b391a35f5431"
       },
       "required": [
         "VS Code Walkthrough shows step title \"Write with the toolbar and slash menu\".",
@@ -40,11 +40,11 @@
     "See how your notes connect": {
       "check": "npm run test:e2e -- 42-get-started-walkthrough",
       "screenshot": "specs/238-walkthrough-rewrite/acceptance/walkthrough-rewrite/see-how-your-notes-connect.png",
-      "sha256": "4a0f4ebc46bc1bf6696c2cf838f243dc1e4d51e72b93cc1e3ec39bbb6eba7edd",
+      "sha256": "189495812e7ce7bf256c46e9dfba22b7eb46c0aa3c451f524a98a62d0220f316",
       "change": "Rewritten graph step: Flow → Open knowledge graph, Flow Home This note/Inbox, Rebuild index",
       "surface": "src/features/home/flowHome.ts` `media/walkthrough/graph.md` `package.nls.json",
       "surfaceHashes": {
-        "src/features/home/flowHome.ts": "3e051e96d0c8d987b9c678ec5dcbeab50eb13438ec91f154aef7e90fc9d17a16"
+        "src/features/home/flowHome.ts": "929476e2d536309138ac880eded6c4eea26b49600f458e403136b391a35f5431"
       },
       "required": [
         "VS Code Walkthrough shows step title \"See how your notes connect\".",
@@ -56,11 +56,11 @@
     "Turn on AI your way": {
       "check": "npm run test:e2e -- 42-get-started-walkthrough",
       "screenshot": "specs/238-walkthrough-rewrite/acceptance/walkthrough-rewrite/turn-on-ai-your-way.png",
-      "sha256": "a8b0f75f2d7e6a41120c1bfa8a509db60f46bda41ef2be53119a78bcfbc8ba4b",
+      "sha256": "cbe0f9c9fb70b33566e264ef32aadb71cdafd0954c4f20a30b5aacdc51782e80",
       "change": "Rewritten AI step: Settings → AI (Beta), Local IDE agent / Ollama-compatible endpoint, off by default, Ask AI in place vs Keep/Revert review",
       "surface": "src/features/home/flowHome.ts` `media/walkthrough/ai.md` `package.nls.json",
       "surfaceHashes": {
-        "src/features/home/flowHome.ts": "3e051e96d0c8d987b9c678ec5dcbeab50eb13438ec91f154aef7e90fc9d17a16"
+        "src/features/home/flowHome.ts": "929476e2d536309138ac880eded6c4eea26b49600f458e403136b391a35f5431"
       },
       "required": [
         "VS Code Walkthrough shows step title \"Turn on AI, your way\".",

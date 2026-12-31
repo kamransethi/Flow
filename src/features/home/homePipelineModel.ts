@@ -93,6 +93,7 @@ export function buildPipelineModel(
   }
 
   const pipeline: HomePipelineModel = {
+    workspacePath: input.workspacePath,
     property: HOME_STATUS_PROPERTY,
     statuses,
     missingCount,

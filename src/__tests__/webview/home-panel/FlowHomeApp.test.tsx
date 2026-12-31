@@ -173,9 +173,8 @@ describe("FlowHomeApp stewardship cockpit", () => {
       container.querySelectorAll("#section-docs tbody tr"),
     );
     expect(missing).toHaveLength(2);
-    expect(missing.every((r) => r.textContent?.includes("No status"))).toBe(
-      true,
-    );
+    expect(missing[0]?.textContent).toContain("No status");
+    expect(missing[1]?.textContent).toContain("No frontmatter");
   });
 
   it("shows zero-frontmatter guidance and No status pills", () => {
@@ -189,7 +188,7 @@ describe("FlowHomeApp stewardship cockpit", () => {
       container.querySelectorAll("#section-docs .home-status-pill"),
     );
     expect(pills).toHaveLength(3);
-    expect(pills.every((p) => p.textContent === "No status")).toBe(true);
+    expect(pills.every((p) => p.textContent === "No frontmatter")).toBe(true);
   });
 
   it("opens a status pill menu, writes via HOME_SET_STATUS and returns focus", () => {
@@ -207,6 +206,7 @@ describe("FlowHomeApp stewardship cockpit", () => {
     click(done);
     expect(posted.pop()).toMatchObject({
       type: MessageType.HOME_SET_STATUS,
+      workspacePath: "/ws",
       notePath: "Alpha Plan.md",
       value: "Done",
       expectedMtime: 1_700_000_000_000,
@@ -229,7 +229,10 @@ describe("FlowHomeApp stewardship cockpit", () => {
     expect(notice?.getAttribute("role")).toBe("status");
     expect(notice?.textContent).toContain("changed on disk");
     click(button("Undo"));
-    expect(posted.pop()).toEqual({ type: MessageType.HOME_UNDO_STATUS });
+    expect(posted.pop()).toEqual({
+      type: MessageType.HOME_UNDO_STATUS,
+      workspacePath: "/ws",
+    });
   });
 
   it("shows Continue max 5 recent notes and This note only for an open note", () => {

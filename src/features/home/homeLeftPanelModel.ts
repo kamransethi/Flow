@@ -9,7 +9,6 @@ import type { GraphStatus } from "../../services/flowStatusState";
 import { pathStyleFor } from "../../core/graph/pathStyle";
 import {
   HOME_COMPACT_LIMIT,
-  type HomeDocRow,
   type HomeInboxItem,
   type HomeLeftPanel,
   type HomeNoteModel,
@@ -173,7 +172,7 @@ export function computeHomeBadge(inboxTotal: number): {
   if (!Number.isFinite(inboxTotal) || inboxTotal <= 0) return { count: 0 };
   return {
     count: inboxTotal,
-    tooltip: `${inboxTotal} Inbox item${inboxTotal === 1 ? "" : "s"} need attention`,
+    tooltip: `${inboxTotal} Inbox item${inboxTotal === 1 ? "" : "s"} ${inboxTotal === 1 ? "needs" : "need"} attention`,
   };
 }
 
@@ -258,5 +257,3 @@ export function buildLeftPanelModel(
   if (badge.tooltip) left.badgeTooltip = badge.tooltip;
   return left;
 }
-
-export type { HomeDocRow };

@@ -59,7 +59,7 @@ The one-column panel still carries first-run/Create/health leftovers that compet
 - **FR-008**: Zero and partial frontmatter states render calmly: zero frontmatter shows a guidance line in Pipeline and "No status" in Docs rows; partial frontmatter keeps discovered statuses and adds the No status filter/count; docs with frontmatter but no status are distinguishable from docs with no frontmatter.
 - **FR-009**: Keyboard and ARIA: Pipeline filters are toggle buttons with `aria-pressed` in a labelled group; status pill is a labelled menu trigger with a keyboard-navigable menu; sections have labels; focus returns to the trigger after menu close; status feedback uses `role="status"`.
 - **FR-010**: Hidden refresh matrix: hidden schedule refresh calls only `readHomeBadge` and never `readHomeSources`; visible refresh builds the snapshot; badge clears when `readHomeBadge` returns zero.
-- **FR-011**: Migration table maps removed sections/landmarks and remembered section values (`get-started`→inbox, `create`→pipeline, `health`→inbox; legacy tabs unchanged otherwise) with no crash for stored retired values; docs/ADR 0017 and the docs site describe slice 1 and the fixed `status` pipeline with no map/tier2/LIVE.
+- **FR-011**: Migration table maps removed sections/landmarks and remembered section values (`attention`→inbox, `get-started`→inbox, `create`→docs, `health`→inbox; legacy tabs `note`→note, `workspace`→share, `skills`→docs, `setup`→inbox; focus aliases per D9) with no crash for stored retired values; docs/ADR 0017 and the docs site describe slice 1 and the fixed `status` pipeline with no map/tier2/LIVE.
 - **FR-012**: Kill/dogfood check tracker has a dated entry before implementation: at land + 14 days the panel must be open >=4 of 7 days and receive >=3 Inbox actions, else delete the panel; recorded in `harness/state/dogfood-tracker.md`.
 
 ## Clarifications
@@ -86,12 +86,13 @@ The one-column panel still carries first-run/Create/health leftovers that compet
 - **D1 Status property**: fixed lowercase `status`, matched case-insensitively against existing frontmatter keys.
 - **D2 Colours**: known statuses map to shared tone tokens; unknown values hash into the same tone palette.
 - **D3 Docs rows**: Title button opens the note; Status pill opens a shared `Menu` of known + discovered values; Owner rendered in DOM and hidden below 320px by container query; no date cell.
-- **D4 Writeback**: webview posts `homeSetStatus` / `homeUndoStatus`; host validates untrusted payload, calls `writeSheetProperty` / `restoreSheetBytes`, reindexes and refreshes; conflict shows `SHEET_CONFLICT_REASON`.
+- **D4 Writeback**: webview posts `homeSetStatus` / `homeUndoStatus` with the snapshot workspace path; host validates the payload and workspace against the last snapshot/open folders, calls `writeSheetProperty` / `restoreSheetBytes` with a normalised relative path, reindexes and refreshes; conflict shows `SHEET_CONFLICT_REASON`; multi-step undo updates earlier entries' mtimes.
 - **D5 Inbox**: unresolved comments scanned from Markdown docs via `listReviewComments`; broken links from Link Health `kind === "broken"` and not placeholder; grouped per file with Open note.
 - **D6 Removed sections**: Get started, Create, Workspace health, Get started overflow; state values migrate to remaining sections.
 - **D7 Share coordination**: Share components untouched apart from keeping the host Share source compatible with the separate `home-share-flag` branch; no clobber.
 - **D8 No-shows**: map, tier 2, LIVE, create/skills/preset chips, pipeline settings.
 - **D9 Migration table**: removed remembered sections `attention`→inbox, `get-started`→inbox, `create`→docs, `health`→inbox; legacy tabs `note`→note, `workspace`→share, `skills`→docs, `setup`→inbox; legacy focus aliases graph/linkHealth/plugins/getStarted→inbox, writing→note, integrations→share.
+- **D12 Row states**: docs with frontmatter but no status show a `No status` pill; docs with no frontmatter show `No frontmatter`, and the pipeline empty state distinguishes zero vs partial frontmatter.
 - **D10 Hidden badge**: comment files are scanned with an mtime+size cache; broken-link files come from the link-health store; hidden refresh CPU measured at ~1.4 ms average per refresh on a 500-doc vault (see `specs/267-left-panel-cockpit/evidence/hidden-refresh-cpu.md`).
 - **D11 Reconstruction**: the Pepper spec file was unavailable on this MacBook, so slice 1 was reconstructed from the owner brief; visual evidence uses the Playwright default and zero-frontmatter fixtures plus the real-vault E2E journey in VS Code.
 

@@ -137,29 +137,48 @@ export function registerFlowHome(
     message: "Open a folder before changing a status.",
     canUndo: false,
   });
+  const samePath = (a: string, b: string): boolean => {
+    const real = (p: string) => {
+      try {
+        return fs.realpathSync(p);
+      } catch {
+        return p;
+      }
+    };
+    return real(a) === real(b);
+  };
+  const allowedRoot = (requested: string): string | undefined => {
+    if (!requested) return undefined;
+    return (vscode.workspace.workspaceFolders ?? [])
+      .map((folder) => folder.uri.fsPath)
+      .find((root) => samePath(root, requested));
+  };
   const writeStatus = async (input: {
+    workspacePath: string;
     notePath: string;
     value: string;
     expectedMtime: number;
   }): Promise<HomeStatusResult> => {
-    const root = workspaceRoot();
+    const root = allowedRoot(input.workspacePath);
     if (!root) return noWorkspaceStatus();
     const result = statusStoreFor(root).write(
       input.notePath,
       input.value,
       input.expectedMtime,
     );
-    if (result.ok) {
+    if (result.ok && result.notePath) {
       try {
-        await reindexStatusNote(root, input.notePath);
+        await reindexStatusNote(root, result.notePath);
       } catch (err) {
         logWarn(SCOPE, `Status reindex failed: ${String(err)}`);
       }
     }
-    return result;
+    return { ...result, workspacePath: root };
   };
-  const undoStatus = async (): Promise<HomeStatusResult> => {
-    const root = workspaceRoot();
+  const undoStatus = async (
+    workspacePath: string,
+  ): Promise<HomeStatusResult> => {
+    const root = allowedRoot(workspacePath);
     if (!root) return noWorkspaceStatus();
     const result = statusStoreFor(root).undo();
     if (result.ok && result.notePath) {
@@ -169,7 +188,7 @@ export function registerFlowHome(
         logWarn(SCOPE, `Status undo reindex failed: ${String(err)}`);
       }
     }
-    return result;
+    return { ...result, workspacePath: root };
   };
   const refresh = () => provider.scheduleRefresh();
   const watchRepo = (repo: GitApiRepository) =>

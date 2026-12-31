@@ -164,7 +164,15 @@ function Pipeline({
   );
 }
 
-function StatusPill({ doc, options }: { doc: HomeDocRow; options: string[] }) {
+function StatusPill({
+  workspacePath,
+  doc,
+  options,
+}: {
+  workspacePath: string;
+  doc: HomeDocRow;
+  options: string[];
+}) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLButtonElement>(null);
   const wasOpen = useRef(false);
@@ -172,7 +180,8 @@ function StatusPill({ doc, options }: { doc: HomeDocRow; options: string[] }) {
     if (wasOpen.current && !open) ref.current?.focus();
     wasOpen.current = open;
   }, [open]);
-  const label = doc.status ?? "No status";
+  const label =
+    doc.status ?? (doc.hasFrontmatter ? "No status" : "No frontmatter");
   return (
     <>
       <button
@@ -197,7 +206,7 @@ function StatusPill({ doc, options }: { doc: HomeDocRow; options: string[] }) {
           label: option,
           onSelect: () => {
             setOpen(false);
-            setNoteStatus(doc.path, option, doc.mtimeMs);
+            setNoteStatus(workspacePath, doc.path, option, doc.mtimeMs);
           },
         }))}
         onClose={() => setOpen(false)}
@@ -241,7 +250,11 @@ function Docs({
             {statusResult.message}
           </span>
           {statusResult.canUndo ? (
-            <Button variant="ghost" size="sm" onClick={undoNoteStatus}>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => undoNoteStatus(left.pipeline.workspacePath)}
+            >
               Undo
             </Button>
           ) : null}
@@ -274,7 +287,11 @@ function Docs({
                   </button>
                 </td>
                 <td className="home-docs-status">
-                  <StatusPill doc={doc} options={left.pipeline.statusOptions} />
+                  <StatusPill
+                    workspacePath={left.pipeline.workspacePath}
+                    doc={doc}
+                    options={left.pipeline.statusOptions}
+                  />
                 </td>
                 <td className="home-docs-owner">{doc.owner ?? "—"}</td>
               </tr>
