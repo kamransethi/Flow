@@ -2,16 +2,16 @@
   "version": 2,
   "checklist": "specs/238-walkthrough-rewrite/acceptance/walkthrough-rewrite.md",
   "spec": "specs/238-walkthrough-rewrite/spec.md",
-  "verifiedAt": "2026-12-29T08:42:33.491Z",
+  "verifiedAt": "2026-12-31T00:20:46.494Z",
   "items": {
     "Open a note in Flow": {
       "check": "npm run test:e2e -- 42-get-started-walkthrough",
       "screenshot": "specs/238-walkthrough-rewrite/acceptance/walkthrough-rewrite/open-a-note-in-flow.png",
-      "sha256": "c6ef86b0eac872e5a91a7a6e19bb0396f22bbe55f8c4519bb25361adc2c8a6e2",
+      "sha256": "7dcb4a51b2f35b1c5f00607716a1d7a0871ba22a66b0d6ccb9a7b477c1eaee31",
       "change": "Rewritten open-a-note step: plain Markdown, Flow → Open in text editor, Word/PowerPoint/Excel/PDF viewers",
       "surface": "src/features/home/flowHome.ts` `media/walkthrough/openFile.md` `package.nls.json",
       "surfaceHashes": {
-        "src/features/home/flowHome.ts": "831d5c2a49d0a45c9aedb9dff7d5ab56af842e13e52a20e897728e131bc0cde5"
+        "src/features/home/flowHome.ts": "3e051e96d0c8d987b9c678ec5dcbeab50eb13438ec91f154aef7e90fc9d17a16"
       },
       "required": [
         "VS Code Walkthrough shows step title \"Open a note in Flow\".",
@@ -23,11 +23,11 @@
     "Write with the toolbar and slash menu": {
       "check": "npm run test:e2e -- 42-get-started-walkthrough",
       "screenshot": "specs/238-walkthrough-rewrite/acceptance/walkthrough-rewrite/write-with-the-toolbar-and-slash-menu.png",
-      "sha256": "e3172931ab1f4aed5fe4055f94faf960e65ce1fe31e001db82a6e89abd913dc7",
+      "sha256": "f377929f42c0544fff782ccfddd7edf8135de8c477b2c3daaf73d0f9ad1465e2",
       "change": "Rewritten toolbar/slash step: spreadsheets, task lists, tables of contents, diagrams, AI actions when AI is on",
       "surface": "src/features/home/flowHome.ts` `media/walkthrough/toolbar.md` `package.nls.json",
       "surfaceHashes": {
-        "src/features/home/flowHome.ts": "831d5c2a49d0a45c9aedb9dff7d5ab56af842e13e52a20e897728e131bc0cde5"
+        "src/features/home/flowHome.ts": "3e051e96d0c8d987b9c678ec5dcbeab50eb13438ec91f154aef7e90fc9d17a16"
       },
       "required": [
         "VS Code Walkthrough shows step title \"Write with the toolbar and slash menu\".",
@@ -40,15 +40,15 @@
     "See how your notes connect": {
       "check": "npm run test:e2e -- 42-get-started-walkthrough",
       "screenshot": "specs/238-walkthrough-rewrite/acceptance/walkthrough-rewrite/see-how-your-notes-connect.png",
-      "sha256": "b7b7ca547b079b95c0c050717aa5b2228821f2cf730cd6bfec63fc0faa27a267",
-      "change": "Rewritten graph step: Flow → Open knowledge graph, Flow Home Workspace health/Needs attention, Rebuild index",
+      "sha256": "4a0f4ebc46bc1bf6696c2cf838f243dc1e4d51e72b93cc1e3ec39bbb6eba7edd",
+      "change": "Rewritten graph step: Flow → Open knowledge graph, Flow Home This note/Inbox, Rebuild index",
       "surface": "src/features/home/flowHome.ts` `media/walkthrough/graph.md` `package.nls.json",
       "surfaceHashes": {
-        "src/features/home/flowHome.ts": "831d5c2a49d0a45c9aedb9dff7d5ab56af842e13e52a20e897728e131bc0cde5"
+        "src/features/home/flowHome.ts": "3e051e96d0c8d987b9c678ec5dcbeab50eb13438ec91f154aef7e90fc9d17a16"
       },
       "required": [
         "VS Code Walkthrough shows step title \"See how your notes connect\".",
-        "Body names **Flow → Open knowledge graph**, **Workspace health → Open full graph**, **Needs attention**, **Fix**/**Choose**, **Rebuild index**/**Rebuild** and \"if Flow Home is turned on\".",
+        "Body names **Flow → Open knowledge graph**, **Open full graph**, **Inbox**, **Rebuild index** and \"if Flow Home is turned on\".",
         "No old \"Link health\" wording remains."
       ],
       "exitCode": 0
@@ -56,11 +56,11 @@
     "Turn on AI your way": {
       "check": "npm run test:e2e -- 42-get-started-walkthrough",
       "screenshot": "specs/238-walkthrough-rewrite/acceptance/walkthrough-rewrite/turn-on-ai-your-way.png",
-      "sha256": "cffa51691a5d82344eeb1096610ddbd23e04ecdac5af04553df929e41be0b1c7",
+      "sha256": "a8b0f75f2d7e6a41120c1bfa8a509db60f46bda41ef2be53119a78bcfbc8ba4b",
       "change": "Rewritten AI step: Settings → AI (Beta), Local IDE agent / Ollama-compatible endpoint, off by default, Ask AI in place vs Keep/Revert review",
       "surface": "src/features/home/flowHome.ts` `media/walkthrough/ai.md` `package.nls.json",
       "surfaceHashes": {
-        "src/features/home/flowHome.ts": "831d5c2a49d0a45c9aedb9dff7d5ab56af842e13e52a20e897728e131bc0cde5"
+        "src/features/home/flowHome.ts": "3e051e96d0c8d987b9c678ec5dcbeab50eb13438ec91f154aef7e90fc9d17a16"
       },
       "required": [
         "VS Code Walkthrough shows step title \"Turn on AI, your way\".",
