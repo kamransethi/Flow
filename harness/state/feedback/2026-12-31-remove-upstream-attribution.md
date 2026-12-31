@@ -1,0 +1,1 @@
+| 2026-12-31 | `specs/274-remove-upstream-attribution` | Editing `docs/site/.vitepress/theme/FlowHome.vue` copy invalidated the spec 224 acceptance production-surface hash even though the hero visuals did not change. | Re-run `npm run acceptance:verify` on the owning checklist after copy-only edits to acceptance surface files. |

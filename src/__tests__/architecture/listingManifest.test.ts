@@ -192,14 +192,13 @@ describe("README listing polish (spec 227)", () => {
     );
   });
 
-  it("credits the upstream fork with a link and MIT notice", () => {
-    expect(readme).toContain(
-      "[Markdown For Humans](https://github.com/concretios/markdown-for-humans)",
-    );
-    expect(readme).toContain("[concretios](https://github.com/concretios)");
+  it("omits upstream attribution from the README while keeping the MIT notice", () => {
+    expect(readme).not.toMatch(/Markdown For Humans|concretios/i);
+    expect(readme).not.toContain("github.com/concretios");
     expect(thirdParty).toContain("## Upstream project");
     expect(thirdParty).toContain("Copyright (c) 2025-2026 Concret.io");
     expect(thirdParty).toContain("MIT License");
+    expect(thirdParty).not.toMatch(/Markdown For Humans|concretios/i);
     expect(license.split("\n")[0]).toBe("Copyright (C) 2026 Flux Software");
   });
 

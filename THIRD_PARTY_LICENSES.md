@@ -4,15 +4,6 @@ This document lists the third-party open source software components used in Flow
 
 ## Upstream project
 
-Flow is a community-maintained fork of the Markdown For Humans extension by concretios. The upstream project is distributed under the MIT License; its notice is reproduced below as required.
-
-### Markdown For Humans (concretios)
-- **License:** MIT
-- **Copyright:** Copyright (c) 2025-2026 Concret.io
-- **Repository:** https://github.com/concretios/markdown-for-humans
-- **License URL:** https://github.com/concretios/markdown-for-humans/blob/main/LICENSE
-- **Notice:**
-
 ```
 MIT License
 

@@ -654,9 +654,8 @@ const docs = [
             <b>Flow: Open feature tour</b> downloads.
           </p>
           <p>
-            Flow is a community-maintained fork of the Markdown For Humans extension. It adds
-            visual editing, Office viewers, spreadsheets, diagram workflows, graph tooling and
-            agent integration.
+            Flow adds visual editing, Office viewers, spreadsheets, diagram workflows, graph
+            tooling and agent integration.
           </p>
           <div class="fx-open-actions">
             <a class="fx-btn fx-btn-blue" :href="LINKS.github" target="_blank" rel="noreferrer">
@@ -753,8 +752,7 @@ const docs = [
           <img :src="page('/favicon.svg')" alt="" width="26" height="26" />
           <span>
             Flow is free and open source under
-            <a :href="LINKS.license" target="_blank" rel="noreferrer">AGPL-3.0</a>. A
-            community-maintained fork of Markdown For Humans.
+            <a :href="LINKS.license" target="_blank" rel="noreferrer">AGPL-3.0</a>.
           </span>
         </div>
         <nav aria-label="Footer">

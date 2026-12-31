@@ -257,7 +257,7 @@ export default ({ command }: ConfigEnv) => {
       outline: { level: [2, 3], label: 'On this page' },
       lastUpdated: { text: 'Updated' },
       footer: {
-        message: `Flow is licensed under AGPL-3.0. A community-maintained fork of Markdown For Humans. <a href="${BASE}docs/reference/website-privacy">Website privacy</a>`,
+        message: `Flow is licensed under AGPL-3.0. <a href="${BASE}docs/reference/website-privacy">Website privacy</a>`,
         copyright: 'Open source on GitHub',
       },
     },
