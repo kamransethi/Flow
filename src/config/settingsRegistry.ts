@@ -11,6 +11,7 @@
 import type { SettingRegistryEntry } from "./settingsRegistryTypes";
 import { HOME_SETTINGS } from "./homeSettings";
 import { SHEET_SETTINGS } from "./sheetSettings";
+import { SKILLS_SETTINGS } from "./skillsSettings";
 
 export type { SettingRegistryEntry };
 
@@ -117,6 +118,7 @@ export const SETTINGS_REGISTRY: SettingRegistryEntry[] = [
     uiVisible: true,
   },
   ...HOME_SETTINGS,
+  ...SKILLS_SETTINGS,
   {
     key: "homePanelTheme",
     configField: "homePanelTheme",

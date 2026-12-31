@@ -29,6 +29,7 @@ function sources(over: Partial<HomeSources> = {}): HomeSources {
   return {
     hasFolder: true,
     shareEnabled: true,
+    skillsMarketplaceEnabled: true,
     workspacePath: "/ws",
     note: {
       kind: "note",

@@ -1,5 +1,6 @@
 import type { SettingRegistryEntry } from "./settingsRegistryTypes";
 
+/** Flow Home settings; spread into SETTINGS_REGISTRY. */
 export const HOME_SETTINGS: SettingRegistryEntry[] = [
   {
     key: "home.enabled",

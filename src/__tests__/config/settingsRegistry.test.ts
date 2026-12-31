@@ -55,11 +55,19 @@ describe("SETTINGS_REGISTRY — package.json parity", () => {
     });
   });
 
-  it("declares Home sharing as a hidden, default-off feature flag (spec 266)", () => {
+  it("declares Home sharing and the skills marketplace as hidden, default-off feature flags (spec 268)", () => {
     expect(
       SETTINGS_REGISTRY.find((e) => e.key === "home.share.enabled"),
     ).toMatchObject({
       configField: "homeShareEnabled",
+      type: "boolean",
+      default: false,
+      uiVisible: false,
+    });
+    expect(
+      SETTINGS_REGISTRY.find((e) => e.key === "skills.marketplace.enabled"),
+    ).toMatchObject({
+      configField: "skillsMarketplaceEnabled",
       type: "boolean",
       default: false,
       uiVisible: false,
@@ -95,6 +103,7 @@ describe("SETTINGS_REGISTRY — package.json parity", () => {
           "llmProvider",
           "aiModel",
           "skills.sources",
+          "skills.marketplace.enabled",
           "home.enabled",
           "home.share.enabled",
           "autoUpdate.enabled",

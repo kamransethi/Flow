@@ -2067,6 +2067,18 @@
           "when": "config.flow.autoUpdate.enabled"
         },
         {
+          "command": "flow.skills.openLibrary",
+          "when": "config.flow.skills.marketplace.enabled"
+        },
+        {
+          "command": "flow.skills.updateAll",
+          "when": "config.flow.skills.marketplace.enabled"
+        },
+        {
+          "command": "flow.skills.addSource",
+          "when": "config.flow.skills.marketplace.enabled"
+        },
+        {
           "command": "flow.update.install",
           "when": "false"
         },
@@ -2396,6 +2408,11 @@
           "type": "boolean",
           "default": false,
           "description": "Enable the experimental Share strip and card in Flow Home. Disabled by default while this feature is unfinished."
+        },
+        "flow.skills.marketplace.enabled": {
+          "type": "boolean",
+          "default": false,
+          "description": "Enable the experimental Skills Library marketplace. Disabled by default while this feature is unfinished."
         },
         "flow.homePanelTheme": {
           "type": "string",

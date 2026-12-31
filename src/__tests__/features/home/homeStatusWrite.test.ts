@@ -82,6 +82,8 @@ describe("homeStatusWrite (real writeSheetProperty)", () => {
       const store = createHomeStatusStore(vault.dir);
       expect(store.write("note.md", "Done", vault.mtime()).ok).toBe(true);
       fs.writeFileSync(vault.file, `${vault.read()}\nExternal edit.\n`);
+      const future = new Date(Date.now() + 10_000);
+      fs.utimesSync(vault.file, future, future);
       const undo = store.undo();
       expect(undo).toMatchObject({
         ok: false,

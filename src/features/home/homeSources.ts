@@ -595,6 +595,7 @@ export async function readHomeSources(
   return {
     hasFolder: folders.length > 0,
     shareEnabled: cfg.homeShareEnabled,
+    skillsMarketplaceEnabled: cfg.skillsMarketplaceEnabled,
     restricted: vscode.workspace.isTrusted === false,
     workspacePath: workspacePath ?? "",
     docs: pipelineData.docs,

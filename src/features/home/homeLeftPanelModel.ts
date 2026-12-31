@@ -33,6 +33,7 @@ export interface LeftPanelInput {
   note: HomeNoteModel;
   workspace: HomeWorkspaceModel | null;
   share: HomeShareModel | null;
+  skillsMarketplaceEnabled: boolean;
   settingsActionId: string;
   showLogActionId: string;
   workspacePath?: string;
@@ -202,14 +203,18 @@ export function buildLeftPanelModel(
   );
 
   const overflow: HomeLeftPanel["header"]["overflow"] = [
-    {
-      actionId: registerCommand(
-        registry,
-        "skillsLibrary",
-        OPEN_SKILLS_LIBRARY_COMMAND,
-      ),
-      label: "Skills library",
-    },
+    ...(input.skillsMarketplaceEnabled
+      ? [
+          {
+            actionId: registerCommand(
+              registry,
+              "skillsLibrary",
+              OPEN_SKILLS_LIBRARY_COMMAND,
+            ),
+            label: "Skills library",
+          },
+        ]
+      : []),
     { actionId: input.settingsActionId, label: "Settings" },
     { actionId: input.showLogActionId, label: "Show log" },
   ];

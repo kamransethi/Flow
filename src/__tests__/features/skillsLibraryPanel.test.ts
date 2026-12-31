@@ -16,6 +16,18 @@ import {
 import type { CatalogSkill } from "../../shared/skillsLibrary";
 import type { InstallerEnv } from "../../services/skillInstaller";
 
+const mockConfig = { skillsMarketplaceEnabled: false };
+jest.mock("../../config/extensionConfig", () => {
+  const actual = jest.requireActual("../../config/extensionConfig");
+  return {
+    ...actual,
+    getExtensionConfig: () => ({
+      ...actual.getExtensionConfig(),
+      skillsMarketplaceEnabled: mockConfig.skillsMarketplaceEnabled,
+    }),
+  };
+});
+
 const skill = (over: Partial<CatalogSkill> = {}): CatalogSkill => ({
   id: "hub/tracker",
   sourceId: "hub",
@@ -385,15 +397,22 @@ describe("skills library controller", () => {
 });
 
 describe("registerSkillsLibrary", () => {
-  it("registers the command, which opens one panel and focuses it again", () => {
-    const context = {
+  const context = () =>
+    ({
       subscriptions: [] as unknown[],
       extensionUri: vscode.Uri.file("/ext"),
       globalStorageUri: vscode.Uri.file(
         path.join(os.tmpdir(), "skills-panel-storage"),
       ),
-    } as unknown as vscode.ExtensionContext;
-    registerSkillsLibrary(context);
+    }) as unknown as vscode.ExtensionContext;
+
+  afterEach(() => {
+    mockConfig.skillsMarketplaceEnabled = false;
+  });
+
+  it("registers the command, which opens one panel and focuses it again", () => {
+    mockConfig.skillsMarketplaceEnabled = true;
+    registerSkillsLibrary(context());
     const register = vscode.commands.registerCommand as jest.Mock;
     const call = register.mock.calls.find(
       (c: unknown[]) => c[0] === OPEN_SKILLS_LIBRARY_COMMAND,
@@ -411,6 +430,24 @@ describe("registerSkillsLibrary", () => {
     expect(panel.reveal).toHaveBeenCalled();
     expect(panel.webview.html).toContain("skills-panel.js");
     expect(panel.webview.html).toContain("FLOW_SKILLS_INIT");
+  });
+
+  it("keeps the panel closed while the marketplace flag is off, then opens when it turns on", () => {
+    registerSkillsLibrary(context());
+    const register = vscode.commands.registerCommand as jest.Mock;
+    const call = register.mock.calls.find(
+      (c: unknown[]) => c[0] === OPEN_SKILLS_LIBRARY_COMMAND,
+    );
+    expect(call).toBeDefined();
+    const create = vscode.window.createWebviewPanel as jest.Mock;
+    create.mockClear();
+
+    call[1]();
+    expect(create).not.toHaveBeenCalled();
+
+    mockConfig.skillsMarketplaceEnabled = true;
+    call[1]();
+    expect(create).toHaveBeenCalledTimes(1);
   });
 });
 

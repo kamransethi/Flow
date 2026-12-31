@@ -2,7 +2,7 @@
   "version": 2,
   "checklist": "specs/215-usability-fixes/acceptance/usability-fixes.md",
   "spec": "specs/215-usability-fixes/spec.md",
-  "verifiedAt": "2026-12-30T22:24:15.279Z",
+  "verifiedAt": "2026-12-31T02:34:00.614Z",
   "items": {
     "wide-page-margins": {
       "check": "npx playwright test src/__tests__/playwright/usability-fixes.spec.ts",
@@ -13,7 +13,7 @@
       "surfaceHashes": {
         "src/webview/utils/pageMargins.ts": "22a5737e620bf727f75d0ce0706fc84d9656a60070f93fe1323c25ec627052ee",
         "src/webview/editorChrome.css": "d0bc11f81eee4000b2d3f5e8f73345a67edfc3f50f6f0780245dfc4eb85c0b1d",
-        "src/config/settingsRegistry.ts": "bf6b817aab09bac0e7cb5c25173d21d58d1ff5f8001b2bb73789c583818b9fb2",
+        "src/config/settingsRegistry.ts": "26367a66d8627c200e80db2aa7ca002dbfafccf6436265bf14c9915f15c04f69",
         "src/webview/settings/pages/editorPage.ts": "71943afac2e7f16d5dd3000df83d0800379a3db4cba0f164a08c356a909f1f27"
       },
       "required": [

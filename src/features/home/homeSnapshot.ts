@@ -28,6 +28,7 @@ import {
 export interface HomeSources {
   hasFolder: boolean;
   shareEnabled: boolean;
+  skillsMarketplaceEnabled: boolean;
   /** Workspace trust: false in Restricted Mode. */
   restricted?: boolean;
   note: NoteModelInput;
@@ -78,6 +79,7 @@ export function buildHomeSnapshot(sources: HomeSources): {
       note,
       workspace,
       share,
+      skillsMarketplaceEnabled: sources.skillsMarketplaceEnabled,
       settingsActionId,
       showLogActionId,
       workspacePath: sources.workspacePath ?? "",

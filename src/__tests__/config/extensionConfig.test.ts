@@ -21,8 +21,9 @@ describe("getExtensionConfig — indexer defaults", () => {
     expect(getExtensionConfig().indexerSemanticEnabled).toBe(false);
   });
 
-  it("defaults Home sharing to disabled (spec 266)", () => {
+  it("defaults Home sharing and the skills marketplace to disabled (spec 268)", () => {
     expect(getExtensionConfig().homeShareEnabled).toBe(false);
+    expect(getExtensionConfig().skillsMarketplaceEnabled).toBe(false);
   });
 });
 

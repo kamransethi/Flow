@@ -34,6 +34,18 @@ jest.mock("../../../config/extensionConfig", () => ({
     return { dispose: jest.fn() };
   },
 }));
+jest.mock("../../../features/home/homeShareActions", () => ({
+  openShareDiff: jest.fn(),
+  openShareHistory: jest.fn(),
+  refreshShareRemote: jest.fn(async () => {}),
+  runShareGetLatest: jest.fn(),
+  runShareRecovery: jest.fn(),
+  runShareResolve: jest.fn(),
+  runShareSave: jest.fn(),
+  runShareUndo: jest.fn(),
+}));
+
+const mockRefreshShareRemote = homeShareActions.refreshShareRemote as jest.Mock;
 
 const providerMock = {
   scheduleRefresh: jest.fn(),
@@ -102,18 +114,7 @@ jest.mock("../../../features/notifications", () => ({
   showError: jest.fn(),
   showWarningWithActions: jest.fn(),
 }));
-jest.mock("../../../features/home/homeShareActions", () => ({
-  openShareDiff: jest.fn(),
-  openShareHistory: jest.fn(),
-  refreshShareRemote: jest.fn(async () => {}),
-  runShareGetLatest: jest.fn(),
-  runShareRecovery: jest.fn(),
-  runShareResolve: jest.fn(),
-  runShareSave: jest.fn(),
-  runShareUndo: jest.fn(),
-}));
 
-const mockRefreshShareRemote = homeShareActions.refreshShareRemote as jest.Mock;
 const win = vscode.window as unknown as Record<string, jest.Mock>;
 const contexts: vscode.ExtensionContext[] = [];
 
