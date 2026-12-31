@@ -5,10 +5,8 @@ import {
   maskMarkdownCode,
   rewriteOutsideCode,
 } from "../../shared/markdownCode";
-import {
-  findFenceForEdit,
-  findFencedBlockRanges,
-} from "../../shared/markdownCodeRanges";
+import { findFencedBlockRanges } from "../../shared/markdownCodeRanges";
+import { findFenceForEdit } from "../../shared/fenceLocate";
 
 describe("maskMarkdownCode", () => {
   it("blanks inline spans and keeps length", () => {
@@ -242,5 +240,49 @@ describe("findFenceForEdit (spec 275)", () => {
     expect(block.closed).toBe(false);
     expect(block.bodyEndOffset).toBe(src.length);
     expect(findFenceForEdit(src, "bpmn", "<x/>", 1)?.body).toBe("<x/>");
+  });
+
+  it("ignores fences inside HTML and Obsidian comments without shifting the ordinal", () => {
+    const src = [
+      "<!--",
+      "```bpmn",
+      "<commented/>",
+      "```",
+      "-->",
+      "",
+      "%%",
+      "```bpmn",
+      "<hidden/>",
+      "```",
+      "%%",
+      "",
+      "```bpmn",
+      "<real/>",
+      "```",
+    ].join("\n");
+    expect(findFenceForEdit(src, "bpmn", "<real/>", 1)?.body).toBe("<real/>");
+    expect(findFenceForEdit(src, "bpmn", "<commented/>", 1)).toBeNull();
+    expect(findFenceForEdit(src, "bpmn", "<hidden/>", 1)).toBeNull();
+  });
+
+  it("does not treat a fence's flow-preview comment as a document comment", () => {
+    const src = "```bpmn\n<bpmn/>\n<!-- flow-preview: PHN2Zy8+ -->\n```";
+    const block = findFenceForEdit(
+      src,
+      "bpmn",
+      "<bpmn/>\n<!-- flow-preview: PHN2Zy8+ -->",
+      1,
+    );
+    expect(block?.body).toContain("flow-preview");
+  });
+
+  it("strips blockquote markers from the body and records the prefix", () => {
+    const src = "> ```bpmn\n> <quoted/>\n> ```";
+    const block = findFenceForEdit(src, "bpmn", "<quoted/>", 1);
+    expect(block?.body).toBe("<quoted/>");
+    expect(block?.quotePrefix).toBe("> ");
+    expect(src.slice(block!.bodyStartOffset, block!.bodyEndOffset)).toBe(
+      "> <quoted/>\n",
+    );
   });
 });

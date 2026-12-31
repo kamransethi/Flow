@@ -101,4 +101,70 @@ describe("LinkedContentNode open editor routing (spec 275)", () => {
     expect(events[0].origin).toEqual({ index: 2, body: "<second/>" });
     editor.destroy();
   });
+
+  it("counts only inline fences when external cards precede them", () => {
+    const events: Array<{ origin?: { index: number; body: string } }> = [];
+    const onOpen = (e: Event) =>
+      events.push(
+        (e as CustomEvent<{ origin?: { index: number; body: string } }>).detail,
+      );
+    window.addEventListener("diagram:open-bpmn", onOpen);
+    const editor = makeEditor({
+      type: "doc",
+      content: [
+        {
+          type: "linkedContent",
+          attrs: {
+            format: "bpmn",
+            mode: "external",
+            filePath: "flows/order.bpmn",
+            name: "Order",
+          },
+        },
+        {
+          type: "linkedContent",
+          attrs: { format: "bpmn", mode: "inline", filePath: null, name: null },
+          content: [{ type: "text", text: "<inline/>" }],
+        },
+      ],
+    });
+    const buttons = editor.view.dom.querySelectorAll<HTMLButtonElement>(
+      '.ui-embed-card-toolbar [data-action="open"]',
+    );
+    buttons[1].click();
+    window.removeEventListener("diagram:open-bpmn", onOpen);
+    expect(events[0].origin).toEqual({ index: 1, body: "<inline/>" });
+    editor.destroy();
+  });
+
+  it("sends the raw empty body for an empty inline fence", () => {
+    const events: Array<{
+      content?: string;
+      origin?: { index: number; body: string };
+    }> = [];
+    const onOpen = (e: Event) =>
+      events.push(
+        (
+          e as CustomEvent<{
+            content?: string;
+            origin?: { index: number; body: string };
+          }>
+        ).detail,
+      );
+    window.addEventListener("diagram:open-bpmn", onOpen);
+    const editor = makeEditor({
+      type: "doc",
+      content: [
+        {
+          type: "linkedContent",
+          attrs: { format: "bpmn", mode: "inline", filePath: null, name: null },
+        },
+      ],
+    });
+    openButton(editor).click();
+    window.removeEventListener("diagram:open-bpmn", onOpen);
+    expect(events[0].origin).toEqual({ index: 1, body: "" });
+    expect(events[0].content).toContain("<bpmn:definitions");
+    editor.destroy();
+  });
 });

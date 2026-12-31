@@ -25,13 +25,17 @@ export function openLinkedContentEditor(opts: {
   let index = 0;
   opts.editor.state.doc.descendants(
     (
-      candidate: { type: { name: string }; attrs: { format?: unknown } },
+      candidate: {
+        type: { name: string };
+        attrs: { format?: unknown; mode?: unknown };
+      },
       at: number,
     ) => {
       if (typeof pos === "number" && at > pos) return false;
       if (
         candidate.type.name === "linkedContent" &&
-        candidate.attrs.format === opts.format
+        candidate.attrs.format === opts.format &&
+        candidate.attrs.mode !== "external"
       ) {
         index++;
       }

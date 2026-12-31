@@ -92,6 +92,7 @@ async function handleOpenExcalidrawEditor(
 
   const panelTitle = drawingPanelTitle(ctx.document.uri.fsPath);
   let applying = false;
+  let disposed = false;
   const panel = openFlowPanel(
     "flowDrawing",
     panelTitle,
@@ -138,24 +139,15 @@ async function handleOpenExcalidrawEditor(
               panel.dispose();
               return;
             }
-            await postToWebview(
-              panel.webview,
-              MessageType.EXCALIDRAW_PANEL_SAVE_RESULT,
-              { requestId: replyId, ok: false, error: result.error },
-            );
+            await postApplyError(replyId, result.error);
           } catch (error) {
             logWarn(
               "drawing",
               `Could not apply the drawing: ${error instanceof Error ? error.message : String(error)}`,
             );
-            await postToWebview(
-              panel.webview,
-              MessageType.EXCALIDRAW_PANEL_SAVE_RESULT,
-              {
-                requestId: replyId,
-                ok: false,
-                error: "The drawing could not be applied. Nothing was saved.",
-              },
+            await postApplyError(
+              replyId,
+              "The drawing could not be applied. Nothing was saved.",
             );
           } finally {
             applying = false;
@@ -165,6 +157,28 @@ async function handleOpenExcalidrawEditor(
       }),
     },
   );
+  const panelWebview = panel.webview;
+  panel.onDidDispose(() => {
+    disposed = true;
+  });
+  const postApplyError = async (
+    replyId: string,
+    errorText: string,
+  ): Promise<void> => {
+    if (disposed) return;
+    try {
+      await postToWebview(
+        panelWebview,
+        MessageType.EXCALIDRAW_PANEL_SAVE_RESULT,
+        { requestId: replyId, ok: false, error: errorText },
+      );
+    } catch (error) {
+      logWarn(
+        "drawing",
+        `Could not report the drawing apply failure: ${error instanceof Error ? error.message : String(error)}`,
+      );
+    }
+  };
   panel.webview.html = buildDrawingPanelHtml(
     panel.webview,
     context.extensionUri,

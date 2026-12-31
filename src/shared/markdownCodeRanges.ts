@@ -146,17 +146,25 @@ export interface FencedBlock {
 }
 
 export interface FencedBlockRange extends FencedBlock {
+  /** Character offset where the opening fence line starts. */
+  openLineOffset: number;
   /** Character offset just after the opening fence line (body start). */
   bodyStartOffset: number;
   /** Character offset where the body ends (closing fence line start, or EOF). */
   bodyEndOffset: number;
   /** True when a closing fence line ended the block. */
   closed: boolean;
+  /** Blockquote marker prefix on the opening line (e.g. `> `), or "". */
+  quotePrefix: string;
 }
 
 function nextLineOffset(content: string, lineOffset: number): number {
   const nl = content.indexOf("\n", lineOffset);
   return nl === -1 ? content.length : nl + 1;
+}
+
+function quotePrefixOf(line: string): string {
+  return /^[ \t]*(?:>[ \t]*)+/.exec(line)?.[0] ?? "";
 }
 
 /** Every fenced code block with body offsets, in order. */
@@ -186,12 +194,18 @@ export function findFencedBlockRanges(content: string): FencedBlockRange[] {
           lang: (info.trim().split(/\s+/)[0] ?? "").toLowerCase(),
           info: info.trim(),
           openLine: index,
+          openLineOffset: offset,
           bodyStartLine: index + 1,
           bodyStartOffset: nextLineOffset(content, offset),
+          quotePrefix: quotePrefixOf(line),
           lines: [],
         };
-      } else if (kind === "inside") current?.lines.push(line);
-      else if (kind === "close") finish(offset, true);
+      } else if (kind === "inside" && current) {
+        const prefix = current.quotePrefix;
+        current.lines.push(
+          prefix && line.startsWith(prefix) ? line.slice(prefix.length) : line,
+        );
+      } else if (kind === "close") finish(offset, true);
     },
   );
   if (unclosed && current) {
@@ -215,41 +229,4 @@ export function findFencedBlocks(content: string): FencedBlock[] {
       body,
     }),
   );
-}
-
-function normalizeFenceBody(body: string): string {
-  return body.replace(/\r\n?/g, "\n");
-}
-
-/**
- * Locate the fence a note editor opened, guarded by the original body.
- * `ordinal` is the 1-based index among fences of `lang` when the editor
- * opened. With an ordinal the same ordinal must still hold the original body
- * (never guess another block); without one the body must match exactly one
- * fence. Missing, changed or ambiguous targets refuse the edit.
- */
-export function findFenceForEdit(
-  content: string,
-  lang: string,
-  originalBody: string,
-  ordinal?: number,
-): FencedBlockRange | null {
-  const wanted = normalizeFenceBody(originalBody);
-  const blocks = findFencedBlockRanges(content).filter(
-    (block) => block.lang === lang.toLowerCase(),
-  );
-  if (
-    typeof ordinal === "number" &&
-    Number.isInteger(ordinal) &&
-    ordinal >= 1
-  ) {
-    const byOrdinal = blocks[ordinal - 1];
-    return byOrdinal && normalizeFenceBody(byOrdinal.body) === wanted
-      ? byOrdinal
-      : null;
-  }
-  const matches = blocks.filter(
-    (block) => normalizeFenceBody(block.body) === wanted,
-  );
-  return matches.length === 1 ? matches[0] : null;
 }

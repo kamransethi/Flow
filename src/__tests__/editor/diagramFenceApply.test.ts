@@ -111,6 +111,45 @@ describe("applyFenceContent (spec 275)", () => {
     expect(editText(edit)).toBe('```form\n{"type":"default"}\n```\n');
   });
 
+  it("replaces a blockquoted fence body and keeps the quote prefix", async () => {
+    const src = "> ```bpmn\n> <old/>\n> ```\n";
+    const { doc, editText } = makeDoc(src);
+    const result = await applyFenceContent(
+      doc,
+      "bpmn",
+      { index: 1, body: "<old/>" },
+      "<a/>\n<b/>",
+    );
+    expect(result).toEqual({ ok: true });
+    const edit = applyEdit.mock.calls[0][0] as vscode.WorkspaceEdit;
+    expect(editText(edit)).toBe("> ```bpmn\n> <a/>\n> <b/>\n> ```\n");
+  });
+
+  it("refuses a fence inside an HTML comment", async () => {
+    const { doc } = makeDoc("<!--\n```bpmn\n<old/>\n```\n-->\n");
+    const result = await applyFenceContent(
+      doc,
+      "bpmn",
+      { index: 1, body: "<old/>" },
+      "<new/>",
+    );
+    expect(result.ok).toBe(false);
+    expect(applyEdit).not.toHaveBeenCalled();
+  });
+
+  it("adds a newline when inserting into an opening fence at EOF", async () => {
+    const { doc, editText } = makeDoc("```bpmn");
+    const result = await applyFenceContent(
+      doc,
+      "bpmn",
+      { index: 1, body: "" },
+      "<new/>",
+    );
+    expect(result).toEqual({ ok: true });
+    const edit = applyEdit.mock.calls[0][0] as vscode.WorkspaceEdit;
+    expect(editText(edit)).toBe("```bpmn\n<new/>");
+  });
+
   it("refuses when the note block changed and never calls applyEdit", async () => {
     const { doc } = makeDoc(NOTE.replace("<old/>", "<edited/>"));
     const result = await applyFenceContent(

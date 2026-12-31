@@ -136,6 +136,7 @@ export function openModelerBlockPanel(
   const { theme, themePreset } = getExtensionConfig();
   const title = modelerPanelTitle(format, ctx.document.uri.fsPath);
   let applying = false;
+  let disposed = false;
   const panel = openFlowPanel(
     format.modeler.panelViewType,
     title,
@@ -173,30 +174,15 @@ export function openModelerBlockPanel(
               panel.dispose();
               return;
             }
-            await postToWebview(
-              panel.webview,
-              MessageType.MODELER_PANEL_SAVE_RESULT,
-              {
-                format: format.id as DiagramFormatId,
-                requestId: replyId,
-                ok: false,
-                error: result.error,
-              },
-            );
+            await postApplyError(replyId, result.error);
           } catch (error) {
             logWarn(
               format.modeler.engine,
               `Could not apply the ${format.id} diagram: ${error instanceof Error ? error.message : String(error)}`,
             );
-            await postToWebview(
-              panel.webview,
-              MessageType.MODELER_PANEL_SAVE_RESULT,
-              {
-                format: format.id as DiagramFormatId,
-                requestId: replyId,
-                ok: false,
-                error: "The diagram could not be applied. Nothing was saved.",
-              },
+            await postApplyError(
+              replyId,
+              "The diagram could not be applied. Nothing was saved.",
             );
           } finally {
             applying = false;
@@ -206,6 +192,29 @@ export function openModelerBlockPanel(
       }),
     },
   );
+  const panelWebview = panel.webview;
+  panel.onDidDispose(() => {
+    disposed = true;
+  });
+  const postApplyError = async (
+    replyId: string,
+    errorText: string,
+  ): Promise<void> => {
+    if (disposed) return;
+    try {
+      await postToWebview(panelWebview, MessageType.MODELER_PANEL_SAVE_RESULT, {
+        format: format.id as DiagramFormatId,
+        requestId: replyId,
+        ok: false,
+        error: errorText,
+      });
+    } catch (error) {
+      logWarn(
+        format.modeler.engine,
+        `Could not report the ${format.id} apply failure: ${error instanceof Error ? error.message : String(error)}`,
+      );
+    }
+  };
   panel.webview.html = buildModelerPanelHtml(
     panel.webview,
     context.extensionUri,

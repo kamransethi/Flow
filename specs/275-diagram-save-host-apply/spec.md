@@ -86,7 +86,8 @@ The Markdown webview releases hidden tabs (`retainContextWhenHidden: false`). Di
 
 | File | Role |
 | --- | --- |
-| `src/shared/markdownCodeRanges.ts` | Fenced block ranges and guarded lookup |
+| `src/shared/markdownCodeRanges.ts` | Fenced block ranges with quote-prefix-aware bodies |
+| `src/shared/fenceLocate.ts` | Comment-aware guarded fence lookup |
 | `src/shared/flowPreview.ts` | Shared BPMN/DMN preview comment codec |
 | `src/shared/excalidrawSnapshot.ts` | Shared drawing preview snapshot helper |
 | `src/editor/diagramFenceApply.ts` | Host-side queued fence edit |

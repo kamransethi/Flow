@@ -5,7 +5,7 @@
  */
 import * as vscode from "vscode";
 import { enqueueDocumentEdit } from "../core/documentEditQueue";
-import { findFenceForEdit } from "../shared/markdownCodeRanges";
+import { findFenceForEdit } from "../shared/fenceLocate";
 import type { DiagramFenceOrigin } from "../shared/diagramFenceOrigin";
 import { toErrorMessage } from "../shared/errorUtils";
 
@@ -56,8 +56,16 @@ export async function applyFenceContent(
       const normalized = newBody.replace(/\r\n?/g, "\n").replace(/\n+$/, "");
       let replacement = "";
       if (normalized) {
-        replacement = normalized.split("\n").join(eol);
+        replacement = normalized
+          .split("\n")
+          .map((line) => block.quotePrefix + line)
+          .join(eol);
         if (block.closed || text.endsWith("\n")) replacement += eol;
+      }
+      const bodyStartsLine =
+        block.bodyStartOffset === 0 || text[block.bodyStartOffset - 1] === "\n";
+      if (!bodyStartsLine && replacement) {
+        replacement = eol + replacement;
       }
       const edit = new vscode.WorkspaceEdit();
       edit.replace(

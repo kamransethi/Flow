@@ -566,7 +566,7 @@ function addSharedNodeView() {
         format,
         mode: currentMode as "inline" | "external",
         filePath: currentFilePath,
-        content: currentContent || renderer.stub,
+        content: currentContent,
       });
       if (opened) pendingRequestId = opened.requestId;
     }
