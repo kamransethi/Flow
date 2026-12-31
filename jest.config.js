@@ -2,6 +2,10 @@
 const os = require('os');
 const { jestMaxWorkers } = require('./harness/lib/jestWorkers');
 
+// Git for Windows sets core.autocrlf=true in system config; ignore it for test
+// children so temp repositories stay LF unless a test sets it locally.
+process.env.GIT_CONFIG_NOSYSTEM = process.env.GIT_CONFIG_NOSYSTEM || '1';
+
 module.exports = {
     preset: 'ts-jest',
     maxWorkers: jestMaxWorkers({

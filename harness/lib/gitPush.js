@@ -10,7 +10,7 @@
 const { spawnSync } = require("child_process");
 
 function defaultRun(repo, args) {
-  return spawnSync("git", args, {
+  return spawnSync("git", ["-c", "core.autocrlf=false", ...args], {
     cwd: repo,
     encoding: "utf8",
     stdio: ["ignore", "pipe", "pipe"],

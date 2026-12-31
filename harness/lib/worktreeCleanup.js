@@ -22,7 +22,7 @@ const TRASH_DIR = ".trash";
 const MIN_ORPHAN_AGE_MS = 60_000;
 
 function git(cwd, args) {
-  return execFileSync("git", args, {
+  return execFileSync("git", ["-c", "core.autocrlf=false", ...args], {
     cwd,
     encoding: "utf8",
     stdio: ["ignore", "pipe", "pipe"],

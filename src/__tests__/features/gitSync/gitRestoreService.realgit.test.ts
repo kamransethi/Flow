@@ -18,6 +18,7 @@ import {
   saveAndShareGitFiles,
 } from "../../../features/gitSync/gitShareService";
 import { RESTORE_UNDO_COPY } from "../../../shared/restoreCopy";
+import { cleanGitEnv } from "../../helpers/gitEnv";
 import {
   getRestoreSnapshot,
   resetShareStateForTests,
@@ -41,6 +42,7 @@ function git(cwd: string, ...args: string[]): string {
   return execFileSync("git", [...gitDirArgs, ...args], {
     cwd,
     encoding: "utf-8",
+    env: cleanGitEnv(),
   });
 }
 

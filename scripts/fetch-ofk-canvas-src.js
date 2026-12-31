@@ -20,15 +20,17 @@ const ROOT = path.join(__dirname, "..");
 const LOCK = path.join(__dirname, "ofk-canvas", "ofk-canvas.lock.json");
 const noInstall = process.argv.includes("--no-install");
 
+const LF_ARGS = ["-c", "core.autocrlf=false"];
+
 function git(cwd, args) {
-  return execFileSync("git", ["-C", cwd, ...args], {
+  return execFileSync("git", [...LF_ARGS, "-C", cwd, ...args], {
     encoding: "utf8",
     stdio: ["ignore", "pipe", "pipe"],
   }).trim();
 }
 
 function runGit(args, cwd = ROOT) {
-  execFileSync("git", args, { cwd, stdio: "inherit" });
+  execFileSync("git", [...LF_ARGS, ...args], { cwd, stdio: "inherit" });
 }
 
 function install(cwd) {

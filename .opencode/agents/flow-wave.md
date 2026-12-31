@@ -93,6 +93,7 @@ You are the Flow refactor wave and spec phase agent. You were started by `npm ru
 - Test first at the layer `harness/docs/TESTING.md` names. A change is not done until the matching test proves it.
 - Do not call `npm run wave:next`, `feature:finish`, or `finish-feature`; `wave:finish` owns those. Never force-push or push `main`, never use `--no-verify` or `git reset --hard`, and never read/write `.env` or `CREDENTIALS.env`. Never bypass a failing check. Push only `develop` commits you make yourself on the develop-side tail, after they are committed and verified.
 - Do not launch subagents, with one exception: when a mandatory `flow-review` trigger applies (`.agents/skills/flow-review/SKILL.md`), dispatch **one bounded `flow-review` reviewer** with a read-only brief and no nested fan-out, and append its report to `review.md`. A failed dispatch is a blocker to report, never a reason to skip the review.
+- Never call the `question` tool and never leave a background job or child process running: report a blocker in the final message, set explicit timeouts on long or network commands, bound SSH with a hard child timeout, do not pass `background: true`, and exit promptly after the final report with no pending tools.
 
 ## Finish
 

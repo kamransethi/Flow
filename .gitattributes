@@ -1,3 +1,8 @@
 # Keep text files LF in every checkout (Windows worktrees too) so linters,
-# generators and hooks see the same bytes as macOS and Linux.
+# generators and hooks see the same bytes as macOS and Linux. This overrides
+# Git for Windows' default core.autocrlf=true inside the repo; scripts and
+# tests that make throwaway repos pin core.autocrlf=false themselves.
 * text=auto eol=lf
+*.sh text eol=lf
+*.ps1 text eol=lf
+

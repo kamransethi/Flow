@@ -10,6 +10,7 @@ import * as path from "path";
 import { execFileSync } from "child_process";
 import * as vscode from "vscode";
 import { runGitSync } from "../../../features/gitSync/gitSyncService";
+import { cleanGitEnv } from "../../helpers/gitEnv";
 import * as gitUtils from "../../../features/gitUtils";
 import { OPEN_OUTPUT_ACTION } from "../../../core/longRunningOperation";
 
@@ -25,7 +26,11 @@ let cloneB: string;
 const savedEnv: Record<string, string | undefined> = {};
 
 function git(cwd: string, ...args: string[]): string {
-  return execFileSync("git", args, { cwd, encoding: "utf-8" });
+  return execFileSync("git", args, {
+    cwd,
+    encoding: "utf-8",
+    env: cleanGitEnv(),
+  });
 }
 
 function configure(dir: string): void {

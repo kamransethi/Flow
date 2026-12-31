@@ -20,9 +20,20 @@ const ROOT = path.resolve(__dirname, '..');
 const DIST = path.join(ROOT, 'docs', 'site', '.vitepress', 'dist');
 const DOWNLOADS_DIR = path.join(ROOT, 'docs', 'site', 'public', 'downloads');
 
+const LF_GIT_ENV = {
+  GIT_CONFIG_COUNT: '1',
+  GIT_CONFIG_KEY_0: 'core.autocrlf',
+  GIT_CONFIG_VALUE_0: 'false',
+};
+
 function run(cmd, opts = {}) {
   console.log(`> ${cmd}`);
-  execSync(cmd, { stdio: 'inherit', cwd: ROOT, ...opts });
+  execSync(cmd, {
+    stdio: 'inherit',
+    cwd: ROOT,
+    env: { ...process.env, ...LF_GIT_ENV },
+    ...opts,
+  });
 }
 
 const tagArgIndex = process.argv.indexOf('--tag');

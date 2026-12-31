@@ -17,6 +17,7 @@ import {
   saveAndShareGitFiles,
 } from "../../../features/gitSync/gitShareService";
 import { resetShareStateForTests } from "../../../features/gitSync/gitShareState";
+import { cleanGitEnv } from "../../helpers/gitEnv";
 
 const WEBSITE = "Website Redesign.md";
 const ROADMAP = "Q1 Roadmap.md";
@@ -39,6 +40,7 @@ function git(cwd: string, ...args: string[]): string {
   return execFileSync("git", [...gitDirArgs, ...args], {
     cwd,
     encoding: "utf-8",
+    env: cleanGitEnv(),
   });
 }
 

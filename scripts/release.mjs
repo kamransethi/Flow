@@ -60,12 +60,24 @@ const REPO_URL = 'https://github.com/kamransethi/Flow';
 
 // The pre-push hook can idle a connection for minutes; keep SSH alive.
 const SSH_KEEPALIVE = 'ssh -o ServerAliveInterval=20 -o ServerAliveCountMax=60';
+// Windows system Git config defaults core.autocrlf=true; pin LF for every
+// git/npm child so release commits and tests never rewrite line endings.
+const LF_GIT_ENV = {
+  GIT_CONFIG_COUNT: '1',
+  GIT_CONFIG_KEY_0: 'core.autocrlf',
+  GIT_CONFIG_VALUE_0: 'false',
+};
 const pushEnv = {
   ...process.env,
+  ...LF_GIT_ENV,
   GIT_SSH_COMMAND: process.env.GIT_SSH_COMMAND || SSH_KEEPALIVE,
 };
 // Release paths require the pinned OpenFlowKit canvas bundle (spec 251).
-const releaseEnv = { ...process.env, FLOW_REQUIRE_OFK_CANVAS: '1' };
+const releaseEnv = {
+  ...process.env,
+  ...LF_GIT_ENV,
+  FLOW_REQUIRE_OFK_CANVAS: '1',
+};
 
 const secrets = [];
 const frictionNotes = [];
@@ -129,7 +141,12 @@ function fail(message) {
 function run(cmd, opts = {}) {
   const { quiet, ...execOpts } = opts;
   if (!quiet) console.log(`> ${cmd}`);
-  return execSync(cmd, { cwd: ROOT, encoding: 'utf8', ...execOpts });
+  return execSync(cmd, {
+    cwd: ROOT,
+    encoding: 'utf8',
+    env: { ...process.env, ...LF_GIT_ENV },
+    ...execOpts,
+  });
 }
 
 function capture(cmd, opts = {}) {
@@ -137,6 +154,7 @@ function capture(cmd, opts = {}) {
     cwd: ROOT,
     encoding: 'utf8',
     stdio: ['ignore', 'pipe', 'pipe'],
+    env: { ...process.env, ...LF_GIT_ENV },
     ...opts,
   }).trim();
 }
