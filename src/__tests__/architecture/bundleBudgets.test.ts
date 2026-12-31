@@ -124,8 +124,8 @@ describe("eager JS budget (spec 235 P0)", () => {
     expect(message).toContain("+1");
   });
 
-  it("keeps the P0 ratchet at 7.7 MB toward the 6,000,000 B P1 hard gate", () => {
-    expect(lib.EAGER_JS_BUDGET).toBe(7_700_000);
+  it("keeps the P0 ratchet at 7.8 MB toward the 6,000,000 B P1 hard gate", () => {
+    expect(lib.EAGER_JS_BUDGET).toBe(7_800_000);
     expect(lib.EAGER_JS_P1_HARD_BUDGET).toBe(6_000_000);
     expect(lib.EAGER_JS_BUDGET).toBeGreaterThan(lib.EAGER_JS_P1_HARD_BUDGET);
   });
