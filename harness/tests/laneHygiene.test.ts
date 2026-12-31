@@ -13,7 +13,10 @@ describe("lane exit hygiene rules", () => {
   it("AGENTS.md forbids blocking questions and lingering background jobs", () => {
     const text = fs.readFileSync(path.join(REPO, "AGENTS.md"), "utf8");
     expect(text).toContain(
-      "Unattended `flow-wave` runs and parallel lane sessions never call the `question` tool",
+      "Unattended `flow-wave` runs never ask the owner: they stop and report a blocker instead",
+    );
+    expect(text).toContain(
+      "parallel lane sessions also never call the `question` tool",
     );
     expect(text).toContain("never pass `background: true`");
     expect(text).toContain(
