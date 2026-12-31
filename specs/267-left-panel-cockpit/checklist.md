@@ -12,4 +12,4 @@
 - [x] Migration table covered
 - [x] ADR 0017 + docs site updated in same slice
 - [x] Journey E2E: pipeline filter -> pill edit -> frontmatter on disk -> undo/conflict; tier 1 fix -> badge clears
-- [ ] flow-review artifact; full gate green on fresh develop merged tree; 0/0 + ls-remote verified; SHAs reported
+- [x] flow-review artifact; full gate green on fresh develop merged tree; 0/0 + ls-remote verified; SHAs reported

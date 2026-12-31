@@ -3,7 +3,7 @@
 **Spec**: `267-left-panel-cockpit`
 **Mockup**: `(manual)`
 **Created**: 2026-12-30
-**Status**: In progress
+**Status**: Implemented (2026-12-30)
 **Workflow**: spec-kit
 **Surfaces**: Flow Home left panel (`src/webview/home-panel/`), Flow Sheets webview opened from the panel, frontmatter writeback on disk
 **Default state**: On by default with Flow Home (no new flag). Existing `flow.home.enabled` remains deprecated/ignored. Pipeline reads the fixed `status` frontmatter property with no settings.

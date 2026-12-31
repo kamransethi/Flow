@@ -12,4 +12,4 @@
 - [x] T010 Add Playwright functional + visual tests 240/320/480 light/dark default + zero-frontmatter fixtures; regenerate baselines, capture evidence screenshots and view them (FR-005, FR-006, FR-008, FR-009, AC-005, AC-006, AC-008, AC-009)
 - [x] T011 Add E2E journey pipeline filter -> pill edit -> frontmatter on disk -> undo/conflict and tier-1 fix -> badge clears; measure hidden CPU (FR-003, FR-007, FR-010, AC-003, AC-007, AC-010, AC-012)
 - [x] T012 Update migration table tests, ADR 0017 and docs site in the same slice (FR-011, AC-011)
-- [ ] T013 Run flow-review, focused checks, full gate on merged fresh develop, report SHAs and verify 0/0 + ls-remote (FR-001, FR-002, FR-003, FR-004, FR-005, FR-006, FR-007, FR-008, FR-009, FR-010, FR-011, FR-012, AC-001, AC-002, AC-003, AC-004, AC-005, AC-006, AC-007, AC-008, AC-009, AC-010, AC-011, AC-012)
+- [x] T013 Run flow-review, focused checks, full gate on merged fresh develop, report SHAs and verify 0/0 + ls-remote (FR-001, FR-002, FR-003, FR-004, FR-005, FR-006, FR-007, FR-008, FR-009, FR-010, FR-011, FR-012, AC-001, AC-002, AC-003, AC-004, AC-005, AC-006, AC-007, AC-008, AC-009, AC-010, AC-011, AC-012)
