@@ -25,7 +25,7 @@ const STEPS = [
     expected: [
       "Tables, spreadsheets, task lists and tables of contents",
       "once AI is on",
-      "Mermaid, drawings, BPMN, DMN and forms",
+      "Diagrams — Mermaid, OpenFlowKit, drawings, BPMN, DMN, forms, D2, Graphviz and Draw.io",
     ],
   },
   {
