@@ -177,6 +177,7 @@ test.describe("toolbar layout at real widths (SC-001, SC-002)", () => {
       "history.redo",
       "file.openAsText",
       "file.copyLink",
+      "view.pageView",
       "view.present",
     ]);
     expect(items).toContain("find");
@@ -193,6 +194,7 @@ test.describe("toolbar layout at real widths (SC-001, SC-002)", () => {
       "codeBlock.plaintext",
       "file.openAsText",
       "file.copyLink",
+      "view.pageView",
       "view.present",
     ]);
     expect(items).toContain("overflow");
