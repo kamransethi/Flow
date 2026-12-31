@@ -12,7 +12,7 @@ date: 2026-12-28
 - **Mermaid loads on demand.** The Markdown editor never ships an unconditional `mermaid.min.js` script tag. The host includes it only when the note already has a Mermaid fence or linked `.mmd`; later insertions inject it through the page's CSP nonce (the modeler preview relay pattern). The Mermaid module initialises only after the runtime exists.
 - **Webview assets use a build-versioned token.** `MarkdownEditorProvider` builds the `?v=` token from the extension version plus the host `__BUILD_DATE__`, not `Date.now()`, so tabs in the same build reuse cached JS/CSS and bytecode.
 - **Hidden Markdown webviews are not retained.** `retainContextWhenHidden` is off for the Markdown editor after proving content/dirty through TextDocument, scroll/selection through `vscode.getState/setState`, and undo/redo through persisted ProseMirror history snapshots replayed into native history. Pending debounced edits flush on blur/visibility/pagehide. Read-mostly surfaces (HTML outline, Office viewer, Settings, Graph/Home/Skills) drop retain; editors with unsaved webview-owned state (PDF annotations, drawing, spreadsheet/Sheets, modelers, OFK canvas/OFK file) keep it.
-- **Eager JS is gated.** `scripts/lib/bundleBudgets.js` sums eager `extension.js` + `webview.js` (and `mermaid.min.js` only if it ever becomes eager again): P0 ratchet 7,700,000 bytes, P1 hard gate 6,000,000 bytes, enforced by `scripts/verify-build.js` on release builds.
+- **Eager JS is gated.** `scripts/lib/bundleBudgets.js` sums eager `extension.js` + `webview.js` (and `mermaid.min.js` only if it ever becomes eager again): P0 ratchet 7,800,000 bytes, P1 hard gate 6,000,000 bytes, enforced by `scripts/verify-build.js` on release builds.
 
 ## Enforcement
 

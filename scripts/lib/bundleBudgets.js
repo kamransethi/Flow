@@ -67,10 +67,12 @@ const BUNDLE_BUDGETS = {
  * Eager JavaScript budget (spec 235 P0/P1, G4). Sums the bundles every
  * Markdown editor load downloads eagerly: extension.js + webview.js.
  * mermaid.min.js is on-demand since P0 and has its own bundle budget.
- * P0 gates at 7,700,000 bytes (7,643,387 measured 2026-12-28 after the
- * UTF-8 esbuild charset fix); P1 turns on the 6,000,000-byte hard gate.
+ * P0 gates at 7,800,000 bytes (7,714,391 measured 2026-12-31 after the
+ * 2026-12-29/30 Flow Home cockpit and feature-flag work; raised from
+ * 7,700,000 with owner approval for the hand-test RC); P1 turns on the
+ * 6,000,000-byte hard gate.
  */
-const EAGER_JS_BUDGET = 7700000;
+const EAGER_JS_BUDGET = 7800000;
 const EAGER_JS_P1_HARD_BUDGET = 6000000;
 const EAGER_JS_BUNDLES = ["extension.js", "webview.js"];
 
