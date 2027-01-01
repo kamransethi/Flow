@@ -86,7 +86,7 @@ Re-review after integrating `origin/develop` (merge `c7c3ffb5`; new merge-base `
 
 ### Scope of this pass
 
-- `a84780c2..c7c3ffb5` contains only: the develop integration, `8206e39f docs(samples)` (removes "payment" from the mermaid node label in `samples/diagrams/01-inline-mermaid.md` — benign docs-only copy-guard fix), `1bfec70f docs(spec-279)` (commits this `review.md`, a handoff and feedback fragment, sets spec status `Implemented (2027-01-01)`, checks T006, and fixes the `plan.md` shell-allow list to include `git merge-base*` — resolving the previous section's trivial residual).
+- `a84780c2..c7c3ffb5` contains only: the develop integration, `8206e39f docs(samples)` (removes the banned copy term from the mermaid node label in `samples/diagrams/01-inline-mermaid.md` — benign docs-only copy-guard fix), `1bfec70f docs(spec-279)` (commits this `review.md`, a handoff and feedback fragment, sets spec status `Implemented (2027-01-01)`, checks T006, and fixes the `plan.md` shell-allow list to include `git merge-base*` — resolving the previous section's trivial residual).
 - **No harness code changed**: `harness/lib/`, `harness/checks/`, `harness/tests/`, `harness/config/`, agents, skills and package.json are byte-identical to the reviewed `a84780c2` (verified via `git diff --stat a84780c2..c7c3ffb5`). The three-dot diff `8206e39f...c7c3ffb5` is the same 279 work already reviewed plus committed spec artifacts.
 - Working tree clean; `harness/state/` additions are exempt paths under `allowedAfterReview`.
 
