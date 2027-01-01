@@ -1,13 +1,13 @@
 # Feature Specification: file-is-truth-apply-to-note
 
-**Spec**: `275-file-is-truth-apply-to-note`
+**Spec**: `278-file-is-truth-apply-to-note`
 **Mockup**: `(manual)`
 **Created**: 2026-12-31
 **Status**: Implemented (2026-12-31)
 **Workflow**: spec-kit
 **Surfaces**: `src/editor/blockSourceApply.ts`, `src/editor/handlers/excalidrawHandler.ts`, `src/editor/handlers/spreadsheetHandler.ts`, `src/editor/modelerPanel.ts`, `src/editor/handlers/linkedContentHandler.ts`, `src/webview/components/ModelerPanel.tsx`, `src/webview/excalidraw-panel/ExcalidrawApp.tsx`, `src/webview/spreadsheet-panel/SpreadsheetApp.tsx`, `src/webview/extensions/LinkedContentNode.ts` <!-- lint-docs-ignore -->
 **Default state**: On by default — no feature flag. Applying from the drawing, spreadsheet, BPMN, DMN or Form editor opens it full-screen and writes the block straight to its source: one exact fenced-body edit in the note for inline blocks, or the linked file itself for external blocks; stale/ambiguous blocks stop with an in-panel conflict message and a one-step Undo toast restores a completed apply.
-**Visual evidence**: `specs/275-file-is-truth-apply-to-note/evidence/inline-form-panel-fullscreen-light.png`, `specs/275-file-is-truth-apply-to-note/evidence/inline-form-applied-light.png`, `specs/275-file-is-truth-apply-to-note/evidence/external-form-applied-light.png`, `specs/275-file-is-truth-apply-to-note/evidence/external-conflict-dark.png`
+**Visual evidence**: `specs/278-file-is-truth-apply-to-note/evidence/inline-form-panel-fullscreen-light.png`, `specs/278-file-is-truth-apply-to-note/evidence/inline-form-applied-light.png`, `specs/278-file-is-truth-apply-to-note/evidence/external-form-applied-light.png`, `specs/278-file-is-truth-apply-to-note/evidence/external-conflict-dark.png`
 **Distinct from**: the previous Apply-to-note round-trip (which opened block editors beside the note so a live Markdown webview could receive saved content) by making the source file the truth — full-screen editors write one exact WorkspaceEdit body or the linked file directly with open-time version/hash conflict checks; distinct from the OpenFlowKit canvas `/canvas` Apply flow by covering drawing, spreadsheet, BPMN, DMN and Form block editors and their inline fences/external sidecars.
 
 ## Sections
@@ -95,4 +95,4 @@ Applying a block editor used the note webview as a courier: panels opened beside
 | `src/shared/messageTypes.ts`, `src/shared/payloads/modelerPayloads.ts`, `excalidrawPayloads.ts`, `src/webview/core/extensionEventBus.ts` | Open metadata fields and `blockApplyResult` host→panel message |
 | `src/webview/extensions/LinkedContentNode.ts`, `contentRenderers/*`, panel apps | Pass source metadata on open; render conflict/error InlineError in drawing/modeler/spreadsheet panels |
 | `src/__tests__/editor/blockSourceApply.test.ts`, handler tests, `src/__tests__/e2e/45-file-is-truth-apply-to-note.spec.ts` | Unit and real VS Code journey evidence | <!-- lint-docs-ignore -->
-| `specs/275-file-is-truth-apply-to-note/*`, `CHANGELOG.md`, `docs/site/03.diagrams/01.diagrams.md`, `harness/state/*` | Spec, evidence, docs and handoff/proof artifacts |
+| `specs/278-file-is-truth-apply-to-note/*`, `CHANGELOG.md`, `docs/site/03.diagrams/01.diagrams.md`, `harness/state/*` | Spec, evidence, docs and handoff/proof artifacts |

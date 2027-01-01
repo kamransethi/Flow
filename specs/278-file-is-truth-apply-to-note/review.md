@@ -3,7 +3,7 @@
 - **Base SHA**: `cd6f38c5` (`origin/develop` at branch start).
 - **Reviewed implementation**: working tree diff vs `cd6f38c5` (implementation, handler wiring, shared contracts, panel conflict UI, unit/E2E tests, spec artifacts).
 - **Reviewer**: one bounded fresh report-only subagent (session `ses_d32031687ffeR3jf3ULiZsA4pN`), no edits and no subagents; same session performed the bounded re-review of the fixes.
-- **Scope**: source diff and connected callers against `specs/275-file-is-truth-apply-to-note/spec.md` and `plan.md`; correctness, data loss, security, conflict handling, undo, panel routing and test sufficiency.
+- **Scope**: source diff and connected callers against `specs/278-file-is-truth-apply-to-note/spec.md` and `plan.md`; correctness, data loss, security, conflict handling, undo, panel routing and test sufficiency.
 - **Files inspected**: `src/editor/blockSourceApply.ts`, `src/editor/handlers/linkedContentHandler.ts`, `src/editor/handlers/excalidrawHandler.ts`, `src/editor/handlers/spreadsheetHandler.ts`, `src/editor/modelerPanel.ts`, `src/editor/handlers/modelerHandler.ts`, `src/editor/linkedFilePath.ts`, `src/core/graph/writeToolFs.ts`, `src/shared/messageTypes.ts`, `src/shared/payloads/{modelerPayloads,excalidrawPayloads,panelPayloads}.ts`, `src/webview/core/extensionEventBus.ts`, `src/webview/extensions/LinkedContentNode.ts`, content renderers, `ModelerPanel.tsx`, `ExcalidrawApp.tsx`, `SpreadsheetApp.tsx`, `blockSourceApply.test.ts`, handler tests, E2E spec. <!-- lint-docs-ignore -->
 
 ## Findings

@@ -1,4 +1,4 @@
-# Cost per run — specs/275-file-is-truth-apply-to-note
+# Cost per run — specs/278-file-is-truth-apply-to-note
 
 | Date | Branch | Commits | OpenCode sessions | OpenCode USD | Active min | Tokens in / out / cache read / cache write |
 |---|---|---:|---:|---:|---:|---|
