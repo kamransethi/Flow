@@ -73,3 +73,30 @@ Reviewed fix commit `a84780c2` (`52b8bc1f..a84780c2`): `harness/checks/lint-revi
 - `lint:all` was last run before the `review.md` `lint-docs-ignore` edit; that edit touches only this untracked spec artifact, so no production path is affected; `lint:docs` (596 files) and `lint:specs` (96 specs) ran after it.
 
 Evidence: parent ran `npm run test:harness` (49 suites / 559 tests), `npm run lint:docs`, `npm run lint:specs`; this review verified the full fix diff, the new tests, and the current `review.md` state (original section intact, untracked — exempt from `changedAfterHead`).
+
+## Re-review — c7c3ffb5
+
+- **Base**: 8206e39f0125c54d0c0930ed1baa8b2d251d29ee
+- **Head**: c7c3ffb5aa43e97031cbf2b73291b466fb21903a
+- **Reviewer**: flow-reviewer
+- **Model**: openrouter/~z-ai/glm-flash-latest
+- **Verdict**: pass
+
+Re-review after integrating `origin/develop` (merge `c7c3ffb5`; new merge-base `8206e39f`). Earlier sections unchanged.
+
+### Scope of this pass
+
+- `a84780c2..c7c3ffb5` contains only: the develop integration, `8206e39f docs(samples)` (removes "payment" from the mermaid node label in `samples/diagrams/01-inline-mermaid.md` — benign docs-only copy-guard fix), `1bfec70f docs(spec-279)` (commits this `review.md`, a handoff and feedback fragment, sets spec status `Implemented (2027-01-01)`, checks T006, and fixes the `plan.md` shell-allow list to include `git merge-base*` — resolving the previous section's trivial residual).
+- **No harness code changed**: `harness/lib/`, `harness/checks/`, `harness/tests/`, `harness/config/`, agents, skills and package.json are byte-identical to the reviewed `a84780c2` (verified via `git diff --stat a84780c2..c7c3ffb5`). The three-dot diff `8206e39f...c7c3ffb5` is the same 279 work already reviewed plus committed spec artifacts.
+- Working tree clean; `harness/state/` additions are exempt paths under `allowedAfterReview`.
+
+### Why a new block is required
+
+Both prior blocks record `Base: 1dc5ceaf…`, which no longer matches the new merge-base `8206e39f` — `lint:review` fails until this section records the new Base/Head. With this block (Base = merge-base, Head = HEAD), the artifact covers the integrated diff again.
+
+### Findings
+
+- Low / process note: `tasks.md` T006 (which includes "run `npm run gate` and `npm run feature:finish`") is checked and spec status set to `Implemented` before a green gate exists — the previous gate failed on `copyGuards` (fixed upstream by `8206e39f`) and two Jest timeouts (`cli.test.ts`, `ofkDiagrams.test.ts`) that pass individually. `feature:finish` re-runs the gate, so this self-corrects on finish; no code action needed.
+- No correctness, security, data-loss or contract findings on the integrated tree.
+
+Evidence: parent ran `npm run test:harness` (49 suites / 559 tests), `npm run lint:all`, `npm run lint:docs`, `npm run lint:specs`, `npm run check:review-model`; this review verified HEAD/merge-base SHAs, the integration diff scope, and that the reviewed harness code is unchanged.
