@@ -1,0 +1,1 @@
+| 2027-01-01 | specs/279-review-harness | Review enforcement relied on prose and the reviewer inherited the parent's opencode-go model, so a failed dispatch passed silently. | Pinned named reviewer agents on OpenRouter GLM Flash Latest, added the lint:review gate check and check:review-model preflight. |

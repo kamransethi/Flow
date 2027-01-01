@@ -18,4 +18,4 @@
 
 ## Phase 4: Verification
 
-- [ ] T006 Run focused harness tests, `lint:docs`, `lint:specs`, `check:review-model`; run the mandatory `flow-reviewer` review and record `specs/279-review-harness/review.md` <!-- lint-docs-ignore -->; run `npm run gate` and `npm run feature:finish` (FR-002, FR-004, AC-007, AC-008)
+- [x] T006 Run focused harness tests, `lint:docs`, `lint:specs`, `check:review-model`; run the mandatory `flow-reviewer` review and record `specs/279-review-harness/review.md` <!-- lint-docs-ignore -->; run `npm run gate` and `npm run feature:finish` (FR-002, FR-004, AC-007, AC-008)

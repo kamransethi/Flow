@@ -3,7 +3,7 @@
 **Spec**: `279-review-harness`
 **Mockup**: `(manual)`
 **Created**: 2027-01-01
-**Status**: In progress
+**Status**: Implemented (2027-01-01)
 **Workflow**: spec-kit
 **Surfaces**: none (internal, harness review enforcement and agent configuration; no product UI)
 **Default state**: On by default — no feature flag. Every gate run checks `lint:review`; `flow-reviewer` and `flow-spec-reviewer` are available as subagents.

@@ -18,7 +18,7 @@
 - Coverage: `Base` must match the merge-base of the base ref and HEAD; `Head` must be an ancestor of HEAD; changes after `Head` may only touch `specs/` and `harness/state/`.
 - `lint:review` runs as a gate level (`validation.json` `always` and `documentation.levels`), not in `lint:all`, so pre-commit does not block the first commit before review.
 - `harness/lib/reviewerModel.js` reads `model:` from `.opencode/agents/flow-reviewer.md` and `flow-spec-reviewer.md`, runs `opencode models` (injectable runner for tests), and reports available/missing. `check:review-model` exits non-zero on missing; `session:start` prints status/warning; `wave:next` throws before launching a wave.
-- Agent permissions: deny all by default, allow read/glob/grep, allow edit only `specs/**/review.md` and `specs/**/spec-review.md` <!-- lint-docs-ignore -->, allow read-only git shell commands (`git diff*`, `git log*`, `git show*`, `git status*`, `git rev-parse*`). `steps: 40`.
+- Agent permissions: deny all by default, allow read/glob/grep, allow edit only `specs/**/review.md` and `specs/**/spec-review.md` <!-- lint-docs-ignore -->, allow read-only git shell commands (`git diff*`, `git log*`, `git show*`, `git status*`, `git rev-parse*`, `git merge-base*`). `steps: 40`.
 
 ## Files and layers
 
