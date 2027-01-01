@@ -8,7 +8,7 @@ flowchart LR
         cart[Add to cart] --> checkout[Checkout]
     end
     subgraph Operations
-        validate{Stock & payment OK?}
+        validate{Stock OK?}
         reserve[Reserve inventory]
         pick[Pick & pack]
         cancel[Cancel and notify]
