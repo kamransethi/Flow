@@ -82,12 +82,19 @@ function lintReview(root, { base = "develop" } = {}) {
     return { checked: 0, problems: [] };
   }
   const baseRef = resolveBase(root, base);
-  if (!baseRef) return { checked: 0, problems: [] };
+  if (!baseRef) {
+    return {
+      checked: 0,
+      problems: [`base ref "${base}" not found; cannot verify review coverage`],
+    };
+  }
   const changed = changedFiles(root, baseRef);
   if (!requiresReview(changed)) {
     return { checked: 0, problems: [] };
   }
-  const mergeBase = git(root, ["merge-base", baseRef, "HEAD"]) || git(root, ["rev-parse", "HEAD"]);
+  const mergeBase =
+    git(root, ["merge-base", baseRef, "HEAD"]) ||
+    git(root, ["rev-parse", "HEAD"]);
   const files = reviewFiles(root);
   if (files.length === 0) {
     problems.push(
@@ -100,7 +107,9 @@ function lintReview(root, { base = "develop" } = {}) {
     const text = fs.readFileSync(path.join(root, rel), "utf8");
     const blocks = parseReviewBlocks(text);
     if (blocks.length === 0) {
-      blockProblems.push(`${rel} has no metadata block (Base/Head/Reviewer/Model/Verdict)`);
+      blockProblems.push(
+        `${rel} has no metadata block (Base/Head/Reviewer/Model/Verdict)`,
+      );
       continue;
     }
     for (const block of blocks) {
@@ -109,9 +118,12 @@ function lintReview(root, { base = "develop" } = {}) {
         Boolean(head) &&
         git(root, ["merge-base", "--is-ancestor", head, "HEAD"]) !== null;
       const changedAfterHead = headIsAncestor
-        ? (git(root, ["diff", "--name-only", `${head}..HEAD`]) || "")
-            .split(/\r?\n/)
-            .filter(Boolean)
+        ? [
+            ...(git(root, ["diff", "--name-only", head]) || "").split(/\r?\n/),
+            ...(
+              git(root, ["ls-files", "--others", "--exclude-standard"]) || ""
+            ).split(/\r?\n/),
+          ].filter(Boolean)
         : [];
       const result = validateReviewBlock(block, {
         mergeBase,

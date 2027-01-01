@@ -16,7 +16,8 @@ const MANDATORY_TRIGGERS = [
 ];
 
 const SHA_RE = /^[0-9a-f]{7,40}$/i;
-const META_RE = /^-\s+\*\*(Base|Head|Reviewer|Model|Verdict|Owner disposition)\*\*:\s*(.*)$/i;
+const META_RE =
+  /^-\s+\*\*(Base|Head|Reviewer|Model|Verdict|Owner disposition)\*\*:\s*(.*)$/i;
 const KEY_MAP = {
   base: "base",
   head: "head",
@@ -48,7 +49,9 @@ function requiresReview(changedFiles) {
 /** Paths that may change after the reviewed Head without invalidating it. */
 function allowedAfterReview(file) {
   const normalized = normalizePath(file);
-  return normalized.startsWith("specs/") || normalized.startsWith("harness/state/");
+  return (
+    normalized.startsWith("specs/") || normalized.startsWith("harness/state/")
+  );
 }
 
 /**
@@ -100,18 +103,24 @@ function baseMatches(base, mergeBase) {
  * (empty when Head is HEAD); `headIsAncestor` is false when Head is not an
  * ancestor of the current HEAD.
  */
-function validateReviewBlock(block, { mergeBase, headIsAncestor, changedAfterHead }) {
+function validateReviewBlock(
+  block,
+  { mergeBase, headIsAncestor, changedAfterHead },
+) {
   const problems = [];
   if (!block.base) problems.push("missing Base");
   else if (!baseMatches(block.base, mergeBase)) {
     problems.push(`Base ${block.base} does not match merge-base ${mergeBase}`);
   }
   if (!block.head) problems.push("missing Head");
-  else if (!isSha(block.head)) problems.push(`Head ${block.head} is not a commit SHA`);
+  else if (!isSha(block.head))
+    problems.push(`Head ${block.head} is not a commit SHA`);
   else if (!headIsAncestor) {
     problems.push(`Head ${block.head} is not an ancestor of the current HEAD`);
   } else {
-    const late = (changedAfterHead || []).filter((file) => !allowedAfterReview(file));
+    const late = (changedAfterHead || []).filter(
+      (file) => !allowedAfterReview(file),
+    );
     if (late.length > 0) {
       problems.push(
         `code changed after reviewed Head ${block.head}: ${late.slice(0, 5).join(", ")}`,
@@ -120,21 +129,18 @@ function validateReviewBlock(block, { mergeBase, headIsAncestor, changedAfterHea
   }
   if (!block.reviewer) problems.push("missing Reviewer");
   if (!block.model) problems.push("missing Model");
-  const verdict = String(block.verdict || "").trim().toLowerCase();
+  const verdict = String(block.verdict || "")
+    .trim()
+    .toLowerCase();
   if (!verdict) problems.push("missing Verdict");
   else if (verdict === "needs-changes") {
     if (!block.ownerDisposition) {
       problems.push("Verdict needs-changes requires an Owner disposition");
     }
-  } else if (verdict !== "pass" && verdict !== "clear") {
+  } else if (verdict !== "pass") {
     problems.push(`Verdict "${block.verdict}" is not pass or needs-changes`);
   }
   return { ok: problems.length === 0, problems };
-}
-
-/** True when a path is a spec review artifact (`specs/<NNN>-<name>/review.md`). */
-function isReviewArtifact(file) {
-  return /^specs\/\d{3}-[^/]+\/review\.md$/.test(normalizePath(file));
 }
 
 module.exports = {
@@ -142,7 +148,6 @@ module.exports = {
   allowedAfterReview,
   baseMatches,
   isMandatoryTrigger,
-  isReviewArtifact,
   isSha,
   parseReviewBlocks,
   requiresReview,

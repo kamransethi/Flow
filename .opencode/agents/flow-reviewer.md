@@ -34,6 +34,9 @@ permissions:
   - action: shell
     resource: "git rev-parse*"
     effect: allow
+  - action: shell
+    resource: "git merge-base*"
+    effect: allow
 ---
 
 You are the Flow implementation reviewer. Review the exact diff and connected files the parent names, report findings only, do not implement changes, and do not spawn subagents.

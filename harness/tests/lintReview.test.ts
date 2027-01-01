@@ -175,10 +175,26 @@ describe("lintReview", () => {
     expect(result.problems[0]).toMatch(/no specs\/\*\/review\.md exists/);
   });
 
+  it("fails on an untracked trigger file", () => {
+    setupRepo();
+    write(root, "harness/lib/untracked.js", "module.exports = 1;\n");
+    expect(check.lintReview(root).problems.join("\n")).toMatch(
+      /no specs\/\*\/review\.md exists/,
+    );
+  });
+
   it("passes with a valid metadata block covering HEAD", () => {
     setupRepo();
     commit("harness/lib/foo.js", "module.exports = 1;\n");
     write(root, "specs/279-demo/review.md", reviewText());
+    expect(check.lintReview(root)).toEqual({ checked: 1, problems: [] });
+  });
+
+  it("accepts a 7-character Base prefix of the merge-base", () => {
+    setupRepo();
+    commit("harness/lib/foo.js", "module.exports = 1;\n");
+    const base = git(root, ["rev-parse", "develop"]).slice(0, 7);
+    write(root, "specs/279-demo/review.md", reviewText({ Base: base }));
     expect(check.lintReview(root)).toEqual({ checked: 1, problems: [] });
   });
 
@@ -191,6 +207,37 @@ describe("lintReview", () => {
     expect(result.problems.join("\n")).toMatch(
       /code changed after reviewed Head/,
     );
+  });
+
+  it("fails when uncommitted code changed after the reviewed Head", () => {
+    setupRepo();
+    const head = commit("harness/lib/foo.js", "module.exports = 1;\n");
+    write(root, "specs/279-demo/review.md", reviewText({ Head: head }));
+    write(root, "harness/lib/foo.js", "module.exports = 2;\n");
+    expect(check.lintReview(root).problems.join("\n")).toMatch(
+      /code changed after reviewed Head/,
+    );
+  });
+
+  it("fails when Head is not an ancestor of the current HEAD", () => {
+    setupRepo();
+    commit("harness/lib/foo.js", "module.exports = 1;\n");
+    write(
+      root,
+      "specs/279-demo/review.md",
+      reviewText({ Head: "f".repeat(40) }),
+    );
+    expect(check.lintReview(root).problems.join("\n")).toMatch(
+      /is not an ancestor of the current HEAD/,
+    );
+  });
+
+  it("fails when the base ref cannot be resolved", () => {
+    setupRepo();
+    commit("harness/lib/foo.js", "module.exports = 1;\n");
+    expect(
+      check.lintReview(root, { base: "missing-base" }).problems.join("\n"),
+    ).toMatch(/base ref "missing-base" not found/);
   });
 
   it("allows specs and harness/state changes after the reviewed Head", () => {

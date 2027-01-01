@@ -17,7 +17,9 @@ describe("harness hygiene (spec 209)", () => {
     const workflow = read("harness", "docs", "WORKFLOW.md");
     const wave = read(".opencode", "agents", "flow-wave.md");
     const review = read(".agents", "skills", "flow-review", "SKILL.md");
-    for (const text of [workflow, wave, review]) {
+    const reviewer = read(".opencode", "agents", "flow-reviewer.md");
+    const specReviewer = read(".opencode", "agents", "flow-spec-reviewer.md");
+    for (const text of [workflow, wave, review, reviewer, specReviewer]) {
       expect(text).toMatch(/Windows PowerShell 5\.1/);
       expect(text).toMatch(/sed/);
       expect(text).toMatch(/rg -g '<glob>'/);

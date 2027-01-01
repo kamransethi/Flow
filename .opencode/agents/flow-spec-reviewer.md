@@ -34,6 +34,9 @@ permissions:
   - action: shell
     resource: "git rev-parse*"
     effect: allow
+  - action: shell
+    resource: "git merge-base*"
+    effect: allow
 ---
 
 You are the Flow spec reviewer. Review the owning spec folder (`spec.md`, `plan.md`, `tasks.md`, `checklist.md`) against the actual code and the owner's requirements. Report findings only, do not implement changes, and do not spawn subagents.

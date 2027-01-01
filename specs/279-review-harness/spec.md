@@ -68,7 +68,7 @@
 - **AC-002** (FR-002): `harness/tests/lintReview.test.ts` proves `lint:review` passes with no trigger paths, fails on a trigger path without a review artifact, passes with a valid metadata block, and fails on stale `Head`, wrong `Base`, and `needs-changes` without `Owner disposition`.
 - **AC-003** (FR-002): `harness/config/validation.json` lists `lint:review` in `always` and `documentation.levels`, and `validation.test.ts` asserts it; `lint:review` is not in `lint:all`.
 - **AC-004** (FR-003): `harness/tests/reviewerModel.test.ts` proves available and missing models are detected; `session:start` includes the reviewer-model status/warning; `wave:next` refuses to start when a reviewer model is unavailable.
-- **AC-005** (FR-004): `factorySkills.test.ts` and `harnessHygiene.test.ts` assert the named reviewer agents, metadata block, `lint:review`, `check:review-model` and failed-dispatch blocker in the skills and docs.
+- **AC-005** (FR-004): `factorySkills.test.ts` asserts the named reviewer agents, metadata block, `lint:review`, `check:review-model` and failed-dispatch blocker in the skills and docs; `harnessHygiene.test.ts` asserts the Windows shell rules for both reviewer agents.
 - **AC-006** (FR-005): `flow-spec-reviewer` agent exists and `flow-build` names the advisory `spec-review.md` step; no gate check requires `spec-review.md`.
 - **AC-007** (FR-006): `npm run test:harness` passes; `npm run lint:docs`, `npm run lint:specs` and `npm run check:review-model` pass.
 - **AC-008** (FR-002, FR-004): the change itself goes through `flow-reviewer` and records a valid `specs/279-review-harness/review.md` <!-- lint-docs-ignore -->; `npm run gate` is green on the committed HEAD.
