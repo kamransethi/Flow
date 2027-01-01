@@ -31,6 +31,7 @@ describe("validation levels", () => {
       expect.arrayContaining([
         "build:debug",
         "lint:all",
+        "lint:review",
         "test",
         "test:playwright:smoke",
         "test:e2e:smoke",
@@ -60,6 +61,7 @@ describe("validation levels", () => {
     expect(docs).toEqual([
       "lint:docs",
       "lint:specs",
+      "lint:review",
       "lint:acceptance",
       "lint:evals",
       "lint:adr-catalog",

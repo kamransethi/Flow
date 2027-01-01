@@ -57,8 +57,14 @@ user says "just do it", state assumptions and continue.
 - **Mandatory review paths:** when the change touches `src/shared/`,
   `harness/`, `.opencode/agents/` or security/trust boundaries, use
   `flow-review` after focused implementation checks and before the gate and
-  finish. Review never replaces the gate; a failing gate is never fixed by
-  review prose.
+  finish. Run `npm run check:review-model`, dispatch the `flow-reviewer` agent
+  (it writes `review.md` with the required metadata block), and remember the
+  gate runs `lint:review`. Review never replaces the gate; a failing gate is
+  never fixed by review prose.
+- **Advisory spec review:** for a non-trivial spec, after filling `spec.md`,
+  `plan.md`, `tasks.md` and `checklist.md` and before implementation, dispatch
+  the `flow-spec-reviewer` agent; it writes `spec-review.md` in the owning
+  spec folder. This review is advisory and does not block the gate.
 
 ## 5. Plan — show it, get approval
 
@@ -99,8 +105,11 @@ update the plan if the decision changes.
   options, refactors or abstractions.
 - If implementation reveals something that changes the plan, stop and say
   what changed and why before continuing.
-- Prove it: run focused checks, run the mandatory `flow-review` if the change
-  matches its triggers, then `npm run gate`, plus the matched Playwright,
+- Prove it: run focused checks, run `npm run check:review-model`, commit the
+  code under review, dispatch `flow-reviewer` if the change matches the
+  `flow-review` triggers (it writes `review.md` with `Base`, `Head`,
+  `Reviewer`, `Model` and `Verdict`), then commit the review artifact and run
+  `npm run gate` (which runs `lint:review`), plus the matched Playwright,
   visual or e2e test from `AGENTS.md § Gate` and verified acceptance evidence
   where applicable. Update `tasks.md` checkboxes as checks pass and set
   `spec.md` status (`In progress` → `In validation` → `Implemented (YYYY-MM-DD)`

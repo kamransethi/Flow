@@ -2940,6 +2940,8 @@
     "lint:acceptance": "node harness/checks/lint-acceptance.js",
     "lint:evals": "node harness/bin/agent-eval.js check",
     "lint:specs": "node harness/checks/lint-specs.js",
+    "lint:review": "node harness/checks/lint-review.js",
+    "check:review-model": "node harness/bin/check-review-model.js",
     "spec:new": "node harness/bin/spec-new.js",
     "adr:new": "node harness/bin/adr-new.js",
     "acceptance:verify": "node harness/bin/acceptance.js verify",

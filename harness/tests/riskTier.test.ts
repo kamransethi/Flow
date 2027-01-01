@@ -116,6 +116,7 @@ describe("risk tier mapping", () => {
     expect(lib.planForTier("test", manifest)).toEqual([
       "build:debug",
       "lint:all",
+      "lint:review",
       "test",
       "test:playwright:smoke",
       "test:e2e:smoke",
@@ -127,6 +128,7 @@ describe("risk tier mapping", () => {
       expect.arrayContaining([
         "build:debug",
         "lint:all",
+        "lint:review",
         "test",
         "test:visual",
         "test:playwright:smoke",

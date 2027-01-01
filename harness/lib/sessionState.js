@@ -106,6 +106,7 @@ function buildSessionContext({
   removed = [],
   feedback,
   scriptNames = [],
+  reviewerModelStatus = null,
 }) {
   const notesPath = `harness/state/branches/${branchSlug(branch)}.md`;
   const finished = plan.filter((wt) => wt.action === "remove");
@@ -116,6 +117,7 @@ function buildSessionContext({
     "",
     `Branch: ${branch}  Worktree: ${worktree}`,
     ...(buildSyncLines(sync) ?? []),
+    ...(reviewerModelStatus ? [reviewerModelStatus] : []),
     "Read this, then start from Next. Add a handoff fragment under harness/state/handoffs/ before ending the session; curate harness/state/STATE.md on develop only.",
     "",
     "## harness/state/STATE.md",

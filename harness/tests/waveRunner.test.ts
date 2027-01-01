@@ -85,6 +85,11 @@ interface RunDeps {
     opts: LaunchOptions,
   ) => Promise<number>;
   findOpencode?: () => string;
+  checkReviewerModels?: (main: string) => {
+    ok: boolean;
+    models?: unknown[];
+    reason?: string | null;
+  };
   finish?: (
     main: string,
     wave: Wave,
@@ -259,6 +264,7 @@ function deps(overrides: RunDeps = {}): {
         return 4242;
       },
       findOpencode: () => "opencode",
+      checkReviewerModels: () => ({ ok: true, models: [], reason: null }),
       ...overrides,
     },
   };
@@ -548,6 +554,7 @@ describe("runNext", () => {
           return 4321;
         },
         findOpencode: () => "opencode",
+        checkReviewerModels: () => ({ ok: true, models: [], reason: null }),
       },
     });
     const worktree = path.join(root, ".opencode", "worktrees", "arch-wave-0");
@@ -572,6 +579,7 @@ describe("runNext", () => {
       deps: {
         spawnOpencode: async () => 1,
         findOpencode: () => "opencode",
+        checkReviewerModels: () => ({ ok: true, models: [], reason: null }),
       },
     });
     const worktree = path.join(root, ".opencode", "worktrees", "arch-wave-0");
@@ -618,6 +626,21 @@ describe("runNext", () => {
     await expect(
       runner.runNext({ main: root, only: "wave-1", deps: d }),
     ).rejects.toThrow(/The next wave is wave-0, not wave-1/);
+    expect(starts).toHaveLength(0);
+    expect(queue.readManifest(root).waves[0].status).toBe("pending");
+  });
+
+  it("fails fast before starting a wave when a reviewer model is unavailable (spec 279)", async () => {
+    setupRepo();
+    const { deps: d, starts } = deps({
+      checkReviewerModels: () => ({
+        ok: false,
+        reason: "unavailable: openrouter/~z-ai/glm-flash-latest",
+      }),
+    });
+    await expect(runner.runNext({ main: root, deps: d })).rejects.toThrow(
+      /reviewer model preflight failed: unavailable: openrouter\/~z-ai\/glm-flash-latest/,
+    );
     expect(starts).toHaveLength(0);
     expect(queue.readManifest(root).waves[0].status).toBe("pending");
   });

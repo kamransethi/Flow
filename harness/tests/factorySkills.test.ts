@@ -125,13 +125,37 @@ describe("factory skill contracts", () => {
     expect(review).toMatch(/CSP/);
     expect(review).toMatch(/credential/i);
     expect(review).toMatch(/secret/i);
-    expect(review).toMatch(/one bounded fresh subagent/i);
+    expect(review).toMatch(/one bounded fresh\s+`?flow-reviewer`?/i);
     expect(review).toMatch(/does not implement/i);
     expect(review).toMatch(/does not spawn more\s+agents/i);
     expect(review).toMatch(/review\.md/);
     expect(review).toMatch(/critical/i);
     expect(review).toMatch(/blocking/i);
     expect(review).toMatch(/cryptographic proof/i);
+    expect(review).toContain("check:review-model");
+    expect(review).toContain("lint:review");
+    for (const field of ["Base", "Head", "Reviewer", "Model", "Verdict"]) {
+      expect(review).toContain(`**${field}**`);
+    }
+    expect(review).toMatch(/failed dispatch is a blocker/i);
+  });
+
+  it("pins the reviewer agents to OpenRouter GLM Flash Latest and keeps flow-wave (spec 279)", () => {
+    for (const name of ["flow-reviewer", "flow-spec-reviewer"]) {
+      const text = read(".opencode", "agents", `${name}.md`);
+      expect(text.startsWith("---")).toBe(true);
+      expect(text).toContain("mode: subagent");
+      expect(text).toContain("model: openrouter/~z-ai/glm-flash-latest");
+      expect(text).toMatch(/action: edit[\s\S]*review\.md/);
+      expect(text).toMatch(/do not spawn subagents/i);
+    }
+    expect(
+      fs.existsSync(path.join(ROOT, ".opencode", "agents", "flow-wave.md")),
+    ).toBe(true);
+    expect(build).toContain("flow-spec-reviewer");
+    expect(build).toContain("spec-review.md");
+    expect(build).toContain("check:review-model");
+    expect(agents).toContain("lint:review");
   });
 
   it("records one harness-feedback fragment at finish in build and wave (spec 209)", () => {
@@ -189,9 +213,11 @@ describe("factory skill contracts", () => {
     );
     expect(wave).toMatch(/never rewrite or delete earlier sections/i);
     expect(wave).toMatch(/no unchecked task remains/i);
-    expect(wave).toMatch(/one bounded `flow-review` reviewer/i);
+    expect(wave).toMatch(/one bounded `flow-reviewer` agent/i);
     expect(wave).toMatch(/read-only brief/i);
     expect(wave).toMatch(/failed dispatch is a blocker/i);
+    expect(wave).toContain("check:review-model");
+    expect(wave).toContain("lint:review");
     expect(wave).toMatch(/main checkout/i);
     expect(wave).toMatch(/develop-side/i);
     expect(wave).toMatch(/direct commits on `develop`/i);

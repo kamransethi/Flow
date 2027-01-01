@@ -110,7 +110,11 @@ skills tell the agent how to behave in between.
    checkboxes current. Defects go through `flow-debug`.
 7. **Review risky changes.** Changes under `src/shared/`, `harness/`,
    `.opencode/agents/` or security/trust boundaries get one bounded fresh
-   `flow-review` before the gate, with `review.md` kept in the owning spec.
+   `flow-reviewer` before the gate, with `review.md` kept in the owning spec
+   and its metadata block (`Base`, `Head`, `Reviewer`, `Model`, `Verdict`)
+   covering the diff. `npm run check:review-model` checks the pinned reviewer
+   model first; a failed dispatch is a blocker. `lint:review` is a gate level
+   and fails when the artifact is missing or stale.
 8. **Prove the exact HEAD.** Run focused checks, verify acceptance rows with
    `npm run acceptance:verify -- <file>` where applicable, then `npm run gate`.
    The gate stamps the clean HEAD with per-level results and platform.
@@ -136,7 +140,9 @@ skills tell the agent how to behave in between.
 | `.agents/skills/flow-assess/SKILL.md`   | Before a non-trivial spec: run the upstream GitHub Spec Kit `assess` stages (`.agents/skills/speckit-assess-*/SKILL.md`) and use bounded DeepSeek subagents to prototype and score competing concepts; stop on `kill` or `needs-clarification`, hand a `go` to `spec:new` |
 | `.agents/skills/flow-build/SKILL.md`    | Default interactive entry: questions, architecture, paraphrase, plan approval, implementation, verification                                                                                                                                                            |
 | `.agents/skills/flow-debug/SKILL.md`    | A defect or unexpected behaviour: capture evidence, reproduce, isolate the root cause, record it in the owning spec (`debug.md` or a linked section), fix test-first, verify, return to `flow-build`                                                                   |
-| `.agents/skills/flow-review/SKILL.md`   | Mandatory for `src/shared/`, `harness/`, `.opencode/agents/` and security/trust boundaries; optional elsewhere. One fresh bounded reviewer, report-only, findings in `review.md`; critical/high correctness, security, data-loss or contract findings block completion |
+| `.agents/skills/flow-review/SKILL.md`   | Mandatory for `src/shared/`, `harness/`, `.opencode/agents/` and security/trust boundaries; optional elsewhere. Dispatch `flow-reviewer`, report-only, findings in `review.md`; critical/high correctness, security, data-loss or contract findings block completion |
+| `.opencode/agents/flow-reviewer.md`     | Pinned implementation reviewer (`openrouter/~z-ai/glm-flash-latest`); read-only except `review.md`, writes the metadata block and findings                                                                                                                              |
+| `.opencode/agents/flow-spec-reviewer.md`| Advisory spec reviewer (`openrouter/~z-ai/glm-flash-latest`); writes `spec-review.md` before implementation, not gate-blocking                                                                                                                                          |
 | `.opencode/agents/flow-wave.md`         | Unattended refactor wave or spec phase started by `wave:next`; implements only its entry (a phase's listed tasks), commits, gates and calls `wave:finish`                                                                                                              |
 
 Development-workflow skills live under `.agents/skills/` so other coding agents
@@ -158,7 +164,8 @@ focused checks and before the gate; review never replaces a failing gate.
 | UI matches its mockup                 | `lint:acceptance` + `acceptance:verify`: manifest rows, required items, runnable checks, screenshot and production-surface hashes                                                                                                                             | Visual quality beyond the recorded check                               |
 | Code obeys architecture rules         | `lint:arch`, `lint:css`, `lint:message-contracts`, `lint:command-registration`, `lint:ratchet-increase`, `lint:untracked-imports`, `lint:encoding`, `lint:dead-code`, generators                                                                              | Intent when a rule needs a judgement call                              |
 | Completion is proved                  | `npm run gate` runs the levels required for the changed paths (documentation tier for docs-only changes, ADR 0030) and stamps the clean HEAD with the tier; `feature:finish` refuses an unstamped/dirty or failed HEAD or a branch without an associated spec | That an agent did not skip a review or rush debugging                  |
-| Debugging and review leave records    | `harness/tests/factorySkills.test.ts` asserts routing instructions; eval tasks check produced artifacts                                                                                                                                                       | Reproduction before a fix, reviewer independence, conversation quality |
+| Risky changes have a review artifact  | `lint:review` (gate level) requires a `review.md` metadata block covering the branch diff when mandatory trigger paths change; `check:review-model` checks the pinned reviewer model; `wave:next` fails fast when it is unavailable | Reviewer independence, finding quality, whether the review was thoughtful |
+| Debugging and review leave records    | `harness/tests/factorySkills.test.ts` asserts routing instructions; eval tasks check produced artifacts                                                                                                                                                       | Reproduction before a fix, conversation quality                        |
 | Core guardrails run every commit      | `harness/githooks/pre-commit` runs ESLint on staged TS, `lint:css`, `lint:arch`, `lint:untracked-imports`, `lint:encoding` (`--staged`)                                                                                                                       | The rest of `lint:all` until the gate                                  |
 | Existing debt only shrinks            | Baselines in `harness/checks/baselines/` fail on new violations and on stale entries                                                                                                                                                                          | —                                                                      |
 

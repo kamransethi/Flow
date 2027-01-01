@@ -362,7 +362,7 @@ npm run wave:finish -- wave-0  # run from the wave worktree after committing and
 ```
 
 - `npm run wave:next` holds the shared lifecycle queue (ADR 0038) only for its manifest/start/push critical section, not while the detached agent runs; it requires the main checkout on `develop`, marks the next wave `running` in the manifest (committed), creates its worktree through `start-feature`, and launches `opencode run` detached with the wave plan attached. Output goes to `tmp/waves/<id>.log`. `--only <wave-id>` refuses to start anything other than the next wave; `--max-waves <n>` stops once `n` waves are `done`; `--dry-run` prints the command without touching state.
-- The wave agent implements only its plan, commits, runs `npm run gate` until green, then runs `npm run wave:finish -- <wave-id>` once. A spec-phase agent implements and checks off only its listed task ids, appends its review as a `## <phase id>` section of the owning spec's `review.md`, advances `spec.md` status only when no unchecked task remains, and may dispatch one bounded `flow-review` reviewer when a mandatory trigger applies. A final phase whose tasks include `develop`-side runs completes them from the main checkout after `wave:finish`, committing directly on `develop`; it must be the last queued entry so auto-next starts nothing while the tail runs. A phase boundary never ends the work while later-phase tasks remain unchecked.
+- The wave agent implements only its plan, commits, runs `npm run gate` until green, then runs `npm run wave:finish -- <wave-id>` once. A spec-phase agent implements and checks off only its listed task ids, appends its review as a `## <phase id>` section of the owning spec's `review.md` (starting with the `lint:review` metadata block), advances `spec.md` status only when no unchecked task remains, and may dispatch one bounded `flow-reviewer` agent when a mandatory trigger applies. A final phase whose tasks include `develop`-side runs completes them from the main checkout after `wave:finish`, committing directly on `develop`; it must be the last queued entry so auto-next starts nothing while the tail runs. A phase boundary never ends the work while later-phase tasks remain unchecked.
 - `npm run wave:finish -- <wave-id>` holds the same lifecycle queue across `harness/bin/finish-feature.js` (gate check, merge into `develop`, cost row and branch-note removal on `develop`, tests there when the base moved, worktree cleanup), the manifest commit and the push. It passes its random ownership token to the child finish; the child honours it only when it matches the owner record (same branch/base), and the child passes that same token to its internal gate so finish→gate reuses the hold without a nested ticket; a wrong or missing token never bypasses the queue. Exit 0 marks the wave `done` and auto-starts the next pending wave unless `--no-next` or `--max-waves` stops it; exit non-zero marks it `failed`, keeps the worktree, and stops without retrying. Fix the worktree and rerun `wave:finish` to resume. `wave:finish` reads the wave id from its argument, `FLOW_WAVE_ID`, or the checked-out wave branch.
 - Never edit `harness/config/waves.json` statuses by hand during a run and never bypass `finish-feature`; the wrappers commit manifest changes on `develop` so its clean-base check holds.
 
@@ -371,6 +371,43 @@ Agent guidance (`AGENTS.md`, `harness/docs/*.md`, the Flow skills under
 is tracked in git, so a worktree gets it automatically. The upstream GitHub Spec
 Kit integration under `.specify/` is tracked too; its generated `.agents/skills/speckit-*`
 skills are CLI-managed (`uvx --from specify-cli==1.5.1 specify`).
+
+## Review
+
+Risky changes get an independent review before the gate. The triggers are in
+`.agents/skills/flow-review/SKILL.md`: `src/shared/`, `harness/`,
+`.opencode/agents/` and the listed security/trust boundaries. Run
+`npm run check:review-model` first; it reads the pinned models from the
+reviewer agent frontmatter and checks `opencode models`. Dispatch the
+`flow-reviewer` agent (`.opencode/agents/flow-reviewer.md`, pinned to
+`openrouter/~z-ai/glm-flash-latest`). It is read-only except for writing
+`review.md` in the owning spec folder, and a failed dispatch is a blocker to
+report, never a reason to skip the review.
+
+The reviewer writes a metadata block in `review.md` (append a new section for
+later phases; never rewrite earlier sections):
+
+```markdown
+- **Base**: <merge-base sha>
+- **Head**: <reviewed commit sha>
+- **Reviewer**: <session id or "flow-reviewer">
+- **Model**: openrouter/~z-ai/glm-flash-latest
+- **Verdict**: pass | needs-changes
+```
+
+`npm run lint:review` is a gate level (not part of `lint:all`, so pre-commit
+does not block the first commit before review). When changed files touch a
+mandatory trigger path, it requires a `review.md` block whose `Base` matches
+the merge-base, whose `Head` is an ancestor of HEAD, and after which only
+`specs/` or `harness/state/` changed. Code changed after `Head` invalidates
+the review; re-review and record the new `Head`. `Verdict: needs-changes`
+needs an `Owner disposition` line; otherwise fix and re-review until `pass`.
+
+Spec review is advisory: after filling `spec.md`, `plan.md`, `tasks.md` and
+`checklist.md` for a non-trivial spec and before implementation, dispatch the
+`flow-spec-reviewer` agent (`.opencode/agents/flow-spec-reviewer.md`). It
+writes `spec-review.md` in the owning spec folder with `Spec`, `Verdict`,
+`Reviewer`, `Model` and findings. It is not gate-blocking.
 
 ## Commit convention
 

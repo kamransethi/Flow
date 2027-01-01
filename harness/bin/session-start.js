@@ -20,6 +20,10 @@ const {
   buildSessionContext,
   compareFragmentNames,
 } = require("../lib/sessionState");
+const {
+  checkReviewerModels,
+  formatReviewerModelStatus,
+} = require("../lib/reviewerModel");
 
 function readOrNull(file) {
   try {
@@ -151,10 +155,19 @@ function context() {
   } catch {
     plan = [];
   }
+  let reviewerModelStatus = null;
+  try {
+    reviewerModelStatus = formatReviewerModelStatus(
+      checkReviewerModels(worktree),
+    );
+  } catch {
+    // Best-effort: session start still prints the rest of the state.
+  }
   return buildSessionContext({
     branch,
     worktree,
     sync: syncState(worktree),
+    reviewerModelStatus,
     state: readOrNull(path.join(worktree, "harness", "state", "STATE.md")),
     branchNotes: readOrNull(
       path.join(

@@ -24,12 +24,18 @@ assuming the list is exhaustive for new security boundaries.
 
 ## Reviewer
 
-Dispatch one bounded fresh subagent (see `AGENTS.md § Token budget`) and give
+Run `npm run check:review-model` first. Dispatch one bounded fresh
+`flow-reviewer` agent (`.opencode/agents/flow-reviewer.md`, pinned to
+`openrouter/~z-ai/glm-flash-latest`; see `AGENTS.md § Token budget`) and give
 it the spec and plan, the exact diff/base SHA, connected files, focused test
 evidence and a short report contract. Ask it to review correctness, callers,
 data loss and security, test sufficiency and unnecessary complexity. It
 reports findings only: it does not implement changes and does not spawn more
 agents. Never spawn a reviewer for the reviewer.
+
+A failed dispatch is a blocker to report, never a reason to skip the review.
+If the reviewer cannot complete the review, it writes nothing; fix the model
+or provider and dispatch again.
 
 Put this line in the brief: host shell is Windows PowerShell 5.1 — no `&&`,
 `sed`, `head`, `wc`; chain with `;`, use the read/grep tools, `rg -g '<glob>'`
@@ -38,13 +44,36 @@ mistake costs a call of the bounded budget.
 
 ## Artifact
 
-Write `review.md` in the owning spec folder with:
+The reviewer writes `review.md` in the owning spec folder (append a new
+section when the file already exists; never rewrite earlier sections) with a
+metadata block:
+
+```markdown
+- **Base**: <merge-base sha>
+- **Head**: <reviewed commit sha>
+- **Reviewer**: <session id or "flow-reviewer">
+- **Model**: openrouter/~z-ai/glm-flash-latest
+- **Verdict**: pass | needs-changes
+```
+
+Then include:
 
 - changed-file scope and base SHA (the exact reviewed diff);
 - reviewer session/context and the files inspected;
 - findings with severity and `file:line`;
 - resolutions (or explicit owner disposition) for each finding;
 - tests run and residual risk.
+
+`Verdict: needs-changes` needs an `Owner disposition` line; otherwise fix and
+re-review until `pass`.
+
+## Gate check
+
+`npm run lint:review` is a gate level (not part of `lint:all`). When changed
+files touch a mandatory trigger path, it requires a `review.md` metadata block
+whose `Base` matches the merge-base, whose `Head` is an ancestor of HEAD, and
+after which only `specs/` or `harness/state/` changed. Code changed after
+`Head` invalidates the review; re-review and record the new `Head`.
 
 ## Blocking findings
 
@@ -56,4 +85,6 @@ rationale.
 ## Limits
 
 A review artifact is evidence of the recorded review, not cryptographic proof
-that an independent agent ran it. Do not claim more than the artifact shows.
+that an independent agent ran it. The gate check proves the artifact exists
+and covers the diff, not reviewer independence. Do not claim more than the
+artifact shows.

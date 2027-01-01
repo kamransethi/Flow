@@ -20,6 +20,7 @@ const { spawn, spawnSync } = require("child_process");
 const { git } = require("./worktreeCleanup");
 const queue = require("./waveQueue");
 const { createLifecycleQueue, resolveQueueDir } = require("./lifecycleQueue");
+const { checkReviewerModels } = require("./reviewerModel");
 
 function errorText(err) {
   return err instanceof Error ? err.message : String(err);
@@ -327,6 +328,15 @@ async function runNext({
       worktree,
       args: opencodeArgs,
     };
+  }
+
+  const checkModels =
+    deps.checkReviewerModels || ((dir) => checkReviewerModels(dir));
+  const modelResult = checkModels(main);
+  if (!modelResult.ok) {
+    throw new Error(
+      `reviewer model preflight failed: ${modelResult.reason}. Run npm run check:review-model.`,
+    );
   }
 
   const startedAt = now();

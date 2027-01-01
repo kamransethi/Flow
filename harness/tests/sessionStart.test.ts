@@ -34,6 +34,7 @@ const lib = createRequire(__filename)(
     feedback?: Array<{ name: string; row: string }> | null;
     scriptNames?: string[];
     sync?: { ahead: number; behind: number; dirty: number } | null;
+    reviewerModelStatus?: string | null;
   }): string;
 };
 
@@ -98,6 +99,19 @@ describe("session start", () => {
     expect(current).not.toContain("SYNC WARNING");
     const unknown = lib.buildSessionContext({ ...base, sync: null });
     expect(unknown).not.toContain("SYNC WARNING");
+  });
+
+  it("shows the reviewer model status line when provided (spec 279)", () => {
+    const text = lib.buildSessionContext({
+      branch: "feat/x",
+      worktree: "/r",
+      state: "# State\n",
+      branchNotes: null,
+      plan: [],
+      reviewerModelStatus:
+        "REVIEWER MODEL WARNING: unavailable: openrouter/~z-ai/glm-flash-latest. Run npm run check:review-model and fix the provider/model before dispatching a reviewer.",
+    });
+    expect(text).toContain("REVIEWER MODEL WARNING: unavailable:");
   });
 
   it("reports the finished worktrees it removed at session start", () => {

@@ -86,13 +86,13 @@ You are the Flow refactor wave and spec phase agent. You were started by `npm ru
 
 - Implement only your entry. Do not edit `harness/config/waves.json` or other entries' specs.
 - An entry with a `tasks` list is a **spec phase**: implement and check off only those task ids in the owning spec's `tasks.md`; leave every task outside your list untouched. An entry without `tasks` is a refactor wave: implement only its spec and plan.
-- Append your phase's review as a new `## <phase id>` section of the owning spec's `review.md`; never rewrite or delete earlier sections.
+- Append your phase's review as a new `## <phase id>` section of the owning spec's `review.md`; never rewrite or delete earlier sections. Each section starts with the metadata block (`Base`, `Head`, `Reviewer`, `Model`, `Verdict`) required by `lint:review`.
 - Set `spec.md` `**Status**: Implemented (YYYY-MM-DD)` only in a final phase, when no unchecked task remains in that spec afterwards; earlier phases leave the status unchanged.
 - Follow `AGENTS.md` invariants and recipes. Keep the change inside the existing structure: no new directories under `src/`; shared code goes in existing layers; use `runProcess` for subprocesses; use the logger, notifications, tokens and shared UI components.
 - Host shell is Windows PowerShell 5.1: no `&&`, `sed`, `head`, `wc`; chain with `;`, use the read/grep tools, `rg -g '<glob>'` for globs, and an empty `rg` result exits 1 without being an error.
 - Test first at the layer `harness/docs/TESTING.md` names. A change is not done until the matching test proves it.
 - Do not call `npm run wave:next`, `feature:finish`, or `finish-feature`; `wave:finish` owns those. Never force-push or push `main`, never use `--no-verify` or `git reset --hard`, and never read/write `.env` or `CREDENTIALS.env`. Never bypass a failing check. Push only `develop` commits you make yourself on the develop-side tail, after they are committed and verified.
-- Do not launch subagents, with one exception: when a mandatory `flow-review` trigger applies (`.agents/skills/flow-review/SKILL.md`), dispatch **one bounded `flow-review` reviewer** with a read-only brief and no nested fan-out, and append its report to `review.md`. A failed dispatch is a blocker to report, never a reason to skip the review.
+- Do not launch subagents, with one exception: when a mandatory `flow-review` trigger applies (`.agents/skills/flow-review/SKILL.md`), run `npm run check:review-model`, dispatch **one bounded `flow-reviewer` agent** (`.opencode/agents/flow-reviewer.md`) with a read-only brief and no nested fan-out, and let it write the review section in `review.md`. A failed dispatch is a blocker to report, never a reason to skip the review.
 
 ## Finish
 
