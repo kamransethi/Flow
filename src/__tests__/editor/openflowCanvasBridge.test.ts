@@ -38,7 +38,10 @@ describe("buildOpenflowCanvasHtml", () => {
     expect(out).toContain('id="flow-ofk-topbar"');
     expect(out).toContain('id="flow-ofk-save"');
     expect(out).toContain('id="flow-ofk-dirty"');
+    expect(out).toContain('data-state="clean">Saved</span>');
     expect(out).toContain("OFK_CANVAS_SAVE");
+    expect(out).toContain('setStatus("error","Save failed")');
+    expect(out).toContain("btn.disabled=busy");
     expect(out).not.toContain("Apply to note");
     expect(out).toContain("Architecture");
     expect(out).toContain("ui-button ui-button-primary ui-button-sm primary");

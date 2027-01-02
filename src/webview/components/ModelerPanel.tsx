@@ -18,6 +18,9 @@ import { Button } from "./Button";
 import { InlineError } from "./InlineError";
 import { PanelStatus } from "./PanelStatus";
 import { splitPanelTitle } from "../shared/panelTitle";
+import { isSaveShortcut } from "../utils/shortcutKeys";
+import { formatShortcut } from "../utils/platform";
+import { panelSaveTag } from "../core/panelSave";
 import {
   createChangeReporter,
   importInPlace,
@@ -37,6 +40,8 @@ export interface ModelerPanelMessages {
   recordFailed: string;
   applyFailed: string;
   applyFailedHint: string;
+  saveFailed: string;
+  saveFailedHint: string;
   updateFailed: string;
   updateFailedHint: string;
   openFileHint: string;
@@ -51,6 +56,9 @@ const DEFAULT_MESSAGES: ModelerPanelMessages = {
   applyFailed: "The diagram could not be applied to the note",
   applyFailedHint:
     "Your edits are still open here. Check the note and try Apply to note again.",
+  saveFailed: "The diagram could not be saved",
+  saveFailedHint:
+    "Your edits are still open here. Check the file and try Save again.",
   updateFailed: "The file changed but could not be shown",
   updateFailedHint:
     "Fix the source in a text editor, or undo the change there.",
@@ -109,10 +117,6 @@ export interface ModelerPanelProps<
   onResetUi?: () => void;
 }
 
-function isSaveShortcut(e: KeyboardEvent): boolean {
-  return (e.metaKey || e.ctrlKey) && !e.altKey && e.key.toLowerCase() === "s";
-}
-
 export function ModelerPanel<
   TModeler extends ModelerLike,
   TState extends { ready: boolean },
@@ -135,9 +139,15 @@ export function ModelerPanel<
   const canvasRef = useRef<HTMLDivElement>(null);
   const modelerRef = useRef<TModeler | null>(null);
   const reporterRef = useRef<ChangeReporter | null>(null);
+  const savedXmlRef = useRef<string | null>(null);
+  const savingRef = useRef(false);
+  const pendingSaveRef = useRef<{ id: string; content: string } | null>(null);
+  const saveSeqRef = useRef(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<PanelError | null>(null);
   const [applying, setApplying] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [dirty, setDirty] = useState(false);
   const [modeler, setModeler] = useState<TModeler | null>(null);
   const [revision, setRevision] = useState(0);
   const [toolbarState, setToolbarState] = useState<TState>(emptyToolbarState);
@@ -146,12 +156,14 @@ export function ModelerPanel<
     if (mode !== "file" || reporterRef.current) return;
     reporterRef.current = createChangeReporter(
       target,
-      (next) =>
+      (next) => {
+        if (next !== savedXmlRef.current) setDirty(true);
         post({
           type: MessageType.MODELER_DOCUMENT_CHANGED,
           format,
           content: next,
-        }),
+        });
+      },
       (reason) =>
         setError({
           message: messages.recordFailed,
@@ -190,6 +202,15 @@ export function ModelerPanel<
         try {
           await importInitial(target, content);
           if (destroyed) return;
+          try {
+            const { xml } = await target.saveXML({ format: true });
+            if (!destroyed && typeof xml === "string") {
+              savedXmlRef.current = xml;
+            }
+          } catch {
+            /* baseline unavailable; edits still report dirty */
+          }
+          setDirty(false);
           setError(null);
           setModeler(target);
           setRevision((value) => value + 1);
@@ -229,12 +250,15 @@ export function ModelerPanel<
       if (msg?.type !== MessageType.MODELER_DOCUMENT_UPDATE) return;
       if (msg.format !== format) return;
       if (typeof msg.content !== "string") return;
+      const nextContent = msg.content;
       const live = modelerRef.current;
       if (!live) return;
-      if (msg.content === reporterRef.current?.lastReported()) return;
+      if (nextContent === reporterRef.current?.lastReported()) return;
       onResetUi?.();
-      importInPlace(live, msg.content).then(
+      importInPlace(live, nextContent).then(
         () => {
+          savedXmlRef.current = nextContent;
+          setDirty(false);
           setError(null);
           setModeler(live);
           setRevision((value) => value + 1);
@@ -248,14 +272,9 @@ export function ModelerPanel<
           }),
       );
     };
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (isSaveShortcut(e)) void reporterRef.current?.flush();
-    };
     window.addEventListener("message", onMessage);
-    window.addEventListener("keydown", onKeyDown, true);
     return () => {
       window.removeEventListener("message", onMessage);
-      window.removeEventListener("keydown", onKeyDown, true);
     };
   }, [
     mode,
@@ -264,6 +283,13 @@ export function ModelerPanel<
     messages.updateFailedHint,
     onResetUi,
   ]);
+
+  useEffect(() => {
+    if (mode !== "block" || !modeler) return;
+    const onChanged = () => setDirty(true);
+    modeler.on("commandStack.changed", onChanged);
+    return () => modeler.off?.("commandStack.changed", onChanged);
+  }, [mode, modeler]);
 
   const handleApply = useCallback(async () => {
     const live = modelerRef.current;
@@ -291,6 +317,45 @@ export function ModelerPanel<
     }
   }, [format, requestId, post, messages.applyFailed, modeler]);
 
+  const handleSaveFile = useCallback(async () => {
+    const live = modelerRef.current;
+    if (mode !== "file" || !live || !modeler || savingRef.current) return;
+    setError(null);
+    savingRef.current = true;
+    setSaving(true);
+    let content: string;
+    try {
+      const { xml } = await live.saveXML({ format: true });
+      content = xml ?? "";
+    } catch (err) {
+      savingRef.current = false;
+      setSaving(false);
+      setError({
+        message: messages.saveFailed,
+        reason: modelerErrorText(err),
+        hint: messages.saveFailedHint,
+        retry: () => void handleSaveFile(),
+      });
+      return;
+    }
+    const id = `${requestId}:save:${++saveSeqRef.current}`;
+    pendingSaveRef.current = { id, content };
+    post({
+      type: MessageType.MODELER_DOCUMENT_SAVE,
+      format,
+      requestId: id,
+      content,
+    });
+  }, [
+    mode,
+    format,
+    requestId,
+    post,
+    modeler,
+    messages.saveFailed,
+    messages.saveFailedHint,
+  ]);
+
   useEffect(() => {
     const onMessage = (event: MessageEvent) => {
       const msg = event.data as
@@ -299,34 +364,89 @@ export function ModelerPanel<
             format?: unknown;
             ok?: unknown;
             error?: unknown;
+            requestId?: unknown;
           }
         | undefined;
+      if (!msg?.type) return;
       if (
-        msg?.type !== MessageType.MODELER_PANEL_SAVE_RESULT ||
+        msg.type === MessageType.MODELER_PANEL_SAVE_RESULT &&
+        msg.format === format
+      ) {
+        if (msg.ok === true) {
+          setError(null);
+          return;
+        }
+        setError({
+          message: messages.applyFailed,
+          reason:
+            typeof msg.error === "string"
+              ? msg.error
+              : "The note did not accept the change.",
+          hint: messages.applyFailedHint,
+        });
+        return;
+      }
+      if (
+        msg.type !== MessageType.MODELER_DOCUMENT_SAVE_RESULT ||
         msg.format !== format
       ) {
         return;
       }
+      const pending = pendingSaveRef.current;
+      if (
+        !pending ||
+        (typeof msg.requestId === "string" && msg.requestId !== pending.id)
+      ) {
+        return;
+      }
+      pendingSaveRef.current = null;
+      savingRef.current = false;
+      setSaving(false);
       if (msg.ok === true) {
+        savedXmlRef.current = pending.content;
+        setDirty(false);
         setError(null);
         return;
       }
       setError({
-        message: messages.applyFailed,
+        message: messages.saveFailed,
         reason:
           typeof msg.error === "string"
             ? msg.error
-            : "The note did not accept the change.",
-        hint: messages.applyFailedHint,
+            : "The file did not accept the change.",
+        hint: messages.saveFailedHint,
+        retry: () => void handleSaveFile(),
       });
     };
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
-  }, [format, messages.applyFailed, messages.applyFailedHint]);
+  }, [
+    format,
+    messages.applyFailed,
+    messages.applyFailedHint,
+    messages.saveFailed,
+    messages.saveFailedHint,
+    handleSaveFile,
+  ]);
 
   const handleCancel = useCallback(() => {
     post({ type: MessageType.MODELER_PANEL_CANCEL, format });
   }, [format, post]);
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (!isSaveShortcut(event)) return;
+      if (mode === "file") {
+        event.preventDefault();
+        void handleSaveFile();
+      } else if (mode === "block" && modeler) {
+        event.preventDefault();
+        void handleApply();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown, true);
+    return () => window.removeEventListener("keydown", onKeyDown, true);
+  }, [mode, handleApply, handleSaveFile, modeler]);
 
   const { title, fileName } = splitPanelTitle(document.title, titleLabel);
   const headerParts = header?.({
@@ -341,6 +461,13 @@ export function ModelerPanel<
         title={title}
         fileName={fileName}
         mark={mark}
+        tag={
+          mode === "file"
+            ? panelSaveTag(dirty ? "dirty" : "clean")
+            : dirty
+              ? panelSaveTag("dirty")
+              : undefined
+        }
         items={[
           ...(headerParts?.items ?? []),
           ...(mode === "block"
@@ -378,7 +505,36 @@ export function ModelerPanel<
                   ),
                 },
               ]
-            : []),
+            : [
+                {
+                  id: "file.save",
+                  slot: "actions" as const,
+                  tier: "commit" as const,
+                  rank: 100,
+                  menuGroup: "File",
+                  label: "Save",
+                  icon: "save",
+                  shortcut: formatShortcut({ mod: true, key: "S" }),
+                  content: (
+                    <Button
+                      variant="primary"
+                      onClick={() => void handleSaveFile()}
+                      loading={saving}
+                      disabled={loading || !modeler || saving || !dirty}
+                      disabledReason={
+                        loading || !modeler
+                          ? MODELER_LOADING_REASON
+                          : saving
+                            ? "Saving the diagram"
+                            : "No unsaved changes"
+                      }
+                      title={`Save (${formatShortcut({ mod: true, key: "S" })})`}
+                    >
+                      Save
+                    </Button>
+                  ),
+                },
+              ]),
         ]}
         status={
           loading ? (

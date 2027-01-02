@@ -1,0 +1,84 @@
+{
+  "version": 2,
+  "checklist": "specs/281-diagram-save-treatment/acceptance/diagram-save-treatment.md",
+  "spec": "specs/281-diagram-save-treatment/spec.md",
+  "verifiedAt": "2027-01-02T04:52:56.353Z",
+  "items": {
+    "BPMN file save toolbar": {
+      "check": "npx playwright test src/__tests__/playwright/bpmn-panel.spec.ts",
+      "screenshot": "specs/281-diagram-save-treatment/acceptance/diagram-save-treatment/bpmn-file-save-toolbar.png",
+      "sha256": "1b616659ea85423297ebb0fc772d6c6e02098a412960769cc8ac514ccda93f9d",
+      "change": "BPMN file mode gains the shared header Save action, Saved/Unsaved status tag, Cmd/Ctrl+S and explicit host save with failure Retry",
+      "surface": "src/webview/components/ModelerPanel.tsx`, `src/editor/modelerPanel.ts`, `src/shared/payloads/modelerPayloads.ts",
+      "surfaceHashes": {
+        "src/webview/components/ModelerPanel.tsx": "8cf94d665dcdd8e30e6a3b5bfb8ec9f15d3d472e1273914b73533dec760b142c",
+        "src/editor/modelerPanel.ts": "722fa9487b0bac9122160f541c8d5274422aa733a03b4827dae9649b03f38c9c",
+        "src/shared/payloads/modelerPayloads.ts": "5897f0dd72d0c313bdc0dccf6e7d144a7351dbbe990f31f6cf5f0273ae03c61c"
+      },
+      "required": [
+        "Header shows a `Saved` status tag next to the title in file mode.",
+        "Header actions show a primary `Save` button that is disabled while the file is clean.",
+        "Editing a BPMN task changes the tag to `Unsaved`, enables Save and shows `Saving…` after clicking Save.",
+        "A successful host save returns the tag to `Saved`; a failed save keeps `Unsaved` and shows an InlineError with Retry."
+      ],
+      "exitCode": 0
+    },
+    "DMN file save toolbar": {
+      "check": "npx playwright test src/__tests__/playwright/dmn-panel.spec.ts",
+      "screenshot": "specs/281-diagram-save-treatment/acceptance/diagram-save-treatment/dmn-file-save-toolbar.png",
+      "sha256": "376e0996c755b4cf53925a23e8ab46f52d1caeb6617d78525bcf5042f2b7026d",
+      "change": "DMN file mode gains the shared header Save action, Saved/Unsaved status tag, Cmd/Ctrl+S and explicit host save with failure Retry",
+      "surface": "src/webview/components/ModelerPanel.tsx`, `src/editor/modelerPanel.ts`, `src/shared/payloads/modelerPayloads.ts",
+      "surfaceHashes": {
+        "src/webview/components/ModelerPanel.tsx": "8cf94d665dcdd8e30e6a3b5bfb8ec9f15d3d472e1273914b73533dec760b142c",
+        "src/editor/modelerPanel.ts": "722fa9487b0bac9122160f541c8d5274422aa733a03b4827dae9649b03f38c9c",
+        "src/shared/payloads/modelerPayloads.ts": "5897f0dd72d0c313bdc0dccf6e7d144a7351dbbe990f31f6cf5f0273ae03c61c"
+      },
+      "required": [
+        "Header shows a `Saved` status tag next to the title in file mode.",
+        "Header actions show a primary `Save` button that is disabled while the file is clean.",
+        "Editing the DMN model changes the tag to `Unsaved`, enables Save and posts the latest XML to the host.",
+        "A failed save keeps `Unsaved` and shows an InlineError with Retry."
+      ],
+      "exitCode": 0
+    },
+    "Form file save toolbar": {
+      "check": "npx playwright test src/__tests__/playwright/form-panel.spec.ts",
+      "screenshot": "specs/281-diagram-save-treatment/acceptance/diagram-save-treatment/form-file-save-toolbar.png",
+      "sha256": "e8105a34a892a370df2c0482d6a8468a75766fd5e26729dda34727299cb1e1e8",
+      "change": "Form file mode gains the shared header Save action, Saved/Unsaved status tag, Cmd/Ctrl+S and explicit host save with failure Retry",
+      "surface": "src/webview/components/ModelerPanel.tsx`, `src/editor/modelerPanel.ts`, `src/shared/payloads/modelerPayloads.ts",
+      "surfaceHashes": {
+        "src/webview/components/ModelerPanel.tsx": "8cf94d665dcdd8e30e6a3b5bfb8ec9f15d3d472e1273914b73533dec760b142c",
+        "src/editor/modelerPanel.ts": "722fa9487b0bac9122160f541c8d5274422aa733a03b4827dae9649b03f38c9c",
+        "src/shared/payloads/modelerPayloads.ts": "5897f0dd72d0c313bdc0dccf6e7d144a7351dbbe990f31f6cf5f0273ae03c61c"
+      },
+      "required": [
+        "Header shows a `Saved` status tag next to the title in file mode.",
+        "Header actions show a primary `Save` button that is disabled while the file is clean.",
+        "Adding a field changes the tag to `Unsaved`, enables Save and posts the latest schema JSON to the host.",
+        "A failed save keeps `Unsaved` and shows an InlineError with Retry."
+      ],
+      "exitCode": 0
+    },
+    "OpenFlowKit canvas save status": {
+      "check": "npx playwright test src/__tests__/playwright/ofk-canvas-chrome.spec.ts",
+      "screenshot": "specs/281-diagram-save-treatment/acceptance/diagram-save-treatment/openflowkit-canvas-save-status.png",
+      "sha256": "c8212950e18e262ceaa11f04d0799112281b730e4ab284fa972d5c4c901ca604",
+      "change": "Canvas top bar status pill shows Saved/Unsaved/Saving.../Save failed with ok/error save results and disabled Save while saving",
+      "surface": "src/editor/openflowCanvasBridge.ts`, `src/editor/openflowCanvasProvider.ts`, `src/shared/payloads/ofkCanvasPayloads.ts",
+      "surfaceHashes": {
+        "src/editor/openflowCanvasBridge.ts": "b6866bced9deeeb9697c3697a14d6e814c0de95ccdc5df1079a1a78595676dd6",
+        "src/editor/openflowCanvasProvider.ts": "0b8f233e65406b0d6e090b2e66dd830613cd9a8b6befd782386c605b1d4fcc69",
+        "src/shared/payloads/ofkCanvasPayloads.ts": "adf1d3c865905098964fb52c0e72c455b5fa1a4a62820abe1a79c34024c200d1"
+      },
+      "required": [
+        "Top bar status pill shows `Saved` after load and `Unsaved` after a canvas edit.",
+        "Clicking Save disables the Save button and shows `Saving…` while the save is in flight.",
+        "A successful host result returns the pill to `Saved` and re-enables Save.",
+        "A failed host result shows `Save failed` with the reason in the pill title and re-enables Save."
+      ],
+      "exitCode": 0
+    }
+  }
+}

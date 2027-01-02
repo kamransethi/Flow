@@ -16,6 +16,10 @@ export const MODELER_MESSAGE_TYPES = {
   MODELER_PANEL_SAVE_RESULT: "modelerPanelSaveResult",
   /** File editor webview → host: the document changed. */
   MODELER_DOCUMENT_CHANGED: "modelerDocumentChanged",
+  /** File editor webview → host: Save button / Cmd/Ctrl+S writes the file. */
+  MODELER_DOCUMENT_SAVE: "modelerDocumentSave",
+  /** Host → file editor webview: whether the file save succeeded. */
+  MODELER_DOCUMENT_SAVE_RESULT: "modelerDocumentSaveResult",
   /** Host → file editor webview: the file changed elsewhere. */
   MODELER_DOCUMENT_UPDATE: "modelerDocumentUpdate",
   /** Main editor → host: ask for a derived preview. */
@@ -47,6 +51,11 @@ export type ModelerWebviewToHostPayloads = {
     format: DiagramFormatId;
     content: string;
   };
+  [MODELER_MESSAGE_TYPES.MODELER_DOCUMENT_SAVE]: {
+    format: DiagramFormatId;
+    requestId: string;
+    content: string;
+  };
   [MODELER_MESSAGE_TYPES.MODELER_PREVIEW_REQUEST]: {
     format: DiagramFormatId;
     requestId: string;
@@ -76,6 +85,12 @@ export type ModelerHostToWebviewPayloads = {
   [MODELER_MESSAGE_TYPES.MODELER_DOCUMENT_UPDATE]: {
     format: DiagramFormatId;
     content: string;
+  };
+  [MODELER_MESSAGE_TYPES.MODELER_DOCUMENT_SAVE_RESULT]: {
+    format: DiagramFormatId;
+    requestId: string;
+    ok: boolean;
+    error?: string;
   };
   [MODELER_MESSAGE_TYPES.MODELER_RENDER_PREVIEW]: {
     format: DiagramFormatId;

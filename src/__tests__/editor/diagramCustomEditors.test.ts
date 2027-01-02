@@ -100,6 +100,7 @@ describe(".bpmn file editor", () => {
       setText: (t: string) => {
         text = t;
       },
+      save: jest.fn(async () => true),
     };
   }
 
@@ -191,6 +192,62 @@ describe(".bpmn file editor", () => {
       svg: "<svg/>",
     });
     await Promise.resolve();
+    expect(vscode.workspace.applyEdit).not.toHaveBeenCalled();
+  });
+
+  it("saves the latest XML to the TextDocument on MODELER_DOCUMENT_SAVE", async () => {
+    const { panel, doc } = await open();
+    (vscode.workspace.applyEdit as jest.Mock).mockClear();
+    panel.simulateMessage({
+      type: MessageType.MODELER_DOCUMENT_SAVE,
+      format: "bpmn",
+      requestId: "save-1",
+      content: "<saved/>",
+    });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(vscode.workspace.applyEdit).toHaveBeenCalledTimes(1);
+    expect((doc as unknown as { save: jest.Mock }).save).toHaveBeenCalledTimes(
+      1,
+    );
+    expect(panel.webview.postMessage).toHaveBeenCalledWith({
+      type: MessageType.MODELER_DOCUMENT_SAVE_RESULT,
+      format: "bpmn",
+      requestId: "save-1",
+      ok: true,
+    });
+  });
+
+  it("reports a failed MODELER_DOCUMENT_SAVE without clearing lastApplied", async () => {
+    const { panel, doc } = await open();
+    (doc as unknown as { save: jest.Mock }).save.mockRejectedValueOnce(
+      new Error("disk full"),
+    );
+    panel.simulateMessage({
+      type: MessageType.MODELER_DOCUMENT_SAVE,
+      format: "bpmn",
+      requestId: "save-2",
+      content: "<saved/>",
+    });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(panel.webview.postMessage).toHaveBeenCalledWith({
+      type: MessageType.MODELER_DOCUMENT_SAVE_RESULT,
+      format: "bpmn",
+      requestId: "save-2",
+      ok: false,
+      error: expect.stringContaining("disk full"),
+    });
+  });
+
+  it("ignores MODELER_DOCUMENT_SAVE for another format", async () => {
+    const { panel } = await open();
+    (vscode.workspace.applyEdit as jest.Mock).mockClear();
+    panel.simulateMessage({
+      type: MessageType.MODELER_DOCUMENT_SAVE,
+      format: "dmn",
+      requestId: "save-3",
+      content: "<other/>",
+    });
+    await new Promise((resolve) => setTimeout(resolve, 0));
     expect(vscode.workspace.applyEdit).not.toHaveBeenCalled();
   });
 
@@ -379,7 +436,7 @@ describe("Drawing custom editor provider", () => {
     expect(doc.isDirty).toBe(true);
   });
 
-  it("save (Cmd/Ctrl+S) writes the file", async () => {
+  it("save (Cmd/Ctrl+S) writes the file and reports the result", async () => {
     const { provider, panel, doc } = await open();
     panel.simulateMessage({
       type: MessageType.DRAWING_DOCUMENT_CHANGED,
@@ -387,6 +444,26 @@ describe("Drawing custom editor provider", () => {
     });
     await provider.saveCustomDocument(doc, token);
     expect(files.get(uri.toString())).toBe('{"saved":true}');
+    expect(panel.webview.postMessage).toHaveBeenCalledWith({
+      type: MessageType.DRAWING_DOCUMENT_SAVED,
+      ok: true,
+    });
+  });
+
+  it("reports a failed explicit drawing save to the webview", async () => {
+    const { panel } = await open();
+    panel.simulateMessage({
+      type: MessageType.DRAWING_DOCUMENT_CHANGED,
+      snapshot: '{"saved":true}',
+    });
+    fsMock.writeFile.mockRejectedValueOnce(new Error("disk full"));
+    panel.simulateMessage({ type: MessageType.DRAWING_DOCUMENT_SAVE });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(panel.webview.postMessage).toHaveBeenCalledWith({
+      type: MessageType.DRAWING_DOCUMENT_SAVED,
+      ok: false,
+      error: expect.stringContaining("disk full"),
+    });
   });
 
   it("revert pushes the file's scene to the webview in place", async () => {

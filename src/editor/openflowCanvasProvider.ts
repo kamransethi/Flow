@@ -291,9 +291,21 @@ export class OpenflowCanvasProvider implements vscode.CustomEditorProvider<Openf
           );
         },
         save: () => {
-          void document.save().then(() => {
-            void postToWebview(webview, MessageType.OFK_CANVAS_SAVED, {});
-          });
+          void document.save().then(
+            () => {
+              void postToWebview(webview, MessageType.OFK_CANVAS_SAVED, {
+                ok: true,
+              });
+            },
+            (error) => {
+              const reason = toErrorMessage(error);
+              logWarn("openflow-canvas", `Save failed: ${reason}`);
+              void postToWebview(webview, MessageType.OFK_CANVAS_SAVED, {
+                ok: false,
+                error: reason,
+              });
+            },
+          );
         },
       });
     });
@@ -349,18 +361,29 @@ export class OpenflowCanvasProvider implements vscode.CustomEditorProvider<Openf
     document: OpenflowCanvasDocument,
     cancellation: vscode.CancellationToken,
   ): Thenable<void> {
-    return document.save(cancellation).then(() => {
-      const live = [...this.panels].find(
-        (entry) => entry.uri.toString() === document.uri.toString(),
-      );
-      if (live) {
-        void postToWebview(
-          live.panel.webview,
-          MessageType.OFK_CANVAS_SAVED,
-          {},
-        );
-      }
-    });
+    const live = [...this.panels].find(
+      (entry) => entry.uri.toString() === document.uri.toString(),
+    );
+    return document.save(cancellation).then(
+      () => {
+        if (live) {
+          void postToWebview(live.panel.webview, MessageType.OFK_CANVAS_SAVED, {
+            ok: true,
+          });
+        }
+      },
+      (error: unknown) => {
+        const reason = toErrorMessage(error);
+        logWarn("openflow-canvas", `Save failed: ${reason}`);
+        if (live) {
+          void postToWebview(live.panel.webview, MessageType.OFK_CANVAS_SAVED, {
+            ok: false,
+            error: reason,
+          });
+        }
+        throw error;
+      },
+    );
   }
 
   saveCustomDocumentAs(

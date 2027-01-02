@@ -84,9 +84,7 @@ test.describe("CLI diagram file editor @smoke", () => {
     await expect(page.locator(".text-workbench-status")).toHaveText("Saved");
 
     await source.fill("a -> b -> c");
-    await expect(page.locator(".text-workbench-status")).toHaveText(
-      "Unsaved changes",
-    );
+    await expect(page.locator(".text-workbench-status")).toHaveText("Unsaved");
     await expect(save).toBeEnabled();
     const changed = await nextMessage(page, "textDiagramChanged");
     expect(changed.text).toBe("a -> b -> c");

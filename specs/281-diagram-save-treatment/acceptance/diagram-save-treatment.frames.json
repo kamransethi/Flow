@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "name": "diagram-save-treatment",
+  "mockup": "(manual)",
+  "mockupSha256": "",
+  "created": "2027-01-02",
+  "frames": [
+    {
+      "id": "bpmn-file-save-toolbar",
+      "label": "",
+      "item": "BPMN file save toolbar",
+      "required": []
+    },
+    {
+      "id": "dmn-file-save-toolbar",
+      "label": "",
+      "item": "DMN file save toolbar",
+      "required": []
+    },
+    {
+      "id": "form-file-save-toolbar",
+      "label": "",
+      "item": "Form file save toolbar",
+      "required": []
+    },
+    {
+      "id": "openflowkit-canvas-save-status",
+      "label": "",
+      "item": "OpenFlowKit canvas save status",
+      "required": []
+    }
+  ]
+}

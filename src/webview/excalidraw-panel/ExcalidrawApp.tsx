@@ -53,6 +53,9 @@ import { PanelShell } from "../components/PanelShell";
 import { PanelStatus } from "../components/PanelStatus";
 import { Button } from "../components/Button";
 import { splitPanelTitle } from "../shared/panelTitle";
+import { formatShortcut } from "../utils/platform";
+import { isSaveShortcut } from "../utils/shortcutKeys";
+import { panelSaveTag } from "../core/panelSave";
 import { applyProfessionalStyle } from "./professionalStyle";
 import { redrawAtCurrentPixelRatio, watchDevicePixelRatio } from "./pixelRatio";
 
@@ -201,10 +204,6 @@ interface Props {
 
 /** Delay before a burst of scene changes is reported to the host. */
 const CHANGE_REPORT_DELAY_MS = 200;
-
-function isSaveShortcut(e: KeyboardEvent): boolean {
-  return (e.metaKey || e.ctrlKey) && !e.altKey && e.key.toLowerCase() === "s";
-}
 
 const EXCALIDRAW_DEFAULTS = {
   appState: {
@@ -366,6 +365,7 @@ export function ExcalidrawApp({
       clearTimeout(reportTimerRef.current);
       reportScene();
     }
+    setApplyError(null);
     setSaving(true);
     postTypedMessage(MessageType.DRAWING_DOCUMENT_SAVE, {});
   }, [mode, saving, reportScene]);
@@ -374,10 +374,20 @@ export function ExcalidrawApp({
     if (mode !== "file") return;
     const onMessage = (event: MessageEvent) => {
       const msg = event.data as
-        { type?: string; snapshot?: unknown } | undefined;
+        | { type?: string; snapshot?: unknown; ok?: unknown; error?: unknown }
+        | undefined;
       if (msg?.type === MessageType.DRAWING_DOCUMENT_SAVED) {
-        setDirty(false);
         setSaving(false);
+        if (msg.ok === false) {
+          setApplyError(
+            typeof msg.error === "string"
+              ? msg.error
+              : "The drawing could not be saved.",
+          );
+          return;
+        }
+        setApplyError(null);
+        setDirty(false);
         return;
       }
       if (msg?.type !== MessageType.DRAWING_DOCUMENT_UPDATE) return;
@@ -491,6 +501,17 @@ export function ExcalidrawApp({
   }, []);
 
   useEffect(() => {
+    if (mode !== "block") return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (!isSaveShortcut(e)) return;
+      e.preventDefault();
+      void handleSave();
+    };
+    window.addEventListener("keydown", onKeyDown, true);
+    return () => window.removeEventListener("keydown", onKeyDown, true);
+  }, [mode, handleSave]);
+
+  useEffect(() => {
     const onMessage = (event: MessageEvent) => {
       const msg = event.data as
         { type?: string; ok?: unknown; error?: unknown } | undefined;
@@ -545,7 +566,11 @@ export function ExcalidrawApp({
           title={title}
           fileName={fileName}
           mark="pen-nib"
-          tag={mode === "file" ? (dirty ? "Unsaved" : "Saved") : undefined}
+          tag={
+            mode === "file"
+              ? panelSaveTag(dirty ? "dirty" : "clean")
+              : undefined
+          }
           label={`${title} \u00b7 ${mode === "file" ? "External" : "Inline"}`}
           status={status}
           items={
@@ -596,6 +621,7 @@ export function ExcalidrawApp({
                     menuGroup: "File",
                     label: "Save",
                     icon: "save",
+                    shortcut: formatShortcut({ mod: true, key: "S" }),
                     content: (
                       <Button
                         variant="primary"
@@ -605,6 +631,7 @@ export function ExcalidrawApp({
                         disabledReason={
                           saving ? "Saving the drawing" : "No unsaved changes"
                         }
+                        title={`Save (${formatShortcut({ mod: true, key: "S" })})`}
                       >
                         Save
                       </Button>

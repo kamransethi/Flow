@@ -177,6 +177,30 @@ describe("OpenflowCanvasProvider", () => {
     ).resolves.toBe(false);
   });
 
+  it("reports OKF_CANVAS_SAVED ok/error for the topbar Save button", async () => {
+    files.set(INDEX, "<html></html>");
+    files.set(key(diagram), "OLD");
+    const provider = new OpenflowCanvasProvider(ctx);
+    const { panel } = await openPanel(provider);
+    panel.webview.postMessage.mockClear();
+    panel.simulateMessage({ type: MessageType.OFK_CANVAS_SAVE });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(panel.webview.postMessage).toHaveBeenCalledWith({
+      type: MessageType.OFK_CANVAS_SAVED,
+      ok: true,
+    });
+
+    panel.webview.postMessage.mockClear();
+    fsMock.writeFile.mockRejectedValueOnce(new Error("disk full"));
+    panel.simulateMessage({ type: MessageType.OFK_CANVAS_SAVE });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(panel.webview.postMessage).toHaveBeenCalledWith({
+      type: MessageType.OFK_CANVAS_SAVED,
+      ok: false,
+      error: expect.stringContaining("disk full"),
+    });
+  });
+
   it("asks the workbench to save the active canvas tab", async () => {
     files.set(INDEX, "<html></html>");
     files.set(key(diagram), "OLD");

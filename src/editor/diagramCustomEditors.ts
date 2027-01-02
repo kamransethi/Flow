@@ -10,6 +10,7 @@ import * as vscode from "vscode";
 import { getExtensionConfig } from "../config/extensionConfig";
 import { MessageType } from "../shared/messageTypes";
 import { postToWebview } from "../core/postToWebview";
+import { logWarn } from "../core/logger";
 import { attachFlowPanel, flowWebviewOptions } from "./flowPanel";
 import {
   buildDrawingPanelHtml,
@@ -74,9 +75,25 @@ export class DrawingFileEditorProvider implements vscode.CustomEditorProvider<Dr
             document.applyEdit(msg.snapshot);
           }
         } else if (msg?.type === MessageType.DRAWING_DOCUMENT_SAVE) {
-          void document.save().then(() => {
-            void postToWebview(webview, MessageType.DRAWING_DOCUMENT_SAVED, {});
-          });
+          void document.save().then(
+            () => {
+              void postToWebview(webview, MessageType.DRAWING_DOCUMENT_SAVED, {
+                ok: true,
+              });
+            },
+            (error) => {
+              const reason =
+                error instanceof Error ? error.message : String(error);
+              logWarn(
+                "drawing",
+                `Could not save ${document.uri.fsPath}: ${reason}`,
+              );
+              void postToWebview(webview, MessageType.DRAWING_DOCUMENT_SAVED, {
+                ok: false,
+                error: `The drawing could not be saved: ${reason}`,
+              });
+            },
+          );
         }
       },
     });
@@ -96,11 +113,25 @@ export class DrawingFileEditorProvider implements vscode.CustomEditorProvider<Dr
     cancellation: vscode.CancellationToken,
   ): Thenable<void> {
     const webview = this.webviews.get(document.uri.toString());
-    return document.save(cancellation).then(() => {
-      if (webview) {
-        void postToWebview(webview, MessageType.DRAWING_DOCUMENT_SAVED, {});
-      }
-    });
+    return document.save(cancellation).then(
+      () => {
+        if (webview) {
+          void postToWebview(webview, MessageType.DRAWING_DOCUMENT_SAVED, {
+            ok: true,
+          });
+        }
+      },
+      (error: unknown) => {
+        const reason = error instanceof Error ? error.message : String(error);
+        if (webview) {
+          void postToWebview(webview, MessageType.DRAWING_DOCUMENT_SAVED, {
+            ok: false,
+            error: `The drawing could not be saved: ${reason}`,
+          });
+        }
+        throw error;
+      },
+    );
   }
 
   saveCustomDocumentAs(

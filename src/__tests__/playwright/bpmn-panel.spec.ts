@@ -706,6 +706,129 @@ test.describe("BPMN panel", () => {
     expect(focusedText).toContain("Link");
   });
 
+  test("file mode shows Save and Saved/Unsaved, saves latest XML and reports failures", async ({
+    page,
+  }) => {
+    await gotoPanel(page, `${PAGE_URL}#file`);
+    const tag = page.locator(".ui-panel-shell-tag");
+    const save = page.locator('[data-slot="actions"] .ui-button-primary');
+    await expect(tag).toHaveText("Saved");
+    await expect(save).toBeDisabled();
+    await expect(save).toHaveAccessibleName("Save");
+
+    await clickElement(page, "Task_1");
+    await toolbarButton(page, "Color").click();
+    await page.getByRole("button", { name: "Blue", exact: true }).click();
+    await expect(tag).toHaveText("Unsaved");
+    await expect(save).toBeEnabled();
+    await expect
+      .poll(async () =>
+        (await posted(page)).some(
+          (m) => m.type === "modelerDocumentChanged" && m.format === "bpmn",
+        ),
+      )
+      .toBe(true);
+
+    await save.click();
+    await expect
+      .poll(async () =>
+        (await posted(page)).some((m) => m.type === "modelerDocumentSave"),
+      )
+      .toBe(true);
+    const request = (await posted(page))
+      .filter((m) => m.type === "modelerDocumentSave")
+      .pop();
+    expect(request?.format).toBe("bpmn");
+    expect(String(request?.content)).toContain("<bpmn:definitions");
+    await expect(save).toBeDisabled();
+
+    await page.evaluate(
+      ({ requestId }) =>
+        window.dispatchEvent(
+          new MessageEvent("message", {
+            data: {
+              type: "modelerDocumentSaveResult",
+              format: "bpmn",
+              requestId,
+              ok: true,
+            },
+          }),
+        ),
+      { requestId: String(request?.requestId) },
+    );
+    await expect(tag).toHaveText("Saved");
+    await expect(save).toBeDisabled();
+
+    await clickElement(page, "Task_2");
+    await toolbarButton(page, "Color").click();
+    await page.getByRole("button", { name: "Green", exact: true }).click();
+    await expect(tag).toHaveText("Unsaved");
+    await save.click();
+    await expect
+      .poll(
+        async () =>
+          (await posted(page)).filter((m) => m.type === "modelerDocumentSave")
+            .length,
+      )
+      .toBe(2);
+    const failed = (await posted(page))
+      .filter((m) => m.type === "modelerDocumentSave")
+      .pop();
+    await page.evaluate(
+      ({ requestId }) =>
+        window.dispatchEvent(
+          new MessageEvent("message", {
+            data: {
+              type: "modelerDocumentSaveResult",
+              format: "bpmn",
+              requestId,
+              ok: false,
+              error: "permission denied",
+            },
+          }),
+        ),
+      { requestId: String(failed?.requestId) },
+    );
+    await expect(tag).toHaveText("Unsaved");
+    const alert = page.locator(".ui-inline-error");
+    await expect(alert).toContainText("The diagram could not be saved");
+    await expect(alert).toContainText("permission denied");
+    await expect(
+      alert.getByRole("button", { name: "Retry", exact: true }),
+    ).toBeVisible();
+
+    await page.keyboard.press("ControlOrMeta+s");
+    await expect
+      .poll(
+        async () =>
+          (await posted(page)).filter((m) => m.type === "modelerDocumentSave")
+            .length,
+      )
+      .toBe(3);
+  });
+
+  test("captures a fresh BPMN file save toolbar screenshot when requested", async ({
+    page,
+  }) => {
+    test.skip(
+      process.env.FLOW_ACCEPTANCE_CAPTURE !== "1",
+      "set FLOW_ACCEPTANCE_CAPTURE=1 to refresh harness screenshots",
+    );
+    await gotoPanel(page, `${PAGE_URL}#file`);
+    await clickElement(page, "Task_1");
+    await toolbarButton(page, "Color").click();
+    await page.getByRole("button", { name: "Blue", exact: true }).click();
+    await page.keyboard.press("Escape");
+    await expect(page.locator(".ui-panel-shell-tag")).toHaveText("Unsaved");
+    await capture(
+      page,
+      "bpmn-file-save-toolbar.png",
+      path.resolve(
+        "specs/281-diagram-save-treatment/acceptance/diagram-save-treatment",
+      ),
+    );
+  });
+
   test("captures fresh context menu frame screenshots when requested", async ({
     page,
   }) => {

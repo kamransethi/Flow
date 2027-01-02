@@ -62,5 +62,8 @@ export type OfkCanvasHostToWebviewPayloads = {
   [OFK_CANVAS_MESSAGE_TYPES.OFK_CANVAS_AGENT_REQUEST]: {
     request: OfkCanvasBridgeRequest;
   };
-  [OFK_CANVAS_MESSAGE_TYPES.OFK_CANVAS_SAVED]: Record<string, never>;
+  [OFK_CANVAS_MESSAGE_TYPES.OFK_CANVAS_SAVED]: {
+    ok?: boolean;
+    error?: string;
+  };
 };

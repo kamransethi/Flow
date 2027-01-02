@@ -25,6 +25,7 @@ import { getNonce, webviewHtml } from "./webviewShell";
 import type { HandlerContext, RoutedMessage } from "./messageRouter";
 import { appendFlowPreview } from "../shared/flowPreview";
 import { applyFenceContent, isValidFenceOrigin } from "./diagramFenceApply";
+import { replaceDocumentText, saveDocumentText } from "./textDocumentSave";
 
 type RegistryFormat = (typeof DIAGRAM_FORMATS)[number];
 
@@ -104,19 +105,6 @@ export function buildModelerPanelHtml(
     },
     body: `  <div id="root"></div>`,
   });
-}
-
-function replaceDocumentText(
-  document: vscode.TextDocument,
-  text: string,
-): Thenable<boolean> {
-  const edit = new vscode.WorkspaceEdit();
-  edit.replace(
-    document.uri,
-    new vscode.Range(0, 0, document.lineCount, 0),
-    text,
-  );
-  return vscode.workspace.applyEdit(edit);
 }
 
 export function openModelerBlockPanel(
@@ -276,6 +264,26 @@ export class ModelerTextEditorProvider
       });
     });
 
+    const postSaveResult = async (
+      requestId: string,
+      ok: boolean,
+      error?: string,
+    ): Promise<void> => {
+      try {
+        await postToWebview(webview, MessageType.MODELER_DOCUMENT_SAVE_RESULT, {
+          format: this.format.id as DiagramFormatId,
+          requestId,
+          ok,
+          ...(error ? { error } : {}),
+        });
+      } catch (err) {
+        logWarn(
+          this.format.modeler.engine,
+          `Could not report the ${this.format.id} save result: ${err instanceof Error ? err.message : String(err)}`,
+        );
+      }
+    };
+
     attachFlowPanel(webviewPanel, {
       document,
       onMessage: async (msg) => {
@@ -290,6 +298,33 @@ export class ModelerTextEditorProvider
             logWarn(
               this.format.modeler.engine,
               `Could not apply a diagram change to ${document.uri.fsPath}`,
+            );
+          }
+          return;
+        }
+        if (msg?.type === MessageType.MODELER_DOCUMENT_SAVE) {
+          if (msg.format !== this.format.id) return;
+          if (
+            typeof msg.content !== "string" ||
+            typeof msg.requestId !== "string"
+          )
+            return;
+          lastApplied = msg.content;
+          try {
+            await saveDocumentText(document, msg.content);
+            await postSaveResult(msg.requestId, true);
+          } catch (error) {
+            lastApplied = null;
+            const reason =
+              error instanceof Error ? error.message : String(error);
+            logWarn(
+              this.format.modeler.engine,
+              `Could not save ${document.uri.fsPath}: ${reason}`,
+            );
+            await postSaveResult(
+              msg.requestId,
+              false,
+              `The file could not be saved: ${reason}`,
             );
           }
         }

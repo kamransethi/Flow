@@ -258,6 +258,110 @@ describe("FormApp", () => {
     });
   });
 
+  it("file mode: Save tracks Saved/Unsaved, saves latest schema and keeps dirty on failure", async () => {
+    await mount({ content: FORM_STUB, mode: "file" });
+    const tag = () => host.querySelector(".ui-panel-shell-tag")?.textContent;
+    const save = () =>
+      host.querySelector<HTMLButtonElement>(
+        '[data-slot="actions"] .ui-button-primary',
+      );
+    expect(tag()).toBe("Saved");
+    expect(save()?.disabled).toBe(true);
+
+    modeler.xml = '{"type":"default","components":[{"type":"textfield"}]}';
+    await act(async () => modeler.emit("commandStack.changed"));
+    await flush();
+    expect(tag()).toBe("Unsaved");
+    expect(save()?.disabled).toBe(false);
+
+    await act(async () => save()?.click());
+    await flush();
+    const request = posted
+      .filter((m) => m.type === MessageType.MODELER_DOCUMENT_SAVE)
+      .pop();
+    expect(request).toMatchObject({
+      type: MessageType.MODELER_DOCUMENT_SAVE,
+      format: "form",
+      content: modeler.xml,
+    });
+    await hostMessage({
+      type: MessageType.MODELER_DOCUMENT_SAVE_RESULT,
+      format: "form",
+      requestId: "stale-request",
+      ok: true,
+    });
+    expect(tag()).toBe("Unsaved");
+    expect(save()?.disabled).toBe(true);
+    await hostMessage({
+      type: MessageType.MODELER_DOCUMENT_SAVE_RESULT,
+      format: "form",
+      requestId: request?.requestId,
+      ok: true,
+    });
+    expect(tag()).toBe("Saved");
+    expect(save()?.disabled).toBe(true);
+
+    modeler.xml = '{"type":"default","components":[{"type":"button"}]}';
+    await act(async () => modeler.emit("commandStack.changed"));
+    await flush();
+    await act(async () => save()?.click());
+    await flush();
+    const failed = posted
+      .filter((m) => m.type === MessageType.MODELER_DOCUMENT_SAVE)
+      .pop();
+    await hostMessage({
+      type: MessageType.MODELER_DOCUMENT_SAVE_RESULT,
+      format: "form",
+      requestId: failed?.requestId,
+      ok: false,
+      error: "disk full",
+    });
+    expect(tag()).toBe("Unsaved");
+    const alert = host.querySelector(".ui-inline-error");
+    expect(alert?.textContent).toContain("The diagram could not be saved");
+    expect(alert?.textContent).toContain("disk full");
+    const retry = Array.from(
+      host.querySelectorAll<HTMLButtonElement>(
+        ".ui-inline-error-actions button",
+      ),
+    ).find((button) => button.textContent?.includes("Retry"));
+    expect(retry).toBeDefined();
+    await act(async () => retry?.click());
+    await flush();
+    expect(
+      posted.filter((m) => m.type === MessageType.MODELER_DOCUMENT_SAVE).length,
+    ).toBe(3);
+  });
+
+  it("block mode: Cmd/Ctrl+S applies to note and an edit shows the Unsaved tag", async () => {
+    await mount({ content: FORM_STUB, mode: "block" });
+    const tag = host.querySelector<HTMLElement>(".ui-panel-shell-tag");
+    expect(tag?.hidden).toBe(true);
+    modeler.xml = '{"type":"default","components":[{"type":"textfield"}]}';
+    await act(async () => modeler.emit("commandStack.changed"));
+    await flush();
+    expect(tag?.hidden).toBe(false);
+    expect(tag?.textContent).toBe("Unsaved");
+
+    await act(async () => {
+      window.dispatchEvent(
+        new KeyboardEvent("keydown", {
+          key: "s",
+          ctrlKey: true,
+          bubbles: true,
+        }),
+      );
+    });
+    await flush();
+    expect(posted).toContainEqual({
+      type: MessageType.MODELER_PANEL_SAVE,
+      format: "form",
+      requestId: "r1",
+      content: modeler.xml,
+      svg: "",
+    });
+  });
+
   it("file mode: echo ignored, external updates import in place", async () => {
     await mount({ content: FORM_STUB, mode: "file" });
     modeler.xml = '{"type":"default","components":[]}';

@@ -46,4 +46,15 @@ describe("shortcutKeys", () => {
       } as KeyboardEvent),
     ).toBe(false);
   });
+
+  it("does not match Alt plus Cmd/Ctrl+S", () => {
+    expect(
+      isSaveShortcut({
+        key: "s",
+        metaKey: true,
+        ctrlKey: false,
+        altKey: true,
+      } as KeyboardEvent),
+    ).toBe(false);
+  });
 });

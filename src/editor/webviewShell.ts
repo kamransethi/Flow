@@ -8,6 +8,9 @@
  */
 
 import * as vscode from "vscode";
+import { escapeAttr } from "./htmlEscape";
+
+export { escapeAttr };
 
 /** The part of a VS Code webview the shell needs. */
 export interface CspSourceWebview {
@@ -66,15 +69,6 @@ export function getNonce(): string {
     text += possible.charAt(Math.floor(Math.random() * possible.length));
   }
   return text;
-}
-
-/** Escape a value for a double-quoted HTML attribute or element text. */
-export function escapeAttr(value: string): string {
-  return value
-    .replace(/&/g, "&amp;")
-    .replace(/"/g, "&quot;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;");
 }
 
 /** Build a complete Content-Security-Policy string from typed options. */

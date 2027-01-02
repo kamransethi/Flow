@@ -123,9 +123,7 @@ test.describe("text-diagram workbench @smoke", () => {
     await open(page);
     const textarea = page.locator(".cli-diagram-source");
     await textarea.fill("x -> y");
-    await expect(page.locator(".text-workbench-status")).toHaveText(
-      "Unsaved changes",
-    );
+    await expect(page.locator(".text-workbench-status")).toHaveText("Unsaved");
     await replyCli(page, "x -> y");
     await expect(page.locator(".diagram-viewer-canvas svg")).toHaveAttribute(
       "viewBox",
@@ -352,9 +350,7 @@ test.describe("text-diagram workbench @smoke", () => {
     await open(page);
     const textarea = page.locator(".cli-diagram-source");
     await textarea.fill("x -> y");
-    await expect(page.locator(".text-workbench-status")).toHaveText(
-      "Unsaved changes",
-    );
+    await expect(page.locator(".text-workbench-status")).toHaveText("Unsaved");
     await page.getByRole("button", { name: "Edit in IDE" }).click();
     const guard = page.locator(".text-workbench-close-guard");
     await expect(guard).toBeVisible();

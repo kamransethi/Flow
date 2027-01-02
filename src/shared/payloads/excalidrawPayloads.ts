@@ -29,5 +29,8 @@ export type ExcalidrawHostToWebviewPayloads = {
     ok: boolean;
     error?: string;
   };
-  [EXCALIDRAW_MESSAGE_TYPES.DRAWING_DOCUMENT_SAVED]: Record<string, never>;
+  [EXCALIDRAW_MESSAGE_TYPES.DRAWING_DOCUMENT_SAVED]: {
+    ok?: boolean;
+    error?: string;
+  };
 };

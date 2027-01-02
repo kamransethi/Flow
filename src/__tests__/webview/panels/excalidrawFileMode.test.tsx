@@ -174,6 +174,44 @@ it("Cmd/Ctrl+S reports a pending change before VS Code saves", () => {
   ]);
 });
 
+it("keeps dirty and shows the error when a file save fails, then clears on success", async () => {
+  change(); // baseline
+  scene = "scene-3";
+  change();
+  await act(async () => {
+    window.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "s", ctrlKey: true }),
+    );
+  });
+  expect(posted.some((m) => m.type === MessageType.DRAWING_DOCUMENT_SAVE)).toBe(
+    true,
+  );
+  await act(async () => {
+    window.dispatchEvent(
+      new MessageEvent("message", {
+        data: {
+          type: MessageType.DRAWING_DOCUMENT_SAVED,
+          ok: false,
+          error: "The drawing could not be saved: disk full",
+        },
+      }),
+    );
+  });
+  expect(host.querySelector(".ui-panel-shell-tag")?.textContent).toBe(
+    "Unsaved",
+  );
+  expect(host.textContent).toContain("The drawing was not saved");
+
+  await act(async () => {
+    window.dispatchEvent(
+      new MessageEvent("message", {
+        data: { type: MessageType.DRAWING_DOCUMENT_SAVED, ok: true },
+      }),
+    );
+  });
+  expect(host.querySelector(".ui-panel-shell-tag")?.textContent).toBe("Saved");
+});
+
 it("redraws the scene when the pixel ratio changes, without reporting it", () => {
   change(); // baseline
   fakeApi.updateScene.mockClear();

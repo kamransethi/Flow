@@ -2,17 +2,17 @@
   "version": 2,
   "checklist": "specs/201-dmn-form-panels/acceptance/dmn-form-panels.md",
   "spec": "specs/201-dmn-form-panels/spec.md",
-  "verifiedAt": "2027-01-02T02:12:54.680Z",
+  "verifiedAt": "2027-01-02T04:47:58.576Z",
   "items": {
     "dmn-panel-file — DMN panel file mode": {
       "check": "npx playwright test src/__tests__/playwright/dmn-panel.spec.ts",
       "screenshot": "specs/201-dmn-form-panels/acceptance/dmn-form-panels/dmn-panel-file.png",
-      "sha256": "ea1e319aa2ea0cb09d35e6436e9af0c7f989d6ab0ca6bd78d597ed21ee5ce9dc",
+      "sha256": "5363653bcc03dc5266033ef41bbb88bbb40115d0a84c72b4544fb3c5ef66901a",
       "change": "DMN panel file mode on the shared ModelerPanel chrome with shared zoom slots, Undo/Redo, DRD/decision-table views and Search",
       "surface": "src/webview/dmn-panel/DmnApp.tsx`, `src/webview/components/ModelerPanel.tsx`, `src/webview/dmn-panel/dmnModeler.ts`, `src/webview/dmn-panel/dmn-panel.css`, `src/webview/dmn-panel/dmn-dark.css",
       "surfaceHashes": {
         "src/webview/dmn-panel/DmnApp.tsx": "e33834fd58bad05adec24f38d71fcffafcc20172b0877a1fbdcf47711af97f14",
-        "src/webview/components/ModelerPanel.tsx": "deac5437c88f91ec61bfd31cc00873b8149a51fff16dc204bd0abfa7f027d55a",
+        "src/webview/components/ModelerPanel.tsx": "8cf94d665dcdd8e30e6a3b5bfb8ec9f15d3d472e1273914b73533dec760b142c",
         "src/webview/dmn-panel/dmnModeler.ts": "fd25385298fdbbd06bb88688a774fa96b02e132a2954c435f4a27209b993a8c4",
         "src/webview/dmn-panel/dmn-panel.css": "3e28b2b9705736404cd0be2a3b1544fffbff4f53d09c5fea93a7b337330e17b6",
         "src/webview/dmn-panel/dmn-dark.css": "ee3218b59f1e9d7b1d3a0f292022ef882aa9bd2373d798284208ae7dd9c19c29"
@@ -49,7 +49,7 @@
     "form-panel-designer — Form panel designer": {
       "check": "npx playwright test src/__tests__/playwright/form-panel.spec.ts",
       "screenshot": "specs/201-dmn-form-panels/acceptance/dmn-form-panels/form-panel-designer.png",
-      "sha256": "7db7f78b915227756ad316159595a04796d0b9678256e3c1a3a5c1d0927f5756",
+      "sha256": "f9ec3c395673f65484984fa05925b36e9e8ad7c74ef89d9e2892ae4f3e53f168",
       "change": "Form designer on the shared ModelerPanel chrome with form-js palette, canvas and properties plus shared zoom",
       "surface": "src/webview/form-panel/FormApp.tsx`, `src/webview/form-panel/FormToolbar.tsx`, `src/webview/form-panel/formModeler.ts`, `src/webview/form-panel/form-panel.css`, `src/webview/form-panel/form-dark.css`, `src/webview/components/ModelerPanel.tsx",
       "surfaceHashes": {
@@ -58,7 +58,7 @@
         "src/webview/form-panel/formModeler.ts": "d54851029aac575ddd75f99f6844f571dfbb31ee017997dbd204db5981c4aba4",
         "src/webview/form-panel/form-panel.css": "40b2a556cd4c1ac3c5f628a9e11f2e70c2c4d240b168690961621854d9878884",
         "src/webview/form-panel/form-dark.css": "16ad1d3eca709502beb9383a98a9e17980ca1bd18379199e063744a42b947966",
-        "src/webview/components/ModelerPanel.tsx": "deac5437c88f91ec61bfd31cc00873b8149a51fff16dc204bd0abfa7f027d55a"
+        "src/webview/components/ModelerPanel.tsx": "8cf94d665dcdd8e30e6a3b5bfb8ec9f15d3d472e1273914b73533dec760b142c"
       },
       "required": [
         "PanelShell header shows the `Form` title, file name, shared zoom group and Fit diagram slot, with Cancel and Apply to note in block mode.",

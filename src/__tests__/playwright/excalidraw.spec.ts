@@ -119,6 +119,13 @@ test.describe("Excalidraw Panel — Toolbar", () => {
     expect(typeof save!.snapshot).toBe("string");
   });
 
+  test("Cmd/Ctrl+S applies the drawing to the note", async ({ page }) => {
+    await resetHarness(page);
+    await page.keyboard.press("ControlOrMeta+s");
+    await expect.poll(() => getLastSave(page)).not.toBeNull();
+    expect((await getLastSave(page))?.type).toBe("excalidrawPanelSave");
+  });
+
   test("Cancel posts cancel command", async ({ page }) => {
     await resetHarness(page);
     await page.click("[data-slot='actions'] .ui-button-ghost");

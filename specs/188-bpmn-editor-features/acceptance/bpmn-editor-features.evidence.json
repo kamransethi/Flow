@@ -2,12 +2,12 @@
   "version": 2,
   "checklist": "specs/188-bpmn-editor-features/acceptance/bpmn-editor-features.md",
   "spec": "specs/188-bpmn-editor-features/spec.md",
-  "verifiedAt": "2027-01-02T02:22:23.663Z",
+  "verifiedAt": "2027-01-02T04:53:11.581Z",
   "items": {
     "BPMN selection toolbar": {
       "check": "npx playwright test src/__tests__/playwright/bpmn-panel.spec.ts",
       "screenshot": "specs/188-bpmn-editor-features/acceptance/bpmn-editor-features/bpmn-selection-toolbar.png",
-      "sha256": "29c9cb039bdb209d5ac1978294524d38ed93127cf50047d70ef8774dc5135173",
+      "sha256": "53f96691ec22fcd53b32e8b6714ccb0f70caab9aed60526563b5dc4248e20159",
       "change": "One Flow toolbar row under the header with align, distribute, space-evenly, move-to-origin, color, size and link controls and state sync",
       "surface": "src/webview/bpmn-panel/BpmnToolbar.tsx`, `src/webview/bpmn-panel/bpmnEditorControls.ts`, `src/webview/bpmn-panel/BpmnApp.tsx",
       "surfaceHashes": {
@@ -26,7 +26,7 @@
     "BPMN color and theme": {
       "check": "npx playwright test src/__tests__/playwright/bpmn-panel.spec.ts",
       "screenshot": "specs/188-bpmn-editor-features/acceptance/bpmn-editor-features/bpmn-color-and-theme.png",
-      "sha256": "8281128115c89dc29c2bc7c9735199988553c8d4490cd5e758293ee906bd1443",
+      "sha256": "b7661113400bf732a21aa60bb905a7b5e3675ffa0fc5ff34a99a1c4ddc78b81d",
       "change": "Curated color palette popover, Default reset, mixed state, explicit DI colors preserved in light and dark themes",
       "surface": "src/webview/bpmn-panel/BpmnToolbar.tsx`, `src/webview/bpmn-panel/bpmnEditorControls.ts`, `src/webview/bpmn-panel/bpmn-dark.css`, `src/webview/shared/tokens/semantic.css",
       "surfaceHashes": {
@@ -46,14 +46,14 @@
     "BPMN element links": {
       "check": "npx playwright test src/__tests__/playwright/bpmn-panel.spec.ts",
       "screenshot": "specs/188-bpmn-editor-features/acceptance/bpmn-editor-features/bpmn-element-links.png",
-      "sha256": "4e8eedd0486b9c71020a7e7495035c633c159363b63fa4c31ef2936a79a6a4c7",
+      "sha256": "9f6fb0dc4c4605762ba3d7178b4aadce4f79dd62392c388c91449503e4d36bd5",
       "change": "Link popover, Flow extension storage, accessible editor badge, host external/file routing and validation",
       "surface": "src/webview/bpmn-panel/BpmnToolbar.tsx`, `src/webview/bpmn-panel/bpmnLinks.ts`, `src/editor/modelerPanel.ts`, `src/editor/diagramCustomEditors.ts`, `src/editor/utils/linkNavigation.ts",
       "surfaceHashes": {
         "src/webview/bpmn-panel/BpmnToolbar.tsx": "3c14de7c218442f271f772784d9d57df4b4152400937a0d3ea612fa00b5856f6",
         "src/webview/bpmn-panel/bpmnLinks.ts": "b89a6d127e0c2e573ebe9318d2a958682113391522fa3e3c5a4386515edee925",
-        "src/editor/modelerPanel.ts": "8a81edd516d645928a14800e1238e1a776c56fcd5364d1f0e3c61e3dafdcc343",
-        "src/editor/diagramCustomEditors.ts": "cf5d8a276faec3f81a93a1317f1bfdd48a519f5fbdf1da99f2f84a117fa2bc65",
+        "src/editor/modelerPanel.ts": "722fa9487b0bac9122160f541c8d5274422aa733a03b4827dae9649b03f38c9c",
+        "src/editor/diagramCustomEditors.ts": "7076abd58e3197d08aea1e9608cf2c9301fa016fbf3f7f7b1a7b317b0465a1a8",
         "src/editor/utils/linkNavigation.ts": "a7ada0355a7f674b3b670fad12d716725d82bcb830738abf429802b7162e8766"
       },
       "required": [
@@ -67,7 +67,7 @@
     "BPMN resize and spacing": {
       "check": "npx playwright test src/__tests__/playwright/bpmn-panel.spec.ts",
       "screenshot": "specs/188-bpmn-editor-features/acceptance/bpmn-editor-features/bpmn-resize-and-spacing.png",
-      "sha256": "3db435481c894d9bfb547e52ff8d33f5e8f46d0eee8b284169c9a1140ffa3310",
+      "sha256": "aa73a636d64f3895401ea9b539039d3439ac79766c0e264500e67bcce9865167",
       "change": "Activity and square-event resize handles with minimums, size popover and equal edge-gap spacing",
       "surface": "src/webview/bpmn-panel/bpmnResize.ts`, `src/webview/bpmn-panel/bpmnEditorControls.ts`, `src/webview/bpmn-panel/BpmnToolbar.tsx",
       "surfaceHashes": {
@@ -86,7 +86,7 @@
     "BPMN canvas controls": {
       "check": "npx playwright test src/__tests__/playwright/bpmn-panel.spec.ts",
       "screenshot": "specs/188-bpmn-editor-features/acceptance/bpmn-editor-features/bpmn-canvas-controls.png",
-      "sha256": "8ec0b7c12586011aef906326996133485416e0533bf9b7bb59fdedc39a97142a",
+      "sha256": "0c864656ff000171c0306e00b0f59371661fcbed5f73b67ef98d2aa0bdd379fe",
       "change": "Undo/redo, zoom readout and Fit, grid snapping toggle, search entry and themed bpmn-js chrome",
       "surface": "src/webview/bpmn-panel/BpmnToolbar.tsx`, `src/webview/bpmn-panel/bpmnEditorControls.ts`, `src/webview/bpmn-panel/bpmn-dark.css",
       "surfaceHashes": {

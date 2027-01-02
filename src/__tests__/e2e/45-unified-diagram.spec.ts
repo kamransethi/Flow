@@ -250,6 +250,52 @@ test.describe("Unified diagram experience", () => {
     }
   });
 
+  test("Modeler file editor shows Save and writes the edited form to disk", async () => {
+    const workspaceDir = fs.mkdtempSync(
+      path.join(os.tmpdir(), "flow-unified-modeler-"),
+    );
+    const formPath = path.join(workspaceDir, "intake.form");
+    fs.writeFileSync(formPath, '{"type":"default","components":[]}');
+    fs.writeFileSync(path.join(workspaceDir, "note.md"), "# Intake\n");
+    const session = await launchVSCode(
+      "note.md",
+      { "flow.theme": "light", "workbench.colorTheme": "Default Light Modern" },
+      { workspaceDir },
+    );
+    try {
+      const window = session.window;
+      await window
+        .locator(".explorer-folders-view .monaco-list-row", {
+          hasText: "intake.form",
+        })
+        .first()
+        .click();
+      const panel = await findFrameWith(window, ".form-panel-root");
+      await expect(panel.locator(".fjs-editor-container")).toBeVisible({
+        timeout: 30_000,
+      });
+      const tag = panel.locator(".ui-panel-shell-tag");
+      const save = panel.getByRole("button", { name: "Save", exact: true });
+      await expect(tag).toHaveText("Saved");
+      await expect(save).toBeDisabled();
+
+      const field = panel
+        .locator('.fjs-palette-field[data-field-type="textfield"]')
+        .first();
+      await field.focus();
+      await field.press("Enter");
+      await expect(tag).toHaveText("Unsaved", { timeout: 10_000 });
+      await expect(save).toBeEnabled();
+      await save.click();
+      await expect(tag).toHaveText("Saved", { timeout: 10_000 });
+      await expect
+        .poll(() => fs.readFileSync(formPath, "utf8"), { timeout: 10_000 })
+        .toContain("textfield");
+    } finally {
+      await session.teardown("unified-diagram-modeler");
+    }
+  });
+
   test("@smoke Excalidraw file editor shows the shared top bar Save @acceptance", async () => {
     const workspaceDir = fs.mkdtempSync(
       path.join(os.tmpdir(), "flow-unified-canvas-"),

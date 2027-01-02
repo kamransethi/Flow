@@ -28,6 +28,8 @@ import { cliDiagramErrorModel } from "../shared/cliDiagramInstall";
 import { openCliDiagramDocs } from "../shared/cliDiagramClient";
 import { copyToClipboard } from "../utils/clipboardUtils";
 import { modSymbol } from "../utils/platform";
+import { isSaveShortcut } from "../utils/shortcutKeys";
+import { panelSaveTag } from "../core/panelSave";
 import { createPreviewViewport } from "./viewportController";
 import {
   renderWorkbenchDiagram,
@@ -206,16 +208,14 @@ export function mountTextDiagramWorkbench(
       shortcut: `${modSymbol}S`,
     },
   ];
-
   const main = document.createElement("div");
   main.className = "text-workbench-main";
   main.append(errorHost, body);
-
   const shell = createPanelShell({
     title: init.title,
     fileName: init.fileName,
     mark: "file-code",
-    tag: "Saved",
+    tag: panelSaveTag("clean"),
     foldedOnlyMenu: true,
     items,
     body: main,
@@ -295,7 +295,7 @@ export function mountTextDiagramWorkbench(
   function setDirty(next: boolean): void {
     dirty = next;
     if (saving) return;
-    setStatus(next ? "Unsaved changes" : "Saved", next ? "dirty" : "clean");
+    setStatus(panelSaveTag(next ? "dirty" : "clean"), next ? "dirty" : "clean");
     saveButton.disabled = !next;
   }
 
@@ -519,7 +519,7 @@ export function mountTextDiagramWorkbench(
     saving = true;
     saveButton.disabled = true;
     errorHost.replaceChildren();
-    setStatus("Saving\u2026", "saving");
+    setStatus(panelSaveTag("saving"), "saving");
     const text = textarea.value;
     const result = await new Promise<{
       ok: boolean;
@@ -545,12 +545,12 @@ export function mountTextDiagramWorkbench(
       if (result.revision) savedRevision = result.revision;
       errorHost.replaceChildren();
       setDirty(textarea.value !== savedText);
-      if (!dirty) setStatus("Saved", "clean");
+      if (!dirty) setStatus(panelSaveTag("clean"), "clean");
       return true;
     }
     saveButton.disabled = false;
     const conflict = result.conflict === true;
-    setStatus(conflict ? "Conflict" : "Save failed", "error");
+    setStatus(panelSaveTag(conflict ? "conflict" : "error"), "error");
     errorHost.replaceChildren(
       createInlineError({
         message: conflict
@@ -651,7 +651,7 @@ export function mountTextDiagramWorkbench(
   });
 
   const onKeydown = (event: KeyboardEvent) => {
-    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "s") {
+    if (isSaveShortcut(event)) {
       event.preventDefault();
       void save();
       return;
@@ -729,7 +729,7 @@ export function mountTextDiagramWorkbench(
         savedRevision = data.revision;
         savedText = data.text;
         setDirty(false);
-        setStatus("Saved", "clean");
+        setStatus(panelSaveTag("clean"), "clean");
       } else {
         setDirty(data.text !== savedText);
       }

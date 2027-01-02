@@ -42,10 +42,14 @@ async function dragDecision(page: Page, dx: number, dy: number): Promise<void> {
   await page.mouse.up();
 }
 
-async function capture(page: Page, name: string): Promise<void> {
-  fs.mkdirSync(SCREENSHOT_DIR, { recursive: true });
+async function capture(
+  page: Page,
+  name: string,
+  dir: string = SCREENSHOT_DIR,
+): Promise<void> {
+  fs.mkdirSync(dir, { recursive: true });
   await page.screenshot({
-    path: path.join(SCREENSHOT_DIR, name),
+    path: path.join(dir, name),
     animations: "disabled",
   });
 }
@@ -152,14 +156,19 @@ test.describe("DMN panel", () => {
     ).toBeVisible();
   });
 
-  test("file mode reports edits as the dirty-state signal", async ({
+  test("file mode shows Save and Saved/Unsaved, saves latest XML and reports failures", async ({
     page,
   }) => {
     await gotoPanel(page, `${PAGE_URL}#file`);
-    await expect(
-      page.locator('[data-slot="actions"] .ui-button-primary'),
-    ).toHaveCount(0);
+    const tag = page.locator(".ui-panel-shell-tag");
+    const save = page.locator('[data-slot="actions"] .ui-button-primary');
+    await expect(tag).toHaveText("Saved");
+    await expect(save).toBeDisabled();
+    await expect(save).toHaveAccessibleName("Save");
+
     await dragDecision(page, 40, 20);
+    await expect(tag).toHaveText("Unsaved");
+    await expect(save).toBeEnabled();
     await expect
       .poll(async () =>
         (await posted(page)).some(
@@ -167,10 +176,100 @@ test.describe("DMN panel", () => {
         ),
       )
       .toBe(true);
-    const changed = (await posted(page))
-      .filter((m) => m.type === "modelerDocumentChanged")
+
+    await save.click();
+    await expect
+      .poll(async () =>
+        (await posted(page)).some((m) => m.type === "modelerDocumentSave"),
+      )
+      .toBe(true);
+    const request = (await posted(page))
+      .filter((m) => m.type === "modelerDocumentSave")
       .pop();
-    expect(String(changed?.content)).toContain("<definitions");
+    expect(request?.format).toBe("dmn");
+    expect(String(request?.content)).toContain("<definitions");
+    await expect(save).toBeDisabled();
+
+    await page.evaluate(
+      ({ requestId }) =>
+        window.dispatchEvent(
+          new MessageEvent("message", {
+            data: {
+              type: "modelerDocumentSaveResult",
+              format: "dmn",
+              requestId,
+              ok: true,
+            },
+          }),
+        ),
+      { requestId: String(request?.requestId) },
+    );
+    await expect(tag).toHaveText("Saved");
+    await expect(save).toBeDisabled();
+
+    await dragDecision(page, 10, 5);
+    await expect(tag).toHaveText("Unsaved");
+    await save.click();
+    await expect
+      .poll(
+        async () =>
+          (await posted(page)).filter((m) => m.type === "modelerDocumentSave")
+            .length,
+      )
+      .toBe(2);
+    const failed = (await posted(page))
+      .filter((m) => m.type === "modelerDocumentSave")
+      .pop();
+    await page.evaluate(
+      ({ requestId }) =>
+        window.dispatchEvent(
+          new MessageEvent("message", {
+            data: {
+              type: "modelerDocumentSaveResult",
+              format: "dmn",
+              requestId,
+              ok: false,
+              error: "read-only file",
+            },
+          }),
+        ),
+      { requestId: String(failed?.requestId) },
+    );
+    await expect(tag).toHaveText("Unsaved");
+    const alert = page.locator(".ui-inline-error");
+    await expect(alert).toContainText("The diagram could not be saved");
+    await expect(alert).toContainText("read-only file");
+    await expect(
+      alert.getByRole("button", { name: "Retry", exact: true }),
+    ).toBeVisible();
+
+    await page.keyboard.press("ControlOrMeta+s");
+    await expect
+      .poll(
+        async () =>
+          (await posted(page)).filter((m) => m.type === "modelerDocumentSave")
+            .length,
+      )
+      .toBe(3);
+  });
+
+  test("captures a fresh DMN file save toolbar screenshot when requested", async ({
+    page,
+  }) => {
+    test.skip(
+      process.env.FLOW_ACCEPTANCE_CAPTURE !== "1",
+      "set FLOW_ACCEPTANCE_CAPTURE=1 to refresh harness screenshots",
+    );
+    await gotoPanel(page, `${PAGE_URL}#file`);
+    await dragDecision(page, 20, 10);
+    await expect(page.locator(".ui-panel-shell-tag")).toHaveText("Unsaved");
+    await capture(
+      page,
+      "dmn-file-save-toolbar.png",
+      path.resolve(
+        "specs/281-diagram-save-treatment/acceptance/diagram-save-treatment",
+      ),
+    );
   });
 
   test("captures a fresh DMN panel frame screenshot when requested", async ({
