@@ -2,7 +2,7 @@
   "version": 2,
   "checklist": "specs/188-bpmn-editor-features/acceptance/bpmn-editor-features.md",
   "spec": "specs/188-bpmn-editor-features/spec.md",
-  "verifiedAt": "2027-01-02T02:12:23.733Z",
+  "verifiedAt": "2027-01-02T02:22:23.663Z",
   "items": {
     "BPMN selection toolbar": {
       "check": "npx playwright test src/__tests__/playwright/bpmn-panel.spec.ts",
@@ -54,7 +54,7 @@
         "src/webview/bpmn-panel/bpmnLinks.ts": "b89a6d127e0c2e573ebe9318d2a958682113391522fa3e3c5a4386515edee925",
         "src/editor/modelerPanel.ts": "8a81edd516d645928a14800e1238e1a776c56fcd5364d1f0e3c61e3dafdcc343",
         "src/editor/diagramCustomEditors.ts": "cf5d8a276faec3f81a93a1317f1bfdd48a519f5fbdf1da99f2f84a117fa2bc65",
-        "src/editor/utils/linkNavigation.ts": "741d78aadd0002e923d154aaf00724f5cda7b51eb2ab63455bd1aa5cbf4a4107"
+        "src/editor/utils/linkNavigation.ts": "a7ada0355a7f674b3b670fad12d716725d82bcb830738abf429802b7162e8766"
       },
       "required": [
         "Link popover with field, Save, Open and Remove actions, accepts http/https/mailto and workspace paths with optional Markdown anchor, shows inline validation for unsafe schemes and removes on empty save.",
