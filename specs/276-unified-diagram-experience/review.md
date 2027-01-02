@@ -1,7 +1,7 @@
 # Review — spec 276 unified diagram experience
 
 - **Base**: b6e9382b1271f98eedb66c30f2e7c1cd2520378d
-- **Head**: 8138ad96726d510513a7d03348e91ff7329bdba3
+- **Head**: 1587e5da4f100c22c53516854af6769f0a3701b2
 - **Reviewer**: flow-reviewer
 - **Model**: openrouter/~z-ai/glm-flash-latest
 - **Verdict**: pass
@@ -30,4 +30,5 @@ Full branch diff (12,619 lines, Base..Head) reviewed across two passes (prior He
 
 - Full `npm test`: 916 suites / 10,037 tests green.
 - Green: `lint:all`, `lint:arch`, `lint:css`, `lint:docs`, `lint:acceptance`, `lint:dead-code` (as run), focused Playwright workbench specs and E2E `276-unified-diagram` green.
-- Gate and `lint:review` not yet run; re-stamp this artifact if code changes after Head 8138ad96.
+- Head extended past 8138ad96 by a test-only commit (`src/__tests__/e2e/openflow-canvas.spec.ts` @smoke retarget to `#flow-ofk-save` for standalone canvases, per phase-2 showApply gating); no production code changed, pass stands.
+- Gate and `lint:review` not yet run; re-stamp this artifact if code changes after Head 1587e5da.
