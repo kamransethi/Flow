@@ -95,6 +95,7 @@ Diagram editing is fragmented and adding formats is expensive:
 - **Aliases**: aliases are accepted on read; inline Apply preserves the opener and alias and writes only the body; the canonical fence is written only for new inserts and conversions.
 - **No mockup**: behavior is fully described by FR/AC; no mockup artifact is produced, and acceptance screenshots land with implementation (waives checklist item 4).
 - **a11y / i18n / telemetry**: accessibility is covered by FR-020; the repo has no telemetry surface, so no telemetry requirement; webview strings are English-only repo convention (no webview i18n layer), so new strings follow the existing pattern.
+- **Workbench refinements (spec 277)**: the shared text-diagram workbench keeps split mode by default but the source pane folds from the top toolbar, resizes by an explicit divider, uses plain wheel zoom, and replaces Open source in VS Code with Edit in IDE (inline dirty Save/Revert/Cancel guard, source pane collapses on open); see `specs/277-diagram-workbench-refinements/spec.md`.
 - **PlantUML / Vega-Lite**: a CLI row (executable candidates, render args, `.puml` extension, install page and Java hint) and a side-bundle row plus adapter are proven by generator tests with no adapter code for the CLI row; the live registry rows ship with their engine work, and Vega-Lite engine implementation stays in spec 233.
 
 ## Acceptance criteria

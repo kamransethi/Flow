@@ -150,7 +150,7 @@ test.describe("CLI diagram file editor @smoke", () => {
     await expect(source).toBeEditable();
   });
 
-  test("Cmd/Ctrl+S saves and Open source in VS Code posts the action", async ({
+  test("Cmd/Ctrl+S saves and Edit in IDE posts the action and collapses the source pane", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1000, height: 700 });
@@ -165,9 +165,52 @@ test.describe("CLI diagram file editor @smoke", () => {
     await page.keyboard.press("ControlOrMeta+s");
     const saved = await nextMessage(page, "textDiagramSave");
     expect(saved.text).toBe("keyboard save");
-    await page.getByRole("button", { name: "Open source in VS Code" }).click();
+    await page.getByRole("button", { name: "Edit in IDE" }).click();
     const opened = await nextMessage(page, "textDiagramOpenSource");
     expect(opened.type).toBe("textDiagramOpenSource");
+    await expect(page.locator(".cli-diagram-source-pane")).toBeHidden();
+  });
+
+  test("conflict offers Reload from disk and applies the host source update", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1000, height: 700 });
+    await page.goto(PAGE_URL);
+    const request = await nextMessage(page, "cliDiagramRender");
+    await replyRendered(page, request, {
+      ok: true,
+      svg: '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="60"><rect width="120" height="60"/></svg>',
+    });
+    const source = page.locator(".cli-diagram-source");
+    await source.fill("changed locally");
+    await page.getByRole("button", { name: "Save", exact: true }).click();
+    await nextMessage(page, "textDiagramSave");
+    await send(page, {
+      type: "textDiagramSaved",
+      ok: false,
+      conflict: true,
+      error: "The file changed on disk since it was opened. Nothing was saved.",
+    });
+    await expect(page.locator(".text-workbench-error")).toContainText(
+      "changed on disk",
+    );
+    await page.getByRole("button", { name: "Reload from disk" }).click();
+    const reload = await nextMessage(page, "textDiagramReload");
+    expect(reload.type).toBe("textDiagramReload");
+    await send(page, {
+      type: "textDiagramDocumentUpdate",
+      text: "from disk",
+      revision: "rev-9",
+    });
+    const rerender = await nextMessage(page, "cliDiagramRender");
+    expect(rerender.source).toBe("from disk");
+    await replyRendered(page, rerender, {
+      ok: true,
+      svg: '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="60"><rect width="120" height="60"/></svg>',
+    });
+    await expect(source).toHaveValue("from disk");
+    await expect(page.locator(".text-workbench-status")).toHaveText("Saved");
+    await expect(page.locator(".text-workbench-error")).toBeEmpty();
   });
 
   test("opens a .mmd file with the Mermaid adapter and edits source in place", async ({

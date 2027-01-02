@@ -2,7 +2,7 @@
  * Inline text-diagram workbench tab (spec 170/215/276): one tab per inline
  * diagram showing the shared text-diagram workbench in split mode. Apply to
  * note writes the fence body directly from the host (independent of the note
- * webview) through the guarded, queued fence edit; Open source opens the note
+ * webview) through the guarded, queued fence edit; Edit in IDE opens the note
  * at the fence beside it and live-syncs changes back into the preview.
  */
 
@@ -29,6 +29,7 @@ import { findFenceForEdit } from "../shared/fenceLocate";
 import { findFencedBlockRanges } from "../shared/markdownCodeRanges";
 import { openCliDiagramDocs, replyCliDiagramRender } from "./cliDiagramHost";
 import { applyFenceContent } from "./diagramFenceApply";
+import { revisionOfText } from "./diagramFileDocumentSync";
 import { openFlowPanel, type FlowPanelMessage } from "./flowPanel";
 import { getNonce, webviewHtml } from "./webviewShell";
 
@@ -178,6 +179,31 @@ async function applyInlineEdit(
   }
 }
 
+async function reloadInlineSource(entry: ViewerEntry): Promise<void> {
+  try {
+    const document = await vscode.workspace.openTextDocument(entry.documentUri);
+    const block = fenceBlockAt(document.getText(), entry.kind, entry.index);
+    if (!block) {
+      await postToWebview(entry.panel.webview, MessageType.TEXT_DIAGRAM_SAVED, {
+        ok: false,
+        error: "This diagram is no longer in the note.",
+      });
+      return;
+    }
+    entry.source = block.body;
+    await postToWebview(
+      entry.panel.webview,
+      MessageType.TEXT_DIAGRAM_DOCUMENT_UPDATE,
+      { text: block.body, revision: revisionOfText(block.body) },
+    );
+  } catch (error) {
+    await postToWebview(entry.panel.webview, MessageType.TEXT_DIAGRAM_SAVED, {
+      ok: false,
+      error: `The note could not be reloaded: ${toErrorMessage(error)}.`,
+    });
+  }
+}
+
 async function openSourceBeside(entry: ViewerEntry): Promise<void> {
   try {
     const document = await vscode.workspace.openTextDocument(entry.documentUri);
@@ -207,7 +233,7 @@ async function openSourceBeside(entry: ViewerEntry): Promise<void> {
       },
     );
   } catch (error) {
-    logWarn("[Diagram viewer]", `Open source failed: ${toErrorMessage(error)}`);
+    logWarn("[Diagram viewer]", `Edit in IDE failed: ${toErrorMessage(error)}`);
   }
 }
 
@@ -266,6 +292,10 @@ async function handleViewerMessage(
   }
   if (type === MessageType.TEXT_DIAGRAM_OPEN_SOURCE) {
     await openSourceBeside(entry);
+    return;
+  }
+  if (type === MessageType.TEXT_DIAGRAM_RELOAD) {
+    await reloadInlineSource(entry);
     return;
   }
   if (

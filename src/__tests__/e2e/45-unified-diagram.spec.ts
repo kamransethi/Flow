@@ -17,11 +17,23 @@ const ACCEPTANCE_DIR = path.resolve(
   __dirname,
   "../../../specs/276-unified-diagram-experience/acceptance",
 );
+const REFINEMENTS_ACCEPTANCE_DIR = path.resolve(
+  __dirname,
+  "../../../specs/277-diagram-workbench-refinements/acceptance",
+);
 
 async function capture(page: Page, name: string): Promise<void> {
   if (!CAPTURE) return;
   fs.mkdirSync(ACCEPTANCE_DIR, { recursive: true });
   await page.screenshot({ path: path.join(ACCEPTANCE_DIR, `${name}.png`) });
+}
+
+async function capture277(page: Page, name: string): Promise<void> {
+  if (!CAPTURE) return;
+  fs.mkdirSync(REFINEMENTS_ACCEPTANCE_DIR, { recursive: true });
+  await page.screenshot({
+    path: path.join(REFINEMENTS_ACCEPTANCE_DIR, `${name}.png`),
+  });
 }
 
 async function findFrameWith(
@@ -62,11 +74,26 @@ test.describe("Unified diagram experience", () => {
       await expect(source).toBeVisible();
       await expect(source).toHaveValue(/flowchart LR/);
       await capture(window, "ac-001-inline-workbench-split");
+      await capture277(window, "ac-001-workbench-toolbar");
+      await workbench.getByRole("button", { name: "Hide source" }).click();
+      await expect(workbench.locator(".cli-diagram-source-pane")).toBeHidden();
+      await capture277(window, "ac-003-source-folded");
+      await workbench.getByRole("button", { name: "Show source" }).click();
+      await expect(workbench.locator(".cli-diagram-source-pane")).toBeVisible();
 
       await source.fill("flowchart LR\n  A[Host] --> B[Apply]");
       await expect(
         workbench.locator(".diagram-viewer-canvas svg"),
       ).toContainText("Apply", { timeout: 20_000 });
+      await workbench.getByRole("button", { name: "Edit in IDE" }).click();
+      await expect(
+        workbench.locator(".text-workbench-close-guard"),
+      ).toBeVisible();
+      await capture277(window, "ac-004-edit-in-ide-guard");
+      await workbench
+        .locator(".text-workbench-close-guard")
+        .getByRole("button", { name: "Cancel" })
+        .click();
       await workbench.evaluate(() =>
         globalThis.window.dispatchEvent(new Event("flow:request-close")),
       );
@@ -201,14 +228,14 @@ test.describe("Unified diagram experience", () => {
         "flowchart LR\n  A-->B\n  B-->C",
       );
 
-      await workbench
-        .getByRole("button", { name: "Open source in VS Code" })
-        .click();
+      await workbench.getByRole("button", { name: "Edit in IDE" }).click();
+      await expect(workbench.locator(".cli-diagram-source-pane")).toBeHidden();
       await expect(
         window.locator(".tabs-container .tab", { hasText: "chart.mmd" }),
       ).toHaveCount(2, { timeout: 10_000 });
       const nativeEditor = window.locator(".monaco-editor").first();
       await expect(nativeEditor).toBeVisible({ timeout: 10_000 });
+      await capture277(window, "ac-004-linked-edit-in-ide");
       await nativeEditor.click();
       await window.keyboard.press("ControlOrMeta+End");
       await window.keyboard.type("\n  C-->D");

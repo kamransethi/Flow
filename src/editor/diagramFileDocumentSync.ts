@@ -119,6 +119,10 @@ export function attachDiagramFileDocumentSync(
         await openDocumentBeside(document);
         return;
       }
+      if (message.type === MessageType.TEXT_DIAGRAM_RELOAD) {
+        await handleReload();
+        return;
+      }
       await options.onMessage(message);
     },
   });
@@ -165,6 +169,36 @@ export function attachDiagramFileDocumentSync(
       postSaved({
         ok: false,
         error: `The file could not be saved: ${
+          error instanceof Error ? error.message : String(error)
+        }`,
+      });
+    }
+  }
+
+  async function handleReload(): Promise<void> {
+    let diskText: string;
+    try {
+      diskText = await readDiskText(document);
+      if (document.getText() !== diskText) {
+        lastApplied = diskText;
+        const applied = await replaceDocumentText(document, diskText);
+        if (!applied) {
+          lastApplied = null;
+          postSaved({
+            ok: false,
+            error: "The editor rejected the reloaded file.",
+          });
+          return;
+        }
+      }
+      revision = revisionOfText(diskText);
+      options.postUpdate?.(diskText);
+      options.postDocumentUpdate?.(diskText, revision);
+    } catch (error) {
+      lastApplied = null;
+      postSaved({
+        ok: false,
+        error: `The file could not be reloaded: ${
           error instanceof Error ? error.message : String(error)
         }`,
       });

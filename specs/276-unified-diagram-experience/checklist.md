@@ -10,7 +10,7 @@
 - [x] Card cues show type, inline vs external filename and legacy canvas state.
 - [x] Double-click routing follows `interaction` (`canvas`, `text`, `modeler`, `external`) for every registry row.
 - [x] Canvas types are external-only with a shared top bar Save; draw.io opens the external extension and never mounts a Flow canvas.
-- [x] Text diagrams open one workbench with in-tab source editing, explicit Save/Apply and Open source in VS Code; inline Apply preserves the opener/alias and writes only the body.
+- [x] Text diagrams open one workbench with in-tab source editing, explicit Save/Apply and Edit in IDE; inline Apply preserves the opener/alias and writes only the body.
 - [x] Legacy view types (`flow.cliDiagram`, `flow.ofk`) stay registered as aliases so restored tabs keep working.
 - [x] Accessibility: keyboard navigation, focus, Escape close guard and `aria-live` announcements are covered by tests.
 - [x] Existing notes, files and inline samples keep working.

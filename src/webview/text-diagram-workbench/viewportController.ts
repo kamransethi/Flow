@@ -26,7 +26,8 @@ import { applySvgScale, parseSvgMarkup, prepareForViewer } from "./svgMarkup";
 
 const MINIMAP_MAX = 180;
 const PAN_STEP = 40;
-const WHEEL_ZOOM_SPEED = 0.01;
+const WHEEL_ZOOM_SPEED = 0.002;
+const ZOOM_STORAGE_KEY = "flowTextDiagramZoom";
 
 export interface PreviewViewportHandle {
   viewport: HTMLElement;
@@ -66,12 +67,29 @@ export function createPreviewViewport(): PreviewViewportHandle {
   mapRect.className = "diagram-viewer-minimap-rect";
   minimap.append(mapInner);
 
+  const storedZoom = (() => {
+    try {
+      const raw = localStorage.getItem(ZOOM_STORAGE_KEY);
+      if (!raw || raw === "fit") return null;
+      const parsed = Number(raw);
+      return Number.isFinite(parsed) && parsed > 0 ? clampScale(parsed) : null;
+    } catch {
+      return null;
+    }
+  })();
   let svg: SVGSVGElement | null = null;
   let size: Size = { width: 800, height: 600 };
-  let scale = 1;
-  let fitted = true;
+  let scale = storedZoom ?? 1;
+  let fitted = storedZoom === null;
   let mapScale = 1;
   let menu: OpenMenuHandle | null = null;
+  const persistZoom = () => {
+    try {
+      localStorage.setItem(ZOOM_STORAGE_KEY, fitted ? "fit" : String(scale));
+    } catch {
+      /* storage may be unavailable; zoom still works in-memory */
+    }
+  };
 
   const readout = createButton({
     label: "100%",
@@ -159,6 +177,7 @@ export function createPreviewViewport(): PreviewViewportHandle {
     viewport.scrollLeft = 0;
     viewport.scrollTop = 0;
     paint();
+    persistZoom();
   }
 
   const zoomAtPoint = (factor: number, at: { x: number; y: number }) => {
@@ -176,6 +195,7 @@ export function createPreviewViewport(): PreviewViewportHandle {
     viewport.scrollLeft = Math.max(0, contentLeft - (at.x - contentX * scale));
     viewport.scrollTop = Math.max(0, contentTop - (at.y - contentY * scale));
     paint();
+    persistZoom();
   };
 
   const zoomCentre = (factor: number) => {
@@ -227,10 +247,12 @@ export function createPreviewViewport(): PreviewViewportHandle {
   viewport.addEventListener(
     "wheel",
     (e) => {
-      if (!(e.ctrlKey || e.metaKey)) return;
+      const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1;
+      const deltaY = e.deltaY * unit;
+      if (deltaY === 0) return;
       e.preventDefault();
       const box = viewport.getBoundingClientRect();
-      const factor = Math.exp(-e.deltaY * WHEEL_ZOOM_SPEED);
+      const factor = Math.exp(-deltaY * WHEEL_ZOOM_SPEED);
       zoomAtPoint(factor, { x: e.clientX - box.left, y: e.clientY - box.top });
     },
     { passive: false },

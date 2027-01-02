@@ -130,4 +130,18 @@ describe("attachDiagramFileDocumentSync", () => {
       expect.objectContaining({ viewColumn: vscode.ViewColumn.Beside }),
     );
   });
+
+  it("reloads the source from disk on TEXT_DIAGRAM_RELOAD", async () => {
+    const setup = makeSetup();
+    setup.setDisk("from disk");
+    setup.panel.simulateMessage({
+      type: MessageType.TEXT_DIAGRAM_RELOAD,
+    });
+    await new Promise((r) => setTimeout(r, 0));
+    expect(setup.getText()).toBe("from disk");
+    expect(setup.postDocumentUpdate).toHaveBeenCalledWith(
+      "from disk",
+      revisionOfText("from disk"),
+    );
+  });
 });

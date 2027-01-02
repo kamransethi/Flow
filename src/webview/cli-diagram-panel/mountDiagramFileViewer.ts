@@ -1,7 +1,7 @@
 /**
  * Compatibility module for the former preview-first diagram file editor shell.
  * The shared text-diagram workbench now handles preview, source, problems,
- * save bar and Open source; see
+ * header actions and Edit in IDE; see
  * `src/webview/text-diagram-workbench/mountTextDiagramWorkbench.ts`.
  */
 import {

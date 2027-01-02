@@ -31,6 +31,8 @@ export type WorkbenchRenderOutcome =
   | {
       ok: false;
       message: string;
+      /** True when the source is blank: show a neutral placeholder, not an error. */
+      empty?: true;
       reason?: string;
       hint?: string;
       detail?: string;
@@ -58,7 +60,7 @@ export async function renderWorkbenchDiagram(
   },
 ): Promise<WorkbenchRenderOutcome> {
   if (!source.trim()) {
-    return { ok: false, message: "Nothing to preview yet" };
+    return { ok: false, empty: true, message: "Nothing to preview yet" };
   }
   const format = diagramFormatById(formatId);
   if (!format) {

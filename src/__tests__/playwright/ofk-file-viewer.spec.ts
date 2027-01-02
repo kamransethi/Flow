@@ -98,6 +98,18 @@ test.describe("OpenFlowKit file viewer @smoke", () => {
       page.locator(".ofk-problems[aria-label='Diagram problems'] li"),
     ).toHaveText("Line 2: minor issue");
 
+    const source = page.locator(".cli-diagram-source");
+    await page.getByRole("button", { name: "Hide source" }).click();
+    await expect(page.locator(".cli-diagram-source-pane")).toBeHidden();
+    await page.locator(".ofk-problem-jump").click();
+    await expect(page.locator(".cli-diagram-source-pane")).toBeVisible();
+    const selected = await source.evaluate((el: HTMLTextAreaElement) => ({
+      start: el.selectionStart,
+      end: el.selectionEnd,
+      value: el.value,
+    }));
+    expect(selected.value.slice(selected.start, selected.end)).toBe("a -> b");
+
     await picker.selectOption("Alt");
     const altRequest = await nextMessage(page, "ofkRender");
     expect(altRequest.view).toBe("Alt");
@@ -110,7 +122,6 @@ test.describe("OpenFlowKit file viewer @smoke", () => {
     });
     await expect(page.locator(".cli-diagram-preview svg")).toBeVisible();
 
-    const source = page.locator(".cli-diagram-source");
     await source.fill("x -> y");
     const changed = await nextMessage(page, "textDiagramChanged");
     expect(changed.text).toBe("x -> y");

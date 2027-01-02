@@ -1,7 +1,7 @@
 /**
  * Shared text-diagram workbench messages (spec 276): inline fences and linked
  * text files use one explicit save model (dirty/saved state, conflict stop,
- * host-side write, Open source in VS Code).
+ * host-side write, Edit in IDE, conflict reload).
  */
 
 export const TEXT_DIAGRAM_MESSAGE_TYPES = {
@@ -13,8 +13,10 @@ export const TEXT_DIAGRAM_MESSAGE_TYPES = {
   TEXT_DIAGRAM_SAVED: "textDiagramSaved",
   /** Host -> webview: external or native-editor change to the source. */
   TEXT_DIAGRAM_DOCUMENT_UPDATE: "textDiagramDocumentUpdate",
-  /** Webview -> host: open the source in VS Code's text editor beside. */
+  /** Webview -> host: open the source in the IDE text editor beside. */
   TEXT_DIAGRAM_OPEN_SOURCE: "textDiagramOpenSource",
+  /** Webview -> host: reload the source from disk (linked file) or note. */
+  TEXT_DIAGRAM_RELOAD: "textDiagramReload",
 } as const;
 
 export type TextDiagramWebviewToHostPayloads = {
@@ -27,6 +29,7 @@ export type TextDiagramWebviewToHostPayloads = {
     expectedSource?: string;
   };
   [TEXT_DIAGRAM_MESSAGE_TYPES.TEXT_DIAGRAM_OPEN_SOURCE]: Record<string, never>;
+  [TEXT_DIAGRAM_MESSAGE_TYPES.TEXT_DIAGRAM_RELOAD]: Record<string, never>;
 };
 
 export interface TextDiagramSavedPayload {

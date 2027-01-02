@@ -67,9 +67,7 @@ test("diagram-viewer: scrollbars, zoom controls and source pane", async ({
   await page.locator(".diagram-viewer-viewport").focus();
   await page.keyboard.press("0");
   await expect(page.locator(".diagram-viewer-source-editor")).toBeVisible();
-  await expect(
-    page.getByRole("button", { name: "Open source in VS Code" }),
-  ).toBeVisible();
+  await expect(page.getByRole("button", { name: "Edit in IDE" })).toBeVisible();
   await expect(
     page.getByRole("button", { name: "Apply to note" }),
   ).toBeVisible();

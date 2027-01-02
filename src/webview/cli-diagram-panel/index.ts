@@ -1,7 +1,7 @@
 /**
  * Shared text-diagram workbench entry for linked text files
  * (`.mmd`/`.d2`/`.dot`/`.gv`/`.ofk`, spec 276): preview, split source pane,
- * live preview, problems, explicit Save and Open source in VS Code.
+ * live preview, problems, explicit Save and Edit in IDE.
  */
 import "../shared/layers.css";
 import "../text-diagram-workbench/workbench.css";

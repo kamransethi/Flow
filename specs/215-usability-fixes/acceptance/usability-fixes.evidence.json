@@ -2,7 +2,7 @@
   "version": 2,
   "checklist": "specs/215-usability-fixes/acceptance/usability-fixes.md",
   "spec": "specs/215-usability-fixes/spec.md",
-  "verifiedAt": "2027-01-02T02:13:13.079Z",
+  "verifiedAt": "2027-01-02T03:54:21.960Z",
   "items": {
     "wide-page-margins": {
       "check": "npx playwright test src/__tests__/playwright/usability-fixes.spec.ts",
@@ -25,13 +25,13 @@
     "diagram-viewer": {
       "check": "npx playwright test src/__tests__/playwright/diagram-viewer.spec.ts",
       "screenshot": "specs/215-usability-fixes/acceptance/usability-fixes/diagram-viewer.png",
-      "sha256": "7466cfcfb910507a171533e8238c9072b2d46cd345f9002cd81e5d3569d52e00",
+      "sha256": "0dfedb4ef30fecef4d8644e4008b3ea02ccf07f7d164a281eedacfd8f386aeeb",
       "change": "Viewer gets native scrollbars, zoom/fit controls and an Edit source pane with Cancel and Apply to note",
       "surface": "src/webview/diagram-viewer-panel/diagramViewerApp.ts`, `src/webview/diagram-viewer-panel/diagram-viewer.css`, `src/editor/diagramViewerPanel.ts",
       "surfaceHashes": {
         "src/webview/diagram-viewer-panel/diagramViewerApp.ts": "b0dd98693efe22a8105ba492dd482bcc0431ed2497c3231a001ac65a5464dc8c",
         "src/webview/diagram-viewer-panel/diagram-viewer.css": "6e7dd3b9a6134726fdc98fdf192dcb0d7557584eb49a2121c49b2aa56f9ed30d",
-        "src/editor/diagramViewerPanel.ts": "08a60edd99afea3bfb84579196adda70ef86f1fd07e76507ee0784e86d3a8d26"
+        "src/editor/diagramViewerPanel.ts": "905ea77a9f2e8dc0f7d7271af5346c4b2445aa1cd7794e47f0d1e012e4a78377"
       },
       "required": [
         "Diagram viewer tab: viewer shows the drawing in a scrollable viewport with native horizontal and vertical scrollbars at 100%",
@@ -48,7 +48,7 @@
     "card-placeholder": {
       "check": "npx playwright test src/__tests__/playwright/usability-fixes.spec.ts",
       "screenshot": "specs/215-usability-fixes/acceptance/usability-fixes/card-placeholder.png",
-      "sha256": "9b696f2d1d218de226b568487265a405586f1045bf234134c1e1e2d8f0b39749",
+      "sha256": "998643b79cc4fd2a83827fd132aa28a77cd328a88997272fb33dd029bc43b337",
       "change": "Only paragraph and heading textblocks receive the placeholder class, so cards never show “Type / for blocks”",
       "surface": "src/webview/core/editorExtensions.ts`, `src/webview/extensions/contentRenderers/dmnRenderer.ts",
       "surfaceHashes": {
@@ -63,7 +63,7 @@
     "cli-error-download": {
       "check": "npx playwright test src/__tests__/playwright/cli-diagram-fence.spec.ts",
       "screenshot": "specs/215-usability-fixes/acceptance/usability-fixes/cli-error-download.png",
-      "sha256": "4e803c68e9bd7534cfd515f5037c1ba9fbdf3ffe634ac864b8b2be355ec3f221",
+      "sha256": "4796434c3e6f21f607fea8121f0c4bbf564c3b396bccb1ebde3d8b77ca75671f",
       "change": "Download page appears only on the missing-CLI error card, never in a rendered card’s More menu",
       "surface": "src/webview/extensions/cliDiagram.ts`, `src/webview/extensions/contentRenderers/cliDiagramRenderer.ts`, `src/webview/shared/cliDiagramInstall.ts",
       "surfaceHashes": {

@@ -1,5 +1,5 @@
-/* Shared text-diagram workbench (spec 276): pan/zoom/minimap preview,
-   resizable split source pane, problems, save bar and accessible status. */
+/* Shared text-diagram workbench (spec 276/277): pan/zoom/minimap preview,
+   foldable and resizable source pane, problems, header actions/status. */
 
 @layer base {
   *,
@@ -47,7 +47,7 @@
 
   .cli-diagram-body {
     display: flex;
-    gap: var(--space-12);
+    gap: 0;
     flex: 1;
     min-height: 0;
     min-width: 0;
@@ -72,10 +72,12 @@
 
   .cli-diagram-source-pane {
     flex: 0 0 auto;
-    width: min(38%, calc(var(--space-32) * 15));
+    width: var(
+      --ui-side-panel-width,
+      min(38%, calc(var(--space-32) * 15))
+    );
     min-width: calc(var(--space-32) * 6);
     max-width: 75%;
-    resize: horizontal;
     overflow: auto;
     padding: var(--space-8);
     border: 1px solid var(--color-border);
@@ -84,6 +86,41 @@
   }
 
   .cli-diagram-source-pane[hidden] {
+    display: none;
+  }
+
+  .text-workbench-splitter {
+    flex: 0 0 var(--space-12);
+    align-self: stretch;
+    position: relative;
+    min-width: var(--space-12);
+    cursor: col-resize;
+    background: transparent;
+  }
+
+  .text-workbench-splitter::before {
+    content: "";
+    position: absolute;
+    top: var(--space-8);
+    bottom: var(--space-8);
+    left: calc(50% - 1px);
+    width: 2px;
+    border-radius: var(--radius-sm);
+    background-color: var(--color-border);
+    transition: background-color var(--dur-fast);
+  }
+
+  .text-workbench-splitter:hover::before,
+  .text-workbench-splitter:focus-visible::before {
+    background-color: var(--color-accent-solid);
+  }
+
+  .text-workbench-splitter:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+  }
+
+  .text-workbench-splitter[hidden] {
     display: none;
   }
 
@@ -111,7 +148,7 @@
   }
 
   .cli-diagram-source:focus-visible,
-  .text-workbench-savebar :is(button, select):focus-visible,
+  .text-workbench-error :is(button):focus-visible,
   .diagram-viewer-viewport:focus-visible,
   .ofk-problems :is(button):focus-visible {
     outline: none;
@@ -251,6 +288,22 @@
     color: var(--tone-danger-fg);
   }
 
+  .cli-diagram-editor .ofk-problem-jump {
+    appearance: none;
+    border: 0;
+    padding: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    border-radius: var(--radius-sm);
+  }
+
+  .cli-diagram-editor .ofk-problem-jump:hover {
+    text-decoration: underline;
+  }
+
   .cli-diagram-status {
     color: var(--color-fg-muted);
     font-size: var(--font-size-sm);
@@ -276,29 +329,26 @@
     max-width: 100%;
   }
 
-  .text-workbench-savebar {
-    display: flex;
-    flex: none;
-    align-items: center;
-    gap: var(--space-8);
-    padding: var(--space-8) var(--space-12);
-    border-top: 1px solid var(--color-border);
-    background-color: var(--color-bg);
+  .text-workbench-status[data-state="clean"] {
+    background: var(--tone-success-bg);
+    color: var(--tone-success-fg);
   }
 
-  .text-workbench-status {
-    color: var(--color-fg-muted);
-    font-size: var(--font-size-sm);
-    margin-right: auto;
-  }
-
-  .text-workbench-status[data-state="dirty"] {
+  .text-workbench-status[data-state="dirty"],
+  .text-workbench-status[data-state="saving"] {
+    background: var(--tone-warning-bg);
     color: var(--tone-warning-fg);
   }
 
+  .text-workbench-status[data-state="error"] {
+    background: var(--tone-danger-bg);
+    color: var(--tone-danger-fg);
+  }
+
   .text-workbench-error {
-    flex: 1;
+    flex: none;
     min-width: 0;
+    padding: var(--space-8) var(--space-12) 0;
   }
 
   .text-workbench-error:empty {

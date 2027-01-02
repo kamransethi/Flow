@@ -178,6 +178,40 @@ describe("OPEN_DIAGRAM_VIEWER", () => {
     ).toHaveLength(0);
   });
 
+  it("reloads an inline fence body from the note on TEXT_DIAGRAM_RELOAD", async () => {
+    const note = ["# Note", "", "```d2", "a -> b", "```", ""].join("\n");
+    (vscode.workspace.openTextDocument as jest.Mock).mockResolvedValue({
+      uri: vscode.Uri.file("/ws/test.md"),
+      eol: 1,
+      getText: () => note,
+      positionAt: (offset: number) => new vscode.Position(0, offset),
+    });
+    const router = makeRouter();
+    registerDiagramViewerHandler(router as never, extensionUri as never);
+    const ctx = buildTestContext();
+    await router.dispatch(
+      MessageType.OPEN_DIAGRAM_VIEWER,
+      {
+        type: MessageType.OPEN_DIAGRAM_VIEWER,
+        kind: "d2",
+        index: 1,
+        svg: SVG,
+        source: "old source",
+      },
+      ctx,
+    );
+    const panel = win.createWebviewPanel.mock.results[0].value;
+    panel.simulateMessage({ type: MessageType.TEXT_DIAGRAM_RELOAD });
+    await new Promise((r) => setTimeout(r, 0));
+    expect(panel.webview.postMessage).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: MessageType.TEXT_DIAGRAM_DOCUMENT_UPDATE,
+        text: "a -> b",
+        revision: expect.any(String),
+      }),
+    );
+  });
+
   it("relays the editor's apply result back to the viewer tab", async () => {
     const router = makeRouter();
     registerDiagramViewerHandler(router as never, extensionUri as never);

@@ -1,32 +1,46 @@
 /**
- * Shared text-diagram workbench (spec 276 FR-012/FR-013/FR-014/FR-016/FR-020):
- * one component for inline fences and linked text files with a pan/zoom/
- * minimap preview, resizable split source pane, live preview, line problems,
- * explicit Save/Apply bar, Open source in VS Code and an accessible close
- * guard. Rendering is registry-driven (adapters + CLI seam).
+ * Shared text-diagram workbench (spec 276/277): one component for inline
+ * fences and linked text files with a pan/zoom/minimap preview, foldable and
+ * resizable source pane, live preview, line problems, header Save/Apply and
+ * Edit in IDE actions, Copy SVG, conflict reload and an accessible guard.
  */
-import { createButton, createIcon, createSpinner } from "../core/uiDomButtons";
 import {
+  createButton,
+  createIcon,
+  createIconButton,
+  createSpinner,
+} from "../core/uiDomButtons";
+import {
+  createEmptyState,
   createInlineError,
   createSelect,
   createTextarea,
   type InlineErrorAction,
 } from "../core/uiDomFields";
-import { createPanelShell } from "../core/uiDomPanels";
+import {
+  bindSidePanelResizer,
+  createPanelShell,
+  type PanelShellDomItem,
+} from "../core/uiDomPanels";
 import { MessageType, postTypedMessage } from "../../shared/messageTypes";
 import { getFlowTheme, onFlowThemeChange } from "../shared/flowTheme";
 import { cliDiagramErrorModel } from "../shared/cliDiagramInstall";
 import { openCliDiagramDocs } from "../shared/cliDiagramClient";
+import { copyToClipboard } from "../utils/clipboardUtils";
+import { modSymbol } from "../utils/platform";
 import { createPreviewViewport } from "./viewportController";
 import {
   renderWorkbenchDiagram,
   type WorkbenchRenderOutcome,
   type WorkbenchRenderProblem,
 } from "./render";
-
 const PREVIEW_DELAY_MS = 300;
 const SYNC_DELAY_MS = 250;
-
+const SOURCE_VISIBLE_KEY = "flowTextDiagramSourceVisible";
+const SOURCE_ID = "text-workbench-source";
+const SOURCE_MIN_WIDTH = 192;
+const SOURCE_MAX_WIDTH = 640;
+const FEEDBACK_MS = 1500;
 export interface TextDiagramWorkbenchInit {
   title: string;
   fileName: string;
@@ -39,7 +53,6 @@ export interface TextDiagramWorkbenchInit {
   revision?: string;
   view?: string | null;
 }
-
 export interface TextDiagramWorkbenchHandle {
   destroy(): void;
 }
@@ -52,6 +65,14 @@ export function mountTextDiagramWorkbench(
   if (init.formatId === "ofk") root.classList.add("ofk-file-editor");
   root.dataset.formatId = init.formatId;
   root.dataset.mode = init.mode;
+
+  let sourceVisible = (() => {
+    try {
+      return localStorage.getItem(SOURCE_VISIBLE_KEY) !== "false";
+    } catch {
+      return true;
+    }
+  })();
 
   const previewPane = document.createElement("div");
   previewPane.className = "cli-diagram-preview-pane diagram-viewer-preview";
@@ -67,6 +88,7 @@ export function mountTextDiagramWorkbench(
 
   const sourcePane = document.createElement("div");
   sourcePane.className = "cli-diagram-source-pane diagram-viewer-source";
+  sourcePane.id = SOURCE_ID;
   const sourceHead = document.createElement("div");
   sourceHead.className = "cli-diagram-source-header";
   sourceHead.append(
@@ -77,76 +99,154 @@ export function mountTextDiagramWorkbench(
     value: init.source,
     rows: 16,
     ariaLabel: `${init.label} source`,
+    placeholder: "Type diagram source\u2026",
     className: "cli-diagram-source diagram-viewer-source-editor",
   });
   textarea.spellcheck = false;
   textarea.setAttribute("autocapitalize", "off");
   sourcePane.append(sourceHead, textarea);
 
+  const divider = document.createElement("div");
+  divider.className = "text-workbench-splitter";
+  divider.setAttribute("role", "separator");
+  divider.setAttribute("aria-orientation", "vertical");
+  divider.setAttribute("aria-label", "Resize source pane");
+  divider.setAttribute("aria-valuemin", String(SOURCE_MIN_WIDTH));
+  divider.setAttribute("aria-valuemax", String(SOURCE_MAX_WIDTH));
+  divider.setAttribute("aria-valuenow", "320");
+  divider.tabIndex = 0;
+
   const body = document.createElement("div");
   body.className = "cli-diagram-body text-workbench-body";
-  body.append(sourcePane, previewPane);
+  body.append(sourcePane, divider, previewPane);
 
-  const status = document.createElement("span");
-  status.className = "text-workbench-status cli-diagram-status";
-  status.setAttribute("role", "status");
-  status.setAttribute("aria-live", "polite");
-  status.setAttribute("aria-atomic", "true");
   const errorHost = document.createElement("div");
   errorHost.className = "text-workbench-error";
   errorHost.setAttribute("role", "alert");
+
   const saveLabel = init.mode === "inline" ? "Apply to note" : "Save";
   const saveButton = createButton({
     label: saveLabel,
     variant: "primary",
     size: "sm",
     iconStart: "check",
+    title: `${saveLabel} (${modSymbol}S)`,
     onClick: () => void save(),
   });
-  const openSourceButton = createButton({
-    label: "Open source in VS Code",
+  const editInIdeButton = createButton({
+    label: "Edit in IDE",
     variant: "secondary",
     size: "sm",
     iconStart: "go-to-file",
-    onClick: () => postTypedMessage(MessageType.TEXT_DIAGRAM_OPEN_SOURCE, {}),
+    title: "Edit in IDE beside the workbench",
+    onClick: () => void editInIde(),
   });
-  const saveBar = document.createElement("div");
-  saveBar.className = "text-workbench-savebar";
-  saveBar.append(status, errorHost, openSourceButton, saveButton);
+  const copyButton = createButton({
+    label: "Copy SVG",
+    variant: "secondary",
+    size: "sm",
+    iconStart: "copy",
+    title: "Copy SVG",
+    onClick: () => void copySvg(),
+  });
+  const copyLabel = copyButton.querySelector<HTMLElement>(".ui-button-label");
+  const sourceToggle = createIconButton({
+    icon: "layout-sidebar-right",
+    label: "Hide source",
+    size: "sm",
+    pressed: true,
+    onClick: () => setSourceVisible(!sourceVisible),
+  });
+  sourceToggle.setAttribute("aria-controls", SOURCE_ID);
+
+  const items: PanelShellDomItem[] = [
+    {
+      id: "source.toggle",
+      slot: "leading",
+      node: sourceToggle,
+      tier: "standard",
+      rank: 5,
+      menuGroup: "View",
+      label: () => (sourceVisible ? "Hide source" : "Show source"),
+      icon: "layout-sidebar-right",
+    },
+    ...preview.items,
+    {
+      id: "export.copySvg",
+      slot: "export",
+      node: copyButton,
+      tier: "standard",
+      rank: 20,
+      menuGroup: "Export",
+      label: "Copy SVG",
+      icon: "copy",
+      dropLabel: true,
+      labelRank: 1,
+    },
+    {
+      id: "source.edit",
+      slot: "actions",
+      node: editInIdeButton,
+      tier: "standard",
+      rank: 10,
+      menuGroup: "Source",
+      label: "Edit in IDE",
+      icon: "go-to-file",
+      dropLabel: true,
+      labelRank: 1,
+    },
+    {
+      id: "source.save",
+      slot: "actions",
+      node: saveButton,
+      tier: "commit",
+      menuGroup: "Source",
+      label: saveLabel,
+      icon: "check",
+      shortcut: `${modSymbol}S`,
+    },
+  ];
 
   const main = document.createElement("div");
   main.className = "text-workbench-main";
-  main.append(body, saveBar);
+  main.append(errorHost, body);
 
   const shell = createPanelShell({
     title: init.title,
     fileName: init.fileName,
     mark: "file-code",
+    tag: "Saved",
     foldedOnlyMenu: true,
-    items: [
-      ...preview.items,
-      {
-        id: "source.open",
-        slot: "actions",
-        node: openSourceButton,
-        tier: "standard",
-        rank: 10,
-        menuGroup: "Source",
-        label: "Open source in VS Code",
-        icon: "go-to-file",
-        dropLabel: true,
-        labelRank: 1,
-      },
-    ],
+    items,
     body: main,
   });
+  const statusEl = shell.el.querySelector<HTMLElement>(".ui-panel-shell-tag");
+  if (!statusEl) throw new Error("Text workbench header tag missing");
+  statusEl.classList.add("text-workbench-status", "cli-diagram-status");
+  statusEl.setAttribute("role", "status");
+  statusEl.setAttribute("aria-live", "polite");
+  statusEl.setAttribute("aria-atomic", "true");
+  const status: HTMLElement = statusEl;
   root.replaceChildren(shell.el);
+
+  const unbindSplitter = bindSidePanelResizer(divider, sourcePane, {
+    side: "left",
+    min: SOURCE_MIN_WIDTH,
+    max: SOURCE_MAX_WIDTH,
+  });
+  const initialSourceWidth = Math.round(
+    sourcePane.getBoundingClientRect().width,
+  );
+  if (initialSourceWidth > 0) {
+    divider.setAttribute("aria-valuenow", String(initialSourceWidth));
+  }
 
   let savedText = init.source;
   let savedRevision = init.revision;
-  const closeGuard = createCloseGuard();
-  root.append(closeGuard.el);
+  const guard = createUnsavedGuard();
+  root.append(guard.el);
 
+  let guardIntent: "close" | "edit" = "close";
   let dirty = false;
   let saving = false;
   let pendingSave:
@@ -162,6 +262,7 @@ export function mountTextDiagramWorkbench(
   let renderSeq = 0;
   let previewTimer: ReturnType<typeof setTimeout> | null = null;
   let syncTimer: ReturnType<typeof setTimeout> | null = null;
+  let copyTimer: ReturnType<typeof setTimeout> | null = null;
   let renderProblems: WorkbenchRenderProblem[] = [];
   const themeChangeOff = onFlowThemeChange(() => void render());
 
@@ -169,15 +270,47 @@ export function mountTextDiagramWorkbench(
     next: string,
     state: "clean" | "dirty" | "saving" | "error",
   ): void {
-    status.textContent = next;
+    shell.setTag(next);
     status.dataset.state = state;
   }
+
+  function setSourceVisible(next: boolean): void {
+    sourceVisible = next;
+    sourcePane.hidden = !next;
+    divider.hidden = !next;
+    const label = next ? "Hide source" : "Show source";
+    sourceToggle.setAttribute("aria-label", label);
+    sourceToggle.title = label;
+    sourceToggle.setAttribute("aria-pressed", String(next));
+    sourceToggle.classList.toggle("ui-icon-button-pressed", next);
+    try {
+      localStorage.setItem(SOURCE_VISIBLE_KEY, next ? "true" : "false");
+    } catch {
+      /* storage may be unavailable; the toggle still works */
+    }
+    shell.refreshOverflow();
+  }
+  setSourceVisible(sourceVisible);
 
   function setDirty(next: boolean): void {
     dirty = next;
     if (saving) return;
     setStatus(next ? "Unsaved changes" : "Saved", next ? "dirty" : "clean");
     saveButton.disabled = !next;
+  }
+
+  function jumpToLine(line: number): void {
+    if (!sourceVisible) setSourceVisible(true);
+    const lines = textarea.value.split("\n");
+    const index = Math.max(0, Math.min(lines.length - 1, line - 1));
+    let start = 0;
+    for (let i = 0; i < index; i += 1) start += lines[i].length + 1;
+    const end = start + lines[index].length;
+    textarea.focus();
+    textarea.setSelectionRange(start, end);
+    const lineHeight =
+      Number.parseFloat(getComputedStyle(textarea).lineHeight) || 18;
+    textarea.scrollTop = Math.max(0, (index - 2) * lineHeight);
   }
 
   function showErrorCard(
@@ -213,9 +346,21 @@ export function mountTextDiagramWorkbench(
     for (const problem of problems) {
       const li = document.createElement("li");
       li.dataset.severity = problem.severity ?? "warning";
-      li.textContent = `${
+      const text = `${
         problem.line ? `Line ${problem.line}: ` : ""
       }${problem.message}${problem.hint ? ` (${problem.hint})` : ""}`;
+      const line = problem.line;
+      if (typeof line === "number") {
+        const jump = document.createElement("button");
+        jump.type = "button";
+        jump.className = "ofk-problem-jump";
+        jump.textContent = text;
+        jump.title = `Go to line ${line}`;
+        jump.addEventListener("click", () => jumpToLine(line));
+        li.append(jump);
+      } else {
+        li.textContent = text;
+      }
       list.append(li);
     }
     problemsHost.append(list);
@@ -263,6 +408,20 @@ export function mountTextDiagramWorkbench(
       return;
     }
     renderProblems = outcome.problems ? [...outcome.problems] : [];
+    if (outcome.empty) {
+      preview.clear();
+      preview.previewHost.replaceChildren(
+        createEmptyState({
+          icon: "file-code",
+          title: "Nothing to preview yet",
+          description: "Type diagram source to see a live preview.",
+        }),
+      );
+      showProblems(undefined);
+      viewBar.hidden = true;
+      shell.refreshOverflow();
+      return;
+    }
     const cliModel = outcome.cliError
       ? cliDiagramErrorModel(outcome.cliError, {
           onOpenDocs: () => openCliDiagramDocs(init.formatId),
@@ -340,9 +499,23 @@ export function mountTextDiagramWorkbench(
     scheduleSync();
   });
 
-  async function save(): Promise<void> {
-    if (saving) return;
-    if (textarea.value === savedText && !dirty) return;
+  async function copySvg(): Promise<void> {
+    const markup = preview.getSvgMarkup();
+    if (!markup) return;
+    const ok = await copyToClipboard(markup);
+    if (copyTimer) clearTimeout(copyTimer);
+    if (copyLabel) copyLabel.textContent = ok ? "Copied" : "Copy failed";
+    copyButton.title = ok ? "SVG copied" : "Copy failed";
+    copyTimer = setTimeout(() => {
+      copyTimer = null;
+      if (copyLabel) copyLabel.textContent = "Copy SVG";
+      copyButton.title = "Copy SVG";
+    }, FEEDBACK_MS);
+  }
+
+  async function save(): Promise<boolean> {
+    if (saving) return false;
+    if (textarea.value === savedText && !dirty) return true;
     saving = true;
     saveButton.disabled = true;
     errorHost.replaceChildren();
@@ -370,47 +543,110 @@ export function mountTextDiagramWorkbench(
     if (result.ok) {
       savedText = result.savedText ?? text;
       if (result.revision) savedRevision = result.revision;
+      errorHost.replaceChildren();
       setDirty(textarea.value !== savedText);
       if (!dirty) setStatus("Saved", "clean");
-      return;
+      return true;
     }
     saveButton.disabled = false;
-    setStatus(result.conflict ? "Conflict" : "Save failed", "error");
+    const conflict = result.conflict === true;
+    setStatus(conflict ? "Conflict" : "Save failed", "error");
     errorHost.replaceChildren(
       createInlineError({
-        message: result.conflict
-          ? "The file changed on disk"
+        message: conflict
+          ? init.mode === "file"
+            ? "The file changed on disk"
+            : "The note changed since the diagram opened"
           : "The diagram was not saved",
         reason: result.error,
+        ...(conflict
+          ? {
+              actions: [
+                {
+                  label:
+                    init.mode === "file"
+                      ? "Reload from disk"
+                      : "Reload from note",
+                  variant: "secondary" as const,
+                  onClick: reloadSource,
+                },
+              ],
+            }
+          : {}),
       }),
     );
+    return false;
+  }
+
+  function reloadSource(): void {
+    errorHost.replaceChildren();
+    postTypedMessage(MessageType.TEXT_DIAGRAM_RELOAD, {});
+  }
+
+  function openInIde(): void {
+    setSourceVisible(false);
+    postTypedMessage(MessageType.TEXT_DIAGRAM_OPEN_SOURCE, {});
+  }
+
+  async function editInIde(): Promise<void> {
+    if (init.mode === "inline" && dirty) {
+      requestUnsavedGuard(
+        "Save your changes before opening in the IDE?",
+        "edit",
+      );
+      return;
+    }
+    openInIde();
+  }
+
+  function requestUnsavedGuard(
+    titleText: string,
+    intent: "close" | "edit",
+  ): void {
+    guardIntent = intent;
+    guard.title.textContent = titleText;
+    const discardLabel = guard.discard.querySelector(".ui-button-label");
+    if (discardLabel) {
+      discardLabel.textContent = intent === "edit" ? "Revert" : "Discard";
+    }
+    guard.el.hidden = false;
+    guard.save.focus();
   }
 
   function requestClose(): void {
     if (!dirty) return;
-    closeGuard.el.hidden = false;
-    closeGuard.save.focus();
+    requestUnsavedGuard("Save your changes before closing?", "close");
   }
 
-  function hideCloseGuard(): void {
-    closeGuard.el.hidden = true;
+  function hideGuard(): void {
+    guard.el.hidden = true;
   }
 
-  closeGuard.save.addEventListener("click", () => {
-    hideCloseGuard();
-    void save();
-  });
-  closeGuard.discard.addEventListener("click", () => {
-    hideCloseGuard();
+  function revertSource(): void {
     textarea.value = savedText;
     setDirty(false);
     if (init.mode === "file") {
       postTypedMessage(MessageType.TEXT_DIAGRAM_CHANGED, { text: savedText });
     }
     void render();
+  }
+
+  guard.save.addEventListener("click", () => {
+    hideGuard();
+    const intent = guardIntent;
+    void (async () => {
+      const ok = await save();
+      if (ok && intent === "edit") openInIde();
+    })();
   });
-  closeGuard.cancel.addEventListener("click", () => {
-    hideCloseGuard();
+  guard.discard.addEventListener("click", () => {
+    hideGuard();
+    const intent = guardIntent;
+    revertSource();
+    if (intent === "edit") openInIde();
+  });
+  guard.cancel.addEventListener("click", () => {
+    hideGuard();
     textarea.focus();
   });
 
@@ -420,10 +656,10 @@ export function mountTextDiagramWorkbench(
       void save();
       return;
     }
-    if (!closeGuard.el.hidden) {
+    if (!guard.el.hidden) {
       if (event.key === "Escape") {
         event.preventDefault();
-        hideCloseGuard();
+        hideGuard();
         textarea.focus();
       }
       return;
@@ -455,17 +691,28 @@ export function mountTextDiagramWorkbench(
     } | null;
     if (!data?.type) return;
     if (data.type === MessageType.TEXT_DIAGRAM_SAVED) {
-      pendingSave?.({
-        ok: data.ok === true,
-        ...(typeof data.revision === "string"
-          ? { revision: data.revision }
-          : {}),
-        ...(typeof data.savedText === "string"
-          ? { savedText: data.savedText }
-          : {}),
-        ...(typeof data.error === "string" ? { error: data.error } : {}),
-        ...(data.conflict === true ? { conflict: true } : {}),
-      });
+      if (pendingSave) {
+        pendingSave({
+          ok: data.ok === true,
+          ...(typeof data.revision === "string"
+            ? { revision: data.revision }
+            : {}),
+          ...(typeof data.savedText === "string"
+            ? { savedText: data.savedText }
+            : {}),
+          ...(typeof data.error === "string" ? { error: data.error } : {}),
+          ...(data.conflict === true ? { conflict: true } : {}),
+        });
+        return;
+      }
+      if (data.ok !== true && typeof data.error === "string") {
+        errorHost.replaceChildren(
+          createInlineError({
+            message: "The source could not be reloaded",
+            reason: data.error,
+          }),
+        );
+      }
       return;
     }
     if (
@@ -476,6 +723,7 @@ export function mountTextDiagramWorkbench(
         clearTimeout(syncTimer);
         syncTimer = null;
       }
+      errorHost.replaceChildren();
       textarea.value = data.text;
       if (typeof data.revision === "string") {
         savedRevision = data.revision;
@@ -498,6 +746,8 @@ export function mountTextDiagramWorkbench(
       renderSeq++;
       if (previewTimer) clearTimeout(previewTimer);
       if (syncTimer) clearTimeout(syncTimer);
+      if (copyTimer) clearTimeout(copyTimer);
+      unbindSplitter();
       themeChangeOff();
       preview.destroy();
       window.removeEventListener("keydown", onKeydown);
@@ -509,8 +759,9 @@ export function mountTextDiagramWorkbench(
   };
 }
 
-function createCloseGuard(): {
+function createUnsavedGuard(): {
   el: HTMLElement;
+  title: HTMLElement;
   save: HTMLButtonElement;
   discard: HTMLButtonElement;
   cancel: HTMLButtonElement;
@@ -545,5 +796,5 @@ function createCloseGuard(): {
   actions.append(cancel, discard, save);
   card.append(title, actions);
   el.append(card);
-  return { el, save, discard, cancel };
+  return { el, title, save, discard, cancel };
 }

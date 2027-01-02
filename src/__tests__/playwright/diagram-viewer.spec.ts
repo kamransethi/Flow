@@ -248,4 +248,214 @@ test.describe("text-diagram workbench @smoke", () => {
     await page.getByRole("menuitemradio", { name: "200%" }).click();
     await expect(readout(page)).toHaveText("200%");
   });
+
+  test("header toolbar hosts Save/Apply, Edit in IDE, Copy SVG and the live status", async ({
+    page,
+  }) => {
+    await open(page);
+    await expect(page.locator(".text-workbench-savebar")).toHaveCount(0);
+    const header = page.locator(".ui-panel-shell-header");
+    const apply = header.getByRole("button", {
+      name: "Apply to note",
+      exact: true,
+    });
+    await expect(apply).toBeVisible();
+    await expect(apply).toHaveAttribute("title", /S\)/);
+    const edit = header.getByRole("button", { name: "Edit in IDE" });
+    await expect(edit).toBeVisible();
+    await expect(edit).toHaveAttribute("title", /Edit in IDE/);
+    await expect(
+      header.getByRole("button", { name: "Copy SVG" }),
+    ).toBeVisible();
+    const status = page.locator(".text-workbench-status");
+    await expect(status).toBeVisible();
+    await expect(status).toHaveText("Saved");
+    await expect(status).toHaveAttribute("role", "status");
+    await expect(status).toHaveAttribute("aria-live", "polite");
+  });
+
+  test("plain wheel zooms at the pointer, persists across reload and Fit resets it", async ({
+    page,
+  }) => {
+    await open(page);
+    const viewport = page.locator(".diagram-viewer-viewport");
+    await viewport.focus();
+    await page.keyboard.press("0");
+    await expect(readout(page)).toHaveText("100%");
+    const box = await viewport.boundingBox();
+    await page.mouse.move(box!.x + box!.width / 2, box!.y + box!.height / 2);
+    await page.mouse.wheel(0, -120);
+    await expect(readout(page)).not.toHaveText("100%");
+    const zoomed = (await readout(page).textContent()) ?? "";
+    expect(parseInt(zoomed, 10)).toBeGreaterThan(100);
+
+    await page.reload();
+    await page.waitForSelector(".diagram-viewer-canvas svg");
+    await expect(readout(page)).toHaveText(zoomed);
+
+    await viewport.focus();
+    await page.keyboard.press("f");
+    const fitted = (await readout(page).textContent()) ?? "";
+    expect(parseInt(fitted, 10)).toBeLessThan(100);
+    await page.reload();
+    await page.waitForSelector(".diagram-viewer-canvas svg");
+    await expect(readout(page)).toHaveText(fitted);
+  });
+
+  test("source pane folds from the toolbar and persists, and the divider resizes by keyboard and drag", async ({
+    page,
+  }) => {
+    await open(page);
+    const pane = page.locator(".cli-diagram-source-pane");
+    const splitter = page.locator(".text-workbench-splitter");
+    await expect(pane).toBeVisible();
+    await expect(splitter).toHaveAttribute("role", "separator");
+    await page.getByRole("button", { name: "Hide source" }).click();
+    await expect(pane).toBeHidden();
+    await expect(splitter).toBeHidden();
+    await expect(
+      page.getByRole("button", { name: "Show source" }),
+    ).toHaveAttribute("aria-pressed", "false");
+
+    await page.reload();
+    await page.waitForSelector(".diagram-viewer-canvas svg");
+    await expect(pane).toBeHidden();
+    await page.getByRole("button", { name: "Show source" }).click();
+    await expect(pane).toBeVisible();
+    await expect(splitter).toBeVisible();
+
+    const before = await pane.boundingBox();
+    await splitter.focus();
+    await page.keyboard.press("ArrowRight");
+    const afterKey = await pane.boundingBox();
+    expect(afterKey!.width).toBeGreaterThan(before!.width + 10);
+    expect(Number(await splitter.getAttribute("aria-valuenow"))).toBe(
+      Math.round(afterKey!.width),
+    );
+
+    const box = await splitter.boundingBox();
+    await page.mouse.move(box!.x + box!.width / 2, box!.y + box!.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(
+      box!.x + box!.width / 2 + 40,
+      box!.y + box!.height / 2,
+      { steps: 3 },
+    );
+    await page.mouse.up();
+    const afterDrag = await pane.boundingBox();
+    expect(afterDrag!.width).toBeGreaterThan(afterKey!.width + 20);
+  });
+
+  test("Edit in IDE guards dirty inline edits with Cancel and Revert, then collapses the source pane", async ({
+    page,
+  }) => {
+    await open(page);
+    const textarea = page.locator(".cli-diagram-source");
+    await textarea.fill("x -> y");
+    await expect(page.locator(".text-workbench-status")).toHaveText(
+      "Unsaved changes",
+    );
+    await page.getByRole("button", { name: "Edit in IDE" }).click();
+    const guard = page.locator(".text-workbench-close-guard");
+    await expect(guard).toBeVisible();
+    await expect(guard).toContainText("opening in the IDE");
+    await guard.getByRole("button", { name: "Cancel" }).click();
+    await expect(guard).toBeHidden();
+    expect(
+      await page.evaluate(
+        () =>
+          (
+            window as unknown as { __posted: Array<{ type?: string }> }
+          ).__posted.filter((m) => m.type === "textDiagramOpenSource").length,
+      ),
+    ).toBe(0);
+
+    await page.getByRole("button", { name: "Edit in IDE" }).click();
+    await guard.getByRole("button", { name: "Revert" }).click();
+    await expect(guard).toBeHidden();
+    await expect(textarea).toHaveValue("a -> b");
+    await expect(page.locator(".cli-diagram-source-pane")).toBeHidden();
+    expect(
+      await page.evaluate(
+        () =>
+          (
+            window as unknown as { __posted: Array<{ type?: string }> }
+          ).__posted.filter((m) => m.type === "textDiagramOpenSource").length,
+      ),
+    ).toBe(1);
+  });
+
+  test("Save in the Edit in IDE guard opens only after a successful save", async ({
+    page,
+  }) => {
+    await open(page);
+    const textarea = page.locator(".cli-diagram-source");
+    await textarea.fill("x -> y");
+    await page.getByRole("button", { name: "Edit in IDE" }).click();
+    const guard = page.locator(".text-workbench-close-guard");
+    await guard.getByRole("button", { name: "Save", exact: true }).click();
+    await expect(guard).toBeHidden();
+    await expect
+      .poll(() =>
+        page.evaluate(
+          () =>
+            (
+              window as unknown as { __posted: Array<{ type?: string }> }
+            ).__posted.filter((m) => m.type === "textDiagramOpenSource").length,
+        ),
+      )
+      .toBe(0);
+    await page.evaluate(() => {
+      window.dispatchEvent(
+        new MessageEvent("message", {
+          data: { type: "textDiagramSaved", ok: true, savedText: "x -> y" },
+        }),
+      );
+    });
+    await expect(page.locator(".cli-diagram-source-pane")).toBeHidden();
+    await expect
+      .poll(() =>
+        page.evaluate(
+          () =>
+            (
+              window as unknown as { __posted: Array<{ type?: string }> }
+            ).__posted.filter((m) => m.type === "textDiagramOpenSource").length,
+        ),
+      )
+      .toBe(1);
+  });
+
+  test("Copy SVG copies the preview markup and blank source shows a neutral empty state", async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, "clipboard", {
+        configurable: true,
+        value: {
+          writeText: async (text: string) => {
+            (window as unknown as { __copiedSvg?: string }).__copiedSvg = text;
+          },
+        },
+      });
+    });
+    await open(page);
+    await page.getByRole("button", { name: "Copy SVG" }).click();
+    await expect(page.getByRole("button", { name: "Copied" })).toBeVisible();
+    const copied = await page.evaluate(
+      () => (window as unknown as { __copiedSvg?: string }).__copiedSvg,
+    );
+    expect(copied).toContain("<svg");
+
+    const textarea = page.locator(".cli-diagram-source");
+    await expect(textarea).toHaveAttribute(
+      "placeholder",
+      /Type diagram source/,
+    );
+    await textarea.fill("   ");
+    await expect(
+      page.locator(".cli-diagram-preview .ui-empty-state"),
+    ).toBeVisible();
+    await expect(page.locator(".ui-inline-error")).toHaveCount(0);
+    await expect(textarea).toBeEditable();
+  });
 });
