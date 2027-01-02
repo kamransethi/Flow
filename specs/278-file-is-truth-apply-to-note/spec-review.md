@@ -8,7 +8,7 @@
 
 ## Headline caveat
 
-The implementation is **not on develop** — by the spec's own design (AC-005, spec.md:72: "no code from this worktree is landed"). On HEAD `b6e9382b` none of the following exist: `src/editor/blockSourceApply.ts`, `BlockEditorSourceMeta`/`BLOCK_APPLY_RESULT` in `src/shared/messageTypes.ts` (grep: no matches), `src/__tests__/editor/blockSourceApply.test.ts`, or E2E `src/__tests__/e2e/45-file-is-truth-apply-to-note.spec.ts` (glob: no files). `src/editor/handlers/spreadsheetHandler.ts:86` still opens Beside and `spreadsheetHandler.test.ts:57` still asserts it. So FR-001..FR-006 and AC-001..AC-004 are **unverifiable on develop**; only spec-level consistency could be checked. This matches the spec's declared state, not a spec defect.
+The implementation is **not on develop** — by the spec's own design (AC-005, spec.md:72: "no code from this worktree is landed"). On HEAD `b6e9382b` none of the following exist: `src/editor/blockSourceApply.ts`, `BlockEditorSourceMeta`/`BLOCK_APPLY_RESULT` in `src/shared/messageTypes.ts` (grep: no matches), `src/__tests__/editor/blockSourceApply.test.ts`, or E2E `src/__tests__/e2e/45-file-is-truth-apply-to-note.spec.ts` (glob: no files). `src/editor/handlers/spreadsheetHandler.ts:86` still opens Beside and `spreadsheetHandler.test.ts:57` still asserts it. So FR-001..FR-006 and AC-001..AC-004 are **unverifiable on develop**; only spec-level consistency could be checked. This matches the spec's declared state, not a spec defect. <!-- lint-docs-ignore -->
 
 ## Findings
 
