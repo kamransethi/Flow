@@ -6,10 +6,12 @@
 
 import * as fs from "fs";
 import { renderDiagramWithCli, type DiagramCliOptions } from "./diagramCli";
+import { CLI_DIAGRAM_FORMAT_IDS } from "../../shared/diagramRegistry.generated";
 import {
   cliDiagramFormatForFilePath,
   diagramFormatById,
   isCliDiagramFormatId,
+  resolveDiagramFormat,
   type CliDiagramFormatId,
 } from "../../shared/diagramFormats";
 import { findFencedBlocks } from "../../shared/markdownCode";
@@ -70,10 +72,14 @@ export async function getCliDiagram(
     throw new Error(`${rel} is outside the workspace.`);
   }
   const fromPath = cliDiagramFormatForFilePath(abs);
-  const formatId = isCliDiagramFormatId(formatArg) ? formatArg : fromPath?.id;
+  const fromArg = resolveDiagramFormat(formatArg);
+  const formatId =
+    fromArg && isCliDiagramFormatId(fromArg.id)
+      ? fromArg.id
+      : (fromPath?.id ?? undefined);
   if (!formatId || !diagramFormatById(formatId)?.cli) {
     throw new Error(
-      `${rel}: not a registered CLI diagram file or kind. Use one of: d2, dot.`,
+      `${rel}: not a registered CLI diagram file or kind. Use one of: ${CLI_DIAGRAM_FORMAT_IDS.join(", ")}.`,
     );
   }
   const format = diagramFormatById(formatId);
@@ -81,8 +87,13 @@ export async function getCliDiagram(
   let index: number | null = null;
   if (MARKDOWN.test(abs)) {
     index = Math.max(1, Math.floor(Number(body.index) || 1));
+    const accepted = new Set(
+      [format?.fence ?? formatId, ...(format?.aliases ?? [])].map((value) =>
+        value.toLowerCase(),
+      ),
+    );
     const fences = findFencedBlocks(fs.readFileSync(abs, "utf8")).filter(
-      (block) => block.lang.toLowerCase() === (format?.fence ?? formatId),
+      (block) => accepted.has(block.lang.toLowerCase()),
     );
     if (index > fences.length) {
       throw new Error(
@@ -126,7 +137,7 @@ export async function getCliDiagram(
   };
 }
 
-export const CLI_SYNTAX_HELP: Record<CliDiagramFormatId, string> = {
+export const CLI_SYNTAX_HELP: Record<string, string> = {
   d2: [
     "D2 source (no fence). Declare shapes, then connect them with arrows:",
     "  client: Browser",
@@ -145,3 +156,16 @@ export const CLI_SYNTAX_HELP: Record<CliDiagramFormatId, string> = {
     'Quote labels with spaces. Validate with flow_validate_diagram kind="dot".',
   ].join("\n"),
 };
+
+/** Syntax help for any CLI row; new registry rows get a usable fallback. */
+export function cliDiagramSyntaxHelp(formatId: string): string {
+  const known = CLI_SYNTAX_HELP[formatId];
+  if (known) return known;
+  const format = diagramFormatById(formatId);
+  const commands = format?.cli?.commandCandidates.join(", ") ?? formatId;
+  return [
+    `${format?.label ?? formatId} source (no fence).`,
+    `Rendered with the registered CLI (${commands}).`,
+    `Validate with flow_validate_diagram kind="${formatId}".`,
+  ].join("\n");
+}

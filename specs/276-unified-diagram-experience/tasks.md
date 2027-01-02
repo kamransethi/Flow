@@ -19,20 +19,20 @@
 
 ## Phase 3: Shared text-diagram workbench
 
-- [ ] T010 Build the shared text-diagram workbench (preview pan/zoom/minimap, resizable source pane, live preview, problems, save bar), port the existing viewer's pan/zoom/minimap tests before deleting the old shell, and route text diagrams to it in split mode (FR-012, AC-001, AC-009)
-- [ ] T011 Extend host fence apply to Mermaid, OFK text, D2, DOT, Vega-Lite and PlantUML with conflict stop, note dirty, one-step Undo and opener/alias preservation, independent of the note webview (FR-013, FR-017, AC-001, AC-010)
-- [ ] T012 Implement host direct write for linked text files with revision conflict, dirty/saved indicator, Cmd/Ctrl+S and close guard; remove second-tab editing (FR-014, FR-017, AC-009)
-- [ ] T013 Add Open source in VS Code beside action with live sync for external files and inline fences (FR-015, AC-009, AC-011)
-- [ ] T014 Registry-driven missing-CLI UI (CLI name, install page, hint, Check again) and line diagnostics with source editable (FR-016, AC-012)
+- [x] T010 Build the shared text-diagram workbench (preview pan/zoom/minimap, resizable source pane, live preview, problems, save bar), port the existing viewer's pan/zoom/minimap tests before deleting the old shell, and route text diagrams to it in split mode (FR-012, AC-001, AC-009)
+- [x] T011 Extend host fence apply to Mermaid, OFK text, D2, DOT, Vega-Lite and PlantUML with conflict stop, note dirty, one-step Undo and opener/alias preservation, independent of the note webview (FR-013, FR-017, AC-001, AC-010)
+- [x] T012 Implement host direct write for linked text files with revision conflict, dirty/saved indicator, Cmd/Ctrl+S and close guard; remove second-tab editing (FR-014, FR-017, AC-009)
+- [x] T013 Add Open source in VS Code beside action with live sync for external files and inline fences (FR-015, AC-009, AC-011)
+- [x] T014 Registry-driven missing-CLI UI (CLI name, install page, hint, Check again) and line diagnostics with source editable (FR-016, AC-012)
 
 ## Phase 4: Export, agent, accessibility and compatibility
 
-- [ ] T015 Drive export/print and `flow_validate_diagram`, `flow_get_diagram`, `flow_diagram_syntax` from registry capability flags (FR-018, AC-013)
-- [ ] T016 Migrate existing editor associations and commands to the generic view type; keep `flow.cliDiagram` and `flow.ofk` registered as aliases delegating to the generic provider; verify existing samples and `.mmd`, `.ofk`, `.d2`, `.dot`, `.gv` files open, edit and save (FR-019, AC-014)
-- [ ] T017 Verify BPMN, DMN and Form modelers keep full-screen open and Apply to note per spec 275 (FR-011, AC-008)
-- [ ] T018 Add accessibility: visible focus, keyboard navigation across preview, source pane, save bar and close guard, Escape cancel, and `aria-live` announcements for dirty/saved, conflict and error states (FR-020, AC-015)
+- [x] T015 Drive export/print and `flow_validate_diagram`, `flow_get_diagram`, `flow_diagram_syntax` from registry capability flags (FR-018, AC-013)
+- [x] T016 Migrate existing editor associations and commands to the generic view type; keep `flow.cliDiagram` and `flow.ofk` registered as aliases delegating to the generic provider; verify existing samples and `.mmd`, `.ofk`, `.d2`, `.dot`, `.gv` files open, edit and save (FR-019, AC-014)
+- [x] T017 Verify BPMN, DMN and Form modelers keep full-screen open and Apply to note per spec 275 (FR-011, AC-008)
+- [x] T018 Add accessibility: visible focus, keyboard navigation across preview, source pane, save bar and close guard, Escape cancel, and `aria-live` announcements for dirty/saved, conflict and error states (FR-020, AC-015)
 
 ## Phase 5: Verification
 
-- [ ] T019 Write or upgrade Jest tests for registry generation, legacy-symbol source scan, open router, adapter contract, card cues, host fence apply (including alias preservation and AC-001 apply/undo assertion) and host file write (FR-001, FR-002, FR-004, FR-013, FR-014, FR-018, FR-020, AC-001, AC-002, AC-003, AC-004, AC-010, AC-013, AC-015)
-- [ ] T020 Write or upgrade Playwright and real VS Code E2E journeys with screenshots for AC-001, AC-005, AC-006, AC-009 and the keyboard/a11y journey AC-015, using deterministic waits, then run `npm run gate` (FR-006, FR-012, FR-017, FR-020, AC-001, AC-005, AC-006, AC-009, AC-015)
+- [x] T019 Write or upgrade Jest tests for registry generation, legacy-symbol source scan, open router, adapter contract, card cues, host fence apply (including alias preservation and AC-001 apply/undo assertion) and host file write (FR-001, FR-002, FR-004, FR-013, FR-014, FR-018, FR-020, AC-001, AC-002, AC-003, AC-004, AC-010, AC-013, AC-015)
+- [x] T020 Write or upgrade Playwright and real VS Code E2E journeys with screenshots for AC-001, AC-005, AC-006, AC-009 and the keyboard/a11y journey AC-015, using deterministic waits, then run `npm run gate` (FR-006, FR-012, FR-017, FR-020, AC-001, AC-005, AC-006, AC-009, AC-015)

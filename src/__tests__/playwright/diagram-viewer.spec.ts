@@ -1,11 +1,8 @@
 /**
- * Diagram viewer tab (spec 170) — Playwright tests.
- *
- * Drives the real `src/webview/diagram-viewer-panel/index.ts` bundle with the
- * init payload the host writes into the page: a 4000×3000 SVG snapshot.
- * Opening the tab from a card is covered by Jest (handler + card routing).
+ * Shared text-diagram workbench for inline fixtures (spec 276): split
+ * preview/source, pan/zoom/minimap, live preview, Apply to note, close guard
+ * and keyboard/aria-live accessibility.
  */
-
 import { test, expect, Page } from "@playwright/test";
 
 const PAGE_URL = "/diagram-viewer.html";
@@ -19,14 +16,46 @@ async function open(page: Page) {
 const readout = (page: Page) =>
   page.locator(".diagram-viewer-readout .ui-button-label");
 
-test.describe("diagram viewer @smoke", () => {
-  test("opens fitted, with active content stripped and no minimap", async ({
+async function replyCli(
+  page: Page,
+  source: string,
+  result: unknown = {
+    ok: true,
+    svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 100"><rect width="200" height="100" fill="#eef"/></svg>',
+  },
+) {
+  const posted = await page.waitForFunction((wanted) => {
+    const list = (
+      window as unknown as { __posted: Array<Record<string, unknown>> }
+    ).__posted;
+    return (
+      list.find((m) => m.type === "cliDiagramRender" && m.source === wanted) ??
+      null
+    );
+  }, source);
+  const request = (await posted.jsonValue()) as { requestId: string };
+  await page.evaluate(
+    ({ requestId, result }) => {
+      window.dispatchEvent(
+        new MessageEvent("message", {
+          data: { type: "cliDiagramRendered", requestId, result },
+        }),
+      );
+    },
+    { requestId: request.requestId, result },
+  );
+}
+
+test.describe("text-diagram workbench @smoke", () => {
+  test("opens in split mode, fitted, with active content stripped", async ({
     page,
   }) => {
     await open(page);
     const text = await readout(page).textContent();
     expect(parseInt(text ?? "", 10)).toBeLessThan(100);
     await expect(page.locator(".diagram-viewer-minimap")).toBeHidden();
+    await expect(page.locator(".cli-diagram-source-pane")).toBeVisible();
+    await expect(page.locator(".cli-diagram-source")).toHaveValue("a -> b");
     expect(
       await page.evaluate(
         () => (window as unknown as { __pwned?: boolean }).__pwned,
@@ -37,7 +66,7 @@ test.describe("diagram viewer @smoke", () => {
     ).toBeNull();
   });
 
-  test("100% shows the drawing at natural size with the minimap", async ({
+  test("100% shows natural size with the minimap and scrollbars", async ({
     page,
   }) => {
     await open(page);
@@ -54,17 +83,8 @@ test.describe("diagram viewer @smoke", () => {
       .locator(".diagram-viewer-minimap-inner")
       .boundingBox();
     expect(rect && map).toBeTruthy();
-    // The visible area is a small part of the whole drawing.
     expect(rect!.width).toBeLessThan(map!.width / 2);
-  });
-
-  test("100% shows native horizontal and vertical scrollbars", async ({
-    page,
-  }) => {
-    await open(page);
     const viewport = page.locator(".diagram-viewer-viewport");
-    await viewport.focus();
-    await page.keyboard.press("0");
     const metrics = await viewport.evaluate((el) => ({
       scrollWidth: el.scrollWidth,
       clientWidth: el.clientWidth,
@@ -80,9 +100,9 @@ test.describe("diagram viewer @smoke", () => {
     const viewport = page.locator(".diagram-viewer-viewport");
     await viewport.focus();
     await page.keyboard.press("0");
-    await page.mouse.move(500, 400);
+    await page.mouse.move(700, 400);
     await page.mouse.down();
-    await page.mouse.move(300, 250, { steps: 4 });
+    await page.mouse.move(500, 250, { steps: 4 });
     await page.mouse.up();
     const scroll = await viewport.evaluate((el) => ({
       left: el.scrollLeft,
@@ -97,35 +117,16 @@ test.describe("diagram viewer @smoke", () => {
     );
   });
 
-  test("Edit source applies the edited source back to the note (spec 215)", async ({
+  test("live preview and Apply to note post a guarded save and announce saved", async ({
     page,
   }) => {
     await open(page);
-    await page.getByRole("button", { name: "Edit source" }).click();
-    const textarea = page.locator(".diagram-viewer-source-editor");
-    await expect(textarea).toHaveValue("a -> b");
+    const textarea = page.locator(".cli-diagram-source");
     await textarea.fill("x -> y");
-    const posted = await page.waitForFunction(() => {
-      const list = (
-        window as unknown as { __posted: Array<Record<string, unknown>> }
-      ).__posted;
-      return list.find((m) => m.type === "cliDiagramRender") ?? null;
-    });
-    const request = (await posted.jsonValue()) as { requestId: string };
-    await page.evaluate((requestId) => {
-      window.dispatchEvent(
-        new MessageEvent("message", {
-          data: {
-            type: "cliDiagramRendered",
-            requestId,
-            result: {
-              ok: true,
-              svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 100"><rect width="200" height="100" fill="#eef"/></svg>',
-            },
-          },
-        }),
-      );
-    }, request.requestId);
+    await expect(page.locator(".text-workbench-status")).toHaveText(
+      "Unsaved changes",
+    );
+    await replyCli(page, "x -> y");
     await expect(page.locator(".diagram-viewer-canvas svg")).toHaveAttribute(
       "viewBox",
       "0 0 200 100",
@@ -135,69 +136,92 @@ test.describe("diagram viewer @smoke", () => {
       const list = (
         window as unknown as { __posted: Array<Record<string, unknown>> }
       ).__posted;
-      return list.find((m) => m.type === "diagramViewerApply") ?? null;
+      return list.find((m) => m.type === "textDiagramSave") ?? null;
     });
     expect(applied).toMatchObject({
-      kind: "d2",
-      index: 1,
-      source: "x -> y",
+      text: "x -> y",
       expectedSource: "a -> b",
     });
-    // The pane stays open until the owning editor confirms the apply.
-    await expect(page.locator(".diagram-viewer-source")).toHaveCount(1);
     await page.evaluate(() => {
       window.dispatchEvent(
         new MessageEvent("message", {
           data: {
-            type: "diagramViewerApplyResult",
-            kind: "d2",
-            index: 1,
+            type: "textDiagramSaved",
             ok: true,
+            savedText: "x -> y",
           },
         }),
       );
     });
-    await expect(page.locator(".diagram-viewer-source")).toHaveCount(0);
+    await expect(page.locator(".text-workbench-status")).toHaveText("Saved");
+    await expect(page.locator(".text-workbench-status")).toHaveAttribute(
+      "aria-live",
+      "polite",
+    );
   });
 
-  test("a failed Apply to note keeps the source pane and explains why", async ({
+  test("a failed apply keeps the source editable and explains the conflict", async ({
     page,
   }) => {
     await open(page);
-    await page.getByRole("button", { name: "Edit source" }).click();
-    await page.locator(".diagram-viewer-source-editor").fill("x -> y");
+    const textarea = page.locator(".cli-diagram-source");
+    await textarea.fill("x -> y");
     await page.getByRole("button", { name: "Apply to note" }).click();
     await page.evaluate(() => {
       window.dispatchEvent(
         new MessageEvent("message", {
           data: {
-            type: "diagramViewerApplyResult",
-            kind: "d2",
-            index: 1,
+            type: "textDiagramSaved",
             ok: false,
+            conflict: true,
+            error: "The note changed. Nothing was saved.",
           },
         }),
       );
     });
-    await expect(page.locator(".diagram-viewer-source")).toHaveCount(1);
-    await expect(page.locator(".diagram-viewer-source-status")).toContainText(
-      "Could not apply the edit to the note",
+    await expect(page.locator(".text-workbench-status")).toHaveText("Conflict");
+    await expect(page.locator(".text-workbench-error")).toContainText(
+      "Nothing was saved",
     );
+    await expect(textarea).toBeEditable();
+    await expect(textarea).toHaveValue("x -> y");
   });
 
-  test("Cancel leaves the original drawing in place (spec 215)", async ({
+  test("Escape cancels the close guard and keyboard save reaches the host", async ({
     page,
   }) => {
     await open(page);
-    await page.getByRole("button", { name: "Edit source" }).click();
-    const textarea = page.locator(".diagram-viewer-source-editor");
-    await textarea.fill("broken");
-    await page.getByRole("button", { name: "Cancel" }).click();
-    await expect(page.locator(".diagram-viewer-source")).toHaveCount(0);
-    await expect(page.locator(".diagram-viewer-canvas svg")).toHaveAttribute(
-      "viewBox",
-      "0 0 4000 3000",
+    await page.locator(".cli-diagram-source").fill("x -> y");
+    await page.evaluate(() =>
+      window.dispatchEvent(new Event("flow:request-close")),
     );
+    await expect(page.locator(".text-workbench-close-guard")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.locator(".text-workbench-close-guard")).toBeHidden();
+
+    await page.locator(".diagram-viewer-viewport").focus();
+    await page.keyboard.press("ControlOrMeta+s");
+    const saved = await page.evaluate(() => {
+      const list = (
+        window as unknown as { __posted: Array<Record<string, unknown>> }
+      ).__posted;
+      return list.find((m) => m.type === "textDiagramSave") ?? null;
+    });
+    expect(saved).toMatchObject({ text: "x -> y" });
+  });
+
+  test("Cancel/Discard in the close guard restores the saved source", async ({
+    page,
+  }) => {
+    await open(page);
+    const textarea = page.locator(".cli-diagram-source");
+    await textarea.fill("broken");
+    await page.evaluate(() =>
+      window.dispatchEvent(new Event("flow:request-close")),
+    );
+    await page.getByRole("button", { name: "Discard" }).click();
+    await expect(textarea).toHaveValue("a -> b");
+    await expect(page.locator(".text-workbench-close-guard")).toBeHidden();
   });
 
   test("clicking the minimap centres the view there", async ({ page }) => {
@@ -211,7 +235,6 @@ test.describe("diagram viewer @smoke", () => {
       map!.x + map!.width * 0.92,
       map!.y + map!.height * 0.92,
     );
-    // The orange node near the bottom-right corner is now on screen.
     const node = await page.locator("#far-node").first().boundingBox();
     expect(node).toBeTruthy();
     expect(node!.x).toBeLessThan(1000);

@@ -689,9 +689,8 @@ import * as diagramRenderer from "../../features/diagramRenderer";
 
 describe("exportDocumentFromPayload", () => {
   it("pre-renders excalidraw diagrams when pngDataUrl is missing", async () => {
-    // Mock renderExcalidraw
-    const renderExcalidrawSpy = jest
-      .spyOn(diagramRenderer, "renderExcalidraw")
+    const renderStaticSpy = jest
+      .spyOn(diagramRenderer, "renderDiagramStaticPng")
       .mockResolvedValue(Buffer.from("dummy-png-data"));
 
     const payload = {
@@ -737,13 +736,14 @@ describe("exportDocumentFromPayload", () => {
 
     await exportDocumentFromPayload(payload, mockDocument);
 
-    expect(renderExcalidrawSpy).toHaveBeenCalledWith(
+    expect(renderStaticSpy).toHaveBeenCalledWith(
+      "excalidraw",
       '{"elements":[],"appState":{}}',
       "drawing-0",
     );
     expect(showWarningMock).toHaveBeenCalled();
     expect(showSaveDialogMock).toHaveBeenCalled();
 
-    renderExcalidrawSpy.mockRestore();
+    renderStaticSpy.mockRestore();
   });
 });

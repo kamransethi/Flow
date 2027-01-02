@@ -42,7 +42,8 @@ import { postProcessDocx } from "./docxPostProcess";
 import { createHtmlRenderer } from "./documentSerializer/renderers/htmlRenderer";
 import { renderPageViewExportHtml } from "./pageViewExport";
 import { isPageViewEnabled } from "../shared/pageView";
-import { renderExcalidraw } from "./diagramRenderer";
+import { renderDiagramStaticPng } from "./diagramRenderer";
+import { resolveDiagramFormat } from "../shared/diagramFormats";
 import { nextDiagramId } from "../shared/diagramIds";
 import {
   startLongRunningOperation,
@@ -284,14 +285,17 @@ export async function exportDocumentFromPayload(
     payload.assets.map((a) => [a.nodeId, a]),
   );
 
-  // Pre-render any Excalidraw drawings that don't have a valid pngDataUrl in the payload
+  // Pre-render any inline diagram whose payload lacks a captured PNG, driven
+  // by the registry row's export capability (spec 276 FR-018).
   const linkedContentCounts = new Map<string, number>();
   const preProcessNode = async (node: any) => {
     if (!node) return;
     if (node.type === "linkedContent") {
       const format = node.attrs?.format;
       const mode = node.attrs?.mode ?? "inline";
-      if (mode !== "external" && format === "drawing") {
+      const row =
+        typeof format === "string" ? resolveDiagramFormat(format) : undefined;
+      if (mode !== "external" && format && row && row.export.length > 0) {
         const nodeId = nextDiagramId(linkedContentCounts, format);
 
         const existing = assetsMap.get(nodeId);
@@ -302,7 +306,11 @@ export async function exportDocumentFromPayload(
 
           if (textContent.trim()) {
             try {
-              const buffer = await renderExcalidraw(textContent, nodeId);
+              const buffer = await renderDiagramStaticPng(
+                row.id,
+                textContent,
+                nodeId,
+              );
               if (buffer) {
                 const pngDataUrl = `data:image/png;base64,${buffer.toString("base64")}`;
                 assetsMap.set(nodeId, { nodeId, format, pngDataUrl });
@@ -310,7 +318,7 @@ export async function exportDocumentFromPayload(
             } catch (err) {
               logWarn(
                 "[Flow][Export]",
-                `Dynamic server-side excalidraw render failed: ${err instanceof Error ? err.message : String(err)}`,
+                `Dynamic server-side ${row.label} render failed: ${err instanceof Error ? err.message : String(err)}`,
               );
             }
           }

@@ -33,8 +33,7 @@ test.describe("OFK file editor", () => {
         .first()
         .click();
       const frame = await findSourceFrame(session.window);
-      await expect(frame.locator(".cli-diagram-source-pane")).toBeHidden();
-      await frame.getByRole("button", { name: "Edit source" }).click();
+      await expect(frame.locator(".cli-diagram-source-pane")).toBeVisible();
       const source = frame.locator(".cli-diagram-source");
       await expect(source).toBeVisible();
       await expect(source).toHaveValue(original);

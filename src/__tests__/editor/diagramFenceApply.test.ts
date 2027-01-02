@@ -81,7 +81,52 @@ describe("applyFenceContent (spec 275)", () => {
     );
     expect(result).toEqual({ ok: true });
     const edit = applyEdit.mock.calls[0][0] as vscode.WorkspaceEdit;
+    expect(edit.size).toBe(1);
     expect(editText(edit)).toBe(NOTE.replace("<old/>", "<new/>"));
+  });
+
+  it("applies every text format and preserves an alias fence opener", async () => {
+    const aliasNote = [
+      "# Note",
+      "",
+      "```drawing",
+      '{"elements":[]}',
+      "```",
+      "",
+    ].join("\n");
+    const alias = makeDoc(aliasNote);
+    const aliasResult = await applyFenceContent(
+      alias.doc,
+      "excalidraw",
+      { index: 1, body: '{"elements":[]}' },
+      '{"elements":[1]}',
+    );
+    expect(aliasResult).toEqual({ ok: true });
+    const aliasEdit = applyEdit.mock.calls[0][0] as vscode.WorkspaceEdit;
+    expect(alias.editText(aliasEdit)).toBe(
+      aliasNote.replace('{"elements":[]}', '{"elements":[1]}'),
+    );
+
+    for (const [fence, body, next] of [
+      ["mermaid", "graph TD\nA-->B", "graph TD\nA-->C"],
+      ["ofk", "a -> b", "x -> y"],
+      ["d2", "a -> b", "c -> d"],
+      ["dot", "digraph { a -> b }", "digraph { x -> y }"],
+    ]) {
+      applyEdit.mockClear();
+      const note = ["# Note", "", "```" + fence, body, "```", ""].join("\n");
+      const { doc, editText } = makeDoc(note);
+      const result = await applyFenceContent(
+        doc,
+        fence,
+        { index: 1, body },
+        next,
+      );
+      expect(result).toEqual({ ok: true });
+      const edit = applyEdit.mock.calls[0][0] as vscode.WorkspaceEdit;
+      expect(editText(edit)).toBe(note.replace(body, next));
+      expect(editText(edit)).toContain("```" + fence);
+    }
   });
 
   it("preserves CRLF line endings", async () => {

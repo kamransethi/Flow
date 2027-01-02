@@ -13,6 +13,8 @@
 // embeds are saved with the Markdown document and show no badge.
 
 import { subscribeExternalDraft } from "../../core/pendingExternalWrites";
+import { MessageType, postTypedMessage } from "../../../shared/messageTypes";
+import { diagramFormatById } from "../../../shared/diagramFormats";
 import { emitExtensionEvent } from "../../core/extensionEventBus";
 import type { DiagramFormatId } from "../../../shared/diagramRegistry.generated";
 import {
@@ -124,7 +126,17 @@ export function createRendererCard(opts: RendererCardOptions): EmbedCardHandle {
   const viewer = opts.viewer;
   const openViewer = (): boolean => {
     const svg = viewer?.getSvg();
-    if (!viewer || !svg) return false;
+    if (!viewer) return false;
+    if (viewer.filePath) {
+      const format = diagramFormatById(viewer.kind);
+      if (format?.interaction === "text") {
+        postTypedMessage(MessageType.OPEN_FILE_LINK, {
+          path: viewer.filePath,
+        });
+        return true;
+      }
+    }
+    if (!svg) return false;
     emitExtensionEvent("diagram:open-viewer", {
       kind: viewer.kind,
       index: viewer.index,

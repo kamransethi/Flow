@@ -3,10 +3,13 @@ import { spawnSync } from "child_process";
 import * as fs from "fs";
 import { createRequire } from "module";
 import * as path from "path";
+import * as os from "os";
 import {
   cliDescriptorConfig,
   cliDiagramFormatForFilePath,
   cliInstallForFormat,
+  diagramAgentCapabilities,
+  diagramExportCapabilities,
   diagramFileEditorFormatForFilePath,
   diagramFormatById,
   diagramFormatByFenceOrAlias,
@@ -27,6 +30,7 @@ const generator = requireGenerator(
   validate: (registry: unknown) => void;
   renderGeneratedTs: (registry: unknown) => string;
   applyPackageContribution: (pkg: unknown, registry: unknown) => unknown;
+  scanLegacySymbols: (root: string, registry: unknown) => string[];
 };
 
 const fixtureRegistry = (formats: unknown[]) => ({ version: 2, formats });
@@ -40,6 +44,31 @@ describe("diagram format registry", () => {
     );
     expect(result.status).toBe(0);
     expect(result.stdout).toContain("up to date");
+  });
+
+  it("source scan rejects legacy symbols and per-format router branches", () => {
+    const registry = JSON.parse(
+      fs.readFileSync(
+        path.join(ROOT, "src/shared/diagramFormats.json"),
+        "utf8",
+      ),
+    );
+    expect(generator.scanLegacySymbols(ROOT, registry)).toEqual([]);
+    const temp = fs.mkdtempSync(path.join(os.tmpdir(), "flow-scan-"));
+    try {
+      fs.mkdirSync(path.join(temp, "src/editor"), { recursive: true });
+      fs.writeFileSync(
+        path.join(temp, "src/editor/diagramViewerPanel.ts"),
+        'const x = kind === "mermaid" ? 1 : 2;\n// DiagramViewerKind\n',
+      );
+      const problems = generator.scanLegacySymbols(temp, registry);
+      expect(problems.join("\n")).toContain("DiagramViewerKind");
+      expect(problems.join("\n")).toContain(
+        'per-format router branch on "mermaid"',
+      );
+    } finally {
+      fs.rmSync(temp, { recursive: true, force: true });
+    }
   });
 
   it("declares d2 and dot as CLI formats with fences and file extensions", () => {
@@ -209,6 +238,19 @@ describe("diagram format registry", () => {
       previewCodec: null,
       viewType: "flow.form",
       panelViewType: "flowForm",
+    });
+  });
+
+  it("exposes registry-driven agent and export capability flags for every row", () => {
+    for (const row of DIAGRAM_FORMATS) {
+      expect(diagramAgentCapabilities(row.id)).toEqual(row.agent);
+      expect(diagramExportCapabilities(row.id)).toEqual(row.export);
+    }
+    expect(diagramExportCapabilities("drawio")).toEqual([]);
+    expect(diagramAgentCapabilities("bpmn")).toEqual({
+      validate: false,
+      get: false,
+      syntax: false,
     });
   });
 

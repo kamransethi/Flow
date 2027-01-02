@@ -2,7 +2,7 @@
   "version": 2,
   "checklist": "specs/201-dmn-form-panels/acceptance/dmn-form-panels.md",
   "spec": "specs/201-dmn-form-panels/spec.md",
-  "verifiedAt": "2026-12-31T23:47:16.252Z",
+  "verifiedAt": "2027-01-02T02:12:54.680Z",
   "items": {
     "dmn-panel-file — DMN panel file mode": {
       "check": "npx playwright test src/__tests__/playwright/dmn-panel.spec.ts",
@@ -36,7 +36,7 @@
         "src/webview/extensions/contentRenderers/dmnRenderer.ts": "50625058387d5b952a111ca0e89de05ef6b8d1ceac1232db17bbe30bb4905f4d",
         "src/webview/extensions/dmn.ts": "6d083ed1c98d499646797f66ea4d3a59b335c64e49ca2ba9638a88d2847d1dff",
         "src/webview/dmn-panel/previewLoader.ts": "3f0fb42ebbcf26fd3d0c8ea4382c961e408ecf99e72e8f597b97a7330f66c569",
-        "src/webview/core/uiDomEmbedCard.ts": "e7cfcfc42591e850a774c518ee2f4311c6516e8965b89201b5a6f824006fca9f"
+        "src/webview/core/uiDomEmbedCard.ts": "348a71baf53c90c236177503b6db4d4463a0f64206b15da87126f5cd17823ef4"
       },
       "required": [
         "Embed card title row shows the DMN decision label (and the linked file name in file mode).",
@@ -79,7 +79,7 @@
         "src/webview/extensions/contentRenderers/formRenderer.ts": "a4a856ec62d0debbfa0c1f1649d452f5574517a4513bae1743e1d39e506e4f04",
         "src/webview/extensions/form.ts": "817c5d3c928cbbd89df3ce0d1a0b20ebcc6db47de6b94c5b4d7dec57b9c7fb30",
         "src/webview/extensions/formEmbed.css": "e35ea8bd75d905d81cb7ebd7c8ef190bea5948104c7a661fb0f7d138b2953eea",
-        "src/webview/core/uiDomEmbedCard.ts": "e7cfcfc42591e850a774c518ee2f4311c6516e8965b89201b5a6f824006fca9f"
+        "src/webview/core/uiDomEmbedCard.ts": "348a71baf53c90c236177503b6db4d4463a0f64206b15da87126f5cd17823ef4"
       },
       "required": [
         "Embed card header shows the Form label and linked file name.",

@@ -140,6 +140,6 @@ describe("flow doctor CLI", () => {
     expect(body.schemaVersion).toBe(1);
     expect(body.exitCode).toBe(res.code);
     expect(body.checks.map((c) => c.id)).toContain("workspace");
-    expect(body.checks).toHaveLength(11);
+    expect(body.checks).toHaveLength(10);
   });
 });

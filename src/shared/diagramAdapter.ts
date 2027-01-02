@@ -21,6 +21,10 @@ export interface DiagramAdapterResult {
   view?: string | null;
   problems?: readonly DiagramAdapterProblem[];
   unavailable?: string;
+  /** Specific failure detail shown under the headline. */
+  reason?: string;
+  /** Suggested next step for the failure card. */
+  hint?: string;
 }
 
 export interface DiagramAdapter {

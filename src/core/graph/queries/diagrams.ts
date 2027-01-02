@@ -11,6 +11,11 @@ import type { GraphSnapshot } from "../types";
 import { findFencedBlocks } from "../../../shared/markdownCode";
 import { resolveInsideWorkspace } from "../writeTools";
 import { parseOfkFenceInfo } from "../../../shared/ofkFenceInfo";
+import {
+  diagramFormatForFilePath,
+  resolveDiagramFormat,
+} from "../../../shared/diagramFormats";
+import { renderDiagramWithCli } from "../diagramCli";
 import type { OfkEngine } from "../ofkEngine";
 import { checkOfk, ofkFenceIssues, ofkSvg, summarizeOfk } from "../ofkDiagrams";
 import {
@@ -223,8 +228,9 @@ async function getOfk(
 }
 
 /**
- * flow_get_diagram: an `.excalidraw` or `.ofk` file, or the nth `drawing` (or,
- * with kind "ofk", `ofk`) fence of a doc. `view` picks an OFK view.
+ * flow_get_diagram: any registry diagram file or the nth matching fence of a
+ * Markdown doc. Summary returns source/shape data; svg renders through the
+ * registered host adapter or CLI.
  */
 export async function getDiagram(
   root: string,
@@ -233,13 +239,9 @@ export async function getDiagram(
 ): Promise<unknown> {
   const body = (input ?? {}) as Record<string, unknown>;
   const rel = String(body.path ?? "").trim();
-  const format = body.format === undefined ? "summary" : String(body.format);
-  if (format !== "summary" && format !== "svg") {
-    throw new Error(`Unknown format "${format}". Use "summary" or "svg".`);
-  }
-  const kind = body.kind === undefined ? "drawing" : String(body.kind);
-  if (kind !== "drawing" && kind !== "ofk") {
-    throw new Error(`Unknown kind "${kind}". Use "drawing" or "ofk".`);
+  const outFormat = body.format === undefined ? "summary" : String(body.format);
+  if (outFormat !== "summary" && outFormat !== "svg") {
+    throw new Error(`Unknown format "${outFormat}". Use "summary" or "svg".`);
   }
   const view = typeof body.view === "string" && body.view ? body.view : null;
   let abs: string;
@@ -248,36 +250,78 @@ export async function getDiagram(
   } catch {
     throw new Error(`${rel} is outside the workspace.`);
   }
-  if (/\.ofk$/i.test(abs)) {
-    return getOfk(rel, fs.readFileSync(abs, "utf8"), null, view, format, ofk);
+  const pathRow = diagramFormatForFilePath(abs);
+  const kind =
+    body.kind === undefined ? (pathRow?.id ?? "excalidraw") : String(body.kind);
+  const row = resolveDiagramFormat(kind);
+  if (!row) {
+    throw new Error(`Unknown kind "${kind}". Use a registered diagram format.`);
   }
-  let json: string;
+  const accepted = new Set(
+    [row.fence, ...row.aliases]
+      .filter((v): v is string => Boolean(v))
+      .map((v) => v.toLowerCase()),
+  );
+  if (!MARKDOWN.test(abs) && pathRow?.id !== row.id) {
+    throw new Error(
+      `${rel}: only registered diagram files or Markdown fences are supported.`,
+    );
+  }
+  let source: string;
   let index: number | null = null;
-  if (/\.excalidraw$/i.test(abs)) {
-    json = fs.readFileSync(abs, "utf8");
-  } else if (MARKDOWN.test(abs)) {
+  if (MARKDOWN.test(abs)) {
     index = Math.max(1, Math.floor(Number(body.index) || 1));
-    const lang = kind === "ofk" ? "ofk" : "drawing";
-    const fences = findFencedBlocks(fs.readFileSync(abs, "utf8")).filter(
-      (b) => b.lang === lang,
+    const fences = findFencedBlocks(fs.readFileSync(abs, "utf8")).filter((b) =>
+      accepted.has(b.lang.toLowerCase()),
     );
     if (index > fences.length) {
       throw new Error(
-        `${rel} has ${fences.length} ${lang} block(s); index ${index} does not exist.`,
+        `${rel} has ${fences.length} ${row.fence ?? row.id} block(s); index ${index} does not exist.`,
       );
     }
     const fence = fences[index - 1];
-    if (lang === "ofk") {
+    if (row.id === "ofk") {
       const fenceView = parseOfkFenceInfo(fence.info)?.view ?? null;
-      return getOfk(rel, fence.body, index, view ?? fenceView, format, ofk);
+      return getOfk(rel, fence.body, index, view ?? fenceView, outFormat, ofk);
     }
-    json = fence.body;
+    source = fence.body;
   } else {
-    throw new Error(
-      `${rel}: only Excalidraw drawings and OFK diagrams are supported (.excalidraw or .ofk files, or drawing or ofk blocks in Markdown). Mermaid charts are their own source.`,
-    );
+    source = fs.readFileSync(abs, "utf8");
   }
-  return format === "svg"
-    ? { path: rel, index, ...drawingSvg(json) }
-    : { path: rel, index, ...summarizeDrawing(json) };
+  if (row.id === "ofk") {
+    return getOfk(rel, source, index, view, outFormat, ofk);
+  }
+  if (row.id === "excalidraw") {
+    return outFormat === "svg"
+      ? { path: rel, index, ...drawingSvg(source) }
+      : { path: rel, index, ...summarizeDrawing(source) };
+  }
+  if (outFormat === "summary") {
+    return {
+      path: rel,
+      index,
+      kind: row.id,
+      source: source.length > 20000 ? `${source.slice(0, 20000)}\n…` : source,
+    };
+  }
+  if (row.cli) {
+    const rendered = await renderDiagramWithCli(
+      row.id,
+      source,
+      `get-${row.id}-${Date.now()}`,
+    );
+    if (!rendered.ok) {
+      throw new Error(`${rendered.error.message}: ${rendered.error.reason}`);
+    }
+    if (rendered.outputFormat !== "svg") {
+      throw new Error(`${row.id} did not produce SVG output.`);
+    }
+    return {
+      path: rel,
+      index,
+      kind: row.id,
+      svg: rendered.output.toString("utf8"),
+    };
+  }
+  throw new Error(`${row.label} has no static SVG renderer in this build.`);
 }

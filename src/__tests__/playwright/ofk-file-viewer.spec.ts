@@ -1,7 +1,6 @@
 /**
- * Preview-first OpenFlowKit file viewer (spec 260): the `.ofk` file uses the
- * same viewer shell/DNA as the Mermaid/D2/Graphviz file editors, with an OFK
- * render adapter for sanitized SVG, view selection and structured problems.
+ * Shared text-diagram workbench `.ofk` file editor (spec 276): split preview
+ * and source, view picker, readable problems, live sync and explicit Save.
  */
 import { test, expect, type Page } from "@playwright/test";
 
@@ -13,6 +12,7 @@ interface PostedMessage {
   source?: string;
   view?: string | null;
   text?: string;
+  expectedRevision?: string;
 }
 
 async function nextMessage(page: Page, type: string): Promise<PostedMessage> {
@@ -56,7 +56,7 @@ const SVG =
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 60" width="120" height="60"><rect width="120" height="60" fill="#eef"/></svg>';
 
 test.describe("OpenFlowKit file viewer @smoke", () => {
-  test("opens preview-first on the shared shell with views, problems and document sync", async ({
+  test("opens split with views, problems, live sync and explicit Save", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1000, height: 700 });
@@ -82,7 +82,8 @@ test.describe("OpenFlowKit file viewer @smoke", () => {
 
     await expect(page.locator(".cli-diagram-editor")).toBeVisible();
     await expect(page.locator(".cli-diagram-preview svg")).toBeVisible();
-    await expect(page.locator(".cli-diagram-source-pane")).toBeHidden();
+    await expect(page.locator(".cli-diagram-source-pane")).toBeVisible();
+    await expect(page.locator(".cli-diagram-source")).toHaveValue("a -> b");
     await expect(page.locator(".ui-panel-shell-name")).toHaveText(
       "OpenFlowKit",
     );
@@ -109,12 +110,9 @@ test.describe("OpenFlowKit file viewer @smoke", () => {
     });
     await expect(page.locator(".cli-diagram-preview svg")).toBeVisible();
 
-    await page.getByRole("button", { name: "Edit source" }).click();
     const source = page.locator(".cli-diagram-source");
-    await expect(source).toBeVisible();
-    await expect(source).toHaveValue("a -> b");
     await source.fill("x -> y");
-    const changed = await nextMessage(page, "ofkDocumentChanged");
+    const changed = await nextMessage(page, "textDiagramChanged");
     expect(changed.text).toBe("x -> y");
     const rerender = await nextMessage(page, "ofkRender");
     expect(rerender.source).toBe("x -> y");
@@ -126,10 +124,31 @@ test.describe("OpenFlowKit file viewer @smoke", () => {
       problems: [],
     });
 
+    await page.getByRole("button", { name: "Save", exact: true }).click();
+    const saved = await nextMessage(page, "textDiagramSave");
+    expect(saved.text).toBe("x -> y");
     await page.evaluate(() => {
       window.dispatchEvent(
         new MessageEvent("message", {
-          data: { type: "ofkDocumentUpdate", text: "from git" },
+          data: {
+            type: "textDiagramSaved",
+            ok: true,
+            savedText: "x -> y",
+            revision: "rev-2",
+          },
+        }),
+      );
+    });
+    await expect(page.locator(".text-workbench-status")).toHaveText("Saved");
+
+    await page.evaluate(() => {
+      window.dispatchEvent(
+        new MessageEvent("message", {
+          data: {
+            type: "textDiagramDocumentUpdate",
+            text: "from git",
+            revision: "rev-3",
+          },
         }),
       );
     });

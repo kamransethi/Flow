@@ -1,17 +1,16 @@
 /**
- * Diagram viewer tabs (spec 170, widened in spec 215): a pan/zoom/scroll view
- * of one diagram drawing, opened beside the note. Inline source diagrams
- * (Mermaid, OpenFlowKit, D2, Graphviz DOT) can flip to an editable source pane
- * with live preview and Apply to note (relayed to the owning editor webview);
- * linked files offer Open editor. Opening the same diagram again refreshes and
- * reveals its tab.
+ * Inline text-diagram workbench tab (spec 170/215/276): one tab per inline
+ * diagram showing the shared text-diagram workbench in split mode. Apply to
+ * note writes the fence body directly from the host (independent of the note
+ * webview) through the guarded, queued fence edit; Open source opens the note
+ * at the fence beside it and live-syncs changes back into the preview.
  */
 
 import * as path from "path";
 import * as vscode from "vscode";
 import { getExtensionConfig } from "../config/extensionConfig";
 import { loadOfkEngine, type OfkEngine } from "../core/graph/ofkEngine";
-import { logWarn, logError } from "../core/logger";
+import { logWarn } from "../core/logger";
 import { postToWebview } from "../core/postToWebview";
 import {
   flowBodyThemeAttr,
@@ -26,7 +25,10 @@ import {
 } from "../shared/diagramFormats";
 import type { DiagramFormatId } from "../shared/diagramRegistry.generated";
 import { toErrorMessage } from "../shared/errorUtils";
+import { findFenceForEdit } from "../shared/fenceLocate";
+import { findFencedBlockRanges } from "../shared/markdownCodeRanges";
 import { openCliDiagramDocs, replyCliDiagramRender } from "./cliDiagramHost";
+import { applyFenceContent } from "./diagramFenceApply";
 import { openFlowPanel, type FlowPanelMessage } from "./flowPanel";
 import { getNonce, webviewHtml } from "./webviewShell";
 
@@ -49,12 +51,15 @@ interface ViewerEntry {
   documentUri: vscode.Uri;
   kind: DiagramFormatId;
   index: number;
+  source: string;
+  disposeDocChange: vscode.Disposable;
 }
 
 const panels = new Map<string, ViewerEntry>();
 
 /** Test hook: forget open tabs. */
 export function resetDiagramViewers(): void {
+  for (const entry of panels.values()) entry.disposeDocChange.dispose();
   panels.clear();
 }
 
@@ -86,7 +91,7 @@ export function buildDiagramViewerHtml(
   const cspSource = webview.cspSource;
   const payload = { ...init, theme: toFlowThemeMode(theme) };
   const assets = ["webview.css", "diagram-viewer.css"];
-  // Mermaid's live preview in the source pane renders with the dist global.
+  // Mermaid's live preview in the workbench renders with the dist global.
   if (
     diagramFormatById(init.kind)?.engine.adapter === "mermaid" &&
     init.source !== undefined
@@ -123,6 +128,87 @@ function engineGetter(extensionUri: vscode.Uri): () => OfkEngine {
     );
     return engine;
   };
+}
+
+function acceptedFences(kind: string): {
+  fence: string;
+  aliases: readonly string[];
+} {
+  const row = diagramFormatById(kind);
+  return { fence: row?.fence ?? kind, aliases: row?.aliases ?? [] };
+}
+
+function fenceBlockAt(
+  text: string,
+  kind: DiagramIdLike,
+  index: number,
+): ReturnType<typeof findFencedBlockRanges>[number] | undefined {
+  const { fence, aliases } = acceptedFences(kind);
+  const accepted = new Set([fence, ...aliases].map((v) => v.toLowerCase()));
+  return findFencedBlockRanges(text).filter((b) => accepted.has(b.lang))[
+    index - 1
+  ];
+}
+
+type DiagramIdLike = string;
+
+async function applyInlineEdit(
+  entry: ViewerEntry,
+  source: string,
+  expectedSource: string,
+): Promise<{ ok: boolean; error?: string }> {
+  if (!isDiagramInlineEditableFormat(entry.kind)) {
+    return { ok: false, error: "This diagram cannot be applied to the note." };
+  }
+  try {
+    const document = await vscode.workspace.openTextDocument(entry.documentUri);
+    const result = await applyFenceContent(
+      document,
+      entry.kind,
+      { index: entry.index, body: expectedSource },
+      source,
+    );
+    if (result.ok) entry.source = source;
+    return result;
+  } catch (error) {
+    return {
+      ok: false,
+      error: `The note could not be updated: ${toErrorMessage(error)}. Nothing was saved.`,
+    };
+  }
+}
+
+async function openSourceBeside(entry: ViewerEntry): Promise<void> {
+  try {
+    const document = await vscode.workspace.openTextDocument(entry.documentUri);
+    const block =
+      fenceBlockAt(document.getText(), entry.kind, entry.index) ??
+      (() => {
+        const { fence, aliases } = acceptedFences(entry.kind);
+        return (
+          findFenceForEdit(
+            document.getText(),
+            fence,
+            entry.source,
+            entry.index,
+            aliases,
+          ) ?? undefined
+        );
+      })();
+    const position = new vscode.Position(block?.openLine ?? 0, 0);
+    await vscode.commands.executeCommand(
+      "vscode.openWith",
+      entry.documentUri,
+      "default",
+      {
+        viewColumn: vscode.ViewColumn.Beside,
+        selection: new vscode.Range(position, position),
+        preview: false,
+      },
+    );
+  } catch (error) {
+    logWarn("[Diagram viewer]", `Open source failed: ${toErrorMessage(error)}`);
+  }
 }
 
 async function handleViewerMessage(
@@ -178,54 +264,40 @@ async function handleViewerMessage(
     );
     return;
   }
-  if (type === MessageType.DIAGRAM_VIEWER_APPLY) {
-    const kind = message.kind;
-    const index = message.index;
-    const source = message.source;
-    const expectedSource = message.expectedSource;
+  if (type === MessageType.TEXT_DIAGRAM_OPEN_SOURCE) {
+    await openSourceBeside(entry);
+    return;
+  }
+  if (
+    type === MessageType.TEXT_DIAGRAM_SAVE ||
+    type === MessageType.DIAGRAM_VIEWER_APPLY
+  ) {
+    const source =
+      typeof message.source === "string" ? message.source : message.text;
+    const expectedSource =
+      typeof message.expectedSource === "string"
+        ? message.expectedSource
+        : entry.source;
+    if (typeof source !== "string") return;
     if (
-      typeof kind !== "string" ||
-      !isDiagramInlineEditableFormat(kind) ||
-      typeof index !== "number" ||
-      !Number.isInteger(index) ||
-      index < 1 ||
-      typeof source !== "string" ||
-      (expectedSource !== undefined && typeof expectedSource !== "string")
+      type === MessageType.DIAGRAM_VIEWER_APPLY &&
+      (typeof message.kind !== "string" ||
+        !isDiagramInlineEditableFormat(message.kind) ||
+        typeof message.index !== "number")
     ) {
       return;
     }
-    if (!entry.editorWebview) {
-      logWarn(
-        "[Diagram viewer]",
-        "Apply to note ignored: the note editor that opened this viewer is gone.",
-      );
+    const result = await applyInlineEdit(entry, source, expectedSource);
+    await postToWebview(entry.panel.webview, MessageType.TEXT_DIAGRAM_SAVED, {
+      ok: result.ok,
+      ...(result.ok ? { savedText: source } : {}),
+      ...(result.error ? { error: result.error } : {}),
+    });
+    if (type === MessageType.DIAGRAM_VIEWER_APPLY) {
       await postToWebview(
         entry.panel.webview,
         MessageType.DIAGRAM_VIEWER_APPLY_RESULT,
-        { kind: kind as DiagramFormatId, index, ok: false },
-      );
-      return;
-    }
-    try {
-      await postToWebview(
-        entry.editorWebview,
-        MessageType.DIAGRAM_VIEWER_APPLY,
-        {
-          kind: kind as DiagramFormatId,
-          index,
-          source,
-          ...(typeof expectedSource === "string" ? { expectedSource } : {}),
-        },
-      );
-    } catch (error) {
-      logError(
-        "[Diagram viewer]",
-        `Apply to note failed: ${toErrorMessage(error)}`,
-      );
-      await postToWebview(
-        entry.panel.webview,
-        MessageType.DIAGRAM_VIEWER_APPLY_RESULT,
-        { kind: kind as DiagramFormatId, index, ok: false },
+        { kind: entry.kind, index: entry.index, ok: result.ok },
       );
     }
   }
@@ -258,8 +330,6 @@ export function openDiagramViewer(
   extensionUri: vscode.Uri,
   req: DiagramViewerRequest,
 ): void {
-  // Inline fences and linked files of the same kind both count from 1; the
-  // file path keeps their tabs distinct.
   const key = `${req.documentUri.toString()}#${req.kind}-${req.index}${req.filePath ? `:${req.filePath}` : ""}`;
   const title = diagramViewerTitle(req.kind, req.index, req.documentUri);
   const init = {
@@ -278,6 +348,7 @@ export function openDiagramViewer(
   const existing = panels.get(key);
   if (existing) {
     existing.editorWebview = req.editorWebview;
+    if (req.source !== undefined) existing.source = req.source;
     existing.panel.title = title;
     existing.panel.webview.html = buildDiagramViewerHtml(
       existing.panel.webview,
@@ -296,6 +367,8 @@ export function openDiagramViewer(
     documentUri: req.documentUri,
     kind: req.kind,
     index: req.index,
+    source: req.source ?? "",
+    disposeDocChange: { dispose: () => undefined },
   };
   const panel = openFlowPanel(
     DIAGRAM_VIEWER_VIEW_TYPE,
@@ -309,8 +382,26 @@ export function openDiagramViewer(
     },
   );
   entry.panel = panel;
+  const docChange = vscode.workspace.onDidChangeTextDocument((event) => {
+    if (event.document.uri.toString() !== entry.documentUri.toString()) return;
+    if (event.contentChanges.length === 0) return;
+    const block = fenceBlockAt(
+      event.document.getText(),
+      entry.kind,
+      entry.index,
+    );
+    if (!block) return;
+    entry.source = block.body;
+    void postToWebview(
+      panel.webview,
+      MessageType.TEXT_DIAGRAM_DOCUMENT_UPDATE,
+      { text: block.body },
+    );
+  });
+  entry.disposeDocChange = docChange;
   panels.set(key, entry);
   panel.onDidDispose(() => {
+    docChange.dispose();
     if (panels.get(key) === entry) panels.delete(key);
   });
   panel.webview.html = buildDiagramViewerHtml(

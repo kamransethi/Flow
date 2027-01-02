@@ -46,11 +46,15 @@ export function findFenceForEdit(
   lang: string,
   originalBody: string,
   ordinal?: number,
+  aliases: readonly string[] = [],
 ): FencedBlockRange | null {
   const comments = commentRanges(content);
   const wanted = normalizeFenceBody(originalBody);
+  const accepted = new Set(
+    [lang, ...aliases].map((value) => value.toLowerCase()),
+  );
   const blocks = findFencedBlockRanges(content)
-    .filter((block) => block.lang === lang.toLowerCase())
+    .filter((block) => accepted.has(block.lang))
     .filter((block) => !inComment(block.openLineOffset, comments));
   if (
     typeof ordinal === "number" &&

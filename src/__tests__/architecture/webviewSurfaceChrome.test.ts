@@ -97,7 +97,7 @@ const COVERED: readonly Surface[] = [
   {
     out: "diagram-viewer",
     entry: "src/webview/diagram-viewer-panel/index.ts",
-    renderer: "src/webview/diagram-viewer-panel/diagramViewerApp.ts",
+    renderer: "src/webview/text-diagram-workbench/mountTextDiagramWorkbench.ts",
     marker: "createPanelShell",
     host: "src/editor/diagramViewerPanel.ts",
   },
@@ -111,14 +111,14 @@ const COVERED: readonly Surface[] = [
   {
     out: "ofk-file-editor",
     entry: "src/webview/features/ofkFileEditor.ts",
-    renderer: "src/webview/cli-diagram-panel/mountDiagramFileViewer.ts",
+    renderer: "src/webview/text-diagram-workbench/mountTextDiagramWorkbench.ts",
     marker: "createPanelShell",
     host: "src/editor/ofkFileEditor.ts",
   },
   {
     out: "cli-diagram-panel",
     entry: "src/webview/cli-diagram-panel/index.ts",
-    renderer: "src/webview/cli-diagram-panel/mountDiagramFileViewer.ts",
+    renderer: "src/webview/text-diagram-workbench/mountTextDiagramWorkbench.ts",
     marker: "createPanelShell",
     host: "src/editor/diagramCliFileEditor.ts",
   },

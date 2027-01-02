@@ -6,6 +6,7 @@
 import * as vscode from "vscode";
 import { enqueueDocumentEdit } from "../core/documentEditQueue";
 import { findFenceForEdit } from "../shared/fenceLocate";
+import { diagramFormatByFenceOrAlias } from "../shared/diagramFormats";
 import type { DiagramFenceOrigin } from "../shared/diagramFenceOrigin";
 import { toErrorMessage } from "../shared/errorUtils";
 
@@ -44,7 +45,16 @@ export async function applyFenceContent(
           error: `The note could not be read: ${toErrorMessage(error)}. Nothing was saved.`,
         };
       }
-      const block = findFenceForEdit(text, format, origin.body, origin.index);
+      const row = diagramFormatByFenceOrAlias(format);
+      const fence = row?.fence ?? format;
+      const aliases = row?.aliases ?? [];
+      const block = findFenceForEdit(
+        text,
+        fence,
+        origin.body,
+        origin.index,
+        aliases,
+      );
       if (!block) {
         return {
           ok: false,

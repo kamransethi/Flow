@@ -534,7 +534,7 @@ test.describe("Panel overflow geometry matrix @geometry", () => {
       );
     }
     await expect(
-      page.getByRole("button", { name: "Fit to window" }),
+      page.getByRole("button", { name: "Fit diagram" }),
     ).toBeVisible();
   });
 

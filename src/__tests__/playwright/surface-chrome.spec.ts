@@ -88,13 +88,15 @@ test.describe("Document surface chrome parity @smoke", () => {
         bodyTop: r(".cli-diagram-body").top,
         bodyRight: r(".cli-diagram-body").right,
         bodyBottom: r(".cli-diagram-body").bottom,
-        paneLeft: r(".cli-diagram-preview-pane").left,
+        sourceLeft: r(".cli-diagram-source-pane").left,
+        sourceTop: r(".cli-diagram-source-pane").top,
         paneTop: r(".cli-diagram-preview-pane").top,
         paneRight: r(".cli-diagram-preview-pane").right,
         paneBottom: r(".cli-diagram-preview-pane").bottom,
       };
     });
-    expect(desk.paneLeft - desk.bodyLeft).toBeCloseTo(12, 1);
+    expect(desk.sourceLeft - desk.bodyLeft).toBeCloseTo(12, 1);
+    expect(desk.sourceTop - desk.bodyTop).toBeCloseTo(12, 1);
     expect(desk.paneTop - desk.bodyTop).toBeCloseTo(12, 1);
     expect(desk.bodyRight - desk.paneRight).toBeCloseTo(12, 1);
     expect(desk.bodyBottom - desk.paneBottom).toBeCloseTo(12, 1);
@@ -123,18 +125,16 @@ test.describe("Document surface chrome parity @smoke", () => {
       1,
     );
     await page.waitForSelector(".cli-diagram-preview-pane");
+    await expect(page.locator(".cli-diagram-source-pane")).toBeVisible();
+    const source = await box(page, ".cli-diagram-source-pane");
     const preview = await box(page, ".cli-diagram-preview-pane");
     const content = await box(page, ".cli-diagram-body");
-    expect(preview.left - content.left).toBeCloseTo(12, 1);
+    expect(source.left - content.left).toBeCloseTo(12, 1);
+    expect(source.top - content.top).toBeCloseTo(12, 1);
+    expect(preview.left - source.right).toBeCloseTo(12, 1);
     expect(preview.top - content.top).toBeCloseTo(12, 1);
     expect(content.right - preview.right).toBeCloseTo(12, 1);
     expect(content.bottom - preview.bottom).toBeCloseTo(12, 1);
-    await expect(page.locator(".cli-diagram-source-pane")).toBeHidden();
-    await page.getByRole("button", { name: "Edit source" }).click();
-    const source = await box(page, ".cli-diagram-source-pane");
-    const splitPreview = await box(page, ".cli-diagram-preview-pane");
     expect(source.width).toBeGreaterThan(100);
-    expect(source.left - splitPreview.right).toBeCloseTo(12, 1);
-    expect(content.right - source.right).toBeCloseTo(12, 1);
   });
 });

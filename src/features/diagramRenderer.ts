@@ -3,6 +3,12 @@ import { readFileSync } from "fs";
 import { initWasm, Resvg } from "@resvg/resvg-wasm";
 import { loadOfkEngine, type OfkEngine } from "../core/graph/ofkEngine";
 import { logWarn } from "../core/logger";
+import { renderDiagramWithCli } from "../services/diagramCli";
+import { resolveDiagramFormat } from "../shared/diagramFormats";
+import {
+  createOfkHostAdapter,
+  excalidrawHostAdapter,
+} from "../core/graph/diagramAdapters";
 
 export {
   __resetCliAvailabilityCacheForTest,
@@ -112,4 +118,49 @@ export async function renderOfk(
     );
     return null;
   }
+}
+
+async function svgToPngBuffer(
+  svg: string,
+  distDir: string = __dirname,
+): Promise<Buffer> {
+  await ensureResvg(distDir);
+  const resvg = new Resvg(svg, {
+    background: "#ffffff",
+    fitTo: { mode: "zoom", value: 2 },
+  });
+  return Buffer.from(resvg.render().asPng());
+}
+
+/**
+ * Static PNG of one registry diagram for HTML/Word/PDF export (spec 276
+ * FR-018). Reads engine kind and export capability from the registry; CLI rows
+ * render through the CLI seam, adapter rows through their host twin.
+ */
+export async function renderDiagramStaticPng(
+  formatId: string,
+  source: string,
+  nodeId: string,
+  distDir: string = __dirname,
+): Promise<Buffer | null> {
+  const row = resolveDiagramFormat(formatId);
+  if (!row || row.export.length === 0) return null;
+  if (row.engine.kind === "cli" || (row.cli && !row.engine.adapter)) {
+    const rendered = await renderDiagramWithCli(row.id, source, nodeId);
+    if (!rendered.ok) return null;
+    if (rendered.outputFormat === "png") return rendered.output;
+    return svgToPngBuffer(rendered.output.toString("utf8"), distDir);
+  }
+  const adapter =
+    row.engine.adapter === "excalidraw"
+      ? excalidrawHostAdapter
+      : row.engine.adapter === "ofk"
+        ? createOfkHostAdapter(
+            loadOfkEngine(path.join(distDir, "side-bundles")),
+          )
+        : undefined;
+  if (!adapter) return null;
+  const staticResult = await adapter.renderStatic(source, { theme: "light" });
+  if (!staticResult.svg) return null;
+  return svgToPngBuffer(staticResult.svg, distDir);
 }

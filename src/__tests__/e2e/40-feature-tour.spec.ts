@@ -652,7 +652,6 @@ test.describe("Feature tour samples", () => {
       await expect(ofk.locator(".cli-diagram-preview svg")).toBeVisible({
         timeout: 20_000,
       });
-      await ofk.getByRole("button", { name: "Edit source" }).click();
       await expect(ofk.locator(".cli-diagram-source")).toHaveValue(
         /architecture/,
       );
@@ -742,16 +741,10 @@ test.describe("Feature tour samples", () => {
           ),
         );
         await expect(cli.locator(".cli-diagram-editor")).toBeVisible();
-        await cli
-          .getByRole("button", { name: "Edit source" })
-          .click({ timeout: 10_000 });
         await expect(cli.locator(".cli-diagram-source")).toHaveValue(source);
         await expect(
-          cli.locator("img.cli-diagram-svg, .ui-inline-error").first(),
+          cli.locator(".cli-diagram-preview svg, .ui-inline-error").first(),
         ).toBeVisible({ timeout: 25_000 });
-        await cli
-          .getByRole("button", { name: "Show preview only" })
-          .click({ timeout: 10_000 });
         await closeActiveTab(window);
       }
 

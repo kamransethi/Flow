@@ -3,11 +3,11 @@
 **Spec**: `276-unified-diagram-experience`
 **Mockup**: `(manual)`
 **Created**: 2027-01-01
-**Status**: In progress
+**Status**: Implemented (2027-01-01)
 **Workflow**: spec-kit
 **Surfaces**: primary surfaces: `src/shared/diagramFormats.json`, `scripts/generate-diagram-registry.js`, `src/shared/diagramRegistry.generated.ts`, `src/shared/diagramFormats.ts`, `src/shared/diagramFences.ts`, `src/webview/extensions/LinkedContentNode.ts`, `src/webview/extensions/contentRenderers/rendererCard.ts`, `src/webview/extensions/textDiagramCard.ts`, `src/webview/diagram-viewer-panel/diagramViewerApp.ts`, `src/editor/diagramViewerPanel.ts`, `src/webview/cli-diagram-panel/mountDiagramFileViewer.ts`, `src/editor/diagramCliFileEditor.ts`, `src/editor/ofkFileEditor.ts`, `src/editor/openflowCanvasProvider.ts`, `src/editor/diagramCustomEditors.ts`, `src/editor/diagramFenceApply.ts`, `src/editor/diagramFileDocumentSync.ts`, `src/editor/handlers/fileHandlers.ts`, `src/features/documentExport.ts`, `src/features/llm/` <!-- lint-docs-ignore -->
 **Default state**: On by default — no feature flag. One registry drives every diagram/drawing type; text diagrams open a single workbench with in-tab source editing and an explicit Save/Apply; canvas types are external-only with a shared top bar Save; existing inline canvas fences stay readable with a legacy cue and Move to file.
-**Visual evidence**: none (no UI, draft spec awaiting validation; acceptance screenshots land under `specs/276-unified-diagram-experience/acceptance/` with implementation) <!-- lint-docs-ignore -->
+**Visual evidence**: `specs/276-unified-diagram-experience/acceptance/ac-001-inline-workbench-split.png`, `ac-001-inline-applied.png`, `ac-005-card-cues.png`, `ac-006-canvas-topbar-save.png`, `ac-009-linked-workbench-split.png`, `ac-009-open-source-beside.png`, `ac-015-close-guard.png` <!-- lint-docs-ignore -->
 **Distinct from**: spec 170/215 (diagram viewer tab plus a source pane for inline fences only) and spec 275 (host-side file-is-truth apply for drawing/modeler blocks) by making one registry the single source for every diagram/drawing type's engine, CLI descriptor, interaction model, embed rules, editor routing, save model, card cues, export and agent capability, and by unifying inline and external text-diagram editing into one workbench with no second tab. <!-- lint-docs-ignore -->
 
 ## Sections

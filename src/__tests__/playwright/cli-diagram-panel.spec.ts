@@ -1,8 +1,7 @@
 /**
- * Preview-first diagram file editor (flow.cliDiagram): opens on the
- * rendered preview, Edit source reveals the editable pane, a missing CLI
- * points at its download page and offers Check again, and a .mmd file
- * renders Mermaid in the webview with no host render round-trip (spec 253).
+ * Shared text-diagram workbench for linked text files (spec 276): split
+ * preview/source, live preview, explicit Save with revision, missing-CLI
+ * install UI and line diagnostics with the source still editable.
  */
 import { test, expect, type Page } from "@playwright/test";
 
@@ -14,6 +13,8 @@ interface PostedMessage {
   formatId?: string;
   source?: string;
   text?: string;
+  expectedRevision?: string;
+  expectedSource?: string;
   recheck?: boolean;
 }
 
@@ -62,7 +63,7 @@ async function openWithFailure(page: Page, error: Record<string, unknown>) {
 }
 
 test.describe("CLI diagram file editor @smoke", () => {
-  test("opens preview-first and reveals the editable source on demand", async ({
+  test("opens split with live preview, Save with revision and saved status", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1000, height: 700 });
@@ -74,69 +75,115 @@ test.describe("CLI diagram file editor @smoke", () => {
       svg: '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="60"><rect width="120" height="60" fill="#eef"/></svg>',
     });
 
-    await expect(page.locator("img.cli-diagram-svg")).toBeVisible();
-    const zoomSlot = page.locator('[data-slot="zoom"]');
-    await expect(
-      zoomSlot.getByRole("button", { name: "Zoom out", exact: true }),
-    ).toBeVisible();
-    await expect(
-      zoomSlot.getByRole("button", { name: "Zoom in", exact: true }),
-    ).toBeVisible();
-    await expect(
-      page
-        .locator('[data-slot="fit"]')
-        .getByRole("button", { name: "Fit diagram", exact: true }),
-    ).toBeVisible();
-    const readout = page.locator(".cli-diagram-zoom-readout");
-    await expect(readout).toHaveText("100%");
-    await zoomSlot
-      .getByRole("button", { name: "Zoom in", exact: true })
-      .click();
-    await expect(readout).not.toHaveText("100%");
-    await page
-      .locator('[data-slot="fit"]')
-      .getByRole("button", { name: "Fit diagram", exact: true })
-      .click();
-    await expect(readout).toHaveText("100%");
-    await expect(page.locator(".cli-diagram-source-pane")).toBeHidden();
-    await page.getByRole("button", { name: "Edit source" }).click();
-    const toggle = page.locator('[data-slot="actions"] button');
-    await expect(toggle).toContainText("Show preview only");
-    await expect(toggle.locator(".ui-button-label")).toHaveText(
-      "Show preview only",
-    );
+    await expect(page.locator(".cli-diagram-preview svg")).toBeVisible();
+    await expect(page.locator(".cli-diagram-source-pane")).toBeVisible();
     const source = page.locator(".cli-diagram-source");
-    await expect(source).toBeVisible();
     await expect(source).toHaveValue("a -> b");
+    const save = page.getByRole("button", { name: "Save", exact: true });
+    await expect(save).toBeDisabled();
+    await expect(page.locator(".text-workbench-status")).toHaveText("Saved");
 
     await source.fill("a -> b -> c");
-    const changed = await nextMessage(page, "cliDiagramDocumentChanged");
+    await expect(page.locator(".text-workbench-status")).toHaveText(
+      "Unsaved changes",
+    );
+    await expect(save).toBeEnabled();
+    const changed = await nextMessage(page, "textDiagramChanged");
     expect(changed.text).toBe("a -> b -> c");
     const rerender = await nextMessage(page, "cliDiagramRender");
     expect(rerender.source).toBe("a -> b -> c");
     await replyRendered(page, rerender, { ok: true, svg: "<svg/>" });
+
+    await save.click();
+    const saved = await nextMessage(page, "textDiagramSave");
+    expect(saved.text).toBe("a -> b -> c");
+    expect(saved.expectedRevision).toBeUndefined();
+    await send(page, {
+      type: "textDiagramSaved",
+      ok: true,
+      savedText: "a -> b -> c",
+      revision: "rev-2",
+    });
+    await expect(page.locator(".text-workbench-status")).toHaveText("Saved");
+    await expect(save).toBeDisabled();
+
+    // External/native editor change updates the workbench in place.
+    await send(page, {
+      type: "textDiagramDocumentUpdate",
+      text: "from git",
+      revision: "rev-3",
+    });
+    await expect(source).toHaveValue("from git");
+    const updated = await nextMessage(page, "cliDiagramRender");
+    expect(updated.source).toBe("from git");
+    await replyRendered(page, updated, {
+      ok: true,
+      svg: '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="60"><rect width="120" height="60"/></svg>',
+    });
+    await expect(page.locator(".cli-diagram-preview svg")).toBeVisible();
   });
 
-  test("opens a .mmd file preview-first and edits source in place", async ({
+  test("reports a revision conflict without losing edits", async ({ page }) => {
+    await page.setViewportSize({ width: 1000, height: 700 });
+    await page.goto(PAGE_URL);
+    const request = await nextMessage(page, "cliDiagramRender");
+    await replyRendered(page, request, {
+      ok: true,
+      svg: '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="60"><rect width="120" height="60"/></svg>',
+    });
+    const source = page.locator(".cli-diagram-source");
+    await source.fill("changed locally");
+    await page.getByRole("button", { name: "Save", exact: true }).click();
+    const saved = await nextMessage(page, "textDiagramSave");
+    expect(saved.text).toBe("changed locally");
+    await send(page, {
+      type: "textDiagramSaved",
+      ok: false,
+      conflict: true,
+      error: "The file changed on disk since it was opened. Nothing was saved.",
+    });
+    await expect(page.locator(".text-workbench-status")).toHaveText("Conflict");
+    await expect(page.locator(".text-workbench-error")).toContainText(
+      "changed on disk",
+    );
+    await expect(source).toHaveValue("changed locally");
+    await expect(source).toBeEditable();
+  });
+
+  test("Cmd/Ctrl+S saves and Open source in VS Code posts the action", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1000, height: 700 });
+    await page.goto(PAGE_URL);
+    const request = await nextMessage(page, "cliDiagramRender");
+    await replyRendered(page, request, {
+      ok: true,
+      svg: '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="60"><rect width="120" height="60"/></svg>',
+    });
+    await page.locator(".cli-diagram-source").fill("keyboard save");
+    await page.locator(".diagram-viewer-viewport").focus();
+    await page.keyboard.press("ControlOrMeta+s");
+    const saved = await nextMessage(page, "textDiagramSave");
+    expect(saved.text).toBe("keyboard save");
+    await page.getByRole("button", { name: "Open source in VS Code" }).click();
+    const opened = await nextMessage(page, "textDiagramOpenSource");
+    expect(opened.type).toBe("textDiagramOpenSource");
+  });
+
+  test("opens a .mmd file with the Mermaid adapter and edits source in place", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1000, height: 700 });
     await page.goto(`${PAGE_URL}#mermaid`);
 
-    // Inline SVG (not an <img>) so foreignObject labels are visible.
     const svg = page.locator(".cli-diagram-preview svg.cli-diagram-svg");
     await expect(svg).toBeVisible();
     await expect(svg).toContainText("Website Redesign");
-    await expect(page.locator("img.cli-diagram-svg")).toHaveCount(0);
-    await expect(page.locator(".cli-diagram-source-pane")).toBeHidden();
-
-    // No host CLI render round-trip for Mermaid.
     const posted = await page.evaluate(
       () => (window as unknown as { __posted: PostedMessage[] }).__posted,
     );
     expect(posted.some((m) => m.type === "cliDiagramRender")).toBe(false);
 
-    await page.getByRole("button", { name: "Edit source" }).click();
     const source = page.locator(".cli-diagram-source");
     await expect(source).toBeVisible();
     await expect(source).toHaveValue(
@@ -144,7 +191,7 @@ test.describe("CLI diagram file editor @smoke", () => {
     );
 
     await source.fill("flowchart TD\n  A[Q1 Roadmap] --> B[Launch]");
-    const changed = await nextMessage(page, "cliDiagramDocumentChanged");
+    const changed = await nextMessage(page, "textDiagramChanged");
     expect(changed.text).toBe("flowchart TD\n  A[Q1 Roadmap] --> B[Launch]");
     await expect
       .poll(() =>
@@ -156,11 +203,11 @@ test.describe("CLI diagram file editor @smoke", () => {
       )
       .toBeGreaterThan(1);
 
-    // Broken source shows the error card; fixing it recovers the preview.
     await source.fill("BROKEN");
     await expect(page.locator(".ui-inline-error-title")).toContainText(
       "Mermaid could not render this diagram",
     );
+    await expect(source).toBeEditable();
     await source.fill("flowchart TD\n  A --> B");
     await expect(svg).toBeVisible();
   });
@@ -184,7 +231,6 @@ test.describe("CLI diagram file editor @smoke", () => {
     await expect(page.getByRole("button", { name: "Install D2" })).toHaveCount(
       0,
     );
-    await expect(page.locator(".ui-inline-progress")).toHaveCount(0);
     await expect(page.locator(".ui-inline-error-hint")).toContainText(
       "Install it from the download page or your package manager, then choose Check again.",
     );
@@ -203,7 +249,7 @@ test.describe("CLI diagram file editor @smoke", () => {
       ok: true,
       svg: '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="40"><rect width="80" height="40"/></svg>',
     });
-    await expect(page.locator("img.cli-diagram-svg")).toBeVisible();
+    await expect(page.locator(".cli-diagram-preview svg")).toBeVisible();
   });
 
   test("unknown format shows an InlineError with a next step", async ({
@@ -236,19 +282,21 @@ test.describe("CLI diagram file editor @smoke", () => {
     await expect(
       page.locator(".ui-panel-shell-overflow .ui-menu-trigger"),
     ).toBeHidden();
-    const edit = page.getByRole("button", { name: "Edit source" });
-    await expect(edit).toBeVisible();
-    await expect(edit).toHaveClass(/ui-button-primary/);
-    const style = await edit.evaluate((el) => {
+    const save = page.getByRole("button", { name: "Save", exact: true });
+    await expect(save).toBeVisible();
+    await page.locator(".cli-diagram-source").fill("dirty");
+    await expect(save).toBeEnabled();
+    await expect
+      .poll(() => save.evaluate((el) => getComputedStyle(el).backgroundColor))
+      .toBe("rgb(21, 93, 255)");
+    const style = await save.evaluate((el) => {
       const s = getComputedStyle(el);
       return {
-        bg: s.backgroundColor,
         fg: s.color,
         weight: Number(s.fontWeight),
         icon: Boolean(el.querySelector(".phosphor-icon")),
       };
     });
-    expect(style.bg).toBe("rgb(21, 93, 255)");
     expect(style.fg).toBe("rgb(255, 255, 255)");
     expect(style.weight).toBeGreaterThanOrEqual(600);
     expect(style.icon).toBe(true);
@@ -287,28 +335,7 @@ test.describe("CLI diagram file editor @smoke", () => {
     );
   });
 
-  test("keeps a folded action reachable for a Mermaid file at a narrow width", async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width: 260, height: 700 });
-    await page.goto(`${PAGE_URL}#mermaid`);
-    await expect(
-      page.locator(".cli-diagram-preview svg.cli-diagram-svg"),
-    ).toBeVisible();
-    const trigger = page.locator(".ui-panel-shell-overflow .ui-menu-trigger");
-    await expect(trigger).toBeVisible();
-    await trigger.click();
-    const zoomIn = page.locator(".ui-menu-floating .ui-menu-item", {
-      hasText: "Zoom in",
-    });
-    await expect(zoomIn).toBeVisible();
-    await zoomIn.first().click();
-    await expect(page.locator(".cli-diagram-zoom-readout")).not.toHaveText(
-      "100%",
-    );
-  });
-
-  test("shows a render failure with Retry and keeps the error detail", async ({
+  test("shows render errors with line diagnostics and keeps the source editable", async ({
     page,
   }) => {
     await openWithFailure(page, {
@@ -316,7 +343,7 @@ test.describe("CLI diagram file editor @smoke", () => {
       message: "D2 could not render this diagram",
       reason: "line 2: bad edge",
       detail: "Error: line 2: bad edge",
-      diagnostics: [],
+      diagnostics: [{ line: 2, message: "line 2: bad edge" }],
       formatId: "d2",
       cliName: "D2",
       docsUrl: "https://d2lang.com/tour/install",
@@ -328,6 +355,10 @@ test.describe("CLI diagram file editor @smoke", () => {
     await expect(page.locator(".cli-diagram-error-detail")).toHaveText(
       "Error: line 2: bad edge",
     );
+    await expect(
+      page.locator(".ofk-problems[aria-label='Diagram problems'] li"),
+    ).toHaveText("Line 2: line 2: bad edge");
+    await expect(page.locator(".cli-diagram-source")).toBeEditable();
     await page.getByRole("button", { name: "Retry" }).click();
     const retry = await nextMessage(page, "cliDiagramRender");
     expect(retry.recheck).toBeUndefined();
@@ -335,6 +366,6 @@ test.describe("CLI diagram file editor @smoke", () => {
       ok: true,
       svg: '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="40"><rect width="80" height="40"/></svg>',
     });
-    await expect(page.locator("img.cli-diagram-svg")).toBeVisible();
+    await expect(page.locator(".cli-diagram-preview svg")).toBeVisible();
   });
 });

@@ -36,9 +36,8 @@ export const mermaidAdapter: DiagramAdapter = {
     if (result.ok) return { svg: result.svg };
     return {
       svg: "",
-      unavailable: result.reason
-        ? `${result.message}: ${result.reason}`
-        : result.message,
+      unavailable: result.message,
+      ...(result.reason ? { reason: result.reason } : {}),
     };
   },
   async renderStatic(): Promise<DiagramAdapterResult> {
@@ -69,13 +68,16 @@ export const ofkAdapter: DiagramAdapter = {
         problems: result.problems,
       };
     }
+    const first =
+      result.problems.find((p) => p.severity === "error") ?? result.problems[0];
     return {
       svg: "",
       problems: result.problems,
-      unavailable:
-        result.unavailable ??
-        result.problems[0]?.message ??
-        "OpenFlowKit could not render this diagram",
+      unavailable: "OpenFlowKit could not render this diagram",
+      reason: first
+        ? `Line ${first.line}: ${first.message}`
+        : (result.unavailable ?? "Nothing to draw"),
+      hint: "Fix the source and try again.",
     };
   },
   async renderStatic(): Promise<DiagramAdapterResult> {

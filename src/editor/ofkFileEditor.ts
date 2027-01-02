@@ -18,7 +18,10 @@ import type { FlowThemeMode } from "../shared/flowThemeHtml";
 import { MessageType } from "../shared/messageTypes";
 import type { OfkRenderResult } from "../shared/ofkTypes";
 import { buildDiagramFileEditorHtml } from "./diagramFileEditorHtml";
-import { attachDiagramFileDocumentSync } from "./diagramFileDocumentSync";
+import {
+  attachDiagramFileDocumentSync,
+  revisionOfText,
+} from "./diagramFileDocumentSync";
 
 export const OFK_VIEW_TYPE = "flow.ofk";
 
@@ -38,6 +41,7 @@ export function buildOfkFileEditorHtml(
   theme: FlowThemeMode,
   title: string,
   preset: unknown = "flow",
+  revision?: string,
 ): string {
   return buildDiagramFileEditorHtml(webview, extensionUri, {
     title,
@@ -45,7 +49,7 @@ export function buildOfkFileEditorHtml(
     preset,
     assets: ["ofk-file-editor.css", "ofk-file-editor.js"],
     initGlobal: "FLOW_OFK_INIT",
-    initData: { text, fileName: title },
+    initData: { text, fileName: title, ...(revision ? { revision } : {}) },
     bodyClass: "cli-diagram-editor ofk-file-editor",
   });
 }
@@ -77,6 +81,7 @@ export async function resolveOfkFileEditor(
     getExtensionConfig().theme,
     path.basename(document.uri.fsPath),
     getExtensionConfig().themePreset,
+    revisionOfText(document.getText()),
   );
   const getEngine = createOfkEngineGetter(context);
   const render = (m: PanelMessage): Promise<OfkRenderResult> =>
@@ -91,6 +96,15 @@ export async function resolveOfkFileEditor(
     changedType: MessageType.OFK_DOCUMENT_CHANGED,
     postUpdate: (text) => {
       void postToWebview(webview, MessageType.OFK_DOCUMENT_UPDATE, { text });
+    },
+    postDocumentUpdate: (text, revision) => {
+      void postToWebview(webview, MessageType.TEXT_DIAGRAM_DOCUMENT_UPDATE, {
+        text,
+        ...(revision ? { revision } : {}),
+      });
+    },
+    postSaved: (result) => {
+      void postToWebview(webview, MessageType.TEXT_DIAGRAM_SAVED, result);
     },
     logScope: "ofk",
     onMessage: async (message) => {

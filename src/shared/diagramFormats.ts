@@ -70,6 +70,17 @@ export function diagramFormatByFenceOrAlias(
   return FORMATS.find((format) => format.fence === lower);
 }
 
+/** Resolve a registry id, fence or legacy alias to its row. */
+export function resolveDiagramFormat(
+  value: string,
+): GeneratedDiagramFormat | undefined {
+  return (
+    diagramFormatById(value) ??
+    diagramFormatByFenceOrAlias(value) ??
+    diagramFormatByLinkedFormat(value)
+  );
+}
+
 /** Resolve a LinkedContent `format` attr (e.g. "drawing", "openflow"). */
 export function diagramFormatByLinkedFormat(
   format: string,

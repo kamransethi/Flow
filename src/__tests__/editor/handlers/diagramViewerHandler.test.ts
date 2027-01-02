@@ -119,7 +119,21 @@ describe("OPEN_DIAGRAM_VIEWER", () => {
     expect(win.createWebviewPanel).toHaveBeenCalledTimes(2);
   });
 
-  it("relays Apply to note to the owning editor and rejects non-diagram kinds", async () => {
+  it("applies Apply to note host-side and rejects non-diagram kinds", async () => {
+    const note = ["# Note", "", "```d2", "a -> b", "```", ""].join("\n");
+    (vscode.workspace.openTextDocument as jest.Mock).mockResolvedValue({
+      uri: vscode.Uri.file("/ws/test.md"),
+      eol: 1,
+      getText: () => note,
+      positionAt: (offset: number) => {
+        const before = note.slice(0, offset);
+        const lines = before.split("\n");
+        return new vscode.Position(
+          lines.length - 1,
+          lines[lines.length - 1].length,
+        );
+      },
+    });
     const router = makeRouter();
     registerDiagramViewerHandler(router as never, extensionUri as never);
     const ctx = buildTestContext();
@@ -136,33 +150,32 @@ describe("OPEN_DIAGRAM_VIEWER", () => {
     );
     const panel = win.createWebviewPanel.mock.results[0].value;
     panel.simulateMessage({
-      type: MessageType.DIAGRAM_VIEWER_APPLY,
-      kind: "d2",
-      index: 1,
-      source: "x -> y",
+      type: MessageType.TEXT_DIAGRAM_SAVE,
+      text: "x -> y",
       expectedSource: "a -> b",
     });
-    await Promise.resolve();
-    expect(ctx.sent).toContainEqual({
-      type: MessageType.DIAGRAM_VIEWER_APPLY,
-      kind: "d2",
-      index: 1,
-      source: "x -> y",
-      expectedSource: "a -> b",
-    });
+    await new Promise((r) => setTimeout(r, 0));
+    expect(vscode.workspace.applyEdit).toHaveBeenCalledTimes(1);
+    expect(panel.webview.postMessage).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: MessageType.TEXT_DIAGRAM_SAVED,
+        ok: true,
+        savedText: "x -> y",
+      }),
+    );
     panel.simulateMessage({
-      type: MessageType.DIAGRAM_VIEWER_APPLY,
-      kind: "paragraph",
-      index: 1,
-      source: "forged",
+      type: MessageType.TEXT_DIAGRAM_SAVE,
+      text: "forged",
+      expectedSource: "changed",
     });
-    await Promise.resolve();
+    await new Promise((r) => setTimeout(r, 0));
+    expect(vscode.workspace.applyEdit).toHaveBeenCalledTimes(1);
     expect(
       ctx.sent.filter(
         (m) =>
           (m as { type?: string }).type === MessageType.DIAGRAM_VIEWER_APPLY,
       ),
-    ).toHaveLength(1);
+    ).toHaveLength(0);
   });
 
   it("relays the editor's apply result back to the viewer tab", async () => {

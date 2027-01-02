@@ -2,7 +2,7 @@
   "version": 2,
   "checklist": "specs/215-usability-fixes/acceptance/usability-fixes.md",
   "spec": "specs/215-usability-fixes/spec.md",
-  "verifiedAt": "2026-12-31T23:47:38.787Z",
+  "verifiedAt": "2027-01-02T02:13:13.079Z",
   "items": {
     "wide-page-margins": {
       "check": "npx playwright test src/__tests__/playwright/usability-fixes.spec.ts",
@@ -29,9 +29,9 @@
       "change": "Viewer gets native scrollbars, zoom/fit controls and an Edit source pane with Cancel and Apply to note",
       "surface": "src/webview/diagram-viewer-panel/diagramViewerApp.ts`, `src/webview/diagram-viewer-panel/diagram-viewer.css`, `src/editor/diagramViewerPanel.ts",
       "surfaceHashes": {
-        "src/webview/diagram-viewer-panel/diagramViewerApp.ts": "eeea314544e9b56336d533442fe40306a0a63f7623e2dd09ab0d8c82adac777c",
-        "src/webview/diagram-viewer-panel/diagram-viewer.css": "b55c3be0d38191899f19990d23a25fc4d8689fddfd53de2caff873aecda05ab2",
-        "src/editor/diagramViewerPanel.ts": "76241a64aee04f302d0f14414de4630a96f1a73c5735f103e36d3be7175c2786"
+        "src/webview/diagram-viewer-panel/diagramViewerApp.ts": "b0dd98693efe22a8105ba492dd482bcc0431ed2497c3231a001ac65a5464dc8c",
+        "src/webview/diagram-viewer-panel/diagram-viewer.css": "6e7dd3b9a6134726fdc98fdf192dcb0d7557584eb49a2121c49b2aa56f9ed30d",
+        "src/editor/diagramViewerPanel.ts": "08a60edd99afea3bfb84579196adda70ef86f1fd07e76507ee0784e86d3a8d26"
       },
       "required": [
         "Diagram viewer tab: viewer shows the drawing in a scrollable viewport with native horizontal and vertical scrollbars at 100%",
@@ -52,7 +52,7 @@
       "change": "Only paragraph and heading textblocks receive the placeholder class, so cards never show “Type / for blocks”",
       "surface": "src/webview/core/editorExtensions.ts`, `src/webview/extensions/contentRenderers/dmnRenderer.ts",
       "surfaceHashes": {
-        "src/webview/core/editorExtensions.ts": "3a9188f42fbaf95a9434195512b2a78519008b219e460d824ed6a24bbcf901fc",
+        "src/webview/core/editorExtensions.ts": "eac197d87e9c7fb479a5278cd24d23e7d7b3b1bc1525841a7b8e8aedc65ffbeb",
         "src/webview/extensions/contentRenderers/dmnRenderer.ts": "50625058387d5b952a111ca0e89de05ef6b8d1ceac1232db17bbe30bb4905f4d"
       },
       "required": [
@@ -67,8 +67,8 @@
       "change": "Download page appears only on the missing-CLI error card, never in a rendered card’s More menu",
       "surface": "src/webview/extensions/cliDiagram.ts`, `src/webview/extensions/contentRenderers/cliDiagramRenderer.ts`, `src/webview/shared/cliDiagramInstall.ts",
       "surfaceHashes": {
-        "src/webview/extensions/cliDiagram.ts": "d285266ea116a0f7bd38073a3ee0fd5517c9fefd5f9102fd7a27c8003c1c0313",
-        "src/webview/extensions/contentRenderers/cliDiagramRenderer.ts": "6349b26669f483522991bfc93225d8c32c594a43242277343414f72fc954894b",
+        "src/webview/extensions/cliDiagram.ts": "5e28264c4d695e50ff17de6267b2e75c7302fdfa13198ba8af4855f8c8ff7a9f",
+        "src/webview/extensions/contentRenderers/cliDiagramRenderer.ts": "45f2ba3b2b2745be1dac77d1da6ebd4750d945c81bbf66662cb9ade072370c20",
         "src/webview/shared/cliDiagramInstall.ts": "4d338bc60ee64131ce7c89f12630d0a6ebbb69c5853dcd2b381a44170e126fc9"
       },
       "required": [

@@ -29,6 +29,6 @@ describe("documentExport.ts logging", () => {
     expect(source).not.toContain("console.error");
     const occurrences = source.split("logWarn(").length - 1;
     expect(occurrences).toBeGreaterThanOrEqual(4);
-    expect(source).toContain("Dynamic server-side excalidraw render failed");
+    expect(source).toContain("Dynamic server-side ${row.label} render failed");
   });
 });

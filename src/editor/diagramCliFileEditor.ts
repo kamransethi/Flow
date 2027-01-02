@@ -13,7 +13,10 @@ import * as vscode from "vscode";
 import { postToWebview } from "../core/postToWebview";
 import { flowWebviewOptions } from "./flowPanel";
 import { getExtensionConfig } from "../config/extensionConfig";
-import { attachDiagramFileDocumentSync } from "./diagramFileDocumentSync";
+import {
+  attachDiagramFileDocumentSync,
+  revisionOfText,
+} from "./diagramFileDocumentSync";
 import type { FlowThemeMode } from "../shared/flowThemeHtml";
 import { MessageType } from "../shared/messageTypes";
 import { diagramFileEditorFormatForFilePath } from "../shared/diagramFormats";
@@ -33,6 +36,7 @@ export interface CliDiagramEditorInit {
   label: string;
   fileName: string;
   text: string;
+  revision?: string;
 }
 
 export function buildCliDiagramFileEditorHtml(
@@ -87,6 +91,7 @@ export class DiagramCliFileEditorProvider
         label,
         fileName: path.basename(document.uri.fsPath),
         text: document.getText(),
+        revision: revisionOfText(document.getText()),
       },
       getExtensionConfig().theme,
       path.basename(document.uri.fsPath),
@@ -101,6 +106,15 @@ export class DiagramCliFileEditorProvider
         void postToWebview(webview, MessageType.CLI_DIAGRAM_DOCUMENT_UPDATE, {
           text,
         });
+      },
+      postDocumentUpdate: (text, revision) => {
+        void postToWebview(webview, MessageType.TEXT_DIAGRAM_DOCUMENT_UPDATE, {
+          text,
+          ...(revision ? { revision } : {}),
+        });
+      },
+      postSaved: (result) => {
+        void postToWebview(webview, MessageType.TEXT_DIAGRAM_SAVED, result);
       },
       logScope: "cli-diagram",
       onMessage: async (m) => {

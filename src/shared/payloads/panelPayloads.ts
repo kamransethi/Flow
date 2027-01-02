@@ -14,6 +14,7 @@ import * as Home from "./homePayloads";
 import * as Semantic from "./semanticPayloads";
 import * as Ofk from "../ofkMessages";
 import * as DiagramViewer from "./diagramViewerPayloads";
+import * as TextDiagram from "./textDiagramPayloads";
 import * as OfkCanvas from "./ofkCanvasPayloads";
 import * as FlowStatus from "./flowStatusPayloads";
 import * as CliDiagram from "./cliDiagramPayloads";
@@ -35,6 +36,7 @@ export const PANEL_MESSAGE_TYPES = {
   ...Modeler.MODELER_MESSAGE_TYPES,
   ...Excalidraw.EXCALIDRAW_MESSAGE_TYPES,
   ...DiagramViewer.DIAGRAM_VIEWER_MESSAGE_TYPES,
+  ...TextDiagram.TEXT_DIAGRAM_MESSAGE_TYPES,
   ...OfkCanvas.OFK_CANVAS_MESSAGE_TYPES,
   ...OpenflowCanvasCreate.OPENFLOW_CANVAS_CREATE_MESSAGE_TYPES,
 } as const;
@@ -50,6 +52,7 @@ export type PanelToHostPayloads = FlowStatus.FlowStatusWebviewToHostPayloads &
   Modeler.ModelerWebviewToHostPayloads &
   Excalidraw.ExcalidrawWebviewToHostPayloads &
   DiagramViewer.DiagramViewerWebviewToHostPayloads &
+  TextDiagram.TextDiagramWebviewToHostPayloads &
   OfkCanvas.OfkCanvasWebviewToHostPayloads &
   OpenflowCanvasCreate.OpenflowCanvasCreateWebviewToHostPayloads;
 
@@ -65,4 +68,5 @@ export type PanelToWebviewPayloads =
     OpenflowCanvasCreate.OpenflowCanvasCreateHostToWebviewPayloads &
     Modeler.ModelerHostToWebviewPayloads &
     Excalidraw.ExcalidrawHostToWebviewPayloads &
-    DiagramViewer.DiagramViewerHostToWebviewPayloads;
+    DiagramViewer.DiagramViewerHostToWebviewPayloads &
+    TextDiagram.TextDiagramHostToWebviewPayloads;

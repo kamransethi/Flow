@@ -10,7 +10,7 @@ import {
   zoomAt,
   centerOn,
   type Size,
-} from "../../../webview/diagram-viewer-panel/viewportModel";
+} from "../../../webview/text-diagram-workbench/viewportModel";
 
 const content: Size = { width: 2000, height: 1000 };
 const viewport: Size = { width: 800, height: 600 };

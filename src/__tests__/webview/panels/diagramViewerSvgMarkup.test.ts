@@ -3,7 +3,7 @@ import {
   naturalSize,
   parseSvgMarkup,
   prepareForViewer,
-} from "../../../webview/diagram-viewer-panel/svgMarkup";
+} from "../../../webview/text-diagram-workbench/svgMarkup";
 
 describe("parseSvgMarkup", () => {
   it("returns null when there is no svg", () => {

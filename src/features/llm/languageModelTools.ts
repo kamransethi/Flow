@@ -19,14 +19,16 @@ import { checkDiagram, loadMermaidParser } from "../../core/graph/diagrams";
 import { getDiagramSyntax } from "../../core/graph/ofkDiagrams";
 import { loadOfkEngine } from "../../core/graph/ofkEngine";
 import {
-  CLI_SYNTAX_HELP,
   checkCliDiagram,
+  cliDiagramSyntaxHelp,
   getCliDiagram,
 } from "../../core/graph/cliDiagramChecks";
 import {
-  cliDiagramFormatForFilePath,
-  isCliDiagramFormatId,
+  diagramAgentCapabilities,
+  diagramFormatForFilePath,
+  resolveDiagramFormat,
 } from "../../shared/diagramFormats";
+import type { GeneratedDiagramFormat } from "../../shared/diagramRegistry.generated";
 import { iconSearchPaths, searchIcons } from "../../core/graph/iconSearch";
 import {
   findDiagramIssues,
@@ -75,6 +77,25 @@ function getDefaultWorkspacePath(): string {
 
 function formatResult(result: unknown): string {
   return JSON.stringify(result, null, 2);
+}
+
+function requireDiagramCapability(
+  kind: string,
+  capability: "validate" | "get" | "syntax",
+): GeneratedDiagramFormat {
+  const format = resolveDiagramFormat(kind);
+  if (!format) {
+    throw new Error(
+      `Unknown diagram kind "${kind}". Use a registered diagram format id.`,
+    );
+  }
+  const caps = diagramAgentCapabilities(format.id);
+  if (!caps?.[capability]) {
+    throw new Error(
+      `${format.label} does not support the ${capability} capability.`,
+    );
+  }
+  return format;
 }
 
 export function registerLanguageModelTools(
@@ -453,10 +474,11 @@ export function registerLanguageModelTools(
     flow_validate_diagram: async (input) => {
       const kind = String(input.kind ?? "");
       const source = String(input.source ?? "");
+      const format = requireDiagramCapability(kind, "validate");
       return formatResult(
-        isCliDiagramFormatId(kind)
-          ? await checkCliDiagram(kind, source)
-          : await checkDiagram(kind, source, mermaidParser, ofkEngine),
+        format.engine.kind === "cli"
+          ? await checkCliDiagram(format.id as never, source)
+          : await checkDiagram(format.id, source, mermaidParser, ofkEngine),
       );
     },
 
@@ -464,13 +486,27 @@ export function registerLanguageModelTools(
       const root = ws(input);
       const kind = typeof input.kind === "string" ? input.kind : "";
       const rel = typeof input.path === "string" ? input.path : "";
-      if (
-        isCliDiagramFormatId(kind) ||
-        (kind === "" && rel && cliDiagramFormatForFilePath(rel))
-      ) {
-        return formatResult(await getCliDiagram(root, input));
+      const format =
+        resolveDiagramFormat(kind) ??
+        (rel ? diagramFormatForFilePath(rel) : undefined);
+      if (format) requireDiagramCapability(format.id, "get");
+      if (format?.engine.kind === "cli") {
+        return formatResult(
+          await getCliDiagram(root, {
+            ...(input as Record<string, unknown>),
+            kind: format.id,
+          }),
+        );
       }
-      return formatResult(await getDiagram(root, input, ofkEngine));
+      return formatResult(
+        await getDiagram(
+          root,
+          format
+            ? { ...(input as Record<string, unknown>), kind: format.id }
+            : input,
+          ofkEngine,
+        ),
+      );
     },
 
     flow_search_icons: async (input) =>
@@ -483,14 +519,20 @@ export function registerLanguageModelTools(
 
     flow_diagram_syntax: async (input) => {
       const kind = typeof input.kind === "string" ? input.kind : "";
-      if (isCliDiagramFormatId(kind)) {
+      const format = requireDiagramCapability(kind, "syntax");
+      if (format.engine.kind === "cli") {
         return formatResult({
-          kind,
+          kind: format.id,
           family: typeof input.family === "string" ? input.family : null,
-          text: CLI_SYNTAX_HELP[kind],
+          text: cliDiagramSyntaxHelp(format.id),
         });
       }
-      return formatResult(await getDiagramSyntax(input, ofkEngine));
+      return formatResult(
+        await getDiagramSyntax(
+          { ...(input as Record<string, unknown>), kind: format.id },
+          ofkEngine,
+        ),
+      );
     },
 
     flow_doctor: async () =>

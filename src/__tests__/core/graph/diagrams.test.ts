@@ -416,11 +416,11 @@ describe("getDiagram", () => {
       /outside the workspace/,
     );
     await expect(getDiagram(root, { path: "notes.txt" })).rejects.toThrow(
-      /only Excalidraw drawings/,
+      /only registered diagram files/,
     );
     await expect(
       getDiagram(root, { path: "boxes.md", index: 3 }),
-    ).rejects.toThrow(/has 2 drawing/);
+    ).rejects.toThrow(/has 2 excalidraw/);
     await expect(
       getDiagram(root, { path: "plan.md", format: "png" }),
     ).rejects.toThrow(/summary.*svg/);

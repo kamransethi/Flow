@@ -94,7 +94,7 @@ describe("Mermaid node view editing", () => {
 
     expect(view.dom.classList.contains("ui-embed-card")).toBe(true);
     expect(view.dom.classList.contains("mermaid-split-wrapper")).toBe(true);
-    expect(view.dom.getAttribute("aria-label")).toBe("Mermaid diagram");
+    expect(view.dom.getAttribute("aria-label")).toBe("Mermaid \u00b7 Inline");
     const labels = Array.from(
       view.dom.querySelectorAll<HTMLElement>(
         ".ui-embed-card-toolbar [data-action]",

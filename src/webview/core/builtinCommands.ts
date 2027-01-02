@@ -15,7 +15,7 @@ import { emitExtensionEvent } from "./extensionEventBus";
 import "./blockCommands";
 import "./tableCommands";
 import { registerEditorCommand, startCommandChain } from "./editorCommands";
-import { insertFenceBlock } from "./fenceInsert";
+import { insertCardContent, insertFenceBlock } from "./fenceInsert";
 import type { EditorCommandId } from "./editorCommands";
 import { pasteMarkdownIntoEditor } from "../utils/copyMarkdown";
 import { toggleListAcrossCellSelection } from "../utils/tableCellListToggle";
@@ -136,12 +136,10 @@ for (const [id, format] of [
   registerEditorCommand({
     id,
     run: (editor) => {
-      startCommandChain(editor)
-        .insertContent({
-          type: "linkedContent",
-          attrs: { format, mode: "external", filePath: null, name: null },
-        })
-        .run();
+      insertCardContent(editor, {
+        type: "linkedContent",
+        attrs: { format, mode: "external", filePath: null, name: null },
+      });
     },
   });
 }
