@@ -241,7 +241,7 @@
       "agent": { "validate": false, "get": false, "syntax": false },
       "card": {
         "nodeType": "drawio",
-        "linkedFormat": null,
+        "linkedFormat": "drawio",
         "output": "png",
         "previewSvgSelector": null,
         "externalPreview": false
@@ -355,7 +355,7 @@
       "agent": { "validate": false, "get": false, "syntax": false },
       "card": {
         "nodeType": null,
-        "linkedFormat": null,
+        "linkedFormat": "openflow",
         "output": "svg",
         "previewSvgSelector": null,
         "externalPreview": false

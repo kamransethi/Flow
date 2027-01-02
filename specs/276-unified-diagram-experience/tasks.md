@@ -12,10 +12,10 @@
 
 ## Phase 2: Card cues and open routing
 
-- [ ] T006 Add registry-driven card header cues: inline chip with fence tooltip, external filename chip, legacy canvas cue and Move to file, card `aria-label`, and workbench/editor tab header cues (FR-006, FR-007, AC-005)
-- [ ] T007 Implement the registry-driven open router for double-click and Open editor by `interaction` (`canvas`, `text`, `modeler`, `external`), route draw.io through the external-app handler, remove per-format routing branches, and add a table-driven router test over every registry row (FR-008, AC-006, AC-007)
-- [ ] T008 Enforce canvas external-only for new inserts; keep legacy inline canvas read-only with Move to file; route draw.io `.drawio.svg` to the Draw.io Integration extension (FR-009, FR-010, AC-006, AC-007)
-- [ ] T009 Add the shared top bar Save, dirty indicator, Cmd/Ctrl+S and close guard to the Excalidraw and OFK canvas editors (FR-010, FR-017, AC-006)
+- [x] T006 Add registry-driven card header cues: inline chip with fence tooltip, external filename chip, legacy canvas cue and Move to file, card `aria-label`, and workbench/editor tab header cues (FR-006, FR-007, AC-005)
+- [x] T007 Implement the registry-driven open router for double-click and Open editor by `interaction` (`canvas`, `text`, `modeler`, `external`), route draw.io through the external-app handler, remove per-format routing branches, and add a table-driven router test over every registry row (FR-008, AC-006, AC-007)
+- [x] T008 Enforce canvas external-only for new inserts; keep legacy inline canvas read-only with Move to file; route draw.io `.drawio.svg` to the Draw.io Integration extension (FR-009, FR-010, AC-006, AC-007)
+- [x] T009 Add the shared top bar Save, dirty indicator, Cmd/Ctrl+S and close guard to the Excalidraw and OFK canvas editors (FR-010, FR-017, AC-006)
 
 ## Phase 3: Shared text-diagram workbench
 

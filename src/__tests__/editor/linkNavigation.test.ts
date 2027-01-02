@@ -24,8 +24,8 @@ describe("openFileLinkTarget Flow file editors (spec 275)", () => {
     ["diagram.bpmn", "flow.bpmn"],
     ["sketch.excalidraw", "flow.drawing"],
     ["sheet.xlsx", "flow.spreadsheet"],
-    ["plan.ofk", "flow.ofk"],
-    ["chart.mmd", "flow.cliDiagram"],
+    ["plan.ofk", "flow.diagram"],
+    ["chart.mmd", "flow.diagram"],
     ["board.openflow.json", "flow.openflowCanvas"],
   ])("opens %s in %s in the active column", async (name, viewType) => {
     fs.writeFileSync(path.join(dir, name), "x");
@@ -42,5 +42,25 @@ describe("openFileLinkTarget Flow file editors (spec 275)", () => {
       { viewColumn: vscode.ViewColumn.Active, preview: false },
     );
     expect(vscode.window.showTextDocument).not.toHaveBeenCalled();
+  });
+
+  it("opens .drawio.svg through the external app handler, not the image viewer", async () => {
+    fs.writeFileSync(path.join(dir, "arch.drawio.svg"), "<svg/>");
+    const doc = {
+      uri: vscode.Uri.file(notePath),
+      getText: () => "# Note",
+      fileName: notePath,
+    };
+    await openFileLinkTarget("./arch.drawio.svg", doc);
+    expect(vscode.commands.executeCommand).toHaveBeenCalledWith(
+      "vscode.open",
+      expect.objectContaining({ fsPath: path.join(dir, "arch.drawio.svg") }),
+    );
+    expect(vscode.commands.executeCommand).not.toHaveBeenCalledWith(
+      "vscode.openWith",
+      expect.anything(),
+      expect.anything(),
+      expect.anything(),
+    );
   });
 });

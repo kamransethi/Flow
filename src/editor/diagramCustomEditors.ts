@@ -24,6 +24,7 @@ export class DrawingFileEditorProvider implements vscode.CustomEditorProvider<Dr
     vscode.CustomDocumentContentChangeEvent<DrawingDocument>
   >();
   readonly onDidChangeCustomDocument = this.changeEmitter.event;
+  private readonly webviews = new Map<string, vscode.Webview>();
 
   constructor(private readonly context: vscode.ExtensionContext) {}
 
@@ -63,6 +64,8 @@ export class DrawingFileEditorProvider implements vscode.CustomEditorProvider<Dr
       getExtensionConfig().themePreset,
     );
 
+    const key = document.uri.toString();
+    this.webviews.set(key, webview);
     attachFlowPanel(webviewPanel, {
       document,
       onMessage: (msg) => {
@@ -70,6 +73,10 @@ export class DrawingFileEditorProvider implements vscode.CustomEditorProvider<Dr
           if (typeof msg.snapshot === "string") {
             document.applyEdit(msg.snapshot);
           }
+        } else if (msg?.type === MessageType.DRAWING_DOCUMENT_SAVE) {
+          void document.save().then(() => {
+            void postToWebview(webview, MessageType.DRAWING_DOCUMENT_SAVED, {});
+          });
         }
       },
     });
@@ -80,6 +87,7 @@ export class DrawingFileEditorProvider implements vscode.CustomEditorProvider<Dr
     });
     webviewPanel.onDidDispose(() => {
       replaced.dispose();
+      this.webviews.delete(key);
     });
   }
 
@@ -87,7 +95,12 @@ export class DrawingFileEditorProvider implements vscode.CustomEditorProvider<Dr
     document: DrawingDocument,
     cancellation: vscode.CancellationToken,
   ): Thenable<void> {
-    return document.save(cancellation);
+    const webview = this.webviews.get(document.uri.toString());
+    return document.save(cancellation).then(() => {
+      if (webview) {
+        void postToWebview(webview, MessageType.DRAWING_DOCUMENT_SAVED, {});
+      }
+    });
   }
 
   saveCustomDocumentAs(

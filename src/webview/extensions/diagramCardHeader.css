@@ -1,0 +1,25 @@
+/* Diagram card header cues (spec 276 FR-006): inline chip, legacy cue,
+   Move to file action and the Draw.io SVG preview. */
+
+@layer features {
+  .linked-content-mode-chip {
+    font-size: var(--font-size-xs);
+    color: var(--color-fg-subtle);
+    background: var(--color-bg-raised, var(--color-bg-sidebar));
+    border: 1px solid var(--color-border-subtle);
+    border-radius: var(--r-full, 999px);
+    padding: 0 var(--space-6);
+    line-height: 1.5;
+    white-space: nowrap;
+  }
+
+  .linked-content-move-button {
+    margin-left: auto;
+  }
+
+  .drawio-renderer-preview {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+}

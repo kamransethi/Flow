@@ -36,12 +36,12 @@ describe("buildOpenflowCanvasHtml", () => {
     );
     expect(out).toContain("'nonce-abc123'");
     expect(out).toContain('id="flow-ofk-topbar"');
-    expect(out).toContain("Apply to note");
+    expect(out).toContain('id="flow-ofk-save"');
+    expect(out).toContain('id="flow-ofk-dirty"');
+    expect(out).toContain("OFK_CANVAS_SAVE");
+    expect(out).not.toContain("Apply to note");
     expect(out).toContain("Architecture");
     expect(out).toContain("ui-button ui-button-primary ui-button-sm primary");
-    expect(out).toContain(
-      'svg class="phosphor-icon codicon codicon-check ui-icon ui-icon-14"',
-    );
     expect(out).toContain('data-theme="light"');
     expect(out).toContain('window.dispatchEvent(new Event("pagehide"))');
     expect(out).toContain("--ofk-primary-bg:#155DFF");
@@ -50,6 +50,22 @@ describe("buildOpenflowCanvasHtml", () => {
     expect(out).not.toContain("library UI unchanged");
     expect(out).not.toContain("OpenFlowKit canvas ·");
     expect(out).toContain('<div id="root"></div>');
+  });
+
+  it("shows Apply to note for fence/linked canvas sessions", () => {
+    const out = buildOpenflowCanvasHtml(
+      '<html><head></head><body><div id="root"></div></body></html>',
+      "vscode-webview://a/ofk",
+      "CSP:",
+      {
+        nonce: "abc123",
+        title: "Architecture",
+        theme: "light",
+        showApply: true,
+      },
+    );
+    expect(out).toContain("Apply to note");
+    expect(out).toContain("OFK_CANVAS_APPLY_TO_NOTE");
   });
 
   it("treats the evening mode as dark chrome in the live theme listener", () => {

@@ -30,6 +30,7 @@ import { onFlowThemeChange } from "../shared/flowTheme";
 import { copyToClipboard } from "../utils/clipboardUtils";
 import { saveEmbedFileAction } from "../core/embedExport";
 import { openEditorLabel } from "./contentRenderers/rendererCard";
+import { createDiagramCardHeader } from "./diagramCardHeader";
 
 /** Debounce between a keystroke in the split editor and its live re-render. */
 export const TEXT_DIAGRAM_PREVIEW_DEBOUNCE_MS = 300;
@@ -46,6 +47,8 @@ export interface TextDiagramCardConfig<E, S extends { svg: string }> {
   type: EmbedType;
   /** Card label, e.g. "Mermaid diagram". */
   label: string;
+  /** Fence name shown in the inline chip tooltip. */
+  fence?: string;
   /** CSS class prefix: `<prefix>-split-wrapper`, `-render-block`, `-source-editor`. */
   classPrefix: string;
   /** Accessible name of the source textarea, e.g. "Mermaid source". */
@@ -202,6 +205,13 @@ export function createTextDiagramCard<E, S extends { svg: string }>(
     ],
   });
   const root = card.root;
+  const headerHandle = createDiagramCardHeader({
+    formatId: config.type,
+    mode: "inline",
+    fence: config.fence,
+  });
+  root.prepend(headerHandle.header);
+  root.setAttribute("aria-label", `${headerHandle.label} \u00b7 Inline`);
 
   // ── Preview ────────────────────────────────────────────────────────────
   const renderPreview = async (options: TextDiagramRerenderOptions = {}) => {

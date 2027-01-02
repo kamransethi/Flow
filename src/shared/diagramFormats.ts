@@ -70,6 +70,26 @@ export function diagramFormatByFenceOrAlias(
   return FORMATS.find((format) => format.fence === lower);
 }
 
+/** Resolve a LinkedContent `format` attr (e.g. "drawing", "openflow"). */
+export function diagramFormatByLinkedFormat(
+  format: string,
+): GeneratedDiagramFormat | undefined {
+  return FORMATS.find((row) => row.card.linkedFormat === format);
+}
+
+/** Canvas/external rows whose legacy inline fences stay readable only. */
+export function isLegacyInlineCanvasFormat(format: string): boolean {
+  const row =
+    diagramFormatById(format) ??
+    diagramFormatByFenceOrAlias(format) ??
+    diagramFormatByLinkedFormat(format);
+  return Boolean(
+    row &&
+    (row.interaction === "canvas" || row.interaction === "external") &&
+    !row.embed.inline,
+  );
+}
+
 /** Text-diagram formats that open in the shared workbench and `flow.diagram`. */
 export function diagramTextFormats(): readonly GeneratedDiagramFormat[] {
   return FORMATS.filter((format) => format.fileEditor === "flow.diagram");

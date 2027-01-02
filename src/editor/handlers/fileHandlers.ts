@@ -11,6 +11,7 @@ import { MessageType } from "../../shared/messageTypes";
 import { toErrorMessage } from "../../shared/errorUtils";
 import { extractHeadings } from "../../shared/headingUtils";
 import { type HandlerContext, type MessageRouter } from "../messageRouter";
+import { openDiagramFile, openDrawioExternal } from "../diagramOpenRouter";
 import {
   formatFileLinkLabel,
   isWithinWorkspace,
@@ -804,7 +805,11 @@ export async function handleOpenDrawioFile(
     return;
   }
 
-  await openWithDrawio(fileUri);
+  await openDiagramFile(fileUri, "drawio", {
+    openWith: (uri, viewType) =>
+      vscode.commands.executeCommand("vscode.openWith", uri, viewType),
+    openExternal: openDrawioExternal,
+  });
 }
 
 /**
@@ -827,27 +832,6 @@ export async function handleOpenSystemImageViewer(
   }
 
   await vscode.env.openExternal(fileUri);
-}
-
-/**
- * Open `uri` using VS Code's default handler.
- * If Draw.io Integration is installed it will open as a diagram editor;
- * otherwise VS Code falls back to displaying the file as SVG/text.
- */
-async function openWithDrawio(uri: vscode.Uri): Promise<void> {
-  try {
-    // ViewColumn.Active opens as a new tab in the same editor group.
-    // The markdown editor tab stays and can be clicked back to.
-    await vscode.commands.executeCommand(
-      "vscode.open",
-      uri,
-      vscode.ViewColumn.Active,
-    );
-  } catch (err) {
-    vscode.window.showErrorMessage(
-      `Failed to open diagram: ${toErrorMessage(err)}`,
-    );
-  }
 }
 
 /**

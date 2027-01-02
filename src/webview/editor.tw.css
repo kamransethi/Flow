@@ -51,6 +51,7 @@
 @import "./extensions/toc.css";
 @import "./extensions/spellCheck.css";
 @import "./extensions/linkedContent.css";
+@import "./extensions/diagramCardHeader.css";
 @import "./extensions/documentRenderer.css";
 @import "./extensions/blockGapIndicator.css";
 @import "./extensions/panels.css";

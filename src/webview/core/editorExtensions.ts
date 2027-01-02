@@ -40,6 +40,7 @@ import "../extensions/contentRenderers/spreadsheetRenderer";
 import "../extensions/contentRenderers/excalidrawRenderer";
 import "../extensions/contentRenderers/mermaidRenderer";
 import "../extensions/contentRenderers/cliDiagramRenderer";
+import "../extensions/contentRenderers/drawioRenderer";
 import "../extensions/contentRenderers/documentRenderer";
 import {
   normalizeBlankLineGreedyTokens,

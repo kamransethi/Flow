@@ -5,6 +5,8 @@ import { contentRendererRegistry } from "./contentRenderers";
 import { createRendererCard } from "./contentRenderers/rendererCard";
 import { linkedDiagramIndex } from "./textDiagramCard";
 import { openLinkedContentEditor } from "./linkedContentOpen";
+import { createDiagramCardHeader } from "./diagramCardHeader";
+import { isLegacyInlineCanvasFormat } from "../../shared/diagramFormats";
 import type { ExternalRenderContext } from "./contentRenderers/types";
 import { MessageType } from "../../shared/messageTypes";
 import { emitExtensionEvent } from "../core/extensionEventBus";
@@ -155,22 +157,16 @@ function addSharedNodeView() {
     container.classList.add("drawing-block-wrapper");
     container.setAttribute("data-format", format);
 
-    // Title row: what the block is and, in file mode, which file. Actions
-    // (Open editor, Copy, Export, ⋯) live on the embed card below.
-    const header = document.createElement("div");
-    header.classList.add("drawing-block-header");
-    const title = document.createElement("div");
-    title.classList.add("drawing-block-title");
-    const formatLabel = document.createElement("span");
-    formatLabel.classList.add("linked-content-format-label");
-    formatLabel.textContent = label;
-    const titleSep = document.createElement("span");
-    titleSep.classList.add("linked-content-title-sep");
-    titleSep.textContent = "/";
-    const fileChip = document.createElement("span");
-    fileChip.classList.add("linked-content-file-chip");
-    title.append(formatLabel, titleSep, fileChip);
-    header.appendChild(title);
+    // Title row: registry type label, inline chip or external filename, and
+    // the legacy inline canvas cue with Move to file (spec 276 FR-006).
+    const headerHandle = createDiagramCardHeader({
+      formatId: format,
+      mode: mode as "inline" | "external",
+      filePath: (node.attrs.filePath as string | null) ?? null,
+      legacy: mode === "inline" && isLegacyInlineCanvasFormat(format),
+      onMoveToFile: () => void askFileName("externalize"),
+    });
+    const header = headerHandle.header;
 
     const preview = document.createElement("div");
     preview.classList.add("drawing-block-preview");
@@ -227,16 +223,15 @@ function addSharedNodeView() {
 
     // ── UI helpers ───────────────────────────────────────────────────────────
     function updateFilenameDisplay() {
-      const isExternal = currentMode === "external";
       container.dataset.mode = currentMode;
-      const showFile = isExternal && Boolean(currentFilePath);
-      titleSep.hidden = !showFile;
-      fileChip.hidden = !showFile;
-      if (showFile && currentFilePath) {
-        fileChip.textContent =
-          currentFilePath.split(/[/\\]/).pop() ?? currentFilePath;
-        fileChip.title = currentFilePath;
-      }
+      const legacy =
+        currentMode === "inline" && isLegacyInlineCanvasFormat(format);
+      headerHandle.setMode(currentMode, legacy);
+      headerHandle.setFile(currentMode === "external" ? currentFilePath : null);
+      container.setAttribute(
+        "aria-label",
+        header.getAttribute("aria-label") ?? headerHandle.label,
+      );
     }
 
     function hasLinkedFile(): boolean {
@@ -559,6 +554,10 @@ function addSharedNodeView() {
 
     function openEditor() {
       if (!renderer) return;
+      if (currentMode === "inline" && isLegacyInlineCanvasFormat(format)) {
+        void askFileName("externalize");
+        return;
+      }
       const opened = openLinkedContentEditor({
         editor,
         getPos,

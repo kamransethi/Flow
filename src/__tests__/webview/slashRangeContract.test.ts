@@ -30,7 +30,6 @@ describe("slash range replacement", () => {
   it.each([
     ["d2.insert", "/d2", "```d2", "client -> api: request"],
     ["dot.insert", "/dot", "```dot", "digraph G {"],
-    ["drawio.insert", "/drawio", "```drawio", "<mxfile"],
   ])(
     "%s confirm replaces the slash text with the starter fence",
     (id, slash, fence, body) => {

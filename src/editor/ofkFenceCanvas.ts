@@ -14,7 +14,7 @@ import {
   showWarningWithActions,
 } from "../features/notifications";
 import { findOfkFenceRange } from "../shared/ofkFenceInfo";
-import { OPENFLOW_CANVAS_VIEW_TYPE } from "./openflowCanvasProvider";
+import { OPENFLOW_CANVAS_VIEW_TYPE } from "./openflowCanvasConstants";
 
 export interface OfkFenceSession {
   noteUri: vscode.Uri;

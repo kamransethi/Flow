@@ -44,7 +44,7 @@ export const DIAGRAM_COMMAND_META = [
   {
     id: "drawio.insert",
     label: "Insert Draw.io diagram",
-    description: "Draw.io XML diagram source",
+    description: "Draw.io diagram as a linked .drawio.svg file",
     group: "diagrams",
     keywords: ["drawio", "draw.io", "diagram", "xml", "diagrams.net"],
     icon: "browser",

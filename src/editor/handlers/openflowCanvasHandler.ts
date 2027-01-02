@@ -17,6 +17,8 @@ export interface OpenflowCanvasSink {
   agentHello(document: unknown): void;
   /** Flow's top bar asked to apply a fence canvas back to its note. */
   applyToNote?(): void;
+  /** Flow's top bar asked to save the file. */
+  save?(): void;
 }
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -52,6 +54,9 @@ export function handleOpenflowCanvasMessage(
       return true;
     case MessageType.OFK_CANVAS_APPLY_TO_NOTE:
       sink.applyToNote?.();
+      return true;
+    case MessageType.OFK_CANVAS_SAVE:
+      sink.save?.();
       return true;
     default:
       return false;

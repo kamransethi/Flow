@@ -79,11 +79,18 @@ describe("OPEN_DIAGRAM_VIEWER", () => {
     expect(win.createWebviewPanel).toHaveBeenCalledTimes(2);
   });
 
-  it("opens the viewer for every diagram kind (spec 215)", async () => {
-    for (const kind of ["mermaid", "ofk", "d2", "dot", "bpmn", "dmn"]) {
+  it("opens the viewer for every registry viewer kind (spec 215, spec 276)", async () => {
+    for (const kind of ["mermaid", "ofk", "d2", "dot"]) {
       await send({ kind, index: 1, svg: SVG });
     }
-    expect(win.createWebviewPanel).toHaveBeenCalledTimes(6);
+    expect(win.createWebviewPanel).toHaveBeenCalledTimes(4);
+  });
+
+  it("does not open the source viewer for modeler rows", async () => {
+    for (const kind of ["bpmn", "dmn"]) {
+      await send({ kind, index: 1, svg: SVG });
+    }
+    expect(win.createWebviewPanel).not.toHaveBeenCalled();
   });
 
   it("passes inline source and linked file info to the viewer", async () => {

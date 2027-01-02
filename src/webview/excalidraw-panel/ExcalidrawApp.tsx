@@ -262,6 +262,8 @@ export function ExcalidrawApp({
   const [applying, setApplying] = useState(false);
   const [applyError, setApplyError] = useState<string | null>(null);
   const applyingRef = useRef(false);
+  const [dirty, setDirty] = useState(false);
+  const [saving, setSaving] = useState(false);
 
   const snapshotInitialData = useMemo(
     () => parseSnapshot(snapshot),
@@ -355,13 +357,29 @@ export function ExcalidrawApp({
     postTypedMessage(MessageType.DRAWING_DOCUMENT_CHANGED, {
       snapshot: serialized,
     });
+    setDirty(true);
   }, []);
+
+  const handleFileSave = useCallback(() => {
+    if (mode !== "file" || saving) return;
+    if (reportTimerRef.current) {
+      clearTimeout(reportTimerRef.current);
+      reportScene();
+    }
+    setSaving(true);
+    postTypedMessage(MessageType.DRAWING_DOCUMENT_SAVE, {});
+  }, [mode, saving, reportScene]);
 
   useEffect(() => {
     if (mode !== "file") return;
     const onMessage = (event: MessageEvent) => {
       const msg = event.data as
         { type?: string; snapshot?: unknown } | undefined;
+      if (msg?.type === MessageType.DRAWING_DOCUMENT_SAVED) {
+        setDirty(false);
+        setSaving(false);
+        return;
+      }
       if (msg?.type !== MessageType.DRAWING_DOCUMENT_UPDATE) return;
       if (typeof msg.snapshot !== "string") return;
       const api = excalidrawAPIRef.current;
@@ -372,6 +390,7 @@ export function ExcalidrawApp({
         files?: BinaryFiles;
       };
       baselineRef.current = null;
+      setDirty(false);
       if (next.files)
         api.addFiles(Object.values(next.files) as BinaryFileData[]);
       api.updateScene({
@@ -380,11 +399,11 @@ export function ExcalidrawApp({
         captureUpdate: CaptureUpdateAction.NEVER,
       });
     };
-    // Report a pending change before VS Code saves.
+    // Flush a pending change and save through the explicit host save path.
     const onKeyDown = (e: KeyboardEvent) => {
-      if (!isSaveShortcut(e) || !reportTimerRef.current) return;
-      clearTimeout(reportTimerRef.current);
-      reportScene();
+      if (!isSaveShortcut(e)) return;
+      e.preventDefault();
+      handleFileSave();
     };
     window.addEventListener("message", onMessage);
     window.addEventListener("keydown", onKeyDown, true);
@@ -393,7 +412,7 @@ export function ExcalidrawApp({
       window.removeEventListener("keydown", onKeyDown, true);
       if (reportTimerRef.current) clearTimeout(reportTimerRef.current);
     };
-  }, [mode, reportScene]);
+  }, [mode, reportScene, handleFileSave]);
 
   const handleChange = useCallback(
     (
@@ -526,6 +545,8 @@ export function ExcalidrawApp({
           title={title}
           fileName={fileName}
           mark="pen-nib"
+          tag={mode === "file" ? (dirty ? "Unsaved" : "Saved") : undefined}
+          label={`${title} \u00b7 ${mode === "file" ? "External" : "Inline"}`}
           status={status}
           items={
             mode === "block"
@@ -567,7 +588,29 @@ export function ExcalidrawApp({
                     ),
                   },
                 ]
-              : []
+              : [
+                  {
+                    id: "file.save",
+                    slot: "actions",
+                    tier: "commit",
+                    menuGroup: "File",
+                    label: "Save",
+                    icon: "save",
+                    content: (
+                      <Button
+                        variant="primary"
+                        onClick={handleFileSave}
+                        loading={saving}
+                        disabled={saving || !dirty}
+                        disabledReason={
+                          saving ? "Saving the drawing" : "No unsaved changes"
+                        }
+                      >
+                        Save
+                      </Button>
+                    ),
+                  },
+                ]
           }
         >
           <div className="drawing-panel-canvas" ref={canvasRef}>

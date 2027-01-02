@@ -426,7 +426,7 @@ export const DIAGRAM_FORMATS = [
     },
     card: {
       nodeType: "drawio",
-      linkedFormat: null,
+      linkedFormat: "drawio",
       output: "png",
       previewSvgSelector: null,
       externalPreview: false,
@@ -579,7 +579,7 @@ export const DIAGRAM_FORMATS = [
     },
     card: {
       nodeType: null,
-      linkedFormat: null,
+      linkedFormat: "openflow",
       output: "svg",
       previewSvgSelector: null,
       externalPreview: false,

@@ -15,6 +15,7 @@ import {
 } from "../../core/activeWebview";
 import { openPdfInTab } from "../pdf/pdfPanels";
 import { graphEditorViewTypeFor } from "../../core/graph/graphFileTypes";
+import { diagramOpenPlanForPath } from "../diagramOpenRouter";
 import {
   extractLinkFragment,
   resolveLocalUriWithStat,
@@ -85,6 +86,21 @@ export async function openFileLinkTarget(
         `$(folder) Folder revealed: ${path.basename(fileUri.fsPath)}`,
         2000,
       );
+      return;
+    }
+
+    const diagramPlan = diagramOpenPlanForPath(fileUri.fsPath);
+    if (diagramPlan) {
+      if (diagramPlan.target === "external" || diagramPlan.externalApp) {
+        await vscode.commands.executeCommand("vscode.open", fileUri);
+      } else if (diagramPlan.viewType) {
+        await vscode.commands.executeCommand(
+          "vscode.openWith",
+          fileUri,
+          diagramPlan.viewType,
+          { viewColumn: vscode.ViewColumn.Active, preview: false },
+        );
+      }
       return;
     }
 

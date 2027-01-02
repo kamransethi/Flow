@@ -7,6 +7,10 @@ export const EXCALIDRAW_MESSAGE_TYPES = {
   EXCALIDRAW_PANEL_CANCEL: "excalidrawPanelCancel",
   /** Host -> block panel: whether Apply to note reached the note. */
   EXCALIDRAW_PANEL_SAVE_RESULT: "excalidrawPanelSaveResult",
+  /** File editor webview -> host: explicit Save button / Cmd/Ctrl+S. */
+  DRAWING_DOCUMENT_SAVE: "drawingDocumentSave",
+  /** Host -> file editor webview: the file was saved, clear dirty. */
+  DRAWING_DOCUMENT_SAVED: "drawingDocumentSaved",
 } as const;
 
 export type ExcalidrawWebviewToHostPayloads = {
@@ -16,6 +20,7 @@ export type ExcalidrawWebviewToHostPayloads = {
     svg?: string;
   };
   [EXCALIDRAW_MESSAGE_TYPES.EXCALIDRAW_PANEL_CANCEL]: Record<string, never>;
+  [EXCALIDRAW_MESSAGE_TYPES.DRAWING_DOCUMENT_SAVE]: Record<string, never>;
 };
 
 export type ExcalidrawHostToWebviewPayloads = {
@@ -24,4 +29,5 @@ export type ExcalidrawHostToWebviewPayloads = {
     ok: boolean;
     error?: string;
   };
+  [EXCALIDRAW_MESSAGE_TYPES.DRAWING_DOCUMENT_SAVED]: Record<string, never>;
 };

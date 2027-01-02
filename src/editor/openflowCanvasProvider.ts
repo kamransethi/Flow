@@ -37,8 +37,10 @@ import {
 import { getNonce } from "./webviewShell";
 import { handleOpenflowCanvasMessage } from "./handlers/openflowCanvasHandler";
 import { OpenflowCanvasDocument } from "./openflowCanvasDocument";
+import { OPENFLOW_CANVAS_VIEW_TYPE } from "./openflowCanvasConstants";
+import { ofkFenceSessions, ofkLinkedCanvasSessions } from "./ofkFenceCanvas";
 
-export const OPENFLOW_CANVAS_VIEW_TYPE = "flow.openflowCanvas";
+export { OPENFLOW_CANVAS_VIEW_TYPE };
 export const NEW_OPENFLOW_CANVAS_COMMAND = "flow.newOpenflowCanvas";
 export const OPENFLOW_CANVAS_UNAVAILABLE =
   "OpenFlowKit canvas is not available in this build (dist/ofk-canvas is missing). " +
@@ -236,6 +238,10 @@ export class OpenflowCanvasProvider implements vscode.CustomEditorProvider<Openf
     webviewPanel.title = path.basename(document.uri.fsPath);
     const baseName = path.basename(document.uri.fsPath);
     const displayName = baseName.replace(/(\.openflow)?\.json$/i, "");
+    const showApply = Boolean(
+      ofkFenceSessions.get(document.uri) ||
+      ofkLinkedCanvasSessions.get(document.uri),
+    );
     webview.html = buildOpenflowCanvasHtml(
       indexHtml,
       webview.asWebviewUri(canvasRoot).toString(),
@@ -246,6 +252,7 @@ export class OpenflowCanvasProvider implements vscode.CustomEditorProvider<Openf
         theme: toFlowTheme(
           chromeThemeFor(toFlowThemeMode(getExtensionConfig().theme)),
         ),
+        showApply,
       },
     );
 
@@ -282,6 +289,11 @@ export class OpenflowCanvasProvider implements vscode.CustomEditorProvider<Openf
             "flow.applyOpenflowCanvasToNote",
             document.uri,
           );
+        },
+        save: () => {
+          void document.save().then(() => {
+            void postToWebview(webview, MessageType.OFK_CANVAS_SAVED, {});
+          });
         },
       });
     });
@@ -337,7 +349,18 @@ export class OpenflowCanvasProvider implements vscode.CustomEditorProvider<Openf
     document: OpenflowCanvasDocument,
     cancellation: vscode.CancellationToken,
   ): Thenable<void> {
-    return document.save(cancellation);
+    return document.save(cancellation).then(() => {
+      const live = [...this.panels].find(
+        (entry) => entry.uri.toString() === document.uri.toString(),
+      );
+      if (live) {
+        void postToWebview(
+          live.panel.webview,
+          MessageType.OFK_CANVAS_SAVED,
+          {},
+        );
+      }
+    });
   }
 
   saveCustomDocumentAs(

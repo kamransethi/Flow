@@ -209,12 +209,12 @@ describe("ExcalidrawApp", () => {
     expect(host.querySelector(".ui-panel-status")).toBeNull();
   });
 
-  it("file mode has no Cancel / Apply", async () => {
+  it("file mode shows Save instead of Cancel / Apply", async () => {
     document.title = "Drawing \u2014 sketch.excalidraw";
     await mount(
       <ExcalidrawApp snapshot="" requestId="r" theme="light" mode="file" />,
     );
-    expect(actionLabels()).toEqual([]);
+    expect(actionLabels()).toEqual(["Save"]);
     expect(host.querySelector(".ui-panel-shell-file")?.textContent).toBe(
       "sketch.excalidraw",
     );

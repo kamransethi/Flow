@@ -8,7 +8,10 @@ import {
   DIAGRAM_FORMATS,
   type DiagramFormatId,
 } from "./diagramRegistry.generated";
-import { diagramFormatByFenceOrAlias } from "./diagramFormats";
+import {
+  diagramFormatByFenceOrAlias,
+  diagramFormatByLinkedFormat,
+} from "./diagramFormats";
 
 export type DiagramRenderOutput = "svg" | "png";
 
@@ -63,7 +66,8 @@ export function diagramFenceDescriptor(
     DIAGRAM_FENCE_DESCRIPTORS as Record<string, DiagramFenceDescriptor>
   )[format];
   if (direct) return direct;
-  const row = diagramFormatByFenceOrAlias(format);
+  const row =
+    diagramFormatByFenceOrAlias(format) ?? diagramFormatByLinkedFormat(format);
   return row
     ? (DIAGRAM_FENCE_DESCRIPTORS as Record<string, DiagramFenceDescriptor>)[
         row.id

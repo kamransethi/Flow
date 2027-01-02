@@ -45,7 +45,6 @@ describe("diagram insert commands", () => {
   it.each([
     ["d2.insert", "```d2", "client -> api: request"],
     ["dot.insert", "```dot", "digraph G {"],
-    ["drawio.insert", "```drawio", "<mxfile"],
   ])(
     "%s inserts its starter fence after replacing the slash range",
     (id, fence, body) => {
@@ -58,6 +57,24 @@ describe("diagram insert commands", () => {
       expect(calls[deleteAt].value).toEqual({ from: 1, to: 5 });
       expect(String(calls[insertAt].value)).toContain(fence);
       expect(String(calls[insertAt].value)).toContain(body);
+      expect(calls.some((c) => c.op === "run")).toBe(true);
+    },
+  );
+
+  it.each([
+    ["drawing.insert", "drawing"],
+    ["drawio.insert", "drawio"],
+  ])(
+    "%s inserts an external linked-content block, never an inline canvas fence",
+    (id, format) => {
+      const { editor, calls } = fakeEditor();
+      runEditorCommand(id as never, editor, { range: { from: 1, to: 5 } });
+      const insertAt = calls.findIndex((c) => c.op === "insertContent");
+      expect(insertAt).toBeGreaterThanOrEqual(0);
+      expect(calls[insertAt].value).toEqual({
+        type: "linkedContent",
+        attrs: { format, mode: "external", filePath: null, name: null },
+      });
       expect(calls.some((c) => c.op === "run")).toBe(true);
     },
   );

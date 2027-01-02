@@ -112,14 +112,14 @@
     "src/services/updateChecker.ts"
   ],
   "eslint:max-lines": {
-    "src/editor/handlers/fileHandlers.ts": 1029,
+    "src/editor/handlers/fileHandlers.ts": 1013,
     "src/editor/handlers/imageHandlers.ts": 1044,
     "src/shared/editorCommandMeta.ts": 1330,
     "src/shared/messageTypes.ts": 1214,
     "src/webview/chrome/settings/SettingsPageRenderer.tsx": 817,
     "src/webview/editor.ts": 1380,
     "src/webview/core/uiDomOverlays.ts": 803,
-    "src/webview/extensions/LinkedContentNode.ts": 1121,
+    "src/webview/extensions/LinkedContentNode.ts": 1120,
     "src/webview/features/image/dragDrop.ts": 1239,
     "src/webview/pdf-panel/pdfViewerApp.ts": 835,
     "src/webview/utils/pasteHandler.ts": 1039,

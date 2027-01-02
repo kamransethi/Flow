@@ -116,7 +116,6 @@ registerEditorCommand({
 });
 
 const FENCES: Array<[EditorCommandId, string]> = [
-  ["drawing.insert", "```drawing\n\n```"],
   ["bpmn.insert", "```bpmn\n\n```"],
   ["dmn.insert", "```dmn\n\n```"],
   ["form.insert", "```form\n\n```"],
@@ -125,11 +124,27 @@ const FENCES: Array<[EditorCommandId, string]> = [
     "```d2\ndirection: right\nclient -> api: request\napi -> database\n```",
   ],
   ["dot.insert", "```dot\ndigraph G {\n  a -> b;\n}\n```"],
-  [
-    "drawio.insert",
-    '```drawio\n<mxfile host="app.diagrams.net" type="device">\n  <diagram id="page-1" name="Page 1">\n    <mxGraphModel><root><mxCell id="0" /><mxCell id="1" parent="0" /></root></mxGraphModel>\n  </diagram>\n</mxfile>\n```',
-  ],
 ];
+
+// Canvas types are external-only for new inserts (spec 276 FR-009): insert
+// a linked-content block with no file yet; its NodeView prompts for the
+// filename and creates the linked file, never an inline canvas fence.
+for (const [id, format] of [
+  ["drawing.insert", "drawing"],
+  ["drawio.insert", "drawio"],
+] as const) {
+  registerEditorCommand({
+    id,
+    run: (editor) => {
+      startCommandChain(editor)
+        .insertContent({
+          type: "linkedContent",
+          attrs: { format, mode: "external", filePath: null, name: null },
+        })
+        .run();
+    },
+  });
+}
 
 for (const [id, fence] of FENCES) {
   registerEditorCommand({
