@@ -28,7 +28,13 @@ const { createSpec } = createRequire(__filename)(
 };
 const { lintSpecs } = createRequire(__filename)(
   path.join(REPO, "harness/checks/lint-specs.js"),
-) as { lintSpecs(root: string): { checked: number; problems: string[] } };
+) as {
+  lintSpecs(root: string): {
+    checked: number;
+    problems: string[];
+    advisories: string[];
+  };
+};
 
 describe("spec:new", () => {
   let root: string;
@@ -47,6 +53,9 @@ describe("spec:new", () => {
     for (const file of ["spec.md", "plan.md", "tasks.md", "checklist.md"]) {
       expect(fs.existsSync(path.join(root, result.dir, file))).toBe(true);
     }
+    expect(
+      fs.readFileSync(path.join(root, result.checklist), "utf8"),
+    ).toContain("Spec review recorded in `spec-review.md`");
     const specText = fs.readFileSync(path.join(root, result.spec), "utf8");
     expect(specText).toContain("**Status**: Draft");
     expect(specText).toContain("**Workflow**: spec-kit");
@@ -88,7 +97,11 @@ describe("spec:new", () => {
       ].join("\n"),
     );
     fs.writeFileSync(path.join(root, result.spec), filled);
-    expect(lintSpecs(root)).toEqual({ checked: 1, problems: [] });
+    expect(lintSpecs(root)).toEqual({
+      checked: 1,
+      problems: [],
+      advisories: [],
+    });
   });
 
   it("copies a mockup HTML into the spec folder", () => {

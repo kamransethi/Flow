@@ -25,6 +25,6 @@
 
 ## Risks and out of scope
 
-- Wildcard resource matching is whole-path with `*` crossing `/`; tests assert the literal patterns so a future path change fails loudly. Over-broad edit paths are avoided by keeping artifacts under `specs/*/`.
+- Wildcard resource matching is whole-path with `*` crossing `/`; tests assert the literal patterns so a future path change fails loudly. Over-broad edit paths are avoided by keeping artifacts under the owning spec folder.
 - Spec-review advisories are intentionally non-blocking; a skipped spec review still finishes the gate, but is visible in `lint:specs` output and the checklist. Gate-blocking spec review and the `intel-ctrl-harness` recommendation are out of scope.
 - Cost rows for historical runs stay unchanged; future runs count when the session Location is the worktree.

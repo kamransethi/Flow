@@ -483,8 +483,11 @@ function lintEscapedDefects(root, problems, rel, abs) {
 
 function lintSpecs(root) {
   const specsDir = path.join(root, "specs");
-  if (!fs.existsSync(specsDir)) return { checked: 0, problems: [] };
+  if (!fs.existsSync(specsDir)) {
+    return { checked: 0, problems: [], advisories: [] };
+  }
   const problems = [];
+  const advisories = [];
   let checked = 0;
   const baseline = loadUnderstandingBaseline(root, problems);
   const seen = new Map();
@@ -552,6 +555,16 @@ function lintSpecs(root) {
         }
       }
       lintSpecKit(root, dirRel, specText, status, problems);
+      if (
+        created &&
+        created > NEW_RULES_CUTOFF &&
+        !/^Draft\b/.test(status || "") &&
+        !fs.existsSync(path.join(root, dirRel, "spec-review.md"))
+      ) {
+        advisories.push(
+          `${specRel} has no spec-review.md (advisory; dispatch flow-spec-reviewer before implementation)`,
+        );
+      }
     } else if (workflow === "mockup-frames") {
       if (!/^##\s+Frame requirements\s*$/m.test(specText)) {
         problems.push(`${specRel} is mockup-frames but has no "## Frame requirements" section`);
@@ -584,17 +597,18 @@ function lintSpecs(root) {
       );
     }
   }
-  return { checked, problems };
+  return { checked, problems, advisories };
 }
 
 function main() {
   const root = process.env.LINT_SPECS_ROOT ? path.resolve(process.env.LINT_SPECS_ROOT) : path.join(__dirname, "..", "..");
-  const { checked, problems } = lintSpecs(root);
+  const { checked, problems, advisories = [] } = lintSpecs(root);
   if (problems.length > 0) {
     for (const p of problems) console.error(`lint:specs  ${p}`);
     console.error(`\n${problems.length} spec problem(s). See harness/docs/WORKFLOW.md § Spec lifecycle.`);
     process.exit(1);
   }
+  for (const a of advisories) console.log(`lint:specs  advisory: ${a}`);
   console.log(`lint:specs  OK (${checked} specs)`);
 }
 

@@ -57,4 +57,4 @@ Write `specs/<NNN>-<name>/spec-review.md` with:
 
 Then list findings and residual risk. This review is advisory and does not block the gate. If you cannot complete it, write nothing and report the blocker.
 
-Host shell is Windows PowerShell 5.1: no `&&`, `sed`, `head`, `wc`; chain with `;`, use the read/grep tools, `rg -g '<glob>'` for globs; an empty `rg` result exits 1 without being an error. Keep the report short.
+Host shell is Windows PowerShell 5.1 or a POSIX shell: prefer the read/grep tools over shell and avoid `sed`, `head`, `wc`; on PowerShell there is no `&&` so chain with `;`; pass globs as `rg -g '<glob>'`; an empty `rg` result exits 1 without being an error. Keep the report short.

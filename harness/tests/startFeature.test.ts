@@ -78,6 +78,8 @@ describe("start-feature", () => {
       // Fresh worktrees carry their gitignored scratch directory (spec 209).
       expect(fs.statSync(path.join(wt, "tmp")).isDirectory()).toBe(true);
       expect(r.stdout).toContain("cd ");
+      expect(r.stdout).toContain("agent session Location");
+      expect(r.stdout).toContain("does not move it");
     } finally {
       fs.rmSync(root, { recursive: true, force: true });
     }

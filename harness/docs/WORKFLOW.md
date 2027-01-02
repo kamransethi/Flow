@@ -135,19 +135,21 @@ A green hook is **not** a green gate: run `npm run precommit` yourself.
   `new UTF8Encoding($false)`. `lint:encoding` (pre-commit, staged) fails a
   changed text file containing U+FFFD or a UTF-8 BOM its base version lacked.
 
-### Windows host shell rules
+### Host shell rules
 
-The factory host shell is Windows PowerShell 5.1. POSIX habits cost calls in
-every spec 202 session (see `specs/209-harness-friction/assessment.md`):
+Factory hosts run Windows PowerShell 5.1 (SHITBOX) or a POSIX shell (APPSERV,
+macOS). POSIX habits cost calls in every spec 202 session (see
+`specs/209-harness-friction/assessment.md`):
 
-- No `&&`, `sed`, `head`, `wc` or `grep`; chain commands with `;`, use the
-  read/grep tools, or pass globs as `rg -g '<glob>'` — never a bare `*.ts`
-  argument to `rg`.
+- Prefer the read/grep tools over shell and avoid `sed`, `head`, `wc` and
+  `grep`; pass globs as `rg -g '<glob>'` — never a bare `*.ts` argument.
+- On PowerShell there is no `&&`: chain commands with `;`; on a POSIX shell
+  normal shell syntax works.
 - `rg` with no matches exits 1; that is an empty result, not an error.
-- A successful `git commit` can still print NativeCommandError noise when a
-  hook or Node writes to stderr; re-check with `git log -1` only when the
-  command itself failed. The pre-commit hook sets `NODE_NO_WARNINGS=1` so
-  Node warnings never reach stderr.
+- A successful PowerShell `git commit` can still print NativeCommandError
+  noise when a hook or Node writes to stderr; re-check with `git log -1` only
+  when the command itself failed. The pre-commit hook sets `NODE_NO_WARNINGS=1`
+  so Node warnings never reach stderr.
 - The full `npm run gate` runs 6–10+ minutes on Windows: redirect its output to
   a log in the worktree `tmp` directory and let it run in the background
   instead of assuming a 10-minute tool timeout.
@@ -237,7 +239,7 @@ cleanup, so nothing depends on remembering a step:
 
 | Step   | Command                           | Does                                                                                                                                                                                                                                                                                  |
 | ------ | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Start  | `npm run feature:start -- <name>` | Worktree `.opencode/worktrees/<name>` from `develop`, records the owning spec (`--spec specs/<NNN>-<name>` or a matching spec folder), links the main checkout's `node_modules` when `package-lock.json` matches else `npm ci` (`--no-reuse-deps` forces `npm ci`). Then `cd` into it |
+| Start  | `npm run feature:start -- <name>` | Worktree `.opencode/worktrees/<name>` from `develop`, records the owning spec (`--spec specs/<NNN>-<name>` or a matching spec folder), links the main checkout's `node_modules` when `package-lock.json` matches else `npm ci` (`--no-reuse-deps` forces `npm ci`). Then `cd` into it and make that directory the agent session Location (start the session there or move it; a shell `cd` alone does not move it) so reviewer artifact permissions and cost tracking use the worktree |
 | Gate   | `npm run gate`                    | Checks the stamp first without the queue; on a miss waits in the same repo-wide FIFO lifecycle queue as finish, rechecks the stamp inside, then runs the required levels from `harness/config/validation.json` into one log in the job `tmp/`, prints a line per level and the last 40 lines of a failure, and stamps the clean HEAD with per-level results, tier and platform, releasing the queue in `finally` |
 | Finish | `npm run feature:finish`          | Waits in the repo-wide FIFO lifecycle queue, gates unless the stamp matches HEAD (the internal gate reuses the finish hold through its matching token), merges into `develop`, adds the cost row to the owning spec's `cost.md` and removes branch notes on `develop`, `npm test` on `develop` when the base moved, removes the worktree and its branch, pushes `develop` to `origin`; releases the queue even on failure |
 
@@ -403,11 +405,13 @@ the merge-base, whose `Head` is an ancestor of HEAD, and after which only
 the review; re-review and record the new `Head`. `Verdict: needs-changes`
 needs an `Owner disposition` line; otherwise fix and re-review until `pass`.
 
-Spec review is advisory: after filling `spec.md`, `plan.md`, `tasks.md` and
-`checklist.md` for a non-trivial spec and before implementation, dispatch the
-`flow-spec-reviewer` agent (`.opencode/agents/flow-spec-reviewer.md`). It
-writes `spec-review.md` in the owning spec folder with `Spec`, `Verdict`,
-`Reviewer`, `Model` and findings. It is not gate-blocking.
+Spec review is advisory but required: after filling `spec.md`, `plan.md`,
+`tasks.md` and `checklist.md` for a spec-kit spec and before implementation,
+dispatch the `flow-spec-reviewer` agent (`.opencode/agents/flow-spec-reviewer.md`).
+It writes `spec-review.md` in the owning spec folder with `Spec`, `Verdict`,
+`Reviewer`, `Model` and findings. Its verdict is not gate-blocking; a
+spec-kit spec without `spec-review.md` shows as a non-failing `lint:specs`
+advisory notice and the new-spec checklist includes the step.
 
 ## Commit convention
 

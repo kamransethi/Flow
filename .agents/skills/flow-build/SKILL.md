@@ -61,10 +61,12 @@ user says "just do it", state assumptions and continue.
   (it writes `review.md` with the required metadata block), and remember the
   gate runs `lint:review`. Review never replaces the gate; a failing gate is
   never fixed by review prose.
-- **Advisory spec review:** for a non-trivial spec, after filling `spec.md`,
+- **Advisory spec review:** for every spec-kit spec, after filling `spec.md`,
   `plan.md`, `tasks.md` and `checklist.md` and before implementation, dispatch
   the `flow-spec-reviewer` agent; it writes `spec-review.md` in the owning
-  spec folder. This review is advisory and does not block the gate.
+  spec folder. This step is required, but its verdict is advisory and does not
+  block the gate; a missing `spec-review.md` shows as a non-failing
+  `lint:specs` advisory notice.
 
 ## 5. Plan — show it, get approval
 
@@ -83,7 +85,11 @@ update the plan if the decision changes.
 ## 6. Build — efficiently
 
 - Implement the approved plan directly: don't re-ask decided questions or
-  reopen settled architecture.
+  reopen settled architecture. Work in the feature worktree from
+  `npm run feature:start -- <name>` and make that directory the agent session
+  Location (start the session there or move it; a shell `cd` alone does not
+  move it) so worktree-relative reviewer permissions and `feature:finish` cost
+  accounting use the worktree.
 - Specs and intermediate artifacts live in the tracked `specs/<NNN>-<name>/`
   folder, never in `tmp/` scratch (throwaway prototypes under `tmp/assess/` are
   the only exception). For a feature/behaviour change, run

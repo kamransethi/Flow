@@ -25,7 +25,11 @@ const { checkStatus, readStatus, readWorkflow, readCreated, lintSpecs } =
     readStatus(text: string): string | null;
     readWorkflow(text: string): string | null;
     readCreated(text: string): string | null;
-    lintSpecs(root: string): { checked: number; problems: string[] };
+    lintSpecs(root: string): {
+      checked: number;
+      problems: string[];
+      advisories: string[];
+    };
   };
 
 describe("readStatus", () => {
@@ -573,6 +577,48 @@ describe("lintSpecs", () => {
     write(`${dir}/plan.md`, "# Plan\n");
     write(`${dir}/checklist.md`, "# Checklist\n");
     write(`${dir}/tasks.md`, "- [ ] T001 Do it (FR-001, AC-001)\n");
+    expect(lintSpecs(root).problems).toEqual([]);
+  });
+
+  it("emits a non-failing advisory notice when a new non-Draft spec-kit spec lacks spec-review.md", () => {
+    const dir = "specs/001-kit";
+    const specText = [
+      "**Created**: 2027-01-02",
+      "**Mockup**: `(manual)`",
+      "**Status**: In progress",
+      "**Workflow**: spec-kit",
+      "**Surfaces**: none (internal, test fixture)",
+      "**Default state**: On by default.",
+      "",
+      "## Understanding",
+      "The owner wants one observable thing checked by a focused test.",
+      "",
+      "## Requirements",
+      "- **FR-001**: One thing.",
+      "",
+      "## Acceptance criteria",
+      "- **AC-001** (FR-001): Checked by a test.",
+      "",
+    ].join("\n");
+    write(`${dir}/spec.md`, specText);
+    write(`${dir}/plan.md`, "# Plan\n");
+    write(`${dir}/checklist.md`, "# Checklist\n");
+    write(`${dir}/tasks.md`, "- [ ] T001 Do it (FR-001, AC-001)\n");
+    const result = lintSpecs(root);
+    expect(result.problems).toEqual([]);
+    expect(result.advisories).toEqual([
+      expect.stringContaining("has no spec-review.md"),
+    ]);
+
+    write(`${dir}/spec-review.md`, "# Spec review\n");
+    expect(lintSpecs(root).advisories).toEqual([]);
+
+    write(`${dir}/spec.md`, specText.replace("In progress", "Draft"));
+    fs.rmSync(path.join(root, dir, "spec-review.md"));
+    expect(lintSpecs(root).advisories).toEqual([]);
+
+    write(`${dir}/spec.md`, specText.replace("2027-01-02", "2026-12-29"));
+    expect(lintSpecs(root).advisories).toEqual([]);
     expect(lintSpecs(root).problems).toEqual([]);
   });
 

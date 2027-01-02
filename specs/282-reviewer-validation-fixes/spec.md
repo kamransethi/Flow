@@ -3,7 +3,7 @@
 **Spec**: `282-reviewer-validation-fixes`
 **Mockup**: `(manual)`
 **Created**: 2027-01-02
-**Status**: Draft
+**Status**: In progress
 **Workflow**: spec-kit
 **Surfaces**: none (internal, harness reviewer agents, skills and validation guidance; no product UI)
 **Default state**: On by default — no feature flag. Reviewer permissions, review guidance and the advisory spec-review notice apply to every session and validation run.
@@ -35,7 +35,7 @@
 - **Option 1**: require `spec-review.md` at the gate. Rejected: owner chose advisory spec review; a blocking artifact would also fail specs whose review happens before the permission/reliability fixes land.
 - **Option 2**: keep spec review advisory and rely on prose only. Rejected: spec 281 skipped it with nothing visible in any check.
 - **Option 3 (chosen)**: keep the verdict advisory, make dispatch a required `flow-build` step, add a spec-review item to the new-spec checklist scaffold, and print a non-failing `lint:specs` advisory notice when a spec-kit spec has no `spec-review.md`.
-- **Reviewer write fix**: broaden edit permissions to both `specs/*/artifact.md` and `.opencode/worktrees/*/specs/*/artifact.md`, and direct the parent session to the worktree Location; relying on Location alone would break sessions started from the main checkout, including FlowCtrl-style launches.
+- **Reviewer write fix**: broaden edit permissions to both the owning spec folder and worktree-relative spec folders (`.opencode/worktrees/*/specs/*/`), and direct the parent session to the worktree Location; relying on Location alone would break sessions started from the main checkout, including FlowCtrl-style launches.
 - **Stale-test blind spot**: add an explicit existing-test/spec conflict check to both the flow-review skill and the reviewer agent prompt; the gate remains the backstop for test execution.
 
 ## Problem
@@ -55,8 +55,8 @@ Spec 281 exposed five gaps in the validation harness: a `flow-reviewer` and `flo
 - **FR-001**: Both reviewer agents allow editing only their own artifact at `specs/*/review.md` / `specs/*/spec-review.md` and at `.opencode/worktrees/*/specs/*/review.md` / `.opencode/worktrees/*/specs/*/spec-review.md`, keeping deny-all, read-only discovery and read-only git shell rules.
 - **FR-002**: The flow-review skill and `flow-reviewer` agent require checking existing tests, fixtures and specs that assert old behaviour for every changed surface and reporting required updates or confirming none exist.
 - **FR-003**: Host-shell guidance in the flow-review skill, both reviewer agents, `flow-wave` and `WORKFLOW.md` covers both Windows PowerShell 5.1 and POSIX shells (prefer read/grep tools, avoid `sed`/`head`/`wc`, PowerShell has no `&&` so chain with `;`, `rg -g '<glob>'`, empty `rg` exits 1) instead of claiming a Windows-only host.
-- **FR-004**: Advisory spec review is reliably invoked: `flow-build` requires dispatching `flow-spec-reviewer` before implementation for spec-kit specs while keeping its verdict advisory; the new-spec checklist scaffold includes a spec-review item; `lint:specs` prints a non-failing advisory notice for spec-kit specs without `spec-review.md`.
-- **FR-005**: The retro gaps from spec 281 and the worktree session-Location cause are recorded: spec 282 records the problem, `feature:start` output, `flow-build` and `WORKFLOW.md` say to make the worktree the session Location (a shell `cd` alone does not move it) for worktree-relative permissions and cost tracking, and this run's feedback fragment records the 281 frictions and fixes.
+- **FR-004**: Advisory spec review is reliably invoked: `flow-build` requires dispatching `flow-spec-reviewer` before implementation for every spec-kit spec while keeping its verdict advisory; the new-spec checklist scaffold includes a spec-review item; `lint:specs` prints a non-failing advisory notice for non-Draft spec-kit specs created after `NEW_RULES_CUTOFF` that lack `spec-review.md`.
+- **FR-005**: The retro gaps from spec 281 and the worktree session-Location cause are recorded: spec 282 records the problem, `feature:start` output, `flow-build`, `WORKFLOW.md` and `harness/HARNESS.md` say to make the worktree the session Location (a shell `cd` alone does not move it) for worktree-relative permissions and cost tracking, and this run's feedback fragment records the 281 frictions and fixes.
 - **FR-006**: Harness tests prove the permissions, stale-test guidance, portable shell rules, spec-review dispatch/scaffold/advisory notice and worktree Location guidance; both reviewers write their artifacts themselves on this branch; `npm run lint:all`, `npm run check:review-model`, the mandatory `flow-reviewer` pass and `npm run gate` are green on the final HEAD.
 
 ## Clarifications
@@ -65,10 +65,10 @@ Spec 281 exposed five gaps in the validation harness: a `flow-reviewer` and `flo
 
 ## Acceptance criteria
 
-- **AC-001** (FR-001): `harness/tests/factorySkills.test.ts` asserts both reviewer agents keep deny-all/read-only rules and allow edit for `specs/*/review.md` and `.opencode/worktrees/*/specs/*/review.md` (or `spec-review.md`); `spec-review.md` and `review.md` on this branch are written by the reviewer agents, not transcribed.
+- **AC-001** (FR-001): `harness/tests/factorySkills.test.ts` asserts both reviewer agents keep deny-all/read-only rules and allow edit for `specs/*/review.md` and `.opencode/worktrees/*/specs/*/review.md` (or `spec-review.md`); artifact metadata records the reviewer agents, and the worktree-Location live dispatch writes `spec-review.md` and `review.md` directly (authorship is process evidence, not a Jest assertion).
 - **AC-002** (FR-002): `harness/tests/factorySkills.test.ts` asserts the flow-review skill and reviewer agent require checking existing tests/fixtures/specs for old-behaviour assertions.
-- **AC-003** (FR-003): `harness/tests/harnessHygiene.test.ts` asserts both PowerShell and POSIX shell guidance in `WORKFLOW.md`, `flow-wave`, the flow-review skill and both reviewer agents, without a Windows-only host claim.
-- **AC-004** (FR-004): `harness/tests/factorySkills.test.ts` asserts `flow-build` requires advisory spec-review dispatch; `harness/tests/specNew.test.ts` asserts the scaffold checklist includes the spec-review item; `harness/tests/lintSpecs.test.ts` asserts a spec-kit spec without `spec-review.md` gets an advisory notice while `problems` stays empty.
+- **AC-003** (FR-003): `harness/tests/harnessHygiene.test.ts` keeps the PowerShell-positive assertions (Windows PowerShell 5.1, `sed`, `rg -g '<glob>'`) and adds POSIX coverage in `WORKFLOW.md`, `flow-wave`, the flow-review skill and both reviewer agents, without a Windows-only host claim.
+- **AC-004** (FR-004): `harness/tests/factorySkills.test.ts` asserts `flow-build` requires advisory spec-review dispatch; `harness/tests/specNew.test.ts` asserts the scaffold checklist includes the spec-review item; `harness/tests/lintSpecs.test.ts` asserts a non-Draft post-cutoff spec-kit spec without `spec-review.md` gets an advisory notice while `problems` stays empty, and that Draft and legacy specs do not.
 - **AC-005** (FR-005): `harness/tests/startFeature.test.ts` and `harness/tests/factorySkills.test.ts` assert worktree session-Location guidance; `specs/282-reviewer-validation-fixes` and `harness/state/feedback/2027-01-02-reviewer-validation-fixes.md` record the 281 retro frictions and fixes.
 - **AC-006** (FR-006): `npm run test:harness`, `npm run lint:all`, `npm run check:review-model`, the recorded `flow-reviewer` review and `npm run gate` pass on the final HEAD.
 

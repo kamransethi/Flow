@@ -13,17 +13,25 @@ const read = (...parts: string[]): string =>
   fs.readFileSync(path.join(ROOT, ...parts), "utf8");
 
 describe("harness hygiene (spec 209)", () => {
-  it("documents the Windows host shell rules for build, wave and review agents", () => {
+  it("documents host-agnostic shell rules for build, wave and review agents", () => {
     const workflow = read("harness", "docs", "WORKFLOW.md");
     const wave = read(".opencode", "agents", "flow-wave.md");
     const review = read(".agents", "skills", "flow-review", "SKILL.md");
     const reviewer = read(".opencode", "agents", "flow-reviewer.md");
     const specReviewer = read(".opencode", "agents", "flow-spec-reviewer.md");
+    const build = read(".agents", "skills", "flow-build", "SKILL.md");
     for (const text of [workflow, wave, review, reviewer, specReviewer]) {
       expect(text).toMatch(/Windows PowerShell 5\.1/);
+      expect(text).toMatch(/POSIX/);
       expect(text).toMatch(/sed/);
       expect(text).toMatch(/rg -g '<glob>'/);
+      expect(text).not.toMatch(/host shell is Windows PowerShell 5\.1\s*:/i);
     }
+    for (const text of [workflow, build]) {
+      expect(text).toMatch(/session\s+Location/i);
+      expect(text).toMatch(/\bcd`?\s+alone\s+does\s+not\s+move\s+it/i);
+    }
+    expect(read("harness", "HARNESS.md")).toMatch(/session\s+Location/i);
     expect(workflow).toMatch(/exits 1/);
     expect(workflow).toMatch(/6–10\+ minutes/);
     expect(workflow).toMatch(

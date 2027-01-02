@@ -33,14 +33,21 @@ data loss and security, test sufficiency and unnecessary complexity. It
 reports findings only: it does not implement changes and does not spawn more
 agents. Never spawn a reviewer for the reviewer.
 
+For every changed surface, require the reviewer to find existing tests,
+fixtures and specs that still assert the old behaviour and report the test
+updates needed (or confirm none exist) — a stale test is a review finding, not
+just a gate failure. The reviewer writes its own artifact: pass the worktree
+path when the session Location is the main checkout.
+
 A failed dispatch is a blocker to report, never a reason to skip the review.
 If the reviewer cannot complete the review, it writes nothing; fix the model
 or provider and dispatch again.
 
-Put this line in the brief: host shell is Windows PowerShell 5.1 — no `&&`,
-`sed`, `head`, `wc`; chain with `;`, use the read/grep tools, `rg -g '<glob>'`
-for globs; an empty `rg` result exits 1 without being an error. Each shell
-mistake costs a call of the bounded budget.
+Put this line in the brief: host shell is Windows PowerShell 5.1 or a POSIX
+shell — prefer the read/grep tools over shell and avoid `sed`, `head`, `wc`;
+on PowerShell there is no `&&` so chain with `;`; pass globs as
+`rg -g '<glob>'`; an empty `rg` result exits 1 without being an error. Each
+shell mistake costs a call of the bounded budget.
 
 ## Artifact
 

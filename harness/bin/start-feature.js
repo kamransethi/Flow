@@ -159,7 +159,7 @@ function main() {
     console.log(`Dependencies installed. Log: ${logFile}`);
   }
   console.log(
-    `\nEnter it: cd ${plan.path}`,
+    `\nEnter it: cd ${plan.path}\nMake that directory the agent session Location (start the session there or move it; a shell cd alone does not move it) so worktree-relative reviewer permissions and cost tracking use the worktree.`,
   );
 }
 

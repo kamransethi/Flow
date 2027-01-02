@@ -138,23 +138,41 @@ describe("factory skill contracts", () => {
       expect(review).toContain(`**${field}**`);
     }
     expect(review).toMatch(/failed dispatch is a blocker/i);
+    expect(review).toMatch(/existing\s+tests,\s+fixtures\s+and\s+specs/i);
+    expect(review).toMatch(/old\s+behaviour/i);
+    expect(review).toMatch(/test\s+updates\s+needed/i);
   });
 
   it("pins the reviewer agents to OpenRouter GLM Flash Latest and keeps flow-wave (spec 279)", () => {
     for (const name of ["flow-reviewer", "flow-spec-reviewer"]) {
       const text = read(".opencode", "agents", `${name}.md`);
+      const artifact =
+        name === "flow-reviewer" ? "review.md" : "spec-review.md";
       expect(text.startsWith("---")).toBe(true);
       expect(text).toContain("mode: subagent");
       expect(text).toContain("model: openrouter/~z-ai/glm-flash-latest");
       expect(text).toMatch(/action: edit[\s\S]*review\.md/);
+      expect(text).toContain(`resource: "specs/*/${artifact}"`);
+      expect(text).toContain(
+        `resource: ".opencode/worktrees/*/specs/*/${artifact}"`,
+      );
+      expect(text).toMatch(/action: "\*"[\s\S]*effect: deny/);
       expect(text).toMatch(/do not spawn subagents/i);
     }
+    const reviewer = read(".opencode", "agents", "flow-reviewer.md");
+    expect(reviewer).toMatch(/existing\s+tests,\s+fixtures\s+and\s+specs/i);
+    expect(reviewer).toMatch(/old\s+behaviour/i);
     expect(
       fs.existsSync(path.join(ROOT, ".opencode", "agents", "flow-wave.md")),
     ).toBe(true);
     expect(build).toContain("flow-spec-reviewer");
     expect(build).toContain("spec-review.md");
     expect(build).toContain("check:review-model");
+    expect(build).toMatch(/step\s+is\s+required/i);
+    expect(build).toMatch(/spec-kit\s+spec/i);
+    expect(build).toMatch(/`lint:specs`\s+advisory\s+notice/i);
+    expect(build).toMatch(/session\s+Location/i);
+    expect(build).toMatch(/\bcd`?\s+alone\s+does\s+not\s+move\s+it/i);
     expect(agents).toContain("lint:review");
   });
 
