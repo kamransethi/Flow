@@ -17,7 +17,10 @@ permissions:
     resource: "*"
     effect: allow
   - action: edit
-    resource: "specs/**/spec-review.md"
+    resource: "specs/*/spec-review.md"
+    effect: allow
+  - action: edit
+    resource: ".opencode/worktrees/*/specs/*/spec-review.md"
     effect: allow
   - action: shell
     resource: "git diff*"
