@@ -32,7 +32,7 @@
 ## Phase 4: Export, agent tools and docs
 
 - [ ] T018 Wire host twin static SVG into Word/PDF/HTML export (`src/features/diagramRenderer.ts` / `documentExport.ts`) with sanitization + description label injection; keep PNG export in the webview canvas (FR-008, AC-010)
-- [ ] T019 Add `vega-lite` to `flow_validate_diagram`, `flow_get_diagram` and `flow_get_diagram_syntax` via the shared policy + host twin; update `src/shared/toolCatalog.ts`, regenerate `package.json` with `npm run generate:lm-tools` and add parity tests against renderer verdicts (FR-009, AC-011)
+- [ ] T019 Add `vega-lite` to `flow_validate_diagram`, `flow_get_diagram` and `flow_diagram_syntax` via the shared policy + host twin; update `src/shared/toolCatalog.ts`, regenerate `package.json` with `npm run generate:lm-tools` and add parity tests against renderer verdicts (FR-009, AC-011)
 - [ ] T020 Update `docs/site/03.diagrams/01.diagrams.md`, the feature-tour sample/docs and `src/features/featureTour.ts`; add the new ADR via `npm run adr:new`, regenerate ADR catalog, update `CHANGELOG.md` `[Unreleased]` (FR-010, FR-011, AC-012, AC-013)
 - [ ] T021 Update `webviewSurfaceChrome.test.ts` classification for any new webview entry, verify Flow theme/status bar/chrome bridge and light/dark/high-contrast screenshots with acceptance rows (FR-012, AC-006, AC-014)
 

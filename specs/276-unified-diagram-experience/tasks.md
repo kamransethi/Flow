@@ -4,7 +4,7 @@
 
 ## Phase 1: Registry v2 and generator
 
-- [ ] T001 Extend `src/shared/diagramFormats.json` to schema v2 (engine, CLI descriptor with install page and hint, interaction including `external`, embed rules, `fileEditor`/`viewer` per interaction, save, export, agent, icon, accent, aliases); migrate existing rows; add the OFK canvas `.openflow.json` row; consolidate `drawing`/`excalidraw`; add the draw.io external-only `.drawio.svg` row (FR-001, FR-003, FR-004)
+- [ ] T001 Extend `src/shared/diagramFormats.json` to schema v2 (engine, CLI descriptor with install page and hint, interaction including `external`, embed rules, `fileEditor`/`viewer` per interaction, save, export, agent, icon, accent, aliases); migrate existing rows; add the OFK canvas `.openflow.json` row; consolidate `drawing`/`excalidraw`; add the draw.io external-only `.drawio.svg` row with no CLI descriptor or Flow export path (FR-001, FR-003, FR-004)
 - [ ] T002 Extend `scripts/generate-diagram-registry.js` validation and outputs: alias uniqueness, generic TipTap node, generic `flow.diagram` custom editor contribution and associations, CLI descriptors, agent capability, card metadata, docs table; add the legacy-symbol and per-format-router-branch source scan to `lint:diagram-registry` (FR-002, FR-004)
 - [ ] T003 Remove hard-coded per-format lists and unions (`DiagramViewerKind`, `EDITABLE_KINDS`, `KINDS`, `diagramFileEditorFormats()`, per-format custom editor view types) and derive them from the generated registry (FR-002, FR-003)
 - [ ] T004 Define and implement the shared adapter contract for bundled/side-bundle engines (preview render, host-twin static SVG, optional mount, theme, dispose) with unit tests (FR-005)
@@ -27,7 +27,7 @@
 
 ## Phase 4: Export, agent, accessibility and compatibility
 
-- [ ] T015 Drive export/print and `flow_validate_diagram`, `flow_get_diagram`, `flow_get_diagram_syntax` from registry capability flags (FR-018, AC-013)
+- [ ] T015 Drive export/print and `flow_validate_diagram`, `flow_get_diagram`, `flow_diagram_syntax` from registry capability flags (FR-018, AC-013)
 - [ ] T016 Migrate existing editor associations and commands to the generic view type; keep `flow.cliDiagram` and `flow.ofk` registered as aliases delegating to the generic provider; verify existing samples and `.mmd`, `.ofk`, `.d2`, `.dot`, `.gv` files open, edit and save (FR-019, AC-014)
 - [ ] T017 Verify BPMN, DMN and Form modelers keep full-screen open and Apply to note per spec 275 (FR-011, AC-008)
 - [ ] T018 Add accessibility: visible focus, keyboard navigation across preview, source pane, save bar and close guard, Escape cancel, and `aria-live` announcements for dirty/saved, conflict and error states (FR-020, AC-015)

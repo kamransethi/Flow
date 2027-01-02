@@ -35,7 +35,7 @@ Per-interaction values: `text` rows use `fileEditor: flow.diagram` and `viewer.o
 - Generic TipTap diagram node registration and generic content-renderer wiring.
 - `package.json` custom-editor contribution for the generic `flow.diagram` text-diagram editor plus editor associations.
 - CLI descriptors consumed by `src/core/graph/diagramCli.ts` and the Doctor check.
-- Agent tool capability for `flow_validate_diagram`, `flow_get_diagram`, `flow_get_diagram_syntax`.
+- Agent tool capability for `flow_validate_diagram`, `flow_get_diagram`, `flow_diagram_syntax`.
 - Card metadata (label, icon, accent) and the docs format table.
 
 `lint:diagram-registry` (`--check`) also scans the routing, viewer and editor sources for the removed legacy symbols (`DiagramViewerKind`, `EDITABLE_KINDS`, `KINDS`, `diagramFileEditorFormats`) and for per-format branches in the router path; a Jest test asserts the legacy symbols are no longer exported.
@@ -50,7 +50,7 @@ Bundled and side-bundle engines implement one adapter interface: `render(source,
 - Inline `text` saves go through the host fence apply (exact fence-body range, conflict stop, note dirty, one-step Undo), independent of the note webview. Apply preserves the opener line and any alias fence name; it never rewrites the opener. Canonical fences are written only for new inserts and conversions.
 - External `text` saves write the linked file from the host with a revision conflict check.
 - Canvas editors share a top bar (type badge, file name, dirty indicator, primary Save, Cmd/Ctrl+S, close guard).
-- draw.io stays external: `.drawio.svg` double-click opens `hediet.vscode-drawio`; no Flow Save bar; plain `.drawio` is out of scope.
+- draw.io stays external: `.drawio.svg` double-click opens `hediet.vscode-drawio`; no Flow Save bar; plain `.drawio` is out of scope. Its legacy CLI descriptor and Flow export path are removed in the v2 migration (the SVG is already an image and the extension owns editing).
 
 ### Accessibility
 
@@ -79,6 +79,6 @@ The workbench and canvas chrome follow the repo's accessibility checklist: visib
 - **Two workbench implementations**: folding the viewer and file-editor shells into one component risks regressions in pan/zoom/minimap and CLI error UI; mitigate by porting the existing viewer's pan/zoom/minimap tests before deleting the old shell and keeping the shared panel shell.
 - **Open tabs on view-type migration**: VS Code stores the view type in tab state; legacy `flow.cliDiagram` and `flow.ofk` stay registered as aliases delegating to the generic provider so restored tabs keep working.
 - **Legacy inline canvas fences**: user notes may contain them; keep read-only rendering and Move to file, never auto-migrate.
-- **draw.io**: no Flow Save bar because the external extension owns the editor; accepted per owner confirmation. Plain `.drawio` is out of scope.
+- **draw.io**: no Flow Save bar and no Flow export path because the external extension owns the editor and the `.drawio.svg` is already an image; accepted per owner confirmation. Plain `.drawio` is out of scope.
 - **E2E flakiness**: the existing E2E harness (`src/__tests__/e2e/`, `playwright.e2e.config.ts` with `retries: 0`, `workers: 1`) has no retry/quarantine mechanism; deterministic waits are enforced by `lint:test-waits`, flakes are fixed rather than retried, and acceptance screenshots are recorded.
 - **Out of scope**: bundling draw.io, plain `.drawio`, auto-migrating inline canvas fences, non-diagram documents in the registry, Vega-Lite engine implementation (spec 233), CLI auto-install, telemetry, webview i18n.
