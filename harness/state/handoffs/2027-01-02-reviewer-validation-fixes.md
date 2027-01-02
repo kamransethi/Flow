@@ -19,9 +19,10 @@ Fixed the reviewer validation frictions from spec 281: reviewer artifacts are wr
 
 ## Checks run
 
-- Focused harness Jest: `factorySkills`, `harnessHygiene`, `lintSpecs`, `specNew`, `startFeature` (69 tests) passed.
-- `flow-spec-reviewer` dispatched on spec 282; see `specs/282-reviewer-validation-fixes/spec-review.md`.
-- `flow-reviewer`, `npm run lint:all`, `npm run check:review-model` and `npm run gate` on the final HEAD.
+- Focused harness Jest: `factorySkills`, `harnessHygiene`, `lintSpecs`, `specNew`, `startFeature` (69 tests) passed; `npm run test:harness` 49 suites passed after the review artifacts landed.
+- `flow-spec-reviewer` wrote `spec-review.md` itself from the worktree Location (pass; the live permission test).
+- `flow-reviewer` wrote `review.md` itself from the worktree Location (pass at Head `95fa0a33`).
+- `npm run lint:all` (626 docs, 100 specs), `npm run check:review-model` and full `npm run gate` passed on the final HEAD before finish.
 
 ## Notes
 

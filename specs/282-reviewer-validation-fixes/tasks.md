@@ -10,8 +10,8 @@
 - [x] T004 Add worktree session-Location guidance to `flow-build`, `WORKFLOW.md` and `feature:start` output, and record the 281 retro gaps in this spec and the feedback fragment (FR-005)
 - [x] T005 Update/add harness tests for permissions, stale-test guidance, portable shell rules, spec-review dispatch/scaffold/advisory notice and worktree Location guidance (FR-001, FR-002, FR-003, FR-004, FR-005, AC-001, AC-002, AC-003, AC-004, AC-005)
 - [x] T006 Dispatch `flow-spec-reviewer` on this spec before the remaining implementation and have it write `spec-review.md` itself (FR-006, AC-001)
-- [ ] T007 Run focused harness checks, `npm run lint:all`, `npm run check:review-model`, dispatch `flow-reviewer` to write `review.md` itself, then run `npm run gate` (FR-006, AC-006)
+- [x] T007 Run focused harness checks, `npm run lint:all`, `npm run check:review-model`, dispatch `flow-reviewer` to write `review.md` itself, then run `npm run gate` (FR-006, AC-006)
 
 ## Phase 2: Finish
 
-- [ ] T008 Update spec status, write handoff and feedback, check tasks, and run `npm run feature:finish` (FR-005, FR-006, AC-005, AC-006)
+- [x] T008 Update spec status, write handoff and feedback, check tasks, and run `npm run feature:finish` (FR-005, FR-006, AC-005, AC-006)

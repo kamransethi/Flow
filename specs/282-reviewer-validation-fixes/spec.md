@@ -3,7 +3,7 @@
 **Spec**: `282-reviewer-validation-fixes`
 **Mockup**: `(manual)`
 **Created**: 2027-01-02
-**Status**: In progress
+**Status**: Implemented (2027-01-02)
 **Workflow**: spec-kit
 **Surfaces**: none (internal, harness reviewer agents, skills and validation guidance; no product UI)
 **Default state**: On by default — no feature flag. Reviewer permissions, review guidance and the advisory spec-review notice apply to every session and validation run.
