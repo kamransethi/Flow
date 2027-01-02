@@ -39,3 +39,13 @@ All six findings verified fixed; no regressions found.
 6. Low-6 resolved — `ModelerPanel.tsx`: dirty is recomputed on every reporter event; save success compares `lastReported()` to saved content, so undo-to-baseline clears.
 
 Tests reported green post-fix: focused Jest 46 (formPanel/textDocumentSave/diagramCustomEditors), Playwright OFK chrome 3 including native-save regression, `acceptance:verify` for 281/188/201, `lint:all`. Residual: full `npm run gate` pending T009; `Saving…` tag covered in jsdom but not Playwright; `saveCustomDocumentAs` posts no saved result in both providers (pre-existing, out of scope). No Critical/High open — pass.
+
+## Delta review — test(diagram): update BpmnApp file-mode shell expectation for Save
+
+- **Base**: c77aef754250f4710afa5cc5c11497590595d0d1
+- **Head**: 032cfbf7254f561879b0945b15a79f34dce04841
+- **Reviewer**: flow-reviewer
+- **Model**: openrouter/~z-ai/glm-flash-latest
+- **Verdict**: pass
+
+Test-only delta consistent with the reviewed implementation: `reactPanelShell.test.tsx` now expects BpmnApp file mode `["Save"]` actions and a visible `Saved` tag, matching `ModelerPanel` file mode; the old "no primary actions" expectation was stale from pre-281 behavior. Spec 281 checklist/tasks status updates only (T009 checked). No production code changed since reviewed Head `f00eac88`. Focused Jest 18/18 green per implementer. Residual: re-run full gate after the two unrelated timeout flakes before finish.
