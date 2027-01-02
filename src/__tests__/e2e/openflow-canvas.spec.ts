@@ -200,7 +200,7 @@ test.describe("OpenFlowKit canvas editor", () => {
     }
   });
 
-  test("@smoke Apply to note matches the shared primary-action button in light/dark and narrow/wide", async () => {
+  test("@smoke Save matches the shared primary-action button in light/dark and narrow/wide", async () => {
     for (const theme of ["light", "dark"] as const) {
       const session = await launchVSCode("sample.md", {
         "flow.theme": theme,
@@ -222,11 +222,10 @@ test.describe("OpenFlowKit canvas editor", () => {
         if (!frame) throw new Error("canvas frame missing");
 
         const bar = frame.locator("#flow-ofk-topbar");
-        const apply = frame.locator("#flow-ofk-apply");
+        const apply = frame.locator("#flow-ofk-save");
         await expect(bar).toBeVisible({ timeout: 15_000 });
         await expect(bar).toHaveAttribute("data-theme", theme);
-        await expect(apply).toHaveText("Apply to note");
-        await expect(apply.locator("svg.phosphor-icon")).toHaveCount(1);
+        await expect(apply).toHaveText("Save");
 
         const style = await apply.evaluate((el) => {
           const s = getComputedStyle(el);
@@ -262,7 +261,7 @@ test.describe("OpenFlowKit canvas editor", () => {
           await expect
             .poll(() =>
               bar.evaluate((el) => {
-                const btn = el.querySelector("#flow-ofk-apply");
+                const btn = el.querySelector("#flow-ofk-save");
                 const right = btn?.getBoundingClientRect().right ?? 0;
                 const viewport =
                   el.ownerDocument.defaultView?.innerWidth ?? Infinity;
@@ -276,7 +275,7 @@ test.describe("OpenFlowKit canvas editor", () => {
             )
             .toBe(true);
           const fits = await bar.evaluate((el) => {
-            const btn = el.querySelector("#flow-ofk-apply");
+            const btn = el.querySelector("#flow-ofk-save");
             const right = btn?.getBoundingClientRect().right ?? 0;
             const viewport =
               el.ownerDocument.defaultView?.innerWidth ?? Infinity;
@@ -290,7 +289,7 @@ test.describe("OpenFlowKit canvas editor", () => {
           });
           expect(fits.barFits).toBe(true);
           expect(fits.btnVisible).toBe(true);
-          await saveEvidence(window, `apply-button-${theme}-${label}`);
+          await saveEvidence(window, `save-button-${theme}-${label}`);
         }
       } finally {
         await session.teardown(`ofk-apply-style-${theme}`);
