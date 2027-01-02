@@ -2,7 +2,7 @@
   "version": 2,
   "checklist": "specs/281-diagram-save-treatment/acceptance/diagram-save-treatment.md",
   "spec": "specs/281-diagram-save-treatment/spec.md",
-  "verifiedAt": "2027-01-02T04:52:56.353Z",
+  "verifiedAt": "2027-01-02T04:56:58.824Z",
   "items": {
     "BPMN file save toolbar": {
       "check": "npx playwright test src/__tests__/playwright/bpmn-panel.spec.ts",
@@ -11,8 +11,8 @@
       "change": "BPMN file mode gains the shared header Save action, Saved/Unsaved status tag, Cmd/Ctrl+S and explicit host save with failure Retry",
       "surface": "src/webview/components/ModelerPanel.tsx`, `src/editor/modelerPanel.ts`, `src/shared/payloads/modelerPayloads.ts",
       "surfaceHashes": {
-        "src/webview/components/ModelerPanel.tsx": "8cf94d665dcdd8e30e6a3b5bfb8ec9f15d3d472e1273914b73533dec760b142c",
-        "src/editor/modelerPanel.ts": "722fa9487b0bac9122160f541c8d5274422aa733a03b4827dae9649b03f38c9c",
+        "src/webview/components/ModelerPanel.tsx": "fa16a9491899dbc107ef5f93c22a52cfbd6f5369e98372e5b503a577356748b2",
+        "src/editor/modelerPanel.ts": "7ba5dbce92a7343507f75a7e71177a2f3f907d3c554de717505430f419f3c6c1",
         "src/shared/payloads/modelerPayloads.ts": "5897f0dd72d0c313bdc0dccf6e7d144a7351dbbe990f31f6cf5f0273ae03c61c"
       },
       "required": [
@@ -30,8 +30,8 @@
       "change": "DMN file mode gains the shared header Save action, Saved/Unsaved status tag, Cmd/Ctrl+S and explicit host save with failure Retry",
       "surface": "src/webview/components/ModelerPanel.tsx`, `src/editor/modelerPanel.ts`, `src/shared/payloads/modelerPayloads.ts",
       "surfaceHashes": {
-        "src/webview/components/ModelerPanel.tsx": "8cf94d665dcdd8e30e6a3b5bfb8ec9f15d3d472e1273914b73533dec760b142c",
-        "src/editor/modelerPanel.ts": "722fa9487b0bac9122160f541c8d5274422aa733a03b4827dae9649b03f38c9c",
+        "src/webview/components/ModelerPanel.tsx": "fa16a9491899dbc107ef5f93c22a52cfbd6f5369e98372e5b503a577356748b2",
+        "src/editor/modelerPanel.ts": "7ba5dbce92a7343507f75a7e71177a2f3f907d3c554de717505430f419f3c6c1",
         "src/shared/payloads/modelerPayloads.ts": "5897f0dd72d0c313bdc0dccf6e7d144a7351dbbe990f31f6cf5f0273ae03c61c"
       },
       "required": [
@@ -49,8 +49,8 @@
       "change": "Form file mode gains the shared header Save action, Saved/Unsaved status tag, Cmd/Ctrl+S and explicit host save with failure Retry",
       "surface": "src/webview/components/ModelerPanel.tsx`, `src/editor/modelerPanel.ts`, `src/shared/payloads/modelerPayloads.ts",
       "surfaceHashes": {
-        "src/webview/components/ModelerPanel.tsx": "8cf94d665dcdd8e30e6a3b5bfb8ec9f15d3d472e1273914b73533dec760b142c",
-        "src/editor/modelerPanel.ts": "722fa9487b0bac9122160f541c8d5274422aa733a03b4827dae9649b03f38c9c",
+        "src/webview/components/ModelerPanel.tsx": "fa16a9491899dbc107ef5f93c22a52cfbd6f5369e98372e5b503a577356748b2",
+        "src/editor/modelerPanel.ts": "7ba5dbce92a7343507f75a7e71177a2f3f907d3c554de717505430f419f3c6c1",
         "src/shared/payloads/modelerPayloads.ts": "5897f0dd72d0c313bdc0dccf6e7d144a7351dbbe990f31f6cf5f0273ae03c61c"
       },
       "required": [
@@ -66,9 +66,10 @@
       "screenshot": "specs/281-diagram-save-treatment/acceptance/diagram-save-treatment/openflowkit-canvas-save-status.png",
       "sha256": "c8212950e18e262ceaa11f04d0799112281b730e4ab284fa972d5c4c901ca604",
       "change": "Canvas top bar status pill shows Saved/Unsaved/Saving.../Save failed with ok/error save results and disabled Save while saving",
-      "surface": "src/editor/openflowCanvasBridge.ts`, `src/editor/openflowCanvasProvider.ts`, `src/shared/payloads/ofkCanvasPayloads.ts",
+      "surface": "src/editor/openflowCanvasBridge.ts`, `src/editor/openflowCanvasChrome.ts`, `src/editor/openflowCanvasProvider.ts`, `src/shared/payloads/ofkCanvasPayloads.ts",
       "surfaceHashes": {
         "src/editor/openflowCanvasBridge.ts": "b6866bced9deeeb9697c3697a14d6e814c0de95ccdc5df1079a1a78595676dd6",
+        "src/editor/openflowCanvasChrome.ts": "dbf103448c56743fa4c562e2fe17606e1c98e9cfeccae8a9900d645ca566b579",
         "src/editor/openflowCanvasProvider.ts": "0b8f233e65406b0d6e090b2e66dd830613cd9a8b6befd782386c605b1d4fcc69",
         "src/shared/payloads/ofkCanvasPayloads.ts": "adf1d3c865905098964fb52c0e72c455b5fa1a4a62820abe1a79c34024c200d1"
       },

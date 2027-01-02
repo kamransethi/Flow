@@ -2,7 +2,7 @@
   "version": 2,
   "checklist": "specs/188-bpmn-editor-features/acceptance/bpmn-editor-features.md",
   "spec": "specs/188-bpmn-editor-features/spec.md",
-  "verifiedAt": "2027-01-02T04:53:11.581Z",
+  "verifiedAt": "2027-01-02T04:57:13.880Z",
   "items": {
     "BPMN selection toolbar": {
       "check": "npx playwright test src/__tests__/playwright/bpmn-panel.spec.ts",
@@ -52,7 +52,7 @@
       "surfaceHashes": {
         "src/webview/bpmn-panel/BpmnToolbar.tsx": "3c14de7c218442f271f772784d9d57df4b4152400937a0d3ea612fa00b5856f6",
         "src/webview/bpmn-panel/bpmnLinks.ts": "b89a6d127e0c2e573ebe9318d2a958682113391522fa3e3c5a4386515edee925",
-        "src/editor/modelerPanel.ts": "722fa9487b0bac9122160f541c8d5274422aa733a03b4827dae9649b03f38c9c",
+        "src/editor/modelerPanel.ts": "7ba5dbce92a7343507f75a7e71177a2f3f907d3c554de717505430f419f3c6c1",
         "src/editor/diagramCustomEditors.ts": "7076abd58e3197d08aea1e9608cf2c9301fa016fbf3f7f7b1a7b317b0465a1a8",
         "src/editor/utils/linkNavigation.ts": "a7ada0355a7f674b3b670fad12d716725d82bcb830738abf429802b7162e8766"
       },

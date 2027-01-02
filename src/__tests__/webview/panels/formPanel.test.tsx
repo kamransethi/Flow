@@ -284,13 +284,15 @@ describe("FormApp", () => {
       format: "form",
       content: modeler.xml,
     });
+    expect(tag()).toBe("Saving\u2026");
+    expect(save()?.disabled).toBe(true);
     await hostMessage({
       type: MessageType.MODELER_DOCUMENT_SAVE_RESULT,
       format: "form",
       requestId: "stale-request",
       ok: true,
     });
-    expect(tag()).toBe("Unsaved");
+    expect(tag()).toBe("Saving\u2026");
     expect(save()?.disabled).toBe(true);
     await hostMessage({
       type: MessageType.MODELER_DOCUMENT_SAVE_RESULT,

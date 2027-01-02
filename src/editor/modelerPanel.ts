@@ -314,7 +314,6 @@ export class ModelerTextEditorProvider
             await saveDocumentText(document, msg.content);
             await postSaveResult(msg.requestId, true);
           } catch (error) {
-            lastApplied = null;
             const reason =
               error instanceof Error ? error.message : String(error);
             logWarn(

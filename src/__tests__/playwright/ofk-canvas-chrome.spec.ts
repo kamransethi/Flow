@@ -98,6 +98,49 @@ test.describe("OpenFlowKit canvas top bar", () => {
     await expect(save).toBeEnabled();
   });
 
+  test("keeps Saved after a native save and after pagehide flush during topbar save", async ({
+    page,
+  }) => {
+    await mount(page);
+    const chip = page.locator("#flow-ofk-dirty");
+    const save = page.locator("#flow-ofk-save");
+    const send = (text: string) =>
+      page.evaluate((value) => {
+        (
+          window as unknown as { __flowOfkSend: (m: unknown) => void }
+        ).__flowOfkSend({ type: "OFK_CANVAS_CHANGED", text: value });
+      }, text);
+
+    await send('{"pages":[]}');
+    await expect(chip).toHaveText("Unsaved");
+    await postMessage(page, { type: "OFK_CANVAS_SAVED", ok: true });
+    await expect(chip).toHaveText("Saved");
+
+    await page.evaluate(() => {
+      let flushed = false;
+      window.addEventListener("pagehide", () => {
+        if (flushed) return;
+        flushed = true;
+        (
+          window as unknown as { __flowOfkSend: (m: unknown) => void }
+        ).__flowOfkSend({
+          type: "OFK_CANVAS_CHANGED",
+          text: '{"flushed":true}',
+        });
+      });
+    });
+    await send('{"pages":[1]}');
+    await expect(chip).toHaveText("Unsaved");
+    await save.click();
+    await expect
+      .poll(async () =>
+        (await posted(page)).some((m) => m.type === "OFK_CANVAS_SAVE"),
+      )
+      .toBe(true);
+    await postMessage(page, { type: "OFK_CANVAS_SAVED", ok: true });
+    await expect(chip).toHaveText("Saved");
+  });
+
   test("captures the OpenFlowKit canvas save status screenshot when requested", async ({
     page,
   }) => {

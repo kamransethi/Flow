@@ -106,13 +106,15 @@ function setDirty(dirty){
 function save(){
   if(saving) return;
   saving=true;
-  saveRevision=revision;
   setSaveBusy(true);
   setStatus("saving","Saving\\u2026");
   // Canvas edits flush to OFK_CANVAS_CHANGED on an 800ms debounce; ask it to
   // flush the pending edit first, then save the latest document.
   try { window.dispatchEvent(new Event("pagehide")); } catch(e) {}
-  setTimeout(function(){ window.__flowOfkSend({type:"OFK_CANVAS_SAVE"}); }, 0);
+  setTimeout(function(){
+    saveRevision=revision;
+    window.__flowOfkSend({type:"OFK_CANVAS_SAVE"});
+  }, 0);
 }
 applyTheme(theme);
 window.addEventListener("message",function(e){
@@ -120,13 +122,15 @@ window.addEventListener("message",function(e){
   if(!d) return;
   if(d.type==="FLOW_THEME_UPDATE") applyTheme(d.theme);
   if(d.type==="OFK_CANVAS_SAVED"){
+    var wasSaving=saving;
     saving=false;
     setSaveBusy(false);
     if(d.ok===false){
       setStatus("error","Save failed");
       var chip=document.getElementById("flow-ofk-dirty");
       if(chip) chip.title=typeof d.error==="string"&&d.error?d.error:"The canvas could not be saved.";
-    } else if(revision===saveRevision){
+    } else if(!wasSaving||revision===saveRevision){
+      saveRevision=revision;
       setDirty(false);
     } else {
       setDirty(true);

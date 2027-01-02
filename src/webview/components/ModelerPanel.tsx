@@ -157,7 +157,7 @@ export function ModelerPanel<
     reporterRef.current = createChangeReporter(
       target,
       (next) => {
-        if (next !== savedXmlRef.current) setDirty(true);
+        setDirty(next !== savedXmlRef.current);
         post({
           type: MessageType.MODELER_DOCUMENT_CHANGED,
           format,
@@ -395,7 +395,8 @@ export function ModelerPanel<
       const pending = pendingSaveRef.current;
       if (
         !pending ||
-        (typeof msg.requestId === "string" && msg.requestId !== pending.id)
+        typeof msg.requestId !== "string" ||
+        msg.requestId !== pending.id
       ) {
         return;
       }
@@ -404,7 +405,10 @@ export function ModelerPanel<
       setSaving(false);
       if (msg.ok === true) {
         savedXmlRef.current = pending.content;
-        setDirty(false);
+        setDirty(
+          (reporterRef.current?.lastReported() ?? pending.content) !==
+            pending.content,
+        );
         setError(null);
         return;
       }
@@ -463,7 +467,7 @@ export function ModelerPanel<
         mark={mark}
         tag={
           mode === "file"
-            ? panelSaveTag(dirty ? "dirty" : "clean")
+            ? panelSaveTag(saving ? "saving" : dirty ? "dirty" : "clean")
             : dirty
               ? panelSaveTag("dirty")
               : undefined

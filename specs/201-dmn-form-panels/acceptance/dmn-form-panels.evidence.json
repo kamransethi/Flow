@@ -2,7 +2,7 @@
   "version": 2,
   "checklist": "specs/201-dmn-form-panels/acceptance/dmn-form-panels.md",
   "spec": "specs/201-dmn-form-panels/spec.md",
-  "verifiedAt": "2027-01-02T04:47:58.576Z",
+  "verifiedAt": "2027-01-02T04:57:38.631Z",
   "items": {
     "dmn-panel-file — DMN panel file mode": {
       "check": "npx playwright test src/__tests__/playwright/dmn-panel.spec.ts",
@@ -12,7 +12,7 @@
       "surface": "src/webview/dmn-panel/DmnApp.tsx`, `src/webview/components/ModelerPanel.tsx`, `src/webview/dmn-panel/dmnModeler.ts`, `src/webview/dmn-panel/dmn-panel.css`, `src/webview/dmn-panel/dmn-dark.css",
       "surfaceHashes": {
         "src/webview/dmn-panel/DmnApp.tsx": "e33834fd58bad05adec24f38d71fcffafcc20172b0877a1fbdcf47711af97f14",
-        "src/webview/components/ModelerPanel.tsx": "8cf94d665dcdd8e30e6a3b5bfb8ec9f15d3d472e1273914b73533dec760b142c",
+        "src/webview/components/ModelerPanel.tsx": "fa16a9491899dbc107ef5f93c22a52cfbd6f5369e98372e5b503a577356748b2",
         "src/webview/dmn-panel/dmnModeler.ts": "fd25385298fdbbd06bb88688a774fa96b02e132a2954c435f4a27209b993a8c4",
         "src/webview/dmn-panel/dmn-panel.css": "3e28b2b9705736404cd0be2a3b1544fffbff4f53d09c5fea93a7b337330e17b6",
         "src/webview/dmn-panel/dmn-dark.css": "ee3218b59f1e9d7b1d3a0f292022ef882aa9bd2373d798284208ae7dd9c19c29"
@@ -58,7 +58,7 @@
         "src/webview/form-panel/formModeler.ts": "d54851029aac575ddd75f99f6844f571dfbb31ee017997dbd204db5981c4aba4",
         "src/webview/form-panel/form-panel.css": "40b2a556cd4c1ac3c5f628a9e11f2e70c2c4d240b168690961621854d9878884",
         "src/webview/form-panel/form-dark.css": "16ad1d3eca709502beb9383a98a9e17980ca1bd18379199e063744a42b947966",
-        "src/webview/components/ModelerPanel.tsx": "8cf94d665dcdd8e30e6a3b5bfb8ec9f15d3d472e1273914b73533dec760b142c"
+        "src/webview/components/ModelerPanel.tsx": "fa16a9491899dbc107ef5f93c22a52cfbd6f5369e98372e5b503a577356748b2"
       },
       "required": [
         "PanelShell header shows the `Form` title, file name, shared zoom group and Fit diagram slot, with Cancel and Apply to note in block mode.",
