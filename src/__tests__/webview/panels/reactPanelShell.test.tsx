@@ -181,15 +181,18 @@ describe("BpmnApp", () => {
     });
   });
 
-  it("file mode: no Cancel / Apply (VS Code owns Save)", async () => {
+  it("file mode: Save in actions with a Saved tag (no Cancel / Apply)", async () => {
     document.title = "BPMN process \u2014 flow.bpmn";
     await mount(
       <BpmnApp content="<x/>" requestId="r1" mode="file" post={post} />,
     );
-    expect(actionLabels()).toEqual([]);
+    expect(actionLabels()).toEqual(["Save"]);
+    const tag = host.querySelector<HTMLElement>(".ui-panel-shell-tag");
+    expect(tag?.hidden).toBe(false);
+    expect(tag?.textContent).toBe("Saved");
     expect(
       host.querySelector<HTMLElement>('[data-slot="actions"]')?.hidden,
-    ).toBe(true);
+    ).toBe(false);
   });
 });
 
