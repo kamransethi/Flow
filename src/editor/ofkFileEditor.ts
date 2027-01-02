@@ -17,7 +17,7 @@ import { renderOfk } from "./handlers/ofkHandler";
 import type { FlowThemeMode } from "../shared/flowThemeHtml";
 import { MessageType } from "../shared/messageTypes";
 import type { OfkRenderResult } from "../shared/ofkTypes";
-import { buildDiagramFileEditorHtml } from "./diagramCliFileEditor";
+import { buildDiagramFileEditorHtml } from "./diagramFileEditorHtml";
 import { attachDiagramFileDocumentSync } from "./diagramFileDocumentSync";
 
 export const OFK_VIEW_TYPE = "flow.ofk";
@@ -50,59 +50,70 @@ export function buildOfkFileEditorHtml(
   });
 }
 
-export class OfkFileEditorProvider implements vscode.CustomTextEditorProvider {
-  private engine: OfkEngine | null = null;
-
-  constructor(private readonly context: vscode.ExtensionContext) {}
-
-  private getEngine(): OfkEngine {
-    this.engine ??= loadOfkEngine(
-      path.join(this.context.extensionUri.fsPath, "dist", "side-bundles"),
+function createOfkEngineGetter(
+  context: vscode.ExtensionContext,
+): () => OfkEngine {
+  let engine: OfkEngine | null = null;
+  return () => {
+    engine ??= loadOfkEngine(
+      path.join(context.extensionUri.fsPath, "dist", "side-bundles"),
     );
-    return this.engine;
-  }
+    return engine;
+  };
+}
 
-  private render(m: PanelMessage): Promise<OfkRenderResult> {
-    return renderOfk(() => this.getEngine(), String(m.source ?? ""), {
+/** Resolve a `.ofk` document in the shared preview-first shell. */
+export async function resolveOfkFileEditor(
+  context: vscode.ExtensionContext,
+  document: vscode.TextDocument,
+  webviewPanel: vscode.WebviewPanel,
+): Promise<void> {
+  const webview = webviewPanel.webview;
+  webview.options = flowWebviewOptions(context.extensionUri);
+  webview.html = buildOfkFileEditorHtml(
+    webview,
+    context.extensionUri,
+    document.getText(),
+    getExtensionConfig().theme,
+    path.basename(document.uri.fsPath),
+    getExtensionConfig().themePreset,
+  );
+  const getEngine = createOfkEngineGetter(context);
+  const render = (m: PanelMessage): Promise<OfkRenderResult> =>
+    renderOfk(getEngine, String(m.source ?? ""), {
       view: typeof m.view === "string" ? m.view : null,
       theme: m.theme === "dark" ? "dark" : "light",
     });
-  }
+
+  attachDiagramFileDocumentSync({
+    panel: webviewPanel,
+    document,
+    changedType: MessageType.OFK_DOCUMENT_CHANGED,
+    postUpdate: (text) => {
+      void postToWebview(webview, MessageType.OFK_DOCUMENT_UPDATE, { text });
+    },
+    logScope: "ofk",
+    onMessage: async (message) => {
+      if (message.type === MessageType.OFK_RENDER) {
+        const result = await render(message);
+        void postToWebview(webview, MessageType.OFK_RENDERED, {
+          requestId: String(message.requestId ?? ""),
+          result,
+        });
+      }
+    },
+  });
+}
+
+export class OfkFileEditorProvider implements vscode.CustomTextEditorProvider {
+  constructor(private readonly context: vscode.ExtensionContext) {}
 
   async resolveCustomTextEditor(
     document: vscode.TextDocument,
     webviewPanel: vscode.WebviewPanel,
     _token: vscode.CancellationToken,
   ): Promise<void> {
-    const webview = webviewPanel.webview;
-    webview.options = flowWebviewOptions(this.context.extensionUri);
-    webview.html = buildOfkFileEditorHtml(
-      webview,
-      this.context.extensionUri,
-      document.getText(),
-      getExtensionConfig().theme,
-      path.basename(document.uri.fsPath),
-      getExtensionConfig().themePreset,
-    );
-
-    attachDiagramFileDocumentSync({
-      panel: webviewPanel,
-      document,
-      changedType: MessageType.OFK_DOCUMENT_CHANGED,
-      postUpdate: (text) => {
-        void postToWebview(webview, MessageType.OFK_DOCUMENT_UPDATE, { text });
-      },
-      logScope: "ofk",
-      onMessage: async (message) => {
-        if (message.type === MessageType.OFK_RENDER) {
-          const result = await this.render(message);
-          void postToWebview(webview, MessageType.OFK_RENDERED, {
-            requestId: String(message.requestId ?? ""),
-            result,
-          });
-        }
-      },
-    });
+    await resolveOfkFileEditor(this.context, document, webviewPanel);
   }
 }
 

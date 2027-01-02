@@ -10,9 +10,9 @@ import type {
 import type { OrderedListAttrs } from "../../shared/markdownExtensions";
 import { EXTENSION_SERIALIZERS } from "./extensions/registry";
 import { nextDiagramId } from "../../shared/diagramIds";
-import { CLI_DIAGRAM_FORMAT_IDS } from "../../shared/diagramRegistry.generated";
+import { DIAGRAM_NODE_TYPES } from "../../shared/diagramRegistry.generated";
 
-const DIAGRAM_TYPES = new Set(["mermaid", "ofk", ...CLI_DIAGRAM_FORMAT_IDS]);
+const DIAGRAM_TYPES = new Set<string>(DIAGRAM_NODE_TYPES);
 
 // ---------- ProseMirror JSON walker ----------
 

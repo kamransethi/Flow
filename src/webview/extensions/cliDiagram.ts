@@ -17,7 +17,10 @@ import type { Node as ProseMirrorNode } from "@tiptap/pm/model";
 import type { TipTapPlugin } from "../core/tipTapPlugin";
 import type { EmbedErrorOptions, EmbedType } from "../core/uiDomEmbedCard";
 import { cliDiagramFormats } from "../../shared/diagramFormats";
-import type { GeneratedDiagramFormat } from "../../shared/diagramRegistry.generated";
+import type {
+  DiagramFormatId,
+  GeneratedDiagramFormat,
+} from "../../shared/diagramRegistry.generated";
 import type { CliDiagramError } from "../../shared/cliDiagramTypes";
 import {
   createTextDiagramCard,
@@ -39,7 +42,10 @@ export function parseCliDiagramFence(
 ): string | null {
   if (token.type !== "code" || token.codeBlockStyle === "indented") return null;
   const lang = (token.lang ?? "").trim().split(/\s+/)[0]?.toLowerCase() ?? "";
-  if (lang !== format.fence.toLowerCase()) return null;
+  const accepted = [format.fence, ...format.aliases]
+    .filter((value): value is string => Boolean(value))
+    .map((value) => value.toLowerCase());
+  if (!accepted.includes(lang)) return null;
   return token.text ?? "";
 }
 
@@ -119,11 +125,11 @@ function createCliDiagramNodeView(
     commit,
     selectNode,
     editInlineTarget: { editor, getPos },
-    openViewer: format.descriptor.viewer
+    openViewer: format.viewer.open
       ? (svg: string, source: string) => {
           const pos = getPos();
           emitExtensionEvent("diagram:open-viewer", {
-            kind: format.id as "d2" | "dot",
+            kind: format.id as DiagramFormatId,
             index:
               typeof pos === "number"
                 ? diagramIndex(editor.state.doc, node.type.name, pos)

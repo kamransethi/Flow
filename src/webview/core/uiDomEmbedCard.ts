@@ -37,20 +37,10 @@ import {
 } from "./uiDomFields";
 import { openMenu, type MenuEntry, type OpenMenuHandle } from "./uiDomOverlays";
 import { copyToClipboard } from "../utils/clipboardUtils";
-import type { CliDiagramFormatId } from "../../shared/diagramRegistry.generated";
+import type { DiagramEmbedType } from "../../shared/diagramRegistry.generated";
 
 export type EmbedType =
-  | "mermaid"
-  | "ofk"
-  | "drawing"
-  | "bpmn"
-  | "dmn"
-  | "form"
-  | "spreadsheet"
-  | "code"
-  | "toc"
-  | "document"
-  | CliDiagramFormatId;
+  DiagramEmbedType | "spreadsheet" | "code" | "toc" | "document";
 
 export type EmbedSaveStatus = "none" | "unsaved" | "saving" | "saved" | "error";
 

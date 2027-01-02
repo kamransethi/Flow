@@ -10,7 +10,6 @@ import {
   getOpenflowCanvasProvider,
   registerOpenflowCanvasEditor,
 } from "../../editor/openflowCanvasProvider";
-import { registerOfkFileEditor } from "../../editor/ofkFileEditor";
 import { registerDiagramCliFileEditor } from "../../editor/diagramCliFileEditor";
 import { registerOfficeEditor } from "../../editor/office/officeCustomEditor";
 import { registerPdfEditor } from "../../editor/pdf/pdfCustomEditor";
@@ -63,7 +62,6 @@ export const editorsActivator: FeatureActivator = {
           }),
       ),
     );
-    subscribe(registerOfkFileEditor(context));
     subscribe(registerDiagramCliFileEditor(context));
     subscribe(registerSpreadsheetFileEditor(context));
     subscribe(registerPdfEditor(context));

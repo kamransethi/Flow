@@ -7,6 +7,7 @@
 import type { Editor } from "@tiptap/core";
 import { TextSelection } from "@tiptap/pm/state";
 import { emitExtensionEvent } from "./extensionEventBus";
+import { diagramTextNodeTypes } from "../../shared/diagramFormats";
 
 /**
  * Node types whose NodeView is a card with no editable contentDOM. A
@@ -14,7 +15,7 @@ import { emitExtensionEvent } from "./extensionEventBus";
  * the document top, and the next keystrokes edit the first block (spec 252,
  * RC P1). Text diagrams additionally open their inline source editor.
  */
-const TEXT_DIAGRAM_NODE_TYPES = new Set(["mermaid", "ofk", "d2", "dot"]);
+const TEXT_DIAGRAM_NODE_TYPES = new Set(diagramTextNodeTypes());
 const CARD_NODE_TYPES = new Set([...TEXT_DIAGRAM_NODE_TYPES, "linkedContent"]);
 
 /**

@@ -19,7 +19,12 @@ import {
   toFlowThemeMode,
 } from "../shared/flowThemeHtml";
 import { MessageType } from "../shared/messageTypes";
-import type { DiagramViewerKind } from "../shared/payloads/diagramViewerPayloads";
+import {
+  diagramFormatById,
+  diagramFormatLabel,
+  isDiagramInlineEditableFormat,
+} from "../shared/diagramFormats";
+import type { DiagramFormatId } from "../shared/diagramRegistry.generated";
 import { toErrorMessage } from "../shared/errorUtils";
 import { openCliDiagramDocs, replyCliDiagramRender } from "./cliDiagramHost";
 import { openFlowPanel, type FlowPanelMessage } from "./flowPanel";
@@ -27,18 +32,9 @@ import { getNonce, webviewHtml } from "./webviewShell";
 
 export const DIAGRAM_VIEWER_VIEW_TYPE = "flow.diagramViewer";
 
-const KIND_LABEL: Record<DiagramViewerKind, string> = {
-  mermaid: "Mermaid",
-  ofk: "OpenFlowKit",
-  d2: "D2",
-  dot: "Graphviz DOT",
-  bpmn: "BPMN",
-  dmn: "DMN",
-};
-
 export interface DiagramViewerRequest {
   documentUri: vscode.Uri;
-  kind: DiagramViewerKind;
+  kind: DiagramFormatId;
   index: number;
   svg: string;
   source?: string;
@@ -51,16 +47,9 @@ interface ViewerEntry {
   panel: vscode.WebviewPanel;
   editorWebview?: vscode.Webview;
   documentUri: vscode.Uri;
-  kind: DiagramViewerKind;
+  kind: DiagramFormatId;
   index: number;
 }
-
-const EDITABLE_KINDS: ReadonlySet<string> = new Set([
-  "mermaid",
-  "ofk",
-  "d2",
-  "dot",
-]);
 
 const panels = new Map<string, ViewerEntry>();
 
@@ -70,11 +59,11 @@ export function resetDiagramViewers(): void {
 }
 
 export function diagramViewerTitle(
-  kind: DiagramViewerKind,
+  kind: DiagramFormatId,
   index: number,
   documentUri: vscode.Uri,
 ): string {
-  return `${KIND_LABEL[kind]} ${index} \u00b7 ${path.basename(documentUri.path)}`;
+  return `${diagramFormatLabel(kind)} ${index} \u00b7 ${path.basename(documentUri.path)}`;
 }
 
 export function buildDiagramViewerHtml(
@@ -84,7 +73,7 @@ export function buildDiagramViewerHtml(
     title: string;
     fileName: string;
     svg: string;
-    kind: DiagramViewerKind;
+    kind: DiagramFormatId;
     index: number;
     source?: string;
     filePath?: string;
@@ -98,7 +87,10 @@ export function buildDiagramViewerHtml(
   const payload = { ...init, theme: toFlowThemeMode(theme) };
   const assets = ["webview.css", "diagram-viewer.css"];
   // Mermaid's live preview in the source pane renders with the dist global.
-  if (init.kind === "mermaid" && init.source !== undefined) {
+  if (
+    diagramFormatById(init.kind)?.engine.adapter === "mermaid" &&
+    init.source !== undefined
+  ) {
     assets.push("mermaid.min.js");
   }
   assets.push("diagram-viewer.js");
@@ -193,7 +185,7 @@ async function handleViewerMessage(
     const expectedSource = message.expectedSource;
     if (
       typeof kind !== "string" ||
-      !EDITABLE_KINDS.has(kind) ||
+      !isDiagramInlineEditableFormat(kind) ||
       typeof index !== "number" ||
       !Number.isInteger(index) ||
       index < 1 ||
@@ -210,7 +202,7 @@ async function handleViewerMessage(
       await postToWebview(
         entry.panel.webview,
         MessageType.DIAGRAM_VIEWER_APPLY_RESULT,
-        { kind: kind as DiagramViewerKind, index, ok: false },
+        { kind: kind as DiagramFormatId, index, ok: false },
       );
       return;
     }
@@ -219,7 +211,7 @@ async function handleViewerMessage(
         entry.editorWebview,
         MessageType.DIAGRAM_VIEWER_APPLY,
         {
-          kind: kind as DiagramViewerKind,
+          kind: kind as DiagramFormatId,
           index,
           source,
           ...(typeof expectedSource === "string" ? { expectedSource } : {}),
@@ -233,7 +225,7 @@ async function handleViewerMessage(
       await postToWebview(
         entry.panel.webview,
         MessageType.DIAGRAM_VIEWER_APPLY_RESULT,
-        { kind: kind as DiagramViewerKind, index, ok: false },
+        { kind: kind as DiagramFormatId, index, ok: false },
       );
     }
   }
@@ -257,7 +249,7 @@ export function notifyDiagramViewerApplyResult(
     void postToWebview(
       entry.panel.webview,
       MessageType.DIAGRAM_VIEWER_APPLY_RESULT,
-      { kind: kind as DiagramViewerKind, index, ok },
+      { kind: kind as DiagramFormatId, index, ok },
     );
   }
 }
@@ -271,7 +263,7 @@ export function openDiagramViewer(
   const key = `${req.documentUri.toString()}#${req.kind}-${req.index}${req.filePath ? `:${req.filePath}` : ""}`;
   const title = diagramViewerTitle(req.kind, req.index, req.documentUri);
   const init = {
-    title: `${KIND_LABEL[req.kind]} diagram ${req.index}`,
+    title: `${diagramFormatLabel(req.kind)} diagram ${req.index}`,
     fileName: path.basename(req.documentUri.path),
     svg: req.svg,
     kind: req.kind,

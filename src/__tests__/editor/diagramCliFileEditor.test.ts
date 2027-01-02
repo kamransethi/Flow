@@ -21,6 +21,8 @@ jest.mock("../../services/diagramCli", () => ({
 }));
 import {
   CLI_DIAGRAM_VIEW_TYPE,
+  DIAGRAM_VIEW_TYPE,
+  LEGACY_DIAGRAM_VIEW_TYPES,
   DiagramCliFileEditorProvider,
   registerDiagramCliFileEditor,
 } from "../../editor/diagramCliFileEditor";
@@ -60,15 +62,23 @@ async function open(initial = "a -> b", file = "/ws/arch.d2") {
 beforeEach(() => jest.clearAllMocks());
 
 describe("CLI diagram file editor", () => {
-  it("registers the generic view type for CLI diagram files", () => {
-    const register = jest.fn(() => ({ dispose: jest.fn() }));
+  it("registers the generic view type and legacy aliases", () => {
+    const register = jest.fn((..._args: unknown[]) => ({
+      dispose: jest.fn(),
+    }));
     (
       vscode.window as unknown as { registerCustomEditorProvider: jest.Mock }
     ).registerCustomEditorProvider = register;
     registerDiagramCliFileEditor(ctx);
-    expect(register.mock.calls[0]).toEqual(
-      expect.arrayContaining([CLI_DIAGRAM_VIEW_TYPE]),
+    const viewTypes = register.mock.calls.map((call) => call[0]);
+    expect(viewTypes).toEqual(
+      expect.arrayContaining([
+        DIAGRAM_VIEW_TYPE,
+        CLI_DIAGRAM_VIEW_TYPE,
+        ...LEGACY_DIAGRAM_VIEW_TYPES,
+      ]),
     );
+    expect(DIAGRAM_VIEW_TYPE).toBe("flow.diagram");
     expect(CLI_DIAGRAM_VIEW_TYPE).toBe("flow.cliDiagram");
   });
 

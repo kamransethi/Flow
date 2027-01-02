@@ -1,21 +1,20 @@
 {
-  "version": 1,
+  "version": 2,
   "formats": [
     {
       "id": "mermaid",
       "label": "Mermaid",
-      "kind": "webview",
+      "aliases": [],
       "fence": "mermaid",
       "extensions": [".mmd"],
-      "descriptor": {
-        "format": "mermaid",
-        "nodeType": "mermaid",
-        "linkedFormat": null,
-        "output": "svg",
-        "inlineTextCard": true,
-        "viewer": true,
-        "previewSvgSelector": null,
-        "externalPreview": false
+      "icon": "type-hierarchy",
+      "accent": "blue",
+      "docs": "Flowcharts, sequence, class, state, ER, Gantt, pie, Git, mindmap, timeline, block and quadrant diagrams. `.mmd` files open preview-first with **Edit source**, zoom and fit; inline fences edit source and preview side by side. Theme colours and conversion to a drawing or OpenFlowKit.",
+      "engine": {
+        "kind": "bundled",
+        "adapter": "mermaid",
+        "bundle": "mermaid.min.js",
+        "hostTwin": null
       },
       "cli": {
         "id": "mmdc",
@@ -25,38 +24,78 @@
         "outputExtension": ".png",
         "timeoutMs": 60000,
         "renderArgs": ["-i", "{input}", "-o", "{output}", "-e", "png"]
-      }
-    },
-    {
-      "id": "ofk",
-      "label": "OpenFlowKit",
-      "kind": "side-bundle",
-      "fence": "ofk",
-      "extensions": [".ofk"],
-      "descriptor": {
-        "format": "ofk",
-        "nodeType": "ofk",
-        "linkedFormat": "ofk",
+      },
+      "interaction": "text",
+      "embed": { "inline": true, "external": true },
+      "fileEditor": "flow.diagram",
+      "viewer": { "open": true, "sourcePane": true, "minimap": true },
+      "save": { "inline": "apply-to-note", "external": "save-file" },
+      "export": ["svg", "png"],
+      "agent": { "validate": true, "get": true, "syntax": false },
+      "card": {
+        "nodeType": "mermaid",
+        "linkedFormat": null,
         "output": "svg",
-        "inlineTextCard": true,
-        "viewer": true,
         "previewSvgSelector": null,
         "externalPreview": false
       }
     },
     {
-      "id": "drawing",
-      "label": "Drawing",
-      "kind": "webview",
-      "fence": "drawing",
-      "extensions": [],
-      "descriptor": {
-        "format": "drawing",
-        "nodeType": null,
+      "id": "ofk",
+      "label": "OpenFlowKit",
+      "aliases": [],
+      "fence": "ofk",
+      "extensions": [".ofk"],
+      "icon": "server-environment",
+      "accent": "purple",
+      "docs": "Architecture and C4 diagrams with cloud icons, groups and switchable views. `.ofk` files open in the same preview-first viewer with **Edit source**, a view picker and a readable problems list; `.openflow.json` files open in the canvas editor.",
+      "engine": {
+        "kind": "side-bundle",
+        "adapter": "ofk",
+        "bundle": "ofk-engine.js",
+        "hostTwin": "ofk-engine.js"
+      },
+      "interaction": "text",
+      "embed": { "inline": true, "external": true },
+      "fileEditor": "flow.diagram",
+      "viewer": { "open": true, "sourcePane": true, "minimap": true },
+      "save": { "inline": "apply-to-note", "external": "save-file" },
+      "export": ["svg"],
+      "agent": { "validate": true, "get": true, "syntax": true },
+      "card": {
+        "nodeType": "ofk",
+        "linkedFormat": "ofk",
+        "output": "svg",
+        "previewSvgSelector": null,
+        "externalPreview": false
+      }
+    },
+    {
+      "id": "excalidraw",
+      "label": "Excalidraw",
+      "aliases": ["drawing"],
+      "fence": "excalidraw",
+      "extensions": [".excalidraw"],
+      "icon": "pencil",
+      "accent": "orange",
+      "docs": "Sketch on the Excalidraw canvas. Saves as scene JSON with an SVG preview.",
+      "engine": {
+        "kind": "bundled",
+        "adapter": "excalidraw",
+        "bundle": "drawing-panel.js",
+        "hostTwin": null
+      },
+      "interaction": "canvas",
+      "embed": { "inline": false, "external": true },
+      "fileEditor": "flow.drawing",
+      "viewer": { "open": false, "sourcePane": false, "minimap": false },
+      "save": { "inline": null, "external": "save-file" },
+      "export": ["svg"],
+      "agent": { "validate": true, "get": true, "syntax": false },
+      "card": {
+        "nodeType": "excalidraw",
         "linkedFormat": "drawing",
         "output": "svg",
-        "inlineTextCard": false,
-        "viewer": false,
         "previewSvgSelector": ".drawing-block-svg-preview svg",
         "externalPreview": true
       }
@@ -64,16 +103,29 @@
     {
       "id": "bpmn",
       "label": "BPMN",
-      "kind": "webview",
+      "aliases": [],
       "fence": "bpmn",
       "extensions": [".bpmn"],
-      "descriptor": {
-        "format": "bpmn",
+      "icon": "server-process",
+      "accent": "blue",
+      "docs": "Full bpmn.io modeler. Drag shapes, connect and label tasks, then **Apply to note** or save the XML.",
+      "engine": {
+        "kind": "bundled",
+        "adapter": "bpmn",
+        "bundle": "bpmn-panel.js",
+        "hostTwin": null
+      },
+      "interaction": "modeler",
+      "embed": { "inline": true, "external": true },
+      "fileEditor": "flow.bpmn",
+      "viewer": { "open": false, "sourcePane": false, "minimap": false },
+      "save": { "inline": "apply-to-note", "external": "save-file" },
+      "export": ["svg"],
+      "agent": { "validate": false, "get": false, "syntax": false },
+      "card": {
         "nodeType": null,
         "linkedFormat": "bpmn",
         "output": "svg",
-        "inlineTextCard": false,
-        "viewer": true,
         "previewSvgSelector": ".bpmn-block-svg-preview svg",
         "externalPreview": true
       },
@@ -90,16 +142,29 @@
     {
       "id": "dmn",
       "label": "DMN",
-      "kind": "webview",
+      "aliases": [],
       "fence": "dmn",
       "extensions": [".dmn"],
-      "descriptor": {
-        "format": "dmn",
+      "icon": "graph-left",
+      "accent": "teal",
+      "docs": "Decision requirements, decision tables and literal expressions in the dmn-js modeler.",
+      "engine": {
+        "kind": "bundled",
+        "adapter": "dmn",
+        "bundle": "dmn-panel.js",
+        "hostTwin": null
+      },
+      "interaction": "modeler",
+      "embed": { "inline": true, "external": true },
+      "fileEditor": "flow.dmn",
+      "viewer": { "open": false, "sourcePane": false, "minimap": false },
+      "save": { "inline": "apply-to-note", "external": "save-file" },
+      "export": ["svg"],
+      "agent": { "validate": false, "get": false, "syntax": false },
+      "card": {
         "nodeType": null,
         "linkedFormat": "dmn",
         "output": "svg",
-        "inlineTextCard": false,
-        "viewer": true,
         "previewSvgSelector": ".dmn-block-svg-preview svg",
         "externalPreview": true
       },
@@ -116,16 +181,29 @@
     {
       "id": "form",
       "label": "Form",
-      "kind": "webview",
+      "aliases": [],
       "fence": "form",
       "extensions": [".form"],
-      "descriptor": {
-        "format": "form",
+      "icon": "symbol-structure",
+      "accent": "green",
+      "docs": "Form designer schema rendered live in the note; full form editor with **Apply to note** or save.",
+      "engine": {
+        "kind": "bundled",
+        "adapter": "form",
+        "bundle": "form-panel.js",
+        "hostTwin": null
+      },
+      "interaction": "modeler",
+      "embed": { "inline": true, "external": true },
+      "fileEditor": "flow.form",
+      "viewer": { "open": false, "sourcePane": false, "minimap": false },
+      "save": { "inline": "apply-to-note", "external": "save-file" },
+      "export": ["svg"],
+      "agent": { "validate": false, "get": false, "syntax": false },
+      "card": {
         "nodeType": null,
         "linkedFormat": "form",
         "output": "svg",
-        "inlineTextCard": false,
-        "viewer": false,
         "previewSvgSelector": null,
         "externalPreview": false
       },
@@ -142,50 +220,29 @@
     {
       "id": "drawio",
       "label": "Draw.io",
-      "kind": "external",
+      "aliases": [],
       "fence": "drawio",
-      "extensions": [".drawio.svg", ".drawio"],
-      "descriptor": {
-        "format": "drawio",
+      "extensions": [".drawio.svg"],
+      "icon": "browser",
+      "accent": "yellow",
+      "docs": "`.drawio.svg` renders as an image and opens in the Draw.io Integration extension on double-click; plain `.drawio` is out of scope.",
+      "engine": {
+        "kind": "external-app",
+        "adapter": null,
+        "bundle": null,
+        "hostTwin": null
+      },
+      "interaction": "external",
+      "embed": { "inline": false, "external": true },
+      "fileEditor": null,
+      "viewer": { "open": false, "sourcePane": false, "minimap": false },
+      "save": { "inline": null, "external": null },
+      "export": [],
+      "agent": { "validate": false, "get": false, "syntax": false },
+      "card": {
         "nodeType": "drawio",
         "linkedFormat": null,
         "output": "png",
-        "inlineTextCard": false,
-        "viewer": false,
-        "previewSvgSelector": null,
-        "externalPreview": false
-      },
-      "cli": {
-        "id": "drawio",
-        "commandCandidates": ["draw.io", "drawio"],
-        "versionArgs": ["--version"],
-        "inputExtension": ".drawio",
-        "outputExtension": ".png",
-        "timeoutMs": 60000,
-        "renderArgs": [
-          "-x",
-          "-f",
-          "png",
-          "--input",
-          "{input}",
-          "--output",
-          "{output}"
-        ]
-      }
-    },
-    {
-      "id": "excalidraw",
-      "label": "Excalidraw",
-      "kind": "webview",
-      "fence": "excalidraw",
-      "extensions": [".excalidraw"],
-      "descriptor": {
-        "format": "excalidraw",
-        "nodeType": "excalidraw",
-        "linkedFormat": null,
-        "output": "svg",
-        "inlineTextCard": false,
-        "viewer": false,
         "previewSvgSelector": null,
         "externalPreview": false
       }
@@ -193,18 +250,17 @@
     {
       "id": "d2",
       "label": "D2",
-      "kind": "cli",
+      "aliases": [],
       "fence": "d2",
       "extensions": [".d2"],
-      "descriptor": {
-        "format": "d2",
-        "nodeType": "d2",
-        "linkedFormat": null,
-        "output": "svg",
-        "inlineTextCard": true,
-        "viewer": true,
-        "previewSvgSelector": null,
-        "externalPreview": false
+      "icon": "symbol-event",
+      "accent": "teal",
+      "docs": "Preview-first editor with **Edit source**, rendered through the `d2` CLI on your `PATH`.",
+      "engine": {
+        "kind": "cli",
+        "adapter": null,
+        "bundle": null,
+        "hostTwin": null
       },
       "cli": {
         "id": "d2",
@@ -217,23 +273,36 @@
         "install": {
           "docsUrl": "https://d2lang.com/tour/install"
         }
+      },
+      "interaction": "text",
+      "embed": { "inline": true, "external": true },
+      "fileEditor": "flow.diagram",
+      "viewer": { "open": true, "sourcePane": true, "minimap": true },
+      "save": { "inline": "apply-to-note", "external": "save-file" },
+      "export": ["svg"],
+      "agent": { "validate": true, "get": true, "syntax": true },
+      "card": {
+        "nodeType": "d2",
+        "linkedFormat": null,
+        "output": "svg",
+        "previewSvgSelector": null,
+        "externalPreview": false
       }
     },
     {
       "id": "dot",
       "label": "Graphviz DOT",
-      "kind": "cli",
+      "aliases": [],
       "fence": "dot",
       "extensions": [".dot", ".gv"],
-      "descriptor": {
-        "format": "dot",
-        "nodeType": "dot",
-        "linkedFormat": null,
-        "output": "svg",
-        "inlineTextCard": true,
-        "viewer": true,
-        "previewSvgSelector": null,
-        "externalPreview": false
+      "icon": "graph-scatter",
+      "accent": "green",
+      "docs": "Preview-first editor with **Edit source**, rendered through the Graphviz `dot` CLI on your `PATH`.",
+      "engine": {
+        "kind": "cli",
+        "adapter": null,
+        "bundle": null,
+        "hostTwin": null
       },
       "cli": {
         "id": "dot",
@@ -246,6 +315,50 @@
         "install": {
           "docsUrl": "https://graphviz.org/download/"
         }
+      },
+      "interaction": "text",
+      "embed": { "inline": true, "external": true },
+      "fileEditor": "flow.diagram",
+      "viewer": { "open": true, "sourcePane": true, "minimap": true },
+      "save": { "inline": "apply-to-note", "external": "save-file" },
+      "export": ["svg"],
+      "agent": { "validate": true, "get": true, "syntax": true },
+      "card": {
+        "nodeType": "dot",
+        "linkedFormat": null,
+        "output": "svg",
+        "previewSvgSelector": null,
+        "externalPreview": false
+      }
+    },
+    {
+      "id": "ofk-canvas",
+      "label": "OpenFlowKit canvas",
+      "aliases": [],
+      "fence": null,
+      "extensions": [".openflow.json"],
+      "icon": "preview",
+      "accent": "purple",
+      "docs": "Full OpenFlowKit canvas editor for `.openflow.json` files, with a shared top bar Save.",
+      "engine": {
+        "kind": "bundled",
+        "adapter": "ofk-canvas",
+        "bundle": "ofk-canvas",
+        "hostTwin": null
+      },
+      "interaction": "canvas",
+      "embed": { "inline": false, "external": true },
+      "fileEditor": "flow.openflowCanvas",
+      "viewer": { "open": false, "sourcePane": false, "minimap": false },
+      "save": { "inline": null, "external": "save-file" },
+      "export": ["svg"],
+      "agent": { "validate": false, "get": false, "syntax": false },
+      "card": {
+        "nodeType": null,
+        "linkedFormat": null,
+        "output": "svg",
+        "previewSvgSelector": null,
+        "externalPreview": false
       }
     }
   ]

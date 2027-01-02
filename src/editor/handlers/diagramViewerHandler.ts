@@ -6,7 +6,8 @@
 import type * as vscode from "vscode";
 import { logWarn } from "../../core/logger";
 import { MessageType } from "../../shared/messageTypes";
-import type { DiagramViewerKind } from "../../shared/payloads/diagramViewerPayloads";
+import { isDiagramViewerFormatId } from "../../shared/diagramFormats";
+import type { DiagramFormatId } from "../../shared/diagramRegistry.generated";
 import {
   notifyDiagramViewerApplyResult,
   openDiagramViewer,
@@ -17,15 +18,6 @@ import type { MessageRouter } from "../messageRouter";
 /** Largest snapshot accepted (characters); larger drawings are refused. */
 export const DIAGRAM_VIEWER_MAX_SVG = 20_000_000;
 
-const KINDS: ReadonlySet<string> = new Set<DiagramViewerKind>([
-  "mermaid",
-  "ofk",
-  "d2",
-  "dot",
-  "bpmn",
-  "dmn",
-]);
-
 export function registerDiagramViewerHandler(
   router: MessageRouter,
   extensionUri: vscode.Uri,
@@ -34,7 +26,7 @@ export function registerDiagramViewerHandler(
     const { kind, index, svg, source, filePath, editorLabel } = m;
     if (
       typeof kind !== "string" ||
-      !KINDS.has(kind) ||
+      !isDiagramViewerFormatId(kind) ||
       typeof index !== "number" ||
       !Number.isInteger(index) ||
       index < 1 ||
@@ -52,7 +44,7 @@ export function registerDiagramViewerHandler(
     }
     openDiagramViewer(extensionUri, {
       documentUri: ctx.document.uri,
-      kind: kind as DiagramViewerKind,
+      kind: kind as DiagramFormatId,
       index,
       svg,
       ...(typeof source === "string" ? { source } : {}),
@@ -66,7 +58,7 @@ export function registerDiagramViewerHandler(
   router.register(MessageType.DIAGRAM_VIEWER_APPLY_RESULT, (m, ctx) => {
     if (
       typeof m.kind !== "string" ||
-      !KINDS.has(m.kind) ||
+      !isDiagramViewerFormatId(m.kind) ||
       typeof m.index !== "number" ||
       typeof m.ok !== "boolean"
     ) {

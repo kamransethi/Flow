@@ -1,8 +1,11 @@
 /**
- * Preview-first custom text editor for diagram files (.mmd, .d2, .dot,
- * .gv). The TextDocument stays the source of truth (dirty state, save, revert,
- * undo, hot exit); the webview opens on the rendered preview with an editable
- * source pane one click away.
+ * Generic preview-first custom text editor for text diagram files
+ * (`.mmd`, `.ofk`, `.d2`, `.dot`, `.gv`). The TextDocument stays the source
+ * of truth (dirty state, save, revert, undo, hot exit); the webview opens on
+ * the rendered preview with an editable source pane one click away.
+ *
+ * Registered as `flow.diagram`; legacy view types `flow.cliDiagram` and
+ * `flow.ofk` stay registered as aliases so restored tabs keep working.
  */
 
 import * as path from "path";
@@ -11,61 +14,25 @@ import { postToWebview } from "../core/postToWebview";
 import { flowWebviewOptions } from "./flowPanel";
 import { getExtensionConfig } from "../config/extensionConfig";
 import { attachDiagramFileDocumentSync } from "./diagramFileDocumentSync";
-import {
-  flowBodyThemeAttr,
-  flowHtmlAttrs,
-  type FlowThemeMode,
-} from "../shared/flowThemeHtml";
+import type { FlowThemeMode } from "../shared/flowThemeHtml";
 import { MessageType } from "../shared/messageTypes";
 import { diagramFileEditorFormatForFilePath } from "../shared/diagramFormats";
-import { getNonce, webviewHtml } from "./webviewShell";
+import { buildDiagramFileEditorHtml } from "./diagramFileEditorHtml";
 import { openCliDiagramDocs, replyCliDiagramRender } from "./cliDiagramHost";
+import { OFK_VIEW_TYPE, resolveOfkFileEditor } from "./ofkFileEditor";
 
+export const DIAGRAM_VIEW_TYPE = "flow.diagram";
 export const CLI_DIAGRAM_VIEW_TYPE = "flow.cliDiagram";
+export const LEGACY_DIAGRAM_VIEW_TYPES = [
+  CLI_DIAGRAM_VIEW_TYPE,
+  OFK_VIEW_TYPE,
+] as const;
 
 export interface CliDiagramEditorInit {
   formatId: string;
   label: string;
   fileName: string;
   text: string;
-}
-
-export interface DiagramFileEditorHtmlOptions {
-  title: string;
-  theme: FlowThemeMode;
-  preset?: unknown;
-  /** Dist assets after webview.css. */
-  assets: string[];
-  initGlobal: string;
-  initData: unknown;
-  bodyClass: string;
-}
-
-/** Shared HTML shell for the preview-first diagram file editors. */
-export function buildDiagramFileEditorHtml(
-  webview: vscode.Webview,
-  extensionUri: vscode.Uri,
-  options: DiagramFileEditorHtmlOptions,
-): string {
-  const nonce = getNonce();
-  const csp = webview.cspSource;
-  return webviewHtml({
-    webview,
-    title: options.title,
-    extensionUri,
-    assets: ["webview.css", ...options.assets],
-    init: { global: options.initGlobal, data: options.initData },
-    htmlAttrs: flowHtmlAttrs(options.theme, options.preset ?? "flow"),
-    bodyAttrs: flowBodyThemeAttr(options.theme, options.preset ?? "flow"),
-    nonce,
-    csp: {
-      styles: ["'unsafe-inline'"],
-      scripts: [csp],
-      fonts: ["data:"],
-      images: ["data:", "blob:"],
-    },
-    body: `  <div id="root" class="${options.bodyClass}"></div>`,
-  });
 }
 
 export function buildCliDiagramFileEditorHtml(
@@ -103,9 +70,13 @@ export class DiagramCliFileEditorProvider
     webviewPanel: vscode.WebviewPanel,
     _token: vscode.CancellationToken,
   ): Promise<void> {
+    const format = diagramFileEditorFormatForFilePath(document.uri.fsPath);
+    if (format?.engine.adapter === "ofk") {
+      await resolveOfkFileEditor(this.context, document, webviewPanel);
+      return;
+    }
     const webview = webviewPanel.webview;
     webview.options = flowWebviewOptions(this.context.extensionUri);
-    const format = diagramFileEditorFormatForFilePath(document.uri.fsPath);
     const formatId = format?.id ?? "";
     const label = format?.label ?? "Diagram";
     webview.html = buildCliDiagramFileEditorHtml(
@@ -152,12 +123,24 @@ export class DiagramCliFileEditorProvider
 export function registerDiagramCliFileEditor(
   context: vscode.ExtensionContext,
 ): vscode.Disposable {
-  return vscode.window.registerCustomEditorProvider(
-    CLI_DIAGRAM_VIEW_TYPE,
-    new DiagramCliFileEditorProvider(context),
-    {
-      webviewOptions: { retainContextWhenHidden: true },
-      supportsMultipleEditorsPerDocument: false,
+  const provider = new DiagramCliFileEditorProvider(context);
+  const options = {
+    webviewOptions: { retainContextWhenHidden: true },
+    supportsMultipleEditorsPerDocument: false,
+  };
+  const registrations = [
+    vscode.window.registerCustomEditorProvider(
+      DIAGRAM_VIEW_TYPE,
+      provider,
+      options,
+    ),
+    ...LEGACY_DIAGRAM_VIEW_TYPES.map((viewType) =>
+      vscode.window.registerCustomEditorProvider(viewType, provider, options),
+    ),
+  ];
+  return {
+    dispose: () => {
+      for (const registration of registrations) registration.dispose();
     },
-  );
+  };
 }

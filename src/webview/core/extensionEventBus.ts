@@ -8,7 +8,6 @@
 
 import type { Editor } from "@tiptap/core";
 import type { SettingsTarget } from "../../shared/settingsPages";
-import type { DiagramViewerKind } from "../../shared/payloads/diagramViewerPayloads";
 import type { DiagramFormatId } from "../../shared/diagramRegistry.generated";
 import type { DiagramFenceOrigin } from "../../shared/diagramFenceOrigin";
 
@@ -112,7 +111,7 @@ export type ExtensionEventMap = {
   /** The `ofk.canvas` slash command asks the host to create a canvas file. */
   "ofk:create-canvas": { documentPath: string; requestId: string };
   "diagram:open-viewer": {
-    kind: DiagramViewerKind;
+    kind: DiagramFormatId;
     index: number;
     svg: string;
     source?: string;

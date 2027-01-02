@@ -14,7 +14,7 @@
 
 import { subscribeExternalDraft } from "../../core/pendingExternalWrites";
 import { emitExtensionEvent } from "../../core/extensionEventBus";
-import type { DiagramViewerKind } from "../../../shared/payloads/diagramViewerPayloads";
+import type { DiagramFormatId } from "../../../shared/diagramRegistry.generated";
 import {
   createEmbedCard,
   type EmbedCardAction,
@@ -32,7 +32,7 @@ export function openEditorLabel(editor = "editor"): string {
 }
 
 export interface RendererCardViewer {
-  kind: DiagramViewerKind;
+  kind: DiagramFormatId;
   /** 1-based position of this block among the note's linked blocks. */
   index: number;
   /** Linked file path relative to the note; absent for inline fences. */

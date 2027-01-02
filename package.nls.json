@@ -89,6 +89,7 @@
   "walkthrough.getStarted.graph.description": "Open the knowledge graph, check Inbox for broken links and unresolved comments, and jump to any note.\n[Open knowledge graph](command:flow.knowledgeGraph.openGraph)",
   "walkthrough.getStarted.ai.title": "Turn on AI, your way",
   "walkthrough.getStarted.ai.description": "AI stays off until you pick a connection in Settings → AI (Beta): Local IDE agent or an Ollama-compatible endpoint. Ask AI refines selected text; agent edits wait for Keep or Revert.\n[Open AI settings](command:flow.openSettingsPanel?%5B%7B%22page%22%3A%22ai%22%7D%5D)",
+  "customEditor.diagram.displayName": "Flow Diagram Editor",
   "command.editor.paragraph.set.title": "Paragraph",
   "command.editor.heading.set1.title": "Heading 1",
   "command.editor.heading.set2.title": "Heading 2",

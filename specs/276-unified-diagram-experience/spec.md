@@ -3,7 +3,7 @@
 **Spec**: `276-unified-diagram-experience`
 **Mockup**: `(manual)`
 **Created**: 2027-01-01
-**Status**: Draft
+**Status**: In progress
 **Workflow**: spec-kit
 **Surfaces**: primary surfaces: `src/shared/diagramFormats.json`, `scripts/generate-diagram-registry.js`, `src/shared/diagramRegistry.generated.ts`, `src/shared/diagramFormats.ts`, `src/shared/diagramFences.ts`, `src/webview/extensions/LinkedContentNode.ts`, `src/webview/extensions/contentRenderers/rendererCard.ts`, `src/webview/extensions/textDiagramCard.ts`, `src/webview/diagram-viewer-panel/diagramViewerApp.ts`, `src/editor/diagramViewerPanel.ts`, `src/webview/cli-diagram-panel/mountDiagramFileViewer.ts`, `src/editor/diagramCliFileEditor.ts`, `src/editor/ofkFileEditor.ts`, `src/editor/openflowCanvasProvider.ts`, `src/editor/diagramCustomEditors.ts`, `src/editor/diagramFenceApply.ts`, `src/editor/diagramFileDocumentSync.ts`, `src/editor/handlers/fileHandlers.ts`, `src/features/documentExport.ts`, `src/features/llm/` <!-- lint-docs-ignore -->
 **Default state**: On by default — no feature flag. One registry drives every diagram/drawing type; text diagrams open a single workbench with in-tab source editing and an explicit Save/Apply; canvas types are external-only with a shared top bar Save; existing inline canvas fences stay readable with a legacy cue and Move to file.

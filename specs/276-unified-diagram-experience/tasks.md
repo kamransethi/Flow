@@ -4,11 +4,11 @@
 
 ## Phase 1: Registry v2 and generator
 
-- [ ] T001 Extend `src/shared/diagramFormats.json` to schema v2 (engine, CLI descriptor with install page and hint, interaction including `external`, embed rules, `fileEditor`/`viewer` per interaction, save, export, agent, icon, accent, aliases); migrate existing rows; add the OFK canvas `.openflow.json` row; consolidate `drawing`/`excalidraw`; add the draw.io external-only `.drawio.svg` row with no CLI descriptor or Flow export path (FR-001, FR-003, FR-004)
-- [ ] T002 Extend `scripts/generate-diagram-registry.js` validation and outputs: alias uniqueness, generic TipTap node, generic `flow.diagram` custom editor contribution and associations, CLI descriptors, agent capability, card metadata, docs table; add the legacy-symbol and per-format-router-branch source scan to `lint:diagram-registry` (FR-002, FR-004)
-- [ ] T003 Remove hard-coded per-format lists and unions (`DiagramViewerKind`, `EDITABLE_KINDS`, `KINDS`, `diagramFileEditorFormats()`, per-format custom editor view types) and derive them from the generated registry (FR-002, FR-003)
-- [ ] T004 Define and implement the shared adapter contract for bundled/side-bundle engines (preview render, host-twin static SVG, optional mount, theme, dispose) with unit tests (FR-005)
-- [ ] T005 Add generator tests for a PlantUML CLI row (no adapter code), a Vega-Lite side-bundle row plus adapter, and collision validation (FR-001, FR-003, FR-004, AC-002)
+- [x] T001 Extend `src/shared/diagramFormats.json` to schema v2 (engine, CLI descriptor with install page and hint, interaction including `external`, embed rules, `fileEditor`/`viewer` per interaction, save, export, agent, icon, accent, aliases); migrate existing rows; add the OFK canvas `.openflow.json` row; consolidate `drawing`/`excalidraw`; add the draw.io external-only `.drawio.svg` row with no CLI descriptor or Flow export path (FR-001, FR-003, FR-004)
+- [x] T002 Extend `scripts/generate-diagram-registry.js` validation and outputs: alias uniqueness, generic TipTap node, generic `flow.diagram` custom editor contribution and associations, CLI descriptors, agent capability, card metadata, docs table; add the legacy-symbol and per-format-router-branch source scan to `lint:diagram-registry` (FR-002, FR-004)
+- [x] T003 Remove hard-coded per-format lists and unions (`DiagramViewerKind`, `EDITABLE_KINDS`, `KINDS`, `diagramFileEditorFormats()`, per-format custom editor view types) and derive them from the generated registry (FR-002, FR-003)
+- [x] T004 Define and implement the shared adapter contract for bundled/side-bundle engines (preview render, host-twin static SVG, optional mount, theme, dispose) with unit tests (FR-005)
+- [x] T005 Add generator tests for a PlantUML CLI row (no adapter code), a Vega-Lite side-bundle row plus adapter, and collision validation (FR-001, FR-003, FR-004, AC-002)
 
 ## Phase 2: Card cues and open routing
 

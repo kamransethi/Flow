@@ -8,7 +8,6 @@ export {
   __resetCliAvailabilityCacheForTest,
   checkCliAvailability,
   checkDiagramClis,
-  renderDrawio,
   renderMermaid,
 } from "../services/diagramCli";
 

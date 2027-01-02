@@ -182,17 +182,6 @@ const CHECK_META = {
     },
     docsUrl: DOCTOR_DOCS_URL,
   },
-  drawio: {
-    label: "draw.io CLI",
-    core: false,
-    enables: "Renders draw.io diagrams to images",
-    fixes: {
-      macos: "brew install --cask drawio",
-      windows: "winget install --id Jgraph.Draw -e",
-      linux: "sudo snap install drawio",
-    },
-    docsUrl: DOCTOR_DOCS_URL,
-  },
   excalidraw: {
     label: "Excalidraw CLI",
     core: false,
@@ -397,7 +386,7 @@ function checkGit(
 }
 
 function checkDiagramDescriptor(
-  id: "mmdc" | "d2" | "dot" | "drawio",
+  id: "mmdc" | "d2" | "dot",
   platform: DoctorPlatform,
   probe: DoctorProbe,
 ): DoctorReportCheck {
@@ -555,7 +544,6 @@ export async function buildDoctorReport(
     checkDiagramDescriptor("mmdc", platform, probe),
     checkDiagramDescriptor("d2", platform, probe),
     checkDiagramDescriptor("dot", platform, probe),
-    checkDiagramDescriptor("drawio", platform, probe),
     checkExcalidraw(platform, probe),
     checkLibreOffice(platform, platformRaw, probe),
     checkChrome(platform, platformRaw, options, probe),

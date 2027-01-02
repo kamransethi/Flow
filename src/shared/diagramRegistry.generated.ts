@@ -4,22 +4,52 @@
  * `npm run generate:diagram-registry`.
  */
 
-export type GeneratedDiagramKind =
-  "webview" | "side-bundle" | "cli" | "external";
+export type GeneratedDiagramEngineKind =
+  "bundled" | "side-bundle" | "cli" | "external-app";
 
-export interface GeneratedDiagramDescriptor {
-  format: string;
+export type GeneratedDiagramInteraction =
+  "text" | "canvas" | "modeler" | "external";
+
+export interface GeneratedDiagramEngine {
+  kind: GeneratedDiagramEngineKind;
+  adapter: string | null;
+  bundle: string | null;
+  hostTwin: string | null;
+}
+
+export interface GeneratedDiagramEmbed {
+  inline: boolean;
+  external: boolean;
+}
+
+export interface GeneratedDiagramViewer {
+  open: boolean;
+  sourcePane: boolean;
+  minimap: boolean;
+}
+
+export interface GeneratedDiagramSave {
+  inline: "apply-to-note" | "save-file" | null;
+  external: "save-file" | null;
+}
+
+export interface GeneratedDiagramAgent {
+  validate: boolean;
+  get: boolean;
+  syntax: boolean;
+}
+
+export interface GeneratedDiagramCard {
   nodeType: string | null;
   linkedFormat: string | null;
   output: "svg" | "png";
-  inlineTextCard: boolean;
-  viewer: boolean;
   previewSvgSelector: string | null;
   externalPreview: boolean;
 }
 
 export interface GeneratedCliInstall {
   docsUrl: string;
+  hint?: string;
 }
 
 export interface GeneratedCliConfig {
@@ -46,10 +76,20 @@ export interface GeneratedModelerConfig {
 export interface GeneratedDiagramFormat {
   id: string;
   label: string;
-  kind: GeneratedDiagramKind;
-  fence: string;
+  aliases: readonly string[];
+  fence: string | null;
   extensions: readonly string[];
-  descriptor: GeneratedDiagramDescriptor;
+  icon: string;
+  accent: string;
+  engine: GeneratedDiagramEngine;
+  interaction: GeneratedDiagramInteraction;
+  embed: GeneratedDiagramEmbed;
+  fileEditor: string | null;
+  viewer: GeneratedDiagramViewer;
+  save: GeneratedDiagramSave;
+  export: readonly ("svg" | "png")[];
+  agent: GeneratedDiagramAgent;
+  card: GeneratedDiagramCard;
   modeler?: GeneratedModelerConfig;
   cli?: GeneratedCliConfig;
 }
@@ -58,18 +98,16 @@ export const DIAGRAM_FORMATS = [
   {
     id: "mermaid",
     label: "Mermaid",
-    kind: "webview",
+    aliases: [],
     fence: "mermaid",
     extensions: [".mmd"],
-    descriptor: {
-      format: "mermaid",
-      nodeType: "mermaid",
-      linkedFormat: null,
-      output: "svg",
-      inlineTextCard: true,
-      viewer: true,
-      previewSvgSelector: null,
-      externalPreview: false,
+    icon: "type-hierarchy",
+    accent: "blue",
+    engine: {
+      kind: "bundled",
+      adapter: "mermaid",
+      bundle: "mermaid.min.js",
+      hostTwin: null,
     },
     cli: {
       id: "mmdc",
@@ -80,37 +118,117 @@ export const DIAGRAM_FORMATS = [
       timeoutMs: 60000,
       renderArgs: ["-i", "{input}", "-o", "{output}", "-e", "png"],
     },
-  },
-  {
-    id: "ofk",
-    label: "OpenFlowKit",
-    kind: "side-bundle",
-    fence: "ofk",
-    extensions: [".ofk"],
-    descriptor: {
-      format: "ofk",
-      nodeType: "ofk",
-      linkedFormat: "ofk",
+    interaction: "text",
+    embed: {
+      inline: true,
+      external: true,
+    },
+    fileEditor: "flow.diagram",
+    viewer: {
+      open: true,
+      sourcePane: true,
+      minimap: true,
+    },
+    save: {
+      inline: "apply-to-note",
+      external: "save-file",
+    },
+    export: ["svg", "png"],
+    agent: {
+      validate: true,
+      get: true,
+      syntax: false,
+    },
+    card: {
+      nodeType: "mermaid",
+      linkedFormat: null,
       output: "svg",
-      inlineTextCard: true,
-      viewer: true,
       previewSvgSelector: null,
       externalPreview: false,
     },
   },
   {
-    id: "drawing",
-    label: "Drawing",
-    kind: "webview",
-    fence: "drawing",
-    extensions: [],
-    descriptor: {
-      format: "drawing",
-      nodeType: null,
+    id: "ofk",
+    label: "OpenFlowKit",
+    aliases: [],
+    fence: "ofk",
+    extensions: [".ofk"],
+    icon: "server-environment",
+    accent: "purple",
+    engine: {
+      kind: "side-bundle",
+      adapter: "ofk",
+      bundle: "ofk-engine.js",
+      hostTwin: "ofk-engine.js",
+    },
+    interaction: "text",
+    embed: {
+      inline: true,
+      external: true,
+    },
+    fileEditor: "flow.diagram",
+    viewer: {
+      open: true,
+      sourcePane: true,
+      minimap: true,
+    },
+    save: {
+      inline: "apply-to-note",
+      external: "save-file",
+    },
+    export: ["svg"],
+    agent: {
+      validate: true,
+      get: true,
+      syntax: true,
+    },
+    card: {
+      nodeType: "ofk",
+      linkedFormat: "ofk",
+      output: "svg",
+      previewSvgSelector: null,
+      externalPreview: false,
+    },
+  },
+  {
+    id: "excalidraw",
+    label: "Excalidraw",
+    aliases: ["drawing"],
+    fence: "excalidraw",
+    extensions: [".excalidraw"],
+    icon: "pencil",
+    accent: "orange",
+    engine: {
+      kind: "bundled",
+      adapter: "excalidraw",
+      bundle: "drawing-panel.js",
+      hostTwin: null,
+    },
+    interaction: "canvas",
+    embed: {
+      inline: false,
+      external: true,
+    },
+    fileEditor: "flow.drawing",
+    viewer: {
+      open: false,
+      sourcePane: false,
+      minimap: false,
+    },
+    save: {
+      inline: null,
+      external: "save-file",
+    },
+    export: ["svg"],
+    agent: {
+      validate: true,
+      get: true,
+      syntax: false,
+    },
+    card: {
+      nodeType: "excalidraw",
       linkedFormat: "drawing",
       output: "svg",
-      inlineTextCard: false,
-      viewer: false,
       previewSvgSelector: ".drawing-block-svg-preview svg",
       externalPreview: true,
     },
@@ -118,16 +236,42 @@ export const DIAGRAM_FORMATS = [
   {
     id: "bpmn",
     label: "BPMN",
-    kind: "webview",
+    aliases: [],
     fence: "bpmn",
     extensions: [".bpmn"],
-    descriptor: {
-      format: "bpmn",
+    icon: "server-process",
+    accent: "blue",
+    engine: {
+      kind: "bundled",
+      adapter: "bpmn",
+      bundle: "bpmn-panel.js",
+      hostTwin: null,
+    },
+    interaction: "modeler",
+    embed: {
+      inline: true,
+      external: true,
+    },
+    fileEditor: "flow.bpmn",
+    viewer: {
+      open: false,
+      sourcePane: false,
+      minimap: false,
+    },
+    save: {
+      inline: "apply-to-note",
+      external: "save-file",
+    },
+    export: ["svg"],
+    agent: {
+      validate: false,
+      get: false,
+      syntax: false,
+    },
+    card: {
       nodeType: null,
       linkedFormat: "bpmn",
       output: "svg",
-      inlineTextCard: false,
-      viewer: true,
       previewSvgSelector: ".bpmn-block-svg-preview svg",
       externalPreview: true,
     },
@@ -144,16 +288,42 @@ export const DIAGRAM_FORMATS = [
   {
     id: "dmn",
     label: "DMN",
-    kind: "webview",
+    aliases: [],
     fence: "dmn",
     extensions: [".dmn"],
-    descriptor: {
-      format: "dmn",
+    icon: "graph-left",
+    accent: "teal",
+    engine: {
+      kind: "bundled",
+      adapter: "dmn",
+      bundle: "dmn-panel.js",
+      hostTwin: null,
+    },
+    interaction: "modeler",
+    embed: {
+      inline: true,
+      external: true,
+    },
+    fileEditor: "flow.dmn",
+    viewer: {
+      open: false,
+      sourcePane: false,
+      minimap: false,
+    },
+    save: {
+      inline: "apply-to-note",
+      external: "save-file",
+    },
+    export: ["svg"],
+    agent: {
+      validate: false,
+      get: false,
+      syntax: false,
+    },
+    card: {
       nodeType: null,
       linkedFormat: "dmn",
       output: "svg",
-      inlineTextCard: false,
-      viewer: true,
       previewSvgSelector: ".dmn-block-svg-preview svg",
       externalPreview: true,
     },
@@ -170,16 +340,42 @@ export const DIAGRAM_FORMATS = [
   {
     id: "form",
     label: "Form",
-    kind: "webview",
+    aliases: [],
     fence: "form",
     extensions: [".form"],
-    descriptor: {
-      format: "form",
+    icon: "symbol-structure",
+    accent: "green",
+    engine: {
+      kind: "bundled",
+      adapter: "form",
+      bundle: "form-panel.js",
+      hostTwin: null,
+    },
+    interaction: "modeler",
+    embed: {
+      inline: true,
+      external: true,
+    },
+    fileEditor: "flow.form",
+    viewer: {
+      open: false,
+      sourcePane: false,
+      minimap: false,
+    },
+    save: {
+      inline: "apply-to-note",
+      external: "save-file",
+    },
+    export: ["svg"],
+    agent: {
+      validate: false,
+      get: false,
+      syntax: false,
+    },
+    card: {
       nodeType: null,
       linkedFormat: "form",
       output: "svg",
-      inlineTextCard: false,
-      viewer: false,
       previewSvgSelector: null,
       externalPreview: false,
     },
@@ -196,50 +392,42 @@ export const DIAGRAM_FORMATS = [
   {
     id: "drawio",
     label: "Draw.io",
-    kind: "external",
+    aliases: [],
     fence: "drawio",
-    extensions: [".drawio.svg", ".drawio"],
-    descriptor: {
-      format: "drawio",
+    extensions: [".drawio.svg"],
+    icon: "browser",
+    accent: "yellow",
+    engine: {
+      kind: "external-app",
+      adapter: null,
+      bundle: null,
+      hostTwin: null,
+    },
+    interaction: "external",
+    embed: {
+      inline: false,
+      external: true,
+    },
+    fileEditor: null,
+    viewer: {
+      open: false,
+      sourcePane: false,
+      minimap: false,
+    },
+    save: {
+      inline: null,
+      external: null,
+    },
+    export: [],
+    agent: {
+      validate: false,
+      get: false,
+      syntax: false,
+    },
+    card: {
       nodeType: "drawio",
       linkedFormat: null,
       output: "png",
-      inlineTextCard: false,
-      viewer: false,
-      previewSvgSelector: null,
-      externalPreview: false,
-    },
-    cli: {
-      id: "drawio",
-      commandCandidates: ["draw.io", "drawio"],
-      versionArgs: ["--version"],
-      inputExtension: ".drawio",
-      outputExtension: ".png",
-      timeoutMs: 60000,
-      renderArgs: [
-        "-x",
-        "-f",
-        "png",
-        "--input",
-        "{input}",
-        "--output",
-        "{output}",
-      ],
-    },
-  },
-  {
-    id: "excalidraw",
-    label: "Excalidraw",
-    kind: "webview",
-    fence: "excalidraw",
-    extensions: [".excalidraw"],
-    descriptor: {
-      format: "excalidraw",
-      nodeType: "excalidraw",
-      linkedFormat: null,
-      output: "svg",
-      inlineTextCard: false,
-      viewer: false,
       previewSvgSelector: null,
       externalPreview: false,
     },
@@ -247,18 +435,16 @@ export const DIAGRAM_FORMATS = [
   {
     id: "d2",
     label: "D2",
-    kind: "cli",
+    aliases: [],
     fence: "d2",
     extensions: [".d2"],
-    descriptor: {
-      format: "d2",
-      nodeType: "d2",
-      linkedFormat: null,
-      output: "svg",
-      inlineTextCard: true,
-      viewer: true,
-      previewSvgSelector: null,
-      externalPreview: false,
+    icon: "symbol-event",
+    accent: "teal",
+    engine: {
+      kind: "cli",
+      adapter: null,
+      bundle: null,
+      hostTwin: null,
     },
     cli: {
       id: "d2",
@@ -272,22 +458,48 @@ export const DIAGRAM_FORMATS = [
         docsUrl: "https://d2lang.com/tour/install",
       },
     },
+    interaction: "text",
+    embed: {
+      inline: true,
+      external: true,
+    },
+    fileEditor: "flow.diagram",
+    viewer: {
+      open: true,
+      sourcePane: true,
+      minimap: true,
+    },
+    save: {
+      inline: "apply-to-note",
+      external: "save-file",
+    },
+    export: ["svg"],
+    agent: {
+      validate: true,
+      get: true,
+      syntax: true,
+    },
+    card: {
+      nodeType: "d2",
+      linkedFormat: null,
+      output: "svg",
+      previewSvgSelector: null,
+      externalPreview: false,
+    },
   },
   {
     id: "dot",
     label: "Graphviz DOT",
-    kind: "cli",
+    aliases: [],
     fence: "dot",
     extensions: [".dot", ".gv"],
-    descriptor: {
-      format: "dot",
-      nodeType: "dot",
-      linkedFormat: null,
-      output: "svg",
-      inlineTextCard: true,
-      viewer: true,
-      previewSvgSelector: null,
-      externalPreview: false,
+    icon: "graph-scatter",
+    accent: "green",
+    engine: {
+      kind: "cli",
+      adapter: null,
+      bundle: null,
+      hostTwin: null,
     },
     cli: {
       id: "dot",
@@ -301,13 +513,84 @@ export const DIAGRAM_FORMATS = [
         docsUrl: "https://graphviz.org/download/",
       },
     },
+    interaction: "text",
+    embed: {
+      inline: true,
+      external: true,
+    },
+    fileEditor: "flow.diagram",
+    viewer: {
+      open: true,
+      sourcePane: true,
+      minimap: true,
+    },
+    save: {
+      inline: "apply-to-note",
+      external: "save-file",
+    },
+    export: ["svg"],
+    agent: {
+      validate: true,
+      get: true,
+      syntax: true,
+    },
+    card: {
+      nodeType: "dot",
+      linkedFormat: null,
+      output: "svg",
+      previewSvgSelector: null,
+      externalPreview: false,
+    },
+  },
+  {
+    id: "ofk-canvas",
+    label: "OpenFlowKit canvas",
+    aliases: [],
+    fence: null,
+    extensions: [".openflow.json"],
+    icon: "preview",
+    accent: "purple",
+    engine: {
+      kind: "bundled",
+      adapter: "ofk-canvas",
+      bundle: "ofk-canvas",
+      hostTwin: null,
+    },
+    interaction: "canvas",
+    embed: {
+      inline: false,
+      external: true,
+    },
+    fileEditor: "flow.openflowCanvas",
+    viewer: {
+      open: false,
+      sourcePane: false,
+      minimap: false,
+    },
+    save: {
+      inline: null,
+      external: "save-file",
+    },
+    export: ["svg"],
+    agent: {
+      validate: false,
+      get: false,
+      syntax: false,
+    },
+    card: {
+      nodeType: null,
+      linkedFormat: null,
+      output: "svg",
+      previewSvgSelector: null,
+      externalPreview: false,
+    },
   },
 ] as const satisfies readonly GeneratedDiagramFormat[];
 
 export type DiagramFormatId = (typeof DIAGRAM_FORMATS)[number]["id"];
 export type CliDiagramFormatId = Extract<
   (typeof DIAGRAM_FORMATS)[number],
-  { kind: "cli" }
+  { engine: { kind: "cli" } }
 >["id"];
 export type GeneratedCliDescriptorId =
   (typeof DIAGRAM_FORMATS)[number] extends infer F
@@ -319,24 +602,194 @@ export type GeneratedCliDescriptorId =
 export const DIAGRAM_FORMAT_IDS = [
   "mermaid",
   "ofk",
-  "drawing",
+  "excalidraw",
   "bpmn",
   "dmn",
   "form",
   "drawio",
-  "excalidraw",
   "d2",
   "dot",
+  "ofk-canvas",
 ] as const;
 
 export const CLI_DIAGRAM_FORMAT_IDS = ["d2", "dot"] as const;
 
-export const CLI_DESCRIPTOR_IDS = ["mmdc", "drawio", "d2", "dot"] as const;
+export const CLI_DESCRIPTOR_IDS = ["mmdc", "d2", "dot"] as const;
 
 export const VALIDATE_DIAGRAM_KIND_IDS = [
   "mermaid",
+  "ofk",
   "excalidraw",
+  "d2",
+  "dot",
+] as const;
+
+export const DIAGRAM_TEXT_FORMAT_IDS = ["mermaid", "ofk", "d2", "dot"] as const;
+
+export const DIAGRAM_VIEWER_FORMAT_IDS = [
+  "mermaid",
   "ofk",
   "d2",
   "dot",
 ] as const;
+
+export const DIAGRAM_NODE_TYPES = [
+  "mermaid",
+  "ofk",
+  "excalidraw",
+  "drawio",
+  "d2",
+  "dot",
+] as const;
+
+export const DIAGRAM_FENCE_ALIASES = {
+  drawing: "excalidraw",
+} as const;
+
+export type DiagramFenceAlias = keyof typeof DIAGRAM_FENCE_ALIASES;
+export type DiagramEmbedType = DiagramFormatId | DiagramFenceAlias;
+
+export const DIAGRAM_CARD_METADATA = {
+  mermaid: {
+    label: "Mermaid",
+    icon: "type-hierarchy",
+    accent: "blue",
+  },
+  ofk: {
+    label: "OpenFlowKit",
+    icon: "server-environment",
+    accent: "purple",
+  },
+  excalidraw: {
+    label: "Excalidraw",
+    icon: "pencil",
+    accent: "orange",
+  },
+  bpmn: {
+    label: "BPMN",
+    icon: "server-process",
+    accent: "blue",
+  },
+  dmn: {
+    label: "DMN",
+    icon: "graph-left",
+    accent: "teal",
+  },
+  form: {
+    label: "Form",
+    icon: "symbol-structure",
+    accent: "green",
+  },
+  drawio: {
+    label: "Draw.io",
+    icon: "browser",
+    accent: "yellow",
+  },
+  d2: {
+    label: "D2",
+    icon: "symbol-event",
+    accent: "teal",
+  },
+  dot: {
+    label: "Graphviz DOT",
+    icon: "graph-scatter",
+    accent: "green",
+  },
+  "ofk-canvas": {
+    label: "OpenFlowKit canvas",
+    icon: "preview",
+    accent: "purple",
+  },
+} as const;
+
+export const DIAGRAM_FILE_EDITOR_VIEW_TYPES = {
+  ".mmd": "flow.diagram",
+  ".ofk": "flow.diagram",
+  ".excalidraw": "flow.drawing",
+  ".bpmn": "flow.bpmn",
+  ".dmn": "flow.dmn",
+  ".form": "flow.form",
+  ".d2": "flow.diagram",
+  ".dot": "flow.diagram",
+  ".gv": "flow.diagram",
+  ".openflow.json": "flow.openflowCanvas",
+} as const;
+
+export const DIAGRAM_AGENT_CAPABILITIES = {
+  mermaid: {
+    validate: true,
+    get: true,
+    syntax: false,
+  },
+  ofk: {
+    validate: true,
+    get: true,
+    syntax: true,
+  },
+  excalidraw: {
+    validate: true,
+    get: true,
+    syntax: false,
+  },
+  bpmn: {
+    validate: false,
+    get: false,
+    syntax: false,
+  },
+  dmn: {
+    validate: false,
+    get: false,
+    syntax: false,
+  },
+  form: {
+    validate: false,
+    get: false,
+    syntax: false,
+  },
+  drawio: {
+    validate: false,
+    get: false,
+    syntax: false,
+  },
+  d2: {
+    validate: true,
+    get: true,
+    syntax: true,
+  },
+  dot: {
+    validate: true,
+    get: true,
+    syntax: true,
+  },
+  "ofk-canvas": {
+    validate: false,
+    get: false,
+    syntax: false,
+  },
+} as const;
+
+export const DIAGRAM_EXPORT_CAPABILITIES = {
+  mermaid: ["svg", "png"],
+  ofk: ["svg"],
+  excalidraw: ["svg"],
+  bpmn: ["svg"],
+  dmn: ["svg"],
+  form: ["svg"],
+  drawio: [],
+  d2: ["svg"],
+  dot: ["svg"],
+  "ofk-canvas": ["svg"],
+} as const;
+
+export const DIAGRAM_OPEN_ROUTES = {
+  mermaid: "text",
+  ofk: "text",
+  excalidraw: "canvas",
+  bpmn: "modeler",
+  dmn: "modeler",
+  form: "modeler",
+  drawio: "external",
+  d2: "text",
+  dot: "text",
+  "ofk-canvas": "canvas",
+} as const;

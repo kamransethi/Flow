@@ -17,6 +17,7 @@ import {
   OfkFileEditorProvider,
   registerOfkFileEditor,
 } from "../../editor/ofkFileEditor";
+import { DiagramCliFileEditorProvider } from "../../editor/diagramCliFileEditor";
 
 const ctx = {
   extensionUri: vscode.Uri.file("/ext"),
@@ -70,6 +71,22 @@ describe(".ofk file editor", () => {
     expect(panel.webview.html).toContain("ofk-file-editor.js");
     expect(panel.webview.html).toContain("x -> y");
     expect(panel.webview.html).toContain('"fileName":"flow.ofk"');
+  });
+
+  it("dispatches .ofk files through the generic flow.diagram provider", async () => {
+    const doc = {
+      uri: vscode.Uri.file("/ws/board.ofk"),
+      lineCount: 1,
+      getText: () => "x -> y",
+    };
+    const panel = makeMockPanel();
+    await new DiagramCliFileEditorProvider(ctx).resolveCustomTextEditor(
+      doc as unknown as vscode.TextDocument,
+      panel as unknown as vscode.WebviewPanel,
+      token,
+    );
+    expect(panel.webview.html).toContain("ofk-file-editor.js");
+    expect(panel.webview.html).toContain("x -> y");
   });
 
   it("applies a webview edit as a WorkspaceEdit without saving", async () => {

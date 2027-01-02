@@ -6,6 +6,8 @@
 
 import * as path from "path";
 import { parseWikilinkInner } from "../../shared/wikilinkSyntax";
+import { diagramFormatForFilePath } from "../../shared/diagramFormats";
+import { DIAGRAM_FILE_EDITOR_VIEW_TYPES } from "../../shared/diagramRegistry.generated";
 
 /** Extensions for non-note files that appear as attachment nodes in the graph (Foam-aligned). */
 export const GRAPH_ATTACHMENT_EXTENSIONS = [
@@ -119,36 +121,32 @@ export function isGraphLinkableResourcePath(filePath: string): boolean {
 
 /**
  * The custom editor that opens each file type from the graph (spec 125, P-08).
- * View types match `contributes.customEditors` in package.json. Extensions not
- * listed open in VS Code's default editor.
+ * Diagram entries come from the generated registry; the rest match
+ * `contributes.customEditors` in package.json. Extensions not listed open in
+ * VS Code's default editor.
  */
-export const GRAPH_EDITOR_VIEW_TYPES: Readonly<Record<string, string>> = {
+const NON_DIAGRAM_EDITOR_VIEW_TYPES: Readonly<Record<string, string>> = {
   ".md": "flow.editor",
   ".markdown": "flow.editor",
   ".pdf": "flow.pdf",
   ".docx": "flow.office",
   ".pptx": "flow.office",
-  ".bpmn": "flow.bpmn",
-  ".dmn": "flow.dmn",
-  ".form": "flow.form",
-  ".ofk": "flow.ofk",
-  ".mmd": "flow.cliDiagram",
-  ".d2": "flow.cliDiagram",
-  ".dot": "flow.cliDiagram",
-  ".gv": "flow.cliDiagram",
   ".xlsx": "flow.spreadsheet",
   ".csv": "flow.spreadsheet",
   ".tsv": "flow.spreadsheet",
-  ".excalidraw": "flow.drawing",
   ".html": "flow.htmlOutline",
   ".htm": "flow.htmlOutline",
 };
 
+export const GRAPH_EDITOR_VIEW_TYPES: Readonly<Record<string, string>> = {
+  ...NON_DIAGRAM_EDITOR_VIEW_TYPES,
+  ...DIAGRAM_FILE_EDITOR_VIEW_TYPES,
+};
+
 /** The custom editor view type for a graph node's file, or null for the default editor. */
 export function graphEditorViewTypeFor(filePath: string): string | null {
-  if (filePath.toLowerCase().endsWith(".openflow.json")) {
-    return "flow.openflowCanvas";
-  }
+  const diagram = diagramFormatForFilePath(filePath);
+  if (diagram?.fileEditor) return diagram.fileEditor;
   return GRAPH_EDITOR_VIEW_TYPES[getPathExtensionLower(filePath)] ?? null;
 }
 

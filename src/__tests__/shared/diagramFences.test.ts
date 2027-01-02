@@ -43,12 +43,12 @@ describe("shared diagram fence descriptors", () => {
     expect(DIAGRAM_FENCE_DESCRIPTORS.bpmn).toMatchObject({
       output: "svg",
       inlineTextCard: false,
-      viewer: true,
+      viewer: false,
     });
     expect(DIAGRAM_FENCE_DESCRIPTORS.dmn).toMatchObject({
       output: "svg",
       inlineTextCard: false,
-      viewer: true,
+      viewer: false,
       externalPreview: true,
     });
     expect(DIAGRAM_FENCE_DESCRIPTORS.form).toMatchObject({

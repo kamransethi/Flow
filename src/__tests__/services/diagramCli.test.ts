@@ -9,7 +9,6 @@ import {
   checkDiagramClis,
   parseCliDiagnostics,
   renderDiagramWithCli,
-  renderDrawio,
   renderMermaid,
   renderWithCli,
   resetAvailabilityCacheForTest,
@@ -34,21 +33,10 @@ beforeEach(() => {
 });
 
 describe("diagram CLI descriptors", () => {
-  it("builds the existing mmdc and draw.io invocations", () => {
+  it("builds the mmdc invocation", () => {
     expect(
       DIAGRAM_CLI_DESCRIPTORS.mmdc.buildRenderArgs("in.mmd", "out.png"),
     ).toEqual(["-i", "in.mmd", "-o", "out.png", "-e", "png"]);
-    expect(
-      DIAGRAM_CLI_DESCRIPTORS.drawio.buildRenderArgs("in.drawio", "out.png"),
-    ).toEqual([
-      "-x",
-      "-f",
-      "png",
-      "--input",
-      "in.drawio",
-      "--output",
-      "out.png",
-    ]);
   });
 });
 
@@ -87,34 +75,6 @@ describe("renderWithCli", () => {
       "png",
     ]);
     expect(existsSync(tempDir)).toBe(false);
-  });
-
-  it("uses the draw.io descriptor and its command", async () => {
-    const runner = jest.fn(async (_command: string, args: string[]) => {
-      await fs.writeFile(args[args.indexOf("--output") + 1], "draw");
-    });
-
-    const png = await renderDrawio("<mxfile/>", "drawio-0", {
-      runner,
-      probe: foundProbe,
-    });
-
-    expect(png?.toString()).toBe("draw");
-    expect(runner).toHaveBeenCalledWith(
-      "draw.io",
-      [
-        "-x",
-        "-f",
-        "png",
-        "--input",
-        expect.stringContaining("drawio-0.drawio"),
-        "--output",
-        expect.stringContaining("drawio-0.png"),
-      ],
-      expect.objectContaining({
-        timeoutMs: DIAGRAM_CLI_DESCRIPTORS.drawio.timeoutMs,
-      }),
-    );
   });
 
   it("returns null and cleans the temp dir when the CLI exits non-zero", async () => {
@@ -174,23 +134,21 @@ describe("checkCliAvailability", () => {
 
     expect(await checkCliAvailability({ probe })).toEqual({
       mmdc: true,
-      drawio: false,
       d2: false,
       dot: false,
     });
-    expect(calls).toEqual(["mmdc", "draw.io", "drawio", "d2", "dot"]);
+    expect(calls).toEqual(["mmdc", "d2", "dot"]);
 
     expect(await checkCliAvailability({ probe })).toEqual({
       mmdc: true,
-      drawio: false,
       d2: false,
       dot: false,
     });
-    expect(calls).toHaveLength(5);
+    expect(calls).toHaveLength(3);
 
     resetAvailabilityCacheForTest();
     await checkCliAvailability({ probe });
-    expect(calls).toHaveLength(10);
+    expect(calls).toHaveLength(6);
   });
 });
 

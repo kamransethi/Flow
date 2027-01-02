@@ -8,6 +8,7 @@ import {
   DIAGRAM_FORMATS,
   type DiagramFormatId,
 } from "./diagramRegistry.generated";
+import { diagramFormatByFenceOrAlias } from "./diagramFormats";
 
 export type DiagramRenderOutput = "svg" | "png";
 
@@ -31,13 +32,24 @@ export interface DiagramFenceDescriptor {
   externalPreview: boolean;
 }
 
-type FormatEntry = (typeof DIAGRAM_FORMATS)[number];
 type DescriptorMap = {
-  [K in FormatEntry as K["id"]]: K["descriptor"];
+  [K in (typeof DIAGRAM_FORMATS)[number] as K["id"]]: DiagramFenceDescriptor;
 };
 
 export const DIAGRAM_FENCE_DESCRIPTORS = Object.fromEntries(
-  DIAGRAM_FORMATS.map((format) => [format.id, format.descriptor]),
+  DIAGRAM_FORMATS.map((format) => [
+    format.id,
+    {
+      format: format.id,
+      nodeType: format.card.nodeType,
+      linkedFormat: format.card.linkedFormat,
+      output: format.card.output,
+      inlineTextCard: format.interaction === "text",
+      viewer: format.viewer.open,
+      previewSvgSelector: format.card.previewSvgSelector,
+      externalPreview: format.card.externalPreview,
+    },
+  ]),
 ) as DescriptorMap;
 
 const DESCRIPTORS: readonly DiagramFenceDescriptor[] = Object.values(
@@ -47,7 +59,16 @@ const DESCRIPTORS: readonly DiagramFenceDescriptor[] = Object.values(
 export function diagramFenceDescriptor(
   format: string,
 ): DiagramFenceDescriptor | undefined {
-  return DESCRIPTORS.find((descriptor) => descriptor.format === format);
+  const direct = (
+    DIAGRAM_FENCE_DESCRIPTORS as Record<string, DiagramFenceDescriptor>
+  )[format];
+  if (direct) return direct;
+  const row = diagramFormatByFenceOrAlias(format);
+  return row
+    ? (DIAGRAM_FENCE_DESCRIPTORS as Record<string, DiagramFenceDescriptor>)[
+        row.id
+      ]
+    : undefined;
 }
 
 export function isDiagramNodeType(name: string): boolean {
@@ -55,12 +76,7 @@ export function isDiagramNodeType(name: string): boolean {
 }
 
 export function isInlineLinkedDiagramFormat(format: string): boolean {
-  const descriptor = diagramFenceDescriptor(format);
-  return Boolean(
-    descriptor &&
-    descriptor.nodeType === null &&
-    descriptor.linkedFormat === format,
-  );
+  return diagramFenceDescriptor(format)?.linkedFormat === format;
 }
 
 export function isExternalPreviewDiagramFormat(format: string): boolean {

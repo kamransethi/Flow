@@ -98,7 +98,7 @@ describe("flow doctor report", () => {
     expect(report.ok).toBe(true);
     expect(report.exitCode).toBe(0);
     expect(report.summary).toMatchObject({
-      ok: 11,
+      ok: 10,
       coreFailures: 0,
     });
     expect(report.docsUrl).toBe(DOCTOR_DOCS_URL);
@@ -111,7 +111,6 @@ describe("flow doctor report", () => {
       "mmdc",
       "d2",
       "dot",
-      "drawio",
       "excalidraw",
       "libreoffice",
       "chrome",
@@ -136,9 +135,6 @@ describe("flow doctor report", () => {
       windows: "winget install --id Terrastruct.D2 -e --scope user",
       linux: "brew install d2",
     });
-    expect(check(report, "drawio").fixes.linux).toBe(
-      "sudo snap install drawio",
-    );
     expect(check(report, "libreoffice").fixes.linux).toBe(
       "sudo apt install libreoffice",
     );
@@ -167,7 +163,7 @@ describe("flow doctor report", () => {
     expect(check(report, "excalidraw").status).toBe("missing");
     expect(check(report, "libreoffice").status).toBe("missing");
     expect(check(report, "chrome").status).toBe("missing");
-    expect(report.summary.missing).toBeGreaterThanOrEqual(7);
+    expect(report.summary.missing).toBeGreaterThanOrEqual(6);
   });
 
   it("exits 1 when a core check fails, including an old Node", async () => {

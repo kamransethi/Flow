@@ -13,8 +13,9 @@ import {
 } from "../../renderers/htmlPrimitives";
 import { escapeHtml } from "../../renderers/markUtils";
 import { logWarn } from "../../../../core/logger";
+import { diagramLinkedPreviewFormats } from "../../../../shared/diagramFormats";
 
-const LINKED_DIAGRAM_FORMATS = new Set(["bpmn", "dmn", "drawing"]);
+const LINKED_DIAGRAM_FORMATS = new Set(diagramLinkedPreviewFormats());
 
 // Moved verbatim from the pre-registry walker.ts's module-level
 // parseCsvText — only used by linkedContent's spreadsheet format, so it

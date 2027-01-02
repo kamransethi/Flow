@@ -40,7 +40,8 @@
     "onCustomEditor:flow.htmlOutline",
     "onCustomEditor:flow.drawing",
     "onCustomEditor:flow.cliDiagram",
-    "onCustomEditor:flow.openflowCanvas"
+    "onCustomEditor:flow.openflowCanvas",
+    "onCustomEditor:flow.diagram"
   ],
   "categories": [
     "Programming Languages",
@@ -999,46 +1000,6 @@
         "priority": "default"
       },
       {
-        "viewType": "flow.bpmn",
-        "displayName": "%customEditor.bpmn.displayName%",
-        "selector": [
-          {
-            "filenamePattern": "*.bpmn"
-          }
-        ],
-        "priority": "default"
-      },
-      {
-        "viewType": "flow.dmn",
-        "displayName": "%customEditor.dmn.displayName%",
-        "selector": [
-          {
-            "filenamePattern": "*.dmn"
-          }
-        ],
-        "priority": "default"
-      },
-      {
-        "viewType": "flow.form",
-        "displayName": "%customEditor.form.displayName%",
-        "selector": [
-          {
-            "filenamePattern": "*.form"
-          }
-        ],
-        "priority": "default"
-      },
-      {
-        "viewType": "flow.ofk",
-        "displayName": "%customEditor.ofk.displayName%",
-        "selector": [
-          {
-            "filenamePattern": "*.ofk"
-          }
-        ],
-        "priority": "default"
-      },
-      {
         "viewType": "flow.spreadsheet",
         "displayName": "%customEditor.spreadsheet.displayName%",
         "selector": [
@@ -1091,21 +1052,14 @@
         "priority": "default"
       },
       {
-        "viewType": "flow.drawing",
-        "displayName": "%customEditor.drawing.displayName%",
-        "selector": [
-          {
-            "filenamePattern": "*.excalidraw"
-          }
-        ],
-        "priority": "default"
-      },
-      {
-        "viewType": "flow.cliDiagram",
-        "displayName": "%customEditor.cliDiagram.displayName%",
+        "viewType": "flow.diagram",
+        "displayName": "%customEditor.diagram.displayName%",
         "selector": [
           {
             "filenamePattern": "*.mmd"
+          },
+          {
+            "filenamePattern": "*.ofk"
           },
           {
             "filenamePattern": "*.d2"
@@ -1120,11 +1074,83 @@
         "priority": "default"
       },
       {
+        "viewType": "flow.cliDiagram",
+        "displayName": "%customEditor.cliDiagram.displayName%",
+        "selector": [
+          {
+            "filenamePattern": "*.mmd"
+          },
+          {
+            "filenamePattern": "*.ofk"
+          },
+          {
+            "filenamePattern": "*.d2"
+          },
+          {
+            "filenamePattern": "*.dot"
+          },
+          {
+            "filenamePattern": "*.gv"
+          }
+        ],
+        "priority": "option"
+      },
+      {
+        "viewType": "flow.ofk",
+        "displayName": "%customEditor.ofk.displayName%",
+        "selector": [
+          {
+            "filenamePattern": "*.ofk"
+          }
+        ],
+        "priority": "option"
+      },
+      {
+        "viewType": "flow.drawing",
+        "displayName": "%customEditor.drawing.displayName%",
+        "selector": [
+          {
+            "filenamePattern": "*.excalidraw"
+          }
+        ],
+        "priority": "default"
+      },
+      {
         "viewType": "flow.openflowCanvas",
         "displayName": "%customEditor.openflowCanvas.displayName%",
         "selector": [
           {
             "filenamePattern": "*.openflow.json"
+          }
+        ],
+        "priority": "default"
+      },
+      {
+        "viewType": "flow.bpmn",
+        "displayName": "%customEditor.bpmn.displayName%",
+        "selector": [
+          {
+            "filenamePattern": "*.bpmn"
+          }
+        ],
+        "priority": "default"
+      },
+      {
+        "viewType": "flow.dmn",
+        "displayName": "%customEditor.dmn.displayName%",
+        "selector": [
+          {
+            "filenamePattern": "*.dmn"
+          }
+        ],
+        "priority": "default"
+      },
+      {
+        "viewType": "flow.form",
+        "displayName": "%customEditor.form.displayName%",
+        "selector": [
+          {
+            "filenamePattern": "*.form"
           }
         ],
         "priority": "default"
@@ -1140,7 +1166,11 @@
         "{git,gitlens,git-show}:/**/*.{csv,tsv,xlsx}": "default",
         "{git,gitlens,git-show}:/**/*.pdf": "default",
         "{git,gitlens,git-show}:/**/*.{docx,pptx}": "default",
-        "{git,gitlens,git-show}:/**/*.{html,htm}": "default"
+        "{git,gitlens,git-show}:/**/*.{html,htm}": "default",
+        "{git,gitlens,git-show}:/**/*.{mmd,ofk,d2,dot,gv}": "default",
+        "{git,gitlens,git-show}:/**/*.{excalidraw}": "default",
+        "{git,gitlens,git-show}:/**/*.{drawio.svg}": "default",
+        "{git,gitlens,git-show}:/**/*.openflow.json": "default"
       }
     },
     "commands": [

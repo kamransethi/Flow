@@ -510,16 +510,3 @@ export async function renderMermaid(
     options,
   );
 }
-
-export async function renderDrawio(
-  sourceCode: string,
-  nodeId: string,
-  options: DiagramCliOptions = {},
-): Promise<Buffer | null> {
-  return renderWithCli(
-    DIAGRAM_CLI_DESCRIPTORS.drawio,
-    sourceCode,
-    nodeId,
-    options,
-  );
-}

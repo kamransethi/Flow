@@ -17,7 +17,7 @@ import {
   createTextarea,
 } from "../core/uiDomFields";
 import { MessageType, postTypedMessage } from "../../shared/messageTypes";
-import type { DiagramViewerKind } from "../../shared/payloads/diagramViewerPayloads";
+import type { DiagramFormatId } from "../../shared/diagramRegistry.generated";
 import { cliDiagramErrorModel } from "../shared/cliDiagramInstall";
 import { openCliDiagramDocs } from "../shared/cliDiagramClient";
 import {
@@ -38,7 +38,7 @@ export interface DiagramViewerInit {
   title: string;
   fileName: string;
   svg: string;
-  kind: DiagramViewerKind;
+  kind: DiagramFormatId;
   index: number;
   source?: string;
   filePath?: string;

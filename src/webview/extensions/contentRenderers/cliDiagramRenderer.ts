@@ -5,6 +5,7 @@
 import { MessageType, postTypedMessage } from "../../../shared/messageTypes";
 import {
   cliDiagramFormats,
+  type DiagramFormatId,
   type GeneratedDiagramFormat,
 } from "../../../shared/diagramFormats";
 import { disposeEmbedCards, type EmbedType } from "../../core/uiDomEmbedCard";
@@ -27,8 +28,10 @@ import type { ContentRenderer, ExternalRenderContext } from "./types";
 function cliLinkedRenderer(format: GeneratedDiagramFormat): ContentRenderer {
   return {
     format: format.id,
-    fileExtension: `.${format.id}`,
-    ...(format.id === "dot" ? { fileExtensions: [".gv"] } : {}),
+    fileExtension: format.extensions[0] ?? `.${format.id}`,
+    ...(format.extensions.length > 1
+      ? { fileExtensions: format.extensions.slice(1) }
+      : {}),
     label: `${format.label} diagram`,
     requiresExternal: true,
     fenceOwnedElsewhere: true,
@@ -50,7 +53,7 @@ function cliLinkedRenderer(format: GeneratedDiagramFormat): ContentRenderer {
         openEditorLabel: openEditorLabel(`${format.label} source`),
         context,
         viewer: {
-          kind: format.id as "d2" | "dot",
+          kind: format.id as DiagramFormatId,
           index: context?.diagramIndex ?? 1,
           filePath,
           editorLabel: openEditorLabel(`${format.label} source`),

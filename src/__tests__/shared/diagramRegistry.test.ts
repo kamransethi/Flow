@@ -1,6 +1,7 @@
 /** @jest-environment node */
 import { spawnSync } from "child_process";
 import * as fs from "fs";
+import { createRequire } from "module";
 import * as path from "path";
 import {
   cliDescriptorConfig,
@@ -8,12 +9,27 @@ import {
   cliInstallForFormat,
   diagramFileEditorFormatForFilePath,
   diagramFormatById,
+  diagramFormatByFenceOrAlias,
+  diagramFormatForFilePath,
   isCliDiagramFormatId,
 } from "../../shared/diagramFormats";
 import { DIAGRAM_FENCE_DESCRIPTORS } from "../../shared/diagramFences";
-import { CLI_DIAGRAM_FORMAT_IDS } from "../../shared/diagramRegistry.generated";
+import {
+  CLI_DIAGRAM_FORMAT_IDS,
+  DIAGRAM_FORMATS,
+} from "../../shared/diagramRegistry.generated";
 
 const ROOT = path.resolve(__dirname, "../../..");
+const requireGenerator = createRequire(__filename);
+const generator = requireGenerator(
+  path.join(ROOT, "scripts/lib/diagramRegistry.js"),
+) as {
+  validate: (registry: unknown) => void;
+  renderGeneratedTs: (registry: unknown) => string;
+  applyPackageContribution: (pkg: unknown, registry: unknown) => unknown;
+};
+
+const fixtureRegistry = (formats: unknown[]) => ({ version: 2, formats });
 
 describe("diagram format registry", () => {
   it("generated output and package customEditors are current", () => {
@@ -37,27 +53,41 @@ describe("diagram format registry", () => {
     expect(diagramFormatById("dot")?.extensions).toContain(".dot");
   });
 
-  it("includes the CLI view type in package.json for registered extensions", () => {
+  it("includes the generic diagram editor and legacy aliases in package.json", () => {
     const pkg = JSON.parse(
       fs.readFileSync(path.join(ROOT, "package.json"), "utf8"),
     ) as {
+      activationEvents: string[];
       contributes: {
         customEditors: Array<{
           viewType: string;
+          priority?: string;
           selector: Array<{ filenamePattern: string }>;
         }>;
       };
     };
     const entry = pkg.contributes.customEditors.find(
-      (item) => item.viewType === "flow.cliDiagram",
+      (item) => item.viewType === "flow.diagram",
     );
     expect(entry).toBeDefined();
+    expect(entry?.priority).toBe("default");
     expect(entry?.selector.map((s) => s.filenamePattern)).toEqual([
       "*.mmd",
+      "*.ofk",
       "*.d2",
       "*.dot",
       "*.gv",
     ]);
+    const legacy = pkg.contributes.customEditors.find(
+      (item) => item.viewType === "flow.cliDiagram",
+    );
+    expect(legacy?.priority).toBe("option");
+    expect(legacy?.selector.map((s) => s.filenamePattern)).toEqual(
+      entry?.selector.map((s) => s.filenamePattern),
+    );
+    expect(pkg.activationEvents).toContain("onCustomEditor:flow.diagram");
+    expect(pkg.activationEvents).toContain("onCustomEditor:flow.cliDiagram");
+    expect(pkg.activationEvents).toContain("onCustomEditor:flow.ofk");
   });
 
   it("opens .mmd files in the diagram file editor like .d2 (spec 253)", () => {
@@ -121,7 +151,7 @@ describe("diagram format registry", () => {
     expect(DIAGRAM_FENCE_DESCRIPTORS.dmn).toMatchObject({
       output: "svg",
       inlineTextCard: false,
-      viewer: true,
+      viewer: false,
       externalPreview: true,
     });
   });
@@ -189,5 +219,218 @@ describe("diagram format registry", () => {
       expect(Object.keys(install ?? {})).toEqual(["docsUrl"]);
       expect(cliDescriptorConfig(id)?.id).toBe(id);
     }
+  });
+
+  it("covers canvas, modeler and external formats in schema v2", () => {
+    expect(DIAGRAM_FORMATS.every((format) => format.engine.kind)).toBe(true);
+    const ofkCanvas = diagramFormatById("ofk-canvas");
+    expect(ofkCanvas?.extensions).toEqual([".openflow.json"]);
+    expect(ofkCanvas?.interaction).toBe("canvas");
+    expect(ofkCanvas?.embed.inline).toBe(false);
+    expect(diagramFormatForFilePath("/work/board.openflow.json")?.id).toBe(
+      "ofk-canvas",
+    );
+
+    const drawio = diagramFormatById("drawio");
+    expect(drawio?.interaction).toBe("external");
+    expect(drawio?.extensions).toEqual([".drawio.svg"]);
+    expect(drawio?.cli).toBeUndefined();
+    expect(drawio?.export).toEqual([]);
+    expect(diagramFormatForFilePath("/work/arch.drawio.svg")?.id).toBe(
+      "drawio",
+    );
+
+    expect(diagramFormatByFenceOrAlias("drawing")?.id).toBe("excalidraw");
+    expect(diagramFormatForFilePath("/work/board.excalidraw")?.id).toBe(
+      "excalidraw",
+    );
+    expect(DIAGRAM_FENCE_DESCRIPTORS.excalidraw).toMatchObject({
+      linkedFormat: "drawing",
+      externalPreview: true,
+    });
+  });
+
+  it("generates a PlantUML CLI row with no adapter code", () => {
+    const plantuml = {
+      id: "plantuml",
+      label: "PlantUML",
+      aliases: ["puml"],
+      fence: "plantuml",
+      extensions: [".puml"],
+      icon: "type-hierarchy",
+      accent: "green",
+      docs: "PlantUML diagrams.",
+      engine: {
+        kind: "cli",
+        adapter: null,
+        bundle: null,
+        hostTwin: null,
+      },
+      cli: {
+        id: "plantuml",
+        commandCandidates: ["plantuml"],
+        versionArgs: ["-version"],
+        inputExtension: ".puml",
+        outputExtension: ".svg",
+        timeoutMs: 30000,
+        renderArgs: ["-tsvg", "-o", "{output}", "{input}"],
+        install: {
+          docsUrl: "https://plantuml.com/download",
+          hint: "Install Java first.",
+        },
+      },
+      interaction: "text",
+      embed: { inline: true, external: true },
+      fileEditor: "flow.diagram",
+      viewer: { open: true, sourcePane: true, minimap: true },
+      save: { inline: "apply-to-note", external: "save-file" },
+      export: ["svg"],
+      agent: { validate: true, get: true, syntax: true },
+      card: {
+        nodeType: "plantuml",
+        linkedFormat: null,
+        output: "svg",
+        previewSvgSelector: null,
+        externalPreview: false,
+      },
+    };
+    const registry = fixtureRegistry([plantuml]);
+    expect(() => generator.validate(registry)).not.toThrow();
+    const generated = generator.renderGeneratedTs(registry);
+    expect(generated).toContain('"plantuml"');
+    expect(generated).toContain('"puml": "plantuml"');
+    expect(generated).toContain("CLI_DIAGRAM_FORMAT_IDS");
+    const pkg = generator.applyPackageContribution(
+      { contributes: { customEditors: [] }, activationEvents: [] },
+      registry,
+    ) as {
+      contributes: {
+        customEditors: Array<{
+          viewType: string;
+          selector: Array<{ filenamePattern: string }>;
+        }>;
+      };
+    };
+    const editor = pkg.contributes.customEditors.find(
+      (entry) => entry.viewType === "flow.diagram",
+    );
+    expect(editor?.selector.map((s) => s.filenamePattern)).toEqual(["*.puml"]);
+  });
+
+  it("generates a Vega-Lite side-bundle row plus adapter", () => {
+    const vegaLite = {
+      id: "vega-lite",
+      label: "Vega-Lite",
+      aliases: ["vl"],
+      fence: "vega-lite",
+      extensions: [".vl.json"],
+      icon: "graph-line",
+      accent: "blue",
+      docs: "Vega-Lite charts.",
+      engine: {
+        kind: "side-bundle",
+        adapter: "vega-lite",
+        bundle: "vega-lite-engine.js",
+        hostTwin: "vega-lite-engine.js",
+      },
+      interaction: "text",
+      embed: { inline: true, external: true },
+      fileEditor: "flow.diagram",
+      viewer: { open: true, sourcePane: true, minimap: true },
+      save: { inline: "apply-to-note", external: "save-file" },
+      export: ["svg"],
+      agent: { validate: true, get: true, syntax: true },
+      card: {
+        nodeType: "vega-lite",
+        linkedFormat: "vega-lite",
+        output: "svg",
+        previewSvgSelector: null,
+        externalPreview: false,
+      },
+    };
+    const registry = fixtureRegistry([vegaLite]);
+    expect(() => generator.validate(registry)).not.toThrow();
+    const generated = generator.renderGeneratedTs(registry);
+    expect(generated).toContain('"adapter": "vega-lite"');
+    expect(generated).toContain('"vl": "vega-lite"');
+  });
+
+  it("rejects duplicate ids, fences, aliases and extensions", () => {
+    const base = {
+      id: "alpha",
+      label: "Alpha",
+      aliases: ["a"],
+      fence: "alpha",
+      extensions: [".alpha"],
+      icon: "type-hierarchy",
+      accent: "blue",
+      docs: "Alpha.",
+      engine: { kind: "cli", adapter: null, bundle: null, hostTwin: null },
+      cli: {
+        id: "alpha",
+        commandCandidates: ["alpha"],
+        versionArgs: ["--version"],
+        inputExtension: ".alpha",
+        outputExtension: ".svg",
+        timeoutMs: 1000,
+        renderArgs: ["{input}", "{output}"],
+      },
+      interaction: "text",
+      embed: { inline: true, external: true },
+      fileEditor: "flow.diagram",
+      viewer: { open: true, sourcePane: true, minimap: true },
+      save: { inline: "apply-to-note", external: "save-file" },
+      export: ["svg"],
+      agent: { validate: true, get: true, syntax: true },
+      card: {
+        nodeType: "alpha",
+        linkedFormat: null,
+        output: "svg",
+        previewSvgSelector: null,
+        externalPreview: false,
+      },
+    };
+    const duplicate = (patch: Record<string, unknown>) =>
+      fixtureRegistry([base, { ...base, ...patch }]);
+    expect(() =>
+      generator.validate(
+        duplicate({
+          id: "alpha",
+          fence: "beta",
+          aliases: ["b"],
+          extensions: [".beta"],
+        }),
+      ),
+    ).toThrow(/duplicate format id/);
+    expect(() =>
+      generator.validate(
+        duplicate({
+          id: "beta",
+          fence: "alpha",
+          aliases: ["b"],
+          extensions: [".beta"],
+        }),
+      ),
+    ).toThrow(/duplicate fence/);
+    expect(() =>
+      generator.validate(
+        duplicate({
+          id: "beta",
+          fence: "beta",
+          aliases: ["a"],
+          extensions: [".beta"],
+        }),
+      ),
+    ).toThrow(/duplicate alias/);
+    expect(() =>
+      generator.validate(
+        duplicate({
+          id: "beta",
+          fence: "beta",
+          aliases: ["b"],
+          extensions: [".alpha"],
+        }),
+      ),
+    ).toThrow(/duplicate extension/);
   });
 });
