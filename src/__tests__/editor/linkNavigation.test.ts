@@ -53,13 +53,13 @@ describe("openFileLinkTarget Flow file editors (spec 275)", () => {
     };
     await openFileLinkTarget("./arch.drawio.svg", doc);
     expect(vscode.commands.executeCommand).toHaveBeenCalledWith(
-      "vscode.open",
+      "vscode.openWith",
       expect.objectContaining({ fsPath: path.join(dir, "arch.drawio.svg") }),
+      "hediet.vscode-drawio",
+      vscode.ViewColumn.Active,
     );
     expect(vscode.commands.executeCommand).not.toHaveBeenCalledWith(
-      "vscode.openWith",
-      expect.anything(),
-      expect.anything(),
+      "vscode.open",
       expect.anything(),
     );
   });

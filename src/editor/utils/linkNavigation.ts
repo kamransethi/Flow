@@ -15,7 +15,11 @@ import {
 } from "../../core/activeWebview";
 import { openPdfInTab } from "../pdf/pdfPanels";
 import { graphEditorViewTypeFor } from "../../core/graph/graphFileTypes";
-import { diagramOpenPlanForPath } from "../diagramOpenRouter";
+import {
+  openDiagramFile,
+  openDrawioExternal,
+  diagramOpenPlanForPath,
+} from "../diagramOpenRouter";
 import {
   extractLinkFragment,
   resolveLocalUriWithStat,
@@ -91,16 +95,14 @@ export async function openFileLinkTarget(
 
     const diagramPlan = diagramOpenPlanForPath(fileUri.fsPath);
     if (diagramPlan) {
-      if (diagramPlan.target === "external" || diagramPlan.externalApp) {
-        await vscode.commands.executeCommand("vscode.open", fileUri);
-      } else if (diagramPlan.viewType) {
-        await vscode.commands.executeCommand(
-          "vscode.openWith",
-          fileUri,
-          diagramPlan.viewType,
-          { viewColumn: vscode.ViewColumn.Active, preview: false },
-        );
-      }
+      await openDiagramFile(fileUri, diagramPlan.formatId, {
+        openWith: (uri, viewType) =>
+          vscode.commands.executeCommand("vscode.openWith", uri, viewType, {
+            viewColumn: vscode.ViewColumn.Active,
+            preview: false,
+          }),
+        openExternal: openDrawioExternal,
+      });
       return;
     }
 

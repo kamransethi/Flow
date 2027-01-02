@@ -88,14 +88,14 @@ Diagram editing is fragmented and adding formats is expensive:
 
 - **draw.io**: rendered only as `.drawio.svg` and opened by the separately installed Draw.io Integration extension (`hediet.vscode-drawio`); plain `.drawio` is out of scope and has no preview. Flow does not bundle draw.io and does not show a Flow Save bar for it. External-only; legacy inline `drawio` fences stay readable with Move to file. The row has no CLI descriptor and no Flow export path; the legacy `drawio` CLI descriptor is removed in the v2 migration.
 - **Canvas types**: external-only for new inserts; existing inline canvas fences are not auto-migrated, they show `Inline (legacy)` and a Move to file action.
-- **Registry scope**: diagrams and drawings only (Mermaid, OFK text, OFK canvas, Excalidraw, draw.io, D2, DOT, Vega-Lite, PlantUML, BPMN, DMN, Form). Non-diagram documents (PDF, Office, HTML, spreadsheet) stay in the content-renderer registry for now.
+- **Registry scope**: diagrams and drawings only (Mermaid, OFK text, OFK canvas, Excalidraw, draw.io, D2, DOT, BPMN, DMN, Form). PlantUML (CLI) and Vega-Lite (side-bundle) rows are proven end-to-end by generator tests; the actual registry rows land with their engines (Vega-Lite engine owned by spec 233). Non-diagram documents (PDF, Office, HTML, spreadsheet) stay in the content-renderer registry for now.
 - **Card cue style**: low-contrast text pill `Inline` (with tooltip naming the fence) beside the type label; external keeps the filename chip.
 - **Editor view types**: one generic `flow.diagram` custom editor for `text` rows; canvas editors keep their Flow panel providers (Excalidraw, OFK canvas) with the shared top bar; modelers keep their providers. Legacy view types `flow.cliDiagram` and `flow.ofk` stay registered as aliases delegating to the generic provider so restored tabs keep working.
 - **Save semantics**: inline = Apply to note (host fence-body edit, note dirty, one-step Undo); external = Save file (host write, revision conflict).
 - **Aliases**: aliases are accepted on read; inline Apply preserves the opener and alias and writes only the body; the canonical fence is written only for new inserts and conversions.
 - **No mockup**: behavior is fully described by FR/AC; no mockup artifact is produced, and acceptance screenshots land with implementation (waives checklist item 4).
 - **a11y / i18n / telemetry**: accessibility is covered by FR-020; the repo has no telemetry surface, so no telemetry requirement; webview strings are English-only repo convention (no webview i18n layer), so new strings follow the existing pattern.
-- **PlantUML**: CLI row with executable candidates, render args, `.puml` extension, install page and a Java hint; no adapter code. Vega-Lite engine work stays in spec 233; this spec provides the registry row and adapter contract it consumes.
+- **PlantUML / Vega-Lite**: a CLI row (executable candidates, render args, `.puml` extension, install page and Java hint) and a side-bundle row plus adapter are proven by generator tests with no adapter code for the CLI row; the live registry rows ship with their engine work, and Vega-Lite engine implementation stays in spec 233.
 
 ## Acceptance criteria
 
@@ -111,7 +111,7 @@ Diagram editing is fragmented and adding formats is expensive:
 - **AC-010** (FR-013, FR-017): Inline Mermaid, OFK, D2 and DOT apply host-side with the note webview disposed; a concurrent note change stops with a conflict message and writes nothing; Undo restores; the note is marked dirty and no edit is silently lost; an alias opener is preserved on apply.
 - **AC-011** (FR-015, FR-017): Inline Open source in VS Code opens the note at the fence line beside the preview; editing there updates the preview live; closing with unsaved changes prompts Save/Discard/Cancel.
 - **AC-012** (FR-016): A missing CLI (D2, DOT or PlantUML) shows the CLI name, install page, hint and Check again; a render error shows line diagnostics with the source still editable.
-- **AC-013** (FR-018): Export/print and `flow_validate_diagram`, `flow_get_diagram`, `flow_diagram_syntax` work for every registry row, including new Vega-Lite and PlantUML rows, with no per-format branches; tests cover each capability flag.
+- **AC-013** (FR-018): Export/print and `flow_validate_diagram`, `flow_get_diagram`, `flow_diagram_syntax` work for every registry row and read capability flags; PlantUML CLI and Vega-Lite side-bundle adapter rows are covered by generator tests with no per-format branches; tests cover each capability flag.
 - **AC-014** (FR-019): Existing samples in `samples/diagrams/` and existing `.mmd`, `.ofk`, `.d2`, `.dot`, `.gv` files open, edit and save; legacy view-type aliases keep restored tabs working; existing commands keep working.
 - **AC-015** (FR-020): Keyboard-only Playwright/E2E journey moves focus through preview, source pane, save bar and close guard, saves with the keyboard, cancels the close guard with Escape, and asserts `aria-live` announcements for dirty/saved and conflict states.
 
