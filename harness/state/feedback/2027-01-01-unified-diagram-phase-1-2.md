@@ -1,0 +1,1 @@
+| 2027-01-01 | specs/276-unified-diagram-experience | Editing shared diagram surfaces invalidates acceptance hashes for specs 188, 201 and 215 before the phase is finished. | Re-run `npm run acceptance:verify` for those checklists before the gate. |
