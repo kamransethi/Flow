@@ -3,7 +3,7 @@
 **Spec**: `281-diagram-save-treatment`
 **Mockup**: `(manual)`
 **Created**: 2027-01-02
-**Status**: In progress
+**Status**: Implemented (2027-01-02)
 **Workflow**: spec-kit
 **Surfaces**: `src/webview/core/panelSave.ts`, `src/webview/components/ModelerPanel.tsx`, `src/editor/modelerPanel.ts`, `src/editor/textDocumentSave.ts`, `src/shared/payloads/modelerPayloads.ts`, `src/shared/payloads/excalidrawPayloads.ts`, `src/shared/payloads/ofkCanvasPayloads.ts`, `src/editor/diagramCustomEditors.ts`, `src/editor/openflowCanvasBridge.ts`, `src/editor/openflowCanvasChrome.ts`, `src/editor/openflowCanvasProvider.ts`, `src/webview/excalidraw-panel/ExcalidrawApp.tsx`, `src/webview/text-diagram-workbench/mountTextDiagramWorkbench.ts` <!-- lint-docs-ignore -->
 **Default state**: On by default — no feature flag. Every Flow-owned diagram/drawing editor shows the shared save treatment: file editors show Save + Saved/Unsaved status, inline/block editors show Apply to note, and Cmd/Ctrl+S runs the same explicit save path.

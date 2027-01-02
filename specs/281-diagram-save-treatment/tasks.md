@@ -18,4 +18,4 @@
 
 - [x] T007 Add/update Jest, Playwright and E2E tests for all changed surfaces and save states (FR-001, FR-002, FR-003, FR-004, FR-005, FR-006, FR-007, AC-001, AC-002, AC-003, AC-004)
 - [x] T008 Capture and view spec 281 frame screenshots, complete and verify the acceptance checklist, and re-verify affected existing checklists (FR-008, AC-001, AC-005)
-- [ ] T009 Run `npm run lint:all`, `flow-reviewer`, focused checks and `npm run gate`, update spec status and finish (FR-008, AC-005)
+- [x] T009 Run `npm run lint:all`, `flow-reviewer`, focused checks and `npm run gate`, update spec status and finish (FR-008, AC-005)
