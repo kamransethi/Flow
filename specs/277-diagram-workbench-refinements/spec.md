@@ -3,7 +3,7 @@
 **Spec**: `277-diagram-workbench-refinements`
 **Mockup**: `(manual)`
 **Created**: 2027-01-02
-**Status**: In progress
+**Status**: Implemented (2027-01-02)
 **Workflow**: spec-kit
 **Surfaces**: `src/webview/text-diagram-workbench/mountTextDiagramWorkbench.ts`, `src/webview/text-diagram-workbench/viewportController.ts`, `src/webview/text-diagram-workbench/render.ts`, `src/webview/text-diagram-workbench/workbench.css`, `src/shared/payloads/textDiagramPayloads.ts`, `src/editor/diagramFileDocumentSync.ts`, `src/editor/diagramViewerPanel.ts` <!-- lint-docs-ignore -->
 **Default state**: On by default — no feature flag. Text-diagram workbench opens split with the source pane visible, folds/resizes it from the top toolbar, zooms on plain wheel, and keeps Save/Apply, Edit in IDE and Copy SVG in the top toolbar.

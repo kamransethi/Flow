@@ -1,0 +1,1 @@
+| 2027-01-02 | specs/277-diagram-workbench-refinements | Re-verifying spec 215 acceptance evidence was needed after lint autofix touched `src/editor/diagramViewerPanel.ts`, even though only comments/formatting changed. | Run focused eslint/prettier before `acceptance:verify`, or re-verify affected checklists after any formatting commit. |
